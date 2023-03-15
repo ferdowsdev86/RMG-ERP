@@ -194916,6 +194916,20 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/reports/canada_customs_invoice/" + _vm.data.export_master_id,
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
   })])])])]), _vm._v(" "), _c("h4", {
     staticClass: "text-center"
   }, [_vm._v("Canada Customs Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
@@ -195167,7 +195181,7 @@ var render = function render() {
         "font-weight": "600",
         "font-size": "10px"
       }
-    }, [_vm._v("\n                                                            " + _vm._s(po_data.clr_code) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                            " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code) + "\n                                                        ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         width: "50%",
         "font-weight": "600",
@@ -195720,51 +195734,61 @@ var staticRenderFns = [function () {
     }
   }, [_c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("23. ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("If included in field 17\n                                                indicata amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                If included in field 17\n                                                indicate amount")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("24.")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("If not included in field\n                                                17 indicata amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                If not included in field\n                                                17 indicate amount")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("25.")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("Check ( If Applicable )")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("Check ( If Applicable )\n                                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(i) ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (i) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Transportation charges, expenses and Insurance from place of direct\n                                                shipment to Canada.\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(i)")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (i)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Transportation charges, expenses and Insurance from place of direct\n                                                shipment to Canada\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -195773,7 +195797,8 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("(i)")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Royalty payments or subsequent proceeds are paid or payable to the\n                                                purchaser\n                                                "), _c("p", {
     staticStyle: {
@@ -195787,50 +195812,60 @@ var staticRenderFns = [function () {
   })])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(ii) ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (ii) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                (ii)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "border-right": "1px solid",
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(ii)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid",
-      "border-bottom": "1px solid"
-    }
-  }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "8px"
-    }
-  }, [_vm._v("(ii)")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "8px"
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n\n                                                The purchaser has supplied goods or services for use in the production\n                                                of these goods\n                                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(iii) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Export packaging\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(iii)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Export packaging\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -351815,7 +351850,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 exports.i(__webpack_require__(/*! -!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../public/assets/css/print/commercial/B255E-print-report.css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css"), "");
 
 // module
-exports.push([module.i, "\r\n", ""]);
+exports.push([module.i, "", ""]);
 
 // exports
 

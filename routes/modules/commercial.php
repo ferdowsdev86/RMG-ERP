@@ -23,6 +23,7 @@ Route::group(['prefix' => 'commercial'], function () {
         Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
         Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
         Route::get('btb-list/{file_id}', 'Commercial\Reports\ReportBuilderController@btb_list');
+        Route::get('canada_customs_invoice/{export_master_id}', 'Commercial\Reports\ReportBuilderController@canadaCustomsInvoiceExcel');
     });
 
     #--------- Import ------------------ #

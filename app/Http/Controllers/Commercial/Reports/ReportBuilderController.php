@@ -13,6 +13,7 @@ use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
+use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
@@ -4132,8 +4133,17 @@ class ReportBuilderController extends Controller
         $data->clr_names = $export_po->where('clr_code', '!=', null)->pluck('clr_code')->unique()??null;
         return $data;
     }
+    public function canadaCustomsInvoiceExcel($export_master_id)
+    {
+        $input['export_master_id'] = $export_master_id;
+        $data = $this->getCanadaCustomsInvoiceReport($input);
+        $filename = 'Canada_Customs_'.$data->invoice_no.'.xlsx';
+        return Excel::download(new CanadaCustomsInvoice($data), $filename);
+
+    }
     public function getCanadaCustomsInvoiceReport($input)
     {
+        
         $id = $input['export_master_id'];
         $unit = unit_by_id();
         $country = country_by_id();
@@ -4144,6 +4154,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
         ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
         ->select(
+            'a.id as export_master_id',
             'a.cm_sales_contract_id',
             'a.invoice_no',
             'a.invoice_date',
@@ -4162,6 +4173,7 @@ class ReportBuilderController extends Controller
             'a.shipping_bill_no',
             'a.shipping_bill_date',
             'a.warehouse_address_id',
+            'a.feeder_vessel',
             'b.lc_contract_no',
             'b.contract_issue_date',
             'b.hr_unit_id',
@@ -4193,6 +4205,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
         ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
         ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
         ->select(
             'a.gross_weight',
             'a.carton_qty',
@@ -4209,6 +4222,7 @@ class ReportBuilderController extends Controller
             'a.unit_price',
             'c.stl_no as material',
             'd.po_no',
+            'm.clr_name as pc9',
         )
             ->where('a.export_master_id', $id)
             ->get();

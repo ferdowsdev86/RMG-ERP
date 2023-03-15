@@ -186,7 +186,7 @@ class ReportBuilderController extends Controller
             if ($input['report_type'] == 'style_details') //Style Details Report
             {
                 $data = collect($this->styleDetailsReportData($input))->all();
-            } elseif ($input['report_type'] == 'production_status') { //Porduction Status Report
+            } elseif ($input['report_type'] == 'production_status') { //Production Status Report
                 $data = $this->productionStatusReportData();
             } elseif ($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect') { //Order Details Report
                 $data = $this->orderDetailsReportData($input);
@@ -245,14 +245,14 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details') {
+            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details') {
                 $getData = $data;
             } else {
                 $getData = $this->getFilterAll($input, $data);
             }
 
             // Filter Report Data According To Search Parameters
-            if ($input['report_type'] == 'order_details') {
+            if ($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect') {
                 // dd(bn_money(round(collect($getData)->sum('total_order_fob'))));
                 $result['total_order'] = collect($getData)->sum('order_qty');
                 $result['total_cm'] = round(collect($getData)->sum('total_order_cm'));
@@ -698,6 +698,8 @@ class ReportBuilderController extends Controller
                     'a.mr_brand_br_id as brand',
                     'c.stl_smv as smv',
                     'bc.cm',
+                    'a.order_month',
+                    'a.order_year',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -730,7 +732,7 @@ class ReportBuilderController extends Controller
                 // ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 // ->leftJoin('cm_sales_contract_order as sco', 'a.order_id', '=', 'sco.mr_order_entry_order_id')
-            // ->whereNotIn('a.order_code', $monthlyOracleOrders)
+                // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 ->whereIn('a.order_type', [1,3])
@@ -765,16 +767,19 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_month', 'desc')
                 ->get());
         
-        /*if($input['report_type'] == 'pcd_incorrect'){
+        if($input['report_type'] == 'pcd_incorrect'){
             $erpOrders = collect($erpOrders)->map(function($q){
-                $month = $q->
-            });
+                $date = $q->order_year.'-'.$q->order_month.'-01';
+                $checkDate = date('Y-m-d', strtotime('-1 month', strtotime($date)));
+                $checkPcd = date('Y-m-25', strtotime($checkDate));
+                $q->check_pcd = $checkPcd;
+                if($checkPcd > $q->pcd_date){
+                    return $q;
+                }
+            })->filter();
         }
-        
-        dd($erpOrders);*/
 
         $order_ids = collect($erpOrders)->pluck('order_id');
-
 
         $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
         ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
@@ -1035,7 +1040,6 @@ class ReportBuilderController extends Controller
         {
             $report_data = $report_data->whereIn('brand',$input['brand']);
         }
-
         if (isset($input['global_search'])) {
             $report_data = collect($report_data)->filter(function ($item) use ($input) {
                 return strtolower($item->unit) == strtolower($input['global_search']) ||

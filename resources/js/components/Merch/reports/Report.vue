@@ -3186,9 +3186,7 @@
                                                 class="capitalize cursor-pointer text-center"
                                                 @click="sortBy(col.name)"
                                             >
-                                                <span
-                                                    v-html="columnName(col)"
-                                                ></span>
+                                                <span v-html="columnName(col)"></span>
                                                 <span class="dataTables_filter">
                                                     <i
                                                         :class="
@@ -4059,7 +4057,23 @@ export default {
                 "&export=excel";
         },
         columnName(text) {
-            return text.name.replace(/(?:_)/g, " ");
+            if(text.name === 'month_year'){
+                return 'mon_yr';
+            }else if(text.name === 'pcd_date'){
+                return 'pcd_date__';
+            }else if(text.name === 'ex_factory_date'){
+                return 'ex_factory_date';
+            }else if(text.name === 'order_qty' && this.fields.report_type === 'pcd_incorrect'){
+                return 'QTY';
+            }else if(text.name === 'total_fob' && this.fields.report_type === 'pcd_incorrect'){
+                return 'FOB';
+            }else if(text.name === 'wash_cm' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_CM';
+            }else if(text.name === 'wash_type' && this.fields.report_type === 'pcd_incorrect'){
+                return 'W_Type';
+            }else{
+                return text.name.replace(/(?:_)/g, " ");
+            }
         },
         sortBy: function (field) {
             $(".app-loader").show();
@@ -4868,5 +4882,9 @@ export default {
 }
 .text-blue5{
     color: #0066ff;
+}
+.width_date{
+  width:100px;
+  display:inline-block;
 }
 </style>

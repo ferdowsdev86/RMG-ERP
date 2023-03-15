@@ -1210,7 +1210,7 @@ export default {
                     { sl: 17, name: "total_ship" },
                 ];
                 this.getDependentData("buyer");
-            } else if (this.fields.report_type === "order_details" || this.fields.report_type === "pcd_incorrect") {
+            } else if (this.fields.report_type === "order_details") {
                 this.brandSection = true;
                 this.styleSection = true;
                 this.orderSection = true;
@@ -1238,6 +1238,34 @@ export default {
                     { sl: 17, name: "wash_type" },
                     { sl: 18, name: "total_fob" },
                     { sl: 19, name: "sah" },
+                ];
+            }  else if (this.fields.report_type === "pcd_incorrect") {
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "unit" },
+                    { sl: 2, name: "order_no" },
+                    { sl: 3, name: "file_no" },
+                    { sl: 4, name: "sales_contract_no" },
+                    { sl: 7, name: "buyer" },
+                    { sl: 8, name: "brand" },
+                    { sl: 9, name: "style" },
+                    { sl: 10, name: "season" },
+                    { sl: 11, name: "order_qty" },
+                    { sl: 12, name: "month_year" },
+                    { sl: 13, name: "pcd_date" },
+                    { sl: 14, name: "ex_factory_date" },
+                    { sl: 15, name: "smv" },
+                    { sl: 16, name: "cm" },
+                    { sl: 17, name: "wash_cm" },
+                    { sl: 18, name: "wash_type" },
+                    { sl: 19, name: "total_fob" },
+                    { sl: 20, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
                 this.brandSection = true;

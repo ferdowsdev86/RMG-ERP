@@ -37,6 +37,7 @@ class BankAdviceController extends Controller
 
         DB::beginTransaction();
         try {
+
             $bank_advice_master = CmBankAdviceMaster::create(
                 collect($request->all())->except([
                     'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id','file_no','bank_name'
@@ -52,6 +53,7 @@ class BankAdviceController extends Controller
             $dad_data = [];
             if($bank_advice_master)
             {
+
                 foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
                     $advice_child = CmBankAdviceChild::create([
                         'cm_bank_advice_master_id' => $bank_advice_master->id,
@@ -253,6 +255,7 @@ class BankAdviceController extends Controller
             ]);
             if($bank_advice_master->updated_by)
             {
+
                 foreach($request->invoice_list as $value)
                 {
                     $bank_advice_child = CmBankAdviceChild::findOrFail($value['bank_advice_child_id'])->update([
@@ -542,7 +545,7 @@ class BankAdviceController extends Controller
                 $invoice->fcy_amount = 0;
                 $invoice->tax_at_source = number_format($invoice->invoice_value * ($bill->tax_rate/100),2,'.','');
                 $invoice->rmg_fund = number_format($invoice->invoice_value * ($bill->rmg_percentage/100),2,'.','');
-                $invoice->fcc_charge =  $i->fcc_amount ? number_format($i->fcc_amount,2,'.','') : 0;
+                $invoice->fcc_charge =  number_format($invoice->invoice_value - $invoice->rim_value,2,'.','');
                 $invoice->dad_amount = number_format(($invoice->rim_value - ( $invoice->fc_amount +  $invoice->cd_amount + $invoice->fcy_amount)),2,'.','');
                 $invoice->rate = '';
                 $invoice->rdt = date('Y-m-d');

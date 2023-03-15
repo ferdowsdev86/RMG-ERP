@@ -950,7 +950,7 @@ class ReportBuilderController extends Controller
             $q->total_fob = $orderFob[$q->order_id]->orderFob ?? 0;
             $q->total_order_fob = $q->order_qty * $q->total_fob;
             $q->total_order_cm = $q->order_qty * $q->cm;
-
+            $q->month_year = $q->month.'-'.$q->year;
             $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->total_order_wash = $q->order_qty * $q->wash;

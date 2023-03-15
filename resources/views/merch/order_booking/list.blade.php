@@ -67,8 +67,8 @@
                     <td>{{ $item->article != null?$item->article->text:'' }}</td>
                     <td>{{ $item->unit_consumption }}</td>
                     <td>{{ $item->unit_of_measurement != null?$item->unit_of_measurement->measurement_name:'' }}</td>
-                    <td> {{ $item->precost_unit_price }}</td>
                     <td> {{ $item->depends_on }}</td>
+                    <td> {{ $item->precost_unit_price }}</td>
                     <td> {{ $item->total }}</td>
                     <td> 
                         @if(isset($getBooking[$item->mr_cat_item_id]))

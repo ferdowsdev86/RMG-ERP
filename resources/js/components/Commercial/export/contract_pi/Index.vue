@@ -830,7 +830,7 @@ export default {
             if (search.length) {
                 loading(true);
                 axios
-                    .get(`/commercial/export/contract-pi-sc-list/${search}`)
+                    .get(`/commercial/export/contract-pi-sc-list?search_text=${encodeURIComponent(search)}`)
                     .then((response) => {
                         this.sc_list = response.data;
                     })

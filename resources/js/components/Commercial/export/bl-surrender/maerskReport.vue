@@ -53,7 +53,7 @@
                                                 <br />
                                                 <p style="margin-bottom: 1px;">
                                                     <b>
-                                                        Now we are surrender the following original bank endorse B/L to your office.
+                                                        Now we are surrender the following original bank endorse B/L and NOC to your office.
                                                     </b>
                                                 </p>
                                                 <table class="table table-bordered subject text-center" style="padding: -0.25rem !important; font-size: 9pt !important;">
@@ -85,6 +85,21 @@
                                                 <p>
                                                     {{ item[0]?item[0].hr_unit_name:'' }}
                                                 </p>
+                                                <br />
+                                                <br />
+                                                <br />
+                                                <br />
+                                                
+                                                <p class="bt-1">
+                                                    (Authorized Signature)
+                                                </p>
+                                                <br />
+                                                
+                                                <p class="bt-1">
+                                                    {{ item[0]?item[0].user_name:'' }}<br />
+                                                    ({{ item[0]?item[0].designation_name:'' }})
+                                                </p>
+                                                <br />
                                             </div>
                                         </div>
                                     </div>

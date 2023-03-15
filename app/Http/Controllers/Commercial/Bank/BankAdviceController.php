@@ -13,7 +13,6 @@ class BankAdviceController extends Controller
 {
     public function index()
     {
-
         $data['current_date'] = date('Y-m-d');
         $data['bank_advice'] = DB::table('mbmcomm.cm_bank_advice_master as bam')
         ->leftJoin('mbmcomm.cm_export_payment_planning_master as pm','bam.payment_planning_master_id','=','pm.id')
@@ -37,6 +36,7 @@ class BankAdviceController extends Controller
 
         DB::beginTransaction();
         try {
+
             $bank_advice_master = CmBankAdviceMaster::create(
                 collect($request->all())->except([
                     'invoice_list','planning_master_id','currency_id','date','dollar_rate','bill_no','id','file_no','bank_name'
@@ -52,12 +52,14 @@ class BankAdviceController extends Controller
             $dad_data = [];
             if($bank_advice_master)
             {
+
                 foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
                     $advice_child = CmBankAdviceChild::create([
                         'cm_bank_advice_master_id' => $bank_advice_master->id,
                         'payment_planning_child_id' =>$value['planning_child_id'],
                         'file_id' => $value['file_id'],
                         'bank_id' => $value['bank_id'],
+                        'buyer_id' => $value['buyer_id'],
                         'export_master_id' => $value['invoice_id'],
                         'invoice_value' => $value['invoice_value'],
                         'rim_value' => $value['rim_value'],
@@ -79,6 +81,7 @@ class BankAdviceController extends Controller
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
+                                'buyer_id' => $value['buyer_id'],
                                 'invoice_id' => $value['invoice_id'],
                                 'invoice_type' => $value['invoice_type'],
                                 'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
@@ -93,6 +96,7 @@ class BankAdviceController extends Controller
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
+                                'buyer_id' => $value['buyer_id'],
                                 'invoice_id' => $value['invoice_id'],
                                 'invoice_type' => $value['invoice_type'],
                                 'particular' => $value['file_no']." FC-".$request->bill_no." (".($request->fc_percentage ?? 0)." %) INV# ".$value['invoice_no'],
@@ -107,6 +111,7 @@ class BankAdviceController extends Controller
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
+                                'buyer_id' => $value['buyer_id'],
                                 'invoice_id' => $value['invoice_id'],
                                 'invoice_type' => $value['invoice_type'],
                                 'particular' => $value['file_no']." CD-".$request->bill_no." (".($request->cd_percentage ?? 0)." %) INV# ".$value['invoice_no'],
@@ -121,6 +126,7 @@ class BankAdviceController extends Controller
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
+                                'buyer_id' => $value['buyer_id'],
                                 'invoice_id' => $value['invoice_id'],
                                 'invoice_type' => $value['invoice_type'],
                                 'particular' => $value['file_no']." FCY-".$request->bill_no." (".($request->fcy_percentage ?? 0)." %) INV# ".$value['invoice_no'],
@@ -196,6 +202,7 @@ class BankAdviceController extends Controller
                     $invoice->file_id = $i->file_id;
                     $invoice->file_no = $i->cm_file->file_no;
                     $invoice->bank_id = $i->bank_id;
+                    $invoice->buyer_id = $i->buyer_id;
                     $invoice->bank_name = $i->bank->bank_name;
                     $invoice->invoice_no = $i->export_master->invoice_no;
                     $invoice->invoice_value = number_format($i->invoice_value,2,'.','');
@@ -230,6 +237,7 @@ class BankAdviceController extends Controller
 
         DB::beginTransaction();
         try {
+
             $bank_advice_master = CmBankAdviceMaster::findOrFail($id);
 
             $bank_advice_master->update([
@@ -253,6 +261,7 @@ class BankAdviceController extends Controller
             ]);
             if($bank_advice_master->updated_by)
             {
+
                 foreach($request->invoice_list as $value)
                 {
                     $bank_advice_child = CmBankAdviceChild::findOrFail($value['bank_advice_child_id'])->update([
@@ -295,6 +304,7 @@ class BankAdviceController extends Controller
                                 CmDad::create([
                                     'file_id' => $value['file_id'],
                                     'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
                                     'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
@@ -328,6 +338,7 @@ class BankAdviceController extends Controller
                                 CmDad::create([
                                     'file_id' => $value['file_id'],
                                     'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
                                     'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
@@ -361,6 +372,7 @@ class BankAdviceController extends Controller
                                 CmDad::create([
                                     'file_id' => $value['file_id'],
                                     'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
                                     'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
@@ -394,6 +406,7 @@ class BankAdviceController extends Controller
                                 CmDad::create([
                                     'file_id' => $value['file_id'],
                                     'bank_id' => $value['bank_id'],
+                                    'buyer_id' => $value['buyer_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
                                     'particular' => $value['file_no']." FCY-".$request->bill_no." (".$request->fcy_percentage." %) INV# ".$value['invoice_no'],
@@ -504,10 +517,11 @@ class BankAdviceController extends Controller
         $invoices = DB::table('mbmcomm.cm_export_payment_planning_child as pc')
         ->leftjoin('mbmcomm.cm_export_payment_planning_master as pm','pc.cm_export_payment_planning_master_id','=','pm.id')
         ->leftjoin('mbmcomm.export_master as em','pc.export_master_id','=','em.id')
+        ->join('cm_sales_contract as s', 'em.cm_sales_contract_id', '=', 's.id')
         ->leftJoin('cm_file as f','pm.file_id','=','f.id')
         ->leftJoin('bank as b','pm.bank_id','=','b.id')
         ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',
-         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id','pm.file_id','b.bank_name')
+         'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.bank_id','pm.id as planning_master_id','pm.file_id','b.bank_name','s.mr_buyer_b_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->orderBy('em.bank_sub_date','asc')
         ->get();
@@ -533,6 +547,7 @@ class BankAdviceController extends Controller
                 $invoice->file_id = $i->file_id;
                 $invoice->file_no = $i->file_no;
                 $invoice->bank_id = $i->bank_id;
+                $invoice->buyer_id = $i->mr_buyer_b_id;
                 $invoice->bank_name = $i->bank_name;
                 $invoice->invoice_no = $i->invoice_no;
                 $invoice->invoice_value = number_format($i->total_invoice_value,2,'.','');
@@ -542,7 +557,7 @@ class BankAdviceController extends Controller
                 $invoice->fcy_amount = 0;
                 $invoice->tax_at_source = number_format($invoice->invoice_value * ($bill->tax_rate/100),2,'.','');
                 $invoice->rmg_fund = number_format($invoice->invoice_value * ($bill->rmg_percentage/100),2,'.','');
-                $invoice->fcc_charge =  $i->fcc_amount ? number_format($i->fcc_amount,2,'.','') : 0;
+                $invoice->fcc_charge =  number_format($invoice->invoice_value - $invoice->rim_value,2,'.','');
                 $invoice->dad_amount = number_format(($invoice->rim_value - ( $invoice->fc_amount +  $invoice->cd_amount + $invoice->fcy_amount)),2,'.','');
                 $invoice->rate = '';
                 $invoice->rdt = date('Y-m-d');

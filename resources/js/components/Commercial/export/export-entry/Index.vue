@@ -147,6 +147,21 @@
         </div>
         <!-- modal -->
 
+        <v-dialog v-model="invoiceModal" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center">
+                    <h6 class="delete_title">Your invoice no. is {{ invoice_no }}</h6>
+                </v-card-title>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <button text @click="invoiceModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                        <i class="fa fa-times-circle"></i> Close
+                    </button>
+                    <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document">
@@ -194,80 +209,39 @@
                                                     <h5 class="floating-title">
                                                         ELC Information
                                                     </h5>
-                                                    <div class="row py-3">
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="
-                                                                modalType ===
-                                                                'Add'
-                                                            ">
+                                                    <div class="row pt-3">
+                                                        <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
-                                                                <v-select v-model="
-                                                                        po_id
-                                                                    " :filterable="
-                                                                        false
-                                                                    " @input="
-                                                                        getPOData
-                                                                    " :options="
-                                                                        pos
-                                                                    " label="po_no" :reduce="
-                                                                        (po) =>
-                                                                            po.po_id
-                                                                    " @search="
-                                                                        onPOSearch
-                                                                    " id="po_no" placeholder="Search PO No. ...">
-                                                                    <template slot="no-options">
-                                                                        Type to
-                                                                        search
-                                                                        PO No.
-                                                                        ...
-                                                                    </template>
-                                                                </v-select>
-                                                                <label for="po_no">PO
-                                                                    No.</label>
-                                                                <small v-if="
-                                                                        errors.po_id
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .po_id[0]
-                                                                    }}</small>
+                                                                <label for="lc_type">Type</label>
+                                                                <div class="custom-input-div">
+                                                                    <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="1" class="mr-1"> Contract
+                                                                    <input type="radio" :disabled="modalType ==='Edit' ? true : false" v-model="fields.lc_type" value="2" class="ml-3 mr-1"> ELC
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="
-                                                                modalType ===
-                                                                'Add'
-                                                            ">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="
-                                                                        fields.file_id
-                                                                    " :filterable="
-                                                                        false
-                                                                    " @input="
-                                                                        getFileData
-                                                                    " :options="
-                                                                        files
-                                                                    " label="file_no" :reduce="
-                                                                        (
-                                                                            file
-                                                                        ) =>
-                                                                            file.id
-                                                                    " @search="
-                                                                        onSearch
-                                                                    " id="file_no"
-                                                                    placeholder="Search File No. ... ...">
+
+                                                        <div class="col-md-8 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
+                                                                 :reduce="(po) =>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
                                                                     <template slot="no-options">
-                                                                        Type to
-                                                                        search
-                                                                        File No.
-                                                                        ...
+                                                                        Type to search PO No. ...
                                                                     </template>
                                                                 </v-select>
-                                                                <label for="file_no">File
-                                                                    No.</label>
-                                                                <small v-if="
-                                                                        errors.file_id
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .file_id[0]
-                                                                    }}</small>
+                                                                <label for="po_no">PO No.</label>
+                                                                <small v-if="errors.po_id" class="text-danger">{{errors.po_id[0]}}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType ==='Add'">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
+                                                                     :reduce="(file) =>file.id" @search="onSearch" id="file_no" placeholder="Search File No. ... ...">
+                                                                    <template slot="no-options">
+                                                                        Type to search File No. ...
+                                                                    </template>
+                                                                </v-select>
+                                                                <label for="file_no">File No.</label>
+                                                                <small v-if="errors.file_id" class="text-danger">{{errors.file_id[0]}}</small>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-else>
@@ -290,7 +264,10 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                    </div>
+                                                    <div class="row pb-3">
+
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3"  v-if="modalType ==='Edit'">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="invoice_no" class="form-control"
                                                                     v-model="
@@ -322,7 +299,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="px-1 pt-0 pb-3" :class="modalType ==='Add' ? 'col-md-3' : 'col-md-2'">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="exp_no" class="form-control"
                                                                     v-model="
@@ -354,7 +331,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="px-1 pt-0 pb-3" :class="modalType ==='Add' ? 'col-md-3' : 'col-md-2'">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="elc_no" class="form-control"
                                                                     :style="parseInt(fields.buyer_id) !== 51 &&
@@ -365,7 +342,8 @@
                                                                             : ''
                                                                     "  v-model="fields.elc_no"
                                                                      autocomplete="off" :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
-                                                                <label for="elc_no">ELC/Contract No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
+                                                                <label for="elc_no" v-if="parseInt(fields.lc_type) === 1">Contract No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
+                                                                <label for="elc_no" v-if="parseInt(fields.lc_type) === 2">ELC No. <i @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-if="lc_list.length" class="text-primary fa fa-th-list" style="cursor:pointer;" title="Show List"></i></label>
                                                                 <small v-if="
                                                                         errors.elc_no
                                                                     " class="text-danger">{{
@@ -380,8 +358,8 @@
                                                                     v-model="
                                                                         fields.elc_date
                                                                     " autocomplete="off"  :readonly="parseInt(fields.buyer_id) === 51 ? false : true" />
-                                                                <label for="elc_date">Elc/Contract
-                                                                    Date</label>
+                                                                <label for="elc_date" v-if="parseInt(fields.lc_type) === 1">Contract Date</label>
+                                                                <label for="elc_date" v-if="parseInt(fields.lc_type) === 2">ELC Date</label>
                                                                 <small v-if="
                                                                         errors.elc_date
                                                                     " class="text-danger">{{
@@ -396,8 +374,8 @@
                                                                     v-model="
                                                                         fields.bank
                                                                     " autocomplete="off" readonly />
-                                                                <label for="bank">ELC/Contract Open
-                                                                    Bank</label>
+                                                                <label for="bank" v-if="parseInt(fields.lc_type) === 1">Contract Open Bank</label>
+                                                                <label for="bank" v-if="parseInt(fields.lc_type) === 2">ELC Open Bank</label>
                                                                 <small v-if="
                                                                         errors.bank
                                                                     " class="text-danger">{{
@@ -464,12 +442,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="px-1 pt-0 pb-3" :class="
-                                                                modalType ===
-                                                                'Add'
-                                                                    ? 'col-md-2'
-                                                                    : 'col-md-3'
-                                                            ">
+                                                        <div class="px-1 pt-0 pb-3 col-md-2">
                                                             <div class="form-group has-required has-float-label">
                                                                  <v-select v-model="
                                                                         fields.port_of_loading
@@ -519,7 +492,7 @@
                                                                 <input type="text" id="item" class="form-control"
                                                                     v-model="
                                                                         fields.item
-                                                                    " autocomplete="off" readonly />
+                                                                    " autocomplete="off" />
                                                                 <label for="item">Item</label>
                                                                 <small v-if="
                                                                         errors.item
@@ -529,45 +502,6 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-
-                                                        <div class="px-1 pt-0 pb-3" :class="
-                                                                modalType ===
-                                                                'Add'
-                                                                    ? 'col-md-4'
-                                                                    : 'col-md-5'
-                                                            ">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="fabric_description"
-                                                                    class="form-control" v-model="
-                                                                        fields.fabric_description
-                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
-                                                                <label for="fabric_description">Fabric
-                                                                    Composition</label>
-                                                                <small v-if="
-                                                                        errors.fabric_description
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .fabric_description[0]
-                                                                    }}</small>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-5 col-sm-6 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="garment_description"
-                                                                    class="form-control" v-model="
-                                                                        fields.garment_description
-                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
-                                                                <label for="garment_description">
-                                                                    Description Of Goods</label>
-                                                                <small v-if="
-                                                                        errors.garment_description
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .garment_description[0]
-                                                                    }}</small>
-                                                            </div>
-                                                        </div>
-
                                                         <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="
@@ -593,7 +527,7 @@
                                                             </div>
                                                         </div>
 
-                                                        <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
+                                                        <div class="col-md-4 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.mr_port_id" :options="ports" @input="getDeliveryAddress" id="mr_port_id" label="port_name"
                                                                 :reduce="(port) => port.id" placeholder="Select Port">
@@ -602,6 +536,41 @@
                                                                 <small v-if="errors.mr_port_id" class="text-danger">{{errors.mr_port_id[0]}}</small>
                                                             </div>
                                                         </div>
+
+                                                        <div class="px-1 pt-0 pb-3 col-md-6">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="fabric_description"
+                                                                    class="form-control" v-model="
+                                                                        fields.fabric_description
+                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
+                                                                <label for="fabric_description">Fabric
+                                                                    Composition</label>
+                                                                <small v-if="
+                                                                        errors.fabric_description
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .fabric_description[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="garment_description"
+                                                                    class="form-control" v-model="
+                                                                        fields.garment_description
+                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
+                                                                <label for="garment_description">
+                                                                    Description Of Goods</label>
+                                                                <small v-if="
+                                                                        errors.garment_description
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .garment_description[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+
+
                                                         <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <v-select v-model="
@@ -712,7 +681,7 @@
                                         </div>
                                         <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered" style="min-height: 286px">
+                                                <div class="card-body bordered" style="min-height: 335px">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
@@ -824,318 +793,336 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr v-for="(
-                                                                        po_list,
-                                                                        i
-                                                                    ) in fields.po_list" :key="i">
-                                                                    <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
-                                                                        {{
-                                                                            po_list.po_no
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.order_no
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.fob_date
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.cnt_name
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.clr_name
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-right">
-                                                                        <input type="text" @keyup="
-                                                                                calculateValue(
-                                                                                    i,
-                                                                                    1
-                                                                                )
-                                                                            " class="form-control text-right" style="
-                                                                                width: 80px;
-                                                                            " v-model="
-                                                                                po_list.upx
-                                                                            " />
-                                                                        <small v-if="
-                                                                                errors[
-                                                                                    `po_list.${i}.upx`
-                                                                                ]
-                                                                            " class="text-danger">{{
-                                                                                errors[
-                                                                                    `po_list.${i}.upx`
-                                                                                ][0]
-                                                                            }}</small>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.upx
-                                                                                ? po_list.upx_uom
-                                                                                : ""
-                                                                        }}
-                                                                    </td>
-                                                                    <td class="text-right">
-                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
-                                                                            class="form-control text-right" style="
-                                                                                width: 100px;
-                                                                            " v-model="
-                                                                                po_list.po_qty
-                                                                            " />
-                                                                        <small v-if="
-                                                                                errors[
-                                                                                    `po_list.${i}.po_qty`
-                                                                                ]
-                                                                            " class="text-danger">{{
-                                                                                errors[
-                                                                                    `po_list.${i}.po_qty`
-                                                                                ][0]
-                                                                            }}</small>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        {{
-                                                                            po_list.po_qty
-                                                                                ? po_list.order_uom
-                                                                                : ""
-                                                                        }}
-                                                                    </td>
-                                                                    <!-- <td class="text-right">
-                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
-                                                                            class="form-control text-right" style="
-                                                                                width: 120px;
-                                                                            " v-model="
-                                                                                po_list.total_export_qty
-                                                                            " />
-                                                                    </td> -->
-                                                                    <td class="text-right" :class="
-                                                                            po_list.qty_changed ===
-                                                                            true
-                                                                                ? 'tooltip-wrapper'
-                                                                                : ''
-                                                                        ">
-                                                                        <div class="toolTip">
+                                                                <template v-if="fields.po_list.length > 0">
+                                                                    <tr v-for="(po_list,i) in fields.po_list" :key="i">
+                                                                        <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
                                                                             {{
-                                                                                po_list.qty_changed ===
+                                                                                po_list.po_no
+                                                                            }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.order_no
+                                                                            }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.fob_date
+                                                                            }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.cnt_name
+                                                                            }}
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.clr_name
+                                                                            }}
+                                                                        </td>
+                                                                        <td class="text-right"  :class="
+                                                                                po_list.price_status ===
                                                                                 true
-                                                                                    ? `Quantity changed from ${po_list.old_inv_qty} to ${po_list.invoice_qty}`
+                                                                                    ? 'tooltip-wrapper'
+                                                                                    : ''
+                                                                            ">
+                                                                            <div class="toolTip">
+                                                                                {{
+                                                                                    po_list.price_status ===
+                                                                                    true
+                                                                                        ? `Price changed from ${po_list.old_price} to ${po_list.upx}`
+                                                                                        : ""
+                                                                                }}
+                                                                            </div>
+                                                                            <input type="text" @keyup="
+                                                                                    calculateValue(
+                                                                                        i,
+                                                                                        1
+                                                                                    )
+                                                                                " class="form-control text-right" style="
+                                                                                    width: 60px;
+                                                                                " v-model="
+                                                                                    po_list.upx
+                                                                                " :style="
+                                                                                    po_list.price_status ===
+                                                                                    true
+                                                                                        ? 'background:#ff6f00;color:white;'
+                                                                                        : ''
+                                                                                " />
+                                                                            <small v-if="
+                                                                                    errors[
+                                                                                        `po_list.${i}.upx`
+                                                                                    ]
+                                                                                " class="text-danger">{{
+                                                                                    errors[
+                                                                                        `po_list.${i}.upx`
+                                                                                    ][0]
+                                                                                }}</small>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.upx
+                                                                                    ? po_list.upx_uom
                                                                                     : ""
                                                                             }}
-                                                                        </div>
-                                                                        <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
-                                                                                calculateValue(
-                                                                                    i,
-                                                                                    1
-                                                                                )
-                                                                            " class="form-control text-right" style="
-                                                                                width: 100px;
-                                                                            " :style="
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
+                                                                                class="form-control text-right" style="
+                                                                                    width: 80px;
+                                                                                " v-model="
+                                                                                    po_list.po_qty
+                                                                                " />
+                                                                            <small v-if="
+                                                                                    errors[
+                                                                                        `po_list.${i}.po_qty`
+                                                                                    ]
+                                                                                " class="text-danger">{{
+                                                                                    errors[
+                                                                                        `po_list.${i}.po_qty`
+                                                                                    ][0]
+                                                                                }}</small>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            {{
+                                                                                po_list.po_qty
+                                                                                    ? po_list.order_uom
+                                                                                    : ""
+                                                                            }}
+                                                                        </td>
+                                                                        <!-- <td class="text-right">
+                                                                            <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text"
+                                                                                class="form-control text-right" style="
+                                                                                    width: 120px;
+                                                                                " v-model="
+                                                                                    po_list.total_export_qty
+                                                                                " />
+                                                                        </td> -->
+                                                                        <td class="text-right" :class="
                                                                                 po_list.qty_changed ===
                                                                                 true
-                                                                                    ? 'background:#ff6f00;color:white;'
+                                                                                    ? 'tooltip-wrapper'
                                                                                     : ''
-                                                                            " v-model="
-                                                                                po_list.invoice_qty
-                                                                            " />
-                                                                        <small v-if="
-                                                                                errors[
-                                                                                    `po_list.${i}.invoice_qty`
-                                                                                ]
-                                                                            " class="text-danger">{{
-                                                                                errors[
-                                                                                    `po_list.${i}.invoice_qty`
-                                                                                ][0]
-                                                                            }}</small>
-                                                                    </td>
-                                                                    <td class="text-right">
-                                                                        <input type="text"
-                                                                            class="form-control wd100 text-right"
-                                                                            v-model="
-                                                                                po_list.carton_qty
-                                                                            " />
-                                                                    </td>
-                                                                    <td class="text-right">
-                                                                        <input type="text"
-                                                                            class="form-control wd100 text-right"
-                                                                            v-model="
-                                                                                po_list.value
-                                                                            " readonly />
-                                                                        <small v-if="
-                                                                                errors[
-                                                                                    `po_list.${i}.value`
-                                                                                ]
-                                                                            " class="text-danger">{{
-                                                                                errors[
-                                                                                    `po_list.${i}.value`
-                                                                                ][0]
-                                                                            }}</small>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <button v-if="
-                                                                                po_list.po_id
-                                                                            " type="button"
-                                                                            class="btn btn-xs btn-primary text-white mr-1 mb-1"
-                                                                            data-toggle="tooltip" data-placement="top"
-                                                                            title="Edit" @click="
-                                                                                editRow(
-                                                                                    po_list,
-                                                                                    i
-                                                                                )
                                                                             ">
-                                                                            <i
-                                                                                class="ace-icon fa fa-pencil bigger-120"></i>
-                                                                        </button>
-                                                                        <button type="button" data-toggle="tooltip"
-                                                                            data-placement="top" title="Remove"
-                                                                            data-original-title="Remove"
-                                                                            class="btn btn-xs btn-danger mb-1" @click="
-                                                                                removeRow(
-                                                                                    i
-                                                                                )
-                                                                            ">
-                                                                            <i class="ace-icon fa fa-trash">
-                                                                            </i>
-                                                                        </button>
-                                                                        <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
-                                                                            data-placement="top" title="Unlock PO"
-                                                                            data-original-title="Unlock PO"
-                                                                            class="btn btn-xs btn-warning mb-1 ml-1" @click="
-                                                                                unlockPo(i,po_list)
-                                                                            ">
-                                                                            <i class="ace-icon fa fa-lock">
-                                                                            </i>
-                                                                        </button>
-                                                                        <button v-if="parseInt(fields.buyer_id) === 47"  type="button" data-toggle="tooltip"
-                                                                            data-placement="top" title="PO Size Group"
-                                                                            data-original-title="PO Size Group"
-                                                                            class="btn btn-xs btn-success ml-1 mb-1" @click="poSizeGroup(i,po_list)">
-                                                                            <i class="ace-icon fa fa-sitemap">
-                                                                            </i>
-                                                                        </button>
-                                                                        <button v-if="parseInt(fields.buyer_id) === 51 && parseInt(po_list.packing_length) > 0"  type="button" data-toggle="tooltip"
-                                                                            data-placement="top" title="PO Details"
-                                                                            data-original-title="PO Size Group"
-                                                                            class="btn btn-xs btn-info ml-1 mb-1" @click="poPackingDetails(po_list)">
-                                                                            <i class="ace-icon fa fa-eye">
-                                                                            </i>
-                                                                        </button>
+                                                                            <div class="toolTip">
+                                                                                {{
+                                                                                    po_list.qty_changed ===
+                                                                                    true
+                                                                                        ? `Quantity changed from ${po_list.old_inv_qty} to ${po_list.invoice_qty}`
+                                                                                        : ""
+                                                                                }}
+                                                                            </div>
+                                                                            <input :readonly="parseInt(fields.buyer_id) === 51 ? true : false" type="text" @keyup="
+                                                                                    calculateValue(
+                                                                                        i,
+                                                                                        1
+                                                                                    )
+                                                                                " class="form-control text-right" style="
+                                                                                    width: 80px;
+                                                                                " :style="
+                                                                                    po_list.qty_changed ===
+                                                                                    true
+                                                                                        ? 'background:#ff6f00;color:white;'
+                                                                                        : ''
+                                                                                " v-model="
+                                                                                    po_list.invoice_qty
+                                                                                " />
+                                                                            <small v-if="
+                                                                                    errors[
+                                                                                        `po_list.${i}.invoice_qty`
+                                                                                    ]
+                                                                                " class="text-danger">{{
+                                                                                    errors[
+                                                                                        `po_list.${i}.invoice_qty`
+                                                                                    ][0]
+                                                                                }}</small>
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            <input type="text"
+                                                                                class="form-control text-right" style="width:60px;"
+                                                                                v-model="
+                                                                                    po_list.carton_qty
+                                                                                " />
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    po_list.value
+                                                                                " readonly />
+                                                                            <small v-if="
+                                                                                    errors[
+                                                                                        `po_list.${i}.value`
+                                                                                    ]
+                                                                                " class="text-danger">{{
+                                                                                    errors[
+                                                                                        `po_list.${i}.value`
+                                                                                    ][0]
+                                                                                }}</small>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <button v-if="
+                                                                                    po_list.po_id
+                                                                                " type="button"
+                                                                                class="btn btn-xs btn-primary text-white mr-1 mb-1"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Edit" @click="
+                                                                                    editRow(
+                                                                                        po_list,
+                                                                                        i
+                                                                                    )
+                                                                                ">
+                                                                                <i
+                                                                                    class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                            </button>
+                                                                            <button type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="Remove"
+                                                                                data-original-title="Remove"
+                                                                                class="btn btn-xs btn-danger mb-1" @click="
+                                                                                    removeRow(
+                                                                                        i
+                                                                                    )
+                                                                                ">
+                                                                                <i class="ace-icon fa fa-trash">
+                                                                                </i>
+                                                                            </button>
+                                                                            <button v-if="parseInt(po_list.lock_status) === 1" type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="Unlock PO"
+                                                                                data-original-title="Unlock PO"
+                                                                                class="btn btn-xs btn-warning mb-1 ml-1" @click="
+                                                                                    unlockPo(i,po_list)
+                                                                                ">
+                                                                                <i class="ace-icon fa fa-lock">
+                                                                                </i>
+                                                                            </button>
+                                                                            <button v-if="parseInt(fields.buyer_id) === 47"  type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="PO Size Group"
+                                                                                data-original-title="PO Size Group"
+                                                                                class="btn btn-xs btn-success ml-1 mb-1" @click="poSizeGroup(i,po_list)">
+                                                                                <i class="ace-icon fa fa-sitemap">
+                                                                                </i>
+                                                                            </button>
+                                                                            <button v-if="parseInt(fields.buyer_id) === 51 && parseInt(po_list.packing_length) > 0"  type="button" data-toggle="tooltip"
+                                                                                data-placement="top" title="PO Details"
+                                                                                data-original-title="PO Size Group"
+                                                                                class="btn btn-xs btn-info ml-1 mb-1" @click="poPackingDetails(po_list)">
+                                                                                <i class="ace-icon fa fa-eye">
+                                                                                </i>
+                                                                            </button>
 
-                                                                    </td>
-                                                                </tr>
-                                                                <template v-if="parseInt(fields.buyer_id) === 44">
-                                                                    <tr>
-                                                                        <td colspan="11"></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.invoice_value
-                                                                                " readonly />
                                                                         </td>
-                                                                        <td></td>
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td colspan="11">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.pli_discount_amount
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td colspan="11">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.spl_discount_amount
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                    </tr>
+                                                                    <template v-if="parseInt(fields.buyer_id) === 44">
+                                                                        <tr>
+                                                                            <td colspan="11"></td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.invoice_value
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td colspan="11">DEDUCT {{ fields.pli_discount }} PERCENT FOR P.L.I. ( - )</td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.pli_discount_amount
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td colspan="11">DEDUCT {{ fields.spl_discount }} PERCENT FOR SPECIAL PROGRAM ( - )</td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.spl_discount_amount
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                    </template>
+
+                                                                    <template v-if="parseInt(fields.buyer_id) === 51">
+                                                                        <tr>
+                                                                            <td colspan="11"></td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.invoice_value
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td colspan="11"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
+                                                                            <td>
+                                                                                <input type="text"
+                                                                                    class="form-control wd100 text-right"
+                                                                                    v-model="
+                                                                                        fields.total_discount_amount
+                                                                                    " readonly />
+                                                                            </td>
+                                                                            <td></td>
+                                                                        </tr>
+                                                                    </template>
+
+
                                                                 </template>
-
-                                                                <template v-if="parseInt(fields.buyer_id) === 51">
-                                                                    <tr>
-                                                                        <td colspan="11"></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.invoice_value
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td colspan="11"><b>Less {{fields.inspection_charge}} % Inspection Charge</b></td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control wd100 text-right"
-                                                                                v-model="
-                                                                                    fields.total_discount_amount
-                                                                                " readonly />
-                                                                        </td>
-                                                                        <td></td>
-                                                                    </tr>
-                                                                </template>
-
                                                                 <tr>
-                                                                    <td>
-                                                                        <button v-show="
-                                                                                poList.length >
-                                                                                0
-                                                                            " type="button"
-                                                                            class="btn btn-sm btn-success"
-                                                                            title="Show PO List" @click="
-                                                                                showSelectLCPOList
-                                                                            ">
-                                                                            <i class="fa fa-list"></i>
-                                                                        </button>
-                                                                    </td>
-                                                                    <td colspan="6"><b>Total</b></td>
-                                                                    <td>
-                                                                        <input type="text"
-                                                                            class="form-control wd100 text-right" style="
-                                                                                width: 80px;
-                                                                            " v-model="
-                                                                                fields.total_po_qty
-                                                                            " readonly />
-                                                                    </td>
-                                                                    <td></td>
-                                                                    <!-- <td>
-                                                                        <input type="text"
-                                                                            class="form-control text-right" style="
-                                                                                width: 120px;
-                                                                            " v-model="
-                                                                                fields.total_export_qty
-                                                                            " readonly />
-                                                                    </td> -->
-                                                                    <td>
-                                                                        <input type="text"
-                                                                            class="form-control wd100 text-right"
-                                                                            v-model="
-                                                                                fields.total_invoice_qty
-                                                                            " readonly />
-                                                                    </td>
-                                                                    <td></td>
-                                                                    <td>
-                                                                        <input type="text"
-                                                                            class="form-control wd100 text-right"
-                                                                            v-model="
-                                                                                fields.total_invoice_value
-                                                                            " readonly />
-                                                                    </td>
-                                                                    <td></td>
-                                                                </tr>
+                                                                        <td>
+                                                                            <button v-show="
+                                                                                    poList.length >
+                                                                                    0
+                                                                                " type="button"
+                                                                                class="btn btn-sm btn-success"
+                                                                                title="Show PO List" @click="
+                                                                                    showSelectLCPOList
+                                                                                ">
+                                                                                <i class="fa fa-list"></i>
+                                                                            </button>
+                                                                        </td>
+                                                                        <td colspan="6"><b>Total</b></td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right" style="
+                                                                                    width: 80px;
+                                                                                " v-model="
+                                                                                    fields.total_po_qty
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                        <!-- <td>
+                                                                            <input type="text"
+                                                                                class="form-control text-right" style="
+                                                                                    width: 120px;
+                                                                                " v-model="
+                                                                                    fields.total_export_qty
+                                                                                " readonly />
+                                                                        </td> -->
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control text-right" style="width:80px;"
+                                                                                v-model="
+                                                                                    fields.total_invoice_qty
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                        <td>
+                                                                            <input type="text"
+                                                                                class="form-control wd100 text-right"
+                                                                                v-model="
+                                                                                    fields.total_invoice_value
+                                                                                " readonly />
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -1154,7 +1141,7 @@
                                     @click="
                                         modalType === 'Add' ? save() : update()
                                     ">
-                                    <i class="las la-check"></i>
+                                     <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i>
                                     {{
                                         modalType === "Add" ? "Save" : "Update"
                                     }}
@@ -1455,9 +1442,16 @@
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="cat_no" class="form-control"
+                                            <input type="text" id="lot_no" class="form-control"
                                                 v-model="editRowData.lot_no" autocomplete="off" />
-                                            <label for="cat_no">Lot No.</label>
+                                            <label for="lot_no">Lot No.</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="sl_no" class="form-control"
+                                                v-model="editRowData.sl_no" autocomplete="off" />
+                                            <label for="sl_no">SL No.</label>
                                         </div>
                                     </div>
                                 </div>
@@ -1535,7 +1529,7 @@
                                             </td>
                                             <td class="text-center">
                                                 <input type="radio" name="elc_no" v-model="checkedLC" :value="lc.elc_id"
-                                                    @click="showPOList(lc)" :id="`elc_no_${lc.elc_id}`" />
+                                                @click="getPOData(lc.elc_id)" :id="`elc_no_${lc.elc_id}`" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -1565,7 +1559,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1150px !important">
                 <div class="modal-content">
                     <div class="modal-header row m-0">
                         <div class="col-md-12 px-0">
@@ -1611,7 +1605,7 @@
                                             <th class="text-center sticky-head"></th>
                                             <th class="text-center sticky-head"> Order Qty</th>
                                             <th class="text-center sticky-head"></th>
-                                            <th class="text-center sticky-head">Total Export Qty</th>
+                                            <!-- <th class="text-center sticky-head">Total Export Qty</th> -->
                                             <th class="text-center sticky-head">Check</th>
                                         </tr>
                                     </thead>
@@ -1655,9 +1649,9 @@
                                             <td class="text-center">
                                                 {{ po.order_uom }}
                                             </td>
-                                            <td class="text-right">
+                                            <!-- <td class="text-right">
                                                 {{ po.total_export_qty }}
-                                            </td>
+                                            </td> -->
                                             <td class="text-center">
                                                 <input type="checkbox" v-model="checkedPO" :value="po.po_id"
                                                     name="po_no" :id="`po_no_${po.po_id}`" />
@@ -1958,6 +1952,8 @@
             </div>
         </div>
 
+
+
         <v-dialog v-model="showLockConfirm" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
@@ -2063,10 +2059,12 @@ export default {
     data() {
         return {
             loader: true,
+            btnloader: true,
             filterLCNumberInput: "",
             modalType: "Add",
             modalTitle: "",
             dialog: false,
+            invoiceModal:false,
             azoFreeCertificateModal: false,
             azoFreeCertificateData: {},
             beneficiarysStatementModal: false,
@@ -2261,6 +2259,7 @@ export default {
             editIndex: "",
             editRowData: {},
             checkedLC: "",
+            invoice_no:"",
             upload_export_info: {
                 export_master_id: "",
                 invoice_no: "",
@@ -2516,11 +2515,14 @@ export default {
             this.ovsAllReport(id);
         },
         addItem() {
+            this.btnloader = false;
+            this.invoiceModal=false;
             this.files = [];
             this.lc_list = [];
             this.ports = [];
             this.po_list = [];
             this.ports = [];
+            this.pos = [];
             this.country_dccodes = [];
             this.shipping_documents = [];
             this.checkedPO = [];
@@ -2533,6 +2535,7 @@ export default {
             this.po_id = "";
             this.fields = {
                 id: "",
+                lc_type:1,
                 file_id: "",
                 file_no: "",
                 invoice_no: "",
@@ -2585,25 +2588,9 @@ export default {
             this.loader = false;
         },
 
-        onPOSearch(search, loading) {
-            if (search.length) {
-                loading(true);
-                axios
-                    .get(`/commercial/export/export-entry/po_list/${search}`)
-                    .then((response) => {
-                        this.pos = response.data;
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    })
-                    .finally(() => {
-                        loading(false);
-                    });
-            }
-        },
-        getPOData() {
-            this.lc_list = [];
+        reset_form()
+        {
+            // this.lc_list = [];
             this.ports = [];
             this.po_list = [];
             this.ports = [];
@@ -2614,12 +2601,12 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
-            this.checkedLC = "";
+            // this.checkedLC = "";
             this.checkedParty = "";
             this.fields.po_list = [];
             this.fields.invoice_no = "";
             this.fields.invoice_date = "";
-            this.fields.file_id = "";
+            // this.fields.file_id = "";
             this.fields.file_no = "";
             this.fields.exp_no = "";
             this.fields.exp_date = "";
@@ -2633,6 +2620,7 @@ export default {
             this.fields.country_id = "";
             this.fields.mr_port_id = "";
             this.fields.elc_id = "";
+            this.fields.contract_pi_id = "";
             this.fields.elc_no = "";
             this.fields.elc_date = "";
             this.fields.lc_open_bank_id = "";
@@ -2660,37 +2648,119 @@ export default {
             this.fields.spl_discount=0;
             this.fields.size_group_status = 0;
             this.fields.io_no = "";
+        },
+        invoice_info(contract_id)
+        {
+            this.lcDataModal = false;
+            this.reset_form();
             axios
                 .get(
-                    `/commercial/export/export-entry/po_information/${this.po_id}`
+                    `/commercial/export/export-entry/invoice_info/${this.fields.lc_type}/${contract_id}`
                 )
                 .then((response) => {
-                    if (response.data.lc_list.length) {
-                        // this.fields.invoice_no = response.data.invoice_no;
-                        this.fields.invoice_date = response.data.invoice_date;
-                        this.fields.exp_date = response.data.exp_date;
-                        this.lc_list = response.data.lc_list;
-                        this.checkedLC = this.lc_list[0].elc_id;
+                    let data = response.data;
+                    if(this.po_id)
+                    {
                         this.files = [
                             {
-                                id: this.lc_list[0].file_id,
-                                file_no: this.lc_list[0].file_no,
+                                id: data.file_id,
+                                file_no: data.file_no,
                             },
                         ];
-                        this.fields.file_id = this.lc_list[0].file_id;
-                        this.fields.file_no = this.lc_list[0].file_no;
-                        this.showPOList(this.lc_list[0]);
-                        this.poListDataModal = false;
-                        this.checkedPO.push(this.po_id);
-                        this.confirmSelectedPo();
-                    } else {
-                        $.notify("No ELC Data Found", "error");
+                        this.lc_list = [{
+                            elc_id: this.checkedLC,
+                            elc_no:data.elc_no,
+                            elc_date:data.elc_date,
+                            buyer_name:data.buyer_name,
+                            bank_name:data.bank_name,
+                            buyer_bank:data.buyer_bank_name
+                        }];
+                        this.fields.file_id = data.file_id;
+                        this.fields.file_no = data.file_no;
                     }
+
+
+                    this.fields.invoice_no = data.invoice_no;
+                    this.fields.invoice_date = data.invoice_date;
+                    this.fields.exp_date = data.exp_date;
+                    this.fields.buyer_id = data.buyer_id;
+                    this.fields.buyer = data.buyer_name;
+                    this.fields.bank = data.bank_name;
+                    this.fields.buyer_bank = data.buyer_bank_name;
+                    this.fields.elc_id = data.elc_id;
+                    this.fields.contract_pi_id = data.contract_pi_id;
+                    this.fields.elc_no = data.elc_no;
+                    this.fields.elc_date = data.elc_date;
                 })
                 .catch((error) => {
                     console.log(error);
                     this.errors = true;
                 });
+        },
+        getPoList()
+        {
+            this.searchValue = "";
+            axios
+                .get(
+                    `/commercial/export/export-entry/po_information/${this.fields.lc_type}/${this.checkedLC}`
+                )
+                .then((response) => {
+
+                    if(Object.values(response.data.po_list).length > 0)
+                    {
+                        this.po_list = Object.values(response.data.po_list);
+
+                        if(this.po_id)
+                        {
+                            this.poListDataModal = false;
+                            this.checkedPO.push(this.po_id);
+                            this.confirmSelectedPo();
+                        }
+                    }else{
+                        $.notify('No PO Data Found','error');
+                    }
+
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+        },
+        onPOSearch(search, loading) {
+            if (search.length) {
+                loading(true);
+                axios
+                    .get(`/commercial/export/export-entry/po_list/${this.fields.lc_type}/${search}`)
+                    .then((response) => {
+                        this.pos = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        getPOData(elc_id = '') {
+
+            if(this.po_id)
+            {
+                let po_data = this.pos.filter((po) => {
+                        return parseInt(po.po_id) == parseInt(this.po_id);
+                    })[0];
+                this.checkedLC = po_data.contract_id;
+
+                this.invoice_info(po_data.contract_id);
+                this.getPoList();
+
+            }else{
+                this.checkedLC = elc_id ? elc_id : '';
+                this.invoice_info(this.checkedLC);
+                this.getPoList();
+            }
+
         },
         onSearch(search, loading) {
             if (search.length) {
@@ -2711,73 +2781,16 @@ export default {
         },
 
         getFileData() {
-            this.pos = [];
-            this.po_id = "";
+            this.reset_form();
             this.lc_list = [];
-            this.ports = [];
-            this.country_dccodes = [];
-            this.shipping_documents = [];
-            this.po_list = [];
-            this.checkedPO = [];
-            this.parties = [];
-            this.contacts = [];
-            this.po_size_group={};
-            this.po_index="";
             this.checkedLC = "";
-            this.checkedParty = "";
-            this.fields.po_list = [];
-            this.fields.invoice_no = "";
-            this.fields.invoice_date = "";
-            this.fields.exp_no = "";
-            this.fields.exp_date = "";
-            this.fields.ship_mode_id = "";
-            this.fields.port_of_loading = "";
-            this.fields.inco_term_id = "";
-            this.fields.buyer_id = "";
-            this.fields.buyer = "";
-            this.fields.bank = "";
-            this.fields.buyer_bank = "";
-            this.fields.country_id = "";
-            this.fields.mr_port_id = "";
-            this.fields.country_dccode_id = "";
-            this.fields.cm_shipping_documents_id = "";
-            this.fields.elc_id = "";
-            this.fields.elc_no = "";
-            this.fields.elc_date = "";
-            this.fields.lc_open_bank_id = "";
-            this.fields.item = "";
-            this.fields.fabric_description = "";
-            this.fields.garment_description = "";
-            this.fields.notify_party_id = "";
-            this.fields.notify_party_contact_id = [];
-            this.fields.notify_party_name = "";
-            this.fields.notify_party_address = "";
-            this.fields.delivery_address_id = "";
-            this.fields.warehouse_address_id = "";
-            this.fields.total_po_qty = 0;
-            this.fields.total_export_qty = 0;
-            this.fields.total_invoice_qty = 0;
-            this.fields.total_invoice_value = 0;
-            this.fields.invoice_value = 0;
-            this.fields.total_discount_amount= 0;
-            this.fields.pli_discount_amount= 0;
-            this.fields.spl_discount_amount= 0;
-            this.fields.inspection_charge=0;
-            this.fields.pli_discount=0;
-            this.fields.spl_discount=0;
-            this.fields.size_group_status=0;
-            this.fields.io_no = "";
-
             axios
                 .get(
-                    `/commercial/export/export-entry/file_information/${this.fields.file_id}`
+                    `/commercial/export/export-entry/file_information/${this.fields.lc_type}/${this.fields.file_id}`
                 )
                 .then((response) => {
-                    if (response.data.lc_list.length) {
-                        // this.fields.invoice_no = response.data.invoice_no;
-                        this.fields.invoice_date = response.data.invoice_date;
-                        this.fields.exp_date = response.data.exp_date;
-                        this.lc_list = response.data.lc_list;
+                    if (Object.values(response.data).length) {
+                        this.lc_list = Object.values(response.data);
                         this.lcDataModal = true;
                     } else {
                         $.notify("No ELC Data Found", "error");
@@ -2790,6 +2803,7 @@ export default {
         },
 
         save() {
+
             let count = 0;
             if(parseInt(this.fields.buyer_id) !== 51)
             {
@@ -2805,16 +2819,18 @@ export default {
 
             if(parseInt(count) === 0)
             {
+                this.btnloader = true;
                 axios
                 .post("/commercial/export/export-entry/store", this.fields)
                 .then((res) => {
-                    if (res.data.status === true) {
+                    this.btnloader = false;
+                    $.notify(res.data.message, res.data.type);
+                    if (res.data.type === 'success') {
                         this.filteredData.unshift(res.data.value);
-                        $.notify(
-                            res.data.message,
-                            res.data.status === true ? "success" : "error"
-                        );
+                        this.invoice_no = res.data.value.invoice_no;
                         this.dialog = false;
+                        this.invoiceModal = true;
+
                     } else {
                         this.errors = res.data.errors;
                     }
@@ -2828,8 +2844,11 @@ export default {
 
         },
         editItem(data, k) {
-            // console.log(data);
+            this.btnloader = false;
+            this.invoiceModal=false;
             this.loader = true;
+            this.po_id = "";
+            this.pos = [];
             this.lc_list = [];
             this.ports = [];
             this.po_list = [];
@@ -2840,9 +2859,10 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
-            this.checkedLC = data.cm_sales_contract_id;
+            this.checkedLC = parseInt(data.lc_type) === 1 ? data.cm_sales_contract_id : data.contract_pi_id;
             this.fields = {
                 id: data.id,
+                lc_type: parseInt(data.lc_type),
                 file_id: data.file_id,
                 file_no: data.file_no,
                 invoice_no: data.invoice_no,
@@ -2860,7 +2880,8 @@ export default {
                 elc_id: data.cm_sales_contract_id,
                 elc_no: data.elc_no,
                 elc_date: data.elc_date,
-                item: "",
+                contract_pi_id: data.contract_pi_id,
+                item: data.item,
                 fabric_description: "",
                 garment_description: "",
                 notify_party_id: data.notify_party_id,
@@ -2870,9 +2891,9 @@ export default {
                 cm_shipping_documents_id: data.cm_shipping_documents_id,
                 warehouse_address_id: data.warehouse_address_id,
                 delivery_address_id: data.delivery_address_id,
-                total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
-                total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
-                total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(2),
+                total_po_qty: data.total_po_qty,
+                total_export_qty: data.total_export_qty,
+                total_invoice_qty: data.total_invoice_qty,
                 total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
                 invoice_value: parseFloat(data.invoice_value).toFixed(2),
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
@@ -2903,24 +2924,6 @@ export default {
                     console.log(error);
                     this.errors = true;
                 });
-
-            try {
-                axios
-                    .get("/commercial/export/export-entry/edit/" + data.id)
-                    .then((response) => {
-                        this.checkedPO = response.data.checked_po_list;
-                        this.fields.notify_party_contact_id =
-                            response.data.notify_party_contacts;
-                        this.po_list = response.data.po_list;
-                        this.confirmSelectedPo();
-                        setTimeout(() => {
-                            this.loader = false;
-                        }, 500);
-                    });
-            } catch (e) {
-                console.log(e);
-            }
-
 
 
             if (
@@ -2993,62 +2996,113 @@ export default {
             this.modalTitle = `Edit Invoice No. ${data.invoice_no} Data`;
             this.errors = {};
             this.editIndex = k;
+
+            axios.get("/commercial/export/export-entry/edit/" + data.id)
+                    .then((response) => {
+                        this.checkedPO = response.data.checked_po_list;
+                        this.fields.notify_party_contact_id = response.data.notify_party_contacts;
+                        this.po_list = response.data.po_list;
+                        this.confirmSelectedPo();
+                        setTimeout(() => {
+                            this.loader = false;
+                        }, 500);
+                    });
+
+            setTimeout(() => {
+                axios
+                .get(
+                    `/commercial/export/export-entry/po_information/${parseInt(this.fields.lc_type)}/${parseInt(this.checkedLC)}`
+                )
+                .then((response) => {
+
+                    if(Object.values(response.data.po_list).length > 0)
+                    {
+                        Object.values(response.data.po_list).forEach((item) => {
+                            this.po_list.push(item);
+                        });
+                    }else{
+                        console.log('No more po data');
+                    }
+
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+            }, 500);
         },
         update() {
-            axios
-                .put(
-                    "/commercial/export/export-entry/update/" + this.fields.id,
-                    this.fields
-                )
-                .then((res) => {
-                    if (res.data.status === true) {
-                        var k = this.editIndex;
-                        this.filteredData[k].invoice_date = res.data.value.invoice_date;
-                        this.filteredData[k].exp_no = res.data.value.exp_no;
-                        this.filteredData[k].exp_date = res.data.value.exp_date;
-                        this.filteredData[k].elc_no = res.data.value.elc_no;
-                        this.filteredData[k].elc_date = res.data.value.elc_date;
-                        this.filteredData[k].ship_mode_id =
-                            res.data.value.ship_mode_id;
-                        this.filteredData[k].inco_term_id =
-                            res.data.value.inco_term_id;
-                        this.filteredData[k].country_id =
-                            res.data.value.country_id;
-                        this.filteredData[k].item = res.data.value.item;
-                        this.filteredData[k].fabric_description =
-                            res.data.value.fabric_description;
-                        this.filteredData[k].garment_description =
-                            res.data.value.garment_description;
-                        this.filteredData[k].mr_port_id =
-                            res.data.value.mr_port_id;
-                        this.filteredData[k].total_po_qty =
-                            res.data.value.total_po_qty;
-                        this.filteredData[k].total_export_qty =
-                            res.data.value.total_export_qty;
-                        this.filteredData[k].total_invoice_qty =
-                            res.data.value.total_invoice_qty;
-                        this.filteredData[k].total_invoice_value =
-                            res.data.value.total_invoice_value;
-                        this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
-                        this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
-                        this.filteredData[k].size_group_status = res.data.value.size_group_status;
-                        this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
-                        this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
-                        this.filteredData[k].io_no = res.data.value.io_no;
+            let count = 0;
+            if(parseInt(this.fields.buyer_id) !== 51)
+            {
+                if (this.fields.po_list.length > 0) {
+                    Object.values(this.fields.po_list).forEach((item) => {
+                        if(!item.unit_id)
+                        {
+                            count++;
+                        }
+                    });
+                }
+            }
 
-                        $.notify(
-                            res.data.message,
-                            res.data.status === true ? "success" : "error"
-                        );
-                        this.dialog = false;
-                        this.editIndex = "";
-                    } else {
-                        this.errors = res.data.errors;
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
+            if(parseInt(count) === 0)
+            {
+                this.btnloader = true;
+                axios
+                    .put(
+                        "/commercial/export/export-entry/update/" + this.fields.id,
+                        this.fields
+                    )
+                    .then((res) => {
+                        this.btnloader = false;
+                        $.notify(res.data.message,res.data.type);
+                        if (res.data.type === 'success') {
+                            var k = this.editIndex;
+                            this.filteredData[k].invoice_date = res.data.value.invoice_date;
+                            this.filteredData[k].exp_no = res.data.value.exp_no;
+                            this.filteredData[k].exp_date = res.data.value.exp_date;
+                            this.filteredData[k].elc_no = res.data.value.elc_no;
+                            this.filteredData[k].elc_date = res.data.value.elc_date;
+                            this.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
+                            this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
+                            this.filteredData[k].inco_term_id = res.data.value.inco_term_id;
+                            this.filteredData[k].country_id = res.data.value.country_id;
+                            this.filteredData[k].item = res.data.value.item;
+                            this.filteredData[k].fabric_description = res.data.value.fabric_description;
+                            this.filteredData[k].garment_description = res.data.value.garment_description;
+                            this.filteredData[k].mr_port_id = res.data.value.mr_port_id;
+                            this.filteredData[k].total_po_qty = res.data.value.total_po_qty;
+                            this.filteredData[k].total_export_qty = res.data.value.total_export_qty;
+                            this.filteredData[k].total_invoice_qty = res.data.value.total_invoice_qty;
+                            this.filteredData[k].total_invoice_value = res.data.value.total_invoice_value;
+                            this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
+                            this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
+                            this.filteredData[k].size_group_status = res.data.value.size_group_status;
+                            this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
+                            this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
+                            this.filteredData[k].io_no = res.data.value.io_no;
+                            this.filteredData[k].notify_party_id = res.data.value.notify_party_id;
+                            this.filteredData[k].delivery_address_id = res.data.value.delivery_address_id;
+                            this.filteredData[k].invoice_value = res.data.value.invoice_value;
+                            this.filteredData[k].total_discount_amount = res.data.value.total_discount_amount;
+                            this.filteredData[k].pli_discount_amount = res.data.value.pli_discount_amount;
+                            this.filteredData[k].spl_discount_amount = res.data.value.spl_discount_amount;
+                            this.filteredData[k].inspection_charge = res.data.value.inspection_charge;
+                            this.filteredData[k].pli_discount = res.data.value.pli_discount;
+                            this.filteredData[k].spl_discount = res.data.value.spl_discount;
+                            this.filteredData[k].size_group_status = res.data.value.size_group_status;
+                            this.dialog = false;
+                            this.editIndex = "";
+                        } else {
+                            this.errors = res.data.errors;
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            }else{
+                $.notify('Please update red marked row of po production unit','error');
+            }
+
         },
 
         viewItem(data) {
@@ -3196,12 +3250,11 @@ export default {
                     })[0];
                     this.fields.po_list.push(po_data);
                 });
+                console.log(this.fields.po_list);
                 if (this.fields.po_list.length > 0) {
                     this.fields.item = this.fields.po_list[0].item;
-                    this.fields.fabric_description =
-                        this.fields.po_list[0].fabric_description;
-                    this.fields.garment_description =
-                        this.fields.po_list[0].garment_description;
+                    this.fields.fabric_description = this.fields.po_list[0].fabric_description;
+                    this.fields.garment_description = this.fields.po_list[0].garment_description;
                 }
 
                 this.calculateTotalValue();
@@ -3218,36 +3271,9 @@ export default {
             this.fields.total_discount_amount = invoice_value > 0 && inspection_charge > 0 ? parseFloat(invoice_value * (inspection_charge/100)).toFixed(2) : 0;
             this.fields.total_invoice_value = parseFloat(invoice_value - this.fields.total_discount_amount).toFixed(2);
         },
-        // calculateDiscountValue(){
 
-        //     let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
-
-        //     if (this.fields.po_list.length > 0) {
-        //         Object.values(this.fields.po_list).forEach((item) => {
-        //             if(item.invoice_qty && item.upx)
-        //             {
-        //                 let value = 0;
-        //                 let discount_amount = 0;
-        //                 value =
-        //                     (item.upx
-        //                         ? parseFloat(item.upx)
-        //                         : 0) *
-        //                     (item.invoice_qty
-        //                         ? parseFloat(item.invoice_qty)
-        //                         : 0);
-        //                 discount_amount = (value * discount).toFixed(2);
-        //                 item.value = (value - discount_amount).toFixed(2);
-        //                 item.discount_amount = discount_amount;
-        //             }
-
-        //         });
-        //     }
-        //     this.calculateTotalValue();
-
-        // },
         calculateValue(index, type) {
             let value = 0;
-            // let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
             let discount_amount = 0;
             if (type === 1) {
                 if (this.fields.po_list[index].invoice_qty) {
@@ -3263,19 +3289,7 @@ export default {
                             "error"
                         );
                     }
-                    // else if (
-                    //     parseFloat(this.fields.po_list[index].invoice_qty) >
-                    //         0 &&
-                    //     parseFloat(this.fields.po_list[index].invoice_qty) >
-                    //         parseFloat(this.fields.po_list[index].po_qty)
-                    // ) {
-                    //     this.fields.po_list[index].invoice_qty =
-                    //         this.fields.po_list[index].po_qty;
-                    //     $.notify(
-                    //         "Invoice quantity must be less than or equal to order quantity",
-                    //         "error"
-                    //     );
-                    // }
+
                     value =
                         (this.fields.po_list[index].upx
                             ? parseFloat(this.fields.po_list[index].upx)
@@ -3283,8 +3297,6 @@ export default {
                         (this.fields.po_list[index].invoice_qty
                             ? parseFloat(this.fields.po_list[index].invoice_qty)
                             : 0);
-                    // discount_amount = (value * discount).toFixed(2);
-                    // value = value - discount_amount;
 
                 }
 
@@ -3299,20 +3311,14 @@ export default {
                             "error"
                         );
                     }
-                    // else if ( parseFloat(this.editRowData.invoice_qty) > 0 && parseFloat(this.editRowData.invoice_qty) >  parseFloat(this.editRowData.po_qty)) {
-                    //     this.editRowData.invoice_qty = this.editRowData.po_qty;
-                    //     $.notify(
-                    //         "Invoice quantity must be less than or equal to order quantity"
-                    //     );
-                    // }
+
                     value = (this.editRowData.upx
                             ? parseFloat(this.editRowData.upx)
                             : 0) *
                         (this.editRowData.invoice_qty
                             ? parseFloat(this.editRowData.invoice_qty)
                             : 0);
-                    // discount_amount = (value * discount).toFixed(2);
-                    // value = value - discount_amount;
+
                 }
                 this.editRowData.value = value.toFixed(2);
                 this.editRowData.discount_amount = discount_amount;
@@ -3348,9 +3354,9 @@ export default {
             let pli_discount = parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount)/100 : 0;
             let spl_discount = parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount)/100 : 0;
             this.fields.invoice_value = total_invoice_value.toFixed(2);
-            this.fields.total_po_qty = total_po_qty.toFixed(2);
-            this.fields.total_export_qty = total_export_qty.toFixed(2);
-            this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
+            this.fields.total_po_qty = total_po_qty;
+            this.fields.total_export_qty = total_export_qty;
+            this.fields.total_invoice_qty = total_invoice_qty;
             this.fields.pli_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(pli_discount)).toFixed(2);
             this.fields.spl_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(spl_discount)).toFixed(2);
             this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount) + parseFloat(this.fields.spl_discount_amount)).toFixed(2);
@@ -4018,5 +4024,14 @@ export default {
 }
 .c-table td{
     white-space:nowrap;
+}
+.custom-input-div{
+    border: 1px solid #d7dbda;
+    height: 35px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 10px;
 }
 </style>

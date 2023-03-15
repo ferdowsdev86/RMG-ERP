@@ -6374,10 +6374,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -201394,6 +201394,20 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/reports/canada_customs_invoice/" + _vm.data.export_master_id,
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
   })])])])]), _vm._v(" "), _c("h4", {
     staticClass: "text-center"
   }, [_vm._v("Canada Customs Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
@@ -201645,7 +201659,7 @@ var render = function render() {
         "font-weight": "600",
         "font-size": "10px"
       }
-    }, [_vm._v("\n                                                            " + _vm._s(po_data.clr_code) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                            " + _vm._s(_vm.data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code) + "\n                                                        ")]), _vm._v(" "), _c("td", {
       staticStyle: {
         width: "50%",
         "font-weight": "600",
@@ -202214,51 +202228,61 @@ var staticRenderFns = [function () {
     }
   }, [_c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("23. ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("If included in field 17\n                                                indicata amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                If included in field 17\n                                                indicate amount")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("24.")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("If not included in field\n                                                17 indicata amount")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                If not included in field\n                                                17 indicate amount")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("25.")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("Check ( If Applicable )")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("Check ( If Applicable )\n                                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(i) ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (i) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Transportation charges, expenses and Insurance from place of direct\n                                                shipment to Canada.\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(i)")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (i)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Transportation charges, expenses and Insurance from place of direct\n                                                shipment to Canada\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -202267,7 +202291,8 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("(i)")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Royalty payments or subsequent proceeds are paid or payable to the\n                                                purchaser\n                                                "), _c("p", {
     staticStyle: {
@@ -202281,50 +202306,60 @@ var staticRenderFns = [function () {
   })])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
-  }, [_vm._v("(ii) ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                (ii) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
       "border-right": "1px solid",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-bottom": "1px solid"
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                (ii)")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "border-right": "1px solid",
+      "border-bottom": "1px solid",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(ii)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid",
-      "border-bottom": "1px solid"
-    }
-  }, [_vm._v("\n                                                Cost for construction, erection and assembly incurred after importation\n                                                into Canada.\n                                            ")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "8px"
-    }
-  }, [_vm._v("(ii)")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "8px"
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n\n                                                The purchaser has supplied goods or services for use in the production\n                                                of these goods\n                                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(iii) ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Export packaging\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "8px",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("(iii)")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "8px",
-      "border-right": "1px solid"
+      "border-right": "1px solid",
+      "vertical-align": "baseline"
     }
   }, [_vm._v("\n                                                Export packaging\n                                            ")]), _vm._v(" "), _c("td", {
     staticStyle: {
@@ -361056,7 +361091,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 exports.i(__webpack_require__(/*! -!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../public/assets/css/print/commercial/B255E-print-report.css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css"), "");
 
 // module
-exports.push([module.i, "\r\n", ""]);
+exports.push([module.i, "", ""]);
 
 // exports
 
@@ -563001,8 +563036,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

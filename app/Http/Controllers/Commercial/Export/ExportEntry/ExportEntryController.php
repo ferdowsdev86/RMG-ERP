@@ -134,7 +134,8 @@ class ExportEntryController extends Controller
                         $po_collection = collect($po)->except([
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
-                            "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index","price_status","qty_changed"
+                            "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index",
+                            "price_status","qty_changed","old_price"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
@@ -325,10 +326,11 @@ class ExportEntryController extends Controller
         }
 
         $data->po_list = collect($export_po_list)->map(function ($po) use ($export_invoice,$exp_po_sizes,$exp_size_group,$packing_list) {
-            $po->old_price = $po->upx;
+            // $po->old_price = $po->upx;
+            $po->old_price = $po->selling_fob;
             $po->price_status = $po->upx == $po->selling_fob ? false : true;
-            $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
-            $po->upx = $po->upx == $po->selling_fob ? $po->upx : $po->selling_fob;
+            // $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
+            // $po->upx = $po->upx == $po->selling_fob ? $po->upx : $po->selling_fob;
             $po->upx_uom = 'Pcs';
             $po->order_uom = 'Pcs';
             $po->item = $export_invoice->item;

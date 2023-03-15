@@ -6,7 +6,7 @@
 
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
                         @php
-                            if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                            if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                             {
                                 $totalCol = (count($input['columns']) + count($wash_columns)) - 1;
                             }else{
@@ -35,9 +35,9 @@
                             </tr>
                             @endif
                         @endif
-                        @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                        @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                             <tr>
-                                @if($input['report_type'] == 'order_details')
+                                @if($input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect')
                                 <td class="text-left" colspan="2"><b>Total Order: {{ $total_order }}</b></td>
                                 <td></td>
                                 @endif
@@ -62,7 +62,7 @@
                         <tr>
                             <th style="border:1px solid #ccc !important;">SL</th>
                             @foreach($input['columns'] as $col)
-                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                                 @if($col['name'] != 'wash_type')
                                 <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
                                 @endif
@@ -82,7 +82,7 @@
                             <?php //dd($d); ?>
                             <tr>
                                 <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
-                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'style_details')
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
                                     @foreach($input['columns'] as $col)
                                         @if($col['name'] != 'wash_type')
                                         <td style="border:1px solid #ccc !important;">

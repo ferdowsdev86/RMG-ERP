@@ -1009,7 +1009,7 @@ export default {
             if (search.length) {
                 loading(true);
                 axios
-                    .get(`/merch/contract-pi-sc-list/${search}`)
+                    .get(`/merch/contract-pi-sc-list?search_text=${encodeURIComponent(search)}`)
                     .then((response) => {
                         this.sc_list = response.data;
                     })

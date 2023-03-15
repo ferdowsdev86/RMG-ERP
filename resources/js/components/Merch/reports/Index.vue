@@ -54,6 +54,8 @@
                                                         fields.report_type ==
                                                             'order_details' ||
                                                         fields.report_type ==
+                                                            'pcd_incorrect' ||
+                                                        fields.report_type ==
                                                             'order_po_details' ||
                                                         fields.report_type ==
                                                             'shipment_schedule'
@@ -491,6 +493,8 @@
                                             fields.report_type !=
                                                 'order_details' &&
                                             fields.report_type !=
+                                                'pcd_incorrect' &&
+                                            fields.report_type !=
                                                 'shipment_schedule' &&
                                             fields.report_type !=
                                                 'order_po_details'
@@ -866,6 +870,7 @@ export default {
                 { key: "Order Details", value: "order_details" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
+                { key: "PCD Incorrect", value: "pcd_incorrect" },
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
@@ -1233,6 +1238,34 @@ export default {
                     { sl: 17, name: "wash_type" },
                     { sl: 18, name: "total_fob" },
                     { sl: 19, name: "sah" },
+                ];
+            }  else if (this.fields.report_type === "pcd_incorrect") {
+                this.brandSection = true;
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "unit" },
+                    { sl: 2, name: "order_no" },
+                    { sl: 3, name: "file_no" },
+                    { sl: 4, name: "sales_contract_no" },
+                    { sl: 5, name: "buyer" },
+                    { sl: 6, name: "brand" },
+                    { sl: 7, name: "style" },
+                    { sl: 8, name: "season" },
+                    { sl: 9, name: "order_qty" },
+                    { sl: 10, name: "month_year" },
+                    { sl: 11, name: "pcd_date" },
+                    { sl: 12, name: "ex_factory_date" },
+                    { sl: 13, name: "smv" },
+                    { sl: 14, name: "cm" },
+                    { sl: 15, name: "wash_cm" },
+                    { sl: 16, name: "wash_type" },
+                    { sl: 17, name: "total_fob" },
+                    { sl: 18, name: "sah" },
                 ];
             } else if (this.fields.report_type === "order_po_details") {
                 this.brandSection = true;

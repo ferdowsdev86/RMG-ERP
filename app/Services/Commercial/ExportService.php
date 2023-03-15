@@ -28,15 +28,14 @@ class ExportService
                 ->where('epo.export_master_id', $id)
                 ->get();
 
-
-
-
                 if (count($export_child_po) > 0) {
                     foreach ($export_child_po as $po) {
                         if($po->invoice_qty && $po->upx)
                         {
+
                             $value = 0;
-                            $unit_price               = $po->selling_fob;
+                            $unit_price               = $po->upx;
+                            // $unit_price               = $po->selling_fob;
                             $old_unit_price           = $po->upx;
                             $value                    = number_format(($po->selling_fob ? $po->selling_fob : 0) * ($po->invoice_qty ? $po->invoice_qty : 0),2,'.','');
                             $total_po_qty             += $po->po_qty;
@@ -46,11 +45,10 @@ class ExportService
                             ExportChildPOInfo::findOrFail($po->id)->update([
                                 'unit_price' => $unit_price,
                                 'value' => $value,
-                                'old_unit_price' => $old_unit_price,
+                                'old_price' => $old_unit_price,
                                 'clr_code' => $getColor[$po->clr_id] ?? null,
                             ]);
                         }
-
                     };
                     $pli_discount = $export_master->pli_discount > 0 ? $export_master->pli_discount/100 : 0;
                     $spl_discount = $export_master->spl_discount > 0 ? $export_master->spl_discount/100 : 0;

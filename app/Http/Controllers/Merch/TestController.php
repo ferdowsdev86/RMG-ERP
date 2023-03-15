@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->poSizeIssue();
+        return $this->piDetails();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();

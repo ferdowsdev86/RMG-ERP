@@ -23,7 +23,7 @@ use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
-use DB;
+use DB, Response;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 
@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->getBiostarData();
+        return $this->punchManualDownload();
         return "";
     }
 
@@ -5335,6 +5335,67 @@ class TestXYZController extends Controller
         
         dd($d);
 
+    }
+
+    public function punchManualDownload()
+    {
+        $date = '2023-03-14';
+        $unit = 8;
+        if($unit == 1){
+            $connection = 'mbmface';
+            $units = [1,4,5];
+        }else{
+            $connection = 'cewface';
+            $units = [8];
+        }
+        
+        $getEmployee = DB::table('hr_as_basic_info')
+            // ->whereIn('as_unit_id', $units)
+            ->pluck('as_rfid_code', 'associate_id');
+        $getData = DB::connection($connection)
+            ->table('iclock_transaction')
+            ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id')
+            ->where('punch_time', 'like', $date.'%')
+            ->get();
+
+        $content = '';
+        if($unit == 1){
+            $content = 'Department,Name,Card No,Date,Time'.PHP_EOL;
+            foreach ($getData as $key => $value) {
+                $rfid = $getEmployee[$value->user_id]??'';
+                if($rfid != null){
+                    $date = date('Y/m/d', strtotime($value->punch_time));
+                    $time = date('H:i:s', strtotime($value->punch_time));
+                    $dataAtt = ',,'.$rfid.','.$date.','.$time.PHP_EOL;
+                    $content .= $dataAtt;
+                }
+            }
+        }else{
+            $content = 'Department Name Card No Date Time'.PHP_EOL;
+            foreach ($getData as $key => $value) {
+                $rfid = $getEmployee[$value->user_id]??'';
+                if($rfid != null){
+                    $date = date('Y/m/d', strtotime($value->punch_time));
+                    $time = date('H:i:s', strtotime($value->punch_time));
+                    $dataAtt = '  '.$rfid.' '.$date.' '.$time.PHP_EOL;
+                    $content .= $dataAtt;
+                }
+            }
+        }
+        
+        
+        // file name that will be used in the download
+        $fileName = $connection.'-'.$date.".txt";
+
+        // use headers in order to generate the download
+        $headers = [
+          'Content-type' => 'text/plain', 
+          'Content-Disposition' => sprintf('attachment; filename="%s"', $fileName),
+          'Content-Length' => strlen($content)
+        ];
+
+        return Response::make($content, 200, $headers);
+        dd($d);
     }
 } 
 

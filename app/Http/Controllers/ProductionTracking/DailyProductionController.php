@@ -53,8 +53,8 @@ class DailyProductionController extends Controller
                 ->get()
                 ->keyBy('id');
             $getTarget = collect($getTarget)->map(function($q)use($floor, $line){
-                $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name'];
-                $q->line_name = $line[$q->hr_line_id]['hr_line_name'];
+                $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
+                $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
                 return $q;
             });
             // dd($getTarget);
@@ -87,7 +87,8 @@ class DailyProductionController extends Controller
                 // if($pro->where('status', $status)->pluck('prod_qty')->first() == null){
                 //     $p->id = null;
                 // }
-                $p->remaining_qty = $p->clr_qty - $poWiseProd[$p->po_id]??0;
+                $prodQty = $poWiseProd[$p->po_id]??0;
+                $p->remaining_qty = $p->clr_qty - $prodQty;
                 $p->washing_status = $pro->where('status', 'In')->pluck('washing_status')->first()??'';
                 return $p;
             });
@@ -178,8 +179,8 @@ class DailyProductionController extends Controller
             $color = material_color_by_id();
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
-            $start_date = date('Y-m-d', strtotime('-7 days'));
-            $end_date = date('Y-m-d', strtotime('+4 months'));
+            $start_date = date('Y-m-d', strtotime('-1 month'));
+            $end_date = date('Y-m-d', strtotime('+12 months'));
             $oprId = $request['input']['opr_id'];
             $getPoIds = [];
             if((int)$oprId == 2 || (int)$oprId == 3){

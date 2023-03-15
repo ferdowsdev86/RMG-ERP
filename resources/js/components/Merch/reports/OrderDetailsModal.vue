@@ -273,25 +273,13 @@
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
                                       <tr class="sticky-heading">
-                                          <th v-for="(
-                                                  col, key
-                                              ) in columnSequence"
-                                              :key="key"
-                                              class="capitalize cursor-pointer text-center bg-primary text-white">
-                                              <span
-                                                  v-html="columnName(col)"
-                                              ></span>
-                                              <!-- <span class="dataTables_filter">
-                                                  <i
-                                                      :class="
-                                                          sort.field ===
-                                                              col.name &&
-                                                          sort.desc
-                                                              ? 'las la-sort-amount-down'
-                                                              : 'las la-sort-amount-up'
-                                                      "
+                                          <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" :class="col.name === 'pcd_date' || col.name === 'ex_factory_date'?'width_date':''">
+                                              <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" v-html="columnName(col)" @click="sortBy(col.name)"></span>
+                                              <span v-else v-html="columnName(col)"></span>
+                                              <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" class="dataTables_filter" @click="sortBy(col.name)">
+                                                  <i :class="sort.field === col.name && sort.desc ? 'las la-sort-amount-down' : 'las la-sort-amount-up'"
                                                   ></i>
-                                              </span> -->
+                                              </span>
                                           </th>
                                       </tr>
                                   </thead>
@@ -302,8 +290,14 @@
                                       <tr v-for="(d, key) in resultda.data" :key="key">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
 
-                                                <p v-if="col.name === 'order_no' || col.name === 'po'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
+                                                <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
                                                       {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if=" col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
+                                                  {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if="col.name === 'lead_time'" style="cursor:pointer;" :class="d.lead_day < 20 || d.lead_day > 50?'text-red':''">
+                                                  {{ d[col.name] }}
                                                 </p>
                                                 <p v-else-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
                                                   {{ d[col.name] }}
@@ -420,21 +414,7 @@ export default {
         search_date_type: 'pcd',
         search_from_date: '',
         search_to_date: '',
-        columns: [{ sl: 1, name: "unit" },
-            { sl: 2, name: "order_no" },
-            { sl: 8, name: "style" },
-            { sl: 10, name: "order_qty" },
-            { sl: 11, name: "pcd_date" },
-            { sl: 12, name: "ex_factory_date" },
-            { sl: 13, name: "month_year" },
-            { sl: 14, name: "po" },
-            { sl: 15, name: "smv" },
-            { sl: 16, name: "sah" },
-            { sl: 17, name: "cm" },
-            { sl: 18, name: "cm_smv" },
-            { sl: 19, name: "total_fob" },
-            { sl: 20, name: "wash_cm" },
-            { sl: 21, name: "wash_type" }]
+        columns: []
       },
       urldata: "",
       order_data:{},
@@ -453,10 +433,9 @@ export default {
             { sl: 8, name: "style" },
             { sl: 9, name: "season" },
             { sl: 10, name: "order_qty" },
-            { sl: 11, name: "pcd_date" },
             { sl: 12, name: "ex_factory_date" },
             { sl: 13, name: "month_year" },
-            { sl: 14, name: "po" },
+            { sl: 14, name: "po_qty" },
             { sl: 15, name: "smv" },
             { sl: 16, name: "sah" },
             { sl: 17, name: "cm" },
@@ -464,7 +443,10 @@ export default {
             { sl: 19, name: "total_fob" },
             { sl: 20, name: "wash_cm" },
             { sl: 21, name: "wash_type" },
-            { sl: 22, name: "product" }]
+            { sl: 22, name: "lead_time" },
+            { sl: 23, name: "pcd_date" },
+            { sl: 24, name: "product" },
+            { sl: 25, name: "garment" }]
     };
   },
   computed: {
@@ -543,48 +525,52 @@ export default {
   },
   methods: {
     sortBy: function (field) {
-        $(".app-loader").show();
 
-          if (
-              [
-                  "year",
-                  "order_qty",
-                  "pcd_date",
-                  "ex_factory_date",
-                  "smv",
-                  "cm",
-                  "wash_cm",
-                  "total_fob",
-                  "sah",
-              ].includes(field)
-          ) {
-              this.sort.format = "digit";
-          } else {
-              this.sort.format = "text";
-          }
-
-        if (field == this.sort.field) {
-            this.sort.desc = !this.sort.desc;
-        } else {
-            this.sort.field = field;
-            this.sort.desc = true;
-        }
+      // $(".app-loader").show();
+      if ([
+            "year",
+            "order_qty",
+            "cm",
+            "total_fob",
+            "po_quantity",
+            "total_po",
+          ].includes(field)
+      ) {
+          this.sort.format = "digit";
+      } else {
+          this.sort.format = "text";
+      }
+      
+      if (field == this.sort.field) {
+          this.sort.desc = !this.sort.desc;
+      } else {
+          this.sort.field = field;
+          this.sort.desc = true;
+      }
+      this.fields.sortable = this.sort;
+      this.report_preview()
     },
     columnName(text) {
       if(text.name === 'cm_smv'){
         return 'CM/SMV';
       }else if(text.name === 'pcd_date'){
-        return 'Plann_Cut';
+        return 'PCD';
       }else if(text.name === 'ex_factory_date'){
         return 'Ex_factory';
       }else if(text.name === 'wash_cm'){
-        return 'W_CM';
+        return 'Wash_CM';
       }else if(text.name === 'wash_type'){
-        return 'W_Type';
+        return 'Wash_Type';
       }else if(text.name === 'month_year'){
         return 'mon_yr';
       }else if(text.name === 'order_qty'){
-        return 'order';
+        return 'QTY';
+      }else if(text.name === 'lead_time'){
+        return 'Lead_Time';
+      }else if(text.name === 'po_qty'){
+        return 'PO_QTY';
+      }else if(text.name === 'total_fob'){
+        return 'Total_FOB';
       }else{
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -691,6 +677,42 @@ export default {
     this.fields.month_year = this.serach_params.month_year;
     this.fields.from_month = this.serach_params.from_month;
     this.fields.to_month = this.serach_params.to_month;
+
+    if(typeof this.fields.month_year !== 'undefined' && this.fields.month_year !== null){
+      this.fields.columns = [
+      { sl: 2, name: "order_no" },
+      { sl: 8, name: "style" },
+      { sl: 10, name: "order_qty" },
+      { sl: 12, name: "ex_factory_date" },
+      { sl: 14, name: "po_qty" },
+      { sl: 15, name: "smv" },
+      { sl: 16, name: "sah" },
+      { sl: 17, name: "cm" },
+      { sl: 18, name: "cm_smv" },
+      { sl: 19, name: "total_fob" },
+      { sl: 20, name: "wash_cm" },
+      { sl: 21, name: "wash_type" },
+      { sl: 22, name: "lead_time" },
+      { sl: 23, name: "pcd_date" }];
+    }else{
+      this.fields.columns = [{ sl: 1, name: "unit" },
+      { sl: 2, name: "order_no" },
+      { sl: 8, name: "style" },
+      { sl: 10, name: "order_qty" },
+      { sl: 12, name: "ex_factory_date" },
+      { sl: 13, name: "month_year" },
+      { sl: 14, name: "po_qty" },
+      { sl: 15, name: "smv" },
+      { sl: 16, name: "sah" },
+      { sl: 17, name: "cm" },
+      { sl: 18, name: "cm_smv" },
+      { sl: 19, name: "total_fob" },
+      { sl: 20, name: "wash_cm" },
+      { sl: 21, name: "wash_type" },
+      { sl: 22, name: "lead_time" },
+      { sl: 23, name: "pcd_date" }];
+    }
+    
     // this.fields.columns = this.availcolumn;
     this.report_preview();
     // this.fields.excel = "download";
@@ -761,5 +783,9 @@ export default {
     -moz-hyphens: auto;
     -webkit-hyphens: auto;
     hyphens: auto;
+}
+.width_date{
+  width:100px;
+  display:inline-block;
 }
 </style>

@@ -62984,46 +62984,46 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           sl: 4,
           name: "sales_contract_no"
         }, {
-          sl: 7,
+          sl: 5,
           name: "buyer"
         }, {
-          sl: 8,
+          sl: 6,
           name: "brand"
         }, {
-          sl: 9,
+          sl: 7,
           name: "style"
         }, {
-          sl: 10,
+          sl: 8,
           name: "season"
         }, {
-          sl: 11,
+          sl: 9,
           name: "order_qty"
         }, {
-          sl: 12,
+          sl: 10,
           name: "month_year"
         }, {
-          sl: 13,
+          sl: 11,
           name: "pcd_date"
         }, {
-          sl: 14,
+          sl: 12,
           name: "ex_factory_date"
         }, {
-          sl: 15,
+          sl: 13,
           name: "smv"
         }, {
-          sl: 16,
+          sl: 14,
           name: "cm"
         }, {
-          sl: 17,
+          sl: 15,
           name: "wash_cm"
         }, {
-          sl: 18,
+          sl: 16,
           name: "wash_type"
         }, {
-          sl: 19,
+          sl: 17,
           name: "total_fob"
         }, {
-          sl: 20,
+          sl: 18,
           name: "sah"
         }];
       } else if (this.fields.report_type === "order_po_details") {

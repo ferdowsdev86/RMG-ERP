@@ -51,7 +51,7 @@ class ReportBuilderExport implements FromView, WithHeadingRow
 
         } else {
             $wash_columns = [];
-            if ($fields['input']['report_type'] == "style_details" || $fields['input']['report_type'] == "order_details" || $fields['input']['report_type'] == "shipment_schedule") {
+            if ($fields['input']['report_type'] == "style_details" || $fields['input']['report_type'] == "order_details" || $fields['input']['report_type'] == "pcd_incorrect" || $fields['input']['report_type'] == "shipment_schedule") {
                 $wash_types = collect($fields['data'])->pluck('wash_type')->filter()->unique()->values()->all();
                 if (count($wash_types) > 0) {
                     foreach ($wash_types as $item) {

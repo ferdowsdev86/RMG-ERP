@@ -126,6 +126,13 @@ class OrderController extends Controller
             $input["b_id"] = $input["mr_buyer_b_id"];
         }
         // $input["mr_buyer_b_id"] = $input["b_id"];
+        // check order month to pcd 
+        $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['order_year_month'].'-01')));
+        if($checkPcd > $input['pcd']){
+            $data['error_type'] = 'pcd';
+            $data['message'] = 'Your PCD date must be at least or above '.$checkPcd.', based on the order month';
+            return response()->json($data);
+        }
 
         DB::beginTransaction();
         try {
@@ -589,6 +596,15 @@ class OrderController extends Controller
         $input["order_year"] = $yearMonth[0];
         // return $input;
         // dd($input['product_no']);
+
+        $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['ord_year_month'].'-01')));
+        if($checkPcd > $input['pcd']){
+            $data['error_type'] = 'pcd';
+            $data['short_message'] = 'Your PCD date must be at least or above '.$checkPcd;
+            $data['message'] = 'Your PCD date must be at least or above '.$checkPcd.', based on the order month';
+            return response()->json($data);
+        }
+        // dd($data, $input);
         DB::beginTransaction();
         try {
             // get order
@@ -933,7 +949,8 @@ class OrderController extends Controller
                 return $monthName.' '.substr($data->order_year, -2);
             })
             ->editColumn("order_delivery_date", function ($data) {
-                return custom_short_date_format($data->order_delivery_date);
+                return date('Y-m-d', strtotime($data->order_delivery_date));
+                // return custom_short_date_format($data->order_delivery_date);
             })
             ->editColumn("fob", function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;

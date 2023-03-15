@@ -53610,7 +53610,7 @@ __webpack_require__.r(__webpack_exports__);
       //     this.singleBom.orderDetails[0].orderPo.push(new_row);
       //     setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
       // }
-      var orderDetails = singleBom.orderDetails[index];
+      var orderDetails = singleBom.orderDetails[0];
       var orderPos = orderDetails.orderPo;
       var orderPo = {};
 
@@ -53826,7 +53826,7 @@ __webpack_require__.r(__webpack_exports__);
     // totalGarmentsQty() {
     //     this.singleBoms.map((singleBom, index) => {
     //         let total_garments_qty = 0;
-    //         Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+    //         Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
     //
     //             if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
     //                 total_garments_qty += parseFloat(po.qty);
@@ -54064,7 +54064,7 @@ __webpack_require__.r(__webpack_exports__);
         var total_booking_qty = 0;
         var total_booking_value = 0;
         var total_garments_qty = 0;
-        Object.values(singleBom.orderDetails[index].orderPo).forEach(function (po) {
+        Object.values(singleBom.orderDetails[0].orderPo).forEach(function (po) {
           if (po.checked) {
             if (parseInt(po.qty) > 0 && po.color_name) {
               total_garments_qty += parseInt(po.qty);
@@ -54112,8 +54112,8 @@ __webpack_require__.r(__webpack_exports__);
         } // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
 
-        singleBom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-        singleBom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value);
+        singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+        singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
         _this3.totalGarmentQty += parseInt(singleBom.total_garments_qty); // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
         // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
         // {
@@ -54220,7 +54220,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.fields.buyer_id === '68') {
         var texes = [];
         axios.post('/merch/thread-consumption-data', {
-          clr_id: singleBom.orderDetails[index].orderPo[0].clr_id,
+          clr_id: singleBom.orderDetails[0].orderPo[0].clr_id,
           shade_id: s.shade_id,
           tex: s.tex,
           buyer_id: this.fields.buyer_id
@@ -54330,18 +54330,18 @@ __webpack_require__.r(__webpack_exports__);
   computed: {
     totalBookingQty: function totalBookingQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_booking_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_booking_qty;
       }, 0)));
     },
     totalBookingRequireQty: function totalBookingRequireQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_booking_require_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_booking_require_qty;
       }, 0)));
     },
     totalBookingValue: {
       get: function get() {
         return this.final_total_booking_value = parseFloat(this.singleBoms.reduce(function (total, singleBom, index) {
-          return parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value);
+          return parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value);
         }, 0.00)).toFixed(2);
       },
       set: function set(newValue) {
@@ -54426,7 +54426,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     addMoreRow: function addMoreRow(singleBom, index) {
-      var orderDetails = singleBom.orderDetails[index];
+      var orderDetails = singleBom.orderDetails[0];
       var orderPos = orderDetails.orderPo;
       var orderPo = {};
       var new_row;
@@ -54591,7 +54591,7 @@ __webpack_require__.r(__webpack_exports__);
     // totalGarmentsQty() {
     //     this.singleBoms.map((singleBom, index) => {
     //         let total_garments_qty = 0;
-    //         Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+    //         Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
     //
     //             if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
     //                 total_garments_qty += parseFloat(po.qty);
@@ -54829,7 +54829,7 @@ __webpack_require__.r(__webpack_exports__);
         var total_booking_qty = 0;
         var total_booking_value = 0;
         var total_garments_qty = 0;
-        Object.values(singleBom.orderDetails[index].orderPo).forEach(function (po) {
+        Object.values(singleBom.orderDetails[0].orderPo).forEach(function (po) {
           if (po.checked) {
             if (parseFloat(po.qty) > 0 && po.color_name) {
               total_garments_qty += parseFloat(po.qty);
@@ -54876,9 +54876,9 @@ __webpack_require__.r(__webpack_exports__);
 
         singleBom.total_garments_qty = total_garments_qty; // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
-        singleBom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-        singleBom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value);
-        _this3.totalGarmentQty += parseInt(singleBom.total_garments_qty); // this.totalBookingValue += parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value)
+        singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+        singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
+        _this3.totalGarmentQty += parseInt(singleBom.total_garments_qty); // this.totalBookingValue += parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value)
         // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
         // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
         // {
@@ -54985,7 +54985,7 @@ __webpack_require__.r(__webpack_exports__);
       if (this.fields.buyer_id === '68') {
         var texes = [];
         axios.post('/merch/thread-consumption-data', {
-          clr_id: singleBom.orderDetails[index].orderPo[0].clr_id,
+          clr_id: singleBom.orderDetails[0].orderPo[0].clr_id,
           shade_id: s.shade_id,
           tex: s.tex,
           buyer_id: this.fields.buyer_id
@@ -55095,18 +55095,18 @@ __webpack_require__.r(__webpack_exports__);
   computed: {
     totalBookingQty: function totalBookingQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_booking_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_booking_qty;
       }, 0)));
     },
     totalBookingRequireQty: function totalBookingRequireQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_booking_require_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_booking_require_qty;
       }, 0)));
     },
     totalBookingValue: {
       get: function get() {
         var total = this.singleBoms.reduce(function (total, singleBom, index) {
-          return parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value);
+          return parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value);
         }, 0.00);
         var extra = this.fields.total_booking_value > 0 ? parseFloat(this.fields.total_booking_value) - parseFloat(total) : parseFloat(0);
         return this.final_total_booking_value = parseFloat(extra + total).toFixed(2);
@@ -60827,7 +60827,7 @@ __webpack_require__.r(__webpack_exports__);
         var total_booking_qty = 0;
         var total_booking_value = 0;
         var total_garments_qty = 0;
-        Object.values(singleBom.orderDetails[index].orderPo).forEach(function (po) {
+        Object.values(singleBom.orderDetails[0].orderPo).forEach(function (po) {
           if (po.checked) {
             if (parseFloat(po.qty) > 0 && po.color_name) {
               total_garments_qty += parseFloat(po.qty);
@@ -60875,8 +60875,8 @@ __webpack_require__.r(__webpack_exports__);
         } // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
 
 
-        singleBom.orderDetails[index].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
-        singleBom.orderDetails[index].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);
+        singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
+        singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);
         _this6.totalGarmentQty += parseInt(singleBom.total_garments_qty); // singleBom.orderDetails[index].orderBom.total_booking_value = (parseFloat(singleBom.orderDetails[index].orderBom.total_booking_price) * parseInt(singleBom.orderDetails[index].orderBom.total_booking_qty)).toFixed(4);
         // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
         // {
@@ -60981,18 +60981,18 @@ __webpack_require__.r(__webpack_exports__);
     // },
     totalPiQty: function totalPiQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_pi_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_pi_qty;
       }, 0)));
     },
     totalBookingQty: function totalBookingQty() {
       return parseInt(Math.round(this.singleBoms.reduce(function (total, singleBom, index) {
-        return total + singleBom.orderDetails[index].orderBom.total_booking_qty;
+        return total + singleBom.orderDetails[0].orderBom.total_booking_qty;
       }, 0)));
     },
     totalPiValue: {
       get: function get() {
         return this.final_total_pi_value = parseFloat(this.singleBoms.reduce(function (total, singleBom, index) {
-          return parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_pi_value);
+          return parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_pi_value);
         }, 0.00)).toFixed(2);
       },
       set: function set(newValue) {
@@ -234023,7 +234023,7 @@ var render = function render() {
       }
     }, [_vm._v("Article ")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-4 color-panel"
-    }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                            Color\n                        ")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(singleBom.orderDetails[index].orderPo, function (color) {
+    }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                            Color\n                        ")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(singleBom.orderDetails[0].orderPo, function (color) {
       return _c("div", {
         staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-5"
       }, [color.clr_id ? [_c("input", {
@@ -234061,7 +234061,7 @@ var render = function render() {
               _vm.$set(color, "checked", $$c);
             }
           }, function ($event) {
-            return _vm.availableColorHandeler(singleBom.orderDetails[index].orderPo);
+            return _vm.availableColorHandeler(singleBom.orderDetails[0].orderPo);
           }]
         }
       }), _vm._v(" "), _c("label", {
@@ -234129,7 +234129,7 @@ var render = function render() {
       }, [_vm._v(" " + _vm._s(parseInt(singleBom.garments_qty)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-primary",
@@ -234160,7 +234160,7 @@ var render = function render() {
       }, [_vm._v("Remarks")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_vm._v("Tex\n                    ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading"
@@ -234560,7 +234560,7 @@ var render = function render() {
       }, [_vm._v("\n                            " + _vm._s(parseInt(singleBom.total_garments_qty)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-dark",
@@ -234850,7 +234850,7 @@ var render = function render() {
       }
     }, [_vm._v("Article ")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-4 color-panel"
-    }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                            Color\n                        ")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(singleBom.orderDetails[index].orderPo, function (color, idx) {
+    }, [_c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                            Color\n                        ")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(singleBom.orderDetails[0].orderPo, function (color, idx) {
       return _c("div", {
         key: color.clr_id + "-" + idx,
         staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-5"
@@ -234889,7 +234889,7 @@ var render = function render() {
               _vm.$set(color, "checked", $$c);
             }
           }, function ($event) {
-            return _vm.availableColorHandeler(singleBom.orderDetails[index].orderPo);
+            return _vm.availableColorHandeler(singleBom.orderDetails[0].orderPo);
           }]
         }
       }), _vm._v(" "), _c("label", {
@@ -234957,7 +234957,7 @@ var render = function render() {
       }, [_vm._v(" " + _vm._s(parseInt(singleBom.garments_qty)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-primary",
@@ -234988,7 +234988,7 @@ var render = function render() {
       }, [_vm._v("Remarks")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_vm._v("Tex\n                    ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading"
@@ -235392,7 +235392,7 @@ var render = function render() {
       }, [_vm._v("\n                            " + _vm._s(parseInt(singleBom.total_garments_qty)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center",
         attrs: {
-          colspan: singleBom.orderDetails[index].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-dark",
@@ -249959,7 +249959,7 @@ var render = function render() {
       }), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-primary",
@@ -249998,7 +249998,7 @@ var render = function render() {
       }, [_vm._v("Remarks")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading",
         attrs: {
-          colspan: singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_vm._v("Tex\n                    ")]), _vm._v(" "), _c("td", {
         staticClass: "text-center font-weight-bold sticky-heading"
@@ -250345,7 +250345,7 @@ var render = function render() {
       }, [_vm._v(" " + _vm._s(parseInt(singleBom.total_garments_qty)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
         staticClass: "text-center",
         attrs: {
-          colspan: singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount
+          colspan: singleBom.orderDetails[0].orderPo[0].totalTexCount
         }
       }, [_c("a", {
         staticClass: "font-weight-bold text-dark",

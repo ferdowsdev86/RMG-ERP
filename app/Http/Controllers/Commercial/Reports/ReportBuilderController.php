@@ -182,7 +182,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } 
+            }
 
             elseif ($input['report_type'] == 'proceeds_realization_certificate') {
                 $data = $this->proceeds_realization_certificate($input);
@@ -196,9 +196,9 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
-              
+
                 return response()->json($result);
-            } 
+            }
             elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
@@ -249,6 +249,18 @@ class ReportBuilderController extends Controller
                 $data = $this->import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'export_monitoring') {
+                $data = $this->export_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
@@ -1310,6 +1322,25 @@ class ReportBuilderController extends Controller
 
         return  $btb_master;
 
+    }
+
+    public function export_monitoring_report($input)
+    {
+
+        $buyers = DB::select("SELECT b.b_shortname as buyer,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
+        FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id) ORDER BY b.b_id ASC");
+        return  $buyers;
     }
 
     public function fund_position_summary($input)
@@ -2376,12 +2407,12 @@ class ReportBuilderController extends Controller
         )
         ->where('a.file_id', $input['file_id'])
         ->get();
-         
+
         return $data;
-      
+
 
     }
-    
+
     public function budgeting_and_forcasting_orders_report(Request $request)
     {
         $result['type'] = 'success';

@@ -20,7 +20,8 @@
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
-                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice'
+                                fields.report_type !== 'ldc' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type !== 'canada_customs_invoice' && fields.report_type !==
+                                    'export_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -184,8 +185,9 @@
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&
                                 fields.report_type !== 'budgeting_and_forcasting' &&
                                 fields.report_type !== 'import_vat_return'&&
-                                fields.report_type !== 'canada_customs_invoice' && 
-                                fields.report_type !== 'proceeds_realization_certificate'
+                                fields.report_type !== 'canada_customs_invoice' &&
+                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !==
+                                    'export_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -537,6 +539,7 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
+                                && fields.report_type !== 'export_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -991,6 +994,7 @@ export default {
                 },
 
                 { key: "Export Bill Receive", value: "export_bill_receive" },
+                { key: "Export Monitoring", value: "export_monitoring" },
                 {
                     key: "Export Bill Receive Summary",
                     value: "export_bill_receive_summary",
@@ -1177,7 +1181,7 @@ export default {
                     flag = true;
                 }
             }
-        
+
             // if (this.fields.report_type === "budgeting_and_forcasting") {
             //     if (!this.fields.from_month_year) {
             //         flag = false;
@@ -1668,6 +1672,11 @@ export default {
                     ];
                 this.fields.columns = this.availableColumn;
             }
+            if(this.fields.report_type ==='export_monitoring')
+            {
+                this.columnSection = false;
+            }
+
         },
         setFromDate() {
             if (this.fields.from_date) {

@@ -11,10 +11,10 @@
     }
     
     #example th:nth-child(2) input{
-      width: 95% !important;
+      width: 80px !important;
     }
     #example th:nth-child(4) input{
-      width: 95% !important;
+      width: 46px !important;
     }
     #example th:nth-child(3) select{
       width: 55px !important;
@@ -36,7 +36,7 @@
       width: 60px !important;
     }
     #example th:nth-child(11) input{
-      width: 95% !important;
+      width: 75px !important;
     }
     .text-warning {
         color: #c49090!important;
@@ -268,79 +268,7 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
       }
   });
 });
-
-
-$(document).on('click', '#itemBtn', function(event) {
-  $("#app-loader").show();
-  var curStep = jQuery(this).closest("#itemForm"),
-    curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
-    isValid = true;
-    
-  $(".form-group").removeClass("has-error");
-  for (var i = 0; i < curInputs.length; i++) {
-    if (!curInputs[i].validity.valid) {
-      isValid = false;
-      $(curInputs[i]).closest(".form-group").addClass("has-error");
-    }
-  }
-  var verb = 'POST';
-  var pageType = $("#page-type").val();
-  if(pageType === 'order-update'){
-    var orderId = $("#order-id").val();
-    var resQty = $("#res-quantity").val();
-    var poQty = $("#po-qty").val();
-    var orderQty = $("#order_qty").val();
-    if(parseFloat(poQty) > parseFloat(orderQty)){
-      $("#order_qty").notify('Total PO Quantity '+poQty, 'error');
-      $("#app-loader").hide();
-      return false;
-    }
-    if(($('#buyer-id').val()!= '140') && parseFloat(orderQty) > parseFloat(resQty)){
-      $("#order_qty").notify('Reservation balance '+resQty+' is less than order quantity', 'error');
-      $("#app-loader").hide();
-      return false;
-    }
-    var url = '/merch/orders/'+orderId;
-  }
-  
-  if (isValid){
-     $.ajax({
-        type: verb,
-        url: url,
-        data: curInputs.serialize(), // serializes the form's elements.
-        success: function(response)
-        {
-          $("#app-loader").hide();
-          // console.log(response)
-          $.notify(response.message, response.type);
-          if(response.type === 'success'){
-            setTimeout(function(){
-              window.location.href=response.url;
-            }, 1000);
-          } 
-        },
-        error: function (reject) {
-          $("#app-loader").hide();
-          if( reject.status === 400) {
-              var data = $.parseJSON(reject.responseText);
-              $.notify(data.message, data.type);
-          }else if(reject.status === 422){
-            var data = $.parseJSON(reject.responseText);
-            var errors = data.errors;
-            // console.log(errors);
-            for (var key in errors) {
-              var value = errors[key];
-              $.notify(value[0], 'error');
-            }
-             
-          }
-        }
-     });
-  }else{
-      $("#app-loader").hide();
-      $.notify("Some field are required", 'error');
-  }
-});
+// data table
 var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9,10];
@@ -525,6 +453,85 @@ $(document).ready(function(){
     }
   });
 }); 
+$(document).on('click', '#itemBtn', function(event) {
+  $("#app-loader").show();
+  var curStep = jQuery(this).closest("#itemForm"),
+    curInputs = curStep.find("input[type='text'], input[type='number'],input[type='hidden'],input[type='date'], input[type='month'],input[type='checkbox'],input[type='radio'],textarea,select"),
+    isValid = true;
+    
+  $(".form-group").removeClass("has-error");
+  for (var i = 0; i < curInputs.length; i++) {
+    if (!curInputs[i].validity.valid) {
+      isValid = false;
+      $(curInputs[i]).closest(".form-group").addClass("has-error");
+    }
+  }
+  var verb = 'POST';
+  var pageType = $("#page-type").val();
+  if(pageType === 'order-update'){
+    var orderId = $("#order-id").val();
+    var resQty = $("#res-quantity").val();
+    var poQty = $("#po-qty").val();
+    var orderQty = $("#order_qty").val();
+    if(parseFloat(poQty) > parseFloat(orderQty)){
+      $("#order_qty").notify('Total PO Quantity '+poQty, 'error');
+      $("#app-loader").hide();
+      return false;
+    }
+    if(($('#buyer-id').val()!= '140') && parseFloat(orderQty) > parseFloat(resQty)){
+      $("#order_qty").notify('Reservation balance '+resQty+' is less than order quantity', 'error');
+      $("#app-loader").hide();
+      return false;
+    }
+    var url = '/merch/orders/'+orderId;
+  }
+  
+  if (isValid){
+     $.ajax({
+        type: verb,
+        url: url,
+        data: curInputs.serialize(), // serializes the form's elements.
+        success: function(response)
+        {
+          $("#app-loader").hide();
+          // console.log(response)
+          $.notify(response.message, response.type);
+          if(response.type === 'success'){
+            setTimeout(function(){
+              // window.location.href=response.url;
+              $('.close').click();
+              dt.draw();
+            }, 1000);
+          }else{
+            if(typeof response.error_type !== 'undefined'){
+              if(response.error_type === 'pcd'){
+                $("#pcd").notify(response.short_message, response.type);
+              }
+            }
+          } 
+        },
+        error: function (reject) {
+          $("#app-loader").hide();
+          if( reject.status === 400) {
+              var data = $.parseJSON(reject.responseText);
+              $.notify(data.message, data.type);
+          }else if(reject.status === 422){
+            var data = $.parseJSON(reject.responseText);
+            var errors = data.errors;
+            // console.log(errors);
+            for (var key in errors) {
+              var value = errors[key];
+              $.notify(value[0], 'error');
+            }
+             
+          }
+        }
+     });
+  }else{
+      $("#app-loader").hide();
+      $.notify("Some field are required", 'error');
+  }
+});
 function showApprovalHistory(order_id,history_type) //
 {
     $("#right-modal-title").html('Order Costing Approval History');

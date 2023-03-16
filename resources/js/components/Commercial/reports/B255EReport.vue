@@ -18,7 +18,7 @@
                         <h4 class="text-center">B255E Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea">
-                            <div style="margin: 1in 0.75in;">
+                            <div style="padding-top:0.5in;padding-left:  0.5in;padding-right:0.5in;">
                                 <div class="d-flex justify-content-between">
                                     <div style="align-self: center;">
                                         <img src="/assets/images/canada_certificate_of_origin_1.gif" alt=""
@@ -74,7 +74,7 @@
                                                     SHIPMENT FROM {{ data.port_of_loading }}, BANGLADESH<br />
                                                     SHIPMENT TO: {{ data.discharge_port }} {{ data.country_name }} BY {{
                                                         data.ship_name }}<br />
-                                                    FEEDER VESSEL : {{ data.feeder_vessel }}
+                                                    FEEDER VESSEL : {{ data.feeder_vessel }} {{ data.feeder_voyage_no }}
                                                     <br />
                                                     BL NO: {{ data.bl_no }} DATE {{ data.bl_date }}
                                                 </td>
@@ -123,96 +123,6 @@
                                                     </span>
                                                 </td>
                                                 <td
-                                                    style="border-left: 1px solid black; vertical-align: baseline; text-align: center; font-size: 12px;">
-                                                </td>
-                                                <td
-                                                    style="border-left: 1px solid black; font-size: 12px; vertical-align: baseline;">
-
-                                                </td>
-                                            </tr>
-                                            <tr style="border: 1px solid black;">
-                                                <td style="font-size: 10px; vertical-align: baseline;">
-                                                </td>
-                                                <td
-                                                    style="font-size: 10px; border-left: 1px solid black; vertical-align: baseline;font-weight: 700;">
-                                                    <span style="font-size: 10px">
-                                                        STYLE:
-                                                        <span v-for="(clr_name, cl_key) in Object.values(
-                                                            data.clr_names
-                                                        )" :key="cl_key" style="font-size: 10px;">
-                                                            {{ clr_name }}
-                                                            <span style="font-size: 10px;" v-if="
-                                                                cl_key !=
-                                                                Object.keys(
-                                                                    data.clr_names
-                                                                )
-                                                                    .length -
-                                                                2 &&
-                                                                cl_key +
-                                                                1 !=
-                                                                Object.keys(
-                                                                    data.clr_names
-                                                                ).length
-                                                            ">,
-                                                            </span>
-                                                            <span v-else><span style="font-size: 10px;" v-if="
-                                                                Object.keys(
-                                                                    data.clr_names
-                                                                )
-                                                                    .length !=
-                                                                1 &&
-                                                                cl_key +
-                                                                1 !=
-                                                                Object.keys(
-                                                                    data.clr_names
-                                                                )
-                                                                    .length
-                                                            ">
-                                                                    &
-                                                                </span>
-                                                            </span>
-                                                        </span>;
-                                                        PO:
-                                                        <span v-for="(po_no, po_key) in Object.values(
-                                                            data.po_nos
-                                                        )" :key="po_key" style="font-size: 10px;">
-                                                            {{ po_no }}
-                                                            <span style="font-size: 10px;" v-if="
-                                                                po_key !=
-                                                                Object.keys(
-                                                                    data.po_nos
-                                                                )
-                                                                    .length -
-                                                                2 &&
-                                                                po_key +
-                                                                1 !=
-                                                                Object.keys(
-                                                                    data.po_nos
-                                                                ).length
-                                                            ">,
-                                                            </span>
-                                                            <span v-else><span style="font-size: 10px;" v-if="
-                                                                Object.keys(
-                                                                    data.po_nos
-                                                                )
-                                                                    .length !=
-                                                                1 &&
-                                                                po_key +
-                                                                1 !=
-                                                                Object.keys(
-                                                                    data.po_nos
-                                                                )
-                                                                    .length
-                                                            ">
-                                                                    &
-                                                                </span>
-                                                            </span>
-                                                        </span>;
-                                                        QTY: {{ data.total_inv_qty }}
-                                                        PCS
-                                                    </span>
-                                                </td>
-                                                <td
                                                     style="border-left: 1px solid black; vertical-align: baseline; text-align: center; font-size: 12px;font-weight: 700;">
                                                     "{{ fields.preference_criterion }}"
                                                 </td>
@@ -221,6 +131,27 @@
                                                     {{
                                                         data.invoice_no
                                                     }}
+                                                </td>
+                                            </tr>
+                                            <tr style="border: 1px solid black;"
+                                                v-for="(po_data, po_key) in Object.values(data.po_info)">
+                                                <td style="font-size: 10px; vertical-align: baseline;">
+                                                </td>
+                                                <td
+                                                    style="font-size: 10px; border-left: 1px solid black; vertical-align: baseline;font-weight: 700;">
+
+                                                    STYLE: {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code
+                                                    }}; PO: {{ po_data.po_no }}; QTY: {{ po_data.inv_qty }} PCS
+
+                                                </td>
+                                                <td
+                                                    style="border-left: 1px solid black; vertical-align: baseline; text-align: center; font-size: 12px;font-weight: 700;">
+
+                                                </td>
+                                                <td
+                                                    style="border-left: 1px solid black; font-size: 12px; vertical-align: baseline;font-weight: 700;">
+                                                    {{ po_key == 0 ? 'DATE : ' +
+                                                        data.invoice_date : null }}
                                                 </td>
                                             </tr>
                                             <tr style="border: 1px solid black;">
@@ -241,7 +172,7 @@
                                                 </td>
                                                 <td
                                                     style="border-left: 1px solid black; font-size: 12px; vertical-align: baseline;font-weight: 700;">
-                                                    DATE: {{ data.invoice_date }}
+
                                                 </td>
                                             </tr>
                                             <tr style="border: 1px solid black;">
@@ -522,8 +453,8 @@
                                                         BSF314 E
                                                     </div>
                                                     <div>
-                                                        <img src="/assets/images/canada_certificate_of_origin_2.gif"
-                                                            alt="" style="height: 25px;">
+                                                        <img src="/assets/images/canada_certificate_of_origin_2.gif" alt=""
+                                                            style="height: 25px;">
                                                     </div>
                                                 </div>
                                             </td>

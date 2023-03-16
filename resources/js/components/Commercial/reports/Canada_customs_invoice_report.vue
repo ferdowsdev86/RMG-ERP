@@ -12,18 +12,19 @@
                                         data-original-title="Print Report" style="font-size: 14px">
                                         <i class="las la-print"></i>
                                     </button>
-                                    <!-- <button type="button" class="btn btn-sm btn-info hidden-print" @click="excelDownload()"
-                                        data-toggle="tooltip" data-placement="top" title=""
-                                        data-original-title="Excel Download" style="font-size: 14px">
+
+                                    <a :href="'/commercial/reports/canada_customs_invoice/' + data.export_master_id"
+                                        class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top"
+                                        title="" data-original-title="Excel Download" style="font-size: 14px">
                                         <i class="fa fa-file-excel-o"></i>
-                                    </button> -->
+                                    </a>
                                 </div>
                             </div>
                         </div>
                         <h4 class="text-center">Canada Customs Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea">
-                            <div style="margin: 1in 0.75in;">
+                            <div style="padding-top: 0.5in;padding-right: 0.5in;padding-left: 0.5in;">
                                 <div style="margin: 0 20px">
                                     <div style="border: 1px solid black">
                                         <table style="width: 100%">
@@ -136,7 +137,7 @@
                                                             </td>
                                                             <td
                                                                 style="width: 50%; vertical-align: baseline; font-size: 8px;">
-                                                                <i class="fa fa-square-o" aria-hidden="true"></i>
+                                                                <i class="fa fa-check-square-o" aria-hidden="true"></i>
                                                                 Are Not Related
                                                             </td>
                                                         </tr>
@@ -197,7 +198,7 @@
                                                 <td
                                                     style="width: 50%; vertical-align: baseline; font-weight: 600; font-size: 10px;">
                                                     FROM {{ data.port_of_loading }}, BANGLADESH.<br />
-                                                    F.VESSEL : {{ data.feeder_vessel }}<br />
+                                                    F.VESSEL : {{ data.feeder_vessel }} {{ data.feeder_voyage_no }}<br />
                                                     BL NO. {{ data.bl_no }} DT. {{ data.bl_date }}
 
                                                 </td>
@@ -311,7 +312,8 @@
 
                                                         <tr>
                                                             <td style="width: 50%;font-weight: 600;  font-size: 10px;">
-                                                                {{ po_data.clr_code }}
+                                                                {{ data.mr_buyer_b_id == "68" ? po_data.pc9 : po_data.clr_code
+                                                                }}
                                                             </td>
                                                             <td style="width: 50%;font-weight: 600;  font-size: 10px;">
                                                                 {{ po_data.po_no }}
@@ -402,8 +404,8 @@
                                                 <td colspan="2" style="font-size: 8px;border-right: 1px solid;">
                                                     <table style="width: 100%">
                                                         <tr>
-                                                            <td style="width: 80%; font-size: 8px;text-align: initial;">
-                                                                Commerical Invoice No. {{
+                                                            <td style="width: 80%; font-size: 10px;text-align: initial;font-weight: 600;">
+                                                                Commercial Invoice No. {{
                                                                     data.invoice_no
                                                                 }}
                                                             </td>
@@ -444,7 +446,7 @@
                                                     {{ data.unit_address }}
                                                 </td>
                                                 <td
-                                                    style="width: 50%; border-left: 1px solid black; font-weight: 600; vertical-align: baseline; font-size: 10px;">
+                                                    style="width: 50%; border-left: 1px solid black; font-weight: 600; vertical-align: baseline; font-size: 10px;height: 80px;">
 
                                                 </td>
                                             </tr>
@@ -469,30 +471,39 @@
                                         </table>
                                         <table style="width: 100%;">
                                             <tr>
-                                                <td style="font-size: 8px;">23. </td>
-                                                <td style="font-size: 8px;border-right: 1px solid;">If included in field 17
-                                                    indicata amount</td>
-                                                <td style="font-size: 8px;">24.</td>
-                                                <td style="font-size: 8px;border-right: 1px solid;">If not included in field
-                                                    17 indicata amount</td>
-                                                <td style="font-size: 8px;">25.</td>
-                                                <td style="font-size: 8px;">Check ( If Applicable )</td>
+                                                <td style="font-size: 8px;vertical-align: baseline;">23. </td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;vertical-align: baseline;">
+                                                    If included in field 17
+                                                    indicate amount</td>
+                                                <td style="font-size: 8px;vertical-align: baseline;">24.</td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;vertical-align: baseline;">
+                                                    If not included in field
+                                                    17 indicate amount</td>
+                                                <td style="font-size: 8px;vertical-align: baseline;">25.</td>
+                                                <td style="font-size: 8px;vertical-align: baseline;">Check ( If Applicable )
+                                                </td>
                                             </tr>
                                             <tr>
-                                                <td style="font-size: 8px;border-bottom: 1px solid;">(i) </td>
                                                 <td
-                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;">
+                                                    style="font-size: 8px;border-bottom: 1px solid;vertical-align: baseline;">
+                                                    (i) </td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;vertical-align: baseline;">
                                                     Transportation charges, expenses and Insurance from place of direct
                                                     shipment to Canada.
                                                 </td>
-                                                <td style="font-size: 8px;border-bottom: 1px solid;">(i)</td>
                                                 <td
-                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;">
+                                                    style="font-size: 8px;border-bottom: 1px solid;vertical-align: baseline;">
+                                                    (i)</td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;vertical-align: baseline;">
                                                     Transportation charges, expenses and Insurance from place of direct
                                                     shipment to Canada
                                                 </td>
                                                 <td style="font-size: 8px;vertical-align: baseline;">(i)</td>
-                                                <td style="font-size: 8px;">
+                                                <td style="font-size: 8px;vertical-align: baseline;">
                                                     Royalty payments or subsequent proceeds are paid or payable to the
                                                     purchaser
                                                     <p style="text-align: center;"><i class="fa fa-square-o"
@@ -500,32 +511,38 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td style="font-size: 8px;border-bottom: 1px solid;">(ii) </td>
                                                 <td
-                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;">
+                                                    style="font-size: 8px;border-bottom: 1px solid;vertical-align: baseline;">
+                                                    (ii) </td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;vertical-align: baseline;">
                                                     Cost for construction, erection and assembly incurred after importation
                                                     into Canada.
                                                 </td>
-                                                <td style="font-size: 8px;border-bottom: 1px solid;">(ii)</td>
                                                 <td
-                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;">
+                                                    style="font-size: 8px;border-bottom: 1px solid;vertical-align: baseline;">
+                                                    (ii)</td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;border-bottom: 1px solid;vertical-align: baseline;">
                                                     Cost for construction, erection and assembly incurred after importation
                                                     into Canada.
                                                 </td>
-                                                <td style="font-size: 8px;">(ii)</td>
-                                                <td style="font-size: 8px;">
+                                                <td style="font-size: 8px;vertical-align: baseline;">(ii)</td>
+                                                <td style="font-size: 8px;vertical-align: baseline;">
 
                                                     The purchaser has supplied goods or services for use in the production
                                                     of these goods
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td style="font-size: 8px;">(iii) </td>
-                                                <td style="font-size: 8px;border-right: 1px solid;">
+                                                <td style="font-size: 8px;vertical-align: baseline;">(iii) </td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;vertical-align: baseline;">
                                                     Export packaging
                                                 </td>
-                                                <td style="font-size: 8px;">(iii)</td>
-                                                <td style="font-size: 8px;border-right: 1px solid;">
+                                                <td style="font-size: 8px;vertical-align: baseline;">(iii)</td>
+                                                <td
+                                                    style="font-size: 8px;border-right: 1px solid;vertical-align: baseline;">
                                                     Export packaging
                                                 </td>
                                                 <td style="font-size: 8px;"></td>
@@ -675,6 +692,4 @@ export default {
     mounted() { },
 };
 </script>
-<style scoped>
-@import "../../../../../public/assets/css/print/commercial/B255E-print-report.css";
-</style>
+<style scoped>@import "../../../../../public/assets/css/print/commercial/B255E-print-report.css";</style>

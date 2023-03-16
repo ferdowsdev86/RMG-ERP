@@ -11,10 +11,10 @@
     }
     
     #example th:nth-child(2) input{
-      width: 95% !important;
+      width: 80px !important;
     }
     #example th:nth-child(4) input{
-      width: 95% !important;
+      width: 46px !important;
     }
     #example th:nth-child(3) select{
       width: 55px !important;
@@ -36,7 +36,7 @@
       width: 60px !important;
     }
     #example th:nth-child(11) input{
-      width: 95% !important;
+      width: 75px !important;
     }
     .text-warning {
         color: #c49090!important;

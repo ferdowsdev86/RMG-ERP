@@ -37600,7 +37600,12 @@ __webpack_require__.r(__webpack_exports__);
       colspan2: 1
     };
   },
-  created: function created() {},
+  created: function created() {
+    if (this.report_data.stage === 'dm') {
+      this.colspan2 = !report_data.buyer ? 9 : 5;
+      this.colspan1 = 4;
+    }
+  },
   methods: {
     printReport: function printReport() {
       var base_url = window.location.origin;
@@ -39922,7 +39927,7 @@ __webpack_require__.r(__webpack_exports__);
         }
       }).then(function (response) {
         _this2.export_monitoring_data = [];
-        if (response.data.type === "success") {
+        if (response.data.status === "success") {
           _this2.export_monitoring_data = response.data;
           _this2.exportMonitoringReport = true;
         } else {
@@ -196185,13 +196190,14 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "12"
+      colspan: _vm.colspan2
     }
   }, [_c("h5", {
     staticStyle: {
       "font-weight": "bold",
       margin: "0",
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "text-align": "right"
     }
   }, [_vm._v("Export Monitoring " + _vm._s(_vm.report_data.stage) + " stage")])])]), _vm._v(" "), _vm.report_data.buyer ? [_c("tr", [_c("td", {
     staticStyle: {
@@ -196223,18 +196229,19 @@ var render = function render() {
     attrs: {
       colspan: _vm.colspan2
     }
-  })]), _vm._v(" "), _vm.report_data.stage === "dm" ? [!_vm.report_data.buyer ? void 0 : [_vm._m(0), _vm._v(" "), Object.values(_vm.report_data.files.length) > 0 ? [_vm._l(Object.values(_vm.report_data.files), function (file, i) {
-    return _vm._l(Object.values(file.invoices), function (invoice, j) {
+  })]), _vm._v(" "), _vm.report_data.stage === "dm" ? [!_vm.report_data.buyer ? void 0 : [_vm._m(0), _vm._v(" "), Object.values(_vm.report_data.invoice_data).length > 0 ? [_vm._l(_vm.report_data.invoice_data, function (invoices, i) {
+    return _vm._l(invoices, function (invoice, j) {
       return _c("tr", {
         key: i + "_" + j
       }, [j === 0 ? _c("td", {
         staticStyle: {
-          "text-align": "center"
+          "text-align": "center",
+          "vertical-align": "top !important"
         },
         attrs: {
-          rowspan: Object.values(file.invoices).length
+          rowspan: Object.values(invoices).length
         }
-      }, [_vm._v(_vm._s(file.file_no))]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(i))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "center"
         }
@@ -196265,7 +196272,52 @@ var render = function render() {
 var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("tr", [_c("td", [_c("b", [_vm._v("FILE NO.")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("INVOICE NO.")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("COUNTRY")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("QTY")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("PKG")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("VALUE")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DM")])]), _vm._v(" "), _c("td", [_c("b", [_vm._v("DP")])])]);
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "10%"
+    }
+  }, [_c("b", [_vm._v("FILE NO.")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "5%"
+    }
+  }), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("INVOICE NO.")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "25%"
+    }
+  }, [_c("b", [_vm._v("COUNTRY")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "10%"
+    }
+  }, [_c("b", [_vm._v("QTY")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "10%"
+    }
+  }, [_c("b", [_vm._v("PKG")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "15%"
+    }
+  }, [_c("b", [_vm._v("VALUE")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "15%"
+    }
+  }, [_c("b", [_vm._v("DM")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      width: "5%"
+    }
+  }, [_c("b", [_vm._v("DP")])])]);
 }];
 render._withStripped = true;
 

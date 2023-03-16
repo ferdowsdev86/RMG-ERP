@@ -1355,27 +1355,82 @@ class ReportBuilderController extends Controller
 
     public function export_monitoring_details_report(Request $request)
     {
-        $stage = $request->stage;
-        $buyer_id = $request->buyer_id;
-        $current_date = date('Y-m-d');
-        $export_invoices = DB::table('mbmcomm.export_master as e')
-        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
-        ->leftJoin('cm_file as f','e.file_id','f.id')
-        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
-        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country',
-        'e.total_invoice_qty as qty',DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
-        DB::raw("DATEDIFF($current_date,e.invoice_date) as days_count"))
-        ->when($stage == 'dm',function($q){
-            $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
-        })
-        ->when($buyer_id,function($q) use ($buyer_id){
-            $q->where('s.mr_buyer_b_id',$buyer_id);
-        })
-        ->orderBy('e.id','asc')
-        ->get();
+        $result = (object)[];
+        $result->status = 'error';
+        try {
+            $stage = $request->stage;
+            $buyer_id = $request->buyer_id;
+            $current_date = date('Y-m-d');
+            $export_invoices = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
+            ->leftJoin('cm_file as f','e.file_id','f.id')
+            ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country',
+            'e.total_invoice_qty as qty',DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) ctn_qty"),
+            DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
+            DB::raw("DATEDIFF('$current_date',e.invoice_date) as days_count"))
+            ->when($stage == 'dm',function($q){
+                $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
+            })
+            ->when($stage == 'xf',function($q){
+                $q->whereNotNull('e.ex_factory_date')->whereNull('e.vessel_sail');
+            })
+            ->when($stage == 'xbd',function($q){
+                $q->whereNotNull('e.vessel_sail')->whereNull('e.payment_inv_sd_date');
+            })
+            ->when($stage == 'sfp',function($q){
+                $q->whereNotNull('e.payment_inv_sd_date')->where('e.dad_status',2);
+            })
+            ->when($buyer_id,function($q) use ($buyer_id){
+                $q->where('s.mr_buyer_b_id',$buyer_id);
+            })
 
-        return response()->json($export_invoices);
+            ->orderBy('f.file_no','asc')
+            ->orderBy('e.id','asc')
+            ->get();
+            // dd($export_invoices);
+            $data = [];
+            $total_value = $total_qty = $total_ctn_qty = 0;
+            if($buyer_id)
+            {
+                $buyers = buyer_by_id();
+                $result->buyer = isset($buyers[$buyer_id]) ? $buyers[$buyer_id]->b_shortname : "";
+                $export_invoices = collect($export_invoices)->groupBy('file_no');
+                $counter = 1;
+                foreach ($export_invoices as $file_no => $invoices) {
+                    foreach ($invoices as $invoice) {
+                        $data[$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
+                        $counter++;
+                    }
+                }
+            }else{
+                $result->buyer = "";
+                $export_invoices = collect($export_invoices)->sortBy('b_id')->groupBy('buyer')->map(function($b,$buyer){
+                        return collect($b)->groupBy('file_no');
+                    });
+                foreach ($export_invoices as $buyer => $files) {
+                    $counter = 1;
+                    foreach ($files as $file_no =>  $invoices) {
+                        foreach ($invoices as $invoice) {
+                            $data[$buyer][$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
+                            $counter++;
+                        }
+                    }
+                }
+            }
+
+
+            $result->invoice_data  = collect($data)->all();
+            $result->stage = $stage;
+            $result->run_time = date('l, F d Y').' '.date('h:i A');
+            $result->status = 'success';
+        } catch (\Throwable $th) {
+            $result->message = $th->getMessage();
+        }
+
+        return response()->json($result);
     }
 
     public function fund_position_summary($input)

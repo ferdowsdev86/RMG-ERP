@@ -512,59 +512,65 @@
 					data: $('#orderForm').serialize(), // serializes the form's elements.
 					success: function(response)
 					{
-					$("#app-loader").hide();
-					$.notify(response.message, response.type);
+						$("#app-loader").hide();
+						$.notify(response.message, response.type);
 
-					if(response.type === 'success'){
-						setTimeout(function(){
-						window.location.href=response.url;
-						}, 1000);
-					}
-
-					if(response.type === 'error' && response.stl_size_group === 'not found'){
-						var buyer = $("#buyer_id").val();
-						if (buyer == "") {
-							$(this).notify("Buyer Not found!", 'error');
-						} else {
-							var prd_type_id = $("#product-type-id").val();
-							if (prd_type_id == "") {
-								$(this).notify("Please select Product Type first!", 'error');
-							} else {
-								$(".preview-small").addClass('right-modal-width');
-								$('#right_modal_item').modal('show');
-								$('#modal-title-right').html('Size Group');
-								$("#content-result").html(loaderContent);
-								$.ajax({
-									url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
-										prd_type_id,
-									type: 'get',
-									dataType: 'json',
-									success: function(data) {
-										$('#content-result').html(data);
-									},
-									error: function() {
-										console.log('failed...');
-									}
-								});
+						if(response.type === 'success'){
+							setTimeout(function(){
+							window.location.href=response.url;
+							}, 1000);
+						}else{
+							if(typeof response.error_type !== 'undefined'){
+							 	if(response.error_type === 'pcd'){
+							 		$("#pcd-date").notify(response.message, response.type);
+							 	}
 							}
 						}
-					}
+
+						if(response.type === 'error' && response.stl_size_group === 'not found'){
+							var buyer = $("#buyer_id").val();
+							if (buyer == "") {
+								$(this).notify("Buyer Not found!", 'error');
+							} else {
+								var prd_type_id = $("#product-type-id").val();
+								if (prd_type_id == "") {
+									$(this).notify("Please select Product Type first!", 'error');
+								} else {
+									$(".preview-small").addClass('right-modal-width');
+									$('#right_modal_item').modal('show');
+									$('#modal-title-right').html('Size Group');
+									$("#content-result").html(loaderContent);
+									$.ajax({
+										url: "{{ url('merch/style/fetchsizegroup') }}" + "/" + buyer + "/" +
+											prd_type_id,
+										type: 'get',
+										dataType: 'json',
+										success: function(data) {
+											$('#content-result').html(data);
+										},
+										error: function() {
+											console.log('failed...');
+										}
+									});
+								}
+							}
+						}
 					},
 					error: function (reject) {
 					$("#app-loader").hide();
-					if( reject.status === 400) {
-						var data = $.parseJSON(reject.responseText);
-						$.notify(data.message, data.type);
-					}else if(reject.status === 422){
-						var data = $.parseJSON(reject.responseText);
-						var errors = data.errors;
-						// console.log(errors);
-						for (var key in errors) {
-						var value = errors[key];
-						$.notify(value[0], 'error');
-						}
+						if( reject.status === 400) {
+							var data = $.parseJSON(reject.responseText);
+							$.notify(data.message, data.type);
+						}else if(reject.status === 422){
+							var data = $.parseJSON(reject.responseText);
+							var errors = data.errors;
+							// console.log(errors);
+							for (var key in errors) {
+								var value = errors[key];
+								$.notify(value[0], 'error');
+							}
 
-					}
+						}
 					}
 				});
 			}else{

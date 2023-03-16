@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmBankAdviceChild;
 use App\Models\Commercial\CmBankAdviceMaster;
+use App\Models\Commercial\ExportMaster;
 
 class BankAdviceController extends Controller
 {
@@ -139,6 +140,7 @@ class BankAdviceController extends Controller
 
                         DB::table('mbmcomm.cm_export_payment_planning_child')->where('id',$value['planning_child_id'])->update(['dad_status'=>1]);
                     }
+                    ExportMaster::find($value['invoice_id'])->update(['dad_status'=>1]);
                 }
                 if(count($dad_data) > 0)
                 {
@@ -517,7 +519,7 @@ class BankAdviceController extends Controller
         $invoices = DB::table('mbmcomm.cm_export_payment_planning_child as pc')
         ->leftjoin('mbmcomm.cm_export_payment_planning_master as pm','pc.cm_export_payment_planning_master_id','=','pm.id')
         ->leftjoin('mbmcomm.export_master as em','pc.export_master_id','=','em.id')
-        ->join('cm_sales_contract as s', 'em.cm_sales_contract_id', '=', 's.id')
+        ->leftjoin('cm_sales_contract as s', 'em.cm_sales_contract_id', '=', 's.id')
         ->leftJoin('cm_file as f','pm.file_id','=','f.id')
         ->leftJoin('bank as b','pm.bank_id','=','b.id')
         ->select('pc.id','pc.export_master_id as invoice_id','f.file_no','em.invoice_no','em.total_invoice_value','pc.realize_amount','pc.fcc_amount', 'pm.fc_percantage',

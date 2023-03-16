@@ -180,11 +180,11 @@
                             <br />
                             <p ><b>SUPPLIER'S BANK</b></p>
                             <p>BANK DETAILS</p>
-                            <p>The Hong Kong and Shanghai Banking Corporation Limited</p>
-                            <p>Level 12, Shanta Western Tower, Tejgaon I/A,</p>
-                            <p>Dhaka-1208, Bangladesh</p>
-                            <p>Acc no. 001-212364-091</p>
-                            <p>Swift Code HSBCBDDH</p>
+                            <p>Dhaka Bank Ltd</p> 
+                            <p>CPC Trade Operations,Holding No:71, Road No :13</p>
+                            <p>Thana : Paltan, Dhaka, Bangladesh</p>
+                            <p>Acc no. 2231000005891</p>
+                            <p>Swift Code DHBLBDDH</p>
                             <p>Bank Code BIN No. 000449599-0103</p>
                         </td>
                         <td width="15%" style="border-bottom: 0 !important; text-align: right; padding-bottom: 0 !important;"></td>

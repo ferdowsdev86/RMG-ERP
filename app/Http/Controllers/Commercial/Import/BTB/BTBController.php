@@ -10,6 +10,7 @@ use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\SalesContract;
 use App\Http\Requests\Commercial\BTBFormRequest;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\Commercial\cmSalesContractOrder;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 
@@ -18,8 +19,6 @@ class BTBController extends Controller
 
     public function index()
     {
-
-        // dd(DB::connection('oracle')->table('btb_master')->take(5)->get(),DB::connection('oracle')->table('btb_child')->take(5)->get());
         $data['btb_master'] = collect(DB::table('mbmcomm.btb_master as btb')
         ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
         'l.lc_type_name','fd.name as from_date_name',
@@ -97,10 +96,17 @@ class BTBController extends Controller
                                     'total_pi_value' => $pi['total_pi_value'],
                                     'created_at' => date('Y-m-d H:i:s')
                                 ];
+
                             }
                             if(count($btb_child_pi) > 0)
                             {
                                 BTBChildPI::insert($btb_child_pi);
+                            }
+
+                            $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$btb_master->id)->pluck('cm_pi_master_id');
+                            if(count($btb_child_pi) > 0)
+                            {
+                                DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                             }
                         }
                     }
@@ -220,15 +226,21 @@ class BTBController extends Controller
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
 
+
                 if($btb_master->update($collection))
                 {
-                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
-                    if($request->has('btb_child'))
+                    $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
+                    $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
+                    $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
+                    $btb_child_old_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
+                    if(count($btb_child_old_pi) > 0)
                     {
-                        $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
-                        $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
-                        $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
+                        DB::table('cm_pi_master')->whereIn('id',$btb_child_old_pi)->update(['btb_status'=>0]);
+                    }
 
+                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
+                    if(collect($request->btb_child)->count() > 0)
+                    {
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
@@ -261,12 +273,18 @@ class BTBController extends Controller
                                 }
                             }
                         }
-
-                        if(!empty($btb_remove_child) && count($btb_remove_child) > 0)
+                        $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
+                        if(count($btb_child_pi) > 0)
                         {
-                            BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
-                            BTBChild::whereIn('id',$btb_remove_child)->delete();
+                            DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                         }
+
+                    }
+
+                    if(!empty($btb_remove_child) && count($btb_remove_child) > 0)
+                    {
+                        BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
+                        BTBChild::whereIn('id',$btb_remove_child)->delete();
                     }
                     $data['value'] = DB::table('mbmcomm.btb_master as btb')
                     ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
@@ -366,7 +384,7 @@ class BTBController extends Controller
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$file_id],['pim.status',1]])
+        ->where([['sc.file_no_id',$file_id],['pim.status',1],['pim.btb_status','<>',1]])
         ->orderBy('o.mr_order_entry_order_id','asc')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -375,12 +393,12 @@ class BTBController extends Controller
             'pim.revision_status','pim.pi_revision_value','o.cm_sales_contract_amend_id','o.cm_sales_contract_id','sc.lc_contract_no','f.file_no')
         ->get();
 
-        $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
-        ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
-        ->where('m.file_id',$file_id)
-        ->whereNull('m.deleted_at')
-        ->pluck('pi.cm_pi_master_id'))->all();
-        $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+        // $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
+        // ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
+        // ->where('m.file_id',$file_id)
+        // ->whereNull('m.deleted_at')
+        // ->pluck('pi.cm_pi_master_id'))->all();
+        // $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
 
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
@@ -452,7 +470,7 @@ class BTBController extends Controller
         ->join('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1]])
+        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1],['pim.btb_status','<>',1]])
         ->orderBy('o.mr_order_entry_order_id')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
@@ -463,11 +481,11 @@ class BTBController extends Controller
 
 
 
-        $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
-        ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
-        ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
-        ->pluck('pi.cm_pi_master_id'))->all();
-        $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+        // $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
+        // ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
+        // ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
+        // ->pluck('pi.cm_pi_master_id'))->all();
+        // $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
         // dd($pi_data);
         $pi = new stdClass;
         if(!$pi_data->isEmpty())

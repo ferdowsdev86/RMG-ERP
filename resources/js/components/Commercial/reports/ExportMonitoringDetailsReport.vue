@@ -76,11 +76,11 @@
                                                 <td><b>DM</b></td>
                                                 <td><b>DP</b></td>
                                             </tr>
-                                            <template v-if="Object.values(report_data.files.length) > 0">
-                                                <template v-for="(file,i) in Object.values(report_data.files)">
-                                                    <tr v-for="(invoice,j) in Object.values(file.invoices)" :key="i+'_'+j">
-                                                        <td style="text-align: center;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ file.file_no }}</td>
-                                                        <td style="text-align: center;">{{ invoice.serial }}</td>
+                                            <template v-if="Object.values(report_data.invoice_data).length > 0">
+                                                <template v-for="(invoices,i) in Object.values(report_data.invoice_data)">
+                                                    <tr v-for="(invoice,j) in Object.values(invoices)" :key="i+'_'+j">
+                                                        <td style="text-align: center;" :rowspan="Object.values(invoices).length" v-if="j === 1">{{ i }}</td>
+                                                        <td style="text-align: center;">{{ j }}</td>
                                                         <td>{{ invoice.invoice_no }}</td>
                                                         <td>{{ invoice.country }}</td>
                                                         <td style="text-align: center;">{{ invoice.qty }}</td>

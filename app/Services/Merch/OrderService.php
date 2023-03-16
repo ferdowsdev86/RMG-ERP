@@ -393,7 +393,13 @@ class OrderService
                     'common_ho_cost' => $mr_order_bom_other_costing->common_ho_cost ?? null,
                 ]
             );
-            if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id != 68){
+
+            DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
+                'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+            ]);
+
+            
+            /*if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id != 68){
                 DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
                     'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
@@ -402,7 +408,7 @@ class OrderService
                 DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
                 ]);
-            }
+            }*/
             
         }
     }

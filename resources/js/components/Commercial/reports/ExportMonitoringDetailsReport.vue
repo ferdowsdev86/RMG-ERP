@@ -45,8 +45,8 @@
 
                                 <tbody>
                                     <tr>
-                                        <td class="text-center" colspan="12" style="border:1px solid white;text-align: center;">
-                                            <h5 style="font-weight:bold;margin: 0;text-transform: uppercase;">Export Monitoring {{ report_data.stage }} stage</h5>
+                                        <td class="text-center" :colspan="colspan2" style="border:1px solid white;text-align: center;">
+                                            <h5 style="font-weight:bold;margin: 0;text-transform: uppercase;text-align: right;">Export Monitoring {{ report_data.stage }} stage</h5>
                                         </td>
                                     </tr>
                                     <template v-if="report_data.buyer">
@@ -67,20 +67,21 @@
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td><b>FILE NO.</b></td>
-                                                <td><b>INVOICE NO.</b></td>
-                                                <td><b>COUNTRY</b></td>
-                                                <td><b>QTY</b></td>
-                                                <td><b>PKG</b></td>
-                                                <td><b>VALUE</b></td>
-                                                <td><b>DM</b></td>
-                                                <td><b>DP</b></td>
+                                                <td style="text-align: center;width:10%;"><b>FILE NO.</b></td>
+                                                <td style="text-align: center;width:5%;"></td>
+                                                <td style="text-align: center;width:25%;"><b>INVOICE NO.</b></td>
+                                                <td style="text-align: center;width:25%;"><b>COUNTRY</b></td>
+                                                <td style="text-align: center;width:10%;"><b>QTY</b></td>
+                                                <td style="text-align: center;width:10%;"><b>PKG</b></td>
+                                                <td style="text-align: center;width:15%;"><b>VALUE</b></td>
+                                                <td style="text-align: center;width:15%;"><b>DM</b></td>
+                                                <td style="text-align: center;width:5%;"><b>DP</b></td>
                                             </tr>
                                             <template v-if="Object.values(report_data.invoice_data).length > 0">
-                                                <template v-for="(invoices,i) in Object.values(report_data.invoice_data)">
-                                                    <tr v-for="(invoice,j) in Object.values(invoices)" :key="i+'_'+j">
-                                                        <td style="text-align: center;" :rowspan="Object.values(invoices).length" v-if="j === 1">{{ i }}</td>
-                                                        <td style="text-align: center;">{{ j }}</td>
+                                                <template v-for="(invoices,i) in report_data.invoice_data">
+                                                    <tr v-for="(invoice,j) in invoices" :key="i+'_'+j">
+                                                        <td style="text-align: center;vertical-align: top !important;" :rowspan="Object.values(invoices).length" v-if="j === 0">{{ i }}</td>
+                                                        <td style="text-align: center;">{{ invoice.serial }}</td>
                                                         <td>{{ invoice.invoice_no }}</td>
                                                         <td>{{ invoice.country }}</td>
                                                         <td style="text-align: center;">{{ invoice.qty }}</td>
@@ -123,7 +124,11 @@ export default {
         };
     },
     created(){
-
+        if(this.report_data.stage === 'dm')
+        {
+            this.colspan2 = !report_data.buyer ? 9 : 5;
+            this.colspan1 = 4;
+        }
     },
     methods: {
         printReport() {

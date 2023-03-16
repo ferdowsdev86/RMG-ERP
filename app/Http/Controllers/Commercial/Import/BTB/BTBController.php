@@ -398,7 +398,7 @@ class BTBController extends Controller
         // ->where('m.file_id',$file_id)
         // ->whereNull('m.deleted_at')
         // ->pluck('pi.cm_pi_master_id'))->all();
-        // $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
+        $pi_data = collect($pi_data)->unique('pi_id');
 
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
@@ -487,6 +487,7 @@ class BTBController extends Controller
         // ->pluck('pi.cm_pi_master_id'))->all();
         // $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
         // dd($pi_data);
+        $pi_data = collect($pi_data)->unique('pi_id');
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
         {

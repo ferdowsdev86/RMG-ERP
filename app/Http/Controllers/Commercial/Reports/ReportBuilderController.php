@@ -1386,6 +1386,8 @@ class ReportBuilderController extends Controller
             ->when($buyer_id,function($q) use ($buyer_id){
                 $q->where('s.mr_buyer_b_id',$buyer_id);
             })
+
+            ->orderBy('f.file_no','asc')
             ->orderBy('e.id','asc')
             ->get();
             // dd($export_invoices);
@@ -1393,15 +1395,18 @@ class ReportBuilderController extends Controller
             $total_value = $total_qty = $total_ctn_qty = 0;
             if($buyer_id)
             {
+                $buyers = buyer_by_id();
+                $result->buyer = isset($buyers[$buyer_id]) ? $buyers[$buyer_id]->b_shortname : "";
                 $export_invoices = collect($export_invoices)->groupBy('file_no');
                 $counter = 1;
                 foreach ($export_invoices as $file_no => $invoices) {
                     foreach ($invoices as $invoice) {
-                        $data[$file_no][$counter] = $invoice;
+                        $data[$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
                         $counter++;
                     }
                 }
             }else{
+                $result->buyer = "";
                 $export_invoices = collect($export_invoices)->sortBy('b_id')->groupBy('buyer')->map(function($b,$buyer){
                         return collect($b)->groupBy('file_no');
                     });
@@ -1409,7 +1414,7 @@ class ReportBuilderController extends Controller
                     $counter = 1;
                     foreach ($files as $file_no =>  $invoices) {
                         foreach ($invoices as $invoice) {
-                            $data[$buyer][$file_no][$counter] = $invoice;
+                            $data[$buyer][$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
                             $counter++;
                         }
                     }
@@ -1417,7 +1422,7 @@ class ReportBuilderController extends Controller
             }
 
 
-            $result->invoice_data  = $data;
+            $result->invoice_data  = collect($data)->all();
             $result->stage = $stage;
             $result->run_time = date('l, F d Y').' '.date('h:i A');
             $result->status = 'success';

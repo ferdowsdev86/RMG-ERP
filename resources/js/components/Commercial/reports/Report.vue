@@ -3489,7 +3489,7 @@ export default {
             }})
             .then((response) => {
                 this.export_monitoring_data = [];
-                if (response.data.type === "success") {
+                if (response.data.status === "success") {
                     this.export_monitoring_data = response.data;
                     this.exportMonitoringReport = true;
                 } else {

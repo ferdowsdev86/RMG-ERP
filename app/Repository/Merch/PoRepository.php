@@ -39,7 +39,7 @@ class PoRepository implements PoInterface
         /*$buyerId = DB::table('mr_order_entry')
             ->where('order_id', $params['summery']['order_id'])
             ->pluck('mr_buyer_b_id')->first();*/
-        if((int)$buyerId == 49){
+        if((int)$buyerId == 49 || (int)$buyerId == 68){
             $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
         }else{
             $getPo = PurchaseOrder::getPOCheckUniqueWise($params['summery']);

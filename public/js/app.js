@@ -41412,7 +41412,7 @@ __webpack_require__.r(__webpack_exports__);
       }).then(function (response) {
         _this2.export_monitoring_data = [];
 
-        if (response.data.type === "success") {
+        if (response.data.status === "success") {
           _this2.export_monitoring_data = response.data;
           _this2.exportMonitoringReport = true;
         } else {
@@ -202605,22 +202605,22 @@ var render = function render() {
     attrs: {
       colspan: _vm.colspan2
     }
-  })]), _vm._v(" "), _vm.report_data.stage === "dm" ? [!_vm.report_data.buyer ? void 0 : [_vm._m(0), _vm._v(" "), Object.values(_vm.report_data.files.length) > 0 ? [_vm._l(Object.values(_vm.report_data.files), function (file, i) {
-    return _vm._l(Object.values(file.invoices), function (invoice, j) {
+  })]), _vm._v(" "), _vm.report_data.stage === "dm" ? [!_vm.report_data.buyer ? void 0 : [_vm._m(0), _vm._v(" "), Object.values(_vm.report_data.invoice_data).length > 0 ? [_vm._l(Object.values(_vm.report_data.invoice_data), function (invoices, i) {
+    return _vm._l(Object.values(invoices), function (invoice, j) {
       return _c("tr", {
         key: i + "_" + j
-      }, [j === 0 ? _c("td", {
+      }, [j === 1 ? _c("td", {
         staticStyle: {
           "text-align": "center"
         },
         attrs: {
-          rowspan: Object.values(file.invoices).length
+          rowspan: Object.values(invoices).length
         }
-      }, [_vm._v(_vm._s(file.file_no))]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(i))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "center"
         }
-      }, [_vm._v(_vm._s(invoice.serial))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.country))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(j))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(invoice.country))]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "center"
         }

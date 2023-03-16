@@ -85,12 +85,12 @@
         <td colspan="3"
             style="font-size:8px; border-left:1px solid black; border-right:none;border-bottom:none;background:#fff;text-align:center">
             <input type="checkbox" name="releted" id="releted">
-            ☑ Are Related
+            ☐ Are Related
         </td>
         <td colspan="4"
             style="font-size:8px; border-left:none; border-right:1px solid black;border-bottom:none;background:#fff;">
             <input type="checkbox" name="not_releted" id="not_releted">
-            ☐ Are Not Related
+            ☑ Are Not Related
         </td>
         <td colspan="7"
             style="font-size:10px;  border-right:1px solid black;border-bottom:1px solid black;background:#fff;text-align:center">
@@ -149,7 +149,7 @@
     <tr>
         <td colspan="7"
             style="font-size:10px; border-left:1px solid black; border-right:1px solid black;border-bottom:none;background:#fff;">
-            F.VESSEL : {{ $export->feeder_vessel }}
+            F.VESSEL : {{ $export->feeder_vessel }} {{ $export->feeder_voyage_no }}
         </td>
         <td colspan="7"
             style="font-size:10px;  border-right:1px solid black;border-bottom:none;background:#fff;text-align:center">
@@ -408,7 +408,7 @@
     </tr>
     <tr>
         <td colspan="6"
-            style="font-size:8px; border-left:1px solid black; border-bottom:1px solid black;background:#fff;">
+            style="font-size:10px; border-left:1px solid black; border-bottom:1px solid black;background:#fff;">
             Commerical Invoice No. {{ $export->invoice_no }}
 
         </td>

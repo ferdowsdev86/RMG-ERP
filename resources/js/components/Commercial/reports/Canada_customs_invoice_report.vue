@@ -24,7 +24,7 @@
                         <h4 class="text-center">Canada Customs Report</h4>
                         <hr />
                         <div class="report-gsp-fixed" id="printArea">
-                            <div style="margin: 1in 0.75in;">
+                            <div style="padding-top: 0.5in;padding-right: 0.5in;padding-left: 0.5in;">
                                 <div style="margin: 0 20px">
                                     <div style="border: 1px solid black">
                                         <table style="width: 100%">
@@ -137,7 +137,7 @@
                                                             </td>
                                                             <td
                                                                 style="width: 50%; vertical-align: baseline; font-size: 8px;">
-                                                                <i class="fa fa-square-o" aria-hidden="true"></i>
+                                                                <i class="fa fa-check-square-o" aria-hidden="true"></i>
                                                                 Are Not Related
                                                             </td>
                                                         </tr>
@@ -198,7 +198,7 @@
                                                 <td
                                                     style="width: 50%; vertical-align: baseline; font-weight: 600; font-size: 10px;">
                                                     FROM {{ data.port_of_loading }}, BANGLADESH.<br />
-                                                    F.VESSEL : {{ data.feeder_vessel }}<br />
+                                                    F.VESSEL : {{ data.feeder_vessel }} {{ data.feeder_voyage_no }}<br />
                                                     BL NO. {{ data.bl_no }} DT. {{ data.bl_date }}
 
                                                 </td>
@@ -404,8 +404,8 @@
                                                 <td colspan="2" style="font-size: 8px;border-right: 1px solid;">
                                                     <table style="width: 100%">
                                                         <tr>
-                                                            <td style="width: 80%; font-size: 8px;text-align: initial;">
-                                                                Commerical Invoice No. {{
+                                                            <td style="width: 80%; font-size: 10px;text-align: initial;font-weight: 600;">
+                                                                Commercial Invoice No. {{
                                                                     data.invoice_no
                                                                 }}
                                                             </td>
@@ -446,7 +446,7 @@
                                                     {{ data.unit_address }}
                                                 </td>
                                                 <td
-                                                    style="width: 50%; border-left: 1px solid black; font-weight: 600; vertical-align: baseline; font-size: 10px;">
+                                                    style="width: 50%; border-left: 1px solid black; font-weight: 600; vertical-align: baseline; font-size: 10px;height: 80px;">
 
                                                 </td>
                                             </tr>

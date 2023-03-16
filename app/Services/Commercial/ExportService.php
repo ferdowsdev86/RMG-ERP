@@ -20,7 +20,7 @@ class ExportService
             $export =  DB::table('mbmcomm.export_master as e')
                 ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
                 ->where('s.mr_buyer_b_id','<>',68)
-                ->where('id',$id)
+                ->where('e.id',$id)
                 ->first();
             if($export)
             {

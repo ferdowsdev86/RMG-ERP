@@ -29,6 +29,7 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
+
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
@@ -1326,8 +1327,7 @@ class ReportBuilderController extends Controller
 
     public function export_monitoring_report($input)
     {
-
-        $buyers = DB::select("SELECT b.b_shortname as buyer,
+        $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
         (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
         (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
@@ -1340,7 +1340,42 @@ class ReportBuilderController extends Controller
         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
         FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
          e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id) ORDER BY b.b_id ASC");
-        return  $buyers;
+        $buyers = collect($buyers);
+        $data = (object)[];
+        $data->total_dm = $buyers->sum('dm');
+        $data->total_xf = $buyers->sum('xf');
+        $data->total_xbd = $buyers->sum('xbd');
+        $data->buyer_total =  $data->total_dm + $data->total_xf + $data->total_xbd;
+        $data->total_sfp = $buyers->sum('sfp');
+        $data->total_amount = $buyers->sum('total_amount');
+        $data->buyers = $buyers;
+        $data->run_time = date('l, F d Y').' '.date('h:i A');
+        return  $data;
+    }
+
+    public function export_monitoring_details_report(Request $request)
+    {
+        $stage = $request->stage;
+        $buyer_id = $request->buyer_id;
+        $current_date = date('Y-m-d');
+        $export_invoices = DB::table('mbmcomm.export_master as e')
+        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
+        ->leftJoin('cm_file as f','e.file_id','f.id')
+        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country',
+        'e.total_invoice_qty as qty',DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
+        DB::raw("DATEDIFF($current_date,e.invoice_date) as days_count"))
+        ->when($stage == 'dm',function($q){
+            $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
+        })
+        ->when($buyer_id,function($q) use ($buyer_id){
+            $q->where('s.mr_buyer_b_id',$buyer_id);
+        })
+        ->orderBy('e.id','asc')
+        ->get();
+
+        return response()->json($export_invoices);
     }
 
     public function fund_position_summary($input)
@@ -4214,7 +4249,7 @@ class ReportBuilderController extends Controller
     }
     public function getCanadaCustomsInvoiceReport($input)
     {
-        
+
         $id = $input['export_master_id'];
         $unit = unit_by_id();
         $country = country_by_id();

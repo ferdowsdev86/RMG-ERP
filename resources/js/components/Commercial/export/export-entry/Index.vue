@@ -1217,7 +1217,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="cbm" class="form-control text-right"
-                                                v-model="editRowData.cbm" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                v-model="editRowData.cbm" autocomplete="off"  />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div>
@@ -1232,21 +1232,21 @@
                                             <input type="text" id="gross_weight"
                                                 class="form-control text-right" v-model="
                                                     editRowData.gross_weight
-                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                " autocomplete="off"  />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="net_weight" class="form-control text-right"
-                                                v-model="editRowData.net_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                v-model="editRowData.net_weight" autocomplete="off"  />
                                             <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="n_n_weight" class="form-control text-right"
-                                                v-model="editRowData.n_n_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                v-model="editRowData.n_n_weight" autocomplete="off"  />
                                             <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div>
@@ -1327,7 +1327,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="carton_qty" class="form-control text-right"
-                                                v-model="editRowData.carton_qty" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 && parseInt(fields.buyer_id) !== 51 ? false : true" />
+                                                v-model="editRowData.carton_qty" autocomplete="off" />
                                             <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div>

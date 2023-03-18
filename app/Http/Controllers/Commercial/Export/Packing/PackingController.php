@@ -1007,7 +1007,7 @@ class PackingController extends Controller
             }
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully Sent to Commercial';
+            $data['message'] = 'Successfully Sent to Commercial';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

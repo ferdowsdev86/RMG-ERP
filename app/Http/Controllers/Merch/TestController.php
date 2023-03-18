@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->poSizeIssue();
+        return $this->piDetails();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
@@ -339,9 +339,9 @@ class TestController extends Controller
             if($bId == 44){
                 $po->agent_fob = ($po->agent_fob)-((6/100)*($po->agent_fob));
             }
-            DB::table('mr_purchase_order')
+            /*DB::table('mr_purchase_order')
                 ->where('po_id', $po->po_id)
-                ->update(['selling_fob' => $po->agent_fob]);
+                ->update(['selling_fob' => $po->agent_fob]);*/
             // dd($po);
             
         }

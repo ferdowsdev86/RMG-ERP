@@ -13,6 +13,7 @@ use App\Models\Commercial\ImportMaster;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
+use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
@@ -28,6 +29,7 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
+
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
@@ -181,7 +183,24 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') {
+            }
+
+            elseif ($input['report_type'] == 'proceeds_realization_certificate') {
+                $data = $this->proceeds_realization_certificate($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['data']     = $data;
+                $result['file']     = DB::table('cm_file')->where('id', $input['file_id'])->pluck('file_no');
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+
+                return response()->json($result);
+            }
+            elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
@@ -231,6 +250,18 @@ class ReportBuilderController extends Controller
                 $data = $this->import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'export_monitoring') {
+                $data = $this->export_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
@@ -1294,6 +1325,141 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function export_monitoring_report($input)
+    {
+        $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
+        FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
+         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id) ORDER BY b.b_id ASC");
+        $buyers = collect($buyers);
+        $data = (object)[];
+        $data->total_dm = $buyers->sum('dm');
+        $data->total_xf = $buyers->sum('xf');
+        $data->total_xbd = $buyers->sum('xbd');
+        $data->buyer_total =  $data->total_dm + $data->total_xf + $data->total_xbd;
+        $data->total_sfp = $buyers->sum('sfp');
+        $data->total_amount = $buyers->sum('total_amount');
+        $data->buyers = $buyers;
+        $data->run_time = date('l, F d Y').' '.date('h:i A');
+        return  $data;
+    }
+
+    public function export_monitoring_details_report(Request $request)
+    {
+        $result = (object)[];
+        $result->status = 'error';
+        try {
+            $stage = $request->stage;
+            $buyer_id = $request->buyer_id;
+            $current_date = date('Y-m-d');
+            $export_invoices = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
+            ->leftJoin('cm_file as f','e.file_id','f.id')
+            ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country','ssm.shipping_mode_name as ship_mode',
+            'e.total_invoice_qty as qty',DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) ctn_qty"),
+            DB::raw("REPLACE(FORMAT(e.total_invoice_value,2),',','') as value"),
+            DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
+            DB::raw("DATEDIFF('$current_date',e.invoice_date) as dm_days_count"),
+            DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_date"),
+            DB::raw("DATEDIFF('$current_date',e.ex_factory_date) as xf_days_count"),
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),
+            DB::raw("DATE_FORMAT(e.doc_sub_buyer_date,'%d-%b-%y') as doc_sub_buyer_date"),
+            DB::raw("DATEDIFF('$current_date',e.vessel_sail) as xbd_days_count"),
+            DB::raw("DATE_FORMAT(e.payment_inv_sd_date,'%d-%b-%y') as payment_inv_sd_date"),
+            DB::raw("DATEDIFF('$current_date',e.payment_inv_sd_date) as sef_days_count"),
+            DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date"),
+            DB::raw("DATEDIFF('$current_date',e.bl_date) as bld_days_count"),
+            DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
+            DB::raw("(SELECT DATE_FORMAT(pm.created_at,'%d-%b-%y') FROM mbmcomm.cm_export_payment_planning_child as pc LEFT JOIN mbmcomm.cm_export_payment_planning_master as pm
+             ON pc.cm_export_payment_planning_master_id = pm.id WHERE pc.export_master_id = e.id) as st_date")
+            )
+            ->when($stage == 'dm',function($q){
+                $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
+            })
+            ->when($stage == 'xf',function($q){
+                $q->whereNotNull('e.ex_factory_date')->whereNull('e.vessel_sail');
+            })
+            ->when($stage == 'xbd',function($q){
+                $q->whereNotNull('e.vessel_sail')->whereNull('e.payment_inv_sd_date');
+            })
+            ->when($stage == 'sfp',function($q){
+                $q->whereNotNull('e.payment_inv_sd_date')->where('e.dad_status',2);
+            })
+            ->when($buyer_id,function($q) use ($buyer_id){
+                $q->where('s.mr_buyer_b_id',$buyer_id);
+            })
+
+            ->orderBy('f.file_no','asc')
+            ->orderBy('e.id','asc')
+            ->get();
+            // dd($export_invoices);
+            $data = [];
+            $gtotal_value = $gtotal_qty = $gtotal_ctn_qty = 0;
+            if($buyer_id)
+            {
+                $buyers = buyer_by_id();
+                $result->buyer = isset($buyers[$buyer_id]) ? $buyers[$buyer_id]->b_shortname : "";
+                $export_invoices = collect($export_invoices)->groupBy('file_no');
+                $counter = 1;
+                foreach ($export_invoices as $file_no => $invoices) {
+                    $total_value = $total_qty = $total_ctn_qty = 0;
+                    foreach ($invoices as $invoice) {
+                        $data[$file_no]['invoices'][] = collect($invoice)->merge(['serial'=>$counter,'ship_mode' =>  str_replace(['/Ship', 'Land/'], ['', ''], $invoice->ship_mode)]);
+                        $total_qty += $invoice->qty;
+                        $total_ctn_qty += $invoice->ctn_qty;
+                        $total_value += $invoice->value;
+                        $gtotal_qty += $invoice->qty;
+                        $gtotal_ctn_qty += $invoice->ctn_qty;
+                        $gtotal_value += $invoice->value;
+                        $counter++;
+                    }
+                    $data[$file_no]['total_qty'] = $total_qty;
+                    $data[$file_no]['total_ctn_qty'] = $total_ctn_qty;
+                    $data[$file_no]['total_amount'] = number_format($total_value,2,'.',',');
+                }
+            }else{
+                $result->buyer = "";
+                $export_invoices = collect($export_invoices)->sortBy('b_id')->groupBy('buyer')->map(function($b,$buyer){
+                        return collect($b)->groupBy('file_no');
+                    });
+                foreach ($export_invoices as $buyer => $files) {
+                    $counter = 1;
+                    foreach ($files as $file_no =>  $invoices) {
+                        foreach ($invoices as $invoice) {
+                            $data[$buyer][$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
+                            $counter++;
+                        }
+                    }
+                }
+            }
+
+
+            $result->invoice_data  = collect($data)->all();
+            $result->stage = $stage;
+            $result->total_qty = $gtotal_qty;
+            $result->total_ctn_qty = $gtotal_ctn_qty;
+            $result->total_amount = number_format($gtotal_value,2,'.',',');
+            $result->run_time = date('l, F d Y').' '.date('h:i A');
+            $result->status = 'success';
+        } catch (\Throwable $th) {
+            $result->message = $th->getMessage();
+        }
+
+        return response()->json($result);
+    }
+
     public function fund_position_summary($input)
     {
         $oracleDB = oracle_db();
@@ -2338,6 +2504,29 @@ class ReportBuilderController extends Controller
         }
 
         return $report;
+
+    }
+    public function proceeds_realization_certificate($input)
+    {
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
+        ->select(
+            'a.elc_no',
+            'a.exp_no',
+            'a.exp_date',
+            'a.invoice_no',
+            'a.invoice_date',
+            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
+            'cbc.rim_value',
+            'cbc.rdt',
+            'cbm.bank_bill_no',
+        )
+        ->where('a.file_id', $input['file_id'])
+        ->get();
+
+        return $data;
+
 
     }
 
@@ -4028,122 +4217,13 @@ class ReportBuilderController extends Controller
         $unit = unit_by_id();
         $country = country_by_id();
         $data = DB::table('mbmcomm.export_master as a')
-            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
-            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
-            ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
-            ->select(
-                'a.cm_sales_contract_id',
-                'a.invoice_no',
-                'a.invoice_date',
-                'a.exp_no',
-                'a.exp_date',
-                'a.garment_description',
-                'a.fcr_no',
-                'a.voyage',
-                'a.bl_no',
-                'a.bl_date',
-                'a.ship_mode_id',
-                'a.mother_vessel as vessel_name',
-                'a.port_of_loading',
-                'a.vessel_sail',
-                'a.country_id',
-                'a.shipping_bill_no',
-                'a.shipping_bill_date',
-                'a.warehouse_address_id',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
-                'b.hr_unit_id',
-                'b.mr_buyer_b_id',
-                'n.address',
-                'dc.dc_code',
-                'j.port_name as discharge_port'
-            )
-            ->where('a.id', $id)
-            ->first();
-        $data->invoice_date= isset($data->invoice_date)?date('d-M-Y',strtotime($data->invoice_date)):null;
-        $data->contract_issue_date= isset($data->contract_issue_date)?date('d-M-Y',strtotime($data->contract_issue_date)):null;
-        $data->bl_date= isset($data->bl_date)?date('d-M-Y',strtotime($data->bl_date)):null;
-        //$data->country_id = 384;//99;
-        $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first()??'';
-
-        $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';
-        $data->unit_name = $unit[$data->hr_unit_id]['hr_unit_name']??'';
-        $data->unit_address = $unit[$data->hr_unit_id]['hr_unit_address']??'';
-        $data->country_name = strtolower($country[$data->country_id]->cnt_name)??'';
-        $data->current_date = date('d-M-Y');
-        $data->warehouse_name = $warehouseName != null?$warehouseName:$data->country_name;
-        // dd($data);
-        $buyerId = $data->mr_buyer_b_id;
-        $export_po = DB::table('mbmcomm.export_child_po_info as a')
-            ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-            ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-            ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-            ->select(
-                'a.gross_weight',
-                'a.carton_qty',
-                'a.inv_qty',
-                'a.hs_code_id',
-                'a.cat_no',
-                'a.net_net_weight',
-                'a.cbm',
-                'a.garment_description',
-                'a.value as po_value',
-                'a.net_weight',
-                'a.clr_code',
-                'c.stl_no as material',
-                'd.po_no',
-                )
-            ->where('a.export_master_id',$id)
-            ->get();
-
-        $exportContainer = DB::table('mbmcomm.export_child_container')
-            ->where('export_master_id', $id)
-            ->pluck('container_no')
-            ->toArray();
-        $data->container_no = implode(', ', $exportContainer);
-
-        $getHsCode = DB::table('mbmcomm.garment_hs_code')
-            ->select('id', 'hs_code')
-            ->orderBy('id', 'asc')
-            ->get();
-        $export_po = collect($export_po)->map(function($q, $k)use($buyerId, $getHsCode){
-            if($buyerId == 47){
-                $q->po_no = str_replace('-', '/', $q->po_no);
-            }
-            $q->hs_code = "";
-            if ($q->hs_code_id) {
-                $hs_codes = collect($getHsCode->whereIn('id', explode(',', $q->hs_code_id)))->pluck('hs_code')->all();
-                $q->hs_code = rtrim(implode(', ', $hs_codes), ',');
-            }
-            $sl = (int)$k+1;
-            $q->sl_word = convert_number_to_words($sl,'USD');
-            $q->qty_word = convert_number_to_words($q->inv_qty,'USD');
-            $q->value_word = convert_number_to_words($q->po_value,'USD');
-            return $q;
-        });
-        $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
-        $data->net_weight = $export_po->sum('net_weight')??0;
-        $data->po_info = $export_po;
-        $data->total_inv_qty = $export_po->sum('inv_qty')??null;
-        $data->total_carton_qty = $export_po->sum('carton_qty')??null;
-        $data->garment_descriptions = $export_po->where('garment_description', '!=', null)->pluck('garment_description')->unique()??null;
-        $data->po_nos = $export_po->where('po_no', '!=', null)->pluck('po_no')->unique()??null;
-        $data->clr_names = $export_po->where('clr_code', '!=', null)->pluck('clr_code')->unique()??null;
-        return $data;
-    }
-    public function getCanadaCustomsInvoiceReport($input)
-    {
-        $id = $input['export_master_id'];
-        $unit = unit_by_id();
-        $country = country_by_id();
-        $data = DB::table('mbmcomm.export_master as a')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('currencies as cu', 'b.currency_id', 'cu.id')
         ->leftJoin('mr_buyer_notify_parties as n', 'a.notify_party_id', '=', 'n.id')
         ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
         ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
         ->select(
+            'a.id as export_master_id',
             'a.cm_sales_contract_id',
             'a.invoice_no',
             'a.invoice_date',
@@ -4162,6 +4242,8 @@ class ReportBuilderController extends Controller
             'a.shipping_bill_no',
             'a.shipping_bill_date',
             'a.warehouse_address_id',
+            'a.feeder_vessel',
+            'a.feeder_voyage_no',
             'b.lc_contract_no',
             'b.contract_issue_date',
             'b.hr_unit_id',
@@ -4193,6 +4275,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
         ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
         ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
         ->select(
             'a.gross_weight',
             'a.carton_qty',
@@ -4209,6 +4292,140 @@ class ReportBuilderController extends Controller
             'a.unit_price',
             'c.stl_no as material',
             'd.po_no',
+            'm.clr_name as pc9',
+        )
+            ->where('a.export_master_id', $id)
+            ->get();
+
+        $exportContainer = DB::table('mbmcomm.export_child_container')
+        ->where('export_master_id', $id)
+            ->pluck('container_no')
+            ->toArray();
+        $data->container_no = implode(', ', $exportContainer);
+
+        $getHsCode = DB::table('mbmcomm.garment_hs_code')
+        ->select('id', 'hs_code')
+        ->orderBy('id', 'asc')
+            ->get();
+        $export_po = collect($export_po)->map(function ($q, $k) use ($buyerId, $getHsCode) {
+            if ($buyerId == 47) {
+                $q->po_no = str_replace('-', '/', $q->po_no);
+            }
+            $q->hs_code = "";
+            if ($q->hs_code_id) {
+                $hs_codes = collect($getHsCode->whereIn('id', explode(',', $q->hs_code_id)))->pluck('hs_code')->all();
+                $q->hs_code = rtrim(implode(', ', $hs_codes), ',');
+            }
+            $sl = (int)$k + 1;
+            $q->sl_word = convert_number_to_words($sl, 'USD');
+            $q->qty_word = convert_number_to_words($q->inv_qty, 'USD');
+            $q->value_word = convert_number_to_words($q->po_value, 'USD');
+            return $q;
+        });
+        $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
+        $data->total_net_weight = round($export_po->sum('net_weight'), 2) ?? 0;
+        $data->total_gross_weight = round($export_po->sum('gross_weight'), 2) ?? 0;
+        $data->total_po_value = round($export_po->sum('po_value'), 2) ?? 0;
+        $data->po_info = $export_po;
+        $data->total_inv_qty = $export_po->sum('inv_qty') ?? null;
+        $data->total_carton_qty = $export_po->sum('carton_qty') ?? null;
+        $data->garment_descriptions = $export_po->where('garment_description', '!=', null)->pluck('garment_description')->unique() ?? null;
+        $data->fabric_descriptions = $export_po->where('fabric_description', '!=', null)->pluck('fabric_description')->unique() ?? null;
+        $data->po_nos = $export_po->where('po_no', '!=', null)->pluck('po_no')->unique() ?? null;
+        $data->clr_names = $export_po->where('clr_code', '!=', null)->pluck('clr_code')->unique() ?? null;
+        return $data;
+    }
+    public function canadaCustomsInvoiceExcel($export_master_id)
+    {
+        $input['export_master_id'] = $export_master_id;
+        $data = $this->getCanadaCustomsInvoiceReport($input);
+        $filename = 'Canada_Customs_'.$data->invoice_no.'.xlsx';
+        return Excel::download(new CanadaCustomsInvoice($data), $filename);
+
+    }
+    public function getCanadaCustomsInvoiceReport($input)
+    {
+
+        $id = $input['export_master_id'];
+        $unit = unit_by_id();
+        $country = country_by_id();
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('currencies as cu', 'b.currency_id', 'cu.id')
+        ->leftJoin('mr_buyer_notify_parties as n', 'a.notify_party_id', '=', 'n.id')
+        ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+        ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
+        ->select(
+            'a.id as export_master_id',
+            'a.cm_sales_contract_id',
+            'a.invoice_no',
+            'a.invoice_date',
+            'a.exp_no',
+            'a.exp_date',
+            'a.garment_description',
+            'a.fcr_no',
+            'a.voyage',
+            'a.bl_no',
+            'a.bl_date',
+            'a.ship_mode_id',
+            'a.mother_vessel as vessel_name',
+            'a.port_of_loading',
+            'a.vessel_sail',
+            'a.country_id',
+            'a.shipping_bill_no',
+            'a.shipping_bill_date',
+            'a.warehouse_address_id',
+            'a.feeder_vessel',
+            'a.feeder_voyage_no',
+            'b.lc_contract_no',
+            'b.contract_issue_date',
+            'b.hr_unit_id',
+            'b.mr_buyer_b_id',
+            'n.address',
+            'dc.dc_code',
+            'j.port_name as discharge_port',
+            'cu.currency_English_name',
+            'cu.currency_symbol',
+        )
+            ->where('a.id', $id)
+            ->first();
+        $data->invoice_date = isset($data->invoice_date) ? date('d-M-Y', strtotime($data->invoice_date)) : null;
+        $data->contract_issue_date = isset($data->contract_issue_date) ? date('d-M-Y', strtotime($data->contract_issue_date)) : null;
+        $data->bl_date = isset($data->bl_date) ? date('d-M-Y', strtotime($data->bl_date)) : null;
+        $data->vessel_sail = isset($data->vessel_sail) ? date('d-M-Y', strtotime($data->vessel_sail)) : null;
+        //$data->country_id = 384;//99;
+        $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first() ?? '';
+
+        $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first() ?? '';
+        $data->unit_name = $unit[$data->hr_unit_id]['hr_unit_name'] ?? '';
+        $data->unit_address = $unit[$data->hr_unit_id]['hr_unit_address'] ?? '';
+        $data->country_name = strtolower($country[$data->country_id]->cnt_name) ?? '';
+        $data->current_date = date('d-M-Y');
+        $data->warehouse_name = $warehouseName != null ? $warehouseName : $data->country_name;
+        // dd($data);
+        $buyerId = $data->mr_buyer_b_id;
+        $export_po = DB::table('mbmcomm.export_child_po_info as a')
+        ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+        ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        ->leftJoin('mr_material_color as m', 'd.clr_id', '=', 'm.clr_id')
+        ->select(
+            'a.gross_weight',
+            'a.carton_qty',
+            'a.inv_qty',
+            'a.hs_code_id',
+            'a.cat_no',
+            'a.net_net_weight',
+            'a.cbm',
+            'a.garment_description',
+            'a.fabric_description',
+            'a.value as po_value',
+            'a.net_weight',
+            'a.clr_code',
+            'a.unit_price',
+            'c.stl_no as material',
+            'd.po_no',
+            'm.clr_name as pc9',
         )
             ->where('a.export_master_id', $id)
             ->get();

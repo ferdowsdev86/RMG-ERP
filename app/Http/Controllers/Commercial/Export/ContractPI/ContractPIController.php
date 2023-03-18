@@ -147,8 +147,9 @@ class ContractPIController extends Controller
         return response()->json($data);
     }
 
-    public function sales_contract_list(string $search_text)
+    public function sales_contract_list(Request $request)
     {
+        $search_text = $request->search_text;
         $sc_list = DB::table('cm_sales_contract as sc')
         ->select('sc.id','sc.lc_contract_no',
         DB::raw("(SELECT amend.id FROM cm_sales_contract_amend as amend WHERE amend.cm_sales_contract_id = sc.id AND amend.lock_status = 1 ORDER BY id DESC LIMIT 1) as amend_id"),

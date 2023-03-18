@@ -103,11 +103,11 @@
                                                     </tr>
                                                     <tr>
                                                         <td width="50%" style="vertical-align: top !important; padding: 5px; float: left; border-top-style: none !important;">
-                                                            B/L Number: {{item.bl_no}}<br />
+                                                            B/L Number: {{item.bl_no}}<br/>
                                                             &nbsp;
                                                         </td>
                                                         <td width="50%" style="padding: 5px; float: left; border-top-style: none;">
-                                                            ETD: {{dateFormat(item.vessel_sail)}} &nbsp;&nbsp;ETA: {{dateFormat(item.eta_destination_date)}}<br />
+                                                            ETD: {{item.vessel_sail?dateFormat(item.vessel_sail):''}} &nbsp;&nbsp;ETA: {{item.eta_destination_date?dateFormat(item.eta_destination_date):''}}<br/>
                                                             Vessel: {{item.mother_vessel}} {{item.mother_voyage_no }}
                                                         </td>
                                                     </tr>
@@ -286,7 +286,7 @@
                                                                 <td>
                                                                     <b>SELLER NAME & ADDRESS:</b>
                                                                 </td>
-                                                                <td>Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{dateFormat(item.invoice_date)}}</span></td>
+                                                                <td>Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{item.invoice_date?dateFormat(item.invoice_date):''}}</span></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>
@@ -294,7 +294,7 @@
                                                                     {{item.hr_unit_address}}
                                                                 </td>
                                                                 <td>
-                                                                    CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{dateFormat(item.contract_issue_date)}}</span> <br />
+                                                                    CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{item.contract_issue_date?dateFormat(item.contract_issue_date):''}}</span> <br />
                                                                     &nbsp;
                                                                 </td>
                                                             </tr>
@@ -330,7 +330,7 @@
                                                                     <b style="text-transform: uppercase;">CARRIER: {{ item.ship_company_name}}</b>
                                                                 </td>
                                                                 <td>
-                                                                    <b style="text-transform: uppercase;">SAILING ON OR ABOUT: {{dateFormat(item.vessel_sail)}}</b>
+                                                                    <b style="text-transform: uppercase;">SAILING ON OR ABOUT: {{item.vessel_sail?dateFormat(item.vessel_sail):''}}</b>
                                                                 </td>
                                                             </tr>
                                                             <tr style="border-bottom-style: none !important;">
@@ -463,7 +463,7 @@
                                                                     </button>
                                                                     &nbsp; GRAND TOTAL TO BE DECLARED TO U.S. CUSTOMS
                                                                 </td>
-                                                                <td style="text-align: right !important;">${{ parseFloat(grand_total).toFixed(2) }}</td>
+                                                                <td style="text-align: right !important;">${{grand_total? parseFloat(grand_total).toFixed(2):0 }}</td>
                                                             </tr>
                                                             <tr>
                                                                 <td colspan="4">&nbsp;</td>
@@ -509,7 +509,7 @@
                                                                 <td>
                                                                     <b>SELLER NAME & ADDRESS:</b>
                                                                 </td>
-                                                                <td>Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{dateFormat(item.invoice_date)}}</span></td>
+                                                                <td>Invoice No : {{item.invoice_no}} Date : <span style="text-transform: uppercase;">{{item.invoice_date?dateFormat(item.invoice_date):''}}</span></td>
                                                             </tr>
                                                             <tr>
                                                                 <td>
@@ -517,7 +517,7 @@
                                                                     {{item.hr_unit_address}}
                                                                 </td>
                                                                 <td>
-                                                                    CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{dateFormat(item.contract_issue_date)}}</span> <br />
+                                                                    CONTRACT NO : {{item.lc_contract_no}} DATED : <span style="text-transform: uppercase;">{{item.contract_issue_date?dateFormat(item.contract_issue_date):''}}</span> <br />
                                                                     <br />
                                                                     SUB# {{item.po_info[0]?item.po_info[0].lot_no.split("-")[0]:''}}/{{item.buyer_contract}}
                                                                 </td>
@@ -562,7 +562,7 @@
                                                                     <b style="text-transform: uppercase;">CARRIER: {{ item.ship_company_name}}</b>
                                                                 </td>
                                                                 <td>
-                                                                    <b style="text-transform: uppercase;">SAILING ON OR ABOUT: {{dateFormat(item.vessel_sail)}}</b>
+                                                                    <b style="text-transform: uppercase;">SAILING ON OR ABOUT: {{item.vessel_sail?dateFormat(item.vessel_sail):''}}</b>
                                                                 </td>
                                                             </tr>
                                                             <tr>
@@ -811,7 +811,6 @@
                     }
                 }
 
-                //  console.log(Object.values(this.us_transaction_value).reduce((a, b) => a + parseInt(b.total_first_sales_price_per_pcs), 0));
             },
             printReport() {
                 let css_path = "/assets/css/print/commercial/custom-invoice.css";
@@ -819,6 +818,9 @@
                     css_path = "/assets/css/print/commercial/export-dvc-report.css";
                 }
                 if (this.active_report === "printUCTVWArea") {
+                    Object.values(this.us_transaction_value).forEach((item) => {
+                    item.editable = false;
+                   });
                     css_path = "/assets/css/print/commercial/export-uctvw-report.css";
                 }
                 if (this.active_report === "printFSPIArea") {

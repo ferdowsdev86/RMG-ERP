@@ -19,10 +19,11 @@ Route::group(['prefix' => 'commercial'], function () {
         // Route::get('/task', function () {
         //     return view('report');
         //  });
-
+        Route::get('export-monitoring-details-report', 'Commercial\Reports\ReportBuilderController@export_monitoring_details_report');
         Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
         Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
         Route::get('btb-list/{file_id}', 'Commercial\Reports\ReportBuilderController@btb_list');
+        Route::get('canada_customs_invoice/{export_master_id}', 'Commercial\Reports\ReportBuilderController@canadaCustomsInvoiceExcel');
     });
 
     #--------- Import ------------------ #
@@ -231,7 +232,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::resource('contract-pi', 'ContractPIController');
     Route::get('contract-pi-list', 'ContractPIController@getList');
     Route::get('contract-pi-file-list/{search_text}', 'ContractPIController@file_list');
-    Route::get('contract-pi-sc-list/{search_text}', 'ContractPIController@sales_contract_list');
+    Route::get('contract-pi-sc-list', 'ContractPIController@sales_contract_list');
 });
 
 //--EXPORT-Data Entry
@@ -296,10 +297,13 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('shipping_info', ShippingController::class);
     });
     Route::group(['prefix' => 'export-entry'], function () {
-        Route::get('po_list/{search_text}', 'ExportEntry\ExportEntryController@po_list');
+        Route::get('po_list/{type}/{search_text}', 'ExportEntry\ExportEntryController@po_list');
         Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
-        Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
-        Route::get('po_information/{po_id}', 'ExportEntry\ExportEntryController@po_information');
+        Route::get('file_information/{type}/{file_id}', 'ExportEntry\ExportEntryController@file_information');
+
+        Route::get('po_information/{type}/{contract_id}', 'ExportEntry\ExportEntryController@po_information');
+        Route::get('invoice_info/{type}/{contract_id}', 'ExportEntry\ExportEntryController@invoice_info');
+
         Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
         Route::post('store', 'ExportEntry\ExportEntryController@store');
         Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');

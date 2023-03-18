@@ -35,13 +35,13 @@
                             <v-expansion-panel-content>
                                 <div
                                     class="custom-control custom-checkbox custom-checkbox-color-check pl-5"
-                                    v-for="color in singleBom.orderDetails[index].orderPo"
+                                    v-for="color in singleBom.orderDetails[0].orderPo"
                                 >
                                     <template v-if="color.clr_id">
                                         <input
                                             type="checkbox"
                                             v-model="color.checked"
-                                            @change="availableColorHandeler(singleBom.orderDetails[index].orderPo)"
+                                            @change="availableColorHandeler(singleBom.orderDetails[0].orderPo)"
                                             :id="`available-color-${singleBom.id}-${index}-${color.clr_id}`"
                                             checked="checked"
                                             class="custom-control-input bg-primary sta"
@@ -80,7 +80,7 @@
                         <td></td>
                         <td></td>
                         <td class="text-center sticky-heading"
-                            :colspan="singleBom.orderDetails[index].orderPo[0].totalTexCount">
+                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Unit Consumption">
                                 {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
@@ -94,7 +94,7 @@
                         <td class="text-center font-weight-bold sticky-heading">Shade</td>
                         <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
                         <td class="text-center font-weight-bold sticky-heading"
-                            :colspan="singleBom.orderDetails[index].orderPo[0].totalTexCount">Tex
+                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex
                         </td>
                         <td class="text-center font-weight-bold sticky-heading">Total Value</td>
                     </tr>
@@ -307,7 +307,7 @@
                         </td>
                         <td></td>
                         <td></td>
-                        <td class="text-center" :colspan="singleBom.orderDetails[index].orderPo[0].totalTexCount">
+                        <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Booking Cone Quantity">
                                 {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
@@ -514,7 +514,7 @@ export default {
             //     setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             // }
 
-            const orderDetails = singleBom.orderDetails[index];
+            const orderDetails = singleBom.orderDetails[0];
             const orderPos = orderDetails.orderPo;
             let orderPo = {}
 
@@ -730,7 +730,7 @@ export default {
         // totalGarmentsQty() {
         //     this.singleBoms.map((singleBom, index) => {
         //         let total_garments_qty = 0;
-        //         Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+        //         Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
         //
         //             if (parseFloat(po.qty) > 0 && po.color_name && po.checked) {
         //                 total_garments_qty += parseFloat(po.qty);
@@ -989,7 +989,7 @@ export default {
                 let total_booking_qty = 0;
                 let total_booking_value = 0;
                 let total_garments_qty = 0;
-                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                     if (po.checked) {
                         if ( parseInt(po.qty) > 0 && po.color_name) {
                             total_garments_qty +=  parseInt(po.qty);
@@ -1034,8 +1034,8 @@ export default {
                     singleBom.total_garments_qty = total_garments_qty;
                 }
                 // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                singleBom.orderDetails[index].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                singleBom.orderDetails[index].orderBom.total_booking_value = parseFloat(total_booking_value);
+                singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
                 this.totalGarmentQty += parseInt(singleBom.total_garments_qty)
                 // this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
                 // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
@@ -1137,7 +1137,7 @@ export default {
             if (this.fields.buyer_id === '68') {
                 let texes = [];
                 axios.post('/merch/thread-consumption-data', {
-                    clr_id: singleBom.orderDetails[index].orderPo[0].clr_id,
+                    clr_id: singleBom.orderDetails[0].orderPo[0].clr_id,
                     shade_id: s.shade_id,
                     tex: s.tex,
                     buyer_id: this.fields.buyer_id
@@ -1239,14 +1239,14 @@ export default {
     },
     computed: {
         totalBookingQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)))
         },
         totalBookingRequireQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_require_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_require_qty, 0)))
         },
         totalBookingValue: {
             get() {
-                return this.final_total_booking_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_booking_value), 0.00)).toFixed(2);
+                return this.final_total_booking_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_booking_value), 0.00)).toFixed(2);
             },
             set(newValue) {
                 const new_value = parseFloat(newValue);

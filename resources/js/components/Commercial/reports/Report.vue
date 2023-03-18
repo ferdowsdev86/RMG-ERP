@@ -1295,14 +1295,14 @@
                     </div>
                 </div>
                 <div v-else class="row pt-5">
-                    <div class="col-sm-12" id="printarea">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
                         <div class="panel">
                             <div class="panel-body" id="report-section">
-                                <div class="headline">
+                                <div class="report-section-fixed">
                                     <table class="table table-borderless" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td width="20%">
+                                                <td colspan="2">
                                                     <button
                                                         type="button"
                                                         class="btn btn-sm btn-primary hidden-print"
@@ -1315,7 +1315,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <a :href="urldata" target="_blank"
+                                                    <button @click="excelMonitoringReport" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-info hidden-print"
                                                         data-toggle="tooltip"
@@ -1325,9 +1325,9 @@
                                                         style="font-size: 14px"
                                                     >
                                                         <i class="fa fa-file-excel-o"></i>
-                                                    </a>
+                                                    </button>
                                                 </td>
-                                                <td width="60%" style="text-align:center;">
+                                                <td colspan="3" style="text-align:center;">
                                                     <h5
                                                     style="
                                                         margin: 0;
@@ -1339,28 +1339,21 @@
                                                     {{ reportName }} Report
                                                 </h5>
                                                 </td>
-                                                <td width="20%"></td>
+                                                <td colspan="2"></td>
                                             </tr>
-                                            <tr><td colspan="3">Run Time: {{resultData.run_time}}</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="report-section-fixed" v-on:scroll="onScroll">
-                                    <table class="table table-bordered table-sm table-hover table-head bfr-table" border="1" cellpadding="5">
-                                        <thead>
-                                            <tr class="bg-primary">
-                                                <td style="text-align:center;"><b>BUYER</b></td>
-                                                <td style="text-align:center;"><b>DM</b></td>
-                                                <td style="text-align:center;"><b>XF</b></td>
-                                                <td style="text-align:center;"><b>XBD</b></td>
-                                                <td style="text-align:center;"><b>BUYER TOTAL</b></td>
-                                                <td style="text-align:center;"><b>SFP</b></td>
-                                                <td style="text-align:center;"><b>BUYER TOTAL</b></td>
+                                            <tr><td colspan="7">Run Time: {{resultData.run_time}}</td></tr>
+
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>BUYER</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>DM</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>XF</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>XBD</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>BUYER TOTAL</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>SFP</b></td>
+                                                <td class="bg-primary" style="text-align:center;border:1px solid black;"><b>BUYER TOTAL</b></td>
                                             </tr>
-                                        </thead>
-                                        <tbody>
                                             <tr v-if="Object.values(resultData.buyers).length === 0">
-                                                <td colspan="8">
+                                                <td colspan="7" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>
@@ -1370,23 +1363,23 @@
 
                                                 <template v-for="(data, k) in Object.values(resultData.buyers)">
                                                     <tr :key="k">
-                                                        <td class="hover-bg" style="text-align:center;">{{data.buyer}}</td>
-                                                        <td @click="parseInt(data.dm) > 0 ? showExportMonitoringDetails('dm',data.b_id) : ''" :class="parseInt(data.dm) > 0 ? 'hover-bg' : ''" style="text-align:center;">{{data.dm}}</td>
-                                                        <td @click="parseInt(data.xf) > 0 ? showExportMonitoringDetails('xf',data.b_id) : ''" :class="parseInt(data.xf) > 0 ? 'hover-bg' : ''" style="text-align:center;">{{data.xf}}</td>
-                                                        <td @click="parseInt(data.xbd) > 0 ? showExportMonitoringDetails('xbd',data.b_id) : ''" :class="parseInt(data.xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;">{{data.xbd}}</td>
-                                                        <td style="text-align:center;">{{parseInt(data.dm) + parseInt(data.xf) + parseInt(data.xbd)}}</td>
-                                                        <td @click="parseInt(data.sfp) > 0 ? showExportMonitoringDetails('sfp',data.b_id) : ''" :class="parseInt(data.sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;">{{data.sfp}}</td>
-                                                        <td style="text-align:right;">${{data.total_amount}}K</td>
+                                                        <td style="text-align:center;border:1px solid black;">{{data.buyer}}</td>
+                                                        <td @click="parseInt(data.dm) > 0 ? showExportMonitoringDetails('dm',data.b_id) : ''" :class="parseInt(data.dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.dm}}</td>
+                                                        <td @click="parseInt(data.xf) > 0 ? showExportMonitoringDetails('xf',data.b_id) : ''" :class="parseInt(data.xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xf}}</td>
+                                                        <td @click="parseInt(data.xbd) > 0 ? showExportMonitoringDetails('xbd',data.b_id) : ''" :class="parseInt(data.xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.xbd}}</td>
+                                                        <td style="text-align:center;border:1px solid black;">{{parseInt(data.dm) + parseInt(data.xf) + parseInt(data.xbd)}}</td>
+                                                        <td @click="parseInt(data.sfp) > 0 ? showExportMonitoringDetails('sfp',data.b_id) : ''" :class="parseInt(data.sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;">{{data.sfp}}</td>
+                                                        <td style="text-align:right;border:1px solid black;">${{data.total_amount}}K</td>
                                                     </tr>
                                                 </template>
                                                 <tr>
-                                                    <td class="hover-bg" style="text-align:center;"><b>Total</b></td>
-                                                    <td @click="parseInt(resultData.total_dm) > 0 ? showExportMonitoringDetails('dm') : ''" :class="parseInt(resultData.total_dm) > 0 ? 'hover-bg' : ''" style="text-align:center;"><b>{{resultData.total_dm}}</b></td>
-                                                    <td @click="parseInt(resultData.total_xf) > 0 ? showExportMonitoringDetails('xf') : ''" :class="parseInt(resultData.total_xf) > 0 ? 'hover-bg' : ''" style="text-align:center;"><b>{{resultData.total_xf}}</b></td>
-                                                    <td @click="parseInt(resultData.total_xbd) > 0 ? showExportMonitoringDetails('xbd') : ''" :class="parseInt(resultData.total_xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;"><b>{{resultData.total_xbd}}</b></td>
-                                                    <td style="text-align:center;"><b>{{resultData.buyer_total}}</b></td>
-                                                    <td @click="parseInt(resultData.total_sfp) > 0 ? showExportMonitoringDetails('sfp') : ''" :class="parseInt(resultData.total_sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;"><b>{{resultData.total_sfp}}</b></td>
-                                                    <td style="text-align:right;"><b>${{resultData.total_amount}}K</b></td>
+                                                    <td style="text-align:center;border:1px solid black;"><b>Total</b></td>
+                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_dm}}</b></td>
+                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_xf}}</b></td>
+                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_xbd}}</b></td>
+                                                    <td style="text-align:center;border:1px solid black;"><b>{{resultData.buyer_total}}</b></td>
+                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_sfp}}</b></td>
+                                                    <td style="text-align:right;border:1px solid black;"><b>${{resultData.total_amount}}K</b></td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -3346,11 +3339,21 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/dad-report.css",
+                    base_url + "/assets/css/print/commercial/export-monitoring.css",
                 ],
             });
 
-            print.render(document.getElementById("printarea"));
+            print.render(document.getElementById("printExportMonitoringArea"));
+        },
+        excelMonitoringReport() {
+            var myBlob =  new Blob( [$("#printExportMonitoringArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "export.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
         printCo() {
             var base_url = window.location.origin;
@@ -3489,7 +3492,7 @@ export default {
             }})
             .then((response) => {
                 this.export_monitoring_data = [];
-                if (response.data.type === "success") {
+                if (response.data.status === "success") {
                     this.export_monitoring_data = response.data;
                     this.exportMonitoringReport = true;
                 } else {

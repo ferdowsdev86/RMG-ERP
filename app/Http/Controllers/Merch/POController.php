@@ -443,17 +443,23 @@ class POController extends Controller
         // return $input;
         DB::beginTransaction();
         try {
+            $getOrd = DB::table('mr_order_entry')
+            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
+            ->where('order_id', $input['order_id'])
+            ->first();
             // PO create
-            $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($input);
+            if((int)$getOrd->mr_buyer_b_id == 49 || (int)$getOrd->mr_buyer_b_id == 68 ){
+                $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($input);
+            }else{
+                $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($input);
+            }
+            
             if ($getPo == true) {
                 $data["message"] = "PO Already Exists";
                 return $data;
             }
             // check order qty < po qty
-            $getOrd = DB::table('mr_order_entry')
-            ->select('order_id', 'mr_buyer_b_id', 'order_qty')
-            ->where('order_id', $input['order_id'])
-            ->first();
+            
             $getOrdPo = DB::table('mr_purchase_order')
             ->where('mr_order_entry_order_id', $input['order_id'])
             ->sum('po_qty')??0;

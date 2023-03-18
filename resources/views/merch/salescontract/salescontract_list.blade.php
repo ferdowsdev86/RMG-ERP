@@ -18,7 +18,7 @@
     }
 
     #example th:nth-child(3) input {
-        width: 100% !important;
+        width: 75% !important;
     }
 
     #example th:nth-child(4) input {
@@ -38,6 +38,12 @@
     #example th:nth-child(8) input {
         width: 100% !important;
     }
+    /* #example th:nth-child(9) input {
+        width: 100% !important;
+    }
+    #example th:nth-child(10) input {
+        width: 100% !important;
+    } */
 
     .custom-label-warning {
         background: orange !important;
@@ -97,15 +103,16 @@
                                         <tr>
                                             <th width="5%">SL</th>
                                             <th width="10%">Export LC / Contract No</th>
+                                            <th width="5%">File No</th>
                                             <th width="10%">Buyer</th>
                                             <th width="15%">Unit</th>
-                                            <th width="15%">Contract By</th>
-                                            <th width="15%">Quantity</th>
-                                            <th width="15%">Value</th>
-                                            <th width="15%">Issue Date</th>
-                                            <th width="15%">LC Type</th>
-                                            <th width="15%">Status</th>
-                                            <th width="10%">Action</th>
+                                            <th width="5%">Quantity</th>
+                                            <th width="10%">Value</th>
+                                            <th width="10%">Issue Date</th>
+                                            <th width="5%">Latest Amendment</th>
+                                            <th width="10%">Amendment Date</th>
+                                            <th width="5%">Status</th>
+                                            <th width="5%">Action</th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -147,7 +154,7 @@
 <script type="text/javascript">
             var dt;
             $(document).ready(function () {
-                var searchable = [1,2, 4, 3,5, 6,7,8];
+                var searchable = [1,2, 4, 3,5, 6,7];
                 var selectable = [];
                 var exportColName = ['Sl','Export LC / Contract No','Buyer', 'Unit','Contract By', 'Contract Qty', 'Contract Value','Issue Date','LC Type', 'Status'];
                 var dropdownList = {
@@ -156,7 +163,7 @@
                     '3': [@foreach($unit as $e) <?php echo "\"$e\"," ?> @endforeach],
                     '7': ['ELC', 'Contract'],
                 };
-                var exportCol = [0,1,2,3,4,5,6,7,8,9];
+                var exportCol = [0,1,2,3,4,5,6,7];
                 dt =  $('#example').DataTable({
                     order: [], //reset auto order
                     processing: true,
@@ -170,15 +177,16 @@
                     ajax: '{!! url("merch/sales_contract/sales_contract_get_data") !!}',
                     columns: [
 
-                        {data: 'serial_no', name: 'serial_no' },
+                        { data: 'DT_RowIndex', name: 'DT_RowIndex' },
                         {data: 'lc_contract_no', name: 'lc_contract_no'},
+                        {data: 'file_no', name: 'file_no'},
                         {data: 'b_name', name: 'b_name'},
                         {data: 'hr_unit_name', name: 'hr_unit_name'},
-                        {data: 'contract_no_by', name: 'contract_no_by'},
                         {data: 'contract_qty', name: 'contract_qty'},
                         {data: 'contract_value', name: 'contract_value'},
                         {data: 'contract_issue_date', name: 'contract_issue_date'},
-                        {data: 'lc_contract_type', name: 'lc_contract_type'},
+                        {data: 'latest_amend_no', name: 'latest_amend_no'},
+                        {data: 'amend_date', name: 'amend_date'},
                         {data: 'buyer_status', name: 'buyer_status'},
                         {data: 'action', name: 'action', orderable: false, searchable: false},
                     ],

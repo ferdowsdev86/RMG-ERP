@@ -538,7 +538,7 @@ class PackingController extends Controller
             }
 
             DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->delete();
-            
+
             DB::table('mbm_production.pr_po_packing_lot')->whereIn('pack_list_id', $pr_po_packing_list->pluck('id'))->delete();
             DB::table('mbm_production.pr_po_packing_size')->whereIn('pack_list_id', $pr_po_packing_list->pluck('id'))->delete();
             DB::table('mbm_production.pr_po_packing_list')->whereIn('id', $pr_po_packing_list->pluck('id'))->delete();
@@ -909,8 +909,7 @@ class PackingController extends Controller
 
             $export_child_po_info = DB::table('mbmcomm.export_child_po_info')->whereIn('mr_purchase_order_id', $po_packing_po_ids)->get();
 
-            $po = DB::table('mr_purchase_order')->whereIn('po_id', $po_packing_po_ids)->get();
-
+            $po = DB::table('mr_purchase_order as a')->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')->select('a.*', 'b.mr_buyer_b_id')->whereIn('a.po_id', $po_packing_po_ids)->get();
             $po_wise_packing = $po_packing->groupBy('po_id');
             $export_master_ids = [];
             foreach ($po_wise_packing as $po_id => $packing_data) {
@@ -925,22 +924,29 @@ class PackingController extends Controller
                         continue;
                     }
                     $export_child_po_info_id = $export_child_po_info_data->id;
-                    DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_data->id)->update([
-                        'cbm' => $po_data->cbm ?? null,
-                        'net_weight' => $po_data->net_weight ?? null,
-                        'gross_weight' => $po_data->gross_weight ?? null,
-                        'net_net_weight' => $po_data->net_net_weight ?? null,
-                        'inv_qty' => $total_packing_qty ?? null,
-                        'total_export_qty' => $total_packing_qty ?? null,
-                        'old_inv_qty' => $export_child_po_info_data->inv_qty ?? null,
-                        'value' => $total_packing_qty * $po_data->selling_fob ?? null,
-                        'carton_qty' => $po_data->carton_qty ?? null,
-                        'size' => $po_data->carton_size ?? null,
-                        'po_qty' => $po_data->po_qty ?? null,
-                        'clr_code' => $getColor[$po_data->clr_id] ?? null,
-                        'lock_status' => 1,
-                    ]);
-
+                    $update_data = [];
+                    if ($po_data->mr_buyer_b_id = '68') {
+                        $update_data = [
+                            'lock_status' => 1,
+                        ];
+                    } else {
+                        $update_data = [
+                            'cbm' => $po_data->cbm ?? null,
+                            'net_weight' => $po_data->net_weight ?? null,
+                            'gross_weight' => $po_data->gross_weight ?? null,
+                            'net_net_weight' => $po_data->net_net_weight ?? null,
+                            'inv_qty' => $total_packing_qty ?? null,
+                            'total_export_qty' => $total_packing_qty ?? null,
+                            'old_inv_qty' => $export_child_po_info_data->inv_qty ?? null,
+                            'value' => $total_packing_qty * $po_data->selling_fob ?? null,
+                            'carton_qty' => $po_data->carton_qty ?? null,
+                            'size' => $po_data->carton_size ?? null,
+                            'po_qty' => $po_data->po_qty ?? null,
+                            'clr_code' => $getColor[$po_data->clr_id] ?? null,
+                            'lock_status' => 1,
+                        ];
+                    }
+                    DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_data->id)->update($update_data);
                     if (isset($export_child_po_info_data->export_master_id) && $export_child_po_info_data->export_master_id != '0') {
                         $found_export_master_id = true;
                         $export_master_ids[] = $export_child_po_info_data->export_master_id;
@@ -1001,7 +1007,7 @@ class PackingController extends Controller
             }
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully Sent to Commercial';
+            $data['message'] = 'Successfully Sent to Commercial';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

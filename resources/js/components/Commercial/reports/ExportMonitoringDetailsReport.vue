@@ -41,18 +41,18 @@
                 <div class="modal-body" id="printExportMonitoringDetailsReport">
                     <div class="row m-0">
                         <div class="col-md-12 px-0">
-                            <table class="table table-bordered table-sm">
+                            <table class="table table-borderless table-sm">
 
                                 <tbody>
                                     <tr>
-                                        <td class="text-center" colspan="12" style="border:1px solid white;text-align: center;">
-                                            <h5 style="font-weight:bold;margin: 0;text-transform: uppercase;">Export Monitoring {{ report_data.stage }} stage</h5>
+                                        <td class="text-center" :colspan="parseInt(colspan2)+parseInt(colspan1)" style="border:1px solid white;text-align: center;">
+                                            <h6 style="font-weight:bold;margin: 0;text-transform: uppercase;text-align: center;">Export Monitoring {{ report_data.stage }} stage</h6>
                                         </td>
                                     </tr>
                                     <template v-if="report_data.buyer">
                                         <tr>
                                             <td :colspan="colspan1" style="border:1px solid white !important;">Buyer: <b>{{ report_data.buyer }}</b></td>
-                                            <td :colspan="colspan2" style="border:1px solid white !important;">Run Time: {{report_data.run_time}}</td>
+                                            <td :colspan="colspan2" style="border:1px solid white !important;text-align: right;">Run Time: {{report_data.run_time}}</td>
                                         </tr>
                                     </template>
                                     <template v-else>
@@ -60,47 +60,222 @@
                                             <td :colspan="colspan2" style="border:1px solid white !important;">Run Time: {{report_data.run_time}}</td>
                                         </tr>
                                     </template>
-                                    <tr><td :colspan="colspan2" style="border-top:1px solid white !important;border-left:1px solid white !important;border-right:1px solid white !important;"></td></tr>
+                                    <tr><td :colspan="parseInt(colspan2)+parseInt(colspan1)" style="border-top:1px solid white !important;border-left:1px solid white !important;border-right:1px solid white !important;border-bottom: 1px solid black !important;"></td></tr>
                                     <template v-if="report_data.stage === 'dm'">
                                         <template v-if="!report_data.buyer">
 
                                         </template>
                                         <template v-else>
                                             <tr>
-                                                <td><b>FILE NO.</b></td>
-                                                <td><b>INVOICE NO.</b></td>
-                                                <td><b>COUNTRY</b></td>
-                                                <td><b>QTY</b></td>
-                                                <td><b>PKG</b></td>
-                                                <td><b>VALUE</b></td>
-                                                <td><b>DM</b></td>
-                                                <td><b>DP</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:8%;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:5%;border: 1px solid #000 !important;"></td>
+                                                <td class="sticky-head" style="text-align: center;width:15%;border: 1px solid #000 !important;"><b>INVOICE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:17%;border: 1px solid #000 !important;"><b>COUNTRY</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>SHIP MODE</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>QTY</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>PKG</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>VALUE</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>DM</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:5%;border: 1px solid #000 !important;"><b>DP</b></td>
                                             </tr>
-                                            <template v-if="Object.values(report_data.files.length) > 0">
-                                                <template v-for="(file,i) in Object.values(report_data.files)">
-                                                    <tr v-for="(invoice,j) in Object.values(file.invoices)" :key="i+'_'+j">
-                                                        <td style="text-align: center;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ file.file_no }}</td>
-                                                        <td style="text-align: center;">{{ invoice.serial }}</td>
-                                                        <td>{{ invoice.invoice_no }}</td>
-                                                        <td>{{ invoice.country }}</td>
-                                                        <td style="text-align: center;">{{ invoice.qty }}</td>
-                                                        <td style="text-align: center;">{{ invoice.ctn_qty }}</td>
-                                                        <td style="text-align: right;">{{ invoice.value }}</td>
-                                                        <td style="text-align: center;">{{ invoice.invoice_date }}</td>
-                                                        <td style="text-align: center;">{{ invoice.days_count }}</td>
+                                            <template v-if="Object.values(report_data.invoice_data).length > 0">
+                                                <template v-for="(file,i) in report_data.invoice_data">
+                                                    <tr v-for="(invoice,j) in file.invoices" :key="i+'_'+j">
+                                                        <td style="border: 1px solid #000 !important;text-align: center;vertical-align: top !important;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ i }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.serial }}</td>
+                                                        <td style="border: 1px solid #000 !important;">{{ invoice.invoice_no }}</td>
+                                                        <td style="border: 1px solid #000 !important;">{{ invoice.country }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.ship_mode }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.qty }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.ctn_qty }}</td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.invoice_date }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.dm_days_count }}</td>
+                                                    </tr>
+                                                    <tr :key="i">
+                                                        <td style="text-align: center;border-right: 1px solid white;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"><b>Total</b></td>
+                                                        <td colspan="4" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
+                                                        <td colspan="2" style="border: 1px solid #000 !important;"></td>
                                                     </tr>
                                                 </template>
                                             </template>
+                                            <tr>
+                                                <td colspan="3" style="padding-left: 10px;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;border-right: 1px solid white;"><b>Grand Total</b></td>
+                                                <td colspan="2" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
+                                                <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
+                                                <td colspan="2" style="border: 1px solid #000 !important;"></td>
+                                            </tr>
                                         </template>
                                     </template>
                                     <template v-if="report_data.stage === 'xf'">
+                                        <template v-if="!report_data.buyer">
 
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td class="sticky-head" style="text-align: center;width:8%;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:5%;border: 1px solid #000 !important;"></td>
+                                                <td class="sticky-head" style="text-align: center;width:15%;border: 1px solid #000 !important;"><b>INVOICE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:17%;border: 1px solid #000 !important;"><b>COUNTRY</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>SHIP MODE</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>QTY</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>PKG</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>VALUE</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:10%;border: 1px solid #000 !important;"><b>EX FTY</b></td>
+                                                <td class="sticky-head" style="text-align: center;width:5%;border: 1px solid #000 !important;"><b>DP</b></td>
+                                            </tr>
+                                            <template v-if="Object.values(report_data.invoice_data).length > 0">
+                                                <template v-for="(file,i) in report_data.invoice_data">
+                                                    <tr v-for="(invoice,j) in file.invoices" :key="i+'_'+j">
+                                                        <td style="border: 1px solid #000 !important;text-align: center;vertical-align: top !important;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ i }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.serial }}</td>
+                                                        <td style="border: 1px solid #000 !important;">{{ invoice.invoice_no }}</td>
+                                                        <td style="border: 1px solid #000 !important;">{{ invoice.country }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.ship_mode }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.qty }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.ctn_qty }}</td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.ex_factory_date }}</td>
+                                                        <td style="border: 1px solid #000 !important;text-align: center;">{{ invoice.xf_days_count }}</td>
+                                                    </tr>
+                                                    <tr :key="i">
+                                                        <td  style="text-align: center;border-right: 1px solid white;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"><b>Total</b></td>
+                                                        <td colspan="4" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
+                                                        <td colspan="2" style="border: 1px solid #000 !important;"></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <tr>
+                                                <td colspan="3" style="padding-left: 10px;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;border-right: 1px solid white;"><b>Grand Total</b></td>
+                                                <td colspan="2" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
+                                                <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
+                                                <td colspan="2" style="border: 1px solid #000 !important;"></td>
+                                            </tr>
+                                        </template>
                                     </template>
                                     <template v-if="report_data.stage === 'xbd'">
+                                        <template v-if="!report_data.buyer">
 
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>INVOICE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>COUNTRY</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>SHIP MODE</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>QTY</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PKG</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>VALUE</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>XBD</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC. SUB. TO BUYER</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP</b></td>
+                                            </tr>
+                                            <template v-if="Object.values(report_data.invoice_data).length > 0">
+                                                <template v-for="(file,i) in report_data.invoice_data">
+                                                    <tr v-for="(invoice,j) in file.invoices" :key="i+'_'+j">
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;vertical-align: top !important;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ i }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.serial }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;">{{ invoice.invoice_no }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;">{{ invoice.country }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.ship_mode }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.qty }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.ctn_qty }}</td>
+                                                        <td style="white-space: nowrap;text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.vessel_sail }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.doc_sub_buyer_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.xbd_days_count }}</td>
+                                                    </tr>
+                                                    <tr :key="i">
+                                                        <td  style="text-align: center;border-right: 1px solid white;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"><b>Total</b></td>
+                                                        <td colspan="4" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
+                                                        <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <tr>
+                                                <td colspan="3" style="padding-left: 10px;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;border-right: 1px solid white;"><b>Grand Total</b></td>
+                                                <td colspan="2" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
+                                                <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
+                                                <td colspan="3" style="border: 1px solid #000 !important;"></td>
+                                            </tr>
+                                        </template>
                                     </template>
                                     <template v-if="report_data.stage === 'sfp'">
+                                        <template v-if="!report_data.buyer">
 
+                                        </template>
+                                        <template v-else>
+                                            <tr>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FILE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>INVOICE NO.</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>COUNTRY</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>SHIP MODE</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>QTY</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PKG</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>VALUE</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BL DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DOC SUB DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAYMENT SUB DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(BLD)</b></td>
+                                            </tr>
+                                            <template v-if="Object.values(report_data.invoice_data).length > 0">
+                                                <template v-for="(file,i) in report_data.invoice_data">
+                                                    <tr v-for="(invoice,j) in file.invoices" :key="i+'_'+j">
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;vertical-align: top !important;" :rowspan="Object.values(file.invoices).length" v-if="j === 0">{{ i }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.serial }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;">{{ invoice.invoice_no }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;">{{ invoice.country }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.ship_mode }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.qty }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.ctn_qty }}</td>
+                                                        <td style="white-space: nowrap;text-align: right;border: 1px solid #000 !important;">{{ invoice.value }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bl_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.doc_sub_buyer_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.payment_inv_sd_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bank_sub_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.st_date }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.sef_days_count }}</td>
+                                                        <td style="white-space: nowrap;border: 1px solid #000 !important;text-align: center;">{{ invoice.bld_days_count }}</td>
+                                                    </tr>
+                                                    <tr :key="i">
+                                                        <td  style="text-align: center;border-right: 1px solid white;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"><b>Total</b></td>
+                                                        <td colspan="4" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_qty }}</b></td>
+                                                        <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ file.total_ctn_qty }}</b></td>
+                                                        <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ file.total_amount }}</b></td>
+                                                        <td colspan="8" style="border: 1px solid #000 !important;"></td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <tr>
+                                                <td colspan="3" style="padding-left:5px;border-left: 1px solid #000 !important;border-bottom: 1px solid #000 !important;border-right: 1px solid white;"><b>Grand Total</b></td>
+                                                <td colspan="2" style="border-left: 1px solid white;border-right: 1px solid #000 !important;border-bottom: 1px solid #000 !important;"></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_qty }}</b></td>
+                                                <td style="text-align: center;border: 1px solid #000 !important;"><b>{{ report_data.total_ctn_qty }}</b></td>
+                                                <td style="text-align: right;border: 1px solid #000 !important;"><b>{{ report_data.total_amount }}</b></td>
+                                                <td colspan="8" style="border: 1px solid #000 !important;"></td>
+                                            </tr>
+                                        </template>
                                     </template>
                                 </tbody>
                             </table>
@@ -118,11 +293,23 @@ export default {
     props: ["report_data"],
     data() {
         return {
-            colspan1:1,
-            colspan2:1,
+            colspan1:'',
+            colspan2:'',
         };
     },
-    created(){
+    mounted(){
+        if(this.report_data.stage === 'dm' || this.report_data.stage === 'xf')
+        {
+            this.colspan2 = !this.report_data.buyer ? 10 : 6;
+            this.colspan1 = 4;
+        }else if(this.report_data.stage === 'xbd')
+        {
+            this.colspan2 = !this.report_data.buyer ? 11 : 7;
+            this.colspan1 = 4;
+        }else{
+            this.colspan2 = !this.report_data.buyer ? 15 : 11;
+            this.colspan1 = 4;
+        }
 
     },
     methods: {
@@ -131,7 +318,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/dad-report.css",
+                    base_url + "/assets/css/print/commercial/export-monitoring.css",
                 ],
             });
 

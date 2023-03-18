@@ -1,0 +1,73 @@
+@media print{
+    *{
+        font-family: Poppins, sans-serif;
+        color:black;
+
+    }
+    .report-title{font-size:14pt;}
+    .font10pt{font-size:10pt;}
+    .print-hide,.hidden-print{display: none;}
+    .report-header{display:block;}
+    .table-bordered {
+        border: 1px solid #000000;
+    }
+    table {
+    border-collapse: collapse;
+    }
+    .table-bordered thead th, .table-bordered thead td {
+    border-bottom-width: 1px;
+    }
+    .table-bordered thead th {
+    border-bottom: 1px solid #000000;
+    }
+    .table-bordered th, .table-bordered td {
+    border: 1px solid #000000;
+    }
+    .table-bordered td {
+        padding: 3px 10px;
+    }
+    .show-print{visibility:visible;}
+    .v-data-footer,.v-btn__content,.v-data-table-header__icon{
+        display:none !important;
+    }
+    .v-btn__content i{
+        display:none !important;
+    }
+    table th,table td{font-size:8pt;padding: 3px 5px;}
+    #count-page {
+        content: counter(page) ' of ' counter(pages);
+      }
+
+}
+
+.report-header{display:block;}
+
+.v-data-footer,.v-btn__content,.v-data-table-header__icon{
+    display:none !important;
+}
+.v-btn__content i{
+    display:none !important;
+}
+.table-bordered {
+    border: 1px solid #000000;
+}
+table {
+border-collapse: collapse;
+}
+
+.table-bordered th, .table-bordered td {
+border: 1px solid #000000;
+}
+.table-bordered td {
+    padding: 3px 10px;
+}
+.show-print{display:block;}
+@page{
+    size: auto;
+    margin: 10mm;
+    counter-increment: page;
+    counter-reset: page 1;
+    @top-right {
+        content: "Page " counter(page) " of " counter(pages);
+    }
+}

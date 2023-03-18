@@ -126,7 +126,7 @@
                         <td></td>
                         <td></td>
                         <td class="text-center sticky-heading"
-                            :colspan="singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount">
+                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                             <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Booking Cone Qty">
                                 {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
@@ -144,7 +144,7 @@
                         <td class="text-center font-weight-bold sticky-heading">Shade</td>
                         <td class="text-center font-weight-bold sticky-heading" style="width:150px;">Remarks</td>
                         <td class="text-center font-weight-bold sticky-heading"
-                            :colspan="singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount">Tex
+                            :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex
                         </td>
                         <td class="text-center font-weight-bold sticky-heading">Total Value</td>
                     </tr>
@@ -342,7 +342,7 @@
                         </td>
                         <td></td>
                         <td></td>
-                        <td class="text-center" :colspan="singleBom.orderDetails[bomIndex].orderPo[0].totalTexCount">
+                        <td class="text-center" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total PI Cone Quantity"> {{
                                     parseInt(orderDeta.orderBom.total_pi_qty)
@@ -864,7 +864,7 @@ export default {
                 let total_booking_qty = 0;
                 let total_booking_value = 0;
                 let total_garments_qty = 0;
-                Object.values(singleBom.orderDetails[index].orderPo).forEach((po) => {
+                Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
                     if (po.checked) {
                         if (parseFloat(po.qty) > 0 && po.color_name) {
                             total_garments_qty += parseFloat(po.qty);
@@ -908,8 +908,8 @@ export default {
                     singleBom.total_garments_qty = total_garments_qty;
                 }
                 // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
-                singleBom.orderDetails[index].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
-                singleBom.orderDetails[index].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);
+                singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
+                singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);
                 this.totalGarmentQty += parseInt(singleBom.total_garments_qty)
                 // singleBom.orderDetails[index].orderBom.total_booking_value = (parseFloat(singleBom.orderDetails[index].orderBom.total_booking_price) * parseInt(singleBom.orderDetails[index].orderBom.total_booking_qty)).toFixed(4);
                 // if(parseFloat(total_booking_price) > parseFloat(total_order_price))
@@ -1008,14 +1008,14 @@ export default {
         //     return parseInt(this.singleBoms.reduce((total, {garments_qty}) => total + garments_qty, 0))
         // },
         totalPiQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_pi_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_pi_qty, 0)))
         },
         totalBookingQty() {
-            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[index].orderBom.total_booking_qty, 0)))
+            return parseInt(Math.round(this.singleBoms.reduce((total, singleBom, index) => total + singleBom.orderDetails[0].orderBom.total_booking_qty, 0)))
         },
         totalPiValue: {
             get() {
-                return this.final_total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[index].orderBom.total_pi_value), 0.00)).toFixed(2);
+                return this.final_total_pi_value = parseFloat(this.singleBoms.reduce((total, singleBom, index) => parseFloat(total) + parseFloat(singleBom.orderDetails[0].orderBom.total_pi_value), 0.00)).toFixed(2);
             },
             set(newValue) {
                 const new_value = parseFloat(newValue);

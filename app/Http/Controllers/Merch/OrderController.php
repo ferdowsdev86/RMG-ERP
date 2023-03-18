@@ -865,7 +865,7 @@ class OrderController extends Controller
         //
     }
 
-    function list()
+    public function list()
     {
         $team = [];
         $getBuyer = buyer_by_id();
@@ -949,7 +949,7 @@ class OrderController extends Controller
                 return $monthName.' '.substr($data->order_year, -2);
             })
             ->editColumn("order_delivery_date", function ($data) {
-                return date('Y-m-d', strtotime($data->order_delivery_date));
+                return date('Y-M-d', strtotime($data->order_delivery_date));
                 // return custom_short_date_format($data->order_delivery_date);
             })
             ->editColumn("fob", function ($data) use ($orderFOB) {

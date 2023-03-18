@@ -78114,11 +78114,11 @@ __webpack_require__.r(__webpack_exports__);
       if (flag === 1) {
         po_qty = this.poCalculation(po_id, col);
       }
-      if (po_qty > pro.clr_qty) {
-        pro[col] = 0;
-        po_qty = this.poCalculation(po_id, col);
-        $.notify("You can't exists Color Quantity!", 'error');
-      }
+      /*if(po_qty > pro.clr_qty){
+          pro[col] = 0;
+          po_qty = this.poCalculation(po_id, col);
+          $.notify("You can't exists Color Quantity!", 'error');
+      }*/
       $.each(this.result_data, function (index, floor_data) {
         $.each(floor_data, function (index, lineWise) {
           $.each(lineWise.value, function (index, val) {

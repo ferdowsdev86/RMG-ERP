@@ -36,7 +36,7 @@
       width: 60px !important;
     }
     #example th:nth-child(11) input{
-      width: 75px !important;
+      width: 90px !important;
     }
     .text-warning {
         color: #c49090!important;

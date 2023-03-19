@@ -239,9 +239,11 @@ class BillOfEntrySubmissionController extends Controller
     {
         DB::beginTransaction();
         try {
-
+            DB::table('mbmcomm.bill_of_entries_submission_master')->where('id', $id)->update([
+                'submission_date' => $request->submission_date ?? null,
+                'bank_submission_date' => $request->bank_submission_date ?? null,
+            ]);
             $previous_child = DB::table('mbmcomm.bill_of_entries_submission_child')->where('bill_of_entries_submission_master_id', $id)->get();
-
             $previous_child_ids = $previous_child->pluck('id')->toArray();
             $existing_ids = [];
             $bill_of_entry_ids = [];
@@ -268,17 +270,17 @@ class BillOfEntrySubmissionController extends Controller
             }
 
             $removed_ids = array_diff($previous_child_ids, $existing_ids);
-            $remove_bill_of_entry_ids = [1, 2];
+            $remove_bill_of_entry_ids = [];
             foreach ($removed_ids as $remove_id) {
                 $remove_bill_of_entry_ids[] = $previous_child->where('id', $remove_id)->first()->bill_of_entry_id;
             }
             DB::table('mbmcomm.bill_of_entries_submission_child')->whereIn('id', $removed_ids)->delete();
-            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status' => 1]);
+            DB::table('mbmcomm.bill_of_entries')->whereIn('id', $bill_of_entry_ids)->update(['bank_submission_status' => 1, 'control_bank_sub_date' => $request->bank_submission_date ?? null]);
             DB::table('mbmcomm.bill_of_entries')->whereIn('id', $remove_bill_of_entry_ids)->update(['bank_submission_status' => 0]);
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully submission data update';
+            $data['message'] = 'Successfully submission data update';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

@@ -194,11 +194,11 @@
                                                 <template v-slot:item.actions="{ item }">
                                                     <a class="btn btn-xs btn-secondary text-white"
                                                        title="Edit Daily Line target"
-                                                       @click="item.editDeleteStatus? disableButton('Qty Greater Than Zero'):editDailyTargetSetup(item, tableData.indexOf(item))"><i
+                                                       @click="item.editDeleteStatus? disableButton('Edit button disable for qty greater than zero'):editDailyTargetSetup(item, tableData.indexOf(item))"><i
                                                         class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                     <a class="btn btn-xs btn-danger text-white"
                                                        title="Delete Daily Line target"
-                                                       @click="item.editDeleteStatus? disableButton('Qty Greater Than Zero'):deleteDailyTargetSetup(item, tableData.indexOf(item))"><i
+                                                       @click="item.editDeleteStatus? disableButton('Delete button disable for qty greater than zero'):deleteDailyTargetSetup(item, tableData.indexOf(item))"><i
                                                         class="fa fa-trash"></i></a>
                                                 </template>
                                             </v-data-table>

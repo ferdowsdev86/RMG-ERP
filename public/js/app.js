@@ -292103,7 +292103,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              item.editDeleteStatus ? _vm.disableButton("Qty Greater Than Zero") : _vm.editDailyTargetSetup(item, _vm.tableData.indexOf(item));
+              item.editDeleteStatus ? _vm.disableButton("Edit button disable for qty greater than zero") : _vm.editDailyTargetSetup(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -292115,7 +292115,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              item.editDeleteStatus ? _vm.disableButton("Qty Greater Than Zero") : _vm.deleteDailyTargetSetup(item, _vm.tableData.indexOf(item));
+              item.editDeleteStatus ? _vm.disableButton("Delete button disable for qty greater than zero") : _vm.deleteDailyTargetSetup(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {

@@ -26015,6 +26015,9 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         'key': 0,
         'value': 'No'
+      }, {
+        'key': 2,
+        'value': 'Already Back'
       }],
       inputField: {
         po_all_check: false,
@@ -26117,7 +26120,7 @@ __webpack_require__.r(__webpack_exports__);
       var print = new SimplePrint({
         styles: [
         // base_url + "/assets/css/bootstrap-5-2-0.css",
-        base_url + "/assets/css/print/commercial/shipment-schedule.css"]
+        base_url + "/assets/css/print/commercial/commercial-shipment-schedule.css"]
       });
       print.render(document.getElementById("printArea"));
     },
@@ -77719,6 +77722,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   }
                 }).then(function (response) {
                   self.tableData = response.data.data;
+                  self.qtyCalculation();
                   self.totalDesserts = response.data.total;
                   self.page = response.data.page;
                   self.next_page_url = response.data.next_page_url;
@@ -77761,7 +77765,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   hour: item.hour,
                   production_date: item.production_date,
                   style_info_details: [],
-                  totalQty: 0
+                  totalQty: 0,
+                  opr_id: String(item.opr_id)
                 };
                 _this3.getFloors();
                 _this3.getFloorLines();
@@ -78022,6 +78027,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         _this9.lines = response.data;
       })["catch"](function (err) {
         console.error(err);
+      });
+    },
+    disableButton: function disableButton(message) {
+      $.notify(message, "error");
+    },
+    qtyCalculation: function qtyCalculation() {
+      Object.values(this.tableData).forEach(function (item) {
+        item.totalOutputQty = item.daily_productions.reduce(function (total, style_info_detail) {
+          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == 'Out' ? style_info_detail.prod_qty : 0);
+        }, 0);
+        item.totalInputQty = item.daily_productions.reduce(function (total, style_info_detail) {
+          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == 'In' ? style_info_detail.prod_qty : 0);
+        }, 0);
+        item.editDeleteStatus = item.totalOutputQty > 0 || item.totalInputQty > 0 ? true : false;
+        console.log(item.editDeleteStatus);
       });
     }
   }
@@ -151831,7 +151851,7 @@ var render = function render() {
     attrs: {
       "for": "requesting"
     }
-  }, [_vm._v("Request status")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Request Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
@@ -152047,7 +152067,7 @@ var render = function render() {
       "z-index": "2"
     }
   }, [_c("th", {
-    staticClass: "text-center",
+    staticClass: "text-center print-hide",
     attrs: {
       scope: "col"
     }
@@ -152088,7 +152108,7 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Buyer Contract")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Buyer Contract")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -152148,7 +152168,9 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
-  }, [_vm._v("Vendor Code")]), _vm._v(" "), _vm._m(3)])]), _vm._v(" "), _c("tbody", [_c("tr", {
+  }, [_vm._v("Vendor Code")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
+  }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("tbody", [_c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
@@ -152171,7 +152193,7 @@ var render = function render() {
       key: i,
       "class": item.request_status === "1" ? "table-warning" : ""
     }, [_c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center print-hide"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -152280,7 +152302,9 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.vendor_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.ex_fty_date))])]);
+    }, [_vm._v(_vm._s(item.ex_fty_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.sent_date))])]);
   })], 2)])])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
@@ -152398,7 +152422,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("\n                                            Final inspection "), _c("br"), _vm._v("Date")]);
+  }, [_vm._v("Final inspection "), _c("br"), _vm._v("Date")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -292071,7 +292095,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              _vm.editDailyTargetSetup(item, _vm.tableData.indexOf(item));
+              item.editDeleteStatus ? _vm.disableButton("Qty Greater Than Zero") : _vm.editDailyTargetSetup(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -292083,7 +292107,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              _vm.deleteDailyTargetSetup(item, _vm.tableData.indexOf(item));
+              item.editDeleteStatus ? _vm.disableButton("Qty Greater Than Zero") : _vm.deleteDailyTargetSetup(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -353214,7 +353238,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\ntr>th[data-v-2c329c7c]:first-child,\r\ntr>td[data-v-2c329c7c]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-2c329c7c]:first-child {\r\n    background: white;\n}\ntr>th[data-v-2c329c7c]:first-child {\r\n    background: #089eaf;\n}\r\n", ""]);
+exports.push([module.i, "\ntr>th[data-v-2c329c7c]:first-child,\r\ntr>td[data-v-2c329c7c]:first-child {\r\n    position: sticky !important;\r\n    left: 0;\n}\ntr>td[data-v-2c329c7c]:first-child {\r\n    background: white;\n}\ntr>th[data-v-2c329c7c]:first-child {\r\n    background: #089eaf;\n}\nth[data-v-2c329c7c] {\r\nwhite-space: nowrap !important;\n}\ntd[data-v-2c329c7c] {\r\nwhite-space: nowrap !important;\n}\r\n", ""]);
 
 // exports
 

@@ -7,14 +7,14 @@
                     <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
 
                         <tr>
-                            <td colspan="35" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
+                            <td colspan="36" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;font-weight:bold;">Shipment Schedule</h4> </td>
                         </tr>
                         <tr>
                             <td style="text-align: left;" colspan="8"><b>Unit: {{ $data['unit'] }}</b></td>
                             <td style="text-align: center;" colspan="7"><b>Total PO Qty: {{ $data['total_po_qty'] }}</b></td>
                             <td style="text-align: center;" colspan="6"><b>Total CM: {{ $data['total_cm'] > 0 ? number_format($data['total_cm'],4,'.','') : '0' }}</b></td>
                             <td style="text-align: center;" colspan="7"><b>Total Wash: {{ $data['total_wash'] > 0 ? number_format($data['total_wash'],4,'.','') : '0' }}</b></td>
-                            <td style="text-align: right;" colspan="7"><b>Total Fob: {{ $data['total_fob'] > 0 ? number_format($data['total_fob'],4,'.','') : '0' }}</b></td>
+                            <td style="text-align: right;" colspan="8"><b>Total Fob: {{ $data['total_fob'] > 0 ? number_format($data['total_fob'],4,'.','') : '0' }}</b></td>
                         </tr>
                         
                     </table>
@@ -61,6 +61,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">RFID&nbsp;Requirement</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Inco&nbsp;Term</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Tier&nbsp;Position</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Sent&nbsp;Date</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,6 +103,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->rfid_requirement??'' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->inco_term }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;"></td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->sent_date}}</td>
                         </tr>
                         @endforeach
                         @endif

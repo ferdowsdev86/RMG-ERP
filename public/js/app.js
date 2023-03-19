@@ -27376,7 +27376,7 @@ var _methods;
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "EditModal",
-  props: ['item', 'amend_currencies', 'btb_from_dates', 'lc_types', 'index', 'insurance_companies'],
+  props: ['item', 'amend_currencies', 'btb_from_dates', 'lc_types', 'index', 'insurance_companies', 'port_list'],
   data: function data() {
     return {
       editRowDataModal: false,
@@ -27447,7 +27447,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         vat_on_credit_report_charge: "",
         lc_clause_charge: "",
         dc_amendment_charge: "",
-        minimum_charge: ""
+        minimum_charge: "",
+        from_port_id: "",
+        to_port_id: ""
       },
       lc_currencies: ['USD', 'BDT'],
       lc_interest: [{
@@ -27512,6 +27514,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.dc_amendment_charge = this.item.dc_amendment_charge;
     this.fields.minimum_charge = this.item.minimum_charge;
     this.fields.insurance_company_id = parseInt(this.item.insurance_company_id);
+    this.fields.from_port_id = this.item.from_port_id;
+    this.fields.to_port_id = this.item.to_port_id;
   },
   computed: {
     piList: function piList() {
@@ -27899,7 +27903,9 @@ __webpack_require__.r(__webpack_exports__);
         vat_on_credit_report_charge: "",
         lc_clause_charge: "",
         dc_amendment_charge: "",
-        minimum_charge: ""
+        minimum_charge: "",
+        from_port_id: "",
+        to_port_id: ""
       },
       files: [],
       lc_currencies: ['USD', 'BDT'],
@@ -28215,7 +28221,9 @@ __webpack_require__.r(__webpack_exports__);
         vat_on_credit_report_charge: "",
         lc_clause_charge: "",
         dc_amendment_charge: "",
-        minimum_charge: ""
+        minimum_charge: "",
+        from_port_id: "",
+        to_port_id: ""
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -157742,7 +157750,59 @@ var render = function render() {
     }
   }, [_vm._v("Insurance Company")]), _vm._v(" "), _vm.errors.insurance_company_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.port_list,
+      label: "port_address",
+      reduce: function reduce(port) {
+        return port.id;
+      },
+      id: "from_port_id"
+    },
+    model: {
+      value: _vm.fields.from_port_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "from_port_id", $$v);
+      },
+      expression: "fields.from_port_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_port_id"
+    }
+  }, [_vm._v("From Address")]), _vm._v(" "), _vm.errors.from_port_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.from_port_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.port_list,
+      label: "port_address",
+      reduce: function reduce(port) {
+        return port.id;
+      },
+      id: "to_port_id"
+    },
+    model: {
+      value: _vm.fields.to_port_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "to_port_id", $$v);
+      },
+      expression: "fields.to_port_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_port_id"
+    }
+  }, [_vm._v("To Address")]), _vm._v(" "), _vm.errors.to_port_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.to_port_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card"
@@ -160085,7 +160145,59 @@ var render = function render() {
     }
   }, [_vm._v("Insurance Company")]), _vm._v(" "), _vm.errors.insurance_company_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.insurance_company_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.port_list,
+      label: "port_address",
+      reduce: function reduce(port) {
+        return port.id;
+      },
+      id: "from_port_id"
+    },
+    model: {
+      value: _vm.fields.from_port_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "from_port_id", $$v);
+      },
+      expression: "fields.from_port_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "from_port_id"
+    }
+  }, [_vm._v("From Address")]), _vm._v(" "), _vm.errors.from_port_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.from_port_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 px-1 py-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.port_list,
+      label: "port_address",
+      reduce: function reduce(port) {
+        return port.id;
+      },
+      id: "to_port_id"
+    },
+    model: {
+      value: _vm.fields.to_port_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "to_port_id", $$v);
+      },
+      expression: "fields.to_port_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "to_port_id"
+    }
+  }, [_vm._v("To Address")]), _vm._v(" "), _vm.errors.to_port_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.to_port_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "card",
@@ -161388,7 +161500,8 @@ var render = function render() {
       btb_from_dates: _vm.attributes.btb_from_dates,
       lc_types: _vm.attributes.lc_types,
       index: _vm.editIndex,
-      amend_currencies: _vm.amend_currencies
+      amend_currencies: _vm.amend_currencies,
+      port_list: _vm.attributes.port_list
     },
     on: {
       update: _vm.update,

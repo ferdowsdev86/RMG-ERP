@@ -48,6 +48,10 @@ class BTBController extends Controller
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
         $data['lc_charge'] = DB::table('mbmcomm.lc_charge')->first();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $data['port_list'] = DB::table('mr_port as a')->leftJoin('mr_country as b', 'a.cnt_id', 'b.cnt_id')->select(
+            DB::raw("CONCAT(a.port_name,'/',b.cnt_name)  AS port_address"),
+            'a.id'
+        )->get();
         return view('commercial.import.BTB.index',compact('data'));
     }
 
@@ -63,7 +67,6 @@ class BTBController extends Controller
                 $data['message'] = 'This LC Number is already exist!';
             }else{
 
-
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,
@@ -71,7 +74,6 @@ class BTBController extends Controller
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
-
                 if($btb_master)
                 {
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
@@ -222,7 +224,7 @@ class BTBController extends Controller
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
-                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id"
+                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id","from_port_id", "to_port_id"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
 

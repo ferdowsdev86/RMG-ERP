@@ -276,6 +276,23 @@
                                                                 <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.from_port_id" :options="attributes.port_list" label="port_address" :reduce="port=>port.id" id="from_port_id">
+                                                                </v-select>
+                                                                <label for="from_port_id" >From Address</label>
+                                                                <small v-if="errors.from_port_id" class="text-danger">{{ errors.from_port_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.to_port_id" :options="attributes.port_list" label="port_address" :reduce="port=>port.id" id="to_port_id">
+                                                                </v-select>
+                                                                <label for="to_port_id" >To Address</label>
+                                                                <small v-if="errors.to_port_id" class="text-danger">{{ errors.to_port_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        
                                                     </div>
                                                 </div>
                                             </div>
@@ -704,7 +721,7 @@
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
         <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
         <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />
-        <EditModal v-if="editModal" :item="editData" :insurance_companies="attributes.insurance_companies" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
+        <EditModal v-if="editModal" :item="editData" :insurance_companies="attributes.insurance_companies" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" :port_list="attributes.port_list" @update="update"  @hideModal="editModal = false"  />
 
          <div id="right_modal_item" v-if="bankTermsConditionsViewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
@@ -890,7 +907,9 @@ export default {
                 vat_on_credit_report_charge:"",
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
-                minimum_charge:""
+                minimum_charge:"",
+                from_port_id:"",
+                to_port_id:""
             },
             files:[],
             lc_currencies:['USD','BDT'],
@@ -1208,7 +1227,9 @@ export default {
                 vat_on_credit_report_charge:"",
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
-                minimum_charge:""
+                minimum_charge:"",
+                from_port_id:"",
+                to_port_id:""
 
             };
             this.dialog = true;

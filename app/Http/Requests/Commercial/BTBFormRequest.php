@@ -47,6 +47,8 @@ class BTBFormRequest extends CustomFormRequest
             "lc_clause_charge" => 'nullable|numeric',
             "dc_amendment_charge" => 'nullable|numeric',
             "minimum_charge" => 'nullable|numeric',
+            "from_port_id" => 'nullable',
+            "to_port_id" => 'nullable',
         ];
         if(request()->id)
         {

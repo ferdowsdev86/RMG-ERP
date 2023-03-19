@@ -27807,7 +27807,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./ODCCopyFromBankModal */ "./resources/js/components/Commercial/import/BTB/ODCCopyFromBankModal.vue");
 /* harmony import */ var _EditModal__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./EditModal */ "./resources/js/components/Commercial/import/BTB/EditModal.vue");
 /* harmony import */ var _AmendmentLetterModal__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./AmendmentLetterModal */ "./resources/js/components/Commercial/import/BTB/AmendmentLetterModal.vue");
-/* harmony import */ var _AmendmentCancelLetterModal__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./AmendmentCancelLetterModal */ "./resources/js/components/Commercial/import/BTB/AmendmentCancelLetterModal.vue");
+/* harmony import */ var _AmendmentCancelLetterModal__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./AmendmentCancelLetterModal */ "./resources/js/components/Commercial/import/BTB/AmendmentCancelLetterModal.vue");
 
 
 
@@ -27823,7 +27823,7 @@ __webpack_require__.r(__webpack_exports__);
     ODCFromBankModal: _ODCFromBankModal__WEBPACK_IMPORTED_MODULE_2__["default"],
     ODCCopyFromBankModal: _ODCCopyFromBankModal__WEBPACK_IMPORTED_MODULE_3__["default"],
     AmendmentLetterModal: _AmendmentLetterModal__WEBPACK_IMPORTED_MODULE_5__["default"],
-    AmendmentCancelLetterModal: _AmendmentCancelLetterModal__WEBPACK_IMPORTED_MODULE_7__["default"]
+    AmendmentCancelLetterModal: _AmendmentCancelLetterModal__WEBPACK_IMPORTED_MODULE_6__["default"]
   },
   data: function data() {
     return {

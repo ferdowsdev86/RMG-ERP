@@ -35,6 +35,7 @@ Route::group(['prefix' => 'commercial'], function () {
 
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
     Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
+    Route::get('import/btb_list/amendment_cancel_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_cancel_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('file_list/{search_text}', 'BTBController@file_list');

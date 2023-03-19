@@ -670,6 +670,61 @@ class BTBController extends Controller
         }
     }
 
+    public function amendment_cancel_letter($id)
+    {
+        try {
+            $data['btb_master'] = DB::table('mbmcomm.btb_master AS b')
+            ->leftJoin('bank_branch AS d', 'b.bank_branch_id', 'd.id')
+                ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
+                ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('currencies AS h', 'b.lc_currency', 'h.currency_name')
+                ->select(
+                    'b.*',
+                    'd.branch_name',
+                    'd.address as bank_address',
+                    'e.bank_name',
+                    'f.file_no',
+                    'f.hr_unit',
+                    'g.sup_name',
+                    'g.sup_code',
+                    'g.sup_address',
+                    'h.currency_symbol'
+                )
+                ->where('b.id', $id)
+                ->first();
+
+            $data['btb_child'] = DB::table('mbmcomm.btb_child')->where('btb_master_id', $id)->where('amend_reason','Cancel')->get();
+
+            $data['last_amend_btb_child'] = $data['btb_child']->sortByDesc('amend_no')->first() ?? null;
+            // $data['last_amend_insurance_cover_no'] = '';
+            // if (isset($data['last_amend_btb_child'])) {
+            //     $marine_cover_date = explode('-', $data['last_amend_btb_child']->marine_cover_date) ?? [];
+            //     $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->mc_code . '-' ?? '';
+            //     $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->marine_cover_no ?? '';
+            //     $data['last_amend_insurance_cover_no'] .= isset($data['last_amend_btb_child']->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
+            // }
+            // $data['before_last_amend_btb_child_value'] = (isset($data['last_amend_btb_child']->amend_no) && $data['last_amend_btb_child']->amend_no == '0') ? 0 : abs($data['btb_master']->total_amend_amount - $data['last_amend_btb_child']->amount);
+
+
+            $data['btb_child_pi'] = DB::table('mbmcomm.btb_child_pi as a')
+            ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id', 'b.id')
+                ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id', 'c.b_id')
+                ->select('a.*', 'b.pi_no', 'b.pi_date', 'c.b_shortname')
+                ->where('a.btb_child_id', $data['last_amend_btb_child']->id??null)->get();
+            $data['buyer_short_name'] = $data['btb_child_pi']->pluck('b_shortname')->unique()->first() ?? null;
+
+            
+            $data['unit'] = unit_by_id()[$data['btb_master']->hr_unit] ?? null;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
 
 
 }

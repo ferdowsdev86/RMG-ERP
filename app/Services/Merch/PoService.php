@@ -2272,15 +2272,34 @@ class PoService
             $oraPo = collect($getOraPo)->pluck('po_id');
             $oraPoDiff = array_diff($oraPo->toArray(), $erpPo->toArray());
             // dd($erpPo, $oraPo, $oraPoDiff);
+            $oraDeleOrd = [];
             if(count($oraPoDiff) > 0){
                 $oraPoDelete = array_values($oraPoDiff);
+                $oraDeleOrd = DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDelete)
+                    ->pluck('mr_order_entry_order_id')->toArray();
+                $oraDeleOrd = array_unique($oraDeleOrd);
                 DB::connection('oracle')
                     ->table('PURCHASE_ORDER')
                     ->whereIn('po_id', $oraPoDelete)
                     ->delete();
             }
             $mes = 'Time- '.date('Y-m-d H:i:s').' Insert - '.count($insert).' Update - '.count($update).' Delete - '.count($oraPoDiff);
-            DB::table('error')->insert(['msg'=> $mes]);
+            if(count($oraPoDiff) > 0){
+                DB::table('error')->insert(['msg'=> $mes]);
+                $data['subject'] = 'Oracle purchase order Delete';
+                $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Deleted - '. implode(', ', $oraDeleOrd);
+                $data['btn_link'] = url('/merch/po');
+                $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                    }
+                }    
+            }
+            
             return 'success';
         } catch (\Exception $e) {
             // dd($e->getMessage());

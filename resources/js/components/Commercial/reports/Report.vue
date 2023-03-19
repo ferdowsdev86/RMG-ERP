@@ -1374,11 +1374,11 @@
                                                 </template>
                                                 <tr>
                                                     <td style="text-align:center;border:1px solid black;"><b>Total</b></td>
-                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_dm}}</b></td>
-                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_xf}}</b></td>
-                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_xbd}}</b></td>
+                                                    <td @click="parseInt(resultData.total_dm) > 0 ? showExportMonitoringDetails('dm') : ''" :class="parseInt(resultData.total_dm) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_dm}}</b></td>
+                                                    <td @click="parseInt(resultData.total_xf) > 0 ? showExportMonitoringDetails('xf') : ''" :class="parseInt(resultData.total_xf) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xf}}</b></td>
+                                                    <td @click="parseInt(resultData.total_xbd) > 0 ? showExportMonitoringDetails('xbd') : ''" :class="parseInt(resultData.total_xbd) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_xbd}}</b></td>
                                                     <td style="text-align:center;border:1px solid black;"><b>{{resultData.buyer_total}}</b></td>
-                                                    <td  style="text-align:center;border:1px solid black;"><b>{{resultData.total_sfp}}</b></td>
+                                                    <td @click="parseInt(resultData.total_sfp) > 0 ? showExportMonitoringDetails('sfp') : ''" :class="parseInt(resultData.total_sfp) > 0 ? 'hover-bg' : ''" style="text-align:center;border:1px solid black;"><b>{{resultData.total_sfp}}</b></td>
                                                     <td style="text-align:right;border:1px solid black;"><b>${{resultData.total_amount}}K</b></td>
                                                 </tr>
                                             </template>
@@ -2641,6 +2641,286 @@
             </div>
             <!-- End :: DAD Transaction Report -->
 
+            <!-- Start :: DAD Transaction Report -->
+            <div v-else-if="fields.report_type === 'fcy_transaction'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="printFcyReport">
+                                <div class="headline">
+                                    <div
+                                        class="col-md-12"
+                                        style="padding: 0px; width: 100%"
+                                    >
+                                        <table
+                                            class="table table-borderless"
+                                            style="
+                                                width: 100%;
+                                                margin-bottom: 0;
+                                            "
+                                        >
+                                            <thead>
+                                                <tr>
+                                                    <td width="25%">
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            @click="
+                                                                printFcyReport()
+                                                            "
+                                                            data-toggle="tooltip"
+                                                            data-placement="top"
+                                                            title=""
+                                                            data-original-title="Print Report"
+                                                            style="
+                                                                font-size: 14px;
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="las la-print"
+                                                            ></i>
+                                                        </button>
+                                                        <!-- <a
+                                                            :href="urldata"
+                                                            target="_blank"
+                                                            class="btn btn-sm btn-info hidden-print"
+                                                            data-toggle="tooltip"
+                                                            data-placement="top"
+                                                            title=""
+                                                            data-original-title="Excel Download"
+                                                            style="
+                                                                font-size: 14px;
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="fa fa-file-excel-o"
+                                                            ></i>
+                                                        </a> -->
+                                                    </td>
+
+                                                    <td
+                                                        width="50%"
+                                                        style="
+                                                            text-align: center;
+                                                        "
+                                                    >
+                                                        <h4
+                                                            class="report-title"
+                                                            style="
+                                                                margin: 0;
+
+                                                                font-weight: bold;
+                                                                text-align: center;
+                                                                text-transform: uppercase;
+                                                            "
+                                                        >
+                                                            {{ reportName }}
+                                                        </h4>
+                                                        <p
+                                                            v-if="
+                                                                resultData.unit
+                                                            "
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 0;
+                                                                font-weight: bold;
+                                                            "
+                                                        >
+                                                            {{
+                                                                resultData.unit
+                                                            }}
+                                                        </p>
+                                                        <p
+                                                            v-if="
+                                                                resultData.bank
+                                                            "
+                                                            class="font10pt"
+                                                            style="margin: 0"
+                                                        >
+                                                            {{
+                                                                resultData.bank
+                                                            }}
+                                                        </p>
+                                                        <p
+                                                            v-if="
+                                                                resultData.date
+                                                            "
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 0;
+                                                                margin-bottom: 5px !important;
+                                                            "
+                                                        >
+                                                            <span
+                                                                style="
+                                                                    font-weight: bold;
+                                                                "
+                                                                >Date:
+                                                            </span>
+                                                            {{
+                                                                resultData.date
+                                                            }}
+                                                        </p>
+                                                        <p
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 5px auto
+                                                                    0 auto;
+                                                                border-top: double
+                                                                    black;
+                                                                color: black;
+                                                                width: 200px;
+                                                                font-style: italic;
+                                                            "
+                                                        >
+                                                            (Amount in US
+                                                            Dollars)
+                                                        </p>
+                                                    </td>
+
+                                                    <td width="25%"></td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        colspan="2"
+                                                        style="text-align: left"
+                                                    >
+                                                        <p
+                                                            class="font10pt"
+                                                            style="margin: 0"
+                                                        >
+                                                            Run Time:
+                                                            {{
+                                                                resultData.run_time
+                                                            }}
+                                                        </p>
+                                                    </td>
+                                                    <td
+                                                        id="count-page"
+                                                        style="
+                                                            text-align: right;
+                                                        "
+                                                    ></td>
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div v-on:scroll="onScroll">
+                                    <table
+                                        class="table table-borderless"
+                                        style="width: 100%"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Date</b>
+                                                </td>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b
+                                                        >Transaction
+                                                        Particulars</b
+                                                    >
+                                                </td>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Amount</b>
+                                                </td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="Object.keys(resultData.transactions).length > 0">
+                                                <template v-for="(transaction, date) in resultData.transactions">
+                                                    <tr v-for="(item, key) in transaction.items" :key="date + '_' + key">
+                                                        <td :rowspan="transaction.items.length" v-if="parseInt(key) === 0"
+                                                            style="vertical-align: top !important;text-align: center;">
+                                                            {{ date }}
+                                                        </td>
+                                                        <td>{{item.particular}}</td>
+                                                        <td style=" text-align: right;">
+                                                            {{parseFloat(item.amount) > 0 ? parseFloat(item.amount).toFixed(2) : "" }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="date + '_balance'" >
+                                                        <td style="text-align: right;" colspan="3">
+                                                            <b>{{
+                                                                parseFloat(
+                                                                    transaction.balance
+                                                                ).toFixed(2)
+                                                            }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td style="text-align: center;border: 1px solid black;border-right: 1px solid white;">
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td style="border: 1px solid black;"></td>
+                                                    <td style="text-align: right;border: 1px solid black;">
+                                                        <b>{{ parseFloat(resultData.total_amount).toFixed(2)}}</b>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td
+                                                        colspan="3"
+                                                        class="text-danger text-center"
+                                                    >
+                                                        No Data Available
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: DAD Transaction Report -->
+
 
 
             <!-- Start :: B255E -->
@@ -3051,6 +3331,7 @@ export default {
                 "certificate_of_origin",
                 "chiles_certificate_of_origin",
                 "dad_transaction",
+                "fcy_transaction",
                 "GSP",
                 "B255E",
                 "canada_customs_invoice",

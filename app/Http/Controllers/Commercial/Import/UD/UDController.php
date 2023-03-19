@@ -418,7 +418,6 @@ class UDController extends Controller
             });
 
             $pi_data = collect([]);
-
             $pi_data = DB::table('cm_pi_details as mpi')
             ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
             ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')

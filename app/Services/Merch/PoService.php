@@ -7,10 +7,12 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderBomOtherCosting;
 use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PurchaseOrder;
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\PoRepository;
-use Validator, DB, Excel;
+use App\User;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Validator, DB, Excel;
 
 class PoService
 {
@@ -2270,15 +2272,47 @@ class PoService
             $oraPo = collect($getOraPo)->pluck('po_id');
             $oraPoDiff = array_diff($oraPo->toArray(), $erpPo->toArray());
             // dd($erpPo, $oraPo, $oraPoDiff);
+            $oraDeleOrd = [];
             if(count($oraPoDiff) > 0){
+                $oraPoDelete = array_values($oraPoDiff);
+                $oraDeleOrd = DB::connection('oracle')
+                    ->table('PURCHASE_ORDER')
+                    ->whereIn('po_id', $oraPoDelete)
+                    ->pluck('mr_order_entry_order_id')->toArray();
+                $oraDeleOrd = array_unique($oraDeleOrd);
                 DB::connection('oracle')
                     ->table('PURCHASE_ORDER')
-                    ->whereIn('po_id', $oraPoDiff)
+                    ->whereIn('po_id', $oraPoDelete)
                     ->delete();
             }
+            $mes = 'Time- '.date('Y-m-d H:i:s').' Insert - '.count($insert).' Update - '.count($update).' Delete - '.count($oraPoDiff);
+            if(count($oraPoDiff) > 0){
+                DB::table('error')->insert(['msg'=> $mes]);
+                $data['subject'] = 'Oracle purchase order Delete';
+                $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Deleted - '. implode(', ', $oraDeleOrd);
+                $data['btn_link'] = url('/merch/po');
+                $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                    }
+                }    
+            }
+            
             return 'success';
         } catch (\Exception $e) {
             // dd($e->getMessage());
+            $data['subject'] = 'Oracle purchase order Create/Update issue';
+            $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
+            $data['btn_link'] = url('/merch/po');
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    $user->notify((new NotifyWithEmail($data))->delay(now()->addSeconds(2)));
+                }
+            }
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
             return 'error';
         }

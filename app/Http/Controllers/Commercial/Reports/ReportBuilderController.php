@@ -965,6 +965,7 @@ class ReportBuilderController extends Controller
                     'ship_mode',
                     'epz',
                     'feeder_vessel',
+                    'mother_vessel',
                     'uom',
                     'btb_master.has_btb_child_pi.cm_pi',
                     'import_container',
@@ -990,7 +991,6 @@ class ReportBuilderController extends Controller
 
     private function makeBuyerWiseReport($queryData)
     {
-
         $report_data = [];
         $buyer_ids = [];
         foreach ($queryData ?? [] as $key => $import_data) {
@@ -1016,7 +1016,7 @@ class ReportBuilderController extends Controller
                 'consignment_value' => $import_data->pkg_value,
                 'item' => $item,
                 'pkg' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
-                'mother_vessel' => $import_data->transp_doc_no1,
+                'mother_vessel' => optional($import_data->mother_vessel)->vessel_name,
                 'container_and_size' => $import_data->import_container->toArray(),
                 'bl' => $import_data->transp_doc_no1,
                 'bl_date' => $import_data->transp_doc_date,

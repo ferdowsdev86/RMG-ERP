@@ -48,6 +48,10 @@ class BTBController extends Controller
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
         $data['lc_charge'] = DB::table('mbmcomm.lc_charge')->first();
         $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $data['port_list'] = DB::table('mr_port as a')->leftJoin('mr_country as b', 'a.cnt_id', 'b.cnt_id')->select(
+            DB::raw("CONCAT(a.port_name,'/',b.cnt_name)  AS port_address"),
+            'a.id'
+        )->get();
         return view('commercial.import.BTB.index',compact('data'));
     }
 
@@ -63,7 +67,6 @@ class BTBController extends Controller
                 $data['message'] = 'This LC Number is already exist!';
             }else{
 
-
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
                 ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,
@@ -71,7 +74,6 @@ class BTBController extends Controller
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
-
                 if($btb_master)
                 {
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
@@ -222,7 +224,7 @@ class BTBController extends Controller
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
-                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id"
+                    "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id","from_port_id", "to_port_id"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
                 $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
 
@@ -660,6 +662,61 @@ class BTBController extends Controller
             // }
             // $data['uom'] = uom_by_id();
             // $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['btb_master']->hr_unit] ?? null;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    public function amendment_cancel_letter($id)
+    {
+        try {
+            $data['btb_master'] = DB::table('mbmcomm.btb_master AS b')
+            ->leftJoin('bank_branch AS d', 'b.bank_branch_id', 'd.id')
+                ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
+                ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
+                ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
+                ->leftJoin('currencies AS h', 'b.lc_currency', 'h.currency_name')
+                ->select(
+                    'b.*',
+                    'd.branch_name',
+                    'd.address as bank_address',
+                    'e.bank_name',
+                    'f.file_no',
+                    'f.hr_unit',
+                    'g.sup_name',
+                    'g.sup_code',
+                    'g.sup_address',
+                    'h.currency_symbol'
+                )
+                ->where('b.id', $id)
+                ->first();
+
+            $data['btb_child'] = DB::table('mbmcomm.btb_child')->where('btb_master_id', $id)->where('amend_reason','Cancel')->get();
+
+            $data['last_amend_btb_child'] = $data['btb_child']->sortByDesc('amend_no')->first() ?? null;
+            // $data['last_amend_insurance_cover_no'] = '';
+            // if (isset($data['last_amend_btb_child'])) {
+            //     $marine_cover_date = explode('-', $data['last_amend_btb_child']->marine_cover_date) ?? [];
+            //     $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->mc_code . '-' ?? '';
+            //     $data['last_amend_insurance_cover_no'] .= $data['last_amend_btb_child']->marine_cover_no ?? '';
+            //     $data['last_amend_insurance_cover_no'] .= isset($data['last_amend_btb_child']->marine_cover_date) ? '/' . $marine_cover_date[1]  . '/' . $marine_cover_date[0]  : '';
+            // }
+            // $data['before_last_amend_btb_child_value'] = (isset($data['last_amend_btb_child']->amend_no) && $data['last_amend_btb_child']->amend_no == '0') ? 0 : abs($data['btb_master']->total_amend_amount - $data['last_amend_btb_child']->amount);
+
+
+            $data['btb_child_pi'] = DB::table('mbmcomm.btb_child_pi as a')
+            ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id', 'b.id')
+                ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id', 'c.b_id')
+                ->select('a.*', 'b.pi_no', 'b.pi_date', 'c.b_shortname')
+                ->where('a.btb_child_id', $data['last_amend_btb_child']->id??null)->get();
+            $data['buyer_short_name'] = $data['btb_child_pi']->pluck('b_shortname')->unique()->first() ?? null;
+
+            
             $data['unit'] = unit_by_id()[$data['btb_master']->hr_unit] ?? null;
             $data['type'] = 'success';
             return $data;

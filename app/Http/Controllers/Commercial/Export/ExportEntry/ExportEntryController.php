@@ -809,7 +809,8 @@ class ExportEntryController extends Controller
                         $packing_list->style = $pk;
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) {
                             $description = collect(explode(' ', str_replace("'", '', collect($s)->first()->description)))->filter()->values()->all();
-                            $composition = collect($s)->first()->fabric_description . ' ' . $description[1];
+                            $composition = collect($s)->first()->fabric_description;
+                            // $composition = collect($s)->first()->fabric_description . ' ' . $description[1];
                             unset($description[1]);
                             $d = (object) [];
                             $d->gender = $sk;

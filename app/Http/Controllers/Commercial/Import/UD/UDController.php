@@ -399,7 +399,7 @@ class UDController extends Controller
         try {
             $file_id = $request->file_id;
             $btb_master_ids = $request->lc;
-
+            $amend = $request->amend ?? 0;
             $sales_contracts_ammends =  collect(DB::table('cm_sales_contract_amend as a')
             ->leftJoin('cm_sales_contract as sc','a.cm_sales_contract_id','sc.id')
             ->where('sc.file_no_id',$file_id)
@@ -418,15 +418,16 @@ class UDController extends Controller
             });
 
             $pi_data = collect([]);
-
             $pi_data = DB::table('cm_pi_details as mpi')
             ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
             ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
+            ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
             ->leftJoin('mbmcomm.btb_master as btb','cpi.btb_master_id','btb.id')
             ->leftJoin('uom AS um', 'mpi.uom', 'um.id')
             ->leftJoin('mr_cat_item AS i', 'mpi.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
             ->where('mpi.ud_status','0')
+            ->where('bc.amend_no',$amend)
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
             ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',

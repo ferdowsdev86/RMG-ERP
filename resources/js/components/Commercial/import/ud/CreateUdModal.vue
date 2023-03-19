@@ -762,7 +762,7 @@ export default {
         this.pi_search_loading = true;
         this.searchValue = "";
         axios
-          .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.fields.lc})
+          .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.fields.lc,amend:'0'})
           .then((response) => {
             this.pi_search_loading = false;
             this.piData = Object.values(response.data.pi_data);

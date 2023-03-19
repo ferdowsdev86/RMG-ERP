@@ -402,13 +402,14 @@ class SalesContractController extends Controller
                 $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
                 $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
                 $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
-    
+                $last_locked_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->amend_no??null;
+                $last_amend_date = date('d-m-Y', strtotime($salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date??null));
+
                 if($q->last_amend_no == 0 && ($q->last_amend_lock_status == 2 || $q->last_amend_lock_status ==0)){
     
                     $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_qty??0;
                     $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->contract_value??0;
-                    $q->amend_no = $q->last_amend_no;
-                    $q->elc_amend_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->elc_amend_date??null;
+                    $q->amend_info = $q->last_amend_no .' ( '. $last_amend_date .' )';
                     $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->btb_status??null;
                     $q->lock_status = $q->last_amend_lock_status;
                     $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->sent_by??null;
@@ -417,14 +418,15 @@ class SalesContractController extends Controller
                 }else{
                     $q->contract_qty = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_qty??0;
                     $q->contract_value = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->contract_value??0;
-                    $q->amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->amend_no??null;
-                    $q->elc_amend_date = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->elc_amend_date??null;
+                    $q->amend_info = $last_locked_amend_no .' ( '. $last_amend_date .' )';
                     $q->btb_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->btb_status??null;
                     $q->lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->lock_status??null;
                     $q->sent_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->sent_by??null;
                     $q->created_by = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->created_by??null;
                     $q->last_locked_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->where('lock_status',1)->last()->id??null;
                 }
+
+                $q->amend_date = $last_amend_date;
 
                 $q->march_sales_contract_pdf = '/merch/sales_contract/report_pdf_download/'.$q->id;
                 if($q->mr_buyer_b_id==47 && $q->last_amend_no != 0)

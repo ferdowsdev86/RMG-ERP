@@ -26444,14 +26444,8 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Latest Amendment",
-        value: "amend_no",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Amendment Date",
-        value: "elc_amend_date",
+        text: "Amend Status",
+        value: "amend_info",
         align: "center",
         filterable: true,
         divider: true
@@ -155484,27 +155478,18 @@ var render = function render() {
         }, [_vm._v("\n                                            " + _vm._s(_vm._f("moment")(item.contract_issue_date, "DD-MM-YYYY")) + "\n                                        ")])];
       }
     }, {
-      key: "item.amend_no",
+      key: "item.amend_info",
       fn: function fn(_ref8) {
         var item = _ref8.item;
         return [_c("td", {
           staticClass: "text-center v-data-table__divider",
           "class": item.status_color
-        }, [_vm._v("\n                                            " + _vm._s(item.amend_no) + "\n                                        ")])];
-      }
-    }, {
-      key: "item.elc_amend_date",
-      fn: function fn(_ref9) {
-        var item = _ref9.item;
-        return [_c("td", {
-          staticClass: "text-center v-data-table__divider",
-          "class": item.status_color
-        }, [_vm._v("\n                                            " + _vm._s(_vm._f("moment")(item.elc_amend_date, "DD-MM-YYYY")) + "\n                                        ")])];
+        }, [_vm._v("\n                                            " + _vm._s(item.amend_info) + "\n                                        ")])];
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref10) {
-        var item = _ref10.item;
+      fn: function fn(_ref9) {
+        var item = _ref9.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {

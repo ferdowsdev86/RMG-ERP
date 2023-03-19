@@ -918,7 +918,7 @@
                 this.pi_search_loading = true;
                 this.searchValue = "";
                 axios
-                    .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.lc_id,amend_id:this.fields.amends[this.amend_index].id})
+                    .post("/commercial/import/ud/get_pi_info", {file_id:this.fields.file_id,lc:this.lc_id,amend:this.amend_index,amend_id:this.fields.amends[this.amend_index].id})
                     .then((response) => {
                         this.pi_search_loading = false;
                         this.piData = Object.values(response.data.pi_data);

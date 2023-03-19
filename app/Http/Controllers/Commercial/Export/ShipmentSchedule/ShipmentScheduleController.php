@@ -87,6 +87,7 @@ class ShipmentScheduleController extends Controller
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
+                'a.sent_date',
                 'e.hr_unit_short_name as unit',
                 'b.order_code as order_no',
                 'd.b_name as buyer','b.mr_buyer_b_id as b_id',
@@ -155,9 +156,11 @@ class ShipmentScheduleController extends Controller
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })
-            ->where('a.sent_commercial',1)
+            ->when(true, function($q) use ($request){
+                $request->request_status==2?$q->where('a.sent_commercial',2):$q->where('a.sent_commercial',1);
+            })
             ->when($request->request_status != '', function($q) use ($request){
-                $q->where('a.request_status',$request->request_status);
+                $request->request_status==2?$q->where('a.po_status',2):$q->where('a.request_status',$request->request_status);
             })
             ->when(count($unit) > 0, function($q) use ($unit){
                 $q->whereIn('b.unit_id',$unit);
@@ -191,6 +194,10 @@ class ShipmentScheduleController extends Controller
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');
+          
+           
+
+            
 
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')

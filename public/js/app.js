@@ -156657,15 +156657,7 @@ var render = function render() {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("--------")]), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly Cancel of LC and Amendment # " + _vm._s(_vm.resultData.last_amend_btb_child ? _vm.resultData.last_amend_btb_child.amend_no : null) + " total value for " + _vm._s(_vm.resultData.btb_master.lc_currency) + _vm._s(_vm.resultData.btb_master.currency_symbol) + " " + _vm._s(_vm.resultData.last_amend_btb_child ? _vm.resultData.last_amend_btb_child.amount : null) + " against L/C " + _vm._s(_vm.resultData.btb_master.lc_number) + " dated " + _vm._s(_vm.resultData.btb_master.lc_date) + " Favouring " + _vm._s(_vm.resultData.btb_master.sup_name) + ",\n                                                "), _vm.resultData.btb_master.lc_status == "Local" ? _c("span", {
-    staticStyle: {
-      "font-weight": "600 !important"
-    }
-  }, [_vm._v("Bangladesh")]) : _c("span", {
-    staticStyle: {
-      "font-weight": "600 !important"
-    }
-  }, [_vm._v("--------")]), _vm._v(" and\n                                                confirm the Cancellation as soon as possible.\n\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours Truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v(_vm._s(_vm.resultData.btb_master.port_name))]), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly Cancel of LC and Amendment # " + _vm._s(_vm.resultData.last_amend_btb_child ? _vm.resultData.last_amend_btb_child.amend_no : null) + " total value for " + _vm._s(_vm.resultData.btb_master.lc_currency) + _vm._s(_vm.resultData.btb_master.currency_symbol) + " " + _vm._s(_vm.resultData.last_amend_btb_child ? _vm.resultData.last_amend_btb_child.amount : null) + " against L/C " + _vm._s(_vm.resultData.btb_master.lc_number) + " dated " + _vm._s(_vm.resultData.btb_master.lc_date) + " Favouring " + _vm._s(_vm.resultData.btb_master.sup_name) + ",\n                                                "), _vm.resultData.btb_master.lc_status == "Local" ? _c("span", [_vm._v("Bangladesh")]) : _c("span", [_vm._v(_vm._s(_vm.resultData.btb_master.port_name))]), _vm._v(" and\n                                                confirm the Cancellation as soon as possible.\n\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours Truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"
@@ -156892,7 +156884,7 @@ var render = function render() {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("--------")]), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly amend the subject L/C by Swift as follows :")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("span", {
+  }, [_vm._v(_vm._s(_vm.resultData.btb_master.port_name))]), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Kindly amend the subject L/C by Swift as follows :")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("span", {
     staticStyle: {
       "font-weight": "600 !important",
       "border-bottom": "1px solid black"

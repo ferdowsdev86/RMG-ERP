@@ -606,6 +606,7 @@ class BTBController extends Controller
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
                 ->leftJoin('currencies AS h', 'b.lc_currency', 'h.currency_name')
+                ->leftJoin('mr_port AS mp', 'b.from_port_id', 'mp.id')
                 ->select(
                     'b.*',
                     'd.branch_name',
@@ -616,7 +617,8 @@ class BTBController extends Controller
                     'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.currency_symbol'
+                    'h.currency_symbol',
+                    'mp.port_name'
                 )
                 ->where('b.id', $id)
                 ->first();
@@ -681,6 +683,7 @@ class BTBController extends Controller
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
                 ->leftJoin('currencies AS h', 'b.lc_currency', 'h.currency_name')
+                ->leftJoin('mr_port AS mp', 'b.from_port_id', 'mp.id')
                 ->select(
                     'b.*',
                     'd.branch_name',
@@ -691,7 +694,8 @@ class BTBController extends Controller
                     'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.currency_symbol'
+                    'h.currency_symbol',
+                    'mp.port_name'
                 )
                 ->where('b.id', $id)
                 ->first();

@@ -56,6 +56,7 @@ class ShipmentScheduleResource extends JsonResource
             'request_status' => $this->request_status,
             'po_id' => $this->po_id,
             'sender_name' => $this->sender_name,
+            'sent_date' => $this->sent_date,
         ];
     }
 }

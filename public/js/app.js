@@ -29140,6 +29140,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.unit = this.resultData.master_data.unit_name;
     this.inputField.bank = this.resultData.master_data.bank_name;
     this.inputField.submission_date = this.resultData.master_data.submission_date;
+    this.inputField.bank_submission_date = this.resultData.master_data.bank_submission_date;
     this.import_select_all = this.resultData.check_all;
     this.inputField.import_master = Object.values(this.resultData.child_data);
   },
@@ -29295,7 +29296,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "submission Date",
-        value: "submission_date",
+        value: "bank_submission_date",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -29446,7 +29447,7 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     rowClass: function rowClass(cellData) {
-      if (cellData.submission_date != null) {
+      if (cellData.bank_submission_date != null) {
         return 'bill-of-entry-submission-date';
       }
     }
@@ -163509,7 +163510,13 @@ var render = function render() {
       "justify-content": "space-between"
     }
   }, [_c("div", {
-    staticClass: "form-group has-float-label",
+    staticClass: "row",
+    staticStyle: {
+      "align-content": "center",
+      "padding-left": "15px"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label mr-2",
     staticStyle: {
       width: "175px"
     }
@@ -163539,7 +163546,38 @@ var render = function render() {
     attrs: {
       "for": "submission_date"
     }
-  }, [_vm._v("Application Sub. Date :")])]), _vm._v(" "), _c("div", [_c("input", {
+  }, [_vm._v("Application Sub. Date :")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      width: "175px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bank_submission_date,
+      expression: "inputField.bank_submission_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "bank_submission_date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.bank_submission_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "bank_submission_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank_submission_date"
+    }
+  }, [_vm._v("Bank Sub. Date :")])])]), _vm._v(" "), _c("div", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",

@@ -3719,6 +3719,16 @@ export default {
 
             print.render(document.getElementById("printDad"));
         },
+        printFcyReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/commercial/dad-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("printFcyReport"));
+        },
 
         printGSP() {
             var base_url = window.location.origin;

@@ -32328,6 +32328,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true
         }, {
+          title: 'Freight',
+          type: 'text',
+          key: 'freight',
+          isVisible: true,
+          orderable: true
+        }, {
           title: 'House BL',
           type: 'text',
           key: 'transp_doc_no2',

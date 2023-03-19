@@ -41445,6 +41445,13 @@ __webpack_require__.r(__webpack_exports__);
       });
       print.render(document.getElementById("printDad"));
     },
+    printFcyReport: function printFcyReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/commercial/dad-report.css"]
+      });
+      print.render(document.getElementById("printFcyReport"));
+    },
     printGSP: function printGSP() {
       var base_url = window.location.origin;
       var print = new SimplePrint({

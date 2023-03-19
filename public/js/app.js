@@ -37506,7 +37506,8 @@ __webpack_require__.r(__webpack_exports__);
         this.searchValue = "";
         axios.post("/commercial/import/ud/get_pi_info", {
           file_id: this.fields.file_id,
-          lc: this.fields.lc
+          lc: this.fields.lc,
+          amend: '0'
         }).then(function (response) {
           _this5.pi_search_loading = false;
           _this5.piData = Object.values(response.data.pi_data);
@@ -37970,6 +37971,7 @@ __webpack_require__.r(__webpack_exports__);
         axios.post("/commercial/import/ud/get_pi_info", {
           file_id: this.fields.file_id,
           lc: this.lc_id,
+          amend: this.amend_index,
           amend_id: this.fields.amends[this.amend_index].id
         }).then(function (response) {
           _this8.pi_search_loading = false;

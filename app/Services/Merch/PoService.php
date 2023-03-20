@@ -2213,7 +2213,7 @@ class PoService
         }
     }
 
-    public function poOrcMultiStoreUpdate()
+    public function poOrcMultiStoreUpd()
     {
         try {
             $getColor = material_color_by_id();

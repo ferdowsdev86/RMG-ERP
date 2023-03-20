@@ -74,7 +74,7 @@ $yearMonth = $order->order_year.'-'.$order->order_month;
                 	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="month" class="form-control" id="year-month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
-				        <label for="year-month" > Year-Month </label>
+				        <label for="year-month" > Production Month </label>
 				    </div>
 		    	</div>
 		    	<div class="col-sm-4">

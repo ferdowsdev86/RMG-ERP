@@ -8,6 +8,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use DB;
 
 class ProcessOraSynPo implements ShouldQueue
 {
@@ -31,6 +32,7 @@ class ProcessOraSynPo implements ShouldQueue
      */
     public function handle(PoService $poService)
     {
+        DB::table('error')->insert(['msg'=> 'po auto oracle syn job run time-'.date('Y-m-d H:i:s')]);
         $poService->poOrcMultiStoreUpd();
     }
 }

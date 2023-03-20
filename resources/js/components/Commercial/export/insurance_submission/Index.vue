@@ -109,9 +109,9 @@
                                                                                         <td>{{i+1}}</td>
                                                                                         <td class="text-center">{{invoice.invoice_no}}</td>
                                                                                         <td class="text-center">${{invoice.total_invoice_value}}</td>
-                                                                                        <td class="text-center">{{invoice.bgic_no}}</td>
-                                                                                        <td class="text-center">{{invoice.insurance_date}}</td>
-                                                                                        <td class="text-center">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.feeder_amount)}}</td>
+                                                                                        <td class="text-center">{{invoice.insurance_no}}</td>
+                                                                                        <td class="text-center">{{invoice.ex_factory_date}}</td>
+                                                                                        <td class="text-center">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(invoice.insurance_charge)}}</td>
                                                                                         <td class="text-center">
                                                                                             <button type="button" class="btn btn-danger btn-sm" @click="removeInvoice(i)"><i class="ace-icon fa fa-trash text-white fa-sm"></i></button>
                                                                                         </td>
@@ -119,11 +119,11 @@
                                                                                     <tr>
                                                                                         <td></td>
                                                                                         <td class="text-center"></td>
-                                                                                        <td class="text-right">${{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
+                                                                                        <td class="text-center">${{new Intl.NumberFormat('en-IN').format(total_invoice_value)}}</td>
                                                                                         <td class="text-center"></td>
                                                                                         <td class="text-center"></td>
-                                                                                        <td class="text-right">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(total_freight_taka)}}</td>
-                                                                                        <td class="text-right"></td>
+                                                                                        <td class="text-center">Tk&nbsp;{{new Intl.NumberFormat('en-IN').format(total_freight_taka)}}</td>
+                                                                                        <td class="text-center"></td>
                                                                                     </tr>
                                                                                 </template>
                                                                                 <template v-else>
@@ -298,7 +298,7 @@
 
                 this.fields.invoices.filter((invoice) => {
                     this.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? this.total_invoice_value + parseFloat(invoice.total_invoice_value) : this.total_invoice_value;
-                    this.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? this.total_freight_taka + parseFloat(invoice.feeder_amount) : this.total_freight_taka;
+                    this.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? this.total_freight_taka + parseFloat(invoice.insurance_charge) : this.total_freight_taka;
                 });
 
                 this.fields.total_invoice_value = this.total_invoice_value;

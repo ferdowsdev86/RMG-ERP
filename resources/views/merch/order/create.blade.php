@@ -209,10 +209,9 @@
 											</div>
 											<div class="col">
 												<div class="form-group has-required has-float-label">
-													<input type="date" class="form-control loader-fields" id="delivery-date"
-														name="order_delivery_date" placeholder="Enter Delivery Date"
+													<input type="date" class="form-control loader-fields" id="delivery-date" name="order_delivery_date" placeholder="Enter Order Delivery/Ex-factory Date"
 														required="required" value="{{ date('Y-m-d') }}" autocomplete="off"  />
-													<label for="delivery-date"> Ex-factory Date </label>
+													<label for="delivery-date"> Order Ex-factory </label>
 												</div>
 												<div class="form-group has-required has-float-label">
 													<input type="month" class="form-control" id="month" name="order_year_month" placeholder="Month-Year" required="required" value="" autocomplete="off" readonly />
@@ -614,6 +613,8 @@
 		var stl_id = $("#res_month").data('style-id');
 		var unit = $("#unit").val();
 		var prdType = $("#prd_type_id").val();
+		$("#res-quantity").attr('readonly',true);
+	    $("#order-qty").attr('readonly',true);
 		if(prdType === 'undefined'){
 			prdType = '';
 		}
@@ -632,6 +633,8 @@
 	    .done(function(response) {
 	     	//   dd(response);
 	     	  // console.log(response);
+	    	$("#res-quantity").attr('readonly',false);
+	    	$("#order-qty").attr('readonly',false);
 	     	if(response.resbalance==0 || response.resbalance>0 ){
 				$("#res-quantity").val(response.resbalance).attr('readonly',false);
 	            $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);

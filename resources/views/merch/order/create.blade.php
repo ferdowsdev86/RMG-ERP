@@ -587,7 +587,7 @@
 		let pd = subtractMonths(new Date(date), 1);
 		let pMy = moment(pd).format("YYYY-MM");
 		
-		let mes = '[N.B. : Your PCS date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
+		let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
 		if(date !== ''){
 			if(day > 10){
 				$('#month').val(cMy);

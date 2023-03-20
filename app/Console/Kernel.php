@@ -63,9 +63,9 @@ class Kernel extends ConsoleKernel
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
         $schedule->command('ora:syn-stl-ord')
-                ->twiceDaily(7, 13);
+                ->twiceDaily(6, 13);
         $schedule->command('ora:syn-po')
-                ->twiceDaily(7, 19);
+                ->twiceDaily(7, 14);
         // device syn
         $schedule->command('attendance:device_syn')
                 ->everyMinute();

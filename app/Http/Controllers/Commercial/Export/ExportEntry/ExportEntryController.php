@@ -809,7 +809,8 @@ class ExportEntryController extends Controller
                         $packing_list->style = $pk;
                         $packing_list->list = collect($p)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) {
                             $description = collect(explode(' ', str_replace("'", '', collect($s)->first()->description)))->filter()->values()->all();
-                            $composition = collect($s)->first()->fabric_description . ' ' . $description[1];
+                            $composition = collect($s)->first()->fabric_description;
+                            // $composition = collect($s)->first()->fabric_description . ' ' . $description[1];
                             unset($description[1]);
                             $d = (object) [];
                             $d->gender = $sk;
@@ -1057,7 +1058,8 @@ class ExportEntryController extends Controller
         $packing_sizes = DB::table('mbm_production.pr_po_packing_size as a')
             ->leftJoin('mr_product_size as s', 'a.size_id', 's.id')
             ->leftJoin('mbm_production.pr_po_packing_list as l', 'a.pack_list_id', 'l.id')
-            ->select('a.*', 's.mr_product_pallete_name as size', 'l.headline', DB::raw("CASE WHEN a.gender = 'BABIES' THEN '0'
+            ->leftJoin('mr_purchase_order as d', 'l.po_id', '=', 'd.po_id')
+            ->select('a.*','d.po_no', 's.mr_product_pallete_name as size', 'l.headline', DB::raw("CASE WHEN a.gender = 'BABIES' THEN '0'
         WHEN a.gender = 'BOYS' THEN '1'
         WHEN a.gender = 'GENTS' THEN '1'
         WHEN a.gender = 'MENS' THEN '1'
@@ -1069,7 +1071,7 @@ class ExportEntryController extends Controller
             ->get();
         $pack_sizes = collect([]);
         if (!$packing_sizes->isEmpty()) {
-            $pack_sizes = collect($packing_sizes)->groupBy('po_id');
+            $pack_sizes = collect($packing_sizes)->groupBy('po_no');
         }
 
         if (!$packing_list->isEmpty()) {
@@ -1077,7 +1079,7 @@ class ExportEntryController extends Controller
             $packing_data = collect($packing_list)->groupBy('po_no')->map(function ($p) use ($packing_sizes, $pack_sizes) {
                 $packing_list = (object) [];
 
-                $psize = isset($pack_sizes[collect($p)->first()->po_id]) ? $pack_sizes[collect($p)->first()->po_id] : [];
+                $psize = isset($pack_sizes[collect($p)->first()->po_no]) ? $pack_sizes[collect($p)->first()->po_no] : [];
 
                 $sizes = count($psize) > 0 ? collect($psize)->pluck('size')->unique()->all() : [];
                 $packing_list->sizes = $sizes;
@@ -1085,21 +1087,21 @@ class ExportEntryController extends Controller
                 $heading = collect($p)->sortBy('headline_sorting')->groupBy('headline')->map(function ($h) use ($psize, $sizes, $packing_sizes) {
                     $headline = (object) [];
                     $headline->title = collect($h)->first()->headline;
-                    $headline->carton = round(collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->sum('total_carton'));
-                    $headline->qty = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->sum('qty');
-                    $headline->net_weight = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->sum('net_weight');
-                    $headline->gross_weight = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->sum('gross_weight');
-                    $headline->cbm = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->sum('cbm');
+                    $headline->carton = round(collect($psize)->where('headline', collect($h)->first()->headline)->sum('total_carton'));
+                    $headline->qty = collect($psize)->where('headline', collect($h)->first()->headline)->sum('qty');
+                    $headline->net_weight = collect($psize)->where('headline', collect($h)->first()->headline)->sum('net_weight');
+                    $headline->gross_weight = collect($psize)->where('headline', collect($h)->first()->headline)->sum('gross_weight');
+                    $headline->cbm = collect($psize)->where('headline', collect($h)->first()->headline)->sum('cbm');
                     $headline->sizes = [];
                     foreach ($sizes as $size) {
-                        $psize_qty = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)->where('headline', collect($h)->first()->headline)->where('size', $size)->sum('qty');
+                        $psize_qty = collect($psize)->where('headline', collect($h)->first()->headline)->where('size', $size)->sum('qty');
                         $headline->sizes[] = [
                             'size' => $size,
                             'qty' => $psize_qty,
                         ];
                     }
                     $headline->sizes_count = count($headline->sizes);
-                    $headline->gender_list = collect($packing_sizes)->where('po_id', collect($h)->first()->po_id)
+                    $headline->gender_list = collect($psize)
                         ->where('headline', collect($h)->first()->headline)->sortBy('gender_sorting')->groupBy('gender')->map(function ($s, $sk) {
                             $d = (object) [];
                             $d->gender = $sk;
@@ -1121,7 +1123,7 @@ class ExportEntryController extends Controller
                     $headline->rowspan = collect($headline->gender_list)->count();
                     return $headline;
                 })->values();
-
+                // dd($heading);
                 $packing_list->headlines = $heading;
                 $packing_list->rowspan = collect($heading)->sum('rowspan');
                 $packing_list->columns = collect($heading)->max('sizes_count');

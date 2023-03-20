@@ -50,11 +50,14 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewBankTermsConditions(item)"><i class="text-primary fa fa-eye bigger-120"></i> <span class="text-black">Bank Terms &amp; Conditions</span>
                                                 </a>
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Shipping Guarantee Latter" @click="amendmentLetterModal = true; amendmentLetterData = item">
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Amendment Latter" @click="amendmentLetterModal = true; amendmentLetterData = item">
                                                     <i class="text-warning fa fa-file bigger-120"></i>
                                                     <span class="text-black">Amendment Letter</span>
                                                 </a>
-
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Amendment Cancel Latter" @click="amendmentCancelLetterModal = true; amendmentCancelLetterData = item">
+                                                    <i class="text-warning fa fa-file bigger-120"></i>
+                                                    <span class="text-black">Amendment Cancel Letter</span>
+                                                </a>
                                                 <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewODCFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC</span>
                                                 </a>
@@ -273,6 +276,23 @@
                                                                 <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.from_port_id" :options="attributes.port_list" label="port_address" :reduce="port=>port.id" id="from_port_id">
+                                                                </v-select>
+                                                                <label for="from_port_id" >From Address</label>
+                                                                <small v-if="errors.from_port_id" class="text-danger">{{ errors.from_port_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 px-1 py-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.to_port_id" :options="attributes.port_list" label="port_address" :reduce="port=>port.id" id="to_port_id">
+                                                                </v-select>
+                                                                <label for="to_port_id" >To Address</label>
+                                                                <small v-if="errors.to_port_id" class="text-danger">{{ errors.to_port_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        
                                                     </div>
                                                 </div>
                                             </div>
@@ -701,7 +721,7 @@
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
         <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
         <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />
-        <EditModal v-if="editModal" :item="editData" :insurance_companies="attributes.insurance_companies" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
+        <EditModal v-if="editModal" :item="editData" :insurance_companies="attributes.insurance_companies" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" :port_list="attributes.port_list" @update="update"  @hideModal="editModal = false"  />
 
          <div id="right_modal_item" v-if="bankTermsConditionsViewModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
@@ -803,6 +823,8 @@
         </div>
         <AmendmentLetterModal v-if="amendmentLetterModal" :item="amendmentLetterData"
                                     @hideModal="amendmentLetterModal = false" />
+        <AmendmentCancelLetterModal v-if="amendmentCancelLetterModal" :item="amendmentCancelLetterData"
+                                    @hideModal="amendmentCancelLetterModal = false" />
     </div><!-- /.page-content -->
 </template>
 
@@ -813,6 +835,7 @@ import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
 import EditModal from './EditModal';
 import AmendmentLetterModal from "./AmendmentLetterModal";
+import AmendmentCancelLetterModal from "./AmendmentCancelLetterModal";
 export default {
     name: "BTB",
     components: {
@@ -820,12 +843,15 @@ export default {
         EditModal,
         ODCFromBankModal,
         ODCCopyFromBankModal,
-        AmendmentLetterModal
+        AmendmentLetterModal,
+        AmendmentCancelLetterModal
     },
     data() {
         return {
             amendmentLetterData: [],
             amendmentLetterModal: false,
+            amendmentCancelLetterData: [],
+            amendmentCancelLetterModal: false,
             filterLCNumberInput: "",
             dialogDelete: false,
             dialog: false,
@@ -881,7 +907,9 @@ export default {
                 vat_on_credit_report_charge:"",
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
-                minimum_charge:""
+                minimum_charge:"",
+                from_port_id:"",
+                to_port_id:""
             },
             files:[],
             lc_currencies:['USD','BDT'],
@@ -1199,7 +1227,9 @@ export default {
                 vat_on_credit_report_charge:"",
                 lc_clause_charge:"",
                 dc_amendment_charge:"",
-                minimum_charge:""
+                minimum_charge:"",
+                from_port_id:"",
+                to_port_id:""
 
             };
             this.dialog = true;

@@ -11,7 +11,7 @@
                             v-if="
                                 fields.report_type !==
                                     'certificate_of_origin' &&
-                                fields.report_type !== 'dad_transaction' &&
+                                fields.report_type !== 'dad_transaction' && fields.report_type !== 'fcy_transaction' &&
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
                                 fields.report_type !== 'lc' &&
@@ -208,7 +208,7 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction' || fields.report_type === 'import_vat_return'
+                                            'dad_transaction' || fields.report_type === 'import_vat_return' || fields.report_type === 'fcy_transaction'
 
                                         "
                                         v-model="fields.bank"
@@ -329,13 +329,12 @@
                             </div>
                             <div
                                 class="form-group has-float-label select-search-group"
-                                :class="
-                                    this.fields.report_type ===
-                                    'dad_transaction'
+                                :class="fields.report_type ===
+                                    'dad_transaction' || fields.report_type === 'fcy_transaction'
                                         ? 'has-required'
                                         : ''
                                 "
-                                v-if="fields.report_type === 'dad_transaction'"
+                                v-if="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction'"
                             >
                                 <v-select
                                     v-model="fields.unit"
@@ -1009,6 +1008,7 @@ export default {
                 },
 
                 { key: "DAD Transaction", value: "dad_transaction" },
+                { key: "FCY Transaction", value: "fcy_transaction" },
                 { key: "Import VAT Return", value: "import_vat_return" },
 
                 {
@@ -1162,7 +1162,7 @@ export default {
             let data = $.param(this.fields);
             let flag = true;
 
-            if (this.fields.report_type === "dad_transaction") {
+            if (this.fields.report_type === "dad_transaction" || this.fields.report_type === 'fcy_transaction') {
                 if (!this.fields.unit) {
                     flag = false;
                     $.notify("Unit Field Is Required!", "error");
@@ -1459,6 +1459,9 @@ export default {
             ) {
                 this.columnSection = false;
             } else if (this.fields.report_type === "dad_transaction") {
+                this.columnSection = false;
+                this.supplierSection = false;
+            } else if (this.fields.report_type === "fcy_transaction") {
                 this.columnSection = false;
                 this.supplierSection = false;
             } else if (this.fields.report_type === "ldc") {

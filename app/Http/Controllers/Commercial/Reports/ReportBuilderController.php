@@ -233,6 +233,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }  elseif ($input['report_type'] == 'fcy_transaction') {
+                $data = $this->fcy_transaction_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             }elseif ($input['report_type'] == 'import_vat_return') {
                 $data = $this->import_vat_return_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -952,6 +965,7 @@ class ReportBuilderController extends Controller
                     'ship_mode',
                     'epz',
                     'feeder_vessel',
+                    'mother_vessel',
                     'uom',
                     'btb_master.has_btb_child_pi.cm_pi',
                     'import_container',
@@ -977,7 +991,6 @@ class ReportBuilderController extends Controller
 
     private function makeBuyerWiseReport($queryData)
     {
-
         $report_data = [];
         $buyer_ids = [];
         foreach ($queryData ?? [] as $key => $import_data) {
@@ -1003,7 +1016,7 @@ class ReportBuilderController extends Controller
                 'consignment_value' => $import_data->pkg_value,
                 'item' => $item,
                 'pkg' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
-                'mother_vessel' => $import_data->transp_doc_no1,
+                'mother_vessel' => optional($import_data->mother_vessel)->vessel_name,
                 'container_and_size' => $import_data->import_container->toArray(),
                 'bl' => $import_data->transp_doc_no1,
                 'bl_date' => $import_data->transp_doc_date,
@@ -4627,6 +4640,7 @@ class ReportBuilderController extends Controller
         $data->export_po = $export_po;
         return $data;
     }
+
     public function ldc($input)
     {
         $id = $input['export_master_id'];
@@ -4754,6 +4768,57 @@ class ReportBuilderController extends Controller
             $data['date'] = '';
         }
         $data['run_time'] = date('l, F d-Y').' at '.date('h:i A');
+        return $data;
+    }
+
+    public function fcy_transaction_report($input)
+    {
+        // dd($input);
+        $from_date = $to_date = '';
+        if(isset($input['from_date']) && !empty($input['from_date']))
+        {
+            $from_date = $input['from_date'];
+        }
+        if(isset($input['to_date']) && !empty($input['to_date']))
+        {
+            $to_date = $input['to_date'];
+        }
+        $dad_data = DB::table('mbmcomm.cm_dad as d')
+        ->select('d.id','f.file_no','b.bank_name',DB::raw("DATE_FORMAT(d.transaction_date,'%d-%b-%Y') as transaction_date"),'d.particular',DB::raw("REPLACE(d.amount,'-','') as amount"))
+        ->leftJoin('cm_file as f','d.file_id','=','f.id')
+        ->leftJoin('bank as b','d.bank_id','=','b.id')
+        ->where('d.particular','like','%FCY%')
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit',$input['unit']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->where('d.bank_id',$input['bank']);
+        })
+        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+            $q->whereBetween('d.transaction_date',[$from_date,$to_date]);
+        })
+        ->orderBy('d.transaction_date','asc')
+        ->orderBy('d.id','asc')
+        ->get();
+
+
+        $data['unit'] = isset($input['unit']) && !empty($input['unit']) ? DB::table('hr_unit')->where('hr_unit_id',$input['unit'])->value('hr_unit_name') : '';
+        $data['bank'] = isset($input['bank']) && !empty($input['bank']) ? DB::table('bank')->where('id',$input['bank'])->value('bank_name') : '';
+        $transactions = collect($dad_data)->groupBy('transaction_date');
+        $data['total_amount'] = 0;
+        $data['transactions'] = [];
+        foreach ($transactions as $key => $value) {
+            $data['transactions'][$key]['items'] = $value;
+            $data['transactions'][$key]['balance'] = collect($value)->sum('amount');
+            $data['total_amount'] += collect($value)->sum('amount');
+        }
+        if($from_date && $to_date)
+        {
+            $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
+        }else{
+            $data['date'] = '';
+        }
+        $data['run_time'] = date('l, F d Y').' at '.date('h:i A');
         return $data;
     }
 

@@ -194,11 +194,11 @@
                                                 <template v-slot:item.actions="{ item }">
                                                     <a class="btn btn-xs btn-secondary text-white"
                                                        title="Edit Daily Line target"
-                                                       @click="editDailyTargetSetup(item, tableData.indexOf(item))"><i
+                                                       @click="item.editDeleteStatus? disableButton('Edit button disable for qty greater than zero'):editDailyTargetSetup(item, tableData.indexOf(item))"><i
                                                         class="ace-icon fa fa-pencil bigger-120"></i></a>
                                                     <a class="btn btn-xs btn-danger text-white"
                                                        title="Delete Daily Line target"
-                                                       @click="deleteDailyTargetSetup(item, tableData.indexOf(item))"><i
+                                                       @click="item.editDeleteStatus? disableButton('Delete button disable for qty greater than zero'):deleteDailyTargetSetup(item, tableData.indexOf(item))"><i
                                                         class="fa fa-trash"></i></a>
                                                 </template>
                                             </v-data-table>
@@ -456,19 +456,23 @@ export default {
         }
     },
     created() {
-        this.hr_units = this.data.hr_units
-        this.operation_types = this.data.operation_types
+        this.hr_units = this.data.hr_units;
+        this.operation_types = this.data.operation_types;
         this.tableData = this.data.daily_line_targets;
+        
+        
     },
     watch: {
         options: {
             handler() {
                 this.getDataLoad();
+                
             },
             deep: true,
         },
         search() {
             this.getDataLoad();
+          
         },
     },
     computed: {
@@ -482,6 +486,7 @@ export default {
                     });
                 });
             }
+            
             return this.tableData;
         },
         filterHeader() {
@@ -530,6 +535,7 @@ export default {
             })
                 .then((response) => {
                     self.tableData = response.data.data;
+                    self.qtyCalculation();
                     self.totalDesserts = response.data.total;
                     self.page = response.data.page;
                     self.next_page_url = response.data.next_page_url;
@@ -561,6 +567,7 @@ export default {
                 production_date: item.production_date,
                 style_info_details: [],
                 totalQty: 0,
+                opr_id: String(item.opr_id)
             }
             this.getFloors();
             this.getFloorLines();
@@ -787,6 +794,22 @@ export default {
                     console.error(err)
                 })
         },
+       
+        disableButton(message)
+        { 
+            $.notify(message, "error");      
+        },
+        qtyCalculation()
+        { 
+            Object.values(this.tableData).forEach((item) =>
+            {
+            item.totalOutputQty = item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'Out') ? style_info_detail.prod_qty : 0), 0);  
+            item.totalInputQty = item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'In') ? style_info_detail.prod_qty : 0), 0);
+            item.editDeleteStatus = item.totalOutputQty>0 || item.totalInputQty>0? true : false;
+            console.log(item.editDeleteStatus);
+            });
+          
+        }
     }
 }
 </script>

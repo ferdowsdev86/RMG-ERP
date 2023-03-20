@@ -40,9 +40,9 @@
                                                             <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{ i+1 }}</td>
                                                             <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">{{inv.invoice_no}}</td>
                                                             <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">${{parseFloat(inv.total_invoice_value).toFixed(2)}}</td>
-                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; text-transform: uppercase;">{{inv.bgic_no}}</td>
-                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; text-transform: uppercase;">{{dateFormat(inv.insurance_date)}}</td>
-                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">TK {{inv.feeder_amount?new Intl.NumberFormat('en-IN').format(inv.feeder_amount):0}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; text-transform: uppercase;">{{inv.insurance_no}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important; text-transform: uppercase;">{{inv.ex_factory_date?dateFormat(inv.ex_factory_date):''}}</td>
+                                                            <td style="padding: 0.25rem !important; font-size: 8pt !important; text-align: center !important;">TK {{inv.insurance_charge?new Intl.NumberFormat('en-IN').format(inv.insurance_charge):0}}</td>
                                                         </tr>
                                                         <tr>
                                                             <td style="font-weight: bold !important; text-align: center !important; padding: 0.25rem !important; font-size: 8pt !important;"></td>
@@ -136,7 +136,7 @@
 
                 this.item.filter((invoice) => {
                     this.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? this.total_invoice_value + parseFloat(invoice.total_invoice_value) : this.total_invoice_value;
-                    this.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? this.total_freight_taka + parseFloat(invoice.feeder_amount) : this.total_freight_taka;
+                    this.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? this.total_freight_taka + parseFloat(invoice.insurance_charge) : this.total_freight_taka;
                 });
 
                 this.fields.total_invoice_value = this.total_invoice_value;
@@ -162,7 +162,8 @@
                 print.render(document.getElementById("insuranceSubmissionReport"));
             },
             dateFormat(date) {
-              const current = new Date(date?date:'');
+              
+              const current = new Date(date);
                 let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
                 let mo = new Intl.DateTimeFormat("en", { month: "short" }).format(current);
                 let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);

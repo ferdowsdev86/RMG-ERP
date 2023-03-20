@@ -4,6 +4,8 @@ namespace App\Console;
 
 use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\OraSynPo;
+use App\Console\Commands\OraSynStlOrd;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
@@ -32,6 +34,8 @@ class Kernel extends ConsoleKernel
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
         Commands\AttDeviceToDataSyn::class,
+        Commands\OraSynPo::class,
+        Commands\OraSynStlOrd::class,
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
  ];
@@ -56,8 +60,12 @@ class Kernel extends ConsoleKernel
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
 
         // // dispatch daily oracle data syn job
-        $schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
-        $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);
+        /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
+        $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
+        $schedule->command('ora:syn-stl-ord')
+                ->twiceDaily(7, 12);
+        $schedule->command('ora:syn-po')
+                ->twiceDaily(6, 16, 35);
         // device syn
         $schedule->command('attendance:device_syn')
                  ->everyMinute();

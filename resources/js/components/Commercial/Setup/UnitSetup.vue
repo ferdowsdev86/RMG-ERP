@@ -195,7 +195,7 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                                <input type="text" class="form-control" id="issue_bank_bin_no" v-model="fieldsEdit.issue_bank_bin_no" placeholder="IRC Renewal" autocomplete="off" />
+                                                <input type="text" class="form-control" id="issue_bank_bin_no" v-model="fieldsEdit.issue_bank_bin_no" placeholder="Issue Bank Bin No" autocomplete="off" />
                                                 <label for="issue_bank_bin_no">Issue Bank Bin No</label>
                                             </div>
                                         </div>

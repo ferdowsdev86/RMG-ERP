@@ -35,8 +35,8 @@
     #example th:nth-child(10) input{
       width: 60px !important;
     }
-    #example th:nth-child(11) input{
-      width: 90px !important;
+    #example th:nth-child(11) input, #example th:nth-child(12) input{
+      width: 70px !important;
     }
     .text-warning {
         color: #c49090!important;
@@ -98,10 +98,11 @@
                                     <th width="5%">Qty</th>
                                     <th width="9%">Mon Yr</th>
                                     <th width="9%">ODD</th>
+                                    <th width="9%">PCD</th>
                                     <th width="5%">FOB</th>
                                     <th width="5%">Cost</th>
                                     <th width="5%">PO</th>
-                                    <th width="10%">Unit</th>
+                                    <!-- <th width="10%">Unit</th> -->
                                     <th width="2%">Action</th>
                                 </tr>
                             </thead>
@@ -271,7 +272,7 @@ $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #del
 // data table
 var dt;
 $(document).ready(function(){ 
-    var searchable = [1,3,4,5,6,7,8,9,10];
+    var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
     var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'FOB'];
     var dropdownList = {
@@ -282,7 +283,7 @@ $(document).ready(function(){
         
     };
 
-    var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12];
     dt = $('#example').DataTable({
         order: [], //reset auto order
         lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -383,10 +384,11 @@ $(document).ready(function(){
             { data: 'order_qty', name: 'order_qty' },
             { data: 'ord_year_month', name: 'ord_year_month' },
             { data: 'order_delivery_date', name: 'order_delivery_date' },
+            { data: 'pcd', name: 'pcd' },
             { data: 'fob', name: 'fob' },
             { data: 'costing_status', name: 'costing_status' },
             { data: 'po_status', name: 'po_status' },
-            { data: 'status', name: 'status' },
+            // { data: 'status', name: 'status' },
             { data: 'action', name: 'action', orderable: false, searchable: false },
 
         ],

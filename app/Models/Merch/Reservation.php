@@ -69,7 +69,7 @@ class Reservation extends Model
         ->where('hr_unit_id', $value['unit_id'])
         ->where('prd_type_id', $value['prd_type_id'])
         ->where(DB::raw("concat(res_year,'-',res_month)"), $value['mnthyr'])
-        ->orderBy('id', 'desc')
+        ->orderBy('id', 'asc')
         ->first();
     }
 

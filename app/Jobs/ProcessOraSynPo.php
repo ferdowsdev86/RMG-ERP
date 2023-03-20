@@ -31,6 +31,6 @@ class ProcessOraSynPo implements ShouldQueue
      */
     public function handle(PoService $poService)
     {
-        $poService->poOrcMultiStoreUpdate();
+        $poService->poOrcMultiStoreUpd();
     }
 }

@@ -15926,7 +15926,9 @@ __webpack_require__.r(__webpack_exports__);
         company_name: "",
         short_code: "",
         mc_code: "",
-        address: ""
+        address: "",
+        email: "",
+        branch_name: ""
       },
       index: "",
       search: "",
@@ -15945,6 +15947,12 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Branch",
+        value: "branch_name",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Short COde",
         value: "short_code",
         align: "center",
@@ -15953,6 +15961,12 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "MC Code",
         value: "mc_code",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Email",
+        value: "email",
         align: "center",
         filterable: false,
         divider: true
@@ -16052,7 +16066,9 @@ __webpack_require__.r(__webpack_exports__);
               company_name: "",
               short_code: "",
               mc_code: "",
-              address: ""
+              address: "",
+              email: "",
+              branch_name: ""
             };
           }
           $.notify(response.data.message, response.data.type);
@@ -16062,11 +16078,12 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editInsuranceCompanyName: function editInsuranceCompanyName(data, k) {
-      // console.log(data);
       this.fields.company_name = data.company_name;
       this.fields.short_code = data.short_code;
       this.fields.mc_code = data.mc_code;
       this.fields.address = data.address;
+      this.fields.email = data.email;
+      this.fields.branch_name = data.branch_name;
       this.fields.id = data.id;
       this.index = k;
       this.dialog = true;
@@ -16082,12 +16099,16 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[_this2.index].short_code = response.data.value.short_code;
             _this2.filteredData[_this2.index].mc_code = response.data.value.mc_code;
             _this2.filteredData[_this2.index].address = response.data.value.address;
+            _this2.filteredData[_this2.index].email = response.data.value.email;
+            _this2.filteredData[_this2.index].branch_name = response.data.value.branch_name;
             _this2.fieldsEdit = {
               id: "",
               company_name: "",
               short_code: "",
               mc_code: "",
-              address: ""
+              address: "",
+              email: "",
+              branch_name: ""
             };
             _this2.index = "";
             _this2.dialog = false;
@@ -24264,7 +24285,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_freight_taka = 0;
       this.fields.invoices.filter(function (invoice) {
         _this3.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? _this3.total_invoice_value + parseFloat(invoice.total_invoice_value) : _this3.total_invoice_value;
-        _this3.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this3.total_freight_taka + parseFloat(invoice.feeder_amount) : _this3.total_freight_taka;
+        _this3.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? _this3.total_freight_taka + parseFloat(invoice.insurance_charge) : _this3.total_freight_taka;
       });
       this.fields.total_invoice_value = this.total_invoice_value;
       this.fields.total_freight_taka = this.total_freight_taka;
@@ -24413,7 +24434,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_freight_taka = 0;
       this.item.filter(function (invoice) {
         _this.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? _this.total_invoice_value + parseFloat(invoice.total_invoice_value) : _this.total_invoice_value;
-        _this.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this.total_freight_taka + parseFloat(invoice.feeder_amount) : _this.total_freight_taka;
+        _this.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? _this.total_freight_taka + parseFloat(invoice.insurance_charge) : _this.total_freight_taka;
       });
       this.fields.total_invoice_value = this.total_invoice_value;
       this.fields.total_freight_taka = this.total_freight_taka;
@@ -24442,7 +24463,7 @@ __webpack_require__.r(__webpack_exports__);
       print.render(document.getElementById("insuranceSubmissionReport"));
     },
     dateFormat: function dateFormat(date) {
-      var current = new Date(date ? date : '');
+      var current = new Date(date);
       var ye = new Intl.DateTimeFormat("en", {
         year: "numeric"
       }).format(current);
@@ -26525,7 +26546,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.bl_no = this.resultData.value.bl_no;
     this.inputField.bl_date = this.resultData.value.bl_date;
     this.inputField.insurance_date = this.resultData.value.insurance_date;
-    this.inputField.bgic_no = this.resultData.value.bgic_no;
+    this.inputField.insurance_no = this.resultData.value.insurance_no;
     this.inputField.insurance_charge = this.resultData.value.insurance_charge;
     this.inputField.lc_receive_date = this.resultData.value.lc_receive_date;
     this.inputField.doc_sub_buyer_date = this.resultData.value.doc_sub_buyer_date;
@@ -116320,6 +116341,10 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116332,7 +116357,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "insurence_company_name",
-      placeholder: "Enter Insurance Company Name",
+      placeholder: "Name",
       autocomplete: "off",
       required: ""
     },
@@ -116349,7 +116374,41 @@ var render = function render() {
     attrs: {
       "for": "insurence_company_name"
     }
-  }, [_vm._v(" Name")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.branch_name,
+      expression: "fields.branch_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "branch_name",
+      placeholder: "Branch Name",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.branch_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "branch_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "branch_name"
+    }
+  }, [_vm._v("Branch Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116362,7 +116421,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "short_code",
-      placeholder: "Enter Short Code",
+      placeholder: "Short Code",
       autocomplete: "off",
       required: ""
     },
@@ -116379,7 +116438,9 @@ var render = function render() {
     attrs: {
       "for": "short_code"
     }
-  }, [_vm._v(" Short Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Short Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116392,7 +116453,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "mc_code",
-      placeholder: "Enter Marine Cover Code",
+      placeholder: "Marine Cover Code",
       autocomplete: "off",
       required: ""
     },
@@ -116409,7 +116470,41 @@ var render = function render() {
     attrs: {
       "for": "mc_code"
     }
-  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Marine Cover Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.email,
+      expression: "fields.email"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "email",
+      placeholder: "Email",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.email
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "email", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "email"
+    }
+  }, [_vm._v("Email")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -116421,8 +116516,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "adress",
-      placeholder: "Enter Address",
+      id: "address",
+      placeholder: "Address",
       autocomplete: "off",
       required: ""
     },
@@ -116437,9 +116532,9 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "adress"
+      "for": "address"
     }
-  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Address")])])])]), _vm._v(" "), _c("div", {
     staticClass: "form-group"
   }, [_c("button", {
     staticClass: "btn btn-outline-success",
@@ -116656,14 +116751,14 @@ var render = function render() {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("v-row", [_c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Name",
+      placeholder: "Name",
       label: "Name"
     },
     model: {
@@ -116675,14 +116770,33 @@ var render = function render() {
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Short Code",
+      placeholder: "Branch Name",
+      label: "Branch Name"
+    },
+    model: {
+      value: _vm.fields.branch_name,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "branch_name", $$v);
+      },
+      expression: "fields.branch_name"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "6",
+      sm: "6",
+      md: "6"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Short Code",
       label: "Short Code"
     },
     model: {
@@ -116694,14 +116808,14 @@ var render = function render() {
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Marine Cover Code",
+      placeholder: "Marine Cover Code",
       label: "Marine Cover Code"
     },
     model: {
@@ -116720,7 +116834,26 @@ var render = function render() {
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Address",
+      placeholder: "Email",
+      label: "Email"
+    },
+    model: {
+      value: _vm.fields.email,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "email", $$v);
+      },
+      expression: "fields.email"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "12",
+      sm: "12",
+      md: "12"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Address",
       label: "Address"
     },
     model: {
@@ -120028,7 +120161,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "issue_bank_bin_no",
-      placeholder: "IRC Renewal",
+      placeholder: "Issue Bank Bin No",
       autocomplete: "off"
     },
     domProps: {
@@ -145095,11 +145228,11 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("$" + _vm._s(invoice.total_invoice_value))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.bgic_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.insurance_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.insurance_date))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.ex_factory_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.feeder_amount)))]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.insurance_charge)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
@@ -145117,15 +145250,15 @@ var render = function render() {
   }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_taka)))]), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   })])] : [_vm._m(1)]], 2)])])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -145349,20 +145482,20 @@ var render = function render() {
         "text-align": "center !important",
         "text-transform": "uppercase"
       }
-    }, [_vm._v(_vm._s(inv.bgic_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(inv.insurance_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
         padding: "0.25rem !important",
         "font-size": "8pt !important",
         "text-align": "center !important",
         "text-transform": "uppercase"
       }
-    }, [_vm._v(_vm._s(_vm.dateFormat(inv.insurance_date)))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(inv.ex_factory_date ? _vm.dateFormat(inv.ex_factory_date) : ""))]), _vm._v(" "), _c("td", {
       staticStyle: {
         padding: "0.25rem !important",
         "font-size": "8pt !important",
         "text-align": "center !important"
       }
-    }, [_vm._v("TK " + _vm._s(inv.feeder_amount ? new Intl.NumberFormat("en-IN").format(inv.feeder_amount) : 0))])]);
+    }, [_vm._v("TK " + _vm._s(inv.insurance_charge ? new Intl.NumberFormat("en-IN").format(inv.insurance_charge) : 0))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-weight": "bold !important",
@@ -154509,6 +154642,37 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.inputField.insurance_no,
+      expression: "inputField.insurance_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "insurance_no",
+      autocomplete: "off",
+      placeholder: "Enter insurance No"
+    },
+    domProps: {
+      value: _vm.inputField.insurance_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "insurance_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_no"
+    }
+  }, [_vm._v("Insurance No")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.inputField.insurance_charge,
       expression: "\n                                                            inputField.insurance_charge\n                                                        "
     }],
@@ -154691,36 +154855,7 @@ var render = function render() {
     attrs: {
       "for": "mother_vessel"
     }
-  }, [_vm._v("Mother Vessel")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bgic_no,
-      expression: "inputField.bgic_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "bgic_no",
-      autocomplete: "off",
-      placeholder: "Enter BGIC No"
-    },
-    domProps: {
-      value: _vm.inputField.bgic_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "bgic_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bgic_no"
-    }
-  }, [_vm._v("BGIC No")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Mother Vessel")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -154750,36 +154885,7 @@ var render = function render() {
     attrs: {
       "for": "etd_hub"
     }
-  }, [_vm._v("Etd. Hub")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.insurance_date,
-      expression: "\n                                                        inputField.insurance_date\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "bgic_date",
-      placeholder: "BGIC Date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.insurance_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "insurance_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bgic_date"
-    }
-  }, [_vm._v("\n                                                    BGIC Date\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Etd. Hub")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -292516,9 +292622,7 @@ var render = function render() {
           }
         }, [_c("span", {
           staticClass: "font-weight-bold"
-        }, [_vm._v(_vm._s(item.daily_productions.reduce(function (total, style_info_detail) {
-          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == "In" ? style_info_detail.prod_qty : 0);
-        }, 0)))])])];
+        }, [_vm._v(_vm._s(item.totalInputQty))])])];
       }
     }, {
       key: "item.totalOutQty",
@@ -292537,9 +292641,7 @@ var render = function render() {
           }
         }, [_c("span", {
           staticClass: "font-weight-bold"
-        }, [_vm._v(_vm._s(item.daily_productions.reduce(function (total, style_info_detail) {
-          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == "Out" ? style_info_detail.prod_qty : 0);
-        }, 0)))])])];
+        }, [_vm._v(_vm._s(item.totalOutputQty))])])];
       }
     }, {
       key: "item.actions",

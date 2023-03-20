@@ -44,9 +44,11 @@ class ReportBuilderController extends Controller
         $data['section']  = collect(section_by_id())->values();
         $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
         $data['reportType'] = ['employee'=>'Employees'];
+        $data['getType'] = ['employee', 'increment', 'attendance', 'absenteeism'];
+        if(!auth()->user()->can('Salary Report')){
+            unset($data['getType']['increment']);
+        }
         $data['salary_show_flag'] = auth()->user()->can('Salary Report');
-
-
         return view('hr.reports.employee.index', compact('data'));
     }
 

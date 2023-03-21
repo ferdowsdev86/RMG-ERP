@@ -2,10 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessOrderChangeLog;
 use App\Notifications\Merch\OrderChangeLogNotify;
 use App\User;
 use DB;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 class OrderChangeLog extends Command
@@ -41,6 +43,17 @@ class OrderChangeLog extends Command
      */
     public function handle()
     {
+
+        // wash absent count for hr
+        $u = 8;
+        // $tableName = get_att_table($u);
+        $tableName= "hr_attendance_cew";
+        $absentDate = date('Y-m-d');
+        $queue = (new ProcessEmployeeAbsent($tableName, [$absentDate], $u))
+        ->delay(Carbon::now()->addSeconds(2));
+        dispatch($queue);
+        // 
+
         $buyer = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
         $unit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
         $date = date('Y-m-d', strtotime('-1 day'));

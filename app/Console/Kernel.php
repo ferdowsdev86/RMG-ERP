@@ -62,14 +62,18 @@ class Kernel extends ConsoleKernel
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
-        $schedule->command('ora:syn-stl-ord')
-                ->twiceDaily(6, 13);
+        // $schedule->command('ora:syn-stl-ord')
+        //         ->twiceDaily(6, 13);
         // $schedule->command('ora:syn-po')
         //         ->twiceDaily(7, 14);
-        $schedule->command('ora:syn-po')
+        $schedule->command('ora:syn-stl-ord')
             ->dailyAt('7:15');
-        $schedule->command('ora:syn-po')
+        $schedule->command('ora:syn-stl-ord')
             ->dailyAt('14:15');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('7:20');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('14:20');
         // device syn
         $schedule->command('attendance:device_syn')
                 ->everyMinute();

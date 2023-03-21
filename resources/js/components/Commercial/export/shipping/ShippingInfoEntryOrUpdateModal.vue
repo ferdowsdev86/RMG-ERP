@@ -457,6 +457,14 @@
                                                 </div>
                                                 <div class="col-md-3 py-0">
                                                     <div class="form-group has-float-label">
+                                                    <input type="text" id="insurance_no"
+                                                        v-model="inputField.insurance_no" class="form-control"
+                                                        autocomplete="off" placeholder="Enter insurance No" />
+                                                    <label for="insurance_no">Insurance No</label>
+                                                </div>
+                                                </div>
+                                                <div class="col-md-3 py-0">
+                                                    <div class="form-group has-float-label">
                                                         <input type="number" id="insurance_charge"
                                                             placeholder="Insurance Amount" class="form-control" v-model="
                                                                 inputField.insurance_charge
@@ -531,12 +539,7 @@
 
                                                     <label for="mother_vessel">Mother Vessel</label>
                                                 </div>
-                                                <div class="form-group has-float-label">
-                                                    <input type="text" id="bgic_no"
-                                                        v-model="inputField.bgic_no" class="form-control"
-                                                        autocomplete="off" placeholder="Enter BGIC No" />
-                                                    <label for="bgic_no">BGIC No</label>
-                                                </div>
+                                             
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label">
@@ -546,18 +549,7 @@
                                                     <label for="etd_hub">Etd. Hub</label>
                                                 </div>
 
-                                                <div class="form-group has-float-label">
-                                                    <input type="date" id="bgic_date"
-                                                        placeholder="BGIC Date" class="form-control" v-model="
-                                                            inputField.insurance_date
-                                                        " autocomplete="off" />
-                                                    <label for="bgic_date">
-                                                        BGIC Date
-                                                    </label>
-                                                </div>
-
-
-
+                                               
 
                                             </div>
                                             <div class="col-3">
@@ -718,7 +710,7 @@ export default {
         this.inputField.bl_no = this.resultData.value.bl_no;
         this.inputField.bl_date = this.resultData.value.bl_date;
         this.inputField.insurance_date = this.resultData.value.insurance_date;
-        this.inputField.bgic_no = this.resultData.value.bgic_no;
+        this.inputField.insurance_no = this.resultData.value.insurance_no;
         this.inputField.insurance_charge =
             this.resultData.value.insurance_charge;
         this.inputField.lc_receive_date = this.resultData.value.lc_receive_date;

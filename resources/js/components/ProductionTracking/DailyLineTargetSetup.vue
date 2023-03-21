@@ -177,17 +177,13 @@
                                                 </template>
                                                 <template #item.totalInQty="{ item }">
                                                     <button role="button" class="btn btn-sm btn-outline-primary w-100 border-0" @click.prevent="setTargetSetup(item,'In')">
-                                                    <span class="font-weight-bold">{{
-                                                            item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'In') ? style_info_detail.prod_qty : 0), 0)
-                                                        }}</span>
+                                                    <span class="font-weight-bold">{{item.totalInputQty}}</span>
                                                     </button>
 
                                                 </template>
                                                 <template #item.totalOutQty="{ item }">
                                                     <button  role="button" class="btn btn-sm btn-outline-dark w-100 border-0" @click.prevent="setTargetSetup(item,'Out')">
-                                                    <span class="font-weight-bold">{{
-                                                            item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'Out') ? style_info_detail.prod_qty : 0), 0)
-                                                        }}</span>
+                                                    <span class="font-weight-bold">{{item.totalOutputQty}}</span>
                                                     </button>
 
                                                 </template>

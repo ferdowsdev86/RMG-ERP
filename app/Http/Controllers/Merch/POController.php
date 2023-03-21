@@ -42,7 +42,7 @@ class POController extends Controller
     {
         // $d = $this->poService->poOrcMultiStore();
         // $d = $this->poService->poOrcStoreUpdate(11940);
-        // $d = $this->poService->poOrcMultiStoreUpdate();
+        // $d = $this->poService->poOrcMultiStoreUpd();
         // return $d;
         return view("merch.po.list");
     }

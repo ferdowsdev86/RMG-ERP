@@ -8,22 +8,46 @@
                 <div class="panel-body">
                     <div class="row">
                         <div class="col">
-                            <div class="form-group has-required has-float-label">
-                                <input type="text" id="insurence_company_name" placeholder="Enter Insurance Company Name" class="form-control" v-model="fields.company_name" autocomplete="off" required />
-                                <label for="insurence_company_name"> Name</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" id="insurence_company_name" placeholder="Name" class="form-control" v-model="fields.company_name" autocomplete="off" required />
+                                        <label for="insurence_company_name"> Name</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" id="branch_name" placeholder="Branch Name" class="form-control" v-model="fields.branch_name" autocomplete="off" required />
+                                        <label for="branch_name">Branch Name</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" id="short_code" placeholder="Short Code" class="form-control" v-model="fields.short_code" autocomplete="off" required />
+                                        <label for="short_code">Short Code</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" id="mc_code" placeholder="Marine Cover Code" class="form-control" v-model="fields.mc_code" autocomplete="off" required />
+                                        <label for="mc_code">Marine Cover Code</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="text" id="email" placeholder="Email" class="form-control" v-model="fields.email" autocomplete="off" required />
+                                        <label for="email">Email</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group has-required has-float-label">
+                                        <textarea type="text" id="address" placeholder="Address" class="form-control" v-model="fields.address" autocomplete="off" required></textarea>
+                                        <label for="address">Address</label>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group has-required has-float-label">
-                                <input type="text" id="short_code" placeholder="Enter Short Code" class="form-control" v-model="fields.short_code" autocomplete="off" required />
-                                <label for="short_code"> Short Code</label>
-                            </div>
-                            <div class="form-group has-required has-float-label">
-                                <input type="text" id="mc_code" placeholder="Enter Marine Cover Code" class="form-control" v-model="fields.mc_code" autocomplete="off" required />
-                                <label for="mc_code"> Marine Cover Code</label>
-                            </div>
-                            <div class="form-group has-required has-float-label">
-                                <textarea type="text" id="adress" placeholder="Enter Address" class="form-control" v-model="fields.address" autocomplete="off" required></textarea>
-                                <label for="adress"> Marine Cover Code</label>
-                            </div>
+
                             <div class="form-group">
                                 <button class="btn btn-outline-success" @click="save"><i class="fa fa-save"></i> Save</button>
                             </div>
@@ -109,17 +133,23 @@
                                     <v-card-text class="card-padding">
                                         <v-container>
                                             <v-row>
-                                                <v-col cols="12" sm="12" md="12">
-                                                    <v-text-field v-model="fields.company_name" placeholder="Enter Name" label="Name" class="v-text-custom-font"></v-text-field>
+                                                <v-col cols="6" sm="6" md="6">
+                                                    <v-text-field v-model="fields.company_name" placeholder="Name" label="Name" class="v-text-custom-font"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="6" sm="6" md="6">
+                                                    <v-text-field v-model="fields.branch_name" placeholder="Branch Name" label="Branch Name" class="v-text-custom-font"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="6" sm="6" md="6">
+                                                    <v-text-field v-model="fields.short_code" placeholder="Short Code" label="Short Code" class="v-text-custom-font"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="6" sm="6" md="6">
+                                                    <v-text-field v-model="fields.mc_code" placeholder="Marine Cover Code" label="Marine Cover Code" class="v-text-custom-font"></v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" sm="12" md="12">
-                                                    <v-text-field v-model="fields.short_code" placeholder="Enter Short Code" label="Short Code" class="v-text-custom-font"></v-text-field>
+                                                    <v-text-field v-model="fields.email" placeholder="Email" label="Email" class="v-text-custom-font"></v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" sm="12" md="12">
-                                                    <v-text-field v-model="fields.mc_code" placeholder="Enter Marine Cover Code" label="Marine Cover Code" class="v-text-custom-font"></v-text-field>
-                                                </v-col>
-                                                <v-col cols="12" sm="12" md="12">
-                                                    <v-text-field v-model="fields.address" placeholder="Enter Address" label="Address" class="v-text-custom-font"></v-text-field>
+                                                    <v-text-field v-model="fields.address" placeholder="Address" label="Address" class="v-text-custom-font"></v-text-field>
                                                 </v-col>
                                             </v-row>
                                         </v-container>
@@ -214,13 +244,15 @@
                 dialogDelete: false,
                 dialog: false,
                 fields: {
-                    id:"",
+                    id: "",
                     company_name: "",
                     short_code: "",
                     mc_code: "",
                     address: "",
+                    email: "",
+                    branch_name: "",
                 },
-                index:"",
+                index: "",
                 search: "",
                 headers: [
                     {
@@ -232,9 +264,11 @@
                         divider: true,
                         class: "custom-header",
                     },
-                    { text: "Name", value: "company_name", align: "center",  filterable: true, divider: true },
+                    { text: "Name", value: "company_name", align: "center", filterable: true, divider: true },
+                    { text: "Branch", value: "branch_name", align: "center", filterable: true, divider: true },
                     { text: "Short COde", value: "short_code", align: "center", filterable: true, divider: true },
                     { text: "MC Code", value: "mc_code", align: "center", filterable: false, divider: true },
+                    { text: "Email", value: "email", align: "center", filterable: false, divider: true },
                     { text: "Address", value: "address", align: "center", filterable: false, divider: true },
                     { text: "Actions", value: "actions", width: "15%", align: "center", sortable: false, divider: true },
                 ],
@@ -321,11 +355,13 @@
                             this.filteredData.unshift(response.data.value);
                             if (response.data.type === "success") {
                                 this.fields = {
-                                    id:"",
+                                    id: "",
                                     company_name: "",
                                     short_code: "",
                                     mc_code: "",
                                     address: "",
+                                    email: "",
+                                    branch_name: "",
                                 };
                             }
                             $.notify(response.data.message, response.data.type);
@@ -335,11 +371,12 @@
                 }
             },
             editInsuranceCompanyName(data, k) {
-                // console.log(data);
                 this.fields.company_name = data.company_name;
                 this.fields.short_code = data.short_code;
                 this.fields.mc_code = data.mc_code;
                 this.fields.address = data.address;
+                this.fields.email = data.email;
+                this.fields.branch_name = data.branch_name;
                 this.fields.id = data.id;
                 this.index = k;
                 this.dialog = true;
@@ -357,12 +394,16 @@
                                 this.filteredData[this.index].short_code = response.data.value.short_code;
                                 this.filteredData[this.index].mc_code = response.data.value.mc_code;
                                 this.filteredData[this.index].address = response.data.value.address;
+                                this.filteredData[this.index].email = response.data.value.email;
+                                this.filteredData[this.index].branch_name = response.data.value.branch_name;
                                 this.fieldsEdit = {
-                                    id:"",
+                                    id: "",
                                     company_name: "",
                                     short_code: "",
                                     mc_code: "",
                                     address: "",
+                                    email: "",
+                                    branch_name: ""
                                 };
                                 this.index = "";
                                 this.dialog = false;
@@ -374,7 +415,6 @@
                     console.log(e);
                 }
             },
-
         },
     };
 </script>

@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -15926,7 +15926,9 @@ __webpack_require__.r(__webpack_exports__);
         company_name: "",
         short_code: "",
         mc_code: "",
-        address: ""
+        address: "",
+        email: "",
+        branch_name: ""
       },
       index: "",
       search: "",
@@ -15945,6 +15947,12 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Branch",
+        value: "branch_name",
+        align: "center",
+        filterable: true,
+        divider: true
+      }, {
         text: "Short COde",
         value: "short_code",
         align: "center",
@@ -15953,6 +15961,12 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "MC Code",
         value: "mc_code",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Email",
+        value: "email",
         align: "center",
         filterable: false,
         divider: true
@@ -16052,7 +16066,9 @@ __webpack_require__.r(__webpack_exports__);
               company_name: "",
               short_code: "",
               mc_code: "",
-              address: ""
+              address: "",
+              email: "",
+              branch_name: ""
             };
           }
           $.notify(response.data.message, response.data.type);
@@ -16062,11 +16078,12 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editInsuranceCompanyName: function editInsuranceCompanyName(data, k) {
-      // console.log(data);
       this.fields.company_name = data.company_name;
       this.fields.short_code = data.short_code;
       this.fields.mc_code = data.mc_code;
       this.fields.address = data.address;
+      this.fields.email = data.email;
+      this.fields.branch_name = data.branch_name;
       this.fields.id = data.id;
       this.index = k;
       this.dialog = true;
@@ -16082,12 +16099,16 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[_this2.index].short_code = response.data.value.short_code;
             _this2.filteredData[_this2.index].mc_code = response.data.value.mc_code;
             _this2.filteredData[_this2.index].address = response.data.value.address;
+            _this2.filteredData[_this2.index].email = response.data.value.email;
+            _this2.filteredData[_this2.index].branch_name = response.data.value.branch_name;
             _this2.fieldsEdit = {
               id: "",
               company_name: "",
               short_code: "",
               mc_code: "",
-              address: ""
+              address: "",
+              email: "",
+              branch_name: ""
             };
             _this2.index = "";
             _this2.dialog = false;
@@ -24264,7 +24285,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_freight_taka = 0;
       this.fields.invoices.filter(function (invoice) {
         _this3.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? _this3.total_invoice_value + parseFloat(invoice.total_invoice_value) : _this3.total_invoice_value;
-        _this3.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this3.total_freight_taka + parseFloat(invoice.feeder_amount) : _this3.total_freight_taka;
+        _this3.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? _this3.total_freight_taka + parseFloat(invoice.insurance_charge) : _this3.total_freight_taka;
       });
       this.fields.total_invoice_value = this.total_invoice_value;
       this.fields.total_freight_taka = this.total_freight_taka;
@@ -24413,7 +24434,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.total_freight_taka = 0;
       this.item.filter(function (invoice) {
         _this.total_invoice_value = !isNaN(invoice.total_invoice_value) && invoice.total_invoice_value != null ? _this.total_invoice_value + parseFloat(invoice.total_invoice_value) : _this.total_invoice_value;
-        _this.total_freight_taka = !isNaN(invoice.feeder_amount) && invoice.feeder_amount != null ? _this.total_freight_taka + parseFloat(invoice.feeder_amount) : _this.total_freight_taka;
+        _this.total_freight_taka = !isNaN(invoice.insurance_charge) && invoice.insurance_charge != null ? _this.total_freight_taka + parseFloat(invoice.insurance_charge) : _this.total_freight_taka;
       });
       this.fields.total_invoice_value = this.total_invoice_value;
       this.fields.total_freight_taka = this.total_freight_taka;
@@ -24442,7 +24463,7 @@ __webpack_require__.r(__webpack_exports__);
       print.render(document.getElementById("insuranceSubmissionReport"));
     },
     dateFormat: function dateFormat(date) {
-      var current = new Date(date ? date : '');
+      var current = new Date(date);
       var ye = new Intl.DateTimeFormat("en", {
         year: "numeric"
       }).format(current);
@@ -26525,7 +26546,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.bl_no = this.resultData.value.bl_no;
     this.inputField.bl_date = this.resultData.value.bl_date;
     this.inputField.insurance_date = this.resultData.value.insurance_date;
-    this.inputField.bgic_no = this.resultData.value.bgic_no;
+    this.inputField.insurance_no = this.resultData.value.insurance_no;
     this.inputField.insurance_charge = this.resultData.value.insurance_charge;
     this.inputField.lc_receive_date = this.resultData.value.lc_receive_date;
     this.inputField.doc_sub_buyer_date = this.resultData.value.doc_sub_buyer_date;
@@ -116518,6 +116539,10 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116530,7 +116555,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "insurence_company_name",
-      placeholder: "Enter Insurance Company Name",
+      placeholder: "Name",
       autocomplete: "off",
       required: ""
     },
@@ -116547,7 +116572,41 @@ var render = function render() {
     attrs: {
       "for": "insurence_company_name"
     }
-  }, [_vm._v(" Name")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.branch_name,
+      expression: "fields.branch_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "branch_name",
+      placeholder: "Branch Name",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.branch_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "branch_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "branch_name"
+    }
+  }, [_vm._v("Branch Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116560,7 +116619,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "short_code",
-      placeholder: "Enter Short Code",
+      placeholder: "Short Code",
       autocomplete: "off",
       required: ""
     },
@@ -116577,7 +116636,9 @@ var render = function render() {
     attrs: {
       "for": "short_code"
     }
-  }, [_vm._v(" Short Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Short Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -116590,7 +116651,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "mc_code",
-      placeholder: "Enter Marine Cover Code",
+      placeholder: "Marine Cover Code",
       autocomplete: "off",
       required: ""
     },
@@ -116607,7 +116668,41 @@ var render = function render() {
     attrs: {
       "for": "mc_code"
     }
-  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Marine Cover Code")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.email,
+      expression: "fields.email"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "email",
+      placeholder: "Email",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.email
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "email", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "email"
+    }
+  }, [_vm._v("Email")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -116619,8 +116714,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "adress",
-      placeholder: "Enter Address",
+      id: "address",
+      placeholder: "Address",
       autocomplete: "off",
       required: ""
     },
@@ -116635,9 +116730,9 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "adress"
+      "for": "address"
     }
-  }, [_vm._v(" Marine Cover Code")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Address")])])])]), _vm._v(" "), _c("div", {
     staticClass: "form-group"
   }, [_c("button", {
     staticClass: "btn btn-outline-success",
@@ -116854,14 +116949,14 @@ var render = function render() {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("v-row", [_c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Name",
+      placeholder: "Name",
       label: "Name"
     },
     model: {
@@ -116873,14 +116968,33 @@ var render = function render() {
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Short Code",
+      placeholder: "Branch Name",
+      label: "Branch Name"
+    },
+    model: {
+      value: _vm.fields.branch_name,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "branch_name", $$v);
+      },
+      expression: "fields.branch_name"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "6",
+      sm: "6",
+      md: "6"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Short Code",
       label: "Short Code"
     },
     model: {
@@ -116892,14 +117006,14 @@ var render = function render() {
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Marine Cover Code",
+      placeholder: "Marine Cover Code",
       label: "Marine Cover Code"
     },
     model: {
@@ -116918,7 +117032,26 @@ var render = function render() {
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
     attrs: {
-      placeholder: "Enter Address",
+      placeholder: "Email",
+      label: "Email"
+    },
+    model: {
+      value: _vm.fields.email,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "email", $$v);
+      },
+      expression: "fields.email"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "12",
+      sm: "12",
+      md: "12"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Address",
       label: "Address"
     },
     model: {
@@ -120226,7 +120359,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "issue_bank_bin_no",
-      placeholder: "IRC Renewal",
+      placeholder: "Issue Bank Bin No",
       autocomplete: "off"
     },
     domProps: {
@@ -145293,11 +145426,11 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("$" + _vm._s(invoice.total_invoice_value))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.bgic_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.insurance_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(invoice.insurance_date))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.ex_factory_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.feeder_amount)))]), _vm._v(" "), _c("td", {
+    }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(invoice.insurance_charge)))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("button", {
       staticClass: "btn btn-danger btn-sm",
@@ -145315,15 +145448,15 @@ var render = function render() {
   }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)))]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
     staticClass: "text-center"
   }), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_taka)))]), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+    staticClass: "text-center"
   })])] : [_vm._m(1)]], 2)])])])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
@@ -145547,20 +145680,20 @@ var render = function render() {
         "text-align": "center !important",
         "text-transform": "uppercase"
       }
-    }, [_vm._v(_vm._s(inv.bgic_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(inv.insurance_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
         padding: "0.25rem !important",
         "font-size": "8pt !important",
         "text-align": "center !important",
         "text-transform": "uppercase"
       }
-    }, [_vm._v(_vm._s(_vm.dateFormat(inv.insurance_date)))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(inv.ex_factory_date ? _vm.dateFormat(inv.ex_factory_date) : ""))]), _vm._v(" "), _c("td", {
       staticStyle: {
         padding: "0.25rem !important",
         "font-size": "8pt !important",
         "text-align": "center !important"
       }
-    }, [_vm._v("TK " + _vm._s(inv.feeder_amount ? new Intl.NumberFormat("en-IN").format(inv.feeder_amount) : 0))])]);
+    }, [_vm._v("TK " + _vm._s(inv.insurance_charge ? new Intl.NumberFormat("en-IN").format(inv.insurance_charge) : 0))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-weight": "bold !important",
@@ -154707,6 +154840,37 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.inputField.insurance_no,
+      expression: "inputField.insurance_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "insurance_no",
+      autocomplete: "off",
+      placeholder: "Enter insurance No"
+    },
+    domProps: {
+      value: _vm.inputField.insurance_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "insurance_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "insurance_no"
+    }
+  }, [_vm._v("Insurance No")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.inputField.insurance_charge,
       expression: "\n                                                            inputField.insurance_charge\n                                                        "
     }],
@@ -154889,36 +155053,7 @@ var render = function render() {
     attrs: {
       "for": "mother_vessel"
     }
-  }, [_vm._v("Mother Vessel")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bgic_no,
-      expression: "inputField.bgic_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "bgic_no",
-      autocomplete: "off",
-      placeholder: "Enter BGIC No"
-    },
-    domProps: {
-      value: _vm.inputField.bgic_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "bgic_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bgic_no"
-    }
-  }, [_vm._v("BGIC No")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Mother Vessel")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -154948,36 +155083,7 @@ var render = function render() {
     attrs: {
       "for": "etd_hub"
     }
-  }, [_vm._v("Etd. Hub")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.insurance_date,
-      expression: "\n                                                        inputField.insurance_date\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "bgic_date",
-      placeholder: "BGIC Date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.insurance_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.inputField, "insurance_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bgic_date"
-    }
-  }, [_vm._v("\n                                                    BGIC Date\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Etd. Hub")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -292706,9 +292812,7 @@ var render = function render() {
           }
         }, [_c("span", {
           staticClass: "font-weight-bold"
-        }, [_vm._v(_vm._s(item.daily_productions.reduce(function (total, style_info_detail) {
-          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == "In" ? style_info_detail.prod_qty : 0);
-        }, 0)))])])];
+        }, [_vm._v(_vm._s(item.totalInputQty))])])];
       }
     }, {
       key: "item.totalOutQty",
@@ -292727,9 +292831,7 @@ var render = function render() {
           }
         }, [_c("span", {
           staticClass: "font-weight-bold"
-        }, [_vm._v(_vm._s(item.daily_productions.reduce(function (total, style_info_detail) {
-          return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == "Out" ? style_info_detail.prod_qty : 0);
-        }, 0)))])])];
+        }, [_vm._v(_vm._s(item.totalOutputQty))])])];
       }
     }, {
       key: "item.actions",
@@ -356538,7 +356640,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -358818,7 +358920,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 
@@ -358837,7 +358939,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
 
 // exports
 
@@ -559319,8 +559421,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -129,12 +129,12 @@ class InsuranceSubmissionController extends Controller
         $invoices = DB::table('mbmcomm.export_master as a')
             ->select(
                 'a.id',
-                'a.bgic_no',
-                'a.insurance_date',
+                'a.insurance_no',
+                'a.ex_factory_date',
                 'a.staffing_date',
                 'a.invoice_no',
                 'a.total_invoice_value',
-                'a.feeder_amount',
+                'a.insurance_charge',
             )
             ->where('a.insurance_submit_id', $id)
             ->get();
@@ -147,12 +147,12 @@ class InsuranceSubmissionController extends Controller
             ->leftJoin('mbmcomm.export_insurance_submission as is', 'a.insurance_submit_id', '=', 'is.id')
             ->select(
                 'a.id',
-                'a.bgic_no',
-                'a.insurance_date',
+                'a.insurance_no',
+                'a.ex_factory_date',
                 'a.staffing_date',
                 'a.invoice_no',
                 'a.total_invoice_value',
-                'a.feeder_amount',
+                'a.insurance_charge',
                 'is.date as submission_date'
             )
             ->where('a.insurance_submit_id', $id)
@@ -166,12 +166,12 @@ class InsuranceSubmissionController extends Controller
         $invoices = DB::table('mbmcomm.export_master as a')
             ->select(
                 'a.id',
-                'a.bgic_no',
-                'a.insurance_date',
+                'a.insurance_no',
+                'a.ex_factory_date',
                 'a.staffing_date',
                 'a.invoice_no',
                 'a.total_invoice_value',
-                'a.feeder_amount',
+                'a.insurance_charge',
             )
             ->where('a.invoice_no', "LIKE", "%{$search_text}%")
             ->whereNull('a.insurance_submit_id')

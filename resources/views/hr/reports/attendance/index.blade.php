@@ -91,7 +91,7 @@
 	    </div>
 	    <div class="panel" style="position:relative;">
 	    	<div class="panel-heading">
-	    		<form id="formReport" role="form" method="get" action="{{ url("hr/reports/get_att_summary_report") }}" >
+	    		<form id="formReport" role="form" method="get" action="{{ url('hr/reports/get_att_summary_report') }}" >
                     @csrf
 		    		<div class="row pl-0">
 		    			<div class="col-sm-6">

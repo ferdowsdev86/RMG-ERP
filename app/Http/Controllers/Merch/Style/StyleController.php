@@ -39,6 +39,7 @@ use Illuminate\Http\Request;
 use Image;
 use Response;
 use Validator, stdClass;
+use App\Notifications\Merch\NotifyWithEmail;
 
 class StyleController extends Controller
 {
@@ -54,10 +55,10 @@ class StyleController extends Controller
     {
         // $d = $this->styleService->styleOrcMultiStore();
         // return ($d);
-        $data['color']= collect(material_color_by_id())->map(function($q){
-            if($q->clr_addt_name != ''){
-                $q->clr_name = $q->clr_name.'/'.$q->clr_addt_name;
-            }else{
+        $data['color'] = collect(material_color_by_id())->map(function ($q) {
+            if ($q->clr_addt_name != '') {
+                $q->clr_name = $q->clr_name . '/' . $q->clr_addt_name;
+            } else {
                 $q->clr_name = $q->clr_name;
             }
             return $q;
@@ -113,9 +114,9 @@ class StyleController extends Controller
     public function buyerAgent(Request $request)
     {
         $buyerAgent = DB::table("mr_buyer_agent as a")
-        ->leftJoin("mr_agents AS b", "b.id", "=", "a.agent_id")
-        ->where("a.buyer_id", $request->b_id)
-        ->pluck("b.agent_name", "b.id");
+            ->leftJoin("mr_agents AS b", "b.id", "=", "a.agent_id")
+            ->where("a.buyer_id", $request->b_id)
+            ->pluck("b.agent_name", "b.id");
         return json_encode($buyerAgent);
     }
 
@@ -159,7 +160,7 @@ class StyleController extends Controller
         $ordStatus = DB::table("mr_order_entry")
             ->where("mr_style_stl_id", $id)
             ->exists();
-        if($ordStatus == false){
+        if ($ordStatus == false) {
             $productType = collect($productType)->where('status', 1);
             $garmentsType = collect($garmentsType)->where('status', 1);
         }
@@ -521,7 +522,7 @@ class StyleController extends Controller
             "team_name",
             "id"
         );
-        
+
         $style_id = $id;
         return view(
             "merch.style.style-edit",
@@ -594,8 +595,8 @@ class StyleController extends Controller
                                         $wash->id,
                                         $request->checkedWash
                                     ) !== false
-                                        ? 'checked="checked"'
-                                        : "";
+                                    ? 'checked="checked"'
+                                    : "";
                             }
                             $washName = $wash->wash_name;
                             $data .= "<li style='list-style-type: none;'>";
@@ -660,10 +661,11 @@ class StyleController extends Controller
     // ajax get size group data
     public function fetchStyleSizeData($style_id)
     {
-        $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin('mr_product_size as b',
-                'a.mr_product_size_group_id',
-                'b.mr_product_size_group_id'
-            )->where('a.mr_style_stl_id', $style_id)->select('b.*')->get();
+        $styleSizeGroup = DB::table('mr_stl_size_group as a')->leftJoin(
+            'mr_product_size as b',
+            'a.mr_product_size_group_id',
+            'b.mr_product_size_group_id'
+        )->where('a.mr_style_stl_id', $style_id)->select('b.*')->get();
 
         $data = view(
             "merch.common.get_style_size_group_data",
@@ -928,7 +930,7 @@ class StyleController extends Controller
         ]);
 
         $validator = Validator::make($request->all(), [
-            "stl_smv" => "required|max:20",
+            // "stl_smv" => "required|max:20",
             "prd_type_id" => "required",
             "gmt_id" => "required",
             "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
@@ -959,6 +961,20 @@ class StyleController extends Controller
             $data = $this->styleService->styleStore($request);
 
             if ($data['type'] == 'success') {
+                $data["btn_link"] = url("industrial_engineering/style/style_profile/" .$data['stl_id'] . "?view_type=ie_view");
+                
+                $data["subject"] = "New Style Create. $request->stl_no";
+                $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("IE Notification for Style Created")->get();
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
                 return redirect("merch/style-costing/$stlId");
@@ -1145,27 +1161,26 @@ class StyleController extends Controller
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
 
-                if (($styleEditFlag == 1 ||in_array($data->costing_status, [0, 3])) && $edit_style)
-                {
+                if (($styleEditFlag == 1 || in_array($data->costing_status, [0, 3])) && $edit_style) {
                     $return .=
                         "<a href=" .
                         url("merch/style/edit/" . $data->stl_id) .
                         " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if (isset($styleOrder[$data->stl_id]) && $style_copy) {
-                // if (isset($styleOrder[$data->stl_id])) {
+                    // if (isset($styleOrder[$data->stl_id])) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
 
                 // process to order
-                if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order) {
+                if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
                     // if (($data->bom_status == 1) && ($data->costing_status == 1)) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=" . $data->stl_id) .
                         '" class="dropdown-item btn-dropdown-icon btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
                 }
-               if ($style_costing) {
+                if ($style_costing) {
                     $return .=
                         '<a href="' .
                         url("merch/style-costing/" . $data->stl_id) .
@@ -1175,21 +1190,21 @@ class StyleController extends Controller
                 }
 
                 //Bom
-               if ($bom_generate) {
+                if ($bom_generate) {
                     $return .=
                         '<a href="' .
                         url("merch/style/bom-single-view/" . $data->stl_id) .
                         '" class="dropdown-item btn-dropdown-icon btn btn-sm text-white" data-toggle="tooltip" title="BOM Generate"><i class="las la-file-invoice icon-action"></i></a>';
                 }
-                 if ($style_view) {
+                if ($style_view) {
                     $return .=
                         '<a href="' .
                         url("merch/style/style_profile/" . $data->stl_id) .
                         '" class="dropdown-item btn-dropdown-icon btn btn-sm text-white " data-toggle="tooltip" title="View Style"><i class="las la-eye icon-action"></i></a>';
                 }
 
-              if (($data->costing_status == 1)&&($style_unlock)) {
-                // if (($data->costing_status == 1)) {
+                if (($data->costing_status == 1) && ($style_unlock)) {
+                    // if (($data->costing_status == 1)) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Style\" onClick='showUnlockStyleModal($data->stl_id)'>
                     <center>
                     <i class=\"ace-icon fa fa-lock bigger-120 icon-color-edit\"></i>
@@ -1225,7 +1240,7 @@ class StyleController extends Controller
                     $editClass = "";
                     $editDisble = "";
                 }
-                 if ($edit_style) {
+                if ($edit_style) {
                     $return .=
                         '<a href="' .
                         url("merch/style/edit/$data->stl_id") .
@@ -1234,14 +1249,14 @@ class StyleController extends Controller
                         '"' .
                         $editDisble .
                         '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Style Edit</a>';
-                 }
+                }
                 $copyClass = "";
                 $copyDisble = "";
                 if (!isset($styleOrder[$data->stl_id])) {
                     $copyClass = "disabled-color";
                     $copyDisble = "disabled";
                 }
-               if ($style_copy) {
+                if ($style_copy) {
                     $return .=
                         '<a href="' .
                         url(
@@ -1252,7 +1267,7 @@ class StyleController extends Controller
                         '"' .
                         $copyDisble .
                         '><i class="ace-icon fa fa-copy icon-color-edit bigger-120"></i>  Style Copy</a>';
-               }
+                }
 
                 $ordClass = "disabled-color";
                 $ordDisble = "disabled";
@@ -1260,7 +1275,7 @@ class StyleController extends Controller
                     $ordClass = "";
                     $ordDisble = "";
                 }
-                if ($place_to_order) {
+                if ($place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=$data->stl_id") .
@@ -1269,22 +1284,20 @@ class StyleController extends Controller
                         '"' .
                         $ordDisble .
                         '><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
-                 }
-                 if ($style_costing)
-                {
+                }
+                if ($style_costing) {
                     $return .=
                         '<a href="' .
                         url("merch/style-costing/$data->stl_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
-                 }
-                if ($style_bom_view)
-                 {
+                }
+                if ($style_bom_view) {
                     $return .=
                         '<a href="' .
                         url("merch/style/bom-single-view/$data->stl_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-file-invoice icon-action"></i> Style BOM View</a>';
                 }
-               if ($style_profile) {
+                if ($style_profile) {
                     $return .=
                         '<a href="' .
                         url("merch/style/style_profile/$data->stl_id") .
@@ -1297,7 +1310,7 @@ class StyleController extends Controller
                     $editClass = "";
                     $editDisble = "";
                 }
-               if ($order_list) {
+                if ($order_list) {
                     $return .=
                         '<a href="#" data-type="Order List" data-stlid="' .
                         $data->stl_id .
@@ -1306,7 +1319,7 @@ class StyleController extends Controller
                         '"' .
                         $editDisble .
                         '><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
-                 }
+                }
 
                 $unlClass = "disabled-color";
                 $unlDisble = "disabled";
@@ -1324,7 +1337,7 @@ class StyleController extends Controller
                         ' onClick="showUnlockStyleModal(' .
                         $data->stl_id .
                         ')"><i class="ace-icon fa fa-lock icon-color-edit bigger-120"></i> Style Unlock</a>';
-               }
+                }
                 return $return;
             })
 
@@ -1550,8 +1563,8 @@ class StyleController extends Controller
                     if (!empty($selectedWash)) {
                         $checked =
                             in_array($wash->id, $selectedWash) !== false
-                                ? 'checked="checked"'
-                                : "";
+                            ? 'checked="checked"'
+                            : "";
                     }
                     $washName = $wash->wash_name;
                     $washData .= "<li style='list-style-type: none;'>";
@@ -1862,7 +1875,7 @@ class StyleController extends Controller
             "stl_smv" => "required|max:20",
             // "stl_no"           => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id,ignore-$request->style_id",
             "stl_no" =>
-                "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
             // "stl_no"           => "required",
             // "gmt_id" => "required|max:11",
             //"stl_description"  => "required|max:128",
@@ -1970,7 +1983,7 @@ class StyleController extends Controller
                 ),
                 "stl_smv" => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 "stl_no" => $this->quoteReplaceHtmlEntry($request->stl_no),
-                "gmt_id" => $request->gmt_id == null?$getStyle->gmt_id:$request->gmt_id,
+                "gmt_id" => $request->gmt_id == null ? $getStyle->gmt_id : $request->gmt_id,
                 "stl_description" => $this->quoteReplaceHtmlEntry(
                     preg_replace("/\r|\n/", " ", $request->stl_description)
                 ),
@@ -2066,9 +2079,7 @@ class StyleController extends Controller
                     foreach ($deleted_operation as $k => $style_op_id) {
                         if ((float) $operation[$k]->unit_price > 0) {
                             toastr()->error(
-                                $operationList[
-                                    $operation[$k]->mr_operation_opr_id
-                                ]->opr_name .
+                                $operationList[$operation[$k]->mr_operation_opr_id]->opr_name .
                                     "cost is not empty to remove them contact with IT"
                             );
                             DB::rollback();
@@ -2254,7 +2265,7 @@ class StyleController extends Controller
             // ]);
             //---------------------------------------
             // oracle update/insert
-            if(config('app.env') != 'local'){
+            if (config('app.env') != 'local') {
                 $this->styleService->styleOrcStore($request->style_id);
             }
 
@@ -2436,7 +2447,7 @@ class StyleController extends Controller
                     StyleSizeGroup::insert([
                         "mr_style_stl_id" => $stl_id,
                         "mr_product_size_group_id" =>
-                            $sizegroup->mr_product_size_group_id,
+                        $sizegroup->mr_product_size_group_id,
                     ]);
                 }
                 $washToCopy = StlWashType::where(
@@ -2461,7 +2472,7 @@ class StyleController extends Controller
                         BomCosting::insert([
                             "mr_style_stl_id" => $stl_id,
                             "mr_material_category_mcat_id" =>
-                                $bom->mr_material_category_mcat_id,
+                            $bom->mr_material_category_mcat_id,
                             "mr_cat_item_id" => $bom->mr_cat_item_id,
                             "item_description" => $bom->item_description,
                             "clr_id" => $bom->clr_id,
@@ -2506,7 +2517,7 @@ class StyleController extends Controller
                         OperationCost::insert([
                             "mr_style_stl_id" => $stl_id,
                             "mr_operation_opr_id" =>
-                                $opcost->mr_operation_opr_id,
+                            $opcost->mr_operation_opr_id,
                             "opr_type" => $opcost->opr_type,
                             "uom" => $opcost->uom,
                             //"unit_price"               => $opcost->unit_price
@@ -2532,7 +2543,7 @@ class StyleController extends Controller
 
                 // }
                 // oracle data inset
-                if(config('app.env') != 'local'){
+                if (config('app.env') != 'local') {
                     $this->styleService->styleOrcStore($stl_id);
                 }
                 DB::commit();
@@ -2806,7 +2817,7 @@ class StyleController extends Controller
                     StyleSizeGroup::insert([
                         "mr_style_stl_id" => $stl_id,
                         "mr_product_size_group_id" =>
-                            $sizegroup->mr_product_size_group_id,
+                        $sizegroup->mr_product_size_group_id,
                     ]);
                 }
 
@@ -2831,7 +2842,7 @@ class StyleController extends Controller
                         BomCosting::insert([
                             "mr_style_stl_id" => $stl_id,
                             "mr_material_category_mcat_id" =>
-                                $bom->mr_material_category_mcat_id,
+                            $bom->mr_material_category_mcat_id,
                             "mr_cat_item_id" => $bom->mr_cat_item_id,
                             "item_description" => $bom->item_description,
                             "clr_id" => $bom->clr_id,
@@ -2868,10 +2879,10 @@ class StyleController extends Controller
                             "commercial_cost" => $otherbom->commercial_cost,
                             "net_fob" => $otherbom->net_fob,
                             "buyer_comission_percent" =>
-                                $otherbom->buyer_comission_percent,
+                            $otherbom->buyer_comission_percent,
                             "buyer_fob" => $otherbom->buyer_fob,
                             "agent_comission_percent" =>
-                                $otherbom->agent_comission_percent,
+                            $otherbom->agent_comission_percent,
                             "agent_fob" => $otherbom->agent_fob,
                         ]);
                     }
@@ -2887,7 +2898,7 @@ class StyleController extends Controller
                         OperationCost::insert([
                             "mr_style_stl_id" => $stl_id,
                             "mr_operation_opr_id" =>
-                                $opcost->mr_operation_opr_id,
+                            $opcost->mr_operation_opr_id,
                             "opr_type" => $opcost->opr_type,
                             "uom" => $opcost->uom,
                             "unit_price" => $opcost->unit_price,
@@ -3212,8 +3223,9 @@ class StyleController extends Controller
         }
     }
 
-    public function getStyleProfile($styleId = null)
+    public function getStyleProfile($styleId = null, Request $request)
     {
+        $view_type = $request->view_type;
         $stylebom_id = $styleId;
         $style = DB::table("mr_style AS s")
             ->select(
@@ -3478,10 +3490,17 @@ class StyleController extends Controller
                     // "orders",
                     "style_steps",
                     "uploaded_techpack",
-                    "costing_history"
+                    "costing_history",
+                    "view_type"
                 )
             );
         } else {
+            if ($view_type == "ie_view") {
+                return redirect("industrial_engineering/style_list")->with(
+                    "error",
+                    "Permission Denied!"
+                );
+            }
             return redirect("merch/style/style_list")->with(
                 "error",
                 "Permission Denied!"
@@ -3699,8 +3718,8 @@ class StyleController extends Controller
                         if (!empty($selectedWash)) {
                             $checked =
                                 in_array($wash->id, $selectedWash) !== false
-                                    ? 'checked="checked"'
-                                    : "";
+                                ? 'checked="checked"'
+                                : "";
                         }
                         $washName = $wash->wash_name;
                         $washData .= "<li style='list-style-type: none;'>";
@@ -4279,7 +4298,7 @@ class StyleController extends Controller
                         BomCosting::insert([
                             "mr_style_stl_id" => $stl_id,
                             "mr_material_category_mcat_id" =>
-                                $bom->mr_material_category_mcat_id,
+                            $bom->mr_material_category_mcat_id,
                             "mr_cat_item_id" => $bom->mr_cat_item_id,
                             "item_description" => $bom->item_description,
                             "clr_id" => $bom->clr_id,
@@ -4332,15 +4351,15 @@ class StyleController extends Controller
                             "commercial_cost" => $otherbom->commercial_cost,
                             "net_fob" => $otherbom->net_fob,
                             "buyer_comission_percent" =>
-                                $otherbom->buyer_comission_percent,
+                            $otherbom->buyer_comission_percent,
                             "buyer_fob" => $otherbom->buyer_fob,
                             "agent_comission_percent" =>
-                                $otherbom->agent_comission_percent,
+                            $otherbom->agent_comission_percent,
                             "agent_fob" => $otherbom->agent_fob,
                         ]);
                     }
                 }
-                 // Update Style color
+                // Update Style color
                 if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
                     MrStyleColor::where("stl_id", $request->style_id)->delete();
                     foreach ($request->clr_id as $key => $value) {
@@ -4369,7 +4388,7 @@ class StyleController extends Controller
                             OperationCost::insert([
                                 "mr_style_stl_id" => $stl_id,
                                 "mr_operation_opr_id" =>
-                                    $opcost->mr_operation_opr_id,
+                                $opcost->mr_operation_opr_id,
                                 "opr_type" => $opcost->opr_type,
                                 "uom" => $opcost->uom,
                                 "unit_price" => $opcost->unit_price,
@@ -4443,7 +4462,7 @@ class StyleController extends Controller
                 //   }
 
                 // }
-                if(config('app.env') != 'local'){
+                if (config('app.env') != 'local') {
                     $this->styleService->styleOrcStore($stl_id);
                 }
                 DB::commit();
@@ -4479,16 +4498,16 @@ class StyleController extends Controller
     {
         //color
         $colors = collect(material_color_by_id())
-        ->map(function ($q) {
-            if ($q->clr_addt_name != "") {
-                $q->clr_name = $q->clr_name . "/" . $q->clr_addt_name;
-            } else {
-                $q->clr_name = $q->clr_name;
-            }
-            return $q;
-        })
-        ->pluck("clr_name", "clr_id")
-        ->toArray();
+            ->map(function ($q) {
+                if ($q->clr_addt_name != "") {
+                    $q->clr_name = $q->clr_name . "/" . $q->clr_addt_name;
+                } else {
+                    $q->clr_name = $q->clr_name;
+                }
+                return $q;
+            })
+            ->pluck("clr_name", "clr_id")
+            ->toArray();
         $stylelist = Style::groupBy("stl_no")
             ->orderBy("stl_id", "desc")
             ->pluck("stl_no", "stl_id");
@@ -4537,8 +4556,8 @@ class StyleController extends Controller
                 ->where("s.stl_id", $id)
                 ->first();
 
-                //get color
-                $color = DB::table("mr_style_color")
+            //get color
+            $color = DB::table("mr_style_color")
                 ->where("stl_id", $id)
                 ->pluck("clr_id")
                 ->toArray();

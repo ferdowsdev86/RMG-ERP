@@ -346,7 +346,7 @@
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
                                                             placeholder="Enter Value" class=" form-control smv-calculate"
                                                             autocomplete="off" required="number" required-allowing="float"
-                                                            value="{{ number_format($sewingSmv->operation_smv?? 0,2) }}" />
+                                                            value="{{ number_format($sewingSmv->operation_smv?? 0,2) }}" readonly />
                                                         <label for="sewing_smv">Sewing SMV </label>
                                                         <input type="hidden" name="smv_opr_id[]" value="2">
                                                     </div>

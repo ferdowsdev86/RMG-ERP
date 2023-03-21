@@ -53,6 +53,7 @@ require('./resources/machineInventory');
 require('./resources/store_inventory');
 require('./resources/indentTracking');
 require('./resources/mkt');
+require('./resources/industrial-engineering');
 
 require('./resources/productionTracking');
 // Datatable Core Component

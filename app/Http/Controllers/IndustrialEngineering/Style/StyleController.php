@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Http\Controllers\IndustrialEngineering\Style;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use DB;
+
+
+class StyleController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        $getBuyer = buyer_by_id();
+        $getBrand = brand_by_id();
+        $getProductType = product_type_by_id();
+        $getSeason = season_by_id();
+        $getAgents = agents_by_id();
+
+
+        $data = DB::table("mr_style as a")
+            ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
+            ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->select(
+                "a.stl_id",
+                "a.stl_type",
+                "a.prd_type_id",
+                "a.stl_img_link",
+                "a.mr_buyer_b_id",
+                "a.mr_brand_br_id",
+                "a.prd_type_id",
+                "a.stl_no",
+                "a.stl_product_name",
+                "a.stl_smv",
+                "a.mr_season_se_id",
+                "a.stl_year",
+                "a.bom_status",
+                "a.costing_status",
+                "a.local_agent",
+                "b.order_id"
+            )->orderBy('a.stl_smv', 'asc')->get();
+        $stlIds = collect($data)->pluck("stl_id");
+        $styleFOB = DB::table("mr_stl_bom_other_costing")
+            ->whereIn("mr_style_stl_id", $stlIds)
+            ->pluck("agent_fob", "mr_style_stl_id");
+        collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $styleFOB, $getAgents) {
+            $q->stl_img_link = style_picture($q);
+            $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? "";
+            $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? "";
+            $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? "";
+            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . "-" . $q->stl_year ?? "";
+            $q->agent_fob = $styleFOB[$q->stl_id] ?? 0;
+            $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? "";
+
+            if ($q->bom_status == 1 && $q->costing_status == 2) {
+                $q->styleStatus = "Approval Process";
+                $q->backgroundColor = "bg-warning";
+            } elseif (
+                $q->bom_status == 1 &&
+                $q->costing_status == 1
+            ) {
+                $q->styleStatus = "Costing Approved";
+                $q->backgroundColor = "bg-success";
+            } elseif (
+                $q->bom_status == 1 &&
+                $q->costing_status == 3
+            ) {
+                $q->styleStatus = "Costing Rejected";
+                $q->backgroundColor = "bg-danger";
+            } else {
+                $q->styleStatus = "Incomplete";
+                $q->backgroundColor = "bg-primary";
+            }
+            return $q;
+        });
+        return view('industrial_engineering/style/index', compact('data'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function get_operation_wise_smv(Request $request)
+    {
+        try {
+            $operation_and_cost = DB::table('mr_style_operation_n_cost as a')->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
+            $opr = [];
+            $operation = collect($operation_and_cost)->groupBy('opr_type');
+            foreach ($operation as $key => $value) {
+                foreach ($value as $val) {
+                    if ($key == 1 && $val->opr_name != 'Sewing') {
+                        continue;
+                    }
+
+                    if ($key == 2 && $val->opr_name == 'Wash') {
+                        continue;
+                    }
+                    $opr[$val->opr_name] = $val;
+                }
+            }
+
+            $data['value'] = $opr;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    public function store_operation_cost($style_id, Request $request)
+    {
+        DB::beginTransaction();
+        $total_smv = 0;
+        try {
+            foreach ($request->all() as $opr) {
+                $total_smv += $opr['opr_smv'] ?? 0;
+                DB::table('mr_style_operation_smv')->updateOrInsert(
+                    ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
+                    [
+                        'operation_smv' => $opr['opr_smv'] ?? 0,
+                    ]
+                );
+            }
+            DB::table('mr_style')->where('stl_id', $style_id)->update([
+                'stl_smv' => $total_smv
+            ]);
+
+            DB::commit();
+
+            $data['stl_smv'] = $total_smv;
+            $data['message'] = 'Successfully SMV update';
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            $data['value'] = [];
+            $data['message'] = 'Try Again';
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+}

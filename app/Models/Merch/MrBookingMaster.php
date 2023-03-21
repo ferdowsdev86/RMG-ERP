@@ -4,6 +4,7 @@ namespace App\Models\Merch;
 
 use App\Models\Merch\MrBooking;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class MrBookingMaster extends Model
 {

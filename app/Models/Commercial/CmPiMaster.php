@@ -5,6 +5,7 @@ namespace App\Models\Commercial;
 use App\Models\Hr\Unit;
 use App\Models\Commercial\CmPiBom;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class CmPiMaster extends Model
 {

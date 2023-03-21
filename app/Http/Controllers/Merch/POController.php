@@ -42,12 +42,12 @@ class POController extends Controller
     {
         // $d = $this->poService->poOrcMultiStore();
         // $d = $this->poService->poOrcStoreUpdate(11940);
-        // $d = $this->poService->poOrcMultiStoreUpdate();
+        // $d = $this->poService->poOrcMultiStoreUpd();
         // return $d;
         return view("merch.po.list");
     }
 
-    function list()
+    public function list()
     {
         $team = [];
         $getBuyer = buyer_by_id();
@@ -103,19 +103,7 @@ class POController extends Controller
         );
 
         $purchaseOrder = DB::table("mr_purchase_order")
-            ->select(
-                "mr_order_entry_order_id",
-                "po_no",
-                "po_qty",
-                "remarks",
-                "po_ex_fty",
-                "po_delivery_country",
-                "country_fob",
-                "clr_id",
-                "po_id",
-                "sent_commercial",
-                "po_status"
-            )
+            ->select( "mr_order_entry_order_id", "po_no", "po_qty", "remarks", "po_ex_fty", "po_delivery_country", "country_fob", "clr_id", "po_id", "sent_commercial", "po_status", "selling_fob")
             ->get();
         $getPurchase = collect($purchaseOrder)
             ->map(function ($q) use ($getOrder, $getStyle, $getPoOtherCosting) {
@@ -134,7 +122,13 @@ class POController extends Controller
             })
             ->sortByDesc("order_sl");
         $data = array_filter($getPurchase->toArray());
-
+        $poFiles = DB::table('mr_po_file')
+            ->select('po_id', 'file')
+            ->latest('po_id')
+            ->distinct()
+            ->get()
+            ->keyBy('po_id');
+        
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         return DataTables::of($data)
             ->addIndexColumn()
@@ -179,13 +173,7 @@ class POController extends Controller
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Sent to Commercial for shipment"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
                 }
             })
-            ->addColumn("action", function ($data) use ($orderPoQty,
-            $view_po_action,
-            $order_wise_po_list,
-            $edit_po,
-            $view_po,
-            $po_costing,
-            $po_details_costing) {
+            ->addColumn("action", function ($data) use ($orderPoQty,$view_po_action,$order_wise_po_list,$edit_po,$view_po,$po_costing,$po_details_costing) {
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
                 $action_buttons = "";
                 if (
@@ -255,13 +243,7 @@ class POController extends Controller
 
                 return $action_buttons;
             })
-            ->addColumn("hidden_action", function ($data) use ($orderPoQty,
-            $view_po_action,
-            $order_wise_po_list,
-            $edit_po,
-            $view_po,
-            $po_costing,
-            $po_details_costing) {
+            ->addColumn("hidden_action", function ($data) use ($orderPoQty,$view_po_action,$order_wise_po_list,$edit_po,$view_po,$po_costing,$po_details_costing, $poFiles) {
                 $return = '';
                 if ($order_wise_po_list) {
                     $return .=
@@ -305,8 +287,26 @@ class POController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/po-profile/$data->po_id") .
-                        '" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> View PO</a>';
+                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> View PO</a>';
                 }
+                $fileClass = "disabled-color";
+                $fileDisble = "disabled";
+                $file = $poFiles[$data->po_id]??'';
+                $filePath = url('merch/po');
+                $fileIcon = 'fa-file-pdf-o';
+                if ($file != '') {
+                    $fileExteEx = explode('.', $file->file);
+                    $fileEx = end($fileExteEx);
+                    if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                        $fileIcon = 'fa-file-excel-o';
+                    }else{
+                        $fileIcon = 'fa-file-pdf-o';
+                    }
+                    $filePath = url($file->file);
+                    $fileClass = "";
+                    $fileDisble = "";
+                }
+                $return .= '<a href='.$filePath.' target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
                 return $return;
             })
             ->rawColumns([

@@ -2253,7 +2253,7 @@ class ChalanController extends Controller
     {
         try {
             $portList = DB::table('mr_port')->where('cnt_id', $request->cnt_id)->select('port_name', 'id')->get();
-            $data['port_list'] = DB::table('mr_port')->where('cnt_id', $request->cnt_id)->select('port_name', 'id')->first();
+            // $data['port_list'] = DB::table('mr_port')->where('cnt_id', $request->cnt_id)->select('port_name', 'id')->first();
 
             $data['value'] = $portList;
             $data['type'] = 'success';

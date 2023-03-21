@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->getBiostarData();
+        // return $this->manualAbsentProcess();
         return "";
     }
 
@@ -752,8 +752,8 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $startDate = date('Y-m-d', strtotime('2023-02-16'));
-        $endDate = date('Y-m-d', strtotime('2023-02-28'));
+        $startDate = date('Y-m-d', strtotime('2023-03-01'));
+        $endDate = date('Y-m-d', strtotime('2023-03-15'));
         $date = date('Y-m-', strtotime($startDate));
         $data = [];
         $insert = [];
@@ -4930,7 +4930,7 @@ class TestXYZController extends Controller
     public function manualAbsentProcess()
     {
         $unit = 8;
-        $date = ['2023-03-09'];
+        $date = ['2023-03-21'];
         $tableName = get_att_table($unit);
         $queue = (new ProcessEmployeeAbsent($tableName, $date, $unit))
             ->delay(Carbon::now()->addSeconds(2));

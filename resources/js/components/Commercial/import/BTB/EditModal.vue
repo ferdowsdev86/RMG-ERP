@@ -186,6 +186,22 @@
                                                             <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>
                                                         </div>
                                                     </div>
+                                                    <div class="col-md-3 px-1 py-0 pb-3">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="fields.from_port_id" :options="port_list" label="port_address" :reduce="port=>port.id" id="from_port_id">
+                                                            </v-select>
+                                                            <label for="from_port_id" >From Address</label>
+                                                            <small v-if="errors.from_port_id" class="text-danger">{{ errors.from_port_id[0] }}</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3 px-1 py-0 pb-3">
+                                                        <div class="form-group has-float-label">
+                                                            <v-select v-model="fields.to_port_id" :options="port_list" label="port_address" :reduce="port=>port.id" id="to_port_id">
+                                                            </v-select>
+                                                            <label for="to_port_id" >To Address</label>
+                                                            <small v-if="errors.to_port_id" class="text-danger">{{ errors.to_port_id[0] }}</small>
+                                                        </div>
+                                                    </div>
                                               </div>
                                           </div>
                                       </div>
@@ -671,7 +687,7 @@
   <script>
     export default {
         name:"EditModal",
-        props:['item','amend_currencies','btb_from_dates','lc_types','index','insurance_companies'],
+        props:['item','amend_currencies','btb_from_dates','lc_types','index','insurance_companies', 'port_list'],
         data(){
             return {
                 editRowDataModal:false,
@@ -729,7 +745,9 @@
                     vat_on_credit_report_charge:"",
                     lc_clause_charge:"",
                     dc_amendment_charge:"",
-                    minimum_charge:""
+                    minimum_charge:"",
+                    from_port_id:"",
+                    to_port_id:""
                 },
                 lc_currencies:['USD','BDT'],
                 lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
@@ -782,6 +800,8 @@
             this.fields.dc_amendment_charge= this.item.dc_amendment_charge;
             this.fields.minimum_charge = this.item.minimum_charge;
             this.fields.insurance_company_id=parseInt(this.item.insurance_company_id);
+            this.fields.from_port_id=this.item.from_port_id;
+            this.fields.to_port_id=this.item.to_port_id;
         },
         computed:{
             piList() {

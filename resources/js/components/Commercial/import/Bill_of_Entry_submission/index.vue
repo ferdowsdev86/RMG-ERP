@@ -198,7 +198,7 @@ export default {
                 },
                 {
                     text: "submission Date",
-                    value: "submission_date",
+                    value: "bank_submission_date",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -372,7 +372,7 @@ export default {
 
         },
         rowClass(cellData) {
-            if (cellData.submission_date != null) {
+            if (cellData.bank_submission_date != null) {
                 return 'bill-of-entry-submission-date';
             }
 

@@ -35,6 +35,7 @@ Route::group(['prefix' => 'commercial'], function () {
 
     Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
     Route::get('import/btb_list/amendment_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_letter');
+    Route::get('import/btb_list/amendment_cancel_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_cancel_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('file_list/{search_text}', 'BTBController@file_list');
@@ -281,6 +282,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::post('audit_submission/update', 'AuditSubmissionController@update');
     Route::get('audit_submission/view/{id}', 'AuditSubmissionController@view');
     Route::get('audit_submission/edit/{id}', 'AuditSubmissionController@edit');
+});
+
+//insurance_submission
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\InsuranceSubmission'], function () {
+    Route::get('insurance_submission', 'InsuranceSubmissionController@index');
+    Route::get('insurance_submission/invoice_list/{search_text}', 'InsuranceSubmissionController@invoice_list');
+    Route::post('insurance_submission/store', 'InsuranceSubmissionController@store');
+    Route::post('insurance_submission/update', 'InsuranceSubmissionController@update');
+    Route::get('insurance_submission/view/{id}', 'InsuranceSubmissionController@view');
+    Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
 });
 
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {

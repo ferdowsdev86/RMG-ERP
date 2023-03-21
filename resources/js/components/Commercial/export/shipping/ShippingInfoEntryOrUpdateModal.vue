@@ -457,6 +457,14 @@
                                                 </div>
                                                 <div class="col-md-3 py-0">
                                                     <div class="form-group has-float-label">
+                                                    <input type="text" id="insurance_no"
+                                                        v-model="inputField.insurance_no" class="form-control"
+                                                        autocomplete="off" placeholder="Enter insurance No" />
+                                                    <label for="insurance_no">Insurance No</label>
+                                                </div>
+                                                </div>
+                                                <div class="col-md-3 py-0">
+                                                    <div class="form-group has-float-label">
                                                         <input type="number" id="insurance_charge"
                                                             placeholder="Insurance Amount" class="form-control" v-model="
                                                                 inputField.insurance_charge
@@ -517,21 +525,6 @@
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label">
-                                                    <!-- <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.mother_vessel
-                                                        "
-                                                        :options="
-                                                            resultData.vesselList
-                                                        "
-                                                        label="vessel_name"
-                                                        :reduce="
-                                                            (vessel_name) =>
-                                                                vessel_name.id
-                                                        "
-                                                        placeholder="Choose Mother Vessel..."
-                                                    ></v-select> -->
                                                     <textarea id="mother_vessel" v-model="
                                                         inputField.mother_vessel
                                                     " placeholder="Enter Mother Vessel" style="
@@ -546,6 +539,7 @@
 
                                                     <label for="mother_vessel">Mother Vessel</label>
                                                 </div>
+                                             
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label">
@@ -554,6 +548,9 @@
                                                     " class="form-control" autocomplete="off" />
                                                     <label for="etd_hub">Etd. Hub</label>
                                                 </div>
+
+                                               
+
                                             </div>
                                             <div class="col-3">
                                                 <div class="form-group has-float-label">
@@ -712,6 +709,8 @@ export default {
             this.resultData.value.staffing_location ? parseInt(this.resultData.value.staffing_location) : null;
         this.inputField.bl_no = this.resultData.value.bl_no;
         this.inputField.bl_date = this.resultData.value.bl_date;
+        this.inputField.insurance_date = this.resultData.value.insurance_date;
+        this.inputField.insurance_no = this.resultData.value.insurance_no;
         this.inputField.insurance_charge =
             this.resultData.value.insurance_charge;
         this.inputField.lc_receive_date = this.resultData.value.lc_receive_date;

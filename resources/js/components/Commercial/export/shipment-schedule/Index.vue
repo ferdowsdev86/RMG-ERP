@@ -139,7 +139,7 @@
                                             <v-select v-model="query.request_status" label="value"
                                                 :reduce="comment => comment.key" :options="requesting"
                                                 placeholder="Choose Status..."></v-select>
-                                            <label for="requesting">Request status</label>
+                                            <label for="requesting">Request Type</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 px-1">
@@ -254,12 +254,12 @@
                                     style="width:100%;">
                                     <thead>
                                         <tr class="sticky-top bg-primary" style="z-index: 2;">
-                                            <th scope="col" class="text-center">
+                                            <th scope="col" class="text-center print-hide">
                                                 <input v-if="tableData.length != 0" type="checkbox"
                                                     v-model="inputField.po_all_check" @change='poAllCheck()'>
                                             </th>
                                             <th class="capitalize cursor-pointer text-center">Unit</th>
-                                            <th class="capitalize cursor-pointer text-center">Buyer Contract</th>
+                                            <th class="capitalize cursor-pointer text-center">Buyer&nbsp;Contract</th>
                                             <th class="capitalize cursor-pointer text-center">Style</th>
                                             <th class="capitalize cursor-pointer text-center">Order&nbsp;No</th>
                                             <th class="capitalize cursor-pointer text-center">Buyer</th>
@@ -273,8 +273,7 @@
                                             <th class="capitalize cursor-pointer text-center">Color&nbsp;Qty</th>
                                             <th class="capitalize cursor-pointer text-center">Carton&nbsp;Qty</th>
                                             <th class="capitalize cursor-pointer text-center">Carton&nbsp;Size</th>
-                                            <th class="capitalize cursor-pointer text-center">
-                                                Final&nbsp;inspection&nbsp;<br>Date</th>
+                                            <th class="capitalize cursor-pointer text-center">Final&nbsp;inspection&nbsp;<br>Date</th>
                                             <th class="capitalize cursor-pointer text-center">PO&nbsp;<br>Ex-fty</th>
                                             <th class="cursor-pointer text-center">Time&nbsp;Of&nbsp;Delivery</th>
                                             <th class="cursor-pointer text-center">Month</th>
@@ -295,6 +294,7 @@
                                             <th class="cursor-pointer text-center">Vendor&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">
                                                 Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
+                                            <th class="cursor-pointer text-center">Sent&nbsp;Date</th>   
 
                                             <!-- <th class="cursor-pointer text-center">CM</th>
                                     <th class="cursor-pointer text-center">FOB</th>
@@ -310,7 +310,7 @@
                                         <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i"
                                             :class="item.request_status === '1' ? 'table-warning' : ''">
                                             <!-- <td class="text-center">{{ i+1 }}</td> -->
-                                            <td class="text-center">
+                                            <td class="text-center print-hide">
                                                 <input type="checkbox" v-model="inputField.po_id" :id="'checkbox_' + i"
                                                     :value="item.po_id" @change='individualCheck()'>
                                             </td>
@@ -354,6 +354,7 @@
                                             </td>
                                             <td class="text-center">{{ item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
+                                            <td class="text-center">{{ item.sent_date }}</td>
 
                                             <!-- <td class="text-center">{{ item.cm }}</td>
                                 <td class="text-center">{{ item.fob }}</td>
@@ -428,6 +429,7 @@ export default {
             requesting: [
                 { 'key': 1, 'value': 'Yes' },
                 { 'key': 0, 'value': 'No' },
+                { 'key': 2, 'value': 'Already Back' },
             ],
             inputField: {
                 po_all_check: false,
@@ -543,7 +545,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     // base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/shipment-schedule.css",
+                    base_url + "/assets/css/print/commercial/commercial-shipment-schedule.css",
                 ],
             });
             print.render(document.getElementById("printArea"));
@@ -636,4 +638,10 @@ tr>td:first-child {
 tr>th:first-child {
     background: #089eaf;
 }
+th {
+white-space: nowrap !important;
+ }
+ td {
+white-space: nowrap !important;
+ }
 </style>

@@ -48,6 +48,11 @@ class ImportMaster extends Model
         return $this->belongsTo(SetupVesselName::class, 'vessel_id_1', 'id');
     }
 
+    public function mother_vessel()
+    {
+        return $this->belongsTo(SetupVesselName::class, 'vessel_id', 'id');
+    }
+
     public function uom()
     {
         return $this->belongsTo(UOM::class, 'pkg_uom_id', 'id');

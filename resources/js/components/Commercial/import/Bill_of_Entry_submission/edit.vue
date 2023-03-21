@@ -11,8 +11,7 @@
                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                         Edit
                     </h5>
-                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal"
-                        aria-label="Close">
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -41,10 +40,17 @@
                         </div>
                         <hr />
                         <div style="display: flex; justify-content: space-between">
-                            <div class="form-group has-float-label" style="width: 175px;">
-                                <input type="date" v-model="inputField.submission_date" class="datepicker form-control"
-                                    id="rcv_date" autocomplete="off" />
-                                <label for="submission_date">Application Sub. Date :</label>
+                            <div class="row" style="    align-content: center;padding-left: 15px;">
+                                <div class="form-group has-float-label mr-2" style="width: 175px;">
+                                    <input type="date" v-model="inputField.submission_date" class="datepicker form-control"
+                                        id="rcv_date" autocomplete="off" />
+                                    <label for="submission_date">Application Sub. Date :</label>
+                                </div>
+                                <div class="form-group has-float-label" style="width: 175px;">
+                                    <input type="date" v-model="inputField.bank_submission_date" class="datepicker form-control"
+                                        id="bank_submission_date" autocomplete="off" />
+                                    <label for="bank_submission_date">Bank Sub. Date :</label>
+                                </div>
                             </div>
                             <div>
                                 <input v-model="filter_text" type="text" name="filter" id="filter_text"
@@ -76,8 +82,7 @@
                             </div>
                         </div>
                         <div v-else class="w-100 table-responsive" style="max-height: 380px; z-index: 0">
-                            <table class="table table-sm table-bordered table-hover table-striped"
-                                style="display: table">
+                            <table class="table table-sm table-bordered table-hover table-striped" style="display: table">
                                 <thead>
                                     <tr class="sticky-top" style="background: aliceblue">
                                         <th style="text-align: center">
@@ -87,8 +92,8 @@
                                                 filter_text.trim().length ==
                                                 0
                                             " v-model="import_select_all" id="import_select_all"
-                                                name="import_select_all" @change="import_data_select_all"
-                                                type="checkbox" style="vertical-align: middle" />
+                                                name="import_select_all" @change="import_data_select_all" type="checkbox"
+                                                style="vertical-align: middle" />
                                         </th>
                                         <th scope="col">File No.</th>
                                         <th scope="col">L/C No</th>
@@ -110,11 +115,11 @@
                                         <td colspan="9">No data Found!</td>
                                     </tr>
                                     <tr v-for="(
-                                            imp_bill, index
-                                        ) in filteredImportData" :key="index">
+                                                        imp_bill, index
+                                                    ) in filteredImportData" :key="index">
                                         <td style="text-align: center">
-                                            <input type="checkbox" v-model="imp_bill.check"
-                                                @change="check_all_check_data" style="vertical-align: middle" />
+                                            <input type="checkbox" v-model="imp_bill.check" @change="check_all_check_data"
+                                                style="vertical-align: middle" />
                                         </td>
                                         <td>{{ imp_bill.file_no }}</td>
                                         <td>{{ imp_bill.lc_number }}</td>
@@ -137,8 +142,7 @@
                             @click="$emit('hideModal')">
                             <i class="las la-times"></i> Close
                         </button>
-                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                            @click="update">
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="update">
                             <i class="las la-check"></i> Update
                         </button>
                     </div>
@@ -171,6 +175,7 @@ export default {
         this.inputField.bank = this.resultData.master_data.bank_name;
 
         this.inputField.submission_date = this.resultData.master_data.submission_date;
+        this.inputField.bank_submission_date = this.resultData.master_data.bank_submission_date;
         this.import_select_all = this.resultData.check_all;
         this.inputField.import_master = Object.values(
             this.resultData.child_data

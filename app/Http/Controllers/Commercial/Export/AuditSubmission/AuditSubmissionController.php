@@ -90,7 +90,7 @@ class AuditSubmissionController extends Controller
             $selectDiffArray = array_diff($exportMasterArray, $selectInvoiceArray);
 
             $invoice = collect($request->invoices)->first();
-            $cf_forwarding = AuditSubmission::find($request->id)->update([
+            $auditSubmission = AuditSubmission::find($request->id)->update([
                 'total_expenses' => $request->total_expenses,
                 'total_freight_receive' => $request->total_freight_receive,
                 'over_freight_receive' => $request->over_freight_receive,
@@ -99,7 +99,7 @@ class AuditSubmissionController extends Controller
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-            if ($cf_forwarding) {
+            if ($auditSubmission) {
                 ExportMaster::whereIn('id', collect($request->invoices)->pluck('id')->all())->update(['audit_submit_id' => $request->id]);
             }
             if ($selectDiffArray) {

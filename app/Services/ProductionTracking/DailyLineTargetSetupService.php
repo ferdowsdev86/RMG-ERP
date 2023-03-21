@@ -187,6 +187,7 @@ class DailyLineTargetSetupService extends BaseService
             $this->model->update([
                 'hr_unit_id' => $request->unit_id,
                 'hr_floor_id' => $request->floor_id,
+                'opr_id' => $request->opr_id,
                 'hr_line_id' => $request->line_id,
                 'hour' => $request->hour,
                 'production_date' => $request->production_date,

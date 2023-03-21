@@ -307,7 +307,7 @@ var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
-    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'FOB'];
+    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'PCD', 'FOB'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
         // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],

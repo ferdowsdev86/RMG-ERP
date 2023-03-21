@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CmPiMaster extends Model
 {
+    use LogsActivity;
 	// public $with = ['pi_master_bom'];
     protected $table= "cm_pi_master";
     public $timestamps= false;

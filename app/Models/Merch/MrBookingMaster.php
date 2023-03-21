@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class MrBookingMaster extends Model
 {
+    use LogsActivity;
 	protected $table = 'mr_booking_masters';
 	protected $primaryKey = 'id';
     protected $guarded = [];

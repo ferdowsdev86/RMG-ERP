@@ -131,7 +131,7 @@ class AttendacneSynRepository
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
                     DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynId]);
                 }
-                if(count($getData) > 0 && $unit == '8'){
+                /*if(count($getData) > 0 && $unit == '8'){
                     if((date('H:i') >= '08:18' && date('H:i') <= '08:20') || (date('H:i') == '09:30' &&  date('H:i') <= '09:32')){
                         $tableName = get_att_table($unit);
                         $absentDate = date('Y-m-d', strtotime($lastSynTime));
@@ -139,7 +139,7 @@ class AttendacneSynRepository
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
                     } 
-                }
+                }*/
             }
             return 'success';
         } catch (\Exception $e) {

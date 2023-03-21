@@ -19,6 +19,10 @@ class CmPiMaster extends Model
      */
     protected $guarded = [];
 
+    protected static $logAttributes = ['id', 'pi_no', 'total_pi_qty', 'total_pi_value'];
+    protected static $logName = 'PI';
+    protected static $logOnlyDirty = true;
+
     public function pi_master_bom(){
     	return $this->hasMany(CmPiBom::class, 'cm_pi_master_id','id');
     }

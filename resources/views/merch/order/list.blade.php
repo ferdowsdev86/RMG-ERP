@@ -478,11 +478,11 @@ $(document).ready(function(){
   dt.on( 'draw', function () {
     var totalRaw = dt.rows().count();
     if(totalRaw < 3){
-      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+      $('tr td:nth-child(16) .dropdown-menu').each(function (){
         $(this).addClass('dropdown-inline-flex')
       })
     }else{
-      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+      $('tr td:nth-child(16) .dropdown-menu').each(function (){
         $(this).removeClass('dropdown-inline-flex')
       })
     }

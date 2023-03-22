@@ -81,6 +81,7 @@ class ProformaInvoiceController extends Controller
                 "sm.shipping_mode_name as ship_mode",
                 "a.pi_date",
                 "a.status",
+                "a.btb_status",
                 'a.created_by',
                 DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
@@ -172,25 +173,36 @@ class ProformaInvoiceController extends Controller
                 return $sales_contract_no;
             })
             ->addColumn("btb_status", function ($data) {
-                $status = "";
-                if ($data->status == 1) {
+                /*$status = "";
+                if ($data->btb_status == 1) {
                     $status = $data->btb_child_pi
                         ? '<span class="label bg-primary">Done</span>'
                         : '<span class="label bg-danger">Pending</span>';
                 }
-                return $status;
+                return $status;*/
+                // return $data->btb_status == 1 ? '<span class="label bg-primary">Done</span>': '<span class="label bg-danger">Pending</span>';
+                if($data->btb_status == 1){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="BTB Done"><i class="las la-check-circle text-green f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="BTB Pending"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }
             })
             ->addColumn("consignment_status", function ($data) use ($import_child_info) {
-                $status = "";
-                if ($data->status == 1 && $data->btb_child_pi) {
-
-
+                /*$status = '<span class="label bg-danger">Pending</span>';
+                if ($data->btb_status == 1) {
                     $consignment = $import_child_info[$data->id] ?? false;
-                    $status = $consignment
-                        ? '<span class="label bg-primary">Done</span>'
-                        : '<span class="label bg-danger">Pending</span>';
+                    $status = $consignment ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
                 }
-                return $status;
+                return $status;*/
+                $msg = 'Consignment Pending';
+                $icon = 'la-exclamation-triangle text-yellow';
+                if($data->btb_status == 1){
+                    $consignment = $import_child_info[$data->id] ?? false;
+                    $msg = $consignment ?'Consignment Done':'Consignment Pending';
+                    $icon = $consignment ?'la-check-circle text-green':'la-exclamation-triangle text-yellow';
+                }
+                return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'"><i class="las '.$icon.' f-25"></i></a>';
+                
             })
             ->addColumn("status", function ($data) {
                 if ($data->status == '1') {
@@ -332,7 +344,7 @@ class ProformaInvoiceController extends Controller
                         $data->id .
                         ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                 }
-                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->status != 1) {
+                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && ($data->status != 1 && $data->btb_status != 1)) {
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id .'" title="Delete PI" data-pi="' .$data->pi_no .'" onClick="rollBackPI(' .$data->id .')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 }else{
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id .'" title="Delete PI" data-pi="' .$data->pi_no .'" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';

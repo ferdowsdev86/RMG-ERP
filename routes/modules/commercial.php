@@ -284,6 +284,16 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::get('audit_submission/edit/{id}', 'AuditSubmissionController@edit');
 });
 
+//insurance_submission
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\InsuranceSubmission'], function () {
+    Route::get('insurance_submission', 'InsuranceSubmissionController@index');
+    Route::get('insurance_submission/invoice_list/{search_text}', 'InsuranceSubmissionController@invoice_list');
+    Route::post('insurance_submission/store', 'InsuranceSubmissionController@store');
+    Route::post('insurance_submission/update', 'InsuranceSubmissionController@update');
+    Route::get('insurance_submission/view/{id}', 'InsuranceSubmissionController@view');
+    Route::get('insurance_submission/edit/{id}', 'InsuranceSubmissionController@edit');
+});
+
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
     Route::group(['prefix' => 'cf_export_bill', 'namespace' => 'CFExportBill'], function () {
         Route::resource('/', 'CFExportBillController');

@@ -113,7 +113,7 @@ class OrderController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        
+        // dd($input);
         $data["type"] = "error";
         $data["stl_size_group"] = "";
         $input["created_by"] = auth()->user()->id;
@@ -949,7 +949,7 @@ class OrderController extends Controller
                 return $monthName.' '.substr($data->order_year, -2);
             })
             ->editColumn("order_delivery_date", function ($data) {
-                return date('Y-M-d', strtotime($data->order_delivery_date));
+                return date('Y-m-d', strtotime($data->order_delivery_date));
                 // return custom_short_date_format($data->order_delivery_date);
             })
             ->editColumn("fob", function ($data) use ($orderFOB) {
@@ -990,7 +990,7 @@ class OrderController extends Controller
                     $costingStatus .
                     "</a>";
             })
-            ->editColumn("status", function ($data) {
+            /*->editColumn("status", function ($data) {
                 if ($data->unit_change_status == 1) {
                     $changeStatus =
                         '<i class="las la-recycle text-yellow f-25"></i>';
@@ -1017,7 +1017,7 @@ class OrderController extends Controller
                     ',2)">' .
                     $changeStatus .
                     "</a>";
-            })
+            })*/
 
             ->addColumn("action", function ($data) use (
                 $orderPoQty,
@@ -1279,7 +1279,7 @@ class OrderController extends Controller
                 "order_delivery_date",
                 "fob",
                 "costing_status",
-                "status",
+                "pcd",
                 "action",
                 "hidden_action",
             ])
@@ -1333,7 +1333,6 @@ class OrderController extends Controller
 
     public function monthReservatiionCheck(Request $request)
     {
-        // dd($request->all());
         //   $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
         $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, [
             "stl_id",
@@ -1348,10 +1347,11 @@ class OrderController extends Controller
         $style_info->mnthyr = $request->mnthyr;
         $style_info->unit_id = $request->unit;
         // dd($style_info);
-
-        $reservation = Reservation::getReservationForOrderEntry(
+        $style_info = (array) $style_info;
+        $reservation = $this->getReserData($style_info, $request);
+        /*$reservation = Reservation::getReservationForOrderEntry(
             (array) $style_info
-        );
+        );*/
         // dd($reservation );
         if ($reservation != null) {
             $order = OrderEntry::getResIdWiseOrder($reservation->id);
@@ -1365,6 +1365,16 @@ class OrderController extends Controller
         }
 
         return response()->json($reservation);
+    }
+
+    public function getReserData($style_info, $request)
+    {
+        $reservation = Reservation::getReservationForOrderEntry($style_info);
+        if ($reservation == null && isset($request->prdType) && $request->prdType != '') {
+            $style_info['prd_type_id'] = $request->prdType;
+            $reservation = Reservation::getReservationForOrderEntry($style_info);
+        }
+        return $reservation;
     }
 
     # Order New Copy form

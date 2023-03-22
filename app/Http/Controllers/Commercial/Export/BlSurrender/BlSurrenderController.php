@@ -108,7 +108,7 @@ class BlSurrenderController extends Controller
          $selectDiffArray = array_diff($exportMasterArray,$selectInvoiceArray);
 
             $invoice = collect($request->invoices)->first();
-            $cf_forwarding = BlSurrender::find($request->id)->update([
+            $bl_surrender = BlSurrender::find($request->id)->update([
                 'bank_branch_id' => $invoice['branch_id'],
                 'bank_id' => $invoice['bank_id'],
                 'forwarded_id'=> $request->export_forwarder_id,
@@ -119,7 +119,7 @@ class BlSurrenderController extends Controller
                 'updated_by'=>auth()->user()->id,
                 'updated_at'=>date('Y-m-d H:i:s'),
             ]);
-            if($cf_forwarding)
+            if($bl_surrender)
             {
                 ExportMaster::whereIn('id',collect($request->invoices)->pluck('id')->all())->update(['bl_surrender_id'=>$request->id]);
             }

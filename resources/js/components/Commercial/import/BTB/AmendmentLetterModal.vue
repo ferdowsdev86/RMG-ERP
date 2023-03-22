@@ -79,7 +79,8 @@
                                                     Favouring : {{ resultData.btb_master.sup_name }},
                                                     <span style="font-weight: 600 !important;"
                                                         v-if="resultData.btb_master.lc_status == 'Local'">Bangladesh</span>
-                                                    <span style="font-weight: 600 !important;" v-else>--------</span>.
+                                                    <span style="font-weight: 600 !important;" v-else>{{
+                                                        resultData.btb_master.port_name }}</span>.
                                                 </span>
                                                 <br />
                                                 <p>Dear Sir,</p>

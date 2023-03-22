@@ -82,5 +82,7 @@ Vue.component('cf-export-bill', require('./../components/Commercial/export/CFExp
 Vue.component('bl-surrender', require('./../components/Commercial/export/bl-surrender/index.vue').default);
 //audit submission
 Vue.component('audit-submission', require('./../components/Commercial/export/audit-submission/index.vue').default);
+//insurance submission
+Vue.component('insurance-submission', require('./../components/Commercial/export/insurance_submission/Index.vue').default);
 Vue.component('export-contract-pi', require('./../components/Commercial/export/contract_pi/Index.vue').default);
 

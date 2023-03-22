@@ -195,6 +195,7 @@ class ShippingController extends Controller
                 'insurance_dollar_amount' => $request->insurance_dollar_amount,
                 'doc_sub_buyer_date' => $request->doc_sub_buyer_date,
                 'payment_inv_sd_date' => $request->payment_inv_sd_date,
+                'insurance_no' => $request->insurance_no,
                 'bl_no' => $request->bl_no,
                 'bl_date' => $request->bl_date,
                 'bl_release_date' => $request->bl_release_date,

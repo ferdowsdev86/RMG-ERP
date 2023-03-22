@@ -664,8 +664,8 @@ class InitialInventoryController extends Controller
                        return $item;
                     });
 
-                    if (count($color->rolls) != (int) $q[0]->roll_qty) {
-                        $remaining_roll = (int) $q[0]->roll_qty - count($color->rolls);
+                    if (count($color->rolls) != (int) collect($q)->sum('roll_qty')) {
+                        $remaining_roll = (int) collect($q)->sum('roll_qty') - count($color->rolls);
                         $rolls = [];
                         for ($i = 0; $i < $remaining_roll; $i++) {
                             $color->rolls[] = (object) [
@@ -697,7 +697,7 @@ class InitialInventoryController extends Controller
                     $color->color = clone $q[0];
                     $color->inspection_master = $inspection_master;
                     $color->rolls = [];
-                    for ($i = 0; $i < (int) $q[0]->roll_qty; $i++) {
+                    for ($i = 0; $i < (int) collect($q)->sum('roll_qty'); $i++) {
                         $color->rolls[$i] = (object) [
                                 'id' => '',
                                 'inspection_id' => $inspection_master->id,

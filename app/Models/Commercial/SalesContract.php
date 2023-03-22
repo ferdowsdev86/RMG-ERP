@@ -7,6 +7,8 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\BuyerContact;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Commercial\SalesContractAmend;
+use App\Models\GlobalSetting\Bank;
+use App\Models\GlobalSetting\Branch;
 
 class SalesContract extends Model
 {
@@ -48,6 +50,15 @@ class SalesContract extends Model
     public function cm_bank()
     {
     	return $this->hasOne('App\Models\Commercial\Bank', 'id', 'lc_open_bank_id');
+    }
+
+    public function bank_info()
+    {
+    	return $this->hasOne(Bank::class, 'id', 'lc_open_bank_id');
+    }
+    public function branch_info()
+    {
+    	return $this->hasOne(Branch::class, 'id', 'lc_bank_branch_id');
     }
 
     public function amend_orders()

@@ -83,8 +83,12 @@
         resultData.btb_master.sup_name }},
                                                     <span style="font-weight: 600 !important;"
                                                         v-if="resultData.btb_master.lc_status == 'Local'">Bangladesh</span>
-                                                    <span style="font-weight: 600 !important;" v-else>--------</span>.
+                                                    <span style="font-weight: 600 !important;" v-else>{{
+                                                        resultData.btb_master.port_name }}</span>.
                                                 </span>
+                                                <br />
+                                                <br />
+                                                <br />
                                                 <br />
                                                 <p>Dear Sir,</p>
                                                 <br />
@@ -98,13 +102,17 @@
     resultData.btb_master.lc_number }} dated {{
         resultData.btb_master.lc_date }} Favouring {{
         resultData.btb_master.sup_name }},
-                                                    <span style="font-weight: 600 !important;"
+                                                    <span 
                                                         v-if="resultData.btb_master.lc_status == 'Local'">Bangladesh</span>
-                                                    <span style="font-weight: 600 !important;" v-else>--------</span> and
+                                                    <span  v-else>{{
+                                                        resultData.btb_master.port_name }}</span> and
                                                     confirm the Cancellation as soon as possible.
 
                                                 </p>
 
+                                                <br />
+                                                <br />
+                                                <br />
                                                 <br />
                                                 <p>Thanking you,</p>
                                                 <br />

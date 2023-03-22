@@ -1360,7 +1360,7 @@ class ReportBuilderController extends Controller
         $data->total_xbd = $buyers->sum('xbd');
         $data->buyer_total =  $data->total_dm + $data->total_xf + $data->total_xbd;
         $data->total_sfp = $buyers->sum('sfp');
-        $data->total_amount = $buyers->sum('total_amount');
+        $data->total_amount = number_format($buyers->sum('total_amount'),2,'.','');
         $data->buyers = $buyers;
         $data->run_time = date('l, F d Y').' '.date('h:i A');
         return  $data;
@@ -2517,29 +2517,6 @@ class ReportBuilderController extends Controller
         }
 
         return $report;
-
-    }
-    public function proceeds_realization_certificate($input)
-    {
-        $data = DB::table('mbmcomm.export_master as a')
-        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
-        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
-        ->select(
-            'a.elc_no',
-            'a.exp_no',
-            'a.exp_date',
-            'a.invoice_no',
-            'a.invoice_date',
-            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
-            'cbc.rim_value',
-            'cbc.rdt',
-            'cbm.bank_bill_no',
-        )
-        ->where('a.file_id', $input['file_id'])
-        ->get();
-
-        return $data;
-
 
     }
 
@@ -4911,5 +4888,29 @@ class ReportBuilderController extends Controller
         });
 
         return response()->json($btb);
+    }
+
+    public function proceeds_realization_certificate($input)
+    {
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
+        ->select(
+            'a.elc_no',
+            'a.exp_no',
+            'a.exp_date',
+            'a.invoice_no',
+            'a.invoice_date',
+            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
+            'cbc.rim_value',
+            'cbc.rdt',
+            'cbm.bank_bill_no',
+        )
+        ->where('a.file_id', $input['file_id'])
+        ->get();
+
+        return $data;
+
+
     }
 }

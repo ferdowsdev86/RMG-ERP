@@ -39557,7 +39557,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       if (this.fields.report_type === 'export_monitoring') {
         this.columnSection = false;
       }
-
       if (this.fields.report_type === 'po_wise_ex_fty' || this.fields.report_type === 'po_wise_ex_bd') {
         this.columnSection = true;
         this.availableColumn = [{
@@ -39584,7 +39583,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }, {
           sl: 8,
           name: "style"
-        }, // { sl: 9, name: "garment_description" },
+        },
+        // { sl: 9, name: "garment_description" },
         {
           sl: 9,
           name: "order_no"
@@ -40546,27 +40546,21 @@ __webpack_require__.r(__webpack_exports__);
       var minute = now.getMinutes();
       var second = now.getSeconds();
       var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
       if (month.toString().length == 1) {
         month = mon[month];
       }
-
       if (day.toString().length == 1) {
         day = '0' + day;
       }
-
       if (hour.toString().length == 1) {
         hour = '0' + hour;
       }
-
       if (minute.toString().length == 1) {
         minute = '0' + minute;
       }
-
       if (second.toString().length == 1) {
         second = '0' + second;
       }
-
       var dateTime = day + '-' + month + '-' + year + ' ' + hour + ':' + minute + ':' + second;
       return dateTime;
     }
@@ -259827,7 +259821,8 @@ var render = function render() {
       }
     }, [_c("h4", [_vm._v(_vm._s(keydata))])])]), _vm._v(" "), _vm._l(resultda.data, function (d, key) {
       return _c("tr", {
-        key: key
+        key: key,
+        "class": d.order_qty != d.po_qty ? "highlight" : ""
       }, _vm._l(_vm.columnSequence, function (col, key2) {
         return _c("td", {
           key: key2

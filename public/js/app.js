@@ -194135,8 +194135,8 @@ var render = function render() {
         var item = _ref9.item;
         return [_c("td", {
           staticClass: "text-center v-data-table__divider text-white",
-          "class": item.btb_status == true ? "table-success" : "table-danger"
-        }, [_vm._v("\n                                                " + _vm._s(item.btb_status ? "Done" : "Not Done") + "\n                                            ")])];
+          "class": parseInt(item.btb_status) === 1 ? "table-success" : "table-danger"
+        }, [_vm._v("\n                                                " + _vm._s(parseInt(item.btb_status) === 1 ? "Done" : "Not Done") + "\n                                            ")])];
       }
     }, {
       key: "item.actions",
@@ -194167,7 +194167,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-eye bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("View")])]), _vm._v(" "), !item.btb_status ? _c("a", {
+        }, [_vm._v("View")])]), _vm._v(" "), parseInt(item.btb_status) === 0 ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             href: _vm.url + "/commercial/import/pi-revision/" + item.id,
@@ -194187,7 +194187,7 @@ var render = function render() {
           "class": item.file_exists ? "text-success" : "text-muted"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Download")])]), _vm._v(" "), _c("a", {
+        }, [_vm._v("Download")])]), _vm._v(" "), parseInt(item.btb_status) === 0 ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             disabled: item.status == 1 || item.status == 5 ? false : true
@@ -194202,7 +194202,7 @@ var render = function render() {
           "class": item.status == 1 || item.status == 5 ? "" : "text-muted"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Return")])])])])];
+        }, [_vm._v("Return")])]) : _vm._e()])])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {

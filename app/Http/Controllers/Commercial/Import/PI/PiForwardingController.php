@@ -291,7 +291,7 @@ class PiForwardingController extends Controller
           'a.pi_category',
           'sm.shipping_mode_name as ship_mode',
           'a.pi_date',
-          'a.pi_status',
+          'a.pi_status','a.btb_status',
           'a.status',
           'b.sup_name as supplier'
         ])
@@ -344,7 +344,7 @@ class PiForwardingController extends Controller
         $order_id = $order_ids[$q->id] ?? "";
         $q->sales_contract_no  = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
 
-        $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id', $q->id)->exists() ? true : false;
+        // $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id', $q->id)->exists() ? true : false;
 
         return $q;
       });

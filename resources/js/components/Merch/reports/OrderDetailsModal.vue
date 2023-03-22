@@ -287,7 +287,7 @@
                                       <tr class="keeptogether">
                                         <td colspan="16"><h4>{{ keydata }}</h4></td>
                                       </tr>
-                                      <tr v-for="(d, key) in resultda.data" :key="key">
+                                      <tr v-for="(d, key) in resultda.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
 
                                                 <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">

@@ -360,7 +360,7 @@ class InitialInventoryController extends Controller
                             'garment_qty' => $details['garment_qty'],
                             'consumption' => $details['consumption'],
                         ]);
-                }else{ 
+                }else{
                     $st_child_data = GateInDetails::updateOrCreate(
                         ['gate_in_id' => $request->id, 'import_master_id' => $request->import_master_id,
                             'import_child_details_id' => $details['id']],
@@ -841,7 +841,7 @@ class InitialInventoryController extends Controller
                 )
                     ->get();
             }
-            
+
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
 

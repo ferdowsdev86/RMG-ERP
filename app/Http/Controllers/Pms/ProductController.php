@@ -432,7 +432,7 @@ class ProductController extends Controller
             'suppliers'
         ])->findOrFail($id);
 
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        if(freezeProduct($product)){
             return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
         }
 
@@ -499,7 +499,7 @@ class ProductController extends Controller
             'inventory_adjustments_account_id' => ['required'],
         ]);
 
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        if(freezeProduct($product)){
             return response()->json([
                 'success' => false,
                 'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"

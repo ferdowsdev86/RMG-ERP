@@ -35,6 +35,7 @@ class ShiftRoasterController extends Controller
         $unitList  = Unit::where('hr_unit_status', '1')
             ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
             ->pluck('hr_unit_short_name', 'hr_unit_id');
+        $locationList = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
 
         $shiftList = Shift::where('hr_shift_status', 1)->pluck("hr_shift_name", "hr_shift_id");
 
@@ -42,7 +43,7 @@ class ShiftRoasterController extends Controller
         // $subsectionList = Subsection::where('hr_subsec_status',1)->pluck('hr_subsec_name','hr_subsec_id');
         $areaList = Area::where('hr_area_status',1)->pluck('hr_area_name','hr_area_id');
         // dd($sectionList, $subsectionList);
-        return view('hr/operation/shift_roster_assign', compact('shiftList', 'employeeTypes', 'unitList','areaList'));
+        return view('hr/operation/shift_roster_assign', compact('shiftList', 'employeeTypes', 'unitList','areaList', 'locationList'));
     }
 
     public function getAssociateByTypeUnitShift(Request $request)

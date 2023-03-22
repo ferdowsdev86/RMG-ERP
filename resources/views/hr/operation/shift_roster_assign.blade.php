@@ -41,6 +41,10 @@
                                     {{ Form::select('unit', $unitList, null, ['placeholder'=>'Select Unit','id'=>'unit_shift', 'class'=> 'form-control', 'required'=> 'required']) }} 
                                     <label  for="unit">Unit </label>
                                 </div>
+                                <div class="form-group has-float-label select-search-group">
+                                    {{ Form::select('location', $locationList, null, ['placeholder'=>'Select Location','id'=>'s_location', 'class'=> 'form-control']) }} 
+                                    <label  for="s_location">Location </label>
+                                </div>
                                 
                                 <div class="form-group has-float-label select-search-group">
                                     <select name="floor" class="form-control capitalize select-search" id="floor" disabled >
@@ -285,7 +289,7 @@ $(document).ready(function(){
     var department = $("select[name=department]");
     var floor = $("select[name=floor]");
     var line = $("select[name=line]");
-    var unit = $("select[name=unit]");
+    var location = $("select[name=location]");
     $(".filter").on('click', function(){
         if(unit.val()) {
             loadEmployeeSearchWise();
@@ -311,6 +315,7 @@ $(document).ready(function(){
             data: {
                 emp_type: emp_type.val(),
                 unit    : unit.val(),
+                location    : location.val(),
                 otnonot    : otnonot.val(),
                 shift   : shift.val(),
                 searchDate   : searchDate.val(),

@@ -161,7 +161,8 @@ class ProformaInvoiceController extends Controller
                     "</a>";
             })
             ->addColumn("supplier", function ($data) use ($supplier) {
-                return $supplier[$data->mr_supplier_sup_id]->sup_name ?? "";
+                $sup = $supplier[$data->mr_supplier_sup_id]->sup_name ?? "";
+                return Str::of($sup)->limit(20);
             })
             ->editColumn("total_pi_value", function ($data) {
                 return number_format((float)$data->total_pi_value, 2, ".", "");

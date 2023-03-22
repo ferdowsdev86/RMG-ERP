@@ -78,7 +78,7 @@ class AttendacneSynRepository
             $cew_colmn = 'cew_syn_id';
             $attsyn = DB::table('hr_attsyn_setup')->select($cew_colmn)->first();
             $cewSynId = $attsyn->$cew_colmn??'';
-            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 1);
+            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 8);
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att setup issue cew- '.$e->getMessage()]);

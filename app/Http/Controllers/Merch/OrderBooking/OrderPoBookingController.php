@@ -111,11 +111,11 @@ class OrderPoBookingController extends Controller
                 "s.stl_no"
             )
             ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
-            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id");
-        if (!auth()->user()->hasRole('Super Admin')) {
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+        // if (!auth()->user()->hasRole('Super Admin')) {
             // $queryBooking->where("o.order_type", 1);
-            $queryBooking->where('b.tracking_status', 0);
-        }
+            ->where('b.tracking_status', 0);
+        // }
 
         $bookingDetails = $queryBooking->get()
             ->groupBy('mr_booking_id', true);
@@ -361,7 +361,7 @@ class OrderPoBookingController extends Controller
                 }else{
                     $return .= '<a class="dropdown-item btn btn-md popover-text btn-dropdown-icon disabled-color" disabled data-toggle="tooltip" id="delete_booking_$data->mr_booking_id" title="Delete Booking" data-booking_no="$data->mr_booking_id"><i class="ace-icon fa fa-trash-o icon-color-delete bigger-120"></i>  Booking Delete</a>';
                 }
-                
+
                 return $return;
             })
             ->rawColumns([
@@ -597,7 +597,7 @@ class OrderPoBookingController extends Controller
                 //     '"' .
                 //     $piDisble .
                 //     '><i class="ace-icon fa fa-plus icon-color-edit bigger-120"></i>  Create PI</a>';
-                
+
                 $return .=
                     '<a href="' .
                     url(

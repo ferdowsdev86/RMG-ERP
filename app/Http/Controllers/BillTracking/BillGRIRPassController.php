@@ -26,7 +26,7 @@ class BillGRIRPassController extends Controller
         //
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null?auth()->user()->employee->as_department_id:'';
         $billType = BillType::select('id', 'bill_type', 'department_id');
-        if(!auth()->user()->hasRole('Super Admin') && $departmentId != ''){
+        if($departmentId != ''){
             $billType->where('department_id', $departmentId);
         }
         $data['department'] = collect(department_by_id())->values();

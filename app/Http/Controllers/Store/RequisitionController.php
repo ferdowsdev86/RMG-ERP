@@ -33,7 +33,7 @@ class RequisitionController extends Controller
         // {
         //     $getRequisition->where('created_by',auth()->user()->id);
         // }
-        
+
         // $getRequisition = $getRequisition->get();
         $getRequisition = [];
         return view('store.requisition.list',compact('getRequisition'));
@@ -44,19 +44,19 @@ class RequisitionController extends Controller
         $query = Requisition::with(['unit', 'department']);
         if($request->has('status')){
             if($request->get('status') == 1){
-                if(!auth()->user()->hasRole('Super Admin')){
+                // if(!auth()->user()->hasRole('Super Admin')){
                     $query->where('approve_by', auth()->user()->id);
-                }
+                // }
             }
             $query->where('status', $request->get('status'));
         }else{
-            if(!auth()->user()->hasRole('Super Admin'))
-            {
+            // if(!auth()->user()->hasRole('Super Admin'))
+            // {
                 $query->where('created_by',auth()->user()->id);
-            }
+            // }
         }
         return $this->commService->sortPaginate($query, $request);
-        
+
     }
 
     /**
@@ -143,7 +143,7 @@ class RequisitionController extends Controller
 
             /* Start :: Approval */
             $getProcess = Requisition::getProcess();
-            
+
             if($getProcess != null && count($getProcess->active_process) > 0){
                 $firstStage = $getProcess->active_process[0];
                 $mail_notification_data['subject'] = 'Requisition Approval Notification - '.$requisition_no;
@@ -210,7 +210,7 @@ class RequisitionController extends Controller
                 $q->machine_no = $machine[$q->machine_id]['machine_no']??'';
                 return $q;
             });
-            
+
             return view('store.requisition.show',compact('requisition'));
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

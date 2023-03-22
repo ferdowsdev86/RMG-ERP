@@ -1000,9 +1000,9 @@ class SupplierController extends Controller
             }
 
             $delete = Suppliers::find($id)->delete();
-            \DB::table('products_supplier')->where('supplier_id', $id)->delete();
-            \DB::table('supplier_currencies')->where('supplier_id', $id)->delete();
-            \DB::table('supplier_payment_terms')->where('supplier_id', $id)->delete();
+            \DB::table('pms.products_supplier')->where('supplier_id', $id)->delete();
+            \DB::table('pms.supplier_currencies')->where('supplier_id', $id)->delete();
+            \DB::table('pms.supplier_payment_terms')->where('supplier_id', $id)->delete();
             if($delete){
                 if(!empty($supplier->auth_person_letter) && file_exists(public_path($supplier->auth_person_letter))){
                     unlink(public_path($supplier->auth_person_letter));

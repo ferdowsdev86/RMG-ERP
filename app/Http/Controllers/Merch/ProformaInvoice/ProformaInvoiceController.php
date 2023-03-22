@@ -180,18 +180,29 @@ class ProformaInvoiceController extends Controller
                         : '<span class="label bg-danger">Pending</span>';
                 }
                 return $status;*/
-                return $data->btb_status == 1 ? '<span class="label bg-primary">Done</span>': '<span class="label bg-danger">Pending</span>';
+                // return $data->btb_status == 1 ? '<span class="label bg-primary">Done</span>': '<span class="label bg-danger">Pending</span>';
+                if($data->btb_status == 1){
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="BTB Done"><i class="las la-check-circle text-green f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="BTB Pending"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }
             })
             ->addColumn("consignment_status", function ($data) use ($import_child_info) {
-                $status = '<span class="label bg-danger">Pending</span>';
+                /*$status = '<span class="label bg-danger">Pending</span>';
                 if ($data->btb_status == 1) {
-
                     $consignment = $import_child_info[$data->id] ?? false;
-                    $status = $consignment
-                        ? '<span class="label bg-primary">Done</span>'
-                        : '<span class="label bg-danger">Pending</span>';
+                    $status = $consignment ? '<span class="label bg-primary">Done</span>' : '<span class="label bg-danger">Pending</span>';
                 }
-                return $status;
+                return $status;*/
+                $msg = 'Consignment Pending';
+                $icon = 'la-exclamation-triangle text-yellow';
+                if($data->btb_status == 1){
+                    $consignment = $import_child_info[$data->id] ?? false;
+                    $msg = $consignment ?'Consignment Done':'Consignment Pending';
+                    $icon = $consignment ?'la-check-circle text-green':'la-exclamation-triangle text-yellow';
+                }
+                return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'"><i class="las '.$icon.' f-25"></i></a>';
+                
             })
             ->addColumn("status", function ($data) {
                 if ($data->status == '1') {

@@ -34,6 +34,9 @@ class OperationLoadEmployeeController extends Controller
             /*->when(!empty($input['shift']), function ($query) use($input){
                return $query->where('emp.as_shift_id',$input['shift']);
             })*/
+            ->when(isset($input['location']) && !empty($input['location']), function ($query) use($input){
+               return $query->where('emp.as_location',$input['location']);
+            })
             ->when(!empty($input['department']), function ($query) use($input){
                return $query->where('emp.as_department_id',$input['department']);
             })

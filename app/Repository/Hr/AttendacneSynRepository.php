@@ -253,7 +253,6 @@ class AttendacneSynRepository
     public function autoAttDataProcess($att, $searchColumn, $unit, $addHour, $connection)
     {
         $totalRow = count($att) - 1;
-        $rowData = [];
         $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
         // dd($empIds);
         $getEmployees = Employee::
@@ -285,12 +284,22 @@ class AttendacneSynRepository
                             $queue['connection_att_id'] = $value->id;
                         }
                         $recordDate = date("Y-m-d", strtotime($checktime));
+                        // check month close or not
+                        $row['unit_id'] = $as_info->as_unit_id;
+                        $row['month'] = date('m', strtotime($recordDate));
+                        $row['year'] = date('Y', strtotime($recordDate));
+                        $checkLock = monthly_activity_close($row);
+                        if($checkLock == 1){
+                            DB::table('error')->insert(['msg' => 'Att syn issue unit lock - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            continue;
+                        }
+                        
                         $attHis['as_id'] = $as_info->as_id;
                         $attHis['unit_id'] = $as_info->as_unit_id;
                         $attHis['att_date'] = $recordDate;
                         $attHis['raw_data'] = $checktime;
                         $attHis['unit'] = $unit;
-                        $attHis['device_id'] = $unit;
+                        // $attHis['device_id'] = $unit;
                         $rowData[] = $attHis;
                         $queueAtt = $this->attAutoSynProcess($queue);
                     }
@@ -304,7 +313,6 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
-            return $e->getMessage();
             DB::table('error')->insert(['msg' => 'Att syn unit - '.$unit.' - '.$e->getMessage()]);
             return 'error';
         }

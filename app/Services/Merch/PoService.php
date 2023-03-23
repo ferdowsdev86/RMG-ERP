@@ -101,7 +101,7 @@ class PoService
             return $summery;
         }
         $summery['value']['order_id'] = $request->order_id;
-
+        // dd($summery);
         // New PO format
         if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
             // size breakdown for details table
@@ -122,10 +122,26 @@ class PoService
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
         } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
             // size breakdown for details table
-            $sizeBreakdown = $this->levPPKsizeBreakdown($pages);
+            $sizeBreakdown = $this->levPPKsizeBreakdown($pages, $summery['value']);
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
+            if($sizeBreakdown['color'] != ''){
+
+                $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+                $colorCode = $sizeBreakdown['color'];
+                $colorCodeExpl = explode('-', $colorCode);
+                if(isset($colorCodeExpl[1])){
+                    $colorId = $getClr[$colorCode] ?? '';
+                    if ($colorId == '') {
+                        $colorId = $this->po->insertColor($colorCode);
+                    }
+                    $summery['value']['clr_id'] = $colorId;
+                    $summery['value']['color_code'] = $colorCodeExpl[1];
+                }
+                
+            }  
+
             $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
             $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
             $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
@@ -142,7 +158,6 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
-        // dd($dataFormat);
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -158,6 +173,7 @@ class PoService
             $summery['season_code'] = '';
             $summery['inco_term'] = '';
             $summery['ship_mode'] = '';
+            $summery['po_type'] = 'regular';
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
@@ -243,6 +259,7 @@ class PoService
                 return $dataFormat;
 
             } else {
+
                 $getPoExplode = explode('PO NUMBER ', $page->getText());
 
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));
@@ -306,6 +323,9 @@ class PoService
                 $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
             }
             $summery['clr_id'] = $colorId;
+            if(strpos($page->getText(), 'PPK PO ') !== false){
+                $summery['po_type'] = 'ppk';
+            }
             //
             $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
             preg_match_all($regEx, $getRegularInfo, $plannedDates);
@@ -722,12 +742,13 @@ class PoService
 
     // PPK PO format
 
-    public function levPPKsizeBreakdown($pages)
+    public function levPPKsizeBreakdown($pages, $summery)
     {
         $dataFormat['type'] = 'error';
         try {
             $sizeQty = [];
             $cartQty = 0;
+            $color = '';
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
 
@@ -745,6 +766,13 @@ class PoService
                         $l = $d;
                     }
                     if ($l != ' ') {
+                        if(strpos($l, $summery['remarks']) !== false){
+                            $pc9Ex = explode($summery['remarks'], $l);
+                            if(isset($pc9Ex[1])){
+                                preg_match_all("/\d{4,}[-]\d+/i", $pc9Ex[1], $pcColor);
+                                $color = $pcColor[0][0]??'';
+                            }
+                        }
                         $dataReplace = preg_replace('~-{2,}~', '--', $l);
                         $dataExlode = explode('--', $dataReplace);
                         $dataFilter = array_filter(array_map('trim', $dataExlode));
@@ -788,6 +816,7 @@ class PoService
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
             $dataFormat['carton_qty'] = $cartQty;
+            $dataFormat['color'] = $color;
             return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();

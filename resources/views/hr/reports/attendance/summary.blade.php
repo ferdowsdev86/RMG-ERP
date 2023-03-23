@@ -217,6 +217,7 @@
 					<th class="center">Holiday</th>
 					<th class="center">Leave</th>
 					<th class="center">Absent (%)</th>
+					<th class="center">Leave (%)</th>
 				</tr>
 				@foreach($attSummary as $key => $ot)
 					<tr>
@@ -224,6 +225,7 @@
 						@php 
 							$ctot = $ot->t - $ot->u;
 							$perot = round(($ot->a/($ctot == 0?1:$ctot))*100,2);
+							$levPer = round($ot->l/($ot->t-$ot->a)*100,2);
 						@endphp
 						<td>
 							@if($key == 1) OT @else NonOT @endif
@@ -238,6 +240,9 @@
 						<td class="center @if($perot > 80)bg-danger @elseif($perot > 50)bg-warning @elseif($perot > 0)bg-shadow @endif ">
 							{{$perot}}
 						</td>
+						<td class="center @if($levPer > 80)bg-danger @elseif($levPer > 50)bg-warning @elseif($levPer > 0)bg-shadow @endif ">
+							{{$levPer}}
+						</td>
 					</tr>
 				@endforeach
 				<tr>
@@ -246,8 +251,10 @@
 						$tt = $attSummary->sum('t');
 						$tu = $attSummary->sum('u');
 						$ab = $attSummary->sum('a');
+						$lev = $attSummary->sum('l');
 						$otu = $tt - $tu;
 						$tperot = round(($ab/($otu == 0?1:$otu))*100,2);
+						$tperlev = round(($lev/($tt-$ab))*100,2);
 						$mmr = round($tp/($presentOp == 0?1:$presentOp),2);
 
 					@endphp
@@ -260,6 +267,9 @@
 					<th class="center">{{$attSummary->sum('l')}}</th>
 					<th class="center @if($tperot > 80)bg-danger @elseif($tperot > 50)bg-warning @elseif($tperot > 0)bg-shadow @endif ">
 							{{$tperot}}
+					</th>
+					<th class="center @if($tperlev > 80)bg-danger @elseif($tperlev > 50)bg-warning @elseif($tperlev > 0)bg-shadow @endif ">
+							{{$tperlev}}
 					</th>
 				</tr>
 			</thead>

@@ -360,7 +360,7 @@ class InitialInventoryController extends Controller
                             'garment_qty' => $details['garment_qty'],
                             'consumption' => $details['consumption'],
                         ]);
-                }else{ 
+                }else{
                     $st_child_data = GateInDetails::updateOrCreate(
                         ['gate_in_id' => $request->id, 'import_master_id' => $request->import_master_id,
                             'import_child_details_id' => $details['id']],
@@ -664,8 +664,8 @@ class InitialInventoryController extends Controller
                        return $item;
                     });
 
-                    if (count($color->rolls) != (int) $q[0]->roll_qty) {
-                        $remaining_roll = (int) $q[0]->roll_qty - count($color->rolls);
+                    if (count($color->rolls) != (int) collect($q)->sum('roll_qty')) {
+                        $remaining_roll = (int) collect($q)->sum('roll_qty') - count($color->rolls);
                         $rolls = [];
                         for ($i = 0; $i < $remaining_roll; $i++) {
                             $color->rolls[] = (object) [
@@ -697,7 +697,7 @@ class InitialInventoryController extends Controller
                     $color->color = clone $q[0];
                     $color->inspection_master = $inspection_master;
                     $color->rolls = [];
-                    for ($i = 0; $i < (int) $q[0]->roll_qty; $i++) {
+                    for ($i = 0; $i < (int) collect($q)->sum('roll_qty'); $i++) {
                         $color->rolls[$i] = (object) [
                                 'id' => '',
                                 'inspection_id' => $inspection_master->id,
@@ -841,7 +841,7 @@ class InitialInventoryController extends Controller
                 )
                     ->get();
             }
-            
+
             // dd(collect($size_data)->where('import_child_item_details_id',83));
             foreach ($items as $item) {
 

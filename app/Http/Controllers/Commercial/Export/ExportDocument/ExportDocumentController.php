@@ -302,6 +302,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
                 ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
                 ->leftJoin('mbmcomm.garment_hs_code as e', 'a.hs_code_id', '=', 'e.id')
+                ->leftJoin('mr_material_color as f', 'd.clr_id', '=', 'f.clr_id')
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',
@@ -312,11 +313,17 @@ class ExportDocumentController extends Controller
                     'c.stl_no as material',
                     'd.po_no',
                     'd.remarks',
+                    'd.po_type',
                     'e.hs_code',
+                    'd.clr_id',
+                    'f.clr_name'
                 )
                 ->where('a.export_master_id', $id)
                 ->get();
-
+            collect($export_po)->map(function ($q) {
+                $q->remarks = $q->po_type == 'ppk' ? $q->remarks : $q->clr_name;
+                return $q;
+            });
             $data['export']->po_info = $export_po;
             $hs_code = collect($export_po)
                 ->pluck('hs_code')

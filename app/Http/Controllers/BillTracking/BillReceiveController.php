@@ -43,7 +43,7 @@ class BillReceiveController extends Controller
     {
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
         $billType = BillType::select('id', 'bill_type', 'department_id');
-        if (!auth()->user()->hasRole('Super Admin') && $departmentId != '') {
+        if ($departmentId != '') {
             $billType->where('department_id', $departmentId);
         }
         $data['billType'] = $billType->get();
@@ -225,7 +225,7 @@ class BillReceiveController extends Controller
         $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
         $query = BillReceive::query()->with('truck_no', 'bill_receive_history', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice');
 
-        if (!auth()->user()->hasRole('Super Admin') && $departmentId != '') {
+        if ($departmentId != '') {
             $query->where('department_id', $departmentId);
         }
         if ($request->has('status')) {

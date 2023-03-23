@@ -19,7 +19,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use DB, DataTables;
 
 class ProductController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
@@ -46,7 +46,7 @@ class ProductController extends Controller
 
         return $rows;
     }
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -73,7 +73,7 @@ class ProductController extends Controller
                 'product-edit' => auth()->user()->hasPermissionTo('product-edit'),
                 'product-delete' => auth()->user()->hasPermissionTo('product-delete'),
             ];
-            
+
             if (request()->ajax()) {
                 return Datatables::of($products)
                     ->addIndexColumn()
@@ -211,7 +211,7 @@ class ProductController extends Controller
                                 $actions .= '<a class="btn btn-xs btn-danger ml-2" onclick="deleteFromCRUD($(this))" data-src="'.route('pms.product-management.product.destroy', $product->id).'"><i class="la la-trash"></i></a>';
                             }
                         }
-                        
+
                         return $actions;
                     })
                     ->rawColumns(['status', 'actions'])
@@ -252,7 +252,7 @@ class ProductController extends Controller
                 'accounts' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'depreciationMethods' => DepreciationMethod::where('status', 1)->get(),
             ];
-            
+
             return view('pms.backend.pages.products.create', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -292,7 +292,7 @@ class ProductController extends Controller
                     ]);
                 }
             }
-            
+
             $suppliers = $request->supplier;
             $bufferInventory = $request->buffer_inventory;
             $inputs = $request->all();
@@ -354,7 +354,7 @@ class ProductController extends Controller
 
 
             $message = '<span class="notification-links" data-src="'.url('pms/product-management/product/'.$product->id.'/details').'" data-title="Product Details">Product '.$product->name.' '.$productAttributes.' is waiting for approval.</span>';
-                
+
             CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','send-to-purchase-department','');
 
 
@@ -426,11 +426,13 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
+
         $product = Product::with([
             'attributes.attributeOption.attribute',
             'suppliers'
         ])->findOrFail($id);
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+
+        if(freezeProduct($product)){
             return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
         }
 
@@ -462,7 +464,7 @@ class ProductController extends Controller
                 'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
                 'depreciationMethods' => DepreciationMethod::where('status', 1)->get(),
             ];
-            
+
             return view('pms.backend.pages.products.edit', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -497,7 +499,7 @@ class ProductController extends Controller
             'inventory_adjustments_account_id' => ['required'],
         ]);
 
-        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
+        if(freezeProduct($product)){
             return response()->json([
                 'success' => false,
                 'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
@@ -665,10 +667,10 @@ class ProductController extends Controller
             $failures = $e->failures();
             $error=[];
             foreach ($failures as $failure) {
-                $failure->row(); 
-                $failure->attribute(); 
-                $error[]=$failure->errors(); 
-                $failure->values(); 
+                $failure->row();
+                $failure->attribute();
+                $error[]=$failure->errors();
+                $failure->values();
             }
 
             return $this->backWithError($error[0][0]);
@@ -684,14 +686,14 @@ class ProductController extends Controller
         if($product){
             if($product->status == 'approved'){
                 $message= '<span class="notification-links" data-src="'.url('pms/product-management/product/'.$product->id.'/details').'" data-title="Product Details">Product '.$product->name.' '.getProductAttributesFaster($product).' has been approved.</span>';
-                
+
                 CreateOrUpdateNotification('',$product->created_by,$message,'unread','send-to-employee','');
             }
 
             return response()->json([
                 'success' => true,
                 'message' => "Product has been ".ucwords($product->status),
-                "button" => '<a class="btn btn-xs btn-'.($product->status == 'pending' ? 'warning' : 'success').'" '.(auth()->user()->hasRole('Purchase-Department') ? 'onclick="toggleProduct($(this))"' : '').' data-product-id="'.$product->id.'" data-status="'.$product->status.'" style="cursor: pointer">'.ucwords($product->status).'</a>', 
+                "button" => '<a class="btn btn-xs btn-'.($product->status == 'pending' ? 'warning' : 'success').'" '.(auth()->user()->hasRole('Purchase-Department') ? 'onclick="toggleProduct($(this))"' : '').' data-product-id="'.$product->id.'" data-status="'.$product->status.'" style="cursor: pointer">'.ucwords($product->status).'</a>',
             ]);
         }
 

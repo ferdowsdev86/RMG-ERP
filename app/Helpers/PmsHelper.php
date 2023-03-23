@@ -1022,8 +1022,8 @@ function latestProductPriceUpdate($productId,$unitPrice){
 
 function includeUsers(){
 	$userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
-	$userDepartments = auth()->user()->priorities->pluck('hr_department_id')->toArray();
-	$userSections = auth()->user()->priorities->pluck('hr_section_id')->toArray();
+	$userDepartments = auth()->user()->priorities->pluck('hr_department_id')->unique()->toArray();
+	$userSections = auth()->user()->priorities->pluck('hr_section_id')->unique()->toArray();
 
 	if(auth()->user()->hasRole('Department-Head')){
 		return \App\User::whereNotIn('id', [auth()->user()->id])
@@ -1618,7 +1618,7 @@ function updateSupplierProducts($supplier_id){
 	    }
 
 	    if(isset($array[0])){
-	        DB::table('products_supplier')->insert($array);
+	        DB::table('pms.products_supplier')->insert($array);
 	    }
 	}
 }

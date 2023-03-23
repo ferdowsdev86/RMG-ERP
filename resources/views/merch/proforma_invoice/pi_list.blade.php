@@ -75,8 +75,8 @@
                                 <th width="15%">Category</th>
                                 <th width="15%">Ship Mode</th>
                                 <th width="15%">PI Date</th>
-                                <th width="10%">BTB Status</th>
-                                <th width="10%">Consignment</th>
+                                <th width="10%">BTB</th>
+                                <th width="10%">Cons.</th>
                                 <th width="10%">Status</th>
                                 <th width="10%">Action</th>
                         </thead>

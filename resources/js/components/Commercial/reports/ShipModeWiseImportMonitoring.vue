@@ -129,7 +129,7 @@
                             <div class="row">
                                 <div class="col-sm-12">
                                     <div style="height: calc(100vh - 247px);padding-bottom: 10px;overflow: auto;top: 0;">
-                                        <table class="table table-bordered table-head">
+                                        <table class="table table-bordered table-head table-sm" style="white-space: nowrap;">
                                             <thead>
                                             <template v-if="monitoring_type === 'sea_ship_wise_report' || monitoring_type === 'air_wise_report' || monitoring_type === 'land_road_wise_report'">
                                                 <template v-for="(col, key) in columnSequence">

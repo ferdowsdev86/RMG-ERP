@@ -38326,7 +38326,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "due_date"
         }],
         monitoring_type: "",
-        delivery_date: ""
+        delivery_date: "",
+        lc_type: "",
+        freight: ""
       },
       availableColumn: [{
         sl: 1,
@@ -197327,7 +197329,10 @@ var render = function render() {
       key: index,
       staticClass: "col-sm-12"
     }, [_c("h3", [_vm._v("Buyer: " + _vm._s(index))]), _vm._v(" "), _c("table", {
-      staticClass: "table table-bordered table-striped table-hover table-head"
+      staticClass: "table table-bordered table-striped table-hover table-head",
+      staticStyle: {
+        "white-space": "nowrap"
+      }
     }, [_c("thead", [_c("tr", _vm._l(_vm.columnSequence, function (col, colIndex) {
       return _c("th", {
         key: colIndex,
@@ -200135,7 +200140,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-2"
   }, [_vm.showAttributes.file_no.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" || _vm.fields.report_type === "import_monitoring" || _vm.fields.report_type === "po_wise_ex_fty" || _vm.fields.report_type === "po_wise_ex_bd" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" || _vm.fields.report_type === "import_monitoring" || _vm.fields.report_type === "po_wise_ex_fty" || _vm.fields.report_type === "po_wise_ex_bd" || _vm.fields.report_type === "consignment_import_monitoring" ? _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.attributes.erp_files,
@@ -200257,7 +200262,7 @@ var render = function render() {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.bank.show ? _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" || _vm.fields.report_type === "fcy_transaction" || _vm.fields.report_type === "po_wise_ex_fty" || _vm.fields.report_type === "po_wise_ex_bd" ? _c("v-select", {
+  }, [_vm.fields.report_type === "dad_transaction" || _vm.fields.report_type === "import_vat_return" || _vm.fields.report_type === "fcy_transaction" || _vm.fields.report_type === "po_wise_ex_fty" || _vm.fields.report_type === "po_wise_ex_bd" || _vm.fields.report_type === "consignment_import_monitoring" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_banks,
       label: "bank_name",
@@ -200386,7 +200391,45 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v(" Delivery Date ")])], 1)] : _vm._e(), _vm._v(" "), _vm.fields.report_type === "fund_position_summary" ? _c("div", {
+  }, [_vm._v(" Delivery Date ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: ["Foreign", "Local"],
+      placeholder: "Choose LC Type..."
+    },
+    model: {
+      value: _vm.fields.lc_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "lc_type", $$v);
+      },
+      expression: "fields.lc_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_type"
+    }
+  }, [_vm._v(" LC Type ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: ["Collect", "Prepaid"],
+      placeholder: "Choose Freight..."
+    },
+    model: {
+      value: _vm.fields.freight,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "freight", $$v);
+      },
+      expression: "fields.freight"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "freight"
+    }
+  }, [_vm._v(" Freight ")])], 1)] : _vm._e(), _vm._v(" "), _vm.fields.report_type === "fund_position_summary" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group"
   }, [_c("v-select", {
     attrs: {
@@ -200897,7 +200940,7 @@ var render = function render() {
     attrs: {
       "for": "to_due_date"
     }
-  }, [_vm._v("To Due Date")])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "budgeting_and_forcasting" ? _c("div", {
+  }, [_vm._v("To Due Date")])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "budgeting_and_forcasting" || _vm.fields.report_type === "consignment_import_monitoring" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
@@ -200905,7 +200948,8 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label",
+    "class": _vm.fields.report_type == "consignment_import_monitoring" ? "" : "has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -200933,10 +200977,11 @@ var render = function render() {
     attrs: {
       "for": "from_month_year"
     }
-  }, [_vm._v("From Date")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type === "consignment_import_monitoring" ? "BL From Date" : "From Date"))])])]), _vm._v(" "), _c("div", {
     staticClass: "col"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label",
+    "class": _vm.fields.report_type == "consignment_import_monitoring" ? "" : "has-required"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -200964,7 +201009,7 @@ var render = function render() {
     attrs: {
       "for": "to_month_year"
     }
-  }, [_vm._v("To Date")])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "proceeds_realization_certificate" ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type === "consignment_import_monitoring" ? "BL To Date" : "To Date"))])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "proceeds_realization_certificate" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
@@ -203707,7 +203752,10 @@ var render = function render() {
       top: "0"
     }
   }, [_c("table", {
-    staticClass: "table table-bordered table-head"
+    staticClass: "table table-bordered table-head table-sm",
+    staticStyle: {
+      "white-space": "nowrap"
+    }
   }, [_c("thead", [_vm.monitoring_type === "sea_ship_wise_report" || _vm.monitoring_type === "air_wise_report" || _vm.monitoring_type === "land_road_wise_report" ? [_vm._l(_vm.columnSequence, function (col, key) {
     return [col.name !== "epz" ? [_c("th", {
       key: key,

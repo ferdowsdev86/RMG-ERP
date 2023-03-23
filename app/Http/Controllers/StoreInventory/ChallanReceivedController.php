@@ -63,7 +63,6 @@ class ChallanReceivedController extends Controller
             'gi.direct_status',
             'im.inspection_result'
         )
-        ->orderBy('gi.id', 'DESC')
         ->when($request->filled('search'), function ($q) use ($request){
             $q->where(function ($q) use ($request){
                 $q->where('b.lc_number', 'like', "%{$request->search}%")

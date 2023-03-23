@@ -32,6 +32,7 @@ class InitialInventoryController extends Controller
 
     function list(Request $request)
     {
+
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
         ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
             ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
@@ -45,7 +46,6 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
-            ->orderBy('gi.id', 'DESC')
             ->select(
                 'a.*',
                 'b.lc_number',

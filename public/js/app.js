@@ -50915,6 +50915,7 @@ __webpack_require__.r(__webpack_exports__);
         total_booking_value: 0
       },
       check_garment_qty: 0,
+      check_req_qty: 0,
       getdata: [],
       getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
       getBookingCategory: ['Greige', 'Assort'],
@@ -51020,9 +51021,14 @@ __webpack_require__.r(__webpack_exports__);
     },
     allChecked: function allChecked() {
       this.check_garment_qty = 0;
+      this.check_req_qty = 0;
+      // let reQty = 0;
       if (document.getElementById('itemAll').checked == true) {
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
-          this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+          if (this.orderList[i].garments_qty !== '' && this.orderList[i].garments_qty !== null) {
+            this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+            this.check_req_qty += parseFloat(this.orderList[i].precost_req_qty);
+          }
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
             this.selectedItems.push(this.orderList[i]);
@@ -51041,8 +51047,10 @@ __webpack_require__.r(__webpack_exports__);
           }
         }
         this.check_garment_qty = 0;
+        this.check_req_qty = 0;
         // this.selectedItems=[];
       }
+      // this.check_req_qty = reQty;
     },
     selectedOk: function selectedOk() {
       var _this3 = this;
@@ -51120,6 +51128,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     allCheckedReset: function allCheckedReset() {
       this.check_garment_qty = 0;
+      this.check_req_qty = 0;
       // console.log(this.chooseItem);
       Object.values(this.chooseItem).forEach(function callback(value, index) {
         var x = 'item-' + value.id;
@@ -51363,11 +51372,17 @@ __webpack_require__.r(__webpack_exports__);
       });*/
     },
     itemOnChange: function itemOnChange(item, event) {
-      var qty = item.garments_qty;
+      var qty = 0;
+      if (item.garments_qty !== '' && item.garments_qty !== null) {
+        qty = item.garments_qty;
+      }
+      var req_qty = item.precost_req_qty;
       if (event.target.checked) {
         this.check_garment_qty += parseInt(qty);
+        this.check_req_qty += parseFloat(req_qty);
       } else {
         this.check_garment_qty -= parseInt(qty);
+        this.check_req_qty -= parseFloat(req_qty);
       }
     },
     changeBookingCategory: function changeBookingCategory() {
@@ -229214,6 +229229,21 @@ var render = function render() {
       "data-original-title": "Total Garments Qty"
     }
   }, [_vm._v(_vm._s(_vm.check_garment_qty))]), _vm._v(" "), _vm._m(2)])]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      display: "flex",
+      "justify-content": "center"
+    }
+  }, [_c("div", {
+    staticClass: "info-box1 has-float-text"
+  }, [_c("a", {
+    staticClass: "number fwb",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Total Garments Qty"
+    }
+  }, [_vm._v(_vm._s(parseFloat(_vm.check_req_qty).toFixed(2)))]), _vm._v(" "), _vm._m(3)])]), _vm._v(" "), _c("div", {
     staticClass: "inner_buttons"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success confirm-disbursed",
@@ -229321,7 +229351,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(3), _vm._v(" "), _c("div", {
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -229332,7 +229362,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(4), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
+  }, [_vm._m(5), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
     return _c("tbody", {
       staticClass: "xyz-body"
     }, [_c("tr", {
@@ -229489,7 +229519,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(tex.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(5, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(6, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -229635,7 +229665,7 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _c("th", {
+  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -229783,7 +229813,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(data.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(8, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(9, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -229919,6 +229949,10 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("p", [_c("b", [_vm._v("Garments Qty")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("p", [_c("b", [_vm._v("Require Qty")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

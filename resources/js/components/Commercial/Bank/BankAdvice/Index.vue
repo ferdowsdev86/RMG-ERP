@@ -37,7 +37,7 @@
                                                     <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    <a v-if="attributes.permissions.bank_advice_edit" type="button"
+                                                    <!-- <a v-if="attributes.permissions.bank_advice_edit" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             editItem(
@@ -48,7 +48,7 @@
                                                             )
                                                         "><i class="ace-icon fa fa-pencil bigger-120"></i>
                                                         <span class="text-black">Edit</span>
-                                                    </a>
+                                                    </a> -->
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="viewItem(item)"><i

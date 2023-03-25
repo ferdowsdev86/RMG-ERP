@@ -3030,7 +3030,7 @@
                                     class="form-group mb-2 report-section-fixed"
                                 >
                                     <label for="" class="m-0 fwb"
-                                        ><h5>Available Column</h5></label
+                                        ><h6 class="font-weight-bold">Available Column</h6></label
                                     >
                                     <hr class="mt-2" />
                                     <div
@@ -3069,21 +3069,21 @@
                                 <div class="headline">
                                     <div class="row">
                                         <div class="col-sm-3" style="width: 25%; float: left">
-                                            <button type="button" class="btn btn-sm btn-success hidden-print" @click="
+                                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="
                                                     availableColumnSection =
                                                         !availableColumnSection
                                                 " data-toggle="tooltip" data-placement="top" title=""
                                                 data-original-title="Available Column" style="font-size: 14px">
-                                                <i class="las la-bars"></i>
+                                                <i :class="availableColumnSection ? 'las la-times' : 'las la-bars'"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-primary hidden-print"
+                                            <button type="button" class="btn btn-sm btn-warning hidden-print"
                                                 @click="printDynamicReport()" data-toggle="tooltip"
                                                 data-placement="top" title="" data-original-title="Print Report"
                                                 style="font-size: 14px">
                                                 <i class="las la-print"></i>
                                             </button>
 
-                                            <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print"
+                                            <a :href="urldata" target="_blank" class="btn btn-sm btn-success hidden-print"
                                                 id="excel" data-toggle="tooltip" data-placement="top" title=""
                                                 data-original-title="Excel Download"><i
                                                     class="fa fa-file-excel-o"></i></a>

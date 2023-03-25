@@ -27,7 +27,7 @@
 
                                         <div class="row fixed-a4-height">
                                             <div class="col mt-3">
-                                                <p><b>DT:</b><span style="text-transform: uppercase;"> {{currentDate()}}</span></p>
+                                                <p><b>DT:</b><span style="text-transform: uppercase;"> {{item[0].submission_date}}</span></p>
                                                 <br />
                                                 <p><b style="text-transform: uppercase;">To,</b></p>
                                                 <p><b style="text-transform: uppercase;">Manager</b></p>
@@ -89,7 +89,6 @@
                                                 <br />
 
                                                 <p style="margin-top: 5px;">For {{ item[0]?item[0].hr_unit_name:'' }}</p>
-                                                <br />
                                                 <br />
                                                 <br />
                                                 <br />

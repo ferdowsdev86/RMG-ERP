@@ -27,12 +27,12 @@ class OracleDataSynController extends Controller
         $this->styleService->styleOrcSyn();
         $this->styleService->styleOrcSynUpdate();
         $this->orderDataSyn();
-        $this->orderDataSynUpdate();
+        return $this->orderDataSynUpdate();
     }
 
     public function po()
     {
-        $this->poService->poOrcMultiStoreUpd();
+        return $this->poService->poOrcMultiStoreUpd();
     }
 
     public function orderDataSyn()

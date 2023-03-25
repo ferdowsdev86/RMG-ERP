@@ -85,6 +85,9 @@
               </li>
               <li class="active">PO List</li>
               <li class="top-nav-btn">
+                <!-- @if(auth()->user()->can('PO Data Syn'))
+                <a class="btn btn-sm btn-info text-white" href="{{ url('merch/po-price-log') }}"><i class="las la-sync-alt"></i> PO Price Log</a>
+                @endif -->
                 @if(auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-sm btn-success text-white" href="{{ url('merch/po-activity') }}"><i class="las la-eye"></i> PO Activity</a>
                 @endif
@@ -332,7 +335,31 @@ $(document).ready(function(){
         }
     });
 });
+$(document).on('click', '.po_syn_data', function() {
+    var poid = $(this).data('poid');
+    var byrid = $(this).data('byrid');
+    $('.app-loader').show();
+    $.ajax({
+        type: "POST",
+        url: "{{ url('/merch/po-data-syn') }}",
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        data:{po_id: poid, buyer_id: byrid},
+        success: function(response)
+        {
+            $('.app-loader').hide();
+            $.notify(response.message, response.type);
+            if(response.type === 'success'){
+                dt.draw();
+            }
+        },
+        error: function (reject) {
+          console.log(reject);
+        }
+    });
 
+});
 function sendToCommercial(id)
     {
         $.ajax({

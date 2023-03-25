@@ -266,7 +266,7 @@
                     </div>
                     <div style="display: flex; justify-content: center;">
                         <div class="info-box1 has-float-text">
-                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Qty"  class="number fwb">{{ parseFloat(check_req_qty).toFixed(2) }}</a>
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Require Qty"  class="number fwb">{{ parseFloat(check_req_qty).toFixed(2) }}</a>
                             <p><b>Require Qty</b></p>
                         </div>
                     </div>

@@ -229257,7 +229257,7 @@ var render = function render() {
       "data-toggle": "tooltip",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Total Garments Qty"
+      "data-original-title": "Total Require Qty"
     }
   }, [_vm._v(_vm._s(parseFloat(_vm.check_req_qty).toFixed(2)))]), _vm._v(" "), _vm._m(3)])]), _vm._v(" "), _c("div", {
     staticClass: "inner_buttons"

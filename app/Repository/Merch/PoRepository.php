@@ -492,4 +492,14 @@ class PoRepository implements PoInterface
         }
     }
 
+    public function getPoFilePoId($poId)
+    {
+        return DB::table('mr_po_file')
+            ->select('file')
+            ->where('po_id', $poId)
+            ->where('name', 'size color breakdown')
+            ->pluck('file')
+            ->first();
+    }
+
 }

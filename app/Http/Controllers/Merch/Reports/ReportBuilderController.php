@@ -3210,7 +3210,10 @@ class ReportBuilderController extends Controller
                 $q->cm = number_format((float)$orderCM, 2, '.', '');
 
                 $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
-                $q->cm_smv = number_format((float)($q->cm !=null && $q->smv != null)?$q->cm/$q->smv:0, 2, '.', '');
+                $q->cm_smv = 0;
+                if($q->cm > 0 && $q->smv > 0){
+                    $q->cm_smv = number_format((float)($q->cm !=null && $q->smv != null)?$q->cm/$q->smv:0, 2, '.', '');
+                }
                 $q->sah = $q->sah != null?(float)$q->sah:0;
                 $q->wash_type = '';
                 // $q->ex_factory_date = $q->ex_factory_date != null?date('Y-m-d', strtotime($q->ex_factory_date)):'';
@@ -3222,7 +3225,9 @@ class ReportBuilderController extends Controller
                 $days = 0;
                 if($q->pcd_date != null && $q->ex_factory_date != null){
                     $difference = strtotime($q->ex_factory_date) - strtotime($q->pcd_date);
-                    $days = abs($difference/(60 * 60)/24);
+                    if($difference > 0){
+                        $days = abs($difference/(60 * 60)/24);
+                    }
                 }
                 $daysName = $days > 1?' days':' day';
                 $q->lead_day = $days;

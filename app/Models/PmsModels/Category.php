@@ -51,7 +51,7 @@ class Category extends Model
 
     public function department()
     {
-        return $this->belongsToMany(\App\Models\Hr\Department::class, 'categories_department','category_id', 'hr_department_id');
+        return $this->belongsToMany(\App\Models\Hr\Department::class, 'pms.categories_department','category_id', 'hr_department_id');
     }
 
     public function departmentsList()

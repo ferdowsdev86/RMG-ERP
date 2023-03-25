@@ -273,7 +273,7 @@ class BlSurrenderController extends Controller
                 'ssm.shipping_mode_name',
                 'a.ship_mode',
                 'a.eta_destination_date',
-                'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),
+                'a.bl_no', DB::raw('DATE_FORMAT(a.bl_date,"%d-%m-%Y") as bl_date'),DB::raw('DATE_FORMAT(bl.date,"%d-%b-%y") as submission_date'),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = a.id) export_qty"),
                 'a.elc_no',DB::raw('DATE_FORMAT(a.elc_date,"%d-%m-%Y") as elc_date')
             )

@@ -326,20 +326,20 @@
                    aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                    @if($user->can('Load Vs Capacity') || $user->hasRole('Super Admin'))
+                    <!-- @if($user->can('Load Vs Capacity') || $user->hasRole('Super Admin'))
 
                         <li class="@if($segment2 == 'report' && $segment3=='loadvscapacity') active @endif">
                             <a href="{{url('merch/report/loadvscapacity')}}"><i
                                     class="las la-file-invoice"></i> Load Vs Capacity</a>
                         </li>
-                    @endif
-                    @if($user->can('Capacity Utilization') || $user->hasRole('Super Admin'))
+                    @endif -->
+                    <!-- @if($user->can('Capacity Utilization') || $user->hasRole('Super Admin'))
 
                         <li class="@if($segment2 == 'report' && $segment3=='buyerwisereservation') active @endif">
                             <a href="{{url('merch/report/buyerwisereservation')}}"><i
                                     class="las la-file-invoice"></i> Capacity Utilization</a>
                         </li>
-                    @endif
+                    @endif -->
                     @if($user->can('Style Details') || $user->hasRole('Super Admin'))
 
                         <li class="@if($segment2 == 'report' && $segment3=='style_report') active @endif">

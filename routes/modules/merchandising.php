@@ -232,6 +232,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // Route::get('po-export/{id}', 'POController@bomSingleView');
     Route::get('po-order', 'POController@orderWise');
     Route::post('po-process-text', 'POController@process');
+    // po data syn
+    Route::get('po-price-log', 'POController@synIndex');
+    Route::get('po-price-log-list', 'POController@synList');
+    Route::post('po-data-syn', 'POController@poSyn');
     Route::get('po-size-breakdown', 'POController@sizeBreakdown');
     Route::get('single-po-size-breakdown', 'POController@poSizeQty');
     // all po delete

@@ -32,6 +32,7 @@ class InitialInventoryController extends Controller
 
     function list(Request $request)
     {
+
         $query = DB::table('mbm_store_inventory.gate_in AS gi')
         ->leftJoin('mbmcomm.import_master AS a', 'gi.import_master_id', 'a.id')
             ->leftJoin('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
@@ -45,7 +46,6 @@ class InitialInventoryController extends Controller
             ->leftJoin('uom', 'a.pkg_uom_id', 'uom.id')
             ->leftJoin('uom as acu', 'a.acc_uom_id', 'acu.id')
             ->where('gi.status', '>', 0)
-            ->orderBy('gi.id', 'DESC')
             ->select(
                 'a.*',
                 'b.lc_number',
@@ -66,8 +66,28 @@ class InitialInventoryController extends Controller
                 'gi.width',
                 'gi.d_gate_in_master_id',
                 'gi.direct_status',
-            )->get();
-
+            )->when($request->filled('search'), function ($q) use ($request){
+                $q->where(function ($q) use ($request){
+                    $q->where('b.lc_number', 'like', "%{$request->search}%")
+                        ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                        ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                        ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                        ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                        ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                        ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.package', 'like', "%{$request->search}%")
+                        ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                        ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                        ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                        ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                        ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                $q->orderBy($request->orderBy, $request->orderDir);
+            })
+            ->get();
         $supplier = supplier_by_id();
         $direct_gate_in_master = DB::table('mbm_store_inventory.direct_gate_in_master')->whereIn('id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get()->keyBy('id');
         $direct_gate_in_child = DB::table('mbm_store_inventory.direct_gate_in_child')->whereIn('d_gate_in_master_id', $query->where('d_gate_in_master_id', '<>', null)->pluck('d_gate_in_master_id'))->get();
@@ -146,24 +166,28 @@ class InitialInventoryController extends Controller
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
                 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
-                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
-                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
-                        ->orWhere('a.package', 'like', "%{$filter->search}%")
-                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
-                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
-                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
-                });
-            })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
-                $q->orderBy($filter->orderBy, $filter->orderDir);
-            })->get();
+                ->when($request->filled('search'), function ($q) use ($request){
+                    $q->where(function ($q) use ($request){
+                        $q->where('b.lc_number', 'like', "%{$request->search}%")
+                            ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                            ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                            ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                            ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                            ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                            ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.package', 'like', "%{$request->search}%")
+                            ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                            ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                            ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                            ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                })
+                ->get();
 
         return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.csv');
     }
@@ -190,24 +214,28 @@ class InitialInventoryController extends Controller
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
                 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
-                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
-                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
-                        ->orWhere('a.package', 'like', "%{$filter->search}%")
-                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
-                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
-                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
-                });
-            })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
-                $q->orderBy($filter->orderBy, $filter->orderDir);
-            })->get();
+                ->when($request->filled('search'), function ($q) use ($request){
+                    $q->where(function ($q) use ($request){
+                        $q->where('b.lc_number', 'like', "%{$request->search}%")
+                            ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                            ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                            ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                            ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                            ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                            ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.package', 'like', "%{$request->search}%")
+                            ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                            ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                            ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                            ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                })
+                ->get();
 
         return Excel::download(new InitialInventoryExport($query, $columns), 'Initial-inventory.xlsx');
     }
@@ -234,24 +262,28 @@ class InitialInventoryController extends Controller
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
                 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
-                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
-                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
-                        ->orWhere('a.package', 'like', "%{$filter->search}%")
-                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
-                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
-                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
-                });
-            })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
-                $q->orderBy($filter->orderBy, $filter->orderDir);
-            })->get();
+                ->when($request->filled('search'), function ($q) use ($request){
+                    $q->where(function ($q) use ($request){
+                        $q->where('b.lc_number', 'like', "%{$request->search}%")
+                            ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                            ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                            ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                            ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                            ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                            ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.package', 'like', "%{$request->search}%")
+                            ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                            ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                            ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                            ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                })
+                ->get();
 
         $pdf = Pdf::loadView('store_inventory.common-pdf', compact('query', 'columns'))
             ->setPaper('a4', 'landscape');
@@ -281,24 +313,28 @@ class InitialInventoryController extends Controller
             ->select('a.*', 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name',
                 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name', 'uom.measurement_short_name as pkg_uom', 'acu.measurement_short_name as acc_uom', 'gi.challan_no', 'gi.gate_in_code',
                 'gi.id as gate_in_id', 'gi.status as gate_in_status', 'gi.mr_cat_id', 'gi.width')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
-                    $q->where('b.lc_number', 'like', "%{$filter->search}%")
-                        ->orWhere('a.inv_no', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.gate_in_code', 'like', "%{$filter->search}%")
-                        ->orWhere('gi.challan_no', 'like', "%{$filter->search}%")
-                        ->orWhere('a.package', 'like', "%{$filter->search}%")
-                        ->orWhere('uom.measurement_short_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.pkg_value', 'like', "%{$filter->search}%")
-                        ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_no1', 'like', "%{$filter->search}%")
-                        ->orWhere('a.transp_doc_date', 'like', "%{$filter->search}%")
-                        ->orWhere('s.sup_name', 'like', "%{$filter->search}%");
-                });
-            })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
-                $q->orderBy($filter->orderBy, $filter->orderDir);
-            })->get();
+                ->when($request->filled('search'), function ($q) use ($request){
+                    $q->where(function ($q) use ($request){
+                        $q->where('b.lc_number', 'like', "%{$request->search}%")
+                            ->orWhere('d.port_name', 'like', "%{$request->search}%")
+                            ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
+                            ->orWhere('f.short_name', 'like', "%{$request->search}%")
+                            ->orWhere('cf.file_no', 'like', "%{$request->search}%")
+                            ->orWhere('boe.control_bank_sub_date', 'like', "%{$request->search}%")
+                            ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.package', 'like', "%{$request->search}%")
+                            ->orWhere('uom.measurement_short_name', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_no1', 'like', "%{$request->search}%")
+                            ->orWhere('a.pkg_value', 'like', "%{$request->search}%")
+                            ->orWhere('a.transp_doc_date', 'like', "%{$request->search}%")
+                            ->orWhere('a.inv_no', 'like', "%{$request->search}%")
+                            ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                    });
+                })
+                ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+                    $q->orderBy($request->orderBy, $request->orderDir);
+                })
+                ->get();
 
         return view('store_inventory.common-print', compact('query', 'columns'));
     }

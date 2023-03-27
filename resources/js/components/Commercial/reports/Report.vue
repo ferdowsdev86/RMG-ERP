@@ -55,7 +55,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -67,7 +67,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -191,7 +191,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printchCoO()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -630,7 +630,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -642,7 +642,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -771,7 +771,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -783,7 +783,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -907,7 +907,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printCustomReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -919,7 +919,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1144,7 +1144,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printCustomReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1156,7 +1156,7 @@
                                             </button>
                                             <a :href="urldata" target="_blank"
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -1305,7 +1305,7 @@
                                                 <td colspan="2">
                                                     <button
                                                         type="button"
-                                                        class="btn btn-sm btn-primary hidden-print"
+                                                        class="btn btn-sm btn-warning hidden-print"
                                                         @click="printMonitoringReport()"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
@@ -1317,7 +1317,7 @@
                                                     </button>
                                                     <button @click="excelMonitoringReport" target="_blank"
                                                         type="button"
-                                                        class="btn btn-sm btn-info hidden-print"
+                                                        class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title=""
@@ -1425,7 +1425,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printPRCReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1437,7 +1437,7 @@
                                             </button>
                                             <a :href="urldata" target="_blank"
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -1548,7 +1548,7 @@
                                 <div class="headline">
                                     <div class="row">
                                         <div class="col-sm-3" style="width: 25%; float: left;">
-                                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printCo()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">
+                                            <button type="button" class="btn btn-sm btn-warning hidden-print" @click="printCo()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">
                                                 <i class="las la-print"></i>
                                             </button>
                                         </div>
@@ -2075,7 +2075,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printchCoO()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -2241,7 +2241,7 @@
                                                     <td width="25%">
                                                         <button
                                                             type="button"
-                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            class="btn btn-sm btn-warning hidden-print"
                                                             @click="
                                                                 printDadReport()
                                                             "
@@ -2260,7 +2260,7 @@
                                                         <a
                                                             :href="urldata"
                                                             target="_blank"
-                                                            class="btn btn-sm btn-info hidden-print"
+                                                            class="btn btn-sm btn-success hidden-print"
                                                             data-toggle="tooltip"
                                                             data-placement="top"
                                                             title=""
@@ -2684,7 +2684,7 @@
                                                     <td width="25%">
                                                         <button
                                                             type="button"
-                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            class="btn btn-sm btn-warning hidden-print"
                                                             @click="
                                                                 printFcyReport()
                                                             "

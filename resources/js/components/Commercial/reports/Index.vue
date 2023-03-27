@@ -716,9 +716,7 @@
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
                                     <v-expansion-panel>
-                                        <v-expansion-panel-header
-                                            >Available
-                                            Column</v-expansion-panel-header
+                                        <v-expansion-panel-header>AvailableColumn</v-expansion-panel-header
                                         >
                                         <v-expansion-panel-content>
                                             <div
@@ -750,7 +748,7 @@
                         <div class="form-group text-center pull-right mt-5">
                             <button
                                 type="button"
-                                class="btn btn-success"
+                                class="btn btn-primary"
                                 @click="filter()"
                             >
                                 <i class="fa fa-search"></i> Generate

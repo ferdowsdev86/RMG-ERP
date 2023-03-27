@@ -56,18 +56,38 @@
 										@endif
 									</div>
 									<div class="text-center mt-3">
-									<h4><b id="emp-name">{{ $user->name }}</b></h4>
-									<p class="mb-0" id="designation">
+										<h4><b id="emp-name">{{ $user->name }}</b></h4>
+										<p class="mb-0" id="designation">
 										{{ $user->email }}</p>
 
 									</div>
+									<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
+										@csrf
+										<div class="panel">
+											<!-- <div class="panel-heading text-center">
+												<h6>Password</h6>
+											</div> -->
+											<div class="panel-body">
+												<div class="form-group has-float-label">
+														<label  for="password">Reset Password<span class="text-danger">*</span></label>
+														<input type="text" id="password" name="password" placeholder="Change Password"  class="form-control" required  />
+														<div class="invalid-feedback">
+															Please enter password!
+														</div>
+													</div>
+													<div class="form-group text-center">
+													<button class="btn btn btn-special btn-100" type="submit">Reset</button>
+												</div>
+											</div>
+										</div>
+									</form>
 								</div>
 							</div>
 						</div>
 					</form>
 				</div>
 
-				<div class="col-sm-6 pl-0 pr-0">
+				<div class="col-sm-9 pl-0 pr-0">
 					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
 						@csrf
 						<div class="panel" style="min-height: 315px;">
@@ -76,7 +96,7 @@
 							</div>
 							<div class="panel-body">
                                 <div class="row">
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-4">
                                         <div class="form-group has-float-label select-search-group">
                                             @if($user->associate_id)
                                                 <input name="associate_id" type="text" class="form-control"  value="{{ $user->associate_id }}" readonly>
@@ -116,12 +136,29 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="col-sm-6">
+                                    <div class="col-sm-4">
+                                    	<div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('cost_center', $cost_center, $user->cost_centre_id, ['class' => 'form-control cost_center', 'placeholder' => 'Select Cost Center']) !!}
+                                            <label  for="cost_center"> Cost Center</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a cost center!
+                                            </div>
+                                        </div>
                                         <div class="form-group has-float-label select-search-group">
                                             {!! Form::select('departments[]', $departments, $user_assign_departments, ['class' => 'form-control department', 'id' => 'departments', 'multiple']) !!}
                                             <label  for="department"> Departments</label>
                                             <div class="invalid-feedback pt-40">
                                                 Please select a Departments!
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="col-sm-4">
+                                    	<div class="form-group has-float-label select-search-group">
+                                            {!! Form::select('warehouses[]', $warehouses, $user_assign_warehouse, ['class' => 'form-control warehouses', 'multiple']) !!}
+                                            <label  for="warehouses"> Warehouses</label>
+                                            <div class="invalid-feedback pt-40">
+                                                Please select a warehouses!
                                             </div>
                                         </div>
                                         <div class="form-group has-float-label select-search-group">
@@ -131,20 +168,8 @@
                                                 Please select a Sections!
                                             </div>
                                         </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            {!! Form::select('warehouses[]', $warehouses, $user_assign_warehouse, ['class' => 'form-control warehouses', 'multiple']) !!}
-                                            <label  for="warehouses"> Warehouses</label>
-                                            <div class="invalid-feedback pt-40">
-                                                Please select a warehouses!
-                                            </div>
-                                        </div>
-                                        <div class="form-group has-float-label select-search-group">
-                                            {!! Form::select('cost_center', $cost_center, $user->cost_centre_id, ['class' => 'form-control cost_center', 'placeholder' => 'Select Cost Center']) !!}
-                                            <label  for="cost_center"> Cost Center</label>
-                                            <div class="invalid-feedback pt-40">
-                                                Please select a cost center!
-                                            </div>
-                                        </div>
+                                        
+                                        
                                     </div>
                                 </div>
                                 <div class="row">
@@ -179,28 +204,9 @@
 
 				</div>
 
-				<div class="col-sm-3 " style="margin-top: 85px;">
-					<form class="needs-validation" novalidate method="post" action="{{url('hr/adminstrator/user/update/'.$user->id)}}">
-						@csrf
-						<div class="panel">
-							<div class="panel-heading text-center">
-								<h6>Password</h6>
-							</div>
-							<div class="panel-body">
-								<div class="form-group has-float-label">
-										<label  for="password">Reset Password<span class="text-danger">*</span></label>
-										<input type="text" id="password" name="password" placeholder="Change Password"  class="form-control" required  />
-										<div class="invalid-feedback">
-											Please enter password!
-										</div>
-									</div>
-									<div class="form-group text-center">
-									<button class="btn btn btn-special btn-100" type="submit">Reset</button>
-								</div>
-							</div>
-						</div>
-					</form>
-				</div>
+				<!-- <div class="col-sm-3 " style="margin-top: 85px;">
+					
+				</div> -->
 			</div>
 		</div>
 

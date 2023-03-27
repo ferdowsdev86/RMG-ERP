@@ -82,7 +82,7 @@ class UserController extends Controller
         ]);
 
         $input = $request->all();
-//         dd($request->all());
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $input['unit_permissions'] = $request->input("unit_permissions") ? implode(",", $request->input("unit_permissions")) : '';
@@ -490,7 +490,7 @@ class UserController extends Controller
                 $user->relUsersWarehouse()->sync($request->warehouses);
             }
 
-            if (!isset($request->password)){
+            if (isset($request->sections[0]) || isset($request->departments[0])){
                 $this->updateUserPriority($user, $request);
             }
 
@@ -504,18 +504,18 @@ class UserController extends Controller
 
     public function updateUserPriority($user, $request)
     {
+        $getUser = User::findOrFail($user->id);
+        $units = explode(",",$getUser->unit_permissions);
         UserPriority::where('user_id', $user->id)->delete();
-        if(isset($request->unit_permissions[0])){
-            foreach($request->unit_permissions as $key => $hr_unit_id){
-                if(isset($request->sections[0])){
-                    foreach($request->sections as $key => $hr_section_id){
-                        UserPriority::create([
-                            'user_id' => $user->id,
-                            'hr_unit_id' => $hr_unit_id,
-                            'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
-                            'hr_section_id' => $hr_section_id,
-                        ]);
-                    }
+        foreach($units as $key => $hr_unit_id){
+            if(isset($request->sections[0])){
+                foreach($request->sections as $key => $hr_section_id){
+                    UserPriority::create([
+                        'user_id' => $user->id,
+                        'hr_unit_id' => $hr_unit_id,
+                        'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
+                        'hr_section_id' => $hr_section_id,
+                    ]);
                 }
             }
         }

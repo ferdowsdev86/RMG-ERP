@@ -70,6 +70,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
 });
 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import\Tracking'], function () {
+    Route::resource('tracking_list', 'TrackingController');
+});
 /*----------- Local Chalan Data Entry Routes -------------------*/
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
 
@@ -181,6 +184,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
 Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
 // Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
 Route::get('commercial/import/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
+Route::get('commercial/import/tracking_view/{booking_no}', "Merch\OrderBooking\OrderPoBookingController@bookingReport");
 Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 // pi revision
 Route::get('commercial/import/pi-revision/{id}', 'Commercial\Import\PI\RevisionController@index');

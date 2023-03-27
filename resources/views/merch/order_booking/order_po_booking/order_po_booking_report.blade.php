@@ -1,4 +1,15 @@
-@extends('merch.layout')
+@php
+    if ($view_type == 'commercial_view'){
+        $layout = 'commercial.layout';
+    }elseif ($view_type == 'store_view'){
+        $layout = 'store_inventory.layout';
+    }else{
+        $layout = 'merch.layout';
+    }
+@endphp
+
+@extends($layout)
+
 @section('title', 'Booking Report')
 
 @push('css')

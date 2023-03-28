@@ -564,7 +564,7 @@ class PIController extends Controller
 
                 ]);
 
-
+            $input->pi_no = trim($input->pi_no);
             $pi_master = CmPiMaster::create([
                 'pi_no' => $input->pi_no,
                 'unit_id' => $input->unit_id,

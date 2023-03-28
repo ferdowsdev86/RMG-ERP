@@ -26,11 +26,11 @@ class CompanyController extends Controller
             ['code', 'code',],
             ['name', 'name'],
             ['owner_name', 'owner_name', 'text-left'],
-            ['phone', 'phone', 'text-center'], 
+            ['phone', 'phone', 'text-center'],
             ['email', 'email', 'text-center'],
-            ['address', 'address', 'text-left'], 
-            ['logo', 'logo', 'text-left'], 
-            ['banner', 'banner', 'text-left'], 
+            ['address', 'address', 'text-left'],
+            ['logo', 'logo', 'text-left'],
+            ['banner', 'banner', 'text-left'],
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -97,7 +97,7 @@ class CompanyController extends Controller
     {
         $data = [
             'title' => 'New Company',
-            'code' => uniqueCodeWithoutPrefix(2,'companies','code')
+            'code' => uniqueCodeWithoutPrefix(2,'pms.companies','code')
         ];
 
         return view('accounting.backend.pages.companies.create', $data);

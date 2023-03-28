@@ -479,7 +479,7 @@ class StoreController extends Controller
         $categories = Category::doesntHave('category')->get();
 
         $departments = Requisition::when(isset(auth()->user()->employee->as_unit_id), function($query){
-            return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
+            return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
         })
         ->join('users','users.id','=','requisitions.author_id')
         ->join('hr_as_basic_info','hr_as_basic_info.associate_id','=','users.associate_id')
@@ -492,7 +492,7 @@ class StoreController extends Controller
         $approvers = Requisition::with('approvedBy')
         ->when(isset(auth()->user()->employee->as_unit_id), function($query){
             return $query->whereHas('relUsersList.employee',function($query){
-                return $query->where('as_unit_id', auth()->user()->employee->as_unit_id);
+                return $query->whereIn('as_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
             });
         })
         ->groupBy('approved_by')
@@ -508,7 +508,7 @@ class StoreController extends Controller
             'approvedBy',
         ])
         ->when(isset(auth()->user()->employee->as_unit_id), function($query){
-            return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);
+            return $query->whereIn('hr_unit_id', auth()->user()->priorities->pluck('hr_unit_id')->toArray());
         })
         ->when(strtotime($from)>0, function($query) use($from){
             return $query->whereDate('requisition_date', '>=', $from);
@@ -1124,7 +1124,7 @@ class StoreController extends Controller
                         if($capitalize && $item->delivery_qty > 0){
                             $batch = FixedAssetBatch::create([
                                 'requisition_delivery_item_id' => $item->id,
-                                'batch' => uniqueCodeWithoutPrefix(8, 'fixed_asset_batches', 'batch'),
+                                'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
 
                                 'depreciation_method_id' => $item->product->depreciation_method_id,
                                 'base_rate' => $item->product->base_rate,

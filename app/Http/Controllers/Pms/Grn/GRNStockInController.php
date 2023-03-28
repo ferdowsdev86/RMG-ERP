@@ -45,6 +45,7 @@ class GRNStockInController extends Controller
         try {
             if (request()->ajax()) {
                 $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
+
                 $items = GoodsReceivedNote::with([
                     'relPurchaseOrder',
                     'relGoodsReceivedItems.relGoodsReceivedItemStockIn'
@@ -54,7 +55,7 @@ class GRNStockInController extends Controller
                 })
                 ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
                     return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
-                        return $query->where('hr_unit_id', $userUnits);
+                        return $query->whereIn('hr_unit_id', $userUnits);
                     });
                 })
                 ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
@@ -177,7 +178,7 @@ class GRNStockInController extends Controller
                 })
                 ->when(isset(auth()->user()->employee->as_unit_id), function($query) use($userUnits){
                     return $query->whereHas('relPurchaseOrder', function($query) use($userUnits){
-                        return $query->where('hr_unit_id', $userUnits);
+                        return $query->whereIn('hr_unit_id', $userUnits);
                     });
                 })
                 ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){

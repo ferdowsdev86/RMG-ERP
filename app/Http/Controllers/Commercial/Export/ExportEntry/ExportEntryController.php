@@ -28,8 +28,6 @@ class ExportEntryController extends Controller
     use FileUpload;
     public function index()
     {
-
-
         $data['invoice_add'] = auth()->user()->canany(['Export Invoice Add']) ? true : false;
         $data['invoice_edit'] = auth()->user()->canany(['Export Invoice Edit']) ? true : false;
         $data['invoice_view'] = auth()->user()->canany(['Export Invoice View']) ? true : false;

@@ -585,7 +585,6 @@ class ReportBuilderController extends Controller
         return $imports;
     }
 
-
     public function bank_advise_monitoring($input)
     {
         $oracleDB = oracle_db();
@@ -658,7 +657,6 @@ class ReportBuilderController extends Controller
         // dd($imports);
         return $imports;
     }
-
 
     public function export_bill_receive($input)
     {
@@ -767,7 +765,6 @@ class ReportBuilderController extends Controller
         });
         return $data;
     }
-
 
     public function export_bill_receive_summary($input)
     {
@@ -2599,7 +2596,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-    
+
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {

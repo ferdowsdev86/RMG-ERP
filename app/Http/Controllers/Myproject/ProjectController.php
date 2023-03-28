@@ -946,7 +946,7 @@ class ProjectController extends Controller
                 $project->portfolio_id = $request->portfolio_id;
                 $project->program_id = $request->program_id;
                 $project->sponsor_id = $request->sponsor_id;
-                $project->indent_no = uniqueCode(15, 'PR-'.date('y', strtotime(date('Y-m-d'))).'-'.$unit->hr_unit_short_name.'-', 'projects', 'id');
+                $project->indent_no = uniqueCode(15, 'PR-'.date('y', strtotime(date('Y-m-d'))).'-'.$unit->hr_unit_short_name.'-', 'pms.projects', 'id');
                 $project->name = $request->name;
                 $project->work_location = $unit->hr_unit_name;
                 $project->project_objective = $request->project_objective;

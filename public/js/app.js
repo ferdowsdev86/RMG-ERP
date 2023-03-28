@@ -63270,6 +63270,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "PO Cutting Sheet",
         value: "po_cutting_sheet"
+      }, {
+        key: "PI Details",
+        value: "pi_details"
       },
       // { key: "Load Vs Capacity", value: "load_vs_capacity" },
       {
@@ -63858,6 +63861,50 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }, {
           sl: 22,
           name: "total_po"
+        }];
+      } else if (this.fields.report_type === "pi_details") {
+        this.styleSection = true;
+        this.orderSection = true;
+        this.monthSection = true;
+        this.exFactoryDateSection = true;
+        this.styles = styles;
+        this.orders = orders;
+        this.fields.columns = [{
+          sl: 1,
+          name: "pi_no"
+        }, {
+          sl: 2,
+          name: "buyer"
+        }, {
+          sl: 3,
+          name: "supplier"
+        }, {
+          sl: 4,
+          name: "pi_date"
+        }, {
+          sl: 5,
+          name: "sales_contract"
+        }, {
+          sl: 6,
+          name: "file_no"
+        }, {
+          sl: 7,
+          name: "stl_no"
+        }, {
+          sl: 8,
+          name: "order_code"
+        }, {
+          sl: 9,
+          name: "item_name"
+        }, {
+          sl: 10,
+          name: "pi_qty"
+        }, {
+          sl: 11,
+          name: "pi_value"
+        }, {
+          sl: 12,
+          name: "garments_qty"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
         this.brandSection = true;
@@ -258299,8 +258346,8 @@ var render = function render() {
         id: "unit-" + key
       },
       domProps: {
-        value: _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
-        checked: Array.isArray(_vm.fields.unit) ? _vm._i(_vm.fields.unit, _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key) > -1 : _vm.fields.unit
+        value: _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "pi_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
+        checked: Array.isArray(_vm.fields.unit) ? _vm._i(_vm.fields.unit, _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "pi_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key) > -1 : _vm.fields.unit
       },
       on: {
         change: function change($event) {
@@ -258308,7 +258355,7 @@ var render = function render() {
             $$el = $event.target,
             $$c = $$el.checked ? true : false;
           if (Array.isArray($$a)) {
-            var $$v = _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
+            var $$v = _vm.fields.report_type == "load_vs_capacity" || _vm.fields.report_type == "production_status" || _vm.fields.report_type == "order_details" || _vm.fields.report_type == "pcd_incorrect" || _vm.fields.report_type == "order_po_details" || _vm.fields.report_type == "pi_details" || _vm.fields.report_type == "shipment_schedule" ? unit : key,
               $$i = _vm._i($$a, $$v);
             if ($$el.checked) {
               $$i < 0 && _vm.$set(_vm.fields, "unit", $$a.concat([$$v]));
@@ -258908,7 +258955,7 @@ var render = function render() {
     attrs: {
       "for": "form-month"
     }
-  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "pcd_incorrect" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" ? _c("div", {
+  }, [_vm._v("\n                                        Month\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type != "order_details" && _vm.fields.report_type != "pcd_incorrect" && _vm.fields.report_type != "shipment_schedule" && _vm.fields.report_type != "order_po_details" && _vm.fields.report_type != "pi_details" ? _c("div", {
     staticClass: "custom-control custom-radio custom-control-inline"
   }, [_c("input", {
     directives: [{
@@ -259244,7 +259291,7 @@ var render = function render() {
     attrs: {
       "for": "file_no"
     }
-  }, [_vm._v("File No.")])], 1) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "sample" ? _c("div", {
+  }, [_vm._v("File No.")])], 1) : _vm._e(), _vm._v(" "), _vm.columnSection && _vm.fields.report_type !== "po_cutting_sheet" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "order_po_details" && _vm.fields.report_type !== "pi_details" && _vm.fields.report_type !== "sample" ? _c("div", {
     staticClass: "column_section"
   }, [_c("hr", {
     staticClass: "mt-2"

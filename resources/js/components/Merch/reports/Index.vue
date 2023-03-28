@@ -58,6 +58,8 @@
                                                         fields.report_type ==
                                                             'order_po_details' ||
                                                         fields.report_type ==
+                                                            'pi_details' ||
+                                                        fields.report_type ==
                                                             'shipment_schedule'
                                                             ? unit
                                                             : key
@@ -497,7 +499,9 @@
                                             fields.report_type !=
                                                 'shipment_schedule' &&
                                             fields.report_type !=
-                                                'order_po_details'
+                                                'order_po_details' &&
+                                            fields.report_type !=
+                                                'pi_details'
                                         "
                                     >
                                         <input
@@ -693,7 +697,8 @@
                                         'capacity_utilization' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
-                                    fields.report_type !== 'order_po_details' &&
+                                    fields.report_type !== 'order_po_details'  &&
+                                    fields.report_type !== 'pi_details' &&
                                     fields.report_type !== 'sample'
                                 "
                             >
@@ -873,6 +878,7 @@ export default {
                 { key: "PCD Incorrect", value: "pcd_incorrect" },
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
+                { key: "PI Details", value: "pi_details" },
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
                 { key: "Sample Status", value: "sample" },
                 { key: "TNA", value: "tna" },
@@ -1299,6 +1305,27 @@ export default {
                     { sl: 20, name: "po_ex_factory_date" },
                     { sl: 21, name: "po_quantity" },
                     { sl: 22, name: "total_po" },
+                ];
+            } else if (this.fields.report_type === "pi_details") {
+                this.styleSection = true;
+                this.orderSection = true;
+                this.monthSection = true;
+                this.exFactoryDateSection = true;
+                this.styles = styles;
+                this.orders = orders;
+                this.fields.columns = [
+                    { sl: 1, name: "pi_no" },
+                    { sl: 2, name: "buyer" },
+                    { sl: 3, name: "supplier" },
+                    { sl: 4, name: "pi_date" },
+                    { sl: 5, name: "sales_contract" },
+                    { sl: 6, name: "file_no" },
+                    { sl: 7, name: "stl_no" },
+                    { sl: 8, name: "order_code" },
+                    { sl: 9, name: "item_name" },
+                    { sl: 10, name: "pi_qty" },
+                    { sl: 11, name: "pi_value" },
+                    { sl: 12, name: "garments_qty" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;

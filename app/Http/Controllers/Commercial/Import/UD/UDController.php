@@ -419,6 +419,7 @@ class UDController extends Controller
 
             $pi_data = collect([]);
             $pi_data = DB::table('cm_pi_details as mpi')
+            ->leftJoin('mr_order_entry as o', 'mpi.order_id', 'o.order_id')
             ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
             ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
             ->leftJoin('mbmcomm.btb_child as bc', 'cpi.btb_child_id', 'bc.id')
@@ -429,10 +430,10 @@ class UDController extends Controller
             ->where('mpi.ud_status','0')
             // ->where('bc.amend_no',$amend)
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
-            ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id',
+            ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id','bc.amend_no',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
             'mpi.uom as imp_uom_id','sup.sup_name','mpi.mr_supplier_sup_id',
-            'mpi.order_id','mpi.mr_cat_item_mcat_id','mpi.consumption','mpi.garments_qty',
+            'mpi.order_id','o.order_code','mpi.mr_cat_item_mcat_id','mpi.consumption','mpi.garments_qty',
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
             'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
              ELSE 'Accessories' END AS category"),DB::raw('false as checked'))

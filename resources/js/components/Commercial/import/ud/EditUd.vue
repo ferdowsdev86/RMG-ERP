@@ -509,6 +509,7 @@
                                           <th style="vertical-align: middle" class="sticky-head text-center">ILC No.</th>
                                           <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
                                           <th style="vertical-align: middle" class="sticky-head text-center">PI No</th>
+                                          <th style="vertical-align: middle" class="sticky-head text-center">Order No</th>
                                           <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
                                           <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
                                           <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
@@ -529,6 +530,7 @@
                                                 <td>{{ item.lc_number }}</td>
                                                 <td>{{ item.sup_name }}</td>
                                                 <td>{{ item.pi_no }}</td>
+                                                <td>{{ item.order_code }}</td>
                                                 <td class="text-center">{{ item.category }}</td>
                                                 <td>
                                                         <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
@@ -549,7 +551,7 @@
                                             </tr>
                                       </template>
                                       <template v-else>
-                                          <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
+                                          <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
                                       </template>
                                   </tbody>
                               </table>

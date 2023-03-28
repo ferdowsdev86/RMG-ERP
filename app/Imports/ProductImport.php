@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 
 class ProductImport implements ToCollection, WithStartRow, WithHeadingRow,WithValidation
-{   
+{
     use Importable;
     /**
     * @param array $row
@@ -23,9 +23,9 @@ class ProductImport implements ToCollection, WithStartRow, WithHeadingRow,WithVa
     * @return \Illuminate\Database\Eloquent\Model|null
     */
     public function collection(Collection $rows)
-    {      
-       
-        foreach ($rows as $values) 
+    {
+
+        foreach ($rows as $values)
         {
             $category_id=Category::where('code',$values['category_code'])->first(['id']);
             $brand_id=Brand::where('code',$values['brand_code'])->first(['id']);
@@ -36,13 +36,13 @@ class ProductImport implements ToCollection, WithStartRow, WithHeadingRow,WithVa
             foreach($suppliers as $phone){
                 $supplier=Suppliers::where('mobile_no',$phone)->first(['id']);
                 if (!empty($supplier)) {
-                   array_push($supplier_array,$supplier->id); 
+                   array_push($supplier_array,$supplier->id);
                 }
             }
 
             if(isset($category_id)){
                 $prefix='P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-                $sku=uniqueCode(14,$prefix,'products','id');
+                $sku=uniqueCode(14,$prefix,'pms.products','id');
                 $product = Product::create([
                     'sku' => $sku,
                     'category_id'=>$category_id->id,

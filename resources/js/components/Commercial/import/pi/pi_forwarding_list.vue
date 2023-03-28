@@ -139,8 +139,12 @@
                                                         <span class="text-black">View</span>
                                                     </a>
 
-                                                    <a v-if="parseInt(item.btb_status) === 0"
+                                                    <!-- <a v-if="parseInt(item.btb_status) === 0"
                                                         :href="url + '/commercial/import/pi-revision/' + item.id" type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            class="text-warning fa fa-pencil bigger-120"></i><span
+                                                            class="text-black"> Revision</span></a> -->
+                                                    <a :href="url + '/commercial/import/pi-revision/' + item.id" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                             class="text-warning fa fa-pencil bigger-120"></i><span
                                                             class="text-black"> Revision</span></a>

@@ -3,7 +3,7 @@
 {{--    <u><h6 class="text-center stepName">Page 1/3</h6></u>--}}
     @php
         $prefix='PR-'.date('y', strtotime(date('Y-m-d'))).'-SSG-';
-        $poRefNo=uniqueCode(14,$prefix,'projects','id');
+        $poRefNo=uniqueCode(14,$prefix,'pms.projects','id');
     @endphp
     <div class="form-row">
         <!--div class="col-md-6">
@@ -24,7 +24,7 @@
             <input type="text" name="work_location" id="workLocation" class="form-control" required value="{{ $project?$project->work_location:old('work_location') }}">
         </div-->
         <input type="hidden" name="work_location" id="workLocation" class="form-control project-form" value="Head Office">
-        
+
         <div class="col-md-12">
             <label for="details">Deliverable <i class="las la-star text-danger"></i></label>
             <textarea name="details" id="details" class="form-control summernote project-form" rows="10" required>{!! $project?$project->details:old('details') !!}</textarea>

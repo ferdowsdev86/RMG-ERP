@@ -306,7 +306,7 @@ class QualityEnsureController extends Controller
             $code=($request->quality_ensure=='return-change'?'QE-RP-':'QE-RT-');
 
             $prefix=$code.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
-            $refNo=uniqueCode(18,$prefix,'goods_received_items_stock_in','id');
+            $refNo=uniqueCode(18,$prefix,'pms.goods_received_items_stock_in','id');
 
             if($request->quality_ensure=='return-change'){
                 $purchaseReturnCodePrefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
@@ -318,7 +318,7 @@ class QualityEnsureController extends Controller
                 if(isset($prev->id)){
                     $purchaseReturnCode = $prev->code;
                 }else{
-                    $purchaseReturnCode = uniqueCode(16,$purchaseReturnCodePrefix,'purchase_returns','id');
+                    $purchaseReturnCode = uniqueCode(16,$purchaseReturnCodePrefix,'pms.purchase_returns','id');
                 }
             }else{
                 $purchaseReturnCodePrefix = 'RT-'.date('y', strtotime(date('Y-m-d'))).'-'.(auth()->user()->employee->unit->hr_unit_short_name).'-';
@@ -330,7 +330,7 @@ class QualityEnsureController extends Controller
                 if(isset($prev->id)){
                     $purchaseReturnCode = $prev->code;
                 }else{
-                    $purchaseReturnCode = uniqueCode(16,$purchaseReturnCodePrefix,'purchase_returns','id');
+                    $purchaseReturnCode = uniqueCode(16,$purchaseReturnCodePrefix,'pms.purchase_returns','id');
                 }
             }
 
@@ -963,7 +963,7 @@ class QualityEnsureController extends Controller
                 $model=GoodsReceivedItem::where(['id'=>$id,'quality_ensure'=>'return-change'])->first();
                 $product=Product::findOrFail($model->product_id);
                 $prefix='QE-RRP-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-                $refNo=uniqueCode(18,$prefix,'goods_received_items_stock_in','id');
+                $refNo=uniqueCode(18,$prefix,'pms.goods_received_items_stock_in','id');
 
                 if(isset($model->id) && $request->status==='received'){
                     if (($model->qty-$model->received_qty) < $request->received_qty[$key]) {

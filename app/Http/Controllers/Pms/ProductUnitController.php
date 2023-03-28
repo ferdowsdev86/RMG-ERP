@@ -8,15 +8,15 @@ use Illuminate\Http\Request;
 use DataTables;
 
 class ProductUnitController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
         $row= array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['unit_name', 'unit_name', 'text-center'],
             ['unit_code', 'unit_code', 'text-center'],
-            ['status', 'status', 'text-center'], 
+            ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center','width:15%']
         );
         return $row;
@@ -33,7 +33,7 @@ class ProductUnitController extends Controller
             $title = 'Product Unit';
             $status=status();
             $prefix='PU-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $unit_code=uniqueCode(14,$prefix,'product_units','id');
+            $unit_code=uniqueCode(14,$prefix,'pms.product_units','id');
             $headerColumns=$this->headerColumns();
             $product_units = ProductUnit::when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
@@ -90,9 +90,9 @@ class ProductUnitController extends Controller
             $inputs = $request->all();
             unset($inputs['_token']);
             unset($inputs['_method']);
-            
+
             $productUnit = ProductUnit::create($inputs);
-            
+
             return $this->backWithSuccess('Product Unit has been added successfully');
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -110,7 +110,7 @@ class ProductUnitController extends Controller
         try {
             $productUnit->src = route('pms.product-management.product-unit.update',$productUnit->id);
             $productUnit->req_type = 'put';
-            
+
             $data = [
                 'status' => 'success',
                 'info' => $productUnit
@@ -153,7 +153,7 @@ class ProductUnitController extends Controller
         ]);
 
         try {
-         
+
             $inputs = $request->all();
             unset($inputs['_token']);
             unset($inputs['_method']);

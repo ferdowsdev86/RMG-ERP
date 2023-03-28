@@ -124,7 +124,7 @@ class SubCategoryController extends Controller
         }
     }
 
- 
+
     /**
      * Show the form for creating a new resource.
      *
@@ -132,6 +132,7 @@ class SubCategoryController extends Controller
      */
     public function create()
     {
+
         $title = "Sub Category Create";
         $categories = Category::with([
             'category', 'departmentsList'
@@ -141,9 +142,10 @@ class SubCategoryController extends Controller
         ->where('is_cwip',request()->has('cwip'))
         ->orderby('code', 'asc')
         ->get();
+
         $requisitions = RequisitionType::all();
         $departments= Department::all();
-        $code = uniqueCode(7,'CT-','categories','id');
+        $code = uniqueCode(7,'CT-','pms.categories','id');
         $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
 
         return view('pms.backend.pages.sub-category.create', compact('title', 'categories','requisitions','departments','code', 'chartOfAccountsOptions'));
@@ -205,7 +207,7 @@ class SubCategoryController extends Controller
                     $productAttribute->save();
                 }
             }
-            
+
             DB::commit();
             return $this->backWithSuccess('Sub Category Attributes have benn updated. ');
         }catch (\Throwable $th){
@@ -253,7 +255,7 @@ class SubCategoryController extends Controller
             }
 
             return $this->urlRedirectBack('Sub Category updated successfully', $url, 'success');
-            
+
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }

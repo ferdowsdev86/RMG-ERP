@@ -140,7 +140,7 @@ class CWIPtoAssetController extends Controller
 
                 $batch = FixedAssetBatch::create([
                     'requisition_delivery_item_id' => $requisitionDeliveryItem->id,
-                    'batch' => uniqueCodeWithoutPrefix(8, 'fixed_asset_batches', 'batch'),
+                    'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
 
                     'depreciation_method_id' => $requisitionDeliveryItem->product->depreciation_method_id,
                     'base_rate' => $requisitionDeliveryItem->product->base_rate,

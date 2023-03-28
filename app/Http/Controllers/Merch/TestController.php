@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        return $this->piDetails();
+        return $this->orderWiseItem();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
@@ -426,5 +426,327 @@ class TestController extends Controller
             }
         }
         dd($d);
+    }
+
+    public function orderWiseItem()
+    {
+        $color = material_color_by_id();
+        $supplier = supplier_by_id();
+        $getItem = item_by_id();
+        $unit = unit_by_id();
+        $uom = uom_by_id();
+        $buyer = buyer_by_id();
+        $opr = operation_by_id();
+        $getBOM = DB::table('mr_order_bom_costing_booking as bom')
+            ->select('stl.stl_no', 'o.order_id', 'o.order_code', 'o.order_qty', 'o.order_year', 'o.order_month', 'o.unit_id', 'o.mr_buyer_b_id', 'bom.mr_cat_item_id', 'bom.item_description', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.precost_unit_price', 'bom.precost_value')
+            ->leftJoin('mr_order_entry as o', 'bom.order_id', 'o.order_id')
+            ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
+            ->orderBy('bom.order_id', 'asc')
+            ->get();
+        $otherCosting = DB::table('mr_order_bom_other_costing')
+            ->get()
+            ->keyBy('mr_order_entry_order_id');
+        $spOperations = DB::table('mr_order_operation_n_cost')
+            ->where('opr_type', 2)
+            ->get()
+            ->groupBy('mr_order_entry_order_id', true);
+        $getBOM = collect($getBOM)->groupBy('order_id', true)->map(function($q, $key)use($otherCosting, $spOperations){
+            $p = (object)[];
+            $p->item = $q;
+            $p->sp_opr = $spOperations[$key]??[];
+            $p->other_cost = $otherCosting[$key]??'';
+            return $p;
+        });
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function ($q) {
+                return $q->pluck('id')->first();
+            });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+        $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function ($q) use ($file_info) {
+                $p = $q->first();
+                $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+
+        $data = [];
+        // $getDa[4068] = $getBOM[4068];
+        foreach ($getBOM as $ordKey => $bom) {
+            foreach ($bom->item as $key => $items) {
+                $buyerName = $buyer[$items->mr_buyer_b_id]->b_name??'';
+                $styleNo = $items->stl_no;
+                $orderNo = $items->order_code;
+                $orderQty = $items->order_qty;
+                $extraQty = ($items->consumption * $items->extra_percent) / 100;
+                $unitCom = $items->extra_percent != 0 ? ($items->consumption * $items->extra_percent) / 100 + $items->consumption : 0;
+                $thisUnit = $items->precost_unit_price;
+                $thisTotal = ($thisUnit + $thisUnit * ($items->extra_percent / 100)) * $items->consumption;
+                $data[] = array(
+                    'File No' => isset($sales_contract[$ordKey]->file_no) ? $sales_contract[$ordKey]->file_no : '',
+                    'Sales Contract' => isset($sales_contract[$ordKey]->lc_contract_no) ? $sales_contract[$ordKey]->lc_contract_no : '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => $getItem[$items->mr_cat_item_id]->item_name,
+                    'UOM' => $items->uom,
+                    'Consumption' => $items->consumption,
+                    'Extra (%)' => $items->extra_percent,
+                    'Extra Qty' => $extraQty,
+                    'Unit Consumption' => $unitCom,
+                    'Unit Price' => $items->precost_unit_price,
+                    'Total Price' => $thisTotal,
+                );
+            }
+            foreach ($bom->sp_opr as $key => $spOpr) {
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => $opr[$spOpr->mr_operation_opr_id]->opr_name,
+                    'UOM' => $spOpr->uom,
+                    'Consumption' => 1,
+                    'Extra (%)' => 0,
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $spOpr->unit_price,
+                    'Total Price' => $spOpr->unit_price,
+                );
+            }
+            $data[] = array(
+                'File No' =>  '',
+                'Sales Contract' => '',
+                'Buyer' => $buyerName,
+                'Style No' => $styleNo,
+                'Order Code' => $orderNo,
+                'Order Qty' => $orderQty,
+                'Item Name' => 'Testing Cost',
+                'UOM' => '',
+                'Consumption' => '',
+                'Extra (%)' => '',
+                'Extra Qty' => '',
+                'Unit Consumption' => '',
+                'Unit Price' => $bom->other_cost->testing_cost??0,
+                'Total Price' => $bom->other_cost->testing_cost??0,
+            );
+            $data[] = array(
+                'File No' =>  '',
+                'Sales Contract' => '',
+                'Buyer' => $buyerName,
+                'Style No' => $styleNo,
+                'Order Code' => $orderNo,
+                'Order Qty' => $orderQty,
+                'Item Name' => 'CM Cost',
+                'UOM' => '',
+                'Consumption' => '',
+                'Extra (%)' => '',
+                'Extra Qty' => '',
+                'Unit Consumption' => '',
+                'Unit Price' => $bom->other_cost->cm??0,
+                'Total Price' => ($bom->other_cost->cm??0),
+            );
+            $comCost = $bom->other_cost->commercial_cost??0;
+            if($comCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Commercial Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->commercial_cost,
+                    'Total Price' => ($bom->other_cost->commercial_cost),
+                );
+            }
+            $insCost = $bom->other_cost->inspection_cost??0;
+            if($insCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Inspection Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->inspection_cost,
+                    'Total Price' => ($bom->other_cost->inspection_cost),
+                );
+            }
+            $freCost = $bom->other_cost->freight_cost??0;
+            if($freCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Freight Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->freight_cost,
+                    'Total Price' => ($bom->other_cost->freight_cost),
+                );
+            }
+            $couCost = $bom->other_cost->courier_cost??0;
+            if($couCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Courier Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->courier_cost,
+                    'Total Price' => ($bom->other_cost->courier_cost),
+                );
+            }
+            $cerCost = $bom->other_cost->certificate_cost??0;
+            if($cerCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Certificate Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->certificate_cost,
+                    'Total Price' => ($bom->other_cost->certificate_cost),
+                );
+            }
+            $hoCost = $bom->other_cost->common_ho_cost??0;
+            if($hoCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'Common HO Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->common_ho_cost,
+                    'Total Price' => ($bom->other_cost->common_ho_cost),
+                );
+            }
+            $tcCost = $bom->other_cost->tc_cost??0;
+            if($tcCost > 0){
+                $data[] = array(
+                    'File No' =>  '',
+                    'Sales Contract' => '',
+                    'Buyer' => $buyerName,
+                    'Style No' => $styleNo,
+                    'Order Code' => $orderNo,
+                    'Order Qty' => $orderQty,
+                    'Item Name' => 'TC Cost',
+                    'UOM' => '',
+                    'Consumption' => '',
+                    'Extra (%)' => '',
+                    'Extra Qty' => '',
+                    'Unit Consumption' => '',
+                    'Unit Price' => $bom->other_cost->tc_cost,
+                    'Total Price' => ($bom->other_cost->tc_cost),
+                );
+            }
+            $data[] = array(
+                'File No' =>  '',
+                'Sales Contract' => '',
+                'Buyer' => $buyerName,
+                'Style No' => $styleNo,
+                'Order Code' => $orderNo,
+                'Order Qty' => $orderQty,
+                'Item Name' => '',
+                'UOM' => '',
+                'Consumption' => '',
+                'Extra (%)' => '',
+                'Extra Qty' => '',
+                'Unit Consumption' => '',
+                'Unit Price' => 'Total FOB',
+                'Total Price' => ($bom->other_cost->agent_fob??0),
+            );
+            /*$data[] = array(
+                'File No' =>  '',
+                'Sales Contract' => '',
+                'Buyer' => $buyerName,
+                'Style No' => $styleNo,
+                'Order Code' => $orderNo,
+                'Order Qty' => $orderQty,
+                'Item Name' => 'Buyer Commission',
+                'UOM' => '',
+                'Consumption' => 1,
+                'Extra (%)' => 0,
+                'Extra Qty' => '',
+                'Unit Consumption' => '',
+                'Unit Price' => $value->pi_no,
+                'Total Price' => $value->pi_no,
+            );
+            $data[] = array(
+                'File No' =>  '',
+                'Sales Contract' => '',
+                'Buyer' => $buyerName,
+                'Style No' => $styleNo,
+                'Order Code' => $orderNo,
+                'Order Qty' => $orderQty,
+                'Item Name' => 'Agent Commission',
+                'UOM' => '',
+                'Consumption' => 1,
+                'Extra (%)' => 0,
+                'Extra Qty' => '',
+                'Unit Consumption' => '',
+                'Unit Price' => $value->pi_no,
+                'Total Price' => $value->pi_no,
+            );*/
+        }
+        // dd($data);
+        return (new FastExcel(collect($data)))->download('Order details.xlsx');
+        dd($getBOM[4068]);
+        dd(collect($getBOM)->where('order_id', 4068));
+        dd(collect($getBOM)->where('order_id', 4068), $otherCosting[4068], $spOperations[4068]);
     }
 }

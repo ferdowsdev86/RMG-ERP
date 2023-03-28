@@ -62,7 +62,7 @@
                         <tr>
                             <th style="border:1px solid #ccc !important;">SL</th>
                             @foreach($input['columns'] as $col)
-                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details')
+                                @if($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'pi_details')
                                 @if($col['name'] != 'wash_type')
                                 <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
                                 @endif

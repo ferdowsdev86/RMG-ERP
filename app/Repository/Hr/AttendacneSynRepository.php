@@ -78,7 +78,7 @@ class AttendacneSynRepository
             $cew_colmn = 'cew_syn_id';
             $attsyn = DB::table('hr_attsyn_setup')->select($cew_colmn)->first();
             $cewSynId = $attsyn->$cew_colmn??'';
-            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 1);
+            $this->zkoSynTimeProcess($cewSynId, 'cewface', $cew_colmn, 8);
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att setup issue cew- '.$e->getMessage()]);
@@ -131,7 +131,7 @@ class AttendacneSynRepository
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
                     DB::table('hr_attsyn_setup')->update([$timeColumn => $lastSynId]);
                 }
-                if(count($getData) > 0 && $unit == '8'){
+                /*if(count($getData) > 0 && $unit == '8'){
                     if((date('H:i') >= '08:18' && date('H:i') <= '08:20') || (date('H:i') == '09:30' &&  date('H:i') <= '09:32')){
                         $tableName = get_att_table($unit);
                         $absentDate = date('Y-m-d', strtotime($lastSynTime));
@@ -139,7 +139,7 @@ class AttendacneSynRepository
                         ->delay(Carbon::now()->addSeconds(2));
                         dispatch($queue);
                     } 
-                }
+                }*/
             }
             return 'success';
         } catch (\Exception $e) {
@@ -253,7 +253,6 @@ class AttendacneSynRepository
     public function autoAttDataProcess($att, $searchColumn, $unit, $addHour, $connection)
     {
         $totalRow = count($att) - 1;
-        $rowData = [];
         $empIds = collect($att)->unique('user_id')->pluck('user_id')->all();
         // dd($empIds);
         $getEmployees = Employee::
@@ -285,12 +284,22 @@ class AttendacneSynRepository
                             $queue['connection_att_id'] = $value->id;
                         }
                         $recordDate = date("Y-m-d", strtotime($checktime));
+                        // check month close or not
+                        $row['unit_id'] = $as_info->as_unit_id;
+                        $row['month'] = date('m', strtotime($recordDate));
+                        $row['year'] = date('Y', strtotime($recordDate));
+                        $checkLock = monthly_activity_close($row);
+                        if($checkLock == 1){
+                            DB::table('error')->insert(['msg' => 'Att syn issue unit lock - '.$as_info->as_id.' - '.$as_info->as_unit_id.' - '.$recordDate]);
+                            continue;
+                        }
+                        
                         $attHis['as_id'] = $as_info->as_id;
                         $attHis['unit_id'] = $as_info->as_unit_id;
                         $attHis['att_date'] = $recordDate;
                         $attHis['raw_data'] = $checktime;
                         $attHis['unit'] = $unit;
-                        $attHis['device_id'] = $unit;
+                        // $attHis['device_id'] = $unit;
                         $rowData[] = $attHis;
                         $queueAtt = $this->attAutoSynProcess($queue);
                     }
@@ -304,7 +313,6 @@ class AttendacneSynRepository
             }
             return 'success';
         } catch (\Exception $e) {
-            return $e->getMessage();
             DB::table('error')->insert(['msg' => 'Att syn unit - '.$unit.' - '.$e->getMessage()]);
             return 'error';
         }

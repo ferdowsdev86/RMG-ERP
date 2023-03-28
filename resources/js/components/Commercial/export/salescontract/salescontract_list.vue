@@ -176,21 +176,14 @@
                                             </td>
                                         </template>
                                         <template
-                                            #item.amend_no="{ item }"
+                                            #item.amend_info="{ item }"
                                         >
                                             <td class="text-center v-data-table__divider" 
                                             :class="item.status_color">
-                                                {{ item.amend_no }}
+                                                {{ item.amend_info }}
                                             </td>
                                         </template>
-                                        <template
-                                            #item.elc_amend_date="{ item }"
-                                        >
-                                            <td class="text-center v-data-table__divider" 
-                                            :class="item.status_color">
-                                                {{ item.elc_amend_date | moment("DD-MM-YYYY") }}
-                                            </td>
-                                        </template>
+                                        
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
@@ -700,16 +693,8 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Latest Amendment",
-                    value: "amend_no",
-                    align: "center",
-
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Amendment Date",
-                    value: "elc_amend_date",
+                    text: "Amend Status",
+                    value: "amend_info",
                     align: "center",
 
                     filterable: true,

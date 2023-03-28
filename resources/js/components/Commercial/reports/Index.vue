@@ -45,7 +45,8 @@
                                         v-if="
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
-                                            || fields.report_type === 'import_monitoring'
+                                            || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
+                                            || fields.report_type === 'po_wise_ex_bd'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -208,9 +209,10 @@
                                     <v-select
                                         v-if="
                                             fields.report_type ===
-                                            'dad_transaction' || fields.report_type === 'import_vat_return' || fields.report_type === 'fcy_transaction'
-
-                                        "
+                                            'dad_transaction' || fields.report_type === 'import_vat_return' ||
+                                            fields.report_type === 'fcy_transaction'
+                                            || fields.report_type === 'po_wise_ex_fty'
+                                             || fields.report_type === 'po_wise_ex_bd'"
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -334,7 +336,8 @@
                                         ? 'has-required'
                                         : ''
                                 "
-                                v-if="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction'"
+                                v-if="fields.report_type === 'dad_transaction' || fields.report_type === 'fcy_transaction' ||
+                                fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd' "
                             >
                                 <v-select
                                     v-model="fields.unit"
@@ -346,7 +349,7 @@
                                 <label for="unit"> Unit </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd'"
                             >
                                 <v-select
                                     v-model="fields.erp_buyers" multiple
@@ -701,9 +704,7 @@
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
                                     <v-expansion-panel>
-                                        <v-expansion-panel-header
-                                            >Available
-                                            Column</v-expansion-panel-header
+                                        <v-expansion-panel-header>AvailableColumn</v-expansion-panel-header
                                         >
                                         <v-expansion-panel-content>
                                             <div
@@ -735,7 +736,7 @@
                         <div class="form-group text-center pull-right mt-5">
                             <button
                                 type="button"
-                                class="btn btn-success"
+                                class="btn btn-primary"
                                 @click="filter()"
                             >
                                 <i class="fa fa-search"></i> Generate
@@ -994,6 +995,8 @@ export default {
 
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export Monitoring", value: "export_monitoring" },
+                { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
+                { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 {
                     key: "Export Bill Receive Summary",
                     value: "export_bill_receive_summary",
@@ -1678,6 +1681,35 @@ export default {
             if(this.fields.report_type ==='export_monitoring')
             {
                 this.columnSection = false;
+            }
+            if(this.fields.report_type ==='po_wise_ex_fty' || this.fields.report_type ==='po_wise_ex_bd')
+            {
+                this.columnSection = true;
+                this.availableColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "bank" },
+                        { sl: 4, name: "invoice_no" },
+                        { sl: 5, name: "ex_fty" },
+                        { sl: 6, name: "bl_date" },
+                        { sl: 7, name: "item" },
+                        { sl: 8, name: "style" },
+                        // { sl: 9, name: "garment_description" },
+                        { sl: 9, name: "order_no" },
+                        { sl: 10, name: "po_no" },
+                        { sl: 11, name: "ship_qty" },
+                        { sl: 12, name: "ship_value" },
+                        { sl: 13, name: "po_qty" },
+                        { sl: 14, name: "po_value" },
+                        { sl: 15, name: "excess_short" },
+                        { sl: 16, name: "excess_short_value" },
+                        { sl: 17, name: "destination" },
+                        { sl: 18, name: "actual_fob" },
+                        { sl: 19, name: "discount_fob" },
+                        { sl: 20, name: "elc_no" },
+                        { sl: 21, name: "production_unit" },
+                    ];
+                this.fields.columns = this.availableColumn;
             }
 
         },

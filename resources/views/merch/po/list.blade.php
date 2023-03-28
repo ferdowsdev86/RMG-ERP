@@ -13,13 +13,13 @@
       width: 80px !important;
     }
     #example th:nth-child(4) input{
-      width: 100% !important;
+      width: 50px !important;
     }
     #example th:nth-child(3) select{
-      width: 55px !important;
+      width: 50px !important;
     }
     #example th:nth-child(5) input{
-      width: 100% !important;
+      width: 120px !important;
     }
     #example th:nth-child(6) input{
       width: 80px !important;
@@ -85,6 +85,9 @@
               </li>
               <li class="active">PO List</li>
               <li class="top-nav-btn">
+                <!-- @if(auth()->user()->can('PO Data Syn'))
+                <a class="btn btn-sm btn-info text-white" href="{{ url('merch/po-price-log') }}"><i class="las la-sync-alt"></i> PO Price Log</a>
+                @endif -->
                 @if(auth()->user()->hasRole('Super Admin'))
                 <a class="btn btn-sm btn-success text-white" href="{{ url('merch/po-activity') }}"><i class="las la-eye"></i> PO Activity</a>
                 @endif
@@ -111,6 +114,7 @@
                                     <th width="10%">Country</th>
                                     <th width="10%">Qty.</th>
                                     <th width="10%">Value</th>
+                                    <th width="10%">Price</th>
                                     <th width="10%">Ex-fty</th>
                                     <th width="10%">PO</th>
                                     <th width="10%">Ship</th>
@@ -162,13 +166,13 @@ $(document).on('click', '.add-new', function() {
 var dt;
 $(document).ready(function(){
 
-    var searchable = [1,3,4,5, 6, 7,10];
+    var searchable = [1,3,4,5, 6, 7,11];
     var selectable = [2];
-    var exportColName = ['SL','Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity','Value', 'Ex-fty Date'];
+    var exportColName = ['SL','Order No','Unit','Buyer', 'Style No','PO Number', 'Color', 'Country', 'Quantity','Value', 'Selling Price', 'Ex-fty Date'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
     };
-    var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
+    var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11];
     dt = $('#example').DataTable({
         order: [], //reset auto order
         processing: true,
@@ -267,6 +271,7 @@ $(document).ready(function(){
             { data: 'po_country', name: 'po_country' },
             { data: 'po_qty', name: 'po_qty' },
             { data: 'country_fob', name: 'country_fob' },
+            { data: 'selling_fob', name: 'selling_fob' },
             { data: 'po_ex_fty', name: 'po_ex_fty' },
             { data: 'po_status', name: 'po_status' },
             { data: 'ship_status', name: 'ship_status' },
@@ -317,9 +322,44 @@ $(document).ready(function(){
             });
         }
    });
+    dt.on( 'draw', function () {
+        var totalRaw = dt.rows().count();
+        if(totalRaw < 3){
+          $('tr td:nth-child(15) .dropdown-menu').each(function (){
+            $(this).addClass('dropdown-inline-flex')
+          })
+        }else{
+          $('tr td:nth-child(15) .dropdown-menu').each(function (){
+            $(this).removeClass('dropdown-inline-flex')
+          })
+        }
+    });
+});
+$(document).on('click', '.po_syn_data', function() {
+    var poid = $(this).data('poid');
+    var byrid = $(this).data('byrid');
+    $('.app-loader').show();
+    $.ajax({
+        type: "POST",
+        url: "{{ url('/merch/po-data-syn') }}",
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        data:{po_id: poid, buyer_id: byrid},
+        success: function(response)
+        {
+            $('.app-loader').hide();
+            $.notify(response.message, response.type);
+            if(response.type === 'success'){
+                dt.draw();
+            }
+        },
+        error: function (reject) {
+          console.log(reject);
+        }
+    });
 
 });
-
 function sendToCommercial(id)
     {
         $.ajax({

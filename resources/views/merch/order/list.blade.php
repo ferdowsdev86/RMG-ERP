@@ -182,7 +182,6 @@ $(document).on('click', '.add-new', function() {
     let orderCode = $(this).data('ordercode');
     let header = type;
 
-
     if(url !== ''){
       $('#right_modal_item').modal('show');
       $('#modal-title-right').html(header);
@@ -216,6 +215,40 @@ $(document).on('click', '.add-new', function() {
       });
     }
 });
+$(document).on('change', '#delivery-date', function(){
+    let date = $("#delivery-date").val();
+    let cd = new Date(date);
+    let day = cd.getDate();
+    let exMaxDate = new Date(date);
+    exMaxDate.setDate(exMaxDate.getDate() - 21);
+    let maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
+    let exMinDate = new Date(date);
+    exMinDate.setDate(exMinDate.getDate() - 75);
+    let minPcd = moment(exMinDate).format("YYYY-MM-DD");
+    let cMy = moment(new Date(date)).format("YYYY-MM");
+    let pd = subtractMonths(new Date(date), 1);
+    let pMy = moment(pd).format("YYYY-MM");
+    
+    let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
+    if(date !== ''){
+      if(day > 10){
+        $('#year-month').val(cMy);
+      }else{
+        $('#year-month').val(pMy);
+      }
+      $("#pcd").val('');
+      $("#pcd").attr('max', maxPcd);
+      $("#pcd").attr('min', minPcd);
+      $("#pcd-nb").html(mes)
+    }else{
+      console.log('clear')
+    }
+    // checkResearvation();
+});
+function subtractMonths(date, months) {
+    date.setMonth(date.getMonth() - months);
+    return date;
+}
 
 $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #delivery-date,#pcd,#ord-type,#product-no', function(){
   let currentUnit = $('#current-unit').val();
@@ -274,7 +307,7 @@ var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9,10,11];
     var selectable = [2];
-    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'FOB'];
+    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season', 'Product Type','Style No','Order Qty.', 'Order Year Month', 'Delivery Date', 'PCD', 'FOB'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
         // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
@@ -445,11 +478,11 @@ $(document).ready(function(){
   dt.on( 'draw', function () {
     var totalRaw = dt.rows().count();
     if(totalRaw < 3){
-      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+      $('tr td:nth-child(16) .dropdown-menu').each(function (){
         $(this).addClass('dropdown-inline-flex')
       })
     }else{
-      $('tr td:nth-child(14) .dropdown-menu').each(function (){
+      $('tr td:nth-child(16) .dropdown-menu').each(function (){
         $(this).removeClass('dropdown-inline-flex')
       })
     }

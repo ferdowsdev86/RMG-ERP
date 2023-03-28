@@ -119,11 +119,11 @@
                                         </template>
                                         <template #item.btb_status="{ item }">
                                             <td class="text-center v-data-table__divider text-white" :class="
-                                                item.btb_status == true
+                                                parseInt(item.btb_status) === 1
                                                     ? 'table-success'
                                                     : 'table-danger'
                                             ">
-                                                {{ item.btb_status ? 'Done' : 'Not Done' }}
+                                                {{ parseInt(item.btb_status) === 1 ? 'Done' : 'Not Done' }}
                                             </td>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
@@ -139,7 +139,7 @@
                                                         <span class="text-black">View</span>
                                                     </a>
 
-                                                    <a v-if="!item.btb_status"
+                                                    <a v-if="parseInt(item.btb_status) === 0"
                                                         :href="url + '/commercial/import/pi-revision/' + item.id" type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                             class="text-warning fa fa-pencil bigger-120"></i><span
@@ -159,7 +159,7 @@
                                                         <span class="text-black">Download</span>
                                                     </a>
 
-                                                    <a @click="
+                                                    <a v-if="parseInt(item.btb_status) === 0" @click="
                                                         returnModal(
                                                             item,
                                                             tableData.indexOf(

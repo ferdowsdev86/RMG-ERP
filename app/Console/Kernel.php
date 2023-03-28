@@ -4,6 +4,8 @@ namespace App\Console;
 
 use App\Console\Commands\AttDeviceToDataSyn;
 use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\OraSynPo;
+use App\Console\Commands\OraSynStlOrd;
 use App\Console\Commands\OrderChangeLog;
 use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
@@ -32,6 +34,8 @@ class Kernel extends ConsoleKernel
         Commands\DailyStockReport::class,
         Commands\OrderChangeLog::class,
         Commands\AttDeviceToDataSyn::class,
+        Commands\OraSynPo::class,
+        Commands\OraSynStlOrd::class,
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
  ];
@@ -56,11 +60,32 @@ class Kernel extends ConsoleKernel
         $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('3:00');
 
         // // dispatch daily oracle data syn job
-        $schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
-        $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);
+        /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
+        $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
+        // $schedule->command('ora:syn-stl-ord')
+        //         ->twiceDaily(6, 13);
+        // $schedule->command('ora:syn-po')
+        //         ->twiceDaily(7, 14);
+        $schedule->command('ora:syn-stl-ord')
+            ->dailyAt('7:15');
+        $schedule->command('ora:syn-stl-ord')
+            ->dailyAt('10:15');
+        $schedule->command('ora:syn-stl-ord')
+            ->dailyAt('12:15');
+        $schedule->command('ora:syn-stl-ord')
+            ->dailyAt('14:15');
+        
+        $schedule->command('ora:syn-po')
+            ->dailyAt('7:20');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('10:20');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('12:20');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('14:20');
         // device syn
         $schedule->command('attendance:device_syn')
-                 ->everyMinute();
+                ->everyMinute();
 
 
         // $schedule->command('oracle:import-production-infos')

@@ -55,7 +55,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -67,7 +67,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -191,7 +191,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printchCoO()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -630,7 +630,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -642,7 +642,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -771,7 +771,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printFunction()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -783,7 +783,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -907,7 +907,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printCustomReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -919,7 +919,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 @click="excelDownload()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1144,7 +1144,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printCustomReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1156,7 +1156,7 @@
                                             </button>
                                             <a :href="urldata" target="_blank"
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -1305,7 +1305,7 @@
                                                 <td colspan="2">
                                                     <button
                                                         type="button"
-                                                        class="btn btn-sm btn-primary hidden-print"
+                                                        class="btn btn-sm btn-warning hidden-print"
                                                         @click="printMonitoringReport()"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
@@ -1317,7 +1317,7 @@
                                                     </button>
                                                     <button @click="excelMonitoringReport" target="_blank"
                                                         type="button"
-                                                        class="btn btn-sm btn-info hidden-print"
+                                                        class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title=""
@@ -1425,7 +1425,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printPRCReport()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -1437,7 +1437,7 @@
                                             </button>
                                             <a :href="urldata" target="_blank"
                                                 type="button"
-                                                class="btn btn-sm btn-info hidden-print"
+                                                class="btn btn-sm btn-success hidden-print"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
                                                 title=""
@@ -1548,7 +1548,7 @@
                                 <div class="headline">
                                     <div class="row">
                                         <div class="col-sm-3" style="width: 25%; float: left;">
-                                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printCo()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">
+                                            <button type="button" class="btn btn-sm btn-warning hidden-print" @click="printCo()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">
                                                 <i class="las la-print"></i>
                                             </button>
                                         </div>
@@ -2075,7 +2075,7 @@
                                         >
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-primary hidden-print"
+                                                class="btn btn-sm btn-warning hidden-print"
                                                 @click="printchCoO()"
                                                 data-toggle="tooltip"
                                                 data-placement="top"
@@ -2241,7 +2241,7 @@
                                                     <td width="25%">
                                                         <button
                                                             type="button"
-                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            class="btn btn-sm btn-warning hidden-print"
                                                             @click="
                                                                 printDadReport()
                                                             "
@@ -2260,7 +2260,7 @@
                                                         <a
                                                             :href="urldata"
                                                             target="_blank"
-                                                            class="btn btn-sm btn-info hidden-print"
+                                                            class="btn btn-sm btn-success hidden-print"
                                                             data-toggle="tooltip"
                                                             data-placement="top"
                                                             title=""
@@ -2684,7 +2684,7 @@
                                                     <td width="25%">
                                                         <button
                                                             type="button"
-                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            class="btn btn-sm btn-warning hidden-print"
                                                             @click="
                                                                 printFcyReport()
                                                             "
@@ -3030,7 +3030,7 @@
                                     class="form-group mb-2 report-section-fixed"
                                 >
                                     <label for="" class="m-0 fwb"
-                                        ><h5>Available Column</h5></label
+                                        ><h6 class="font-weight-bold">Available Column</h6></label
                                     >
                                     <hr class="mt-2" />
                                     <div
@@ -3069,31 +3069,31 @@
                                 <div class="headline">
                                     <div class="row">
                                         <div class="col-sm-3" style="width: 25%; float: left">
-                                            <button type="button" class="btn btn-sm btn-success hidden-print" @click="
+                                            <button type="button" class="btn btn-sm btn-primary hidden-print" @click="
                                                     availableColumnSection =
                                                         !availableColumnSection
                                                 " data-toggle="tooltip" data-placement="top" title=""
                                                 data-original-title="Available Column" style="font-size: 14px">
-                                                <i class="las la-bars"></i>
+                                                <i :class="availableColumnSection ? 'las la-times' : 'las la-bars'"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-primary hidden-print"
-                                                onclick="printDiv('report-section')" data-toggle="tooltip"
+                                            <button type="button" class="btn btn-sm btn-warning hidden-print"
+                                                @click="printDynamicReport()" data-toggle="tooltip"
                                                 data-placement="top" title="" data-original-title="Print Report"
                                                 style="font-size: 14px">
                                                 <i class="las la-print"></i>
                                             </button>
 
-                                            <a :href="urldata" target="_blank" class="btn btn-sm btn-info hidden-print"
+                                            <a :href="urldata" target="_blank" class="btn btn-sm btn-success hidden-print"
                                                 id="excel" data-toggle="tooltip" data-placement="top" title=""
                                                 data-original-title="Excel Download"><i
                                                     class="fa fa-file-excel-o"></i></a>
                                         </div>
-                                        <div class="col-sm-6" style="width: 50%; float: left">
+                                        <div class="col-sm-6 report-title" :class="fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd' ? 'w-100 text-center' : ''" style="width: 50%; float: left;">
                                             <h4 style="
                                                     margin: 4px 10px;
                                                     font-weight: bold;
                                                     text-align: center;
-                                                    text-transform: capitalize;
+                                                    text-transform: uppercase;
                                                 ">
                                                 {{ reportName }} Report
                                             </h4>
@@ -3194,11 +3194,15 @@
 
                                             <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
                                         </div>
+                                        <div class="w-100 col-md-12" style="margin-bottom: 10px;">
+                                            <div style="width:50%;float:left;text-transform: uppercase;"><b>Run TIme: </b>{{  getDateTime() }}</div>
+                                            <div style="width:50%;float:left;text-align: right;text-transform: uppercase;"><b>Generated By:</b> {{ attributes.generator_name }}</div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
-                                    <table class="table table-bordered table-hover table-head" style="
+                                    <table class="table table-bordered table-hover table-head table-sm" style="
                                             width: 100%;
                                             border: 0 !important;
                                             margin-bottom: 0;
@@ -3206,28 +3210,24 @@
                                             text-align: left;
                                         " border="1" cellpadding="5">
                                         <thead>
-                                            <tr>
-                                                <th v-for="(
-                                                        col, key
-                                                    ) in columnSequence" :key="key"
-                                                    class="capitalize cursor-pointer text-center"
-                                                    @click="sortBy(col.name)">
-                                                    <span v-html="columnName(col)"></span>
-                                                    <span class="dataTables_filter">
-                                                        <i :class="
-                                                                sort.field ===
-                                                                    col.name &&
-                                                                sort.desc
-                                                                    ? 'las la-sort-amount-down'
-                                                                    : 'las la-sort-amount-up'
-                                                            "></i>
-                                                    </span>
-                                                </th>
-                                            </tr>
+                                            <th v-for="(col, key) in columnSequence" :key="key"
+                                                class="capitalize cursor-pointer text-center bg-primary text-white" style="white-space: nowrap;"
+                                                @click="sortBy(col.name)">
+                                                <span v-html="columnName(col)"></span>
+                                                <span class="dataTables_filter" style="position: absolute;right: 0;">
+                                                    <i :class="
+                                                            sort.field ===
+                                                                col.name &&
+                                                            sort.desc
+                                                                ? 'las la-sort-amount-down'
+                                                                : 'las la-sort-amount-up'
+                                                        "></i>
+                                                </span>
+                                            </th>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(d, key) in sortedData" :key="key">
-                                                <td v-for="(
+                                                <td  style="white-space: nowrap;" :style="numeric_columns.includes(col.name) ? 'text-align:right;' : (center_columns.includes(col.name) ? 'text-align:center;' : 'text-align:left;') " v-for="(
                                                         col, key2
                                                     ) in columnSequence" :key="key2">
                                                     <p>
@@ -3309,6 +3309,8 @@ export default {
             export_monitoring_data:{},
             resultData: [],
             getData: [],
+            numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob','discount_fob'],
+            center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit'],
             sort: {
                 field: "",
                 format: "text",
@@ -3729,6 +3731,16 @@ export default {
 
             print.render(document.getElementById("printFcyReport"));
         },
+        printDynamicReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/print/commercial/dynamic-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("report-section"));
+        },
 
         printGSP() {
             var base_url = window.location.origin;
@@ -3793,6 +3805,33 @@ export default {
             .catch((error) => {
                 console.log(error);
             });
+        },
+        getDateTime() {
+            var now     = new Date(); 
+            var year    = now.getFullYear();
+            var month   = now.getMonth()+1; 
+            var day     = now.getDate();
+            var hour    = now.getHours();
+            var minute  = now.getMinutes();
+            var second  = now.getSeconds(); 
+            let mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+            if(month.toString().length == 1) {
+                month = mon[month];
+            }
+            if(day.toString().length == 1) {
+                day = '0'+day;
+            }   
+            if(hour.toString().length == 1) {
+                hour = '0'+hour;
+            }
+            if(minute.toString().length == 1) {
+                minute = '0'+minute;
+            }
+            if(second.toString().length == 1) {
+                second = '0'+second;
+            }   
+            var dateTime = day+'-'+month+'-'+year+' '+hour+':'+minute+':'+second;   
+            return dateTime;
         }
     },
     mounted() {

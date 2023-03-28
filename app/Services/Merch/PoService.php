@@ -89,6 +89,60 @@ class PoService
         }
     }
 
+    public function poFileReProcess($request)
+    {
+        $data['type'] = 'error';
+        try {
+            $po_id = $request->po_id;
+            $buyer_id = $request->buyer_id;
+            $poFile = $this->po->getPoFilePoId($po_id);
+            // check file exist or not
+            if(file_exists(public_path($poFile))){
+                $parser = new \Smalot\PdfParser\Parser();
+                $pdf = $parser->parseFile(public_path($poFile));
+                $pages = $pdf->getPages();
+                if ($buyer_id == 68) {
+                    $flag = 0;
+                    foreach ($pages as $key => $page) {
+                        if(strpos($page->getText(), 'PPK PO ') !== false){
+                            $flag = 1;
+                        }
+                    }
+                    if($flag == 0){
+                        // purchase order file
+                        $summery = $this->levisSummery($pages);
+                        if($summery['type'] == 'success'){
+                            $sellingFob = $summery['value']['selling_fob'];
+                            $purchase = PurchaseOrder::findOrFail($po_id);
+                            if($purchase->selling_fob != $sellingFob){
+                                $data['type'] = 'success';
+                                $purchase->update(['selling_fob' => $sellingFob]);
+                                $data['message'] = 'Price Update Successfully!';
+                                return $data;
+                            }else{
+                                $msg = 'Price already correct!';
+                            }
+                        }else{
+                            $msg = $summery['message'];
+                        }
+                    }else{
+                        $msg = 'PPK format can not be process!';
+                    }
+                }else{
+                    $msg = 'This buyer process not completed !';
+                }
+            }else{
+                $msg = 'PO File not exists!';
+            }
+            $data['type'] = 'warning';
+            $data['message'] = $msg;
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
     /**
      * @return Levi's
      */
@@ -101,7 +155,7 @@ class PoService
             return $summery;
         }
         $summery['value']['order_id'] = $request->order_id;
-
+        // dd($summery);
         // New PO format
         if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
             // size breakdown for details table
@@ -122,10 +176,26 @@ class PoService
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
         } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
             // size breakdown for details table
-            $sizeBreakdown = $this->levPPKsizeBreakdown($pages);
+            $sizeBreakdown = $this->levPPKsizeBreakdown($pages, $summery['value']);
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
+            if($sizeBreakdown['color'] != ''){
+
+                $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+                $colorCode = $sizeBreakdown['color'];
+                $colorCodeExpl = explode('-', $colorCode);
+                if(isset($colorCodeExpl[1])){
+                    $colorId = $getClr[$colorCode] ?? '';
+                    if ($colorId == '') {
+                        $colorId = $this->po->insertColor($colorCode);
+                    }
+                    $summery['value']['clr_id'] = $colorId;
+                    $summery['value']['color_code'] = $colorCodeExpl[1];
+                }
+                
+            }  
+
             $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
             $summery['value']['selling_fob'] = $sizeBreakdown['carton_qty'] > 0?$summery['value']['selling_fob']/$sizeBreakdown['carton_qty']:$summery['value']['selling_fob'];
             $summery['value']['carton_qty'] = $sizeBreakdown['carton_qty'];
@@ -142,7 +212,6 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
-        // dd($dataFormat);
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -158,6 +227,7 @@ class PoService
             $summery['season_code'] = '';
             $summery['inco_term'] = '';
             $summery['ship_mode'] = '';
+            $summery['po_type'] = 'regular';
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
@@ -243,6 +313,7 @@ class PoService
                 return $dataFormat;
 
             } else {
+
                 $getPoExplode = explode('PO NUMBER ', $page->getText());
 
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "COMPANY CODE"));
@@ -306,6 +377,9 @@ class PoService
                 $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
             }
             $summery['clr_id'] = $colorId;
+            if(strpos($page->getText(), 'PPK PO ') !== false){
+                $summery['po_type'] = 'ppk';
+            }
             //
             $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
             preg_match_all($regEx, $getRegularInfo, $plannedDates);
@@ -722,12 +796,13 @@ class PoService
 
     // PPK PO format
 
-    public function levPPKsizeBreakdown($pages)
+    public function levPPKsizeBreakdown($pages, $summery)
     {
         $dataFormat['type'] = 'error';
         try {
             $sizeQty = [];
             $cartQty = 0;
+            $color = '';
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
 
@@ -745,6 +820,13 @@ class PoService
                         $l = $d;
                     }
                     if ($l != ' ') {
+                        if(strpos($l, $summery['remarks']) !== false){
+                            $pc9Ex = explode($summery['remarks'], $l);
+                            if(isset($pc9Ex[1])){
+                                preg_match_all("/\d{4,}[-]\d+/i", $pc9Ex[1], $pcColor);
+                                $color = $pcColor[0][0]??'';
+                            }
+                        }
                         $dataReplace = preg_replace('~-{2,}~', '--', $l);
                         $dataExlode = explode('--', $dataReplace);
                         $dataFilter = array_filter(array_map('trim', $dataExlode));
@@ -788,6 +870,7 @@ class PoService
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
             $dataFormat['carton_qty'] = $cartQty;
+            $dataFormat['color'] = $color;
             return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();
@@ -2306,7 +2389,7 @@ class PoService
             $data['subject'] = 'Oracle purchase order Create/Update issue';
             $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
             $data['btn_link'] = url('/merch/po');
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {
@@ -2316,5 +2399,35 @@ class PoService
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
             return 'error';
         }
+    }
+
+    public function poFileReInfoCheck($poFile)
+    {
+        $data['type'] = 'error';
+        try {
+            $filePath = 'https://erp.mbm.group/'.$poFile;
+            $parser = new \Smalot\PdfParser\Parser();
+            $pdf = $parser->parseFile($filePath);
+            $pages = $pdf->getPages();
+            $flag = 0;
+            foreach ($pages as $key => $page) {
+                if(strpos($page->getText(), 'PPK PO ') !== false){
+                    $flag = 1;
+                }
+            }
+            $summery = $this->levisSummery($pages);
+            if($summery['type'] == 'success'){
+                $data['type'] = 'success';
+                $data['price'] = $summery['value']['selling_fob'];
+                $data['file_type'] = $flag == 1?'ppk':'regular';
+                return $data;
+            }
+            $data['type'] = 'warning';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+        
     }
 }

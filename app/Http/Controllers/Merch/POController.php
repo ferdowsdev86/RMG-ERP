@@ -47,7 +47,7 @@ class POController extends Controller
         return view("merch.po.list");
     }
 
-    function list()
+    public function list()
     {
         $team = [];
         $getBuyer = buyer_by_id();
@@ -63,7 +63,7 @@ class POController extends Controller
         $view_po = auth()->user()->can("View Po");
         $po_costing = auth()->user()->can("PO Costing");
         $po_details_costing = auth()->user()->can("PO Details Costing");
-
+        $po_syn = auth()->user()->can("PO Data Syn");
         $queryStyle = DB::table("mr_style");
         // if (
         //     !$buyer_team->isEmpty() &&
@@ -103,19 +103,7 @@ class POController extends Controller
         );
 
         $purchaseOrder = DB::table("mr_purchase_order")
-            ->select(
-                "mr_order_entry_order_id",
-                "po_no",
-                "po_qty",
-                "remarks",
-                "po_ex_fty",
-                "po_delivery_country",
-                "country_fob",
-                "clr_id",
-                "po_id",
-                "sent_commercial",
-                "po_status"
-            )
+            ->select( "mr_order_entry_order_id", "po_no", "po_qty", "remarks", "po_ex_fty", "po_delivery_country", "country_fob", "clr_id", "po_id", "sent_commercial", "po_status", "selling_fob")
             ->get();
         $getPurchase = collect($purchaseOrder)
             ->map(function ($q) use ($getOrder, $getStyle, $getPoOtherCosting) {
@@ -134,7 +122,13 @@ class POController extends Controller
             })
             ->sortByDesc("order_sl");
         $data = array_filter($getPurchase->toArray());
-
+        $poFiles = DB::table('mr_po_file')
+            ->select('po_id', 'file')
+            ->latest('po_id')
+            ->distinct()
+            ->get()
+            ->keyBy('po_id');
+        
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         return DataTables::of($data)
             ->addIndexColumn()
@@ -179,13 +173,7 @@ class POController extends Controller
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Sent to Commercial for shipment"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
                 }
             })
-            ->addColumn("action", function ($data) use ($orderPoQty,
-            $view_po_action,
-            $order_wise_po_list,
-            $edit_po,
-            $view_po,
-            $po_costing,
-            $po_details_costing) {
+            ->addColumn("action", function ($data) use ($orderPoQty,$view_po_action,$order_wise_po_list,$edit_po,$view_po,$po_costing,$po_details_costing) {
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
                 $action_buttons = "";
                 if (
@@ -255,13 +243,7 @@ class POController extends Controller
 
                 return $action_buttons;
             })
-            ->addColumn("hidden_action", function ($data) use ($orderPoQty,
-            $view_po_action,
-            $order_wise_po_list,
-            $edit_po,
-            $view_po,
-            $po_costing,
-            $po_details_costing) {
+            ->addColumn("hidden_action", function ($data) use ($orderPoQty,$view_po_action,$order_wise_po_list,$edit_po,$view_po,$po_costing,$po_details_costing, $poFiles, $po_syn) {
                 $return = '';
                 if ($order_wise_po_list) {
                     $return .=
@@ -305,8 +287,29 @@ class POController extends Controller
                     $return .=
                         '<a href="' .
                         url("merch/po-profile/$data->po_id") .
-                        '" class="dropdown-item btn btn-md popover-text"><i class="las la-eye icon-action"></i> View PO</a>';
+                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> View PO</a>';
                 }
+                if ($po_syn) {
+                    $return .= '<a data-poid="'.$data->po_id.'" data-byrid="'.$data->mr_buyer_b_id.'" class="dropdown-item btn btn-md iq-header popover-text po_syn_data"><i class="las la-sync-alt icon-action"></i> PO Syn</a>';
+                }
+                $fileClass = "disabled-color";
+                $fileDisble = "disabled";
+                $file = $poFiles[$data->po_id]??'';
+                $filePath = url('merch/po');
+                $fileIcon = 'fa-file-pdf-o';
+                if ($file != '') {
+                    $fileExteEx = explode('.', $file->file);
+                    $fileEx = end($fileExteEx);
+                    if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                        $fileIcon = 'fa-file-excel-o';
+                    }else{
+                        $fileIcon = 'fa-file-pdf-o';
+                    }
+                    $filePath = url($file->file);
+                    $fileClass = "";
+                    $fileDisble = "";
+                }
+                $return .= '<a href='.$filePath.' target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
                 return $return;
             })
             ->rawColumns([
@@ -914,6 +917,11 @@ class POController extends Controller
         return $this->poService->pdfProcessNUpload($request);
     }
 
+    public function poSyn(Request $request)
+    {
+        return $this->poService->poFileReProcess($request);
+    }
+
     public function sizeBreakdown(Request $request)
     {
         $input = $request->all();
@@ -1282,7 +1290,7 @@ class POController extends Controller
         return view("merch.po.activity-list", compact("unitList"));
     }
 
-    function activityList()
+    public function activityList()
     {
         $getBuyer = buyer_by_id();
 
@@ -1355,6 +1363,221 @@ class POController extends Controller
                 "attr",
                 "user",
                 "action_date",
+            ])
+            ->make(true);
+    }
+
+    public function synIndex()
+    {
+        return view("merch.po.syn-list");
+    }
+
+    public function synList()
+    {
+        $team = [];
+        $getBuyer = buyer_by_id();
+        $getUnit = unit_by_id();
+        $getSeason = season_by_id();
+        $getCountry = country_by_id();
+        $getColor = material_color_by_id();
+        $buyer_team = login_user_team();
+
+        $view_po_action = auth()->user()->can("View Po Action");
+        $order_wise_po_list = auth()->user()->can("Order wise PO List");
+        $edit_po = auth()->user()->can("Edit Po");
+        $view_po = auth()->user()->can("View Po");
+        $po_costing = auth()->user()->can("PO Costing");
+        $po_details_costing = auth()->user()->can("PO Details Costing");
+        $po_syn = auth()->user()->can("PO Data Syn");
+        $queryStyle = DB::table("mr_style");
+        
+        $getStyle = $queryStyle->pluck("stl_no", "stl_id");
+
+        $queryOrder = DB::table("mr_order_entry")->select("order_id","mr_style_stl_id","order_code","mr_buyer_b_id","unit_id","created_by","order_qty")->where('mr_buyer_b_id', 68);
+        if (!auth()->user()->hasRole("Super Admin")) {
+            $queryOrder->whereIn("mr_buyer_b_id",auth()->user()->buyer_permissions());
+        }
+        $getOrder = $queryOrder->get()->keyBy("order_id");
+
+        $purchaseOrder = DB::table("mr_purchase_order")
+            ->select("mr_order_entry_order_id", "po_no", "po_qty", "remarks", "po_ex_fty", "po_delivery_country", "country_fob", "clr_id", "po_id", "sent_commercial", "po_status", "selling_fob")
+            ->where('po_ex_fty', '>', '2023-02-01')
+            ->get()
+            ->take(100);
+        $poFiles = DB::table('mr_po_file')
+            ->select('po_id', 'file')
+            ->latest('po_id')
+            ->distinct()
+            ->get()
+            ->keyBy('po_id');
+        $parser = new \Smalot\PdfParser\Parser();
+
+        $getPurchase = collect($purchaseOrder)
+            ->map(function ($q) use ($getOrder, $getStyle, $poFiles, $parser) {
+                $order = $getOrder[$q->mr_order_entry_order_id] ?? "";
+                if ($order != "") {
+                    $styleNo = $getStyle[$order->mr_style_stl_id] ?? "";
+                    if ($styleNo != "") {
+                        $p = (object) [];
+                        $p = (object) array_merge((array) $q, (array) $order);
+                        $p->stl_no = $styleNo;
+                        $p->agent_fob = $p->selling_fob;
+                        $p->order_sl = $p->order_id . $p->po_id;
+                        $fileInfo = $poFiles[$p->po_id]??'';
+                        if($fileInfo != ''){
+                            $filePath = 'https://erp.mbm.group'.$fileInfo->file;
+                            $pdf = $parser->parseFile($filePath);
+                            $pages = $pdf->getPages();
+                            $flag = 0;
+                            $p->type = 'regular';
+                            foreach ($pages as $key => $page) {
+                                if(strpos($page->getText(), 'PPK PO ') !== false){
+                                    $p->type = 'ppk';
+                                }
+                            }
+                            $summery = $this->poService->levisSummery($pages);
+                            if($summery['type'] == 'success' && $summery['value']['selling_fob'] != $p->selling_fob){
+                                $p->selling_fob = $summery['value']['selling_fob'];
+                                return $p;
+                            }
+                            
+                        }
+                    }
+                }
+            })
+            ->sortByDesc("order_sl");
+        $data = array_filter($getPurchase->toArray());
+        dd($data);
+        $orderPoQty = PurchaseOrder::orderWisePoQty();
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn("b_name", function ($data) use ($getBuyer) {
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? "";
+            })
+            ->addColumn("hr_unit_name", function ($data) use ($getUnit) {
+                return $getUnit[$data->unit_id]["hr_unit_short_name"] ?? "";
+            })
+            ->addColumn("po_color", function ($data) use ($getColor) {
+                return $getColor[$data->clr_id]->clr_name ?? "";
+            })
+            ->addColumn("po_country", function ($data) use ($getCountry) {
+                return $getCountry[$data->po_delivery_country]->cnt_name ?? "";
+                $remarks = $data->remarks ? "-" . $data->remarks : "";
+                return $country . $remarks;
+            })
+
+            ->editColumn("po_ex_fty", function ($data) {
+                return custom_date_format($data->po_ex_fty);
+            })
+            ->editColumn("country_fob", function ($data) {
+                return $data->agent_fob ?? 0;
+            })
+            ->addColumn("po_status", function ($data) use ($orderPoQty) {
+                $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
+                if ($totalPoQty == 0) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                } elseif ($totalPoQty != $data->order_qty) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order & PO Qty Mismatched, PO won\'t be transferred to planning!"><i class="lar la-times-circle text-red f-25"></i></a>';
+                } else {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
+                }
+            })
+            ->addColumn("type", function ($data) {
+                return 'regular';
+            })
+            ->addColumn("ship_status", function ($data) {
+                if($data->sent_commercial == 1 && $data->po_status == 0) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Sent Commercial"><i class="las la-check-circle text-green f-25"></i></a>';
+                } elseif ($data->sent_commercial == 2 && $data->po_status == 2) {
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Commercial return for Shipment Issue"><i class="lar la-times-circle text-red f-25"></i></a>';
+                }else{
+                    return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Sent to Commercial for shipment"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
+                }
+            })
+            
+            ->addColumn("hidden_action", function ($data) use ($orderPoQty,$view_po_action,$order_wise_po_list,$edit_po,$view_po,$po_costing,$po_details_costing, $poFiles, $po_syn) {
+                $return = '';
+                if ($order_wise_po_list) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/po-order?order_id=$data->order_id") .
+                        '" class="add-new dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-list icon-action"></i> Order wise PO List</a>';
+                }
+                $editClass = "disabled-color";
+                $editDisble = "disabled";
+                if ($data->sent_commercial != 1) {
+                    $editClass = "";
+                    $editDisble = "";
+                }
+                if ($edit_po) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/po/$data->po_id/edit") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text ' .
+                        $editClass .
+                        '"' .
+                        $editDisble .
+                        '><i class="ace-icon fa fa-pencil icon-color-edit bigger-120"></i>  Edit PO </a>';
+                }
+                $costClass = "disabled-color";
+                $costDisble = "disabled";
+                if ($data->sent_commercial != 1) {
+                    $costClass = "";
+                    $costDisble = "";
+                }
+                if ($po_costing) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/purchase-order-costing/$data->po_id") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text ' .
+                        $costClass .
+                        '"' .
+                        $costDisble .
+                        '><i class="las la-dollar-sign icon-action"></i> PO Costing</a>';
+                }
+                if ($view_po) {
+                    $return .=
+                        '<a href="' .
+                        url("merch/po-profile/$data->po_id") .
+                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> View PO</a>';
+                }
+                if ($po_syn) {
+                    $return .= '<a data-poid="'.$data->po_id.'" data-byrid="'.$data->mr_buyer_b_id.'" class="dropdown-item btn btn-md iq-header popover-text po_syn_data"><i class="las la-sync-alt icon-action"></i> PO Syn</a>';
+                }
+                $fileClass = "disabled-color";
+                $fileDisble = "disabled";
+                $file = $poFiles[$data->po_id]??'';
+                $filePath = url('merch/po');
+                $fileIcon = 'fa-file-pdf-o';
+                if ($file != '') {
+                    $fileExteEx = explode('.', $file->file);
+                    $fileEx = end($fileExteEx);
+                    if(in_array($fileEx, ['xlsx', 'xls', 'XLSX', 'XLS'])){
+                        $fileIcon = 'fa-file-excel-o';
+                    }else{
+                        $fileIcon = 'fa-file-pdf-o';
+                    }
+                    // $filePath = url($file->file);
+                    $filePath = 'https://erp.mbm.group/'.$file->file;
+                    $fileClass = "";
+                    $fileDisble = "";
+                }
+                $return .= '<a href='.$filePath.' target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
+                return $return;
+            })
+            ->rawColumns([
+                "order_code",
+                "order_ref_no",
+                "hr_unit_name",
+                "b_name",
+                "se_name",
+                "stl_no",
+                "order_qty",
+                "order_delivery_date",
+                "type",
+                "po_status",
+                "ship_status",
+                "hidden_action",
             ])
             ->make(true);
     }

@@ -25,7 +25,7 @@
 
                                         <div class="row fixed-a4-height">
                                             <div class="col mt-3">
-                                                <p>Date: <span style="text-transform: uppercase;">{{currentDate()}}</span></p>
+                                                <p>Date: <span style="text-transform: uppercase;">{{item[0].submission_date}}</span></p>
                                                 <br />
                                                 <p>To,</p>
                                                 <p style="text-transform: uppercase;">{{item[0]?item[0].forwarded_name:''}}</p>
@@ -92,9 +92,7 @@
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>
-                                                <br />
-                                                
-                                                <p>
+                                                <p style="margin-top: 10px;">
                                                     {{ item[0]?item[0].user_name:'' }}<br />
                                                     ({{ item[0]?item[0].designation_name:'' }})
                                                 </p>

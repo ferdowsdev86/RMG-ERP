@@ -49,7 +49,7 @@ class ReportBuilderController extends Controller
         $data['banks'] = $oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
-
+        $data['generator_name'] = auth()->user()->name;
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -275,6 +275,19 @@ class ReportBuilderController extends Controller
             }elseif ($input['report_type'] == 'export_monitoring') {
                 $data = $this->export_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'po_wise_ex_fty' || $input['report_type'] == 'po_wise_ex_bd') {
+                $data = $this->po_wise_export_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
@@ -1360,7 +1373,7 @@ class ReportBuilderController extends Controller
         $data->total_xbd = $buyers->sum('xbd');
         $data->buyer_total =  $data->total_dm + $data->total_xf + $data->total_xbd;
         $data->total_sfp = $buyers->sum('sfp');
-        $data->total_amount = $buyers->sum('total_amount');
+        $data->total_amount = number_format($buyers->sum('total_amount'),2,'.','');
         $data->buyers = $buyers;
         $data->run_time = date('l, F d Y').' '.date('h:i A');
         return  $data;
@@ -1471,6 +1484,62 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    public function po_wise_export_report($input)
+    {
+        $po_list = DB::table('mbmcomm.export_child_po_info as a')
+        ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+        ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+        // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+        ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
+        ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
+        ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->select(
+            'f.file_no','byr.b_shortname as buyer','b.bank_name as bank','e.invoice_no','e.elc_no',
+            DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
+            'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
+            DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
+            DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
+            DB::raw("REPLACE(FORMAT((a.value - (d.po_qty * a.unit_price)),2),',','') as excess_short_value"),
+            'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit'
+        )
+        ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
+            $q->whereIn('s.file_no_id',$input['file_no']);
+        })
+        ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
+            $q->whereIn('s.mr_buyer_b_id',$input['erp_buyers']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->where('s.lc_open_bank_id',$input['bank']);
+        })
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('a.production_unit_id',$input['unit']);
+        })
+        ->when($input['report_type'] == 'po_wise_ex_fty' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
+            $q->whereBetween('e.ex_factory_date',[$input['from_date'],$input['to_date']]);
+        })
+        ->when($input['report_type'] == 'po_wise_ex_bd' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
+            $q->whereBetween('e.vessel_sail',[$input['from_date'],$input['to_date']]);
+        })
+        ->when($input['report_type'] == 'po_wise_ex_fty',function($q){
+            $q->whereNotNull('e.ex_factory_date')
+            ->orderBy('e.ex_factory_date','asc');
+        })
+        ->when($input['report_type'] == 'po_wise_ex_bd',function($q){
+            $q->whereNotNull('e.vessel_sail')
+            ->orderBy('e.vessel_sail','asc');
+        })
+        ->orderBy('f.file_no','asc')
+        ->orderBy('e.invoice_no','asc')
+        ->get();
+        return $po_list;
     }
 
     public function fund_position_summary($input)
@@ -2519,29 +2588,6 @@ class ReportBuilderController extends Controller
         return $report;
 
     }
-    public function proceeds_realization_certificate($input)
-    {
-        $data = DB::table('mbmcomm.export_master as a')
-        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
-        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
-        ->select(
-            'a.elc_no',
-            'a.exp_no',
-            'a.exp_date',
-            'a.invoice_no',
-            'a.invoice_date',
-            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
-            'cbc.rim_value',
-            'cbc.rdt',
-            'cbm.bank_bill_no',
-        )
-        ->where('a.file_id', $input['file_id'])
-        ->get();
-
-        return $data;
-
-
-    }
 
     public function budgeting_and_forcasting_orders_report(Request $request)
     {
@@ -2553,7 +2599,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
-
+    
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {
@@ -4911,5 +4957,29 @@ class ReportBuilderController extends Controller
         });
 
         return response()->json($btb);
+    }
+
+    public function proceeds_realization_certificate($input)
+    {
+        $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as cbc', 'a.id', '=', 'cbc.export_master_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_master as cbm', 'cbc.cm_bank_advice_master_id', '=', 'cbm.id')
+        ->select(
+            'a.elc_no',
+            'a.exp_no',
+            'a.exp_date',
+            'a.invoice_no',
+            'a.invoice_date',
+            DB::raw("REPLACE(FORMAT(a.total_invoice_value,2),',','') as invoice_value"),
+            'cbc.rim_value',
+            'cbc.rdt',
+            'cbm.bank_bill_no',
+        )
+        ->where('a.file_id', $input['file_id'])
+        ->get();
+
+        return $data;
+
+
     }
 }

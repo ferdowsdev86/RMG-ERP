@@ -62,7 +62,7 @@ class Product extends Model
 
     public function suppliers()
     {
-        return $this->belongsToMany(Suppliers::class, 'products_supplier','product_id', 'supplier_id');
+        return $this->belongsToMany(Suppliers::class, 'pms.products_supplier','product_id', 'supplier_id');
     }
 
     public function brand()

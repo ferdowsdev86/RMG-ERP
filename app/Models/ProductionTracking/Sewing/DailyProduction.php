@@ -28,6 +28,7 @@ class DailyProduction extends Model
         'prod_qty',
         'mr_operation_type_id',
         'status',
+        'po_status',
         'washing_status',
         'created_by'
     ];

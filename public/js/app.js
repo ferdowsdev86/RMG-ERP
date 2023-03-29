@@ -188191,7 +188191,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-eye bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("View")])]), _vm._v(" "), parseInt(item.btb_status) === 0 ? _c("a", {
+        }, [_vm._v("View")])]), _vm._v(" "), _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             href: _vm.url + "/commercial/import/pi-revision/" + item.id,
@@ -188201,7 +188201,7 @@ var render = function render() {
           staticClass: "text-warning fa fa-pencil bigger-120"
         }), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v(" Revision")])]) : _vm._e(), _vm._v(" "), _c("a", {
+        }, [_vm._v(" Revision")])]), _vm._v(" "), _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             href: item.file_exists ? "/commercial/import/pi/pi_download/" + item.id : "#"

@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use DB, DataTables;
 
 class CategoryController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
@@ -28,7 +28,7 @@ class CategoryController extends Controller
             ['actions', 'actions', 'text-center']
         );
     }
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -49,7 +49,7 @@ class CategoryController extends Controller
             })
             ->where('is_fixed_asset', $is_fixed_asset)
             ->where('is_cwip', $is_cwip);
-            
+
             if (request()->ajax()) {
                 return Datatables::of($categories)
                 ->addIndexColumn()
@@ -59,7 +59,7 @@ class CategoryController extends Controller
                     foreach($category->departmentsList as $values){
                         $department .= '<a href="javascript:void(0)"><span class="m-1 badge badge-primary">'.(isset($values->department->hr_department_name)?$values->department->hr_department_name:'').'</span></a>';
                     }
-                    
+
                     return $department;
                 })
                 ->filterColumn('department', function ($query, $keyword) {
@@ -116,7 +116,7 @@ class CategoryController extends Controller
     {
         $title = 'Category Add';
 
-        $code = uniqueCode(7,'CT-','categories','id');
+        $code = uniqueCode(7,'CT-','pms.categories','id');
         $requisitions = RequisitionType::all();
         $departments = Department::all();
 
@@ -181,7 +181,7 @@ class CategoryController extends Controller
     public function show(Category $category)
     {
         try {
-            
+
             $category->parent_id = !$category->category?null:$category->category;
             $array=[];
             foreach($category->departmentsList as $key => $department){
@@ -267,7 +267,7 @@ class CategoryController extends Controller
             $departments=$request->hr_department_id;
             $category->department()->sync($departments);
 
-            
+
             $subCategories = Category::where('parent_id', $category->id)->get();
             $departments = CategoryDepartment::where('category_id', $category->id)->pluck('hr_department_id')->toArray();
             if(isset($subCategories[0])){

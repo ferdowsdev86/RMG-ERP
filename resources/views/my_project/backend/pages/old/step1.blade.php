@@ -1,5 +1,5 @@
 {{-- <div class="col-md-8 col-sm-10 mx-auto fromSection d-none" id="projectDeclare">
-   
+
     <div class="stepwizard col-md-offset-3 mb-3">
         <div class="stepwizard-row setup-panel">
           <div class="stepwizard-step">
@@ -105,7 +105,7 @@ $poRefNo=uniqueCode(14,$prefix,'projects','id');
 </div>
     @php
         $prefix='PR-'.date('y', strtotime(date('Y-m-d'))).'-SSG-';
-        $poRefNo=uniqueCode(14,$prefix,'projects','id');
+        $poRefNo=uniqueCode(14,$prefix,'pms.projects','id');
     @endphp
     <div class="form-row">
         <input type="hidden" name="indent_no" id="indentNo" class="form-control sectionInput" data-input="recommended" value="{{ $project?$project->indent_no:(old('indent_no')?old('indent_no'):$poRefNo) }}" readonly>
@@ -149,7 +149,7 @@ $poRefNo=uniqueCode(14,$prefix,'projects','id');
                             <div>
                                 <input type="hidden" name="scope_id[]" value="{{ $deliverable->id }}" />
                                 <input type="text" name="scope[]" class="form-control scopeName" placeholder="Phase Name" data-input="recommended" value="{{ $deliverable->name }}"/>
-                                
+
                             </div>
                         </li>
                     @endforeach
@@ -164,7 +164,7 @@ $poRefNo=uniqueCode(14,$prefix,'projects','id');
             </ul>
             <button type="button" class="btn btn-info btn-sm mb-3 float-right" title="Add New Phase" id="scopeAddBtn"><i class="las la-plus"></i>Add Phase</button>
         </div>
-        
+
         <div class="col-md-6 mb-3">
             <label for="itemsDimension"><strong>Project Total Budget (Value)</strong> <strong class="text-danger">*</strong></label>
             <input type="number" name="budget" id="budget" class="form-control sectionInput" value="{{ $project?$project->budget:'' }}" data-input="recommended">

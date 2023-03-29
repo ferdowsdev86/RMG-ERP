@@ -1480,7 +1480,9 @@ class BookingPiService
                                         $sg->booking_consumption = $sg->unit_consumption;
 
                                         $sg->pi_unit_price = number_format($sg->booking_price, 4, '.', '');
-                                        $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
+                                        // policy wise unit 
+                                        // $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
+                                        $sg->pi_price = 0;
                                         $sg->total_pi_price = number_format($sg->total_booking_price, 4, '.', '');
                                         $sg->pi_price_variation = $sg->pi_price - $sg->pi_unit_price;
                                         $sg->pi_qty = $sg->booking_qty;

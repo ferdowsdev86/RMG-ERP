@@ -26,7 +26,7 @@ class OnlineQuotationController extends Controller
             $supplier=Suppliers::findOrFail($supplierId);
             $title = 'Dear '.$supplier->name.' Please Submit Your Quotation Here';
             $prefix='QG-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $refNo=uniqueCode(14,$prefix,'quotations','id');
+            $refNo=uniqueCode(14,$prefix,'pms.quotations','id');
 
             $modal=Quotations::where([
                 'supplier_id'=>$supplierId,

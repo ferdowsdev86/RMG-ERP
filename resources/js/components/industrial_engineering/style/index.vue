@@ -32,7 +32,7 @@
                                             }}</a></td>
                                     </template>
                                     <template #item.smv_status="{ item }">
-                                        <td style="border: thin solid rgba(0,0,0,.12); text-align: center;"
+                                        <td style="border: thin solid rgba(0,0,0,.12); text-align: center; white-space: nowrap;"
                                             :class="(item.stl_smv == 0 || item.stl_smv == null) ? 'bg-danger' : 'bg-success'">
                                             {{ (item.stl_smv == 0 || item.stl_smv == null) ? 'Incomplete' : 'Complete' }}
                                         </td>

@@ -330690,7 +330690,8 @@ var render = function render() {
           "class": item.stl_smv == 0 || item.stl_smv == null ? "bg-danger" : "bg-success",
           staticStyle: {
             border: "thin solid rgba(0,0,0,.12)",
-            "text-align": "center"
+            "text-align": "center",
+            "white-space": "nowrap"
           }
         }, [_vm._v("\n                                        " + _vm._s(item.stl_smv == 0 || item.stl_smv == null ? "Incomplete" : "Complete") + "\n                                    ")])];
       }

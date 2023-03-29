@@ -1973,7 +1973,8 @@ class StyleController extends Controller
             // dd($request->localAgent);
 
             // Style Data Update
-            $style_record = Style::where("stl_id", $request->style_id)->update([
+            $style_record = Style::findOrFail($request->style_id);
+            $style_record->update([
                 "stl_type" => $stl_type,
                 "mr_buyer_b_id" => $request->b_id,
                 "local_agent" => $request->agent_id,

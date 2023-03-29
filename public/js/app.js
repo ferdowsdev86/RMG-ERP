@@ -92211,6 +92211,7 @@ __webpack_require__.r(__webpack_exports__);
       operation: null,
       selected_style_id: null,
       selectedIndex: null,
+      total_smv: null,
       loader: true,
       search: null,
       headers: [{
@@ -92290,9 +92291,18 @@ __webpack_require__.r(__webpack_exports__);
         // width: "60px",
         filterable: true,
         divider: true
-      }, {
-        text: "Status",
-        value: "styleStatus",
+      },
+      // {
+      //     text: "Status",
+      //     value: "styleStatus",
+      //     align: "center",
+      //     // width: "105px",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
+        text: "SMV Status",
+        value: "smv_status",
         align: "center",
         // width: "105px",
         filterable: true,
@@ -92356,6 +92366,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loader = true;
         this.selected_style_id = item.stl_id;
         this.selectedIndex = this.tableData.indexOf(item);
+        this.total_smv = item.stl_smv;
         axios.get("/industrial_engineering/style/get_operation_wise_smv", {
           params: {
             style_id: item.stl_id
@@ -92367,6 +92378,13 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
       }
+    },
+    calculate_total_smv: function calculate_total_smv() {
+      var total_smv = 0;
+      Object.values(this.operation).forEach(function (val) {
+        total_smv += val.opr_smv ? parseFloat(val.opr_smv) : 0;
+      });
+      this.total_smv = total_smv;
     },
     store_operation_cost: function store_operation_cost() {
       if (this.operation != null) {
@@ -330665,9 +330683,21 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.stl_smv == null ? 0 : item.stl_smv))])])];
       }
     }, {
-      key: "item.actions",
+      key: "item.smv_status",
       fn: function fn(_ref5) {
         var item = _ref5.item;
+        return [_c("td", {
+          "class": item.stl_smv == 0 || item.stl_smv == null ? "bg-danger" : "bg-success",
+          staticStyle: {
+            border: "thin solid rgba(0,0,0,.12)",
+            "text-align": "center"
+          }
+        }, [_vm._v("\n                                        " + _vm._s(item.stl_smv == 0 || item.stl_smv == null ? "Incomplete" : "Complete") + "\n                                    ")])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -330764,17 +330794,21 @@ var render = function render() {
     attrs: {
       id: "six"
     }
-  })])])])])])]) : _c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "justify-content": "space-around"
-    }
+  })])])])])])]) : _c("div", [_c("table", {
+    staticClass: "table table-bordered table-sm"
   }, _vm._l(Object.values(_vm.operation), function (opr, opr_i) {
-    return _c("div", {
-      key: opr_i,
-      staticClass: "col-6"
-    }, [_c("div", {
-      staticClass: "form-group has-float-label"
+    return _c("tr", {
+      key: opr_i
+    }, [_c("th", {
+      staticClass: "w-50",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                    " + _vm._s(opr.opr_name) + "\n                                ")]), _vm._v(" "), _c("th", {
+      staticClass: "w-50",
+      attrs: {
+        scope: "col"
+      }
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -330792,17 +330826,48 @@ var render = function render() {
         value: opr.opr_smv
       },
       on: {
-        input: function input($event) {
+        input: [function ($event) {
           if ($event.target.composing) return;
           _vm.$set(opr, "opr_smv", $event.target.value);
-        }
+        }, _vm.calculate_total_smv]
       }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "opr"
+    })])]);
+  }), 0), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "justify-content": "space-around"
+    }
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_smv,
+      expression: "total_smv"
+    }],
+    staticClass: "form-control text-center",
+    attrs: {
+      type: "number",
+      id: "total_smv",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_smv
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_smv = $event.target.value;
       }
-    }, [_vm._v(_vm._s(opr.opr_name))])])]);
-  }), 0)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_smv"
+    }
+  }, [_vm._v("Total SMV")])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

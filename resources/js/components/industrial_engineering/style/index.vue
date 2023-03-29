@@ -31,6 +31,12 @@
                                                 item.stl_smv == null ? 0 : item.stl_smv
                                             }}</a></td>
                                     </template>
+                                    <template #item.smv_status="{ item }">
+                                        <td style="border: thin solid rgba(0,0,0,.12); text-align: center;"
+                                            :class="(item.stl_smv == 0 || item.stl_smv == null) ? 'bg-danger' : 'bg-success'">
+                                            {{ (item.stl_smv == 0 || item.stl_smv == null) ? 'Incomplete' : 'Complete' }}
+                                        </td>
+                                    </template>
 
                                     <template v-slot:item.actions="{ item }">
                                         <div class="btn-group">
@@ -86,12 +92,26 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row" v-else style="justify-content: space-around;">
-                            <div class="col-6" v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
-                                <div class="form-group has-float-label">
-                                    <input type="number" v-model="opr.opr_smv" class="form-control" id="opr"
-                                        :placeholder="opr.opr_name + ' SMV'" />
-                                    <label for="opr">{{ opr.opr_name }}</label>
+                        <div v-else>
+                            <table class="table table-bordered table-sm">
+                                <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
+                                    <th scope="col" class="w-50">
+                                        {{ opr.opr_name }}
+                                    </th>
+                                    <th scope="col" class="w-50">
+                                        <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
+                                            class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'" />
+                                    </th>
+
+                                </tr>
+                            </table>
+                            <div class="row" style="justify-content: space-around;">
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="total_smv" class="form-control text-center"
+                                            id="total_smv" readonly />
+                                        <label for="total_smv">Total SMV</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -124,6 +144,7 @@ export default {
             operation: null,
             selected_style_id: null,
             selectedIndex: null,
+            total_smv: null,
             loader: true,
             search: null,
             headers: [
@@ -215,9 +236,17 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+                // {
+                //     text: "Status",
+                //     value: "styleStatus",
+                //     align: "center",
+                //     // width: "105px",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
-                    text: "Status",
-                    value: "styleStatus",
+                    text: "SMV Status",
+                    value: "smv_status",
                     align: "center",
                     // width: "105px",
                     filterable: true,
@@ -286,7 +315,7 @@ export default {
                 this.loader = true;
                 this.selected_style_id = item.stl_id;
                 this.selectedIndex = this.tableData.indexOf(item);
-
+                this.total_smv = item.stl_smv;
                 axios
                     .get(
                         "/industrial_engineering/style/get_operation_wise_smv",
@@ -305,6 +334,13 @@ export default {
             }
 
 
+        },
+        calculate_total_smv() {
+            let total_smv = 0;
+            Object.values(this.operation).forEach((val) => {
+                total_smv += val.opr_smv ? parseFloat(val.opr_smv) : 0;
+            });
+            this.total_smv = total_smv;
         },
         store_operation_cost() {
             if (this.operation != null) {

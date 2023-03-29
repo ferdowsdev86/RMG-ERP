@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\Style;
 
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Merch\Style;
+use App\User;
 use DB;
 
 
@@ -151,8 +154,13 @@ class StyleController extends Controller
     {
         try {
             $operation_and_cost = DB::table('mr_style_operation_n_cost as a')->leftJoin('mr_operation as b', 'a.mr_operation_opr_id', 'b.opr_id')->select('a.*', 'b.opr_name')->where('a.mr_style_stl_id', $request->style_id)->get();
+            $style_operation_smv = DB::table('mr_style_operation_smv')->where('mr_style_stl_id', $request->style_id)->get();
+
             $opr = [];
-            $operation = collect($operation_and_cost)->groupBy('opr_type');
+            $operation = collect($operation_and_cost)->map(function ($q) use ($style_operation_smv) {
+                $q->opr_smv = $style_operation_smv->where('mr_operation_opr_id', $q->mr_operation_opr_id)->first()->operation_smv ?? null;
+                return $q;
+            })->groupBy('opr_type');
             foreach ($operation as $key => $value) {
                 foreach ($value as $val) {
                     if ($key == 1 && $val->opr_name != 'Sewing') {
@@ -190,10 +198,19 @@ class StyleController extends Controller
                     ]
                 );
             }
-            DB::table('mr_style')->where('stl_id', $style_id)->update([
-                'stl_smv' => $total_smv
-            ]);
 
+            $stl = Style::findOrFail($style_id);
+            $stl->update(['stl_smv' => $total_smv]);
+            $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
+
+            $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
+            $notifyData['body'] = 'This is to inform you that Style No. <b>"' . $stl->stl_no . '"</b> SMV has been Updated by <b>' . auth()->user()->name . '</b>.';
+            $user = User::where("id", $stl->created_by)->first();
+            $user->notify(
+                (new NotifyWithEmail($notifyData))->delay(
+                    now()->addSeconds(2)
+                )
+            );
             DB::commit();
 
             $data['stl_smv'] = $total_smv;

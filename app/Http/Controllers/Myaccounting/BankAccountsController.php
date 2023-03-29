@@ -107,7 +107,7 @@ class BankAccountsController extends Controller
                             'object' => $bankAccount,
                             'table' => 'bank_accounts'
                         ])->render();
-                        
+
                         return $actions;
                     })
                     ->rawColumns(['status', 'actions'])
@@ -127,7 +127,7 @@ class BankAccountsController extends Controller
     {
         $data = [
             'title' => 'New Bank Account',
-            'code' => uniqueCodeWithoutPrefix(2,'bank_accounts','code'),
+            'code' => uniqueCodeWithoutPrefix(2,'pms.bank_accounts','code'),
             'banks' => BankAccount::groupBy('bank_name')->pluck('bank_name')->toArray(),
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'accountDefaultSettings' => accountDefaultSettings(),
@@ -181,7 +181,7 @@ class BankAccountsController extends Controller
             if(!isset($parentGroup->id)){
                 $parentGroup = AccountGroup::create([
                     'parent_id' => $parent->id,
-                    'code' => uniqueCodeWithoutPrefix(4,'account_groups','id'),
+                    'code' => uniqueCodeWithoutPrefix(4,'pms.account_groups','id'),
                     'name' => trim(bankAccountTypes()[$bank_account->type]['name']),
                     'account_class_id' => $parent->account_class_id,
                 ]);
@@ -194,7 +194,7 @@ class BankAccountsController extends Controller
             if(!isset($group->id)){
                 $group = AccountGroup::create([
                     'parent_id' => $parentGroup->id,
-                    'code' => uniqueCodeWithoutPrefix(4,'account_groups','id'),
+                    'code' => uniqueCodeWithoutPrefix(4,'pms.account_groups','id'),
                     'name' => $bank_account->bank_name,
                     'account_class_id' => $parentGroup->account_class_id,
                 ]);
@@ -208,7 +208,7 @@ class BankAccountsController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -239,7 +239,7 @@ class BankAccountsController extends Controller
             'ledger_name' => ['required'],
             'ledger_type' => ['required'],
             'opening_balance' => ['required'],
-            
+
             'currency_id' => ['required'],
         ]);
 

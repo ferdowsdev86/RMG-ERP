@@ -29,7 +29,7 @@ class CategoryImport implements ToCollection, WithStartRow, WithHeadingRow,WithV
             $parentCategory = Category::where('name', $values['parent_category'])->first();
 
             $category = Category::create([
-                'code' => uniqueCode(7,'CT-','categories','id'),
+                'code' => uniqueCode(7,'CT-','pms.categories','id'),
                 'name' => $values['name'],
                 'type' => $values['type'],
                 'parent_id' => (isset($parentCategory->id) ? $parentCategory->id : 0),

@@ -105,7 +105,7 @@
           <li>
               <a href="{{ url('/pms') }}" class="iq-waves-effect" data-toggle="tooltip"
                  data-placement="top" title="PMS"
-                 data-original-title="PMS"><i class="las la-luggage-cart"></i><span>PMS</span></a>
+                 data-original-title="PMS"><i class="las la-luggage-cart"></i><span>Purchase</span></a>
           </li>
           @endif
 

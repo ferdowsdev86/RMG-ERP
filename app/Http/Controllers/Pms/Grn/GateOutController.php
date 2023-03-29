@@ -42,7 +42,7 @@ class GateOutController extends Controller
 
 
             $prefix = 'GO-'.date('y', strtotime(date('Y-m-d'))).'-'.($purchaseOrder->Unit->hr_unit_short_name).'-';
-            $batch = uniqueCode(18,$prefix,'purchase_return_gate_outs','id');
+            $batch = uniqueCode(18,$prefix,'pms.purchase_return_gate_outs','id');
 
             $data = [
                 'title' => 'Gate Out',

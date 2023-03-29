@@ -69,14 +69,19 @@ class Kernel extends ConsoleKernel
         $schedule->command('ora:syn-stl-ord')
             ->dailyAt('7:15');
         $schedule->command('ora:syn-stl-ord')
+            ->dailyAt('10:15');
+        $schedule->command('ora:syn-stl-ord')
             ->dailyAt('14:15');
+        
         $schedule->command('ora:syn-po')
             ->dailyAt('7:20');
+        $schedule->command('ora:syn-po')
+            ->dailyAt('10:20');
         $schedule->command('ora:syn-po')
             ->dailyAt('14:20');
         // device syn
         $schedule->command('attendance:device_syn')
-                ->everyMinute();
+                ->everyTwoMinutes();
 
 
         // $schedule->command('oracle:import-production-infos')

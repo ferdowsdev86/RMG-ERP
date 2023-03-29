@@ -78908,16 +78908,28 @@ __webpack_require__.r(__webpack_exports__);
         return parseInt(total) + parseInt(size.output_qty ? size.output_qty : 0);
       }, 0);
       this.fields.status == 'Out' ? this.currentIndex.out_qty = this.totalOutputQty : this.currentIndex.in_qty = this.totalOutputQty;
-      this.calculateTotal(this.productionData, this.currentIndex);
+      // this.calculateTotal(this.productionData,this.currentIndex);
       this.currentIndex.po_status = this.fields.status == 'Out' ? this.currentIndex.out_qty > 0 ? '1' : '0' : this.currentIndex.in_qty > 0 ? '1' : '0';
-      console.log(this.currentIndex.po_status);
+      this.fields.status == 'Out' ? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty : this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+      this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
+        return parseInt(total) + parseInt(value.in_qty);
+      }, 0);
+      this.productionData['out_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
+        return parseInt(total) + parseInt(value.out_qty);
+      }, 0);
     },
     sizeQtyStatus: function sizeQtyStatus(prd_data, pro) {
       this.currentIndex = pro;
       this.productionData = prd_data;
-      this.calculateTotal(this.productionData, this.currentIndex);
+      // this.calculateTotal(this.productionData,this.currentIndex);
       pro.po_status = this.fields.status == 'Out' ? pro.out_qty > 0 ? '2' : '0' : pro.in_qty > 0 ? '2' : '0';
-      console.log(pro.po_status);
+      this.fields.status == 'Out' ? pro.wp = pro.wpInQty - pro.out_qty : pro.wp = pro.in_qty - pro.out_qty;
+      this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
+        return parseInt(total) + parseInt(value.in_qty);
+      }, 0);
+      this.productionData['out_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
+        return parseInt(total) + parseInt(value.out_qty);
+      }, 0);
     }
   }
 });

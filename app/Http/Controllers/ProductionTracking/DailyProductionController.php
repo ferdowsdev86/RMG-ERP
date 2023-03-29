@@ -97,14 +97,29 @@ class DailyProductionController extends Controller
                 // }
 
                 //$status==='Out'? $p->wp = $this->getWpCalculation($productionDate,$p->po_id,$status,$p->out_qty) : $p->wp = (int) $p->in_qty - (int) $p->out_qty;
+                // if($status==='Out')
+                // {
+                // $p->wp = $this->getWpCalculation($productionDate,$p->po_id,$status,$p->out_qty);
+                // }
+                // if($status==='In')
+                // {
+                // $p->wp = (int) $p->in_qty - (int) $p->out_qty;
+                // }
+
                 if($status==='Out')
                 {
-                $p->wp = $this->getWpCalculation($productionDate,$p->po_id,$status,$p->out_qty);
+                $p->wpInQty = DB::table('daily_productions as p')
+                ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
+                ->where(['p.status'=>'In', 'dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id])
+                ->sum('prod_qty');
+                $p->wp = (int) $p->wpInQty -  $p->out_qty;
                 }
                 if($status==='In')
                 {
-                $p->wp = (int) $p->in_qty - (int) $p->out_qty;
+                $p->wpInQty = $p->in_qty;  
+                $p->wp =  $p->in_qty - $p->out_qty;
                 }
+
                 $prodQty = $poWiseProd[$p->po_id]??0;
                 $p->remaining_qty = $p->clr_qty - $prodQty;
                 $p->washing_status = $pro->where('status', 'In')->pluck('washing_status')->first()??'';
@@ -190,6 +205,7 @@ class DailyProductionController extends Controller
 
     public function getPo(Request $request)
     {
+        // dd($request);
         $data['type'] = 'success';
         try {
             // dd($request->all());
@@ -201,11 +217,21 @@ class DailyProductionController extends Controller
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             $getPoIds = [];
-            if((int)$oprId == 2 || (int)$oprId == 3){
-                if((int)$oprId == 2){
-                    $operaId = 1;
-                }else{
-                    $operaId = 2;
+            if((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9){
+                if((int)$oprId == 2)
+                {
+                    $operaId = [1];
+                }
+                elseif((int)$oprId == 9)
+                {
+                    $operaId = [2];
+                }
+                elseif((int)$oprId == 3)
+                {
+                    $operaId = [9,2];
+                }
+                else{
+                    $operaId = [2];
                 }
                 $getPoIds = $this->getProductionPo($request['input'], $operaId);
             }
@@ -217,13 +243,14 @@ class DailyProductionController extends Controller
                 ->where('o.unit_id', $unitId);
             if((int)$oprId == 1){
                 $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
-            }elseif((int)$oprId == 2){
+            }elseif((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9 ){
                 $query->whereIn('p.po_id', $getPoIds);
             }
             if($poIds != ''){
                 $query->whereNotIn('p.po_id', $poIds);
             }
             $getPo = $query->get();
+          
             $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId,$status){
                 $q->clr_name = $color[$q->clr_id]->clr_name;
                 $q->country_name = $country[$q->po_delivery_country]->cnt_name;
@@ -255,11 +282,17 @@ class DailyProductionController extends Controller
             ->where(['hr_unit_id'=>$value['unit_id'], 'production_date'=>$value['production_date']])
             ->where('opr_id', $oprId)
             ->pluck('id');*/
-        return DB::table('daily_productions as p')
-            ->select('po_id')
-            ->where('p.mr_operation_type_id', $oprId)
-            ->whereNotIn('p.mr_operation_type_id', [$value['opr_id']])
-            ->pluck('po_id');
+           // dd($value['opr_id']);
+            $query = DB::table('daily_productions as p')
+            ->leftJoin('mr_po_operation_n_cost as o', 'o.id', 'p.po_id')
+            ->select('p.po_id','o.mr_operation_opr_id')
+            ->when($value['opr_id'] == 9, function ($q) {
+                return $q->where('o.mr_operation_opr_id', 9);
+            })
+           ->whereIn('p.mr_operation_type_id', $oprId)
+           ->whereNotIn('p.mr_operation_type_id', [$value['opr_id']]);
+           return $query->pluck('p.po_id');
+
     }
 
     public function getPoSize($poId,$productionId,$status)

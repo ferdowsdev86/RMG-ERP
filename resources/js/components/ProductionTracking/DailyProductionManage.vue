@@ -46,7 +46,7 @@
                             </div>
                             <div class="col pb-0"></div>
                        </div>
-                    </p>
+                    </p >
                 </div>
             </div>
             <hr>
@@ -200,7 +200,7 @@
                                                         <td v-else>
                                                             <input type="number" v-model="pro.out_qty" class="form-control" step="any" disabled> 
                                                         </td>
-                                                        <td>{{ pro.wp }}</td>
+                                                        <td>{{pro.wp}}</td>
                                                     </tr>
                                                     
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -361,7 +361,7 @@
                                                  <tr>
                                             <th scope="col" class="text-center">Size</th>
                                             <th scope="col" class="text-center">PO Qty</th>
-                                            <th scope="col"  >QTY</th>
+                                            <th scope="col" >QTY</th>
                                                 </tr>
                                                 </thead>
                                 	     <tbody>
@@ -438,8 +438,7 @@ export default {
             po_size: [],
             currentIndex:'',
             productionData:'',
-            totalOutputQty:''
-
+            totalOutputQty:'',
         }
     },
     computed:{
@@ -667,8 +666,6 @@ export default {
             this.productionData = prd_data;
 
             this.totalQtyCalculate();
-           
-         
             $("#sizeQtyDialog").modal("show");
             // axios.post(this.url+'/production-tracking/daily-production-size-qty', {po_id:pro.po_id})
             //     .then(response => {
@@ -681,18 +678,25 @@ export default {
         {
              this.totalOutputQty = Object.values(this.po_size).reduce((total, size) => parseInt(total) + parseInt(size.output_qty?size.output_qty:0), 0);
              this.fields.status=='Out'?this.currentIndex.out_qty = this.totalOutputQty:this.currentIndex.in_qty = this.totalOutputQty;
-             this.calculateTotal(this.productionData,this.currentIndex);
+            // this.calculateTotal(this.productionData,this.currentIndex);
              this.currentIndex.po_status =  this.fields.status=='Out'?this.currentIndex.out_qty>0?'1':'0':this.currentIndex.in_qty>0?'1':'0';
-             console.log( this.currentIndex.po_status);
-            },
+             this.fields.status=='Out'? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty: this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+             this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.in_qty), 0);  
+             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.out_qty), 0);  
+          
+         },
         sizeQtyStatus(prd_data,pro)
         { 
             this.currentIndex = pro;
             this.productionData = prd_data;
-            this.calculateTotal(this.productionData,this.currentIndex);
+           // this.calculateTotal(this.productionData,this.currentIndex);
             pro.po_status =  this.fields.status=='Out'? pro.out_qty>0?'2':'0' : pro.in_qty>0?'2':'0';
-            console.log(pro.po_status);
-        }
+            this.fields.status=='Out'? pro.wp = pro.wpInQty - pro.out_qty: pro.wp = pro.in_qty - pro.out_qty; 
+            this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.in_qty), 0);  
+            this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.out_qty), 0);  
+           
+        },
+       
     }
 }
 </script>

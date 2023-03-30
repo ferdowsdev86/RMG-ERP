@@ -83,8 +83,6 @@
                                                 <br />
                                                 <br />
                                                 <br />
-                                                <br />
-
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>

@@ -156,6 +156,7 @@ class InsuranceSubmissionController extends Controller
                 'is.date as submission_date'
             )
             ->where('a.insurance_submit_id', $id)
+            ->orderBy('a.id','asc')
             ->get();
       
         return response()->json($data);

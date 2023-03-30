@@ -62,9 +62,10 @@
                                     </v-select>
                                     <v-select
                                         v-else-if="
-                                            fields.report_type ===
-                                            'btb_certificate'||
+                                            fields.report_type === 'btb_certificate' ||
                                             fields.report_type === 'Shipping_Guarantee_Submission'
+
+
                                         "
                                         v-model="fields.file_no"
                                         :options="attributes.erp_files"
@@ -79,7 +80,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -187,6 +188,7 @@
                                 fields.report_type !== 'budgeting_and_forcasting' &&
                                 fields.report_type !== 'import_vat_return'&&
                                 fields.report_type !== 'canada_customs_invoice' &&
+                                fields.report_type !== 'file_wise_export_monitoring' &&
                                 fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !==
                                     'export_monitoring'
                             "
@@ -221,7 +223,7 @@
                                     ></v-select>
 
                                     <v-select
-                                        v-else-if="fields.report_type === 'import_monitoring'
+                                        v-else-if="fields.report_type === 'import_monitoring' || fields.report_type === 'export_history'
                                         "
                                         v-model="fields.bank" multiple
                                         :options="attributes.erp_banks"
@@ -243,25 +245,37 @@
                             </div>
                         </div>
                         <!-- End :: File No. Select Box -->
-
-                        <!-- Start :: Supplier Select Box -->
-                        <!-- <div class="row">
+                        
+                        <!-- Start :: Invoice No. Select Box -->
+                        <div class="row" v-if="fields.report_type === 'export_history'">
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('supplier', 'click')"
-                                    @mouseover="openNav('supplier', 'mouseover')"
-                                    @mouseleave="openNav('supplier', 'mouseleave')">
-                                    Supplier
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('export_invoice', 'click')"
+                                    @mouseover="openNav('export_invoice', 'mouseover')"
+                                    @mouseleave="openNav('export_invoice', 'mouseleave')"
+                                >
+                                    Invoice No.
                                 </button>
                             </div>
-                            <div class="col-sm-9 input-col">
-                              <div class="form-group has-float-label"  v-if="showAttributes.supplier.show">
-                                  <input type="text" v-model="fields.supplier"
-                                      class="form-control" id="supplier" placeholder="Enter Supplier"
-                                      autocomplete="off" />
-                              </div>
+                            <div class="col-sm-9 input-col z-index-1">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="showAttributes.export_invoice.show"
+                                >
+                                <input type="text" class="form-control" v-model="fields.export_invoices" />
+                                    <!-- <v-select
+                                        v-model="fields.export_invoices" multiple
+                                        :options="export_invoices" @search="onSearchExportInvoice"
+                                        label="invoice_no"
+                                        :reduce="(invoice) => invoice.id"
+                                        placeholder="Search Invoices..."
+                                    ></v-select> -->
+                                </div>
                             </div>
-                        </div> -->
-                        <!-- End :: Buyer Select Box -->
+                        </div>
+                        <!-- End :: Invoice No. Select Box -->
+
                     </div>
 
                     <!-- Left Side End:: Search Input Fileds -->
@@ -361,7 +375,7 @@
                                 <label for="unit"> Unit </label>
                             </div>
                             <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd'"
+                                v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'export_history'"
                             >
                                 <v-select
                                     v-model="fields.erp_buyers" multiple
@@ -396,10 +410,8 @@
                                 ></v-select>
                                 <label for="item"> Item </label>
                             </div>
-                            <div
-                                class="form-group has-float-label select-search-group"
-                                v-if="supplierSection"
-                            >
+                            <div class="form-group has-float-label select-search-group"
+                                v-if="supplierSection">
                                 <v-select
                                     v-model="fields.supplier"
                                     multiple
@@ -408,17 +420,14 @@
                                     :options="suppliers"
                                     label="cod" id="supplier"
                                     :reduce="(supplier) => supplier.cod"
-                                    placeholder="Type To Search Supplier ..."
-                                >
-                                    <template slot="no-options"
-                                        >Type To Search Supplier ...</template
-                                    >
+                                    placeholder="Type To Search Supplier ...">
+                                    <template slot="no-options">Type To Search Supplier ...</template>
                                 </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
 
                             <div
-                                class="form-group has-float-label select-search-group has-required"
+                                class="form-group has-float-label select-search-group" :class="fields.report_type !== 'file_wise_export_monitoring' ? ' has-required' : ''"
                                 v-if="
                                     fields.report_type ===
                                         'certificate_of_origin' ||
@@ -429,7 +438,7 @@
                                     fields.report_type === 'canada_customs_invoice' ||
                                     fields.report_type ===
                                         'manufacturers_decleration' ||
-                                    fields.report_type === 'ldc'
+                                    fields.report_type === 'ldc' || fields.report_type === 'file_wise_export_monitoring'
                                 "
                             >
                                 <v-select
@@ -553,7 +562,7 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
-                                && fields.report_type !== 'export_monitoring'
+                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
                                 "
                             >
                                 <div class="col">
@@ -703,15 +712,79 @@
                                         </div>
                                     </div>
                                 </div>
+<<<<<<< HEAD
                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
+=======
                                 <div class="col">
-
-                                </div>
-                                <div class="col">
-
+                                    <div class="form-group has-float-label has-required">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_month_year" @change="setToMonthDate"
+                                            class="report_date datepicker form-control"
+                                            id="to_month_year"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_month_year"
+                                            >To Date</label
+                                        >
+                                    </div>
                                 </div>
                             </div>
+                            <!-- <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
+>>>>>>> f4f03e337cf2fbc4ae49852c87cd5dea7e205172
+                                <div class="col">
 
+                                </div>
+                                <div class="col">
+
+                                </div>
+                            </div> -->
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history'">
+                                <v-select v-model="export_dates_checked" multiple @input="setExportSearchDates"
+                                    :options="export_search_dates" label="key"
+                                    :reduce="
+                                        (dates) => dates.value
+                                    " id="dates"
+                                    placeholder="Choose Dates..."
+                                ></v-select>
+                                <label for="dates">Dates</label>
+                            </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'export_history'">
+                                <template v-for="(dates,i) in fields.export_search_dates">
+                                    <div class="col-md-12" :key="i">
+                                        <div class="row">
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.from_value"
+                                                        @change="setExportFromDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.from_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.from_value">{{ dates.from_key }}</label>
+                                                </div>
+                                            </div>
+                                            <div class="col py-0">
+                                                <div class="form-group has-float-label">
+                                                    <input
+                                                        type="date"
+                                                        v-model="dates.to_value"
+                                                        @change="setExportToDate(i)"
+                                                        class="report_date datepicker form-control"
+                                                        :id="dates.to_value"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label :for="dates.to_value">{{ dates.to_key }}</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
                             <div class="column_section" v-if="columnSection">
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
@@ -884,8 +957,7 @@
                 :attributes="attributes"
                 :fields="fields"
                 :availcolumn="availableColumn"
-                v-if="reportShow"
-            >
+                v-if="reportShow">
             </router-view>
         </div>
     </div>
@@ -924,6 +996,7 @@ export default {
                 file_no: { show: false },
                 supplier: { show: false },
                 bank: { show: false },
+                export_invoice: { show: false },
             },
             files: [],
             suppliers: [],
@@ -931,6 +1004,7 @@ export default {
             dialog:false,
             filter_lc_no: "",
             items:[{key:'Fabric',value:'FAB'},{key:'Accessories',value:'ACC'},{key:'Fabric & Accessories',value:'FAB & ACC'}],
+            export_invoices:[],
             fields: {
                 preference_criterion: null,
                 report_type: "import_bill_due_monitoring",
@@ -954,6 +1028,7 @@ export default {
                 date_type: "year",
                 item:"",
                 lc_app_type: 0,
+                export_invoices:"",
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -970,11 +1045,27 @@ export default {
                     { sl: 13, name: "up" },
                     { sl: 14, name: "due_date" },
                 ],
+                export_search_dates:[],
                 monitoring_type:"",
                 delivery_date:"",
                 lc_type: "",
                 freight: "",
             },
+            export_dates_checked:[],
+            export_search_dates:[
+                {key:'Invoice Date',value:'invoice_date'},
+                {key:'Exp Date',value:'exp_date'},
+                {key:'Ex Factory Date',value:'ex_factory_date'},
+                {key:'Vsl Sail',value:'vessel_sail'},
+                {key:'Shipping Bill Date',value:'shipping_bill_date'},
+                {key:'Staffing Date',value:'staffing_date'},
+                {key:'Vsl Berth',value:'vessel_berth'},
+                {key:'Doc Sub To Buyer',value:'doc_sub_buyer_date'},
+                {key:'Bl Surrender Date',value:'bl_surrender_date'},
+                {key:'Payment Sub Date',value:'payment_inv_sd_date'},
+                {key:'Bank Sub Date',value:'bank_sub_date'},
+                {key:'RDT',value:'rdt'}
+            ],
             availableColumn: [
                 { sl: 1, name: "file_no" },
                 { sl: 2, name: "import_l_c_number" },
@@ -1009,6 +1100,8 @@ export default {
 
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export Monitoring", value: "export_monitoring" },
+                { key: "Export History", value: "export_history" },
+                { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
                 {
@@ -1174,7 +1267,17 @@ export default {
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
-
+        setExportSearchDates(){
+            this.fields.export_search_dates = [];
+            Object.values(this.export_dates_checked).forEach((item) => {
+                let date = this.export_search_dates.filter((date) => {
+                        return (date.value === item);
+                    })[0];
+                let from_date_key = 'From '+date.key;
+                let to_date_key = 'To '+date.key;
+                this.fields.export_search_dates.push({search_key:date.value,from_key:from_date_key,to_key:to_date_key,from_value:'',to_value:''});
+            });
+        },
         filter() {
             let data = $.param(this.fields);
             let flag = true;
@@ -1190,7 +1293,7 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "proceeds_realization_certificate") {
+            if (this.fields.report_type === "proceeds_realization_certificate" || this.fields.report_type === 'file_wise_export_monitoring') {
                 if (!this.fields.file_id) {
                     flag = false;
                     $.notify("File Field Is Required!", "error");
@@ -1698,6 +1801,76 @@ export default {
             {
                 this.columnSection = false;
             }
+            if(this.fields.report_type ==='file_wise_export_monitoring')
+            {
+                this.columnSection = false;
+            }
+            if(this.fields.report_type ==='export_history')
+            {
+                this.columnSection = true;
+                this.availableColumn = [
+                        { sl: 1, name: "file_no" },
+                        { sl: 2, name: "buyer" },
+                        { sl: 3, name: "bank" },
+                        { sl: 4, name: "invoice_no" },
+                        { sl: 5, name: "invoice_date" },
+                        { sl: 6, name: "exp_no" },
+                        { sl: 7, name: "exp_date" },
+                        { sl: 8, name: "elc_no" },
+                        { sl: 9, name: "item" },
+                        { sl: 10, name: "garment_description" },
+                        { sl: 11, name: "fabric_description" },
+                        { sl: 12, name: "hs_code" },
+                        { sl: 13, name: "pkg" },
+                        { sl: 14, name: "cbm" },
+                        { sl: 15, name: "gross_weight" },
+                        { sl: 16, name: "net_weight" },
+                        { sl: 17, name: "qty" },
+                        { sl: 18, name: "value" },
+                        { sl: 19, name: "shipping_mode" },
+                        { sl: 20, name: "destination" },
+                        { sl: 21, name: "ex_factory_date" },
+                        { sl: 22, name: "vessel_sail" },
+                        { sl: 23, name: "staffing_date" },
+                        { sl: 24, name: "eta_bd" },
+                        { sl: 25, name: "etd_bd" },
+                        { sl: 26, name: "mother_vessel" },
+                        { sl: 27, name: "feeder_vessel" },
+                        { sl: 28, name: "forwarder_name" },
+                        { sl: 29, name: "shipping_company" },
+                        { sl: 30, name: "examine_date" },
+                        { sl: 31, name: "assessment_date" },
+                        { sl: 32, name: "bl_no" },
+                        { sl: 33, name: "bl_date" },
+                        { sl: 34, name: "feeder_mode" },
+                        { sl: 35, name: "hub" },
+                        { sl: 36, name: "etd_hub" },
+                        { sl: 37, name: "eta_dest" },
+                        { sl: 38, name: "cus_noting" },
+                        { sl: 39, name: "vessel_berth" },
+                        { sl: 40, name: "ship_bill_no" },
+                        { sl: 41, name: "ship_bill_date" },
+                        { sl: 42, name: "fcr_no" },
+                        { sl: 43, name: "fcr_date" },
+                        { sl: 44, name: "courier_no" },
+                        { sl: 45, name: "courier_date" },
+                        { sl: 46, name: "doc_sub_to_buyer" },
+                        { sl: 47, name: "payment_sub_date" },
+                        { sl: 48, name: "bl_surrender_date" },
+                        { sl: 49, name: "bank_sub_date" },
+                        { sl: 50, name: "bank_bill_no" },
+                        { sl: 51, name: "statement_date" },
+                        { sl: 52, name: "insurance_charge" },
+                        { sl: 53, name: "ram" },
+                        { sl: 54, name: "fc_amount" },
+                        { sl: 55, name: "cd_amount" },
+                        { sl: 56, name: "fcy_amount" },
+                        { sl: 57, name: "fcc_charge" },
+                        { sl: 58, name: "ex_rate" },
+                        { sl: 59, name: "rdt" },
+                    ];
+                this.fields.columns = this.availableColumn;
+            }
             if(this.fields.report_type ==='po_wise_ex_fty' || this.fields.report_type ==='po_wise_ex_bd')
             {
                 this.columnSection = true;
@@ -1744,6 +1917,21 @@ export default {
                         "To date must be greater than or equal from date",
                         "error"
                     );
+                }
+            }
+        },
+        setExportFromDate(i) {
+            if (this.fields.export_search_dates[i].from_value) {
+                this.fields.export_search_dates[i].to_value = this.fields.export_search_dates[i].from_value;
+            }
+        },
+        setExportToDate(i) {
+            if (this.fields.export_search_dates[i].from_value && this.fields.export_search_dates[i].to_value) {
+                if (
+                    Date.parse(this.fields.export_search_dates[i].to_value) <
+                    Date.parse(this.fields.export_search_dates[i].from_value)
+                ) {
+                    $.notify(`${fields.export_search_dates[i].to_key} must be greater than or equal ${fields.export_search_dates[i].from_key}`,"error");
                 }
             }
         },
@@ -1854,6 +2042,7 @@ export default {
             }
 
         },
+
         onSearchFile(search, loading) {
             loading(true);
             let type = "eoracle";

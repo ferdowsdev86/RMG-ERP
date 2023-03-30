@@ -950,6 +950,7 @@ class InitialInventoryController extends Controller
                         'tex_name' => $pi->tex_name ?? null,
                         'length' => $pi->size_length ?? null,
                         'size_name' => $pi->mr_product_size_name ?? null,
+                        'pi_no' => $pi->pi_no ?? null,
 
                     ];
                     $size_data[] = $pi_info;
@@ -965,6 +966,7 @@ class InitialInventoryController extends Controller
                     ->leftJoin('mr_tape_color as t', 'zd.tape_id', 't.id')
                     ->leftJoin('mr_product_size as si', 'zd.mr_product_size_id', 'si.id')
                     ->leftJoin('uom', 'zd.uom', 'uom.id')
+                    ->leftJoin('cm_pi_master as pim', 'zd.cm_pi_master_id', 'pim.id')
                     ->whereIn('zd.import_child_item_details_id', collect($items)->pluck('import_child_details_id')->all())
                     ->select(
                         'zd.*',
@@ -975,7 +977,8 @@ class InitialInventoryController extends Controller
                         'tx.tex_name',
                         'tx.length',
                         //'acc.receive_qty',
-                        'si.mr_product_pallete_name as size_name'
+                        'si.mr_product_pallete_name as size_name',
+                        'pim.pi_no'
                     )
                     ->get();
             }

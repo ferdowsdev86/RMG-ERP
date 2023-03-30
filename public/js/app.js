@@ -309238,6 +309238,7 @@ var render = function render() {
         display: "table"
       }
     }, [_vm._m(1, true), _vm._v(" "), _c("tbody", [_vm._l(item.size_details, function (d, dk) {
+      var _d$tape$0$sizes$0$pi_;
       return [_c("tr", {
         key: dk,
         staticClass: "sticky-heading-2"
@@ -309249,7 +309250,7 @@ var render = function render() {
         attrs: {
           colspan: "7"
         }
-      }, [item.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(d.clr_name) + " | " + _vm._s(d.pc_nine))]) : _c("span", [_vm._v(_vm._s(d.clr_name))])])]), _vm._v(" "), _vm._l(d.tape, function (t, tk) {
+      }, [item.mr_buyer_b_id === "68" ? _c("span", [_vm._v(_vm._s(d.clr_name) + " | " + _vm._s(d.pc_nine))]) : _c("span", [_vm._v(_vm._s(d.clr_name))]), _vm._v(" | PI NO: " + _vm._s((_d$tape$0$sizes$0$pi_ = d.tape[0].sizes[0].pi_no) !== null && _d$tape$0$sizes$0$pi_ !== void 0 ? _d$tape$0$sizes$0$pi_ : null))])]), _vm._v(" "), _vm._l(d.tape, function (t, tk) {
         return [_vm._l(t.sizes, function (s, sk) {
           return [_c("tr", {
             key: dk + "_" + tk + "_" + sk

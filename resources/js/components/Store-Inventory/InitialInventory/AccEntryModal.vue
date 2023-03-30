@@ -82,7 +82,7 @@
                                                 <tbody>
                                                     <template v-for="(d,dk) in item.size_details">
                                                         <tr :key="dk" class="sticky-heading-2">
-                                                            <td colspan="7" style="vertical-align: top !important;baclground:#ceebee;"> <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> </td>
+                                                            <td colspan="7" style="vertical-align: top !important;baclground:#ceebee;"> <span v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine }}</span> <span v-else>{{ d.clr_name }}</span> | PI NO: {{d.tape[0].sizes[0].pi_no ?? null }}</td>
                                                         </tr>
                                                         <template v-for="(t, tk) in d.tape">
                                                             <template v-for="(s, sk) in t.sizes">

@@ -26,23 +26,23 @@ class ChartOfAccountsController extends Controller
                     '101999' => "Capital Work In Progress (CWIP)",
                 ],
                 '10100' => [
-                    '101000' => "Land & Land Developments", 
-                    '101005' => "Land & Land Developments (Revaluation)", 
-                    '101010' => "Building and Developments- Factory/School", 
-                    '101015' => "Building and Developments- Factory (Revaluation)", 
-                    '101020' => "Building and Developments- Office", 
-                    '101030' => "Plant & Machinery", 
-                    '101035' => "Plant & Machinery (Revaluation)", 
-                    '101040' => "Furniture & Fixture Factory/School", 
-                    '101050' => "Furniture & Fixture Office", 
-                    '101070' => "Vehicle -Office", 
-                    '101080' => "Factory/School Equipment", 
-                    '101090' => "Office Equipment", 
-                    '101100' => "Computer & Accessories", 
-                    '101110' => "Decoration & Modification", 
-                    '101120' => "Electric Fixture & Fittings", 
-                    '101125' => "Low Value Assets", 
-                    '101555' => "Assets under constraction", 
+                    '101000' => "Land & Land Developments",
+                    '101005' => "Land & Land Developments (Revaluation)",
+                    '101010' => "Building and Developments- Factory/School",
+                    '101015' => "Building and Developments- Factory (Revaluation)",
+                    '101020' => "Building and Developments- Office",
+                    '101030' => "Plant & Machinery",
+                    '101035' => "Plant & Machinery (Revaluation)",
+                    '101040' => "Furniture & Fixture Factory/School",
+                    '101050' => "Furniture & Fixture Office",
+                    '101070' => "Vehicle -Office",
+                    '101080' => "Factory/School Equipment",
+                    '101090' => "Office Equipment",
+                    '101100' => "Computer & Accessories",
+                    '101110' => "Decoration & Modification",
+                    '101120' => "Electric Fixture & Fittings",
+                    '101125' => "Low Value Assets",
+                    '101555' => "Assets under constraction",
                 ],
                 '10900' =>[
                     '109010' => "Acc - Dep - Building & Development Factory/School",
@@ -139,7 +139,7 @@ class ChartOfAccountsController extends Controller
                     '140090' => "Cash in Hand-Perquisite Corporate",
                 ],
                 '14100' => [
-                    
+
                 ],
                 '14200' => [
                     '142000' => "Fixed Deposit(New)",
@@ -562,7 +562,7 @@ class ChartOfAccountsController extends Controller
     {
         $request->validate([
             'account_group_id' => 'required',
-            'code' => 'required|unique:chart_of_accounts',
+            'code' => 'required|unique:pms.chart_of_accounts',
             'name' => 'required',
             'notes' => 'required',
 
@@ -625,7 +625,7 @@ class ChartOfAccountsController extends Controller
     {
         $request->validate([
             'account_group_id' => 'required',
-            'code' => 'required|unique:chart_of_accounts,code,'.$id,
+            'code' => 'required|unique:pms.chart_of_accounts,code,'.$id,
             'name' => 'required',
             'notes' => 'required',
 

@@ -1430,8 +1430,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_date"),
             DB::raw("DATEDIFF('$current_date',e.bl_date) as bld_days_count"),
             DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
-            DB::raw("(SELECT DATE_FORMAT(pm.created_at,'%d-%b-%y') FROM mbmcomm.cm_export_payment_planning_child as pc LEFT JOIN mbmcomm.cm_export_payment_planning_master as pm
-             ON pc.cm_export_payment_planning_master_id = pm.id WHERE pc.export_master_id = e.id) as st_date")
+            DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as st_date")
             )
             ->when($stage == 'dm',function($q){
                 $q->whereNotNull('e.invoice_date')->whereNull('e.ex_factory_date');
@@ -1484,10 +1483,28 @@ class ReportBuilderController extends Controller
                     });
                 foreach ($export_invoices as $buyer => $files) {
                     $counter = 1;
+                    $buyer_total_value = $buyer_total_qty = $buyer_total_ctn_qty = 0;
                     foreach ($files as $file_no =>  $invoices) {
+                        $total_value = $total_qty = $total_ctn_qty = 0;
                         foreach ($invoices as $invoice) {
-                            $data[$buyer][$file_no][] = collect($invoice)->merge(['serial'=>$counter]);
+                            $data[$buyer]['files'][$file_no]['invoices'][] = collect($invoice)->merge(['serial'=>$counter,'ship_mode' =>  str_replace(['/Ship', 'Land/'], ['', ''], $invoice->ship_mode)]);
+                            $total_qty += $invoice->qty;
+                            $total_ctn_qty += $invoice->ctn_qty;
+                            $total_value += $invoice->value;
+                            $buyer_total_qty += $invoice->qty;
+                            $buyer_total_ctn_qty += $invoice->ctn_qty;
+                            $buyer_total_value += $invoice->value;
+                            $gtotal_qty += $invoice->qty;
+                            $gtotal_ctn_qty += $invoice->ctn_qty;
+                            $gtotal_value += $invoice->value;
                             $counter++;
+
+                            $data[$buyer]['files'][$file_no]['total_qty'] = $total_qty;
+                            $data[$buyer]['files'][$file_no]['total_ctn_qty'] = $total_ctn_qty;
+                            $data[$buyer]['files'][$file_no]['total_amount'] = number_format($total_value,2,'.',',');
+                            $data[$buyer]['total_qty'] = $buyer_total_qty;
+                            $data[$buyer]['total_ctn_qty'] = $buyer_total_ctn_qty;
+                            $data[$buyer]['total_amount'] = number_format($buyer_total_value,2,'.',',');
                         }
                     }
                 }
@@ -1501,6 +1518,14 @@ class ReportBuilderController extends Controller
             $result->total_amount = number_format($gtotal_value,2,'.',',');
             $result->run_time = date('l, F d Y').' '.date('h:i A');
             $result->status = 'success';
+            // foreach ($result->invoice_data as $buyer => $buyer_files) {
+            //     foreach ($buyer_files['files'] as $file => $file_invoices) {
+            //         foreach ($file_invoices['invoices'] as $invoice) {
+            //             dd($buyer,$file,$invoice);
+            //         }
+            //     }
+            // }
+            
         } catch (\Throwable $th) {
             $result->message = $th->getMessage();
         }

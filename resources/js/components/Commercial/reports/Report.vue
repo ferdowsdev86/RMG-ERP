@@ -1391,6 +1391,154 @@
                 </div>
             </div>
             <!-- End :: Export Monitoring Report -->
+            <!-- Start :: File Wise Export Monitoring Report -->
+            <div v-else-if="fields.report_type === 'file_wise_export_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printExportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div class="col-sm-3" style="width: 25%; float: left">
+                                            <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printDynamicReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+
+                                                    <a :href="urldata" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                        </div>
+                                        <div class="col-sm-6 report-title w-100 text-center" style="width: 50%; float: left;">
+                                            <h4 style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: uppercase;
+                                                ">
+                                                {{ reportName }} Report
+                                            </h4>
+                                            <h5 v-if="
+                                                    (fields.report_type ===
+                                                    'import_bill_due_monitoring' || fields.report_type === 'export_bill_receive') && getData.date_range
+                                                " style="text-align: center">
+                                                Date
+                                                <b>:
+                                                    {{ getData.date_range }}</b>
+                                            </h5>
+                                            <h5 v-if="
+                                                    fields.report_type ===
+                                                    'import_bill_due_monitoring' || fields.report_type === 'export_bill_receive'
+                                                " style="text-align: center">
+                                                Total Value
+                                                <b>:
+                                                    $ {{ getData.total_value }}</b>
+                                            </h5>
+
+                                        </div>
+                                        <div class="col-sm-3" style="width: 25%; float: left"></div>
+
+                                        <div class="w-100 col-md-12" style="margin-bottom: 10px;">
+                                            <div style="width:35%;float:left;text-transform: uppercase;"><b>Run TIme: </b>{{  getDateTime() }}</div>
+                                            <div style="width:30%;float:left;text-transform: uppercase;text-align: center;"><b>File No. : </b>{{ resultData.file_no }}</div>
+                                            <div style="width:35%;float:left;text-align: right;text-transform: uppercase;"><b>Generated By:</b> {{ attributes.generator_name }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="report-section-fixed" v-on:scroll="onScroll">
+                                    <table class="table table-bordered" style="width:100%;margin:0 !important;">
+                                        <tbody>
+
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>ELC NO.</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INVOICE NO.</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>EXP NO.</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>EXP DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>COUNTRY</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPMENT DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BL SURRENDER DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>QTY</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL NO</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK BILL NO</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BILL AMOUNT</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>REALISED AMOUNT</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>DATE OF REALIZATION</b></td>
+                                            </tr>
+                                            <template v-if="Object.values(resultData.exports).length > 0">
+                                                <template v-for="(sc,i) in resultData.exports">
+                                                    <tr v-for="(invoice,j) in Object.values(sc)" :key="i+'_'+j">
+                                                        <td :rowspan="Object.values(sc).length" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;">{{ i }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.exp_no }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.exp_date }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.destination }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.vessel_sail }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.bl_surrender_date }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.qty }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.ship_bill_no }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.ship_bill_date }}</td>
+                                                        <td style="white-space: nowrap;">{{ invoice.bank_bill_no }}</td>
+                                                        <td style="text-align:right;white-space: nowrap;">{{ invoice.value }}</td>
+                                                        <td style="text-align:right;white-space: nowrap;">{{ invoice.ram }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.rdt }}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <template v-else>
+                                                <td colspan="14" style="border:1px solid black;">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: File Wise Export Monitoring Report -->
+
+
              <!-- Start :: Proceeds Realization Certificate Report -->
              <div v-else-if="fields.report_type === 'proceeds_realization_certificate'">
                 <div class="row" v-if="loader">
@@ -3088,7 +3236,7 @@
                                                 data-original-title="Excel Download"><i
                                                     class="fa fa-file-excel-o"></i></a>
                                         </div>
-                                        <div class="col-sm-6 report-title" :class="fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd' ? 'w-100 text-center' : ''" style="width: 50%; float: left;">
+                                        <div class="col-sm-6 report-title" :class="fields.report_type === 'po_wise_ex_fty' || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'export_history' ? 'w-100 text-center' : ''" style="width: 50%; float: left;">
                                             <h4 style="
                                                     margin: 4px 10px;
                                                     font-weight: bold;
@@ -3211,9 +3359,9 @@
                                         " border="1" cellpadding="5">
                                         <thead>
                                             <th v-for="(col, key) in columnSequence" :key="key"
-                                                class="capitalize cursor-pointer text-center bg-primary text-white" style="white-space: nowrap;"
+                                                class="cursor-pointer text-center bg-primary text-white" style="white-space: nowrap;"
                                                 @click="sortBy(col.name)">
-                                                <span v-html="columnName(col)"></span>
+                                                <span :style="fields.report_type === 'export_history' ? 'text-transform:uppercase;' : 'text-transform:capitalize;'" v-html="columnName(col)"></span>
                                                 <span class="dataTables_filter" style="position: absolute;right: 0;">
                                                     <i :class="
                                                             sort.field ===
@@ -3309,8 +3457,8 @@ export default {
             export_monitoring_data:{},
             resultData: [],
             getData: [],
-            numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob','discount_fob'],
-            center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit'],
+            numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob','discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','insurance_charge','fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate'],
+            center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date','exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date','assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date','courier_date','doc_sub_to_buyer','payment_sub_date','bl_surrender_date','bank_sub_date','rdt'],
             sort: {
                 field: "",
                 format: "text",
@@ -3346,7 +3494,7 @@ export default {
                 "budgeting_and_forcasting",
                 "consignment_import_monitoring",
                 "proceeds_realization_certificate",
-                "export_monitoring"
+                "export_monitoring","file_wise_export_monitoring"
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -3807,20 +3955,20 @@ export default {
             });
         },
         getDateTime() {
-            var now     = new Date(); 
+            var now     = new Date();
             var year    = now.getFullYear();
-            var month   = now.getMonth()+1; 
+            var month   = now.getMonth()+1;
             var day     = now.getDate();
             var hour    = now.getHours();
             var minute  = now.getMinutes();
-            var second  = now.getSeconds(); 
+            var second  = now.getSeconds();
             let mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
             if(month.toString().length == 1) {
                 month = mon[month];
             }
             if(day.toString().length == 1) {
                 day = '0'+day;
-            }   
+            }
             if(hour.toString().length == 1) {
                 hour = '0'+hour;
             }
@@ -3829,8 +3977,8 @@ export default {
             }
             if(second.toString().length == 1) {
                 second = '0'+second;
-            }   
-            var dateTime = day+'-'+month+'-'+year+' '+hour+':'+minute+':'+second;   
+            }
+            var dateTime = day+'-'+month+'-'+year+' '+hour+':'+minute+':'+second;
             return dateTime;
         }
     },

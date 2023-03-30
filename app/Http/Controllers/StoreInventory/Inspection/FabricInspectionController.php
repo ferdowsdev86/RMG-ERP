@@ -588,7 +588,7 @@ class FabricInspectionController extends Controller
         $data['type'] = 'error';
         try {
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-                ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no', 'clr.clr_name')
+                ->select('f.*', DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'), DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'), 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no', 'clr.clr_name')
                 ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
                 ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')

@@ -85,26 +85,14 @@ class DailyProductionController extends Controller
                 
                 unset($p->prod_qty, $p->status, $p->washing_status, $p->created_by, $p->created_at, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id]??'';
-                $p->po_size = $this->getPoSize($p->po_id,$p->id,$status);
+                $p->po_size = $this->getPoSize($p->po_id,$p->id);
                 $p->clr_name = $color[$p->clr_id]->clr_name;
              
-                $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
+               $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
                
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
-                // if($pro->where('status', $status)->pluck('prod_qty')->first() == null){
-                //     $p->id = null;
-                // }
-
-                //$status==='Out'? $p->wp = $this->getWpCalculation($productionDate,$p->po_id,$status,$p->out_qty) : $p->wp = (int) $p->in_qty - (int) $p->out_qty;
-                // if($status==='Out')
-                // {
-                // $p->wp = $this->getWpCalculation($productionDate,$p->po_id,$status,$p->out_qty);
-                // }
-                // if($status==='In')
-                // {
-                // $p->wp = (int) $p->in_qty - (int) $p->out_qty;
-                // }
+               
 
                 if($status==='Out')
                 {
@@ -259,6 +247,7 @@ class DailyProductionController extends Controller
                 $q->po_status = '0';
                 $q->in_qty = 0;
                 $q->out_qty = 0;
+                $q->wpInQty = 0;
                 $q->remaining_qty = 0;
                 $q->mr_operation_type_id = $oprId;
                 $q->pt_daily_line_target_id = null;
@@ -295,7 +284,7 @@ class DailyProductionController extends Controller
 
     }
 
-    public function getPoSize($poId,$productionId,$status)
+    public function getPoSize($poId,$productionId)
     {
        $getSize = size_by_id(); 
 
@@ -352,13 +341,4 @@ class DailyProductionController extends Controller
          return collect($poSizeQty)->keyBy("mr_product_size_id");
     }
    
-    public function getWpCalculation($productionDate,$poId,$status,$poOutQty)
-    {
-        $getInQty = DB::table('daily_productions as p')
-        ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
-        ->where(['p.status'=>'In', 'dlt.production_date'=> $productionDate,'p.po_id'=>$poId])
-        ->sum('prod_qty');
-        $getResultQty = (int) $getInQty - (int)$poOutQty;
-        return $getResultQty;
-    }
 }

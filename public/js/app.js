@@ -26034,6 +26034,25 @@ __webpack_require__.r(__webpack_exports__);
         'key': 2,
         'value': 'Already Back'
       }],
+      remarks: [{
+        'key': 1,
+        'value': 'Price OK'
+      }, {
+        'key': 2,
+        'value': 'Price Not OK'
+      }, {
+        'key': 3,
+        'value': 'PO Split'
+      }, {
+        'key': 4,
+        'value': 'PO Actual Shipment'
+      }, {
+        'key': 5,
+        'value': 'D8 with pack and hold'
+      }, {
+        'key': 6,
+        'value': 'Carton Info Not OK'
+      }],
       inputField: {
         po_all_check: false,
         comment: "",
@@ -26053,19 +26072,22 @@ __webpack_require__.r(__webpack_exports__);
         from_date: "",
         to_date: "",
         request_status: '',
-        sent_date: ""
+        sent_date: "",
+        comments: ""
       },
       pagination: {
         current_page: 1
       },
       limit: 25,
-      per_page_data: [5, 10, 15, 25, 50, 100, 1000, 10000, "All"]
+      per_page_data: [5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
+      first_part: ''
     };
   },
   props: ["attributes"],
   created: function created() {
     // this.getData();
     this.loader = false;
+    this.first_part = window.location.origin;
   },
   methods: {
     getData: function getData() {
@@ -26105,7 +26127,8 @@ __webpack_require__.r(__webpack_exports__);
         week: "",
         from_date: "",
         to_date: "",
-        sent_date: ""
+        sent_date: "",
+        comments: ""
       };
       this.tableData = [];
       this.inputField.po_id = [];
@@ -78912,10 +78935,10 @@ __webpack_require__.r(__webpack_exports__);
       this.currentIndex.po_status = this.fields.status == 'Out' ? this.currentIndex.out_qty > 0 ? '1' : '0' : this.currentIndex.in_qty > 0 ? '1' : '0';
       this.fields.status == 'Out' ? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty : this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
       this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
-        return parseInt(total) + parseInt(value.in_qty);
+        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
       }, 0);
       this.productionData['out_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
-        return parseInt(total) + parseInt(value.out_qty);
+        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
       }, 0);
     },
     sizeQtyStatus: function sizeQtyStatus(prd_data, pro) {
@@ -78925,10 +78948,10 @@ __webpack_require__.r(__webpack_exports__);
       pro.po_status = this.fields.status == 'Out' ? pro.out_qty > 0 ? '2' : '0' : pro.in_qty > 0 ? '2' : '0';
       this.fields.status == 'Out' ? pro.wp = pro.wpInQty - pro.out_qty : pro.wp = pro.in_qty - pro.out_qty;
       this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
-        return parseInt(total) + parseInt(value.in_qty);
+        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
       }, 0);
       this.productionData['out_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
-        return parseInt(total) + parseInt(value.out_qty);
+        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
       }, 0);
     }
   }
@@ -152330,7 +152353,7 @@ var render = function render() {
       "for": "sender_id"
     }
   }, [_vm._v("Sender")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-3 px-1"
+    staticClass: "col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("v-select", {
@@ -152354,8 +152377,8 @@ var render = function render() {
     attrs: {
       "for": "country_id"
     }
-  }, [_vm._v("Country")])], 1)]), _c("div", {
-    staticClass: "col-md-3 px-1"
+  }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
   }, [_c("input", {
@@ -152386,6 +152409,31 @@ var render = function render() {
       "for": "sent_date"
     }
   }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      label: "value",
+      reduce: function reduce(remarks) {
+        return remarks.value;
+      },
+      options: _vm.remarks,
+      placeholder: "Choose remarks...",
+      id: "remarks"
+    },
+    model: {
+      value: _vm.query.comments,
+      callback: function callback($$v) {
+        _vm.$set(_vm.query, "comments", $$v);
+      },
+      expression: "query.comments"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "remarks"
+    }
+  }, [_vm._v("Remarks")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3"
   }, [_c("div", {
     staticClass: "form-group m-0 text-center pull-right"
@@ -152623,7 +152671,11 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Vendor Code")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
-  }, [_vm._v("Sent Date")])])]), _vm._v(" "), _c("tbody", [_c("tr", {
+  }, [_vm._v("Sent Date")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
+  }, [_vm._v("PO Type")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
+  }, [_vm._v("Teckpack")])])]), _vm._v(" "), _c("tbody", [_c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
@@ -152633,7 +152685,7 @@ var render = function render() {
   }, [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "35"
+      colspan: "39"
     }
   }, [_vm._v("No Data Found")])]), _vm._v(" "), _vm._l(_vm.tableData, function (item, i) {
     return _c("tr", {
@@ -152757,7 +152809,28 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.ex_fty_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.sent_date))])]);
+    }, [_vm._v(_vm._s(item.sent_date))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.po_type))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [item.techpack ? _c("a", {
+      staticClass: "btn btn-xs text-white article-update btn-success hidden-print",
+      attrs: {
+        type: "button",
+        target: "_blank",
+        href: item.techpack ? _vm.first_part + item.techpack : "#"
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-download bigger-120"
+    })]) : _c("a", {
+      staticClass: "btn btn-xs text-white article-update btn-secondary hidden-print",
+      attrs: {
+        type: "button",
+        disabled: ""
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-download bigger-120"
+    })])])]);
   })], 2)])])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
@@ -294884,7 +294957,9 @@ var render = function render() {
   }, [_vm._m(7), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, _vm._l(_vm.poList, function (po) {
-    return _c("tr", [_c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.country_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_qty))]), _vm._v(" "), _c("td", [_c("div", {
+    return _c("tr", {
+      staticClass: "text-center"
+    }, [_c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.country_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.clr_qty))]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -358310,7 +358385,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.add-new-line[data-v-2402aa7a]{\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-2402aa7a]{\n    position: relative;\n}\n.prod-relative button[data-v-2402aa7a]{\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor:pointer;\n}\n.table-quick thead tr th[data-v-2402aa7a] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-2402aa7a]{\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-2402aa7a]{\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.add-new-line[data-v-2402aa7a]{\n    padding-top: 4px !important;\n}\n.prod-relative[data-v-2402aa7a]{\n    position: relative;\n}\n.prod-relative button[data-v-2402aa7a]{\n    position: absolute;\n    left: -8px;\n    top: 7px;\n    color: #089bab;\n    cursor:pointer;\n}\n.table-quick thead tr th[data-v-2402aa7a] {\n    position: sticky;\n    top: 0;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n}\n.auto_fixed_sec[data-v-2402aa7a]{\n    position: sticky;\n    top: 45px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    background: #f9f9f9;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.cost_making[data-v-2402aa7a]{\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\nth[data-v-2402aa7a] {\n   white-space: nowrap !important;\n}\ntd[data-v-2402aa7a] {\n   white-space: nowrap !important;\n} \n", ""]);
 
 // exports
 

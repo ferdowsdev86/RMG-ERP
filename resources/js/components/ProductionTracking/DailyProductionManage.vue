@@ -306,7 +306,7 @@
                                     </thead>
                                     
                                     <tbody class="xyz-body">
-                                        <tr v-for="po in poList">
+                                        <tr class="text-center" v-for="po in poList">
                                             <td>{{ po.stl_no }}</td>
                                             <td>{{ po.order_code }}</td>
                                             <td>{{ po.po_no }}</td>
@@ -681,9 +681,9 @@ export default {
             // this.calculateTotal(this.productionData,this.currentIndex);
              this.currentIndex.po_status =  this.fields.status=='Out'?this.currentIndex.out_qty>0?'1':'0':this.currentIndex.in_qty>0?'1':'0';
              this.fields.status=='Out'? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty: this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
-             this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.in_qty), 0);  
-             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.out_qty), 0);  
-          
+             this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty)&&value.in_qty!=null&&value.in_qty!=""?value.in_qty:0), 0);  
+             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
+           
          },
         sizeQtyStatus(prd_data,pro)
         { 
@@ -692,8 +692,8 @@ export default {
            // this.calculateTotal(this.productionData,this.currentIndex);
             pro.po_status =  this.fields.status=='Out'? pro.out_qty>0?'2':'0' : pro.in_qty>0?'2':'0';
             this.fields.status=='Out'? pro.wp = pro.wpInQty - pro.out_qty: pro.wp = pro.in_qty - pro.out_qty; 
-            this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.in_qty), 0);  
-            this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(value.out_qty), 0);  
+            this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty)&&value.in_qty!=null&&value.in_qty!=""?value.in_qty:0), 0);  
+            this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
            
         },
        
@@ -734,5 +734,11 @@ export default {
         height: calc(100vh - 305px);
         overflow: auto;
     }
+    th {
+       white-space: nowrap !important;
+       }
+    td {
+       white-space: nowrap !important;
+      } 
 </style>
 

@@ -57,12 +57,14 @@
                                                             <td style="font-size: 12px !important; text-align: center !important;"><b>S/L No</b></td>
                                                             <td style="font-size: 12px !important; text-align: center !important;"><b>Invoiec No</b></td>
                                                             <td style="font-size: 12px !important; text-align: center !important;"><b>BL No:</b></td>
+                                                            <td style="font-size: 12px !important; text-align: center !important;"><b>BL Date</b></td>
                                                             <td style="font-size: 12px !important; text-align: center !important;"><b>EXP No:</b></td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{i=i+1 }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.invoice_no}}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_no }}</td>
+                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_date }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.exp_no}}</td>
                                                         </tr>
                                                     </tbody>
@@ -83,8 +85,6 @@
                                                 <br />
                                                 <br />
                                                 <br />
-                                                <br />
-
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>

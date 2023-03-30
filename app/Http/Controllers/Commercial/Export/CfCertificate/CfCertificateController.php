@@ -237,7 +237,7 @@ class CfCertificateController extends Controller
                 'ssm.shipping_mode_name',
                 'a.ship_mode',
                 'a.eta_destination_date',
-                'a.bl_no',
+                'a.bl_no',DB::raw('DATE_FORMAT(a.bl_date,"%d-%b-%Y") as bl_date'),
             )
             ->where('a.cf_forwarding_id', $id)
             ->get();

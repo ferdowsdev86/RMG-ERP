@@ -82037,6 +82037,13 @@ __webpack_require__.r(__webpack_exports__);
         inputs[index + 1].focus();
       }
     },
+    focusPrevious: function focusPrevious(event) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+      if (index < inputs.length) {
+        inputs[index - 1].focus();
+      }
+    },
     save: function save() {
       var _this = this;
       this.loading = true;
@@ -82475,7 +82482,23 @@ __webpack_require__.r(__webpack_exports__);
         item: null,
         master_data: null
       },
-      roll: []
+      roll: [],
+      tableData: [{
+        column: 0,
+        input_id_prefix: null
+      }, {
+        column: 1,
+        input_id_prefix: 'inv-width'
+      }, {
+        column: 2,
+        input_id_prefix: 'act-width'
+      }, {
+        column: 3,
+        input_id_prefix: 'sup-roll-no'
+      }, {
+        column: 4,
+        input_id_prefix: 'inv-yds'
+      }]
     };
   },
   created: function created() {
@@ -82489,6 +82512,23 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     setActYds: function setActYds(roll) {
       roll.act_yds = roll.inv_yds ? roll.inv_yds : '';
+    },
+    focusPrevious: function focusPrevious(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+      if (index < inputs.length) {
+        var current_input = event.target.name;
+        var current_input_prefix = current_input.split('_')[0];
+        var current_input_sl = current_input.split('_')[1];
+        var new_input_sl = parseInt(current_input_sl) - 1;
+        var new_input = current_input_prefix + '_' + new_input_sl;
+        var focusInput = document.getElementsByName(new_input)[0];
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more row are exist !', 'error');
+        }
+      }
     },
     focusNext: function focusNext(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -82522,6 +82562,50 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             $.notify('No more roll are exist !', 'error');
           }
+        }
+      }
+    },
+    focusRight: function focusRight(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+      if (index < inputs.length) {
+        var current_input = event.target.id;
+        var current_input_prefix = current_input.split('_')[0];
+        var new_input = '';
+        this.tableData.forEach(function (val) {
+          if (val.column == column + 1) {
+            new_input = val.input_id_prefix;
+          }
+        });
+        var current_input_sl = current_input.split('_')[1];
+        new_input += '_' + current_input_sl;
+        var focusInput = document.getElementById(new_input);
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more column are exist !', 'error');
+        }
+      }
+    },
+    focusLeft: function focusLeft(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+      if (index < inputs.length) {
+        var current_input = event.target.id;
+        var current_input_prefix = current_input.split('_')[0];
+        var new_input = '';
+        this.tableData.forEach(function (val) {
+          if (val.column == column - 1) {
+            new_input = val.input_id_prefix;
+          }
+        });
+        var current_input_sl = current_input.split('_')[1];
+        new_input += '_' + current_input_sl;
+        var focusInput = document.getElementById(new_input);
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more column are exist !', 'error');
         }
       }
     },
@@ -309202,10 +309286,16 @@ var render = function render() {
               value: s.receive_qty
             },
             on: {
-              keydown: function keydown($event) {
+              keydown: [function ($event) {
                 if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
                 return _vm.focusNext.apply(null, arguments);
-              },
+              }, function ($event) {
+                if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+                return _vm.focusNext.apply(null, arguments);
+              }, function ($event) {
+                if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+                return _vm.focusPrevious.apply(null, arguments);
+              }],
               input: function input($event) {
                 if ($event.target.composing) return;
                 _vm.$set(s, "receive_qty", $event.target.value);
@@ -309289,10 +309379,16 @@ var render = function render() {
               value: s.receive_qty
             },
             on: {
-              keydown: function keydown($event) {
+              keydown: [function ($event) {
                 if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
                 return _vm.focusNext.apply(null, arguments);
-              },
+              }, function ($event) {
+                if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+                return _vm.focusNext.apply(null, arguments);
+              }, function ($event) {
+                if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+                return _vm.focusPrevious.apply(null, arguments);
+              }],
               input: function input($event) {
                 if ($event.target.composing) return;
                 _vm.$set(s, "receive_qty", $event.target.value);
@@ -309422,10 +309518,16 @@ var render = function render() {
           value: s.receive_qty
         },
         on: {
-          keydown: function keydown($event) {
+          keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
             return _vm.focusNext.apply(null, arguments);
-          },
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext.apply(null, arguments);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious.apply(null, arguments);
+          }],
           input: function input($event) {
             if ($event.target.composing) return;
             _vm.$set(s, "receive_qty", $event.target.value);
@@ -309497,10 +309599,16 @@ var render = function render() {
         value: item.receive_qty
       },
       on: {
-        keydown: function keydown($event) {
+        keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
           return _vm.focusNext.apply(null, arguments);
-        },
+        }, function ($event) {
+          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+          return _vm.focusNext.apply(null, arguments);
+        }, function ($event) {
+          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+          return _vm.focusPrevious.apply(null, arguments);
+        }],
         input: function input($event) {
           if ($event.target.composing) return;
           _vm.$set(item, "receive_qty", $event.target.value);
@@ -310397,17 +310505,31 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "inv_width_".concat(i),
+          id: "inv-width_".concat(i),
           name: "invWidth".concat(item.color.clr_name, "_").concat(i)
         },
         domProps: {
           value: roll.inv_width
         },
         on: {
-          keydown: function keydown($event) {
+          keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
             return _vm.focusNext($event, roll, "1");
-          },
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "1");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "1");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 1);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 1);
+          }],
           input: function input($event) {
             if ($event.target.composing) return;
             _vm.$set(roll, "inv_width", $event.target.value);
@@ -310425,17 +310547,31 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "act_width_".concat(i),
+          id: "act-width_".concat(i),
           name: "actWidth".concat(item.color.clr_name, "_").concat(i)
         },
         domProps: {
           value: roll.act_width
         },
         on: {
-          keydown: function keydown($event) {
+          keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
             return _vm.focusNext($event, roll, "2");
-          },
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "2");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "2");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 2);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 2);
+          }],
           input: function input($event) {
             if ($event.target.composing) return;
             _vm.$set(roll, "act_width", $event.target.value);
@@ -310453,17 +310589,31 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "sup_roll_no_".concat(i),
+          id: "sup-roll-no_".concat(i),
           name: "supRollNo".concat(item.color.clr_name, "_").concat(i)
         },
         domProps: {
           value: roll.sup_roll_no
         },
         on: {
-          keydown: function keydown($event) {
+          keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
             return _vm.focusNext($event, roll, "3");
-          },
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "3");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "3");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 3);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 3);
+          }],
           input: function input($event) {
             if ($event.target.composing) return;
             _vm.$set(roll, "sup_roll_no", $event.target.value);
@@ -310481,7 +310631,7 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "inv_yds_".concat(i),
+          id: "inv-yds_".concat(i),
           name: "invYds".concat(item.color.clr_name, "_").concat(i)
         },
         domProps: {
@@ -310494,10 +310644,24 @@ var render = function render() {
           }, function ($event) {
             return _vm.setActYds(roll);
           }],
-          keydown: function keydown($event) {
+          keydown: [function ($event) {
             if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
             return _vm.focusNext($event, roll, "4");
-          }
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "4");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "4");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 4);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 4);
+          }]
         }
       })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",

@@ -95,7 +95,7 @@
                                                                     <td>{{s.puller_color}}</td>
                                                                     <td class="text-center">{{s.pi_qty}}</td>
                                                                     <td :class="s.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
+                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -147,7 +147,7 @@
                                                                     <td class="text-center">{{s.tex_name}} ({{s.length}}M)</td>
                                                                     <td class="text-center">{{s.pi_qty}}</td>
                                                                     <td :class="s.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
+                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
                                                                     </td>
                                                                 </tr>
                                                             </template>
@@ -194,7 +194,7 @@
                                                             <td width="10%" class="text-center">{{s.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{s.pi_qty}}</td>
                                                             <td width="15%" :class="s.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="s.receive_qty" :id="`receive_qty_${i}`">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" v-model="s.receive_qty" :id="`receive_qty_${i}`">
                                                             </td>
                                                             <td width="15%"  v-if="sk === 0" :rowspan="item.rowSpan" style="vertical-align: top !important;" @click="printSlip(item.acc_code)" class="text-center">
                                                                 <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
@@ -221,7 +221,7 @@
                                                             <td width="10%" class="text-center">{{item.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{item.pi_qty}}</td>
                                                             <td width="15%" :class="item.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext"  v-model="item.receive_qty" :id="`receive_qty_${i}`">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious"  v-model="item.receive_qty" :id="`receive_qty_${i}`">
                                                             </td>
                                                             <td width="15%" @click="printSlip(item.acc_code)" class="text-center">
                                                                 <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
@@ -291,6 +291,13 @@ export default {
             const index = inputs.indexOf(event.target);
             if (index < inputs.length) {
                 inputs[index + 1].focus();
+            }
+        },
+        focusPrevious(event) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+            if (index < inputs.length) {
+                inputs[index - 1].focus();
             }
         },
         save() {

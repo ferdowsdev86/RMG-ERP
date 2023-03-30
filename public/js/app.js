@@ -129767,7 +129767,7 @@ var render = function render() {
         "font-size": "12px !important",
         "text-align": "center !important"
       }
-    }, [_vm._v(_vm._s(inv.bill_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "font-size": "12px !important",
         "text-align": "center !important"

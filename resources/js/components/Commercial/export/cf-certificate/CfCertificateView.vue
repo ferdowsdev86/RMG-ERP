@@ -62,7 +62,7 @@
                                                         <tr v-for="(inv,i) in item" :key="i">
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{i=i+1 }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.invoice_no}}</td>
-                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bill_no }}</td>
+                                                            <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_no }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.exp_no}}</td>
                                                         </tr>
                                                     </tbody>

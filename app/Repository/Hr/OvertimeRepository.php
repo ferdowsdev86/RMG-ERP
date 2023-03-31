@@ -200,14 +200,23 @@ class OvertimeRepository
 			$shiftOutTime = Carbon::parse($time)->format('Y-m-d H:i:s');
 
 			// Extra break properties
-			$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(8)->format('Y-m-d H:i:s');
+			
 			//breakMinute 60
-			$shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes(60)->format('Y-m-d H:i:s');
+			$romadarStart = date('Y-m-d', strtotime('2023-03-24'));
+			$romadarEnd = date('Y-m-d', strtotime('2023-04-20'));
+			if($shift->time->hr_shift_unit_id == 2 && ($date >= $romadarStart) && ($date <= $romadarEnd)){
+				$breakMin = 30;
+				$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(10)->format('Y-m-d H:i:s');
+			}else{
+				$breakMin = 60;
+				$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(8)->format('Y-m-d H:i:s');
+			}
+			$shiftBreakEnd = Carbon::parse($shiftBreakStart)->addMinutes($breakMin)->format('Y-m-d H:i:s');
 			// now check if $punch outtime crossed the shift break
 
 			
 			if($punch->out_time > $shiftBreakStart){
-				$break = $punch->out_time > $shiftBreakEnd ? 60: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
+				$break = $punch->out_time > $shiftBreakEnd ? $breakMin: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
 			}
 		}
 		// addition break

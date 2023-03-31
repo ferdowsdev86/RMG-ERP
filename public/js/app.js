@@ -49528,9 +49528,11 @@ __webpack_require__.r(__webpack_exports__);
       // }
 
       var bookingQty = 0;
+      var bookingVal = 0;
       $.each(items, function (index, val) {
         if (val.booking_qty !== '') {
           bookingQty += parseFloat(val.booking_qty);
+          bookingVal += parseFloat(val.booking_value);
         }
       });
       if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
@@ -49539,7 +49541,8 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_book_req_qty = Math.round(bookingQty);
       }
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+      // itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+      itemSum.total_book_value = parseFloat(bookingVal).toFixed(2);
       itemSum.orderBom.total_booking_value = itemSum.total_book_value;
       this.summaryCalChange();
     },
@@ -55878,6 +55881,7 @@ __webpack_require__.r(__webpack_exports__);
         });
       });
       this.cal_summary.garment_qty = parseInt(garmentQty);
+      // this.cal_summary.value = parseFloat(totalVa).toFixed(2);
       this.req_value = parseFloat(totalVa).toFixed(2);
     },
     summaryCalChange: function summaryCalChange() {
@@ -56049,9 +56053,11 @@ __webpack_require__.r(__webpack_exports__);
       // }
       item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
       var bookingQty = 0;
+      var bookingVal = 0;
       $.each(items, function (index, val) {
         if (parseFloat(val.booking_qty) > 0) {
           bookingQty += parseFloat(val.booking_qty);
+          bookingVal += parseFloat(val.booking_value);
         }
       });
       if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
@@ -56060,7 +56066,8 @@ __webpack_require__.r(__webpack_exports__);
         itemSum.total_pi_req_qty = Math.round(bookingQty);
       }
       itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
-      itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
+      // itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
+      itemSum.total_pi_value = parseFloat(bookingVal).toFixed(2);
       itemSum.orderBom.booking_value = itemSum.total_pi_value;
       this.summaryCalChange();
     },
@@ -58117,9 +58124,8 @@ __webpack_require__.r(__webpack_exports__);
           }
         })["catch"](function (error) {
           $('.app-loader').hide();
-          $.notify("Something wrong, please try again!", 'error');
-          console.log(error);
-          console.log('error');
+          $.notify("PO Not Found!", 'error');
+          // console.log('error')
         });
       } else {
         $.notify('No item choose!', 'error');
@@ -58138,7 +58144,8 @@ __webpack_require__.r(__webpack_exports__);
       var checkAll = false;
       Object.values(this.orderList).forEach(function callback(value, index) {
         var x = 'item-' + value.id;
-        console.log(x, document.getElementById(x));
+        // console.log(x,document.getElementById(x));
+
         if (document.getElementById(x) != null) {
           if (document.getElementById(x).checked == false && document.getElementById(x).disabled == false) {
             checkAll = true;
@@ -58156,7 +58163,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     allCheckedReset: function allCheckedReset() {
       document.getElementById('itemAll').checked = false;
-      console.log(this.chooseItem);
+      // console.log(this.chooseItem);
       Object.values(this.chooseItem).forEach(function callback(value, index) {
         var x = 'item-' + value.id;
         value.selectedItems = false;
@@ -58169,12 +58176,12 @@ __webpack_require__.r(__webpack_exports__);
     allChecked: function allChecked(element) {
       if (element.target.checked) {
         for (var i = 0; i < Object.values(this.orderList).length; i++) {
-          console.log(i);
+          // console.log(i);
           if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
             document.getElementById('item-' + this.orderList[i].id).checked = true;
-            console.log(this.orderList[i]);
+            // console.log(this.orderList[i]);
             this.selectedItems.push(this.orderList[i]);
-            console.log(this.selectedItems);
+            // console.log(this.selectedItems);
           }
         }
       } else {

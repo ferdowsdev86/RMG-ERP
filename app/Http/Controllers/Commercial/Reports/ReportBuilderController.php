@@ -1604,8 +1604,8 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select(
                 'f.file_no','e.invoice_no','e.exp_no','b.short_code as bank',
-                'byr.b_shortname as buyer','e.elc_no',
-                'ssm.shipping_mode_name as shipping_mode',DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+                'byr.b_shortname as buyer','e.elc_no',DB::raw("SUBSTRING(ssm.shipping_mode_name,1,3)  as shipping_mode")
+                ,DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'c.cnt_name as destination','e.total_invoice_qty as qty',
                 DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_date"),
                 DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.shipping_bill_no as ship_bill_no',
@@ -1614,7 +1614,8 @@ class ReportBuilderController extends Controller
                 DB::raw("DATE_FORMAT(ba.rdt,'%d-%b-%y') as rdt"),
                 DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
                 DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
-                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date")
+                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date"),
+                DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as carton_qty"),
             )
             ->when(isset($input['file_id']) && !empty($input['file_id']),function($q) use ($input){
                 $q->where('e.file_id',$input['file_id']);
@@ -1685,8 +1686,10 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.vessel_berth,'%d-%b-%y') as vessel_berth"),'e.shipping_bill_no as ship_bill_no',
             DB::raw("DATE_FORMAT(e.shipping_bill_date,'%d-%b-%y') as ship_bill_date"),
             DB::raw("DATE_FORMAT(e.doc_sub_buyer_date,'%d-%b-%y') as doc_sub_to_buyer"),
-            DB::raw("DATE_FORMAT(e.examine_date,'%d-%b-%y') as examine_date"),'e.bank_bill_no',
-            DB::raw("(REPLACE(FORMAT(IFNULL(e.insurance_charge,0),2),',','')) as insurance_charge"),
+            DB::raw("DATE_FORMAT(e.examine_date,'%d-%b-%y') as examine_date"),'e.bank_bill_no','e.insurance_no',
+            'e.insurance_charge as insurance_charge_bdt','e.insurance_exc_rate','e.insurance_dollar_amount as insurance_charge_usd',
+            'e.feeder_amount as freight_charge_bdt','e.feeder_exc_rate as freight_exc_rate','e.feeder_dollar_amount as freight_charge_usd',
+            'e.freight_rcv_usd','e.mother_voyage_no','e.feeder_voyage_no',
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.rim_value,0),2),',','')) as ram"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.fc_amount,0),2),',','')) as fc_amount"),
             DB::raw("(REPLACE(FORMAT(IFNULL(ba.cd_amount,0),2),',','')) as cd_amount"),

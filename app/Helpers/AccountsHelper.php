@@ -675,11 +675,11 @@ function reviewStatus($object){
 
 function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0){
     if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
-        \DB::beginTransaction();
-        try{
+        // \DB::beginTransaction();
+        // try{
             $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
             $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::where('closed', 0)->orderBy('id', 'desc')->first();
-            $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'entries', 'code');
+            $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
 
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
                 'code' => $code,
@@ -718,19 +718,19 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
             }
 
-            DB::commit();
+            // DB::commit();
             return [
                 'success' => true,
                 'message' => "Entry Has been saved successfully.",
                 'entry' => $entry
             ];
-        }catch (\Throwable $th){
-            \DB::rollback();
-            return [
-                'success' => false,
-                'message' => $th->getMessage()
-            ];
-        }
+        // }catch (\Throwable $th){
+        //     \DB::rollback();
+        //     return [
+        //         'success' => false,
+        //         'message' => $th->getMessage()
+        //     ];
+        // }
     }
 
     return [

@@ -56,7 +56,7 @@ class FixedAssetLocationsController extends Controller
                     FixedAssetLocation::updateOrCreate([
                         'unit_id' => $unit->hr_unit_id,
                         'category_id' => $category->id,
-                        'code' => entryUniqueCode(8,'FAL-','fixed_asset_locations','code'), 
+                        'code' => entryUniqueCode(8,'FAL-','pms.fixed_asset_locations','code'), 
                     ], [
 
                         'name' => ($category->is_cwip == 1 ? 'CWIP' : ($category->is_fixed_asset == 1 ? 'FA' : 'Product')).' - '.$unit->hr_unit_short_name.' - '.$category->name,
@@ -137,7 +137,7 @@ class FixedAssetLocationsController extends Controller
             'categories' => Category::where('is_fixed_asset', 1)
             ->doesntHave('category')
             ->get(),
-            'code' => entryUniqueCode(8,'FAL-','fixed_asset_locations','code')
+            'code' => entryUniqueCode(8,'FAL-','pms.fixed_asset_locations','code')
         ];
 
         return view('accounting.backend.pages.fixedAssets.fixedAssetLocations.create', $data);

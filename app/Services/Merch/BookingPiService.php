@@ -1637,7 +1637,7 @@ class BookingPiService
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
                         
-                        if(isset($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
+                        if(isset($bd_data->poSize) && is_array($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
                             $totalPiUnitP = collect($bd_data->poSize)->sum('booking_unit_price')??0;
                             $totalItemPiD = collect($bd_data->poSize)->where('qty', '>', 0)->count();
                             if($totalItemPiD == 0){

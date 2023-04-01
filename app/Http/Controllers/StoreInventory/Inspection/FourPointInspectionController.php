@@ -96,7 +96,7 @@ class FourPointInspectionController extends Controller
             ->select('f.id','f.roll_no','f.inv_width','f.act_width','f.lot_no','f.inv_yds','f.act_yds','c.clr_name','u.name',
             DB::raw("CASE WHEN f.inspection_status = '2' THEN 'Complete'
             WHEN f.inspection_status = '1' THEN 'Processing' ELSE '' END AS inspection_status_text"),'f.inspection_status',
-            'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction','m.width','m.weight','h.hr_unit_name',
+            'f.total_point','f.avg_point','g.challan_no','g.stl_description','g.construction', 'g.unit_id', 'm.width','m.weight','h.hr_unit_name',
             'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',DB::raw("CASE WHEN f.result = '1' THEN 'Pass'  WHEN f.result = '0' THEN 'Fail' ELSE '' END AS result_label"),
             'm.qty','um.measurement_short_name as uom','g.total_receive_qty','f.comment',
             'f.inspection_id','f.inspection_date','f.fabric_length','f.total_first_pt','f.total_second_pt','f.total_third_pt','f.total_fourth_pt','f.sup_roll_no','f.fabric_width','f.fabric_width_first','f.fabric_width_middle','f.fabric_width_last')
@@ -113,8 +113,8 @@ class FourPointInspectionController extends Controller
 
                 $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
 
-                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')
-                ->select('id','name')->where('status',1)->orderBy('id','asc')->get())
+                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')->where('unit_id', $inspection_fabrics->unit_id)
+                ->select('id','name')->where('status',1)->orderBy('serial','asc')->get())
                 ->map(function($q) use ($fabric_defects,$inspection_fabrics){
                     $fd = (object)[];
                     $fd->defect_name = $q->name;

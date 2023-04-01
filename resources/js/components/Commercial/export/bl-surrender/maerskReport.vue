@@ -82,10 +82,10 @@
                                                 <br />
                                                 <br />
                                                 <p>Thanking you,</p>
+                                                <br>
                                                 <p>
                                                     {{ item[0]?item[0].hr_unit_name:'' }}
                                                 </p>
-                                                <br />
                                                 <br />
                                                 <br />
                                                 

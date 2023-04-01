@@ -54,7 +54,7 @@
                                     </template>
                                     <template v-slot:item.actions="{ item }">
                                         <a v-if="attributes.edit" class='btn btn-xs btn-primary text-white'  @click="editItem(item, tableData.indexOf(item))" ><i class="fa fa-edit"></i></a>
-                                        <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a>
+                                        <!-- <a  class='btn btn-xs btn-warning text-white'  @click="viewItem(item)" ><i class="fa fa-eye"></i></a> -->
                                         <!-- <a  class='btn btn-xs btn-danger text-white'  @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a> -->
                                     </template>
                                     </v-data-table>

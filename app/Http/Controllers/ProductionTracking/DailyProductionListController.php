@@ -9,6 +9,7 @@ use App\Models\Merch\Operation;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
+use App\Models\Merch\PoSizeQty;
 
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Http\Request;
@@ -110,5 +111,29 @@ class DailyProductionListController extends Controller
         } catch (\Exception $exception) {
             return response($exception->getMessage());
         }
+    }
+
+    public function getDailyProductionSizeQty(Request $request)
+    {
+        try {
+         
+          $getSize = size_by_id();
+          $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($request->po_id);
+
+          $poSizeQty = collect($poSizeQty)->map(function ($q) use ($getSize) {
+              $q->size_name =
+                  $getSize[$q->mr_product_size_id]->mr_product_pallete_name ??
+                  "";
+              return $q;
+          });
+
+          $data['getSize'] = collect($getSize)->values();
+          $data['poSizeKey'] = collect($poSizeQty)->keyBy("mr_product_size_id");
+         
+         
+        } catch (\Exception $exception) {
+            return response($exception->getMessage());
+        }
+        return response()->json($data);
     }
 }

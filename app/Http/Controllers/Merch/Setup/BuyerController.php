@@ -1176,6 +1176,8 @@ class BuyerController extends BaseController
 
     public function store(Request $request)
     {
+        
+
         $data['status'] = false;
         // dd($request->all());
         $collection = collect(json_decode($request->buyer_info));
@@ -1191,10 +1193,11 @@ class BuyerController extends BaseController
             }
 
             $buyer = $this->model->create($buyer_data->all());
-            $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $buyer->b_id;
+            // $updateBuyerPermission = auth()->user()->buyer_permissions . "," . $buyer->b_id;
             // DB::table('users')
             //     ->where('id', auth()->user()->id)
             //     ->update(['buyer_permissions' => $updateBuyerPermission]);
+
 
             $allUser = User::with(['roles'])->where(function($q) {
                 if (auth()->user()->associate_id != 9999999999)
@@ -1204,11 +1207,10 @@ class BuyerController extends BaseController
             })
             ->get();
 
+
             $allMerchRoll = Role::where('name','LIKE','%'.'merch'.'%')
             ->pluck('id');
             $preventRoleId  = collect($allMerchRoll)->all();
-
-            //$preventRoleId = array(38,39,40,41,42,44,45,55,71);
            
             foreach ($allUser as $user)
              {
@@ -1216,10 +1218,7 @@ class BuyerController extends BaseController
             {
                 if (!(in_array($role->id,$preventRoleId)))
                 {
-                DB::table('users')
-                ->where('id', $user->id)
-                ->update(['buyer_permissions' => $updateBuyerPermission]);
-                
+                DB::table('users')->where('id', $user->id)->update(['buyer_permissions' => $user->buyer_permissions. "," . $buyer->b_id]);
                 }
             } 
               }

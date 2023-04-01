@@ -138,6 +138,12 @@
                                                                 </div>
                                                             </div>
                                                         </th>
+                                                        <th v-if="showHideColumn('Operation')"
+                                                            class="text-center v-data-table__divider"
+                                                            scope="col"
+                                                        >
+                                                            <span>Opreration</span>
+                                                        </th>
                                                         <th v-if="showHideColumn('Target Qty')"
                                                             class="text-center v-data-table__divider"
                                                             scope="col"
@@ -176,16 +182,19 @@
                                                     {{ tableData.indexOf(item) + 1 }}
                                                 </template>
                                                 <template #item.totalInQty="{ item }">
-                                                    <button role="button" class="btn btn-sm btn-outline-primary w-100 border-0" @click.prevent="setTargetSetup(item,'In')">
+                                                    <button role="button" class="btn btn-sm btn-outline-primary w-100 border-0"  @click.prevent="setTargetSetup(item,'In')" disabled>
                                                     <span class="font-weight-bold">{{item.totalInputQty}}</span>
                                                     </button>
 
                                                 </template>
                                                 <template #item.totalOutQty="{ item }">
-                                                    <button  role="button" class="btn btn-sm btn-outline-dark w-100 border-0" @click.prevent="setTargetSetup(item,'Out')">
+                                                    <button  role="button" class="btn btn-sm btn-outline-dark w-100 border-0"  @click.prevent="setTargetSetup(item,'Out')" disabled>
                                                     <span class="font-weight-bold">{{item.totalOutputQty}}</span>
                                                     </button>
 
+                                                </template>
+                                                <template #item.operation_name="{ item }">
+                                                     {{operationtype[item.opr_id]}}
                                                 </template>
                                                 <template v-slot:item.actions="{ item }">
                                                     <a class="btn btn-xs btn-secondary text-white"
@@ -387,6 +396,15 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Operation",
+                    value: "operation_name",
+                    align: "center",
+                    checked: true,
+                    width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Target Qty",
                     value: "target_qty",
                     align: "center",
@@ -441,6 +459,7 @@ export default {
             itemTempId: true,
             isEditMode: false,
             achieveHistory: [],
+            operationtype:[],
             poNo: "",
             isTarget: true,
             filter: {
@@ -455,6 +474,7 @@ export default {
         this.hr_units = this.data.hr_units;
         this.operation_types = this.data.operation_types;
         this.tableData = this.data.daily_line_targets;
+        this.operationtype = this.data.operationtypes;
         
         
     },
@@ -835,4 +855,10 @@ export default {
     height: 85vh;
     overflow-y: auto;
 }
+ th {
+        white-space: nowrap;
+    }
+ td {
+        white-space: nowrap;
+    }
 </style>

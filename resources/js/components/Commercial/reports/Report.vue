@@ -1488,17 +1488,20 @@
                                             <tr>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>ELC NO.</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INVOICE NO.</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>EX-FTY DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>EXP NO.</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>EXP DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>COUNTRY</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPMENT DATE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BL SURRENDER DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>QTY</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CARTON</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPMENT DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIP MODE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BL SURRENDER DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL NO</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK BILL NO</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BILL AMOUNT</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>REALISED AMOUNT</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BILL AMOUNT ($)</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>REALISED AMOUNT ($)</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>DATE OF REALIZATION</b></td>
                                             </tr>
                                             <template v-if="Object.values(resultData.exports).length > 0">
@@ -1506,12 +1509,15 @@
                                                     <tr v-for="(invoice,j) in Object.values(sc)" :key="i+'_'+j">
                                                         <td :rowspan="Object.values(sc).length" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;">{{ i }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;">{{ invoice.ex_factory_date }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.exp_no }}</td>
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.exp_date }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.destination }}</td>
+                                                        <td style="white-space: nowrap;text-align: right;">{{ invoice.qty }}</td>
+                                                        <td style="white-space: nowrap;text-align: right;">{{ invoice.carton_qty }}</td>
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.vessel_sail }}</td>
+                                                        <td style="text-align:center;white-space: nowrap;text-transform: uppercase;">{{ invoice.shipping_mode }}</td>
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.bl_surrender_date }}</td>
-                                                        <td style="white-space: nowrap;">{{ invoice.qty }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.ship_bill_no }}</td>
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.ship_bill_date }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.bank_bill_no }}</td>

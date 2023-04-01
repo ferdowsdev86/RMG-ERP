@@ -2069,7 +2069,7 @@ class PoService
                 }*/
             }
             dd($d);
-            $da = collect($d)->take(70);
+            $da = collect($d)->take(20);
             // dd($da);
             $up = 0;
             $in = 0;

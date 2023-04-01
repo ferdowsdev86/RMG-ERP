@@ -416,7 +416,7 @@ class MasterController extends Controller
             ->get();
     }
 
-    public function fileUpload(Request $request)
+    public function fileUploadComp(Request $request)
     {
         if ($request->hasFile("file1")) {
             $filename = pathinfo(

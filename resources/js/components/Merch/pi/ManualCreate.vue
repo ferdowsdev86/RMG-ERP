@@ -602,9 +602,8 @@ export default {
                 })
                 .catch(error => {
                     $('.app-loader').hide();
-                    $.notify("Something wrong, please try again!", 'error');
-                    console.log(error)
-                    console.log('error')
+                    $.notify("PO Not Found!", 'error');
+                    // console.log('error')
                 })
             }else{
                 $.notify('No item choose!', 'error');
@@ -625,7 +624,7 @@ export default {
                 let checkAll = false;
                 Object.values(this.orderList).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
-                    console.log(x,document.getElementById(x));
+                    // console.log(x,document.getElementById(x));
 
                     if(document.getElementById(x) != null)
                     {
@@ -654,7 +653,7 @@ export default {
         allCheckedReset()
             {
               document.getElementById('itemAll').checked = false;
-              console.log(this.chooseItem);
+              // console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     value.selectedItems = false;
@@ -671,13 +670,13 @@ export default {
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++) 
                     {
-                        console.log(i);
+                        // console.log(i);
                       if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
                       {
                          document.getElementById('item-'+this.orderList[i].id).checked = true;
-                         console.log(this.orderList[i]);
+                         // console.log(this.orderList[i]);
                          this.selectedItems.push(this.orderList[i]);
-                         console.log(this.selectedItems);
+                         // console.log(this.selectedItems);
                       } 
                     }
                 }

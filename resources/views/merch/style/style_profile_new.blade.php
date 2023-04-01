@@ -1,5 +1,13 @@
 @php use Illuminate\Support\Str; @endphp
-@extends('merch.layout')
+@php
+    if ($view_type == 'ie_view'){
+        $layout = 'industrial_engineering.layout';
+    }else{
+        $layout = 'merch.layout';
+    }
+@endphp
+
+@extends($layout)
 @section('title', 'Style Profile')
 @section('main-content')
     @push('css')
@@ -485,9 +493,15 @@
         <div class="main-content-inner">
             <div class="breadcrumbs ace-save-state hidden-print" id="breadcrumbs">
                 <ul class="breadcrumb">
+                    @if ($view_type == 'ie_view')
                     <li>
-                        <a href="/"><i class="ace-icon fa fa-home home-icon"></i> Merchandising</a>
+                        <a href="/"><i class="ace-icon fa fa-home home-icon"></i>IE</a>
                     </li>
+                    @else
+                    <li>
+                        <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Merchandising</a>
+                    </li>
+                    @endif
                     <li>
                         <a href="#">Style</a>
                     </li>

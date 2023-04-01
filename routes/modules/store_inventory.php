@@ -68,6 +68,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'inspection','namespace' => 'Inspection'], function(){
         /* fabric inspection */
         Route::resource('/fabric-inspection', 'FabricInspectionController');
+        Route::get('/fabric-inspection-entry', 'FabricInspectionController@inspectionEntry');
+        Route::post('/fabric-inspection-bulk-store', 'FabricInspectionController@inspectionBulkStore');
         Route::patch('fabric-inspection-style-update/{id}', 'FabricInspectionController@styleUpdate');
 
         Route::get('/fabric-inspection-create/{id}', 'FabricInspectionController@insCreate');

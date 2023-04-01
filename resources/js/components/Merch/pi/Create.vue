@@ -53,7 +53,7 @@
                                         <ThreadComponent :singleBoms="singleBom" :shades="shades"
                                                          :booking_master="booking_master"
                                                          :thread_brands="thread_brands"
-                                                         :inputs="inputs" :pi_categories="pi_categories"
+                                                         :inputs="inputs" :pi_categories="pi_categories" :units="units"
                                                          :ship_modes="ship_modes" @submitForm="submitFormData"/>
                                     </div>
                                 </div>
@@ -62,7 +62,7 @@
                                 <ZipperComponent :singleBoms="singleBom" :tapes="tapes" :inputs="inputs"
                                                  :pi_categories="pi_categories"
                                                  :uom="uom" :booking_master="booking_master"
-                                                 :ship_modes="ship_modes"
+                                                 :ship_modes="ship_modes"  :suppliers="suppliers"  :units="units"
                                                  @submitForm="submitFormData"/>
                             </div>
                             <div v-else>
@@ -141,6 +141,7 @@ export default {
             attachments:"",
             uom:[],
             suppliers:[],
+            units:[],
             booking_master:{},
             ship_modes:[],
             carton_types:[],
@@ -152,6 +153,7 @@ export default {
         this.booking_no = this.attributes.booking_no;
         this.ship_modes = this.attributes.ship_mode;
         this.carton_types = this.attributes.carton_types;
+        this.units = this.attributes.unit;
         this.bookingSearch();
     },
     methods:{

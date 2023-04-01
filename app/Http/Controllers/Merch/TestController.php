@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        return $this->orderWiseItem();
+        // return $this->piDetails();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
@@ -355,6 +355,7 @@ class TestController extends Controller
         $supplier = supplier_by_id();
         $item = item_by_id();
         $buyer = buyer_by_id();
+        $uom = uom_by_id();
         // dd($item);
         $getPI = DB::table('cm_pi_details as d')
             ->select('d.pi_id', 'm.pi_no', 'm.pi_date', 'm.mr_supplier_sup_id', 'd.order_id', 'd.mr_cat_item_id', 'd.clr_id', 'd.size', 'd.pi_qty', 'd.pi_value', 'bom.uom', 'o.order_code', 'd.garments_qty', 'stl.stl_no', 'o.mr_buyer_b_id')
@@ -402,6 +403,7 @@ class TestController extends Controller
                 'Style No' => $value->stl_no,
                 'Order Code' => $value->order_code,
                 'Item Name' => $item[$value->mr_cat_item_id]->item_name,
+                'UOM' => $value->uom,
                 'PI Qty' => $value->pi_qty,
                 'PI value' => $value->pi_value,
                 'Garments Qty' => $value->garments_qty,
@@ -494,9 +496,11 @@ class TestController extends Controller
                 $unitCom = $items->extra_percent != 0 ? ($items->consumption * $items->extra_percent) / 100 + $items->consumption : 0;
                 $thisUnit = $items->precost_unit_price;
                 $thisTotal = ($thisUnit + $thisUnit * ($items->extra_percent / 100)) * $items->consumption;
+                $fileNo = isset($sales_contract[$ordKey]->file_no) ? $sales_contract[$ordKey]->file_no : '';
+                $salesContract = isset($sales_contract[$ordKey]->lc_contract_no) ? $sales_contract[$ordKey]->lc_contract_no : '';
                 $data[] = array(
-                    'File No' => isset($sales_contract[$ordKey]->file_no) ? $sales_contract[$ordKey]->file_no : '',
-                    'Sales Contract' => isset($sales_contract[$ordKey]->lc_contract_no) ? $sales_contract[$ordKey]->lc_contract_no : '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -513,8 +517,8 @@ class TestController extends Controller
             }
             foreach ($bom->sp_opr as $key => $spOpr) {
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -530,8 +534,8 @@ class TestController extends Controller
                 );
             }
             $data[] = array(
-                'File No' =>  '',
-                'Sales Contract' => '',
+                'File No' => $fileNo,
+                'Sales Contract' => $salesContract,
                 'Buyer' => $buyerName,
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,
@@ -546,8 +550,8 @@ class TestController extends Controller
                 'Total Price' => $bom->other_cost->testing_cost??0,
             );
             $data[] = array(
-                'File No' =>  '',
-                'Sales Contract' => '',
+                'File No' => $fileNo,
+                'Sales Contract' => $salesContract,
                 'Buyer' => $buyerName,
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,
@@ -564,8 +568,8 @@ class TestController extends Controller
             $comCost = $bom->other_cost->commercial_cost??0;
             if($comCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -583,8 +587,8 @@ class TestController extends Controller
             $insCost = $bom->other_cost->inspection_cost??0;
             if($insCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -602,8 +606,8 @@ class TestController extends Controller
             $freCost = $bom->other_cost->freight_cost??0;
             if($freCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -621,8 +625,8 @@ class TestController extends Controller
             $couCost = $bom->other_cost->courier_cost??0;
             if($couCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -640,8 +644,8 @@ class TestController extends Controller
             $cerCost = $bom->other_cost->certificate_cost??0;
             if($cerCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -659,8 +663,8 @@ class TestController extends Controller
             $hoCost = $bom->other_cost->common_ho_cost??0;
             if($hoCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -678,8 +682,8 @@ class TestController extends Controller
             $tcCost = $bom->other_cost->tc_cost??0;
             if($tcCost > 0){
                 $data[] = array(
-                    'File No' =>  '',
-                    'Sales Contract' => '',
+                    'File No' => $fileNo,
+                    'Sales Contract' => $salesContract,
                     'Buyer' => $buyerName,
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
@@ -695,8 +699,8 @@ class TestController extends Controller
                 );
             }
             $data[] = array(
-                'File No' =>  '',
-                'Sales Contract' => '',
+                'File No' => $fileNo,
+                'Sales Contract' => $salesContract,
                 'Buyer' => $buyerName,
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,

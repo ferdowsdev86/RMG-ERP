@@ -47,8 +47,9 @@ class DailyLineTargetSetupService extends BaseService
     public function getListData(): LengthAwarePaginator
     {
         $filter = json_decode(request()->filter);
-
+        
         $query = $this->parentQuery();
+    
         if (request()->filled('search') && request()->get('search') != "" || !empty(array_filter((array)$filter))) {
             $searchKey = request()->get('search');
             $conditionType = request()->filled('search') ? 'orWhereHas' : 'whereHas';
@@ -112,7 +113,7 @@ class DailyLineTargetSetupService extends BaseService
                 $itemsPerPage = $query->count();
             }
         }
-
+       
         return $query->paginate($itemsPerPage);
     }
 

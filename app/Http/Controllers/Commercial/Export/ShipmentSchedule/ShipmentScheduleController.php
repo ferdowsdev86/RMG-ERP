@@ -39,6 +39,7 @@ class ShipmentScheduleController extends Controller
 
     public function report_data(Request $request)
     {
+       
         $data['type'] = 'error';
         try {
             // dd($request->date_type);
@@ -81,13 +82,14 @@ class ShipmentScheduleController extends Controller
             $sender_ids = $request->has('sender_ids') && !empty($request->sender_ids) ? $request->sender_ids : [];
             $country_ids = $request->has('country_ids') && !empty($request->country_ids) ? $request->country_ids : [];
             $sent_date = $request->has('sent_date') && $request->sent_date!=''? $request->sent_date : null;
-          
+            $comments = $request->has('comments') && !empty($request->comments) ? $request->comments : [];
             // dd($request->all());
             // dd($unit, $buyer,$brand,$style,$order,$po_id);
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
                 'a.sent_date',
+                'a.po_type',
                 'e.hr_unit_short_name as unit',
                 'b.order_code as order_no',
                 'd.b_name as buyer','b.mr_buyer_b_id as b_id',
@@ -125,6 +127,7 @@ class ShipmentScheduleController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
+                'c.techpack as techpack',
                 'u.name as sender_name',
                 DB::raw('(CASE 
                 WHEN b.order_month = "1" THEN "January"
@@ -191,6 +194,9 @@ class ShipmentScheduleController extends Controller
             })
             ->when($sent_date, function($q) use ($sent_date){
                 $q->where('a.sent_date',$sent_date);
+            })
+            ->when($comments, function($q) use ($comments){
+                $q->where('a.comments',$comments);
             })
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');

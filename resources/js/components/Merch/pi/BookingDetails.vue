@@ -633,6 +633,7 @@ export default {
                 });
             });
             this.cal_summary.garment_qty = parseInt(garmentQty);
+            // this.cal_summary.value = parseFloat(totalVa).toFixed(2);
             this.req_value = parseFloat(totalVa).toFixed(2);
         },
         summaryCalChange() {
@@ -810,9 +811,11 @@ export default {
             // }
             item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(2);
             let bookingQty = 0;
+            let bookingVal = 0;
             $.each(items, function (index, val) {
                 if (parseFloat(val.booking_qty) > 0) {
                     bookingQty += parseFloat(val.booking_qty);
+                    bookingVal += parseFloat(val.booking_value);
                 }
             });
             if (itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen') {
@@ -821,7 +824,8 @@ export default {
                 itemSum.total_pi_req_qty = Math.round(bookingQty);
             }
             itemSum.orderBom.booking_qty = itemSum.total_pi_req_qty;
-            itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
+            // itemSum.total_pi_value = parseFloat(parseFloat(bookingQty * itemSum.total_pi_unit_price)).toFixed(2);
+            itemSum.total_pi_value = parseFloat(bookingVal).toFixed(2);
             itemSum.orderBom.booking_value = itemSum.total_pi_value;
             this.summaryCalChange();
         },

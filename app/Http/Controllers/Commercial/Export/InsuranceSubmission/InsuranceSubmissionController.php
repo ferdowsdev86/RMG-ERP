@@ -173,7 +173,11 @@ class InsuranceSubmissionController extends Controller
                 'is.date as submission_date'
             )
             ->where('a.insurance_submit_id', $id)
+<<<<<<< HEAD
             ->orderBy('insurance_serial_no','asc')
+=======
+            ->orderBy('a.id','asc')
+>>>>>>> c687e6d14efc924084b174dd2d41f375272aaa04
             ->get();
       
         return response()->json($data);

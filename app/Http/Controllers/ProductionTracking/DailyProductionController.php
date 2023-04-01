@@ -7,6 +7,7 @@ use App\Models\Merch\Operation;
 use App\Services\ProductionTracking\DailyProductionListService;
 use DB;
 use Illuminate\Http\Request;
+use App\Models\Merch\PoSizeQty;
 class DailyProductionController extends Controller
 {
     public $productionService;
@@ -59,34 +60,55 @@ class DailyProductionController extends Controller
             });
             // dd($getTarget);
             $targetId = collect($getTarget)->pluck('id');
-            $getProduction = DB::table('daily_productions as p')
+            $prodQuery = DB::table('daily_productions as p')
                 ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_no')
                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'p.order_id', 'o.order_id')
                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
-                ->where('p.mr_operation_type_id', $request->opr_id)
-                ->get();
+                ->where('p.mr_operation_type_id', $request->opr_id);
+            if($request->status == 'In'){
+                $prodQuery->where('p.status', 'In');
+            }
+            $getProduction = $prodQuery->get();
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
             });
             
             $status = $request->status;
+            $productionDate = $request->production_date;
             $productionData = $getProduction;
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd,$productionDate){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $status, $poWiseProd,$productionDate){
                 $p = clone $q->first();
+                
                 unset($p->prod_qty, $p->status, $p->washing_status, $p->created_by, $p->created_at, $p->updated_at);
                 $target = $getTarget[$p->pt_daily_line_target_id]??'';
-                
+                $p->po_size = $this->getPoSize($p->po_id,$p->id);
                 $p->clr_name = $color[$p->clr_id]->clr_name;
-                $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
-                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
-                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
-                // if($pro->where('status', $status)->pluck('prod_qty')->first() == null){
-                //     $p->id = null;
-                // }
+             
+               $pro = collect($productionData)->where('pt_daily_line_target_id', $p->pt_daily_line_target_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id);
+               
+               $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
+               $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
+               
+
+                if($status==='Out')
+                {
+                $p->wpInQty = DB::table('daily_productions as p')
+                ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
+                ->where(['p.status'=>'In', 'dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id])
+                ->sum('prod_qty');
+                $p->in_qty = $p->wpInQty;
+                $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                }
+                if($status==='In')
+                {
+                $p->wpInQty = $p->in_qty;  
+                $p->wp =  $p->in_qty - $p->out_qty;
+                }
+
                 $prodQty = $poWiseProd[$p->po_id]??0;
                 $p->remaining_qty = $p->clr_qty - $prodQty;
                 $p->washing_status = $pro->where('status', 'In')->pluck('washing_status')->first()??'';
@@ -105,7 +127,6 @@ class DailyProductionController extends Controller
                     return $l;
                 });
             });
-            // dd($prodData);
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {
@@ -173,6 +194,7 @@ class DailyProductionController extends Controller
 
     public function getPo(Request $request)
     {
+        // dd($request);
         $data['type'] = 'success';
         try {
             // dd($request->all());
@@ -182,12 +204,23 @@ class DailyProductionController extends Controller
             $start_date = date('Y-m-d', strtotime('-1 month'));
             $end_date = date('Y-m-d', strtotime('+12 months'));
             $oprId = $request['input']['opr_id'];
+            $status = $request['input']['status'];
             $getPoIds = [];
-            if((int)$oprId == 2 || (int)$oprId == 3){
-                if((int)$oprId == 2){
-                    $operaId = 1;
-                }else{
-                    $operaId = 2;
+            if((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9){
+                if((int)$oprId == 2)
+                {
+                    $operaId = [1];
+                }
+                elseif((int)$oprId == 9)
+                {
+                    $operaId = [2];
+                }
+                elseif((int)$oprId == 3)
+                {
+                    $operaId = [9,2];
+                }
+                else{
+                    $operaId = [2];
                 }
                 $getPoIds = $this->getProductionPo($request['input'], $operaId);
             }
@@ -199,19 +232,23 @@ class DailyProductionController extends Controller
                 ->where('o.unit_id', $unitId);
             if((int)$oprId == 1){
                 $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
-            }elseif((int)$oprId == 2){
+            }elseif((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9 ){
                 $query->whereIn('p.po_id', $getPoIds);
             }
             if($poIds != ''){
                 $query->whereNotIn('p.po_id', $poIds);
             }
             $getPo = $query->get();
-            $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId){
+          
+            $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId,$status){
                 $q->clr_name = $color[$q->clr_id]->clr_name;
                 $q->country_name = $country[$q->po_delivery_country]->cnt_name;
                 $q->id = '';
+                $q->po_size = $this->getPoSizeinitail($q->po_id);
+                $q->po_status = '0';
                 $q->in_qty = 0;
                 $q->out_qty = 0;
+                $q->wpInQty = 0;
                 $q->remaining_qty = 0;
                 $q->mr_operation_type_id = $oprId;
                 $q->pt_daily_line_target_id = null;
@@ -219,6 +256,7 @@ class DailyProductionController extends Controller
                 return $q;
             });
             $data['value'] = $getPo;
+           
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -234,10 +272,74 @@ class DailyProductionController extends Controller
             ->where(['hr_unit_id'=>$value['unit_id'], 'production_date'=>$value['production_date']])
             ->where('opr_id', $oprId)
             ->pluck('id');*/
-        return DB::table('daily_productions as p')
-            ->select('po_id')
-            ->where('p.mr_operation_type_id', $oprId)
-            ->whereNotIn('p.mr_operation_type_id', [$value['opr_id']])
-            ->pluck('po_id');
+           // dd($value['opr_id']);
+            $query = DB::table('daily_productions as p')
+            ->leftJoin('mr_po_operation_n_cost as o', 'o.id', 'p.po_id')
+            ->select('p.po_id','o.mr_operation_opr_id')
+            ->when($value['opr_id'] == 9, function ($q) {
+                return $q->where('o.mr_operation_opr_id', 9);
+            })
+           ->whereIn('p.mr_operation_type_id', $oprId)
+           ->whereNotIn('p.mr_operation_type_id', [$value['opr_id']]);
+           return $query->pluck('p.po_id');
+
     }
+
+    public function getPoSize($poId,$productionId)
+    {
+       $getSize = size_by_id(); 
+
+       if(!(DB::table('daily_production_size')->where('po_id', $poId)->where('production_id', $productionId)->exists()))
+       { 
+       $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($poId);
+
+       $poSizeQty = collect($poSizeQty)->map(function ($q) use ($getSize) {
+              $q->size_name =
+                  $getSize[$q->mr_product_size_id]->mr_product_pallete_name ??
+                  "";
+                  unset($q->created_at, $q->updated_at);
+              $q->output_qty = 0;
+              $q->po_qty = $q->qty;
+              return $q;
+          });
+        
+        return collect($poSizeQty)->keyBy("mr_product_size_id");
+        }
+        else {
+                $poSizeQty = DB::table('daily_production_size')->where('po_id', $poId)->where('production_id', $productionId)->get();
+          
+                $poSizeQty = collect($poSizeQty)->map(function ($q) use ($getSize) {
+                 $q->mr_product_size_id = $q->size_id;
+                 $q->size_name =
+                     $getSize[$q->mr_product_size_id]->mr_product_pallete_name ??
+                     "";
+                     unset($q->created_at, $q->updated_at,$q->created_by, $q->updated_by);
+                 $q->output_qty = $q->qty;
+                 $q->mr_product_size_id = $q->size_id;
+     
+                 return $q;
+               
+             });
+      return collect($poSizeQty)->keyBy("mr_product_size_id");
+        }
+    }
+    public function getPoSizeinitail($poId)
+    {
+        $getSize = size_by_id();
+
+        $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($poId);
+
+        $poSizeQty = collect($poSizeQty)->map(function ($q) use ($getSize) {
+               $q->size_name =
+                   $getSize[$q->mr_product_size_id]->mr_product_pallete_name ??
+                   "";
+                   unset($q->created_at, $q->updated_at);
+               $q->output_qty = 0;
+               $q->po_qty = $q->qty;
+               return $q;
+           });
+         
+         return collect($poSizeQty)->keyBy("mr_product_size_id");
+    }
+   
 }

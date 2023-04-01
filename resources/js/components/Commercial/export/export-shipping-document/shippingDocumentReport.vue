@@ -70,6 +70,7 @@
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_date }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.export_qty}}</td>
                                                         </tr>
+                                                        
                                                     </tbody>
                                                 </table>
                                                 <br />

@@ -17,7 +17,7 @@ Route::get('complianceMaster/excel-report', 'Compliance\MasterController@complia
 Route::get('complianceReport', 'Compliance\MasterController@complianceReport');
 Route::get('compliance/details-report', 'Compliance\MasterController@compliance_details_report');
 Route::get('compliance/details-report/data', 'Compliance\MasterController@compliance_details_report_data');
-Route::post('complianceMasterFileUpload', 'Compliance\MasterController@fileUpload');
+Route::post('complianceMasterFileUpload', 'Compliance\MasterController@fileUploadComp');
 Route::post('complianceItemListSearch', 'Compliance\MasterController@complianceItemListSearch');
 
 Route::post('mbmUnit', 'Compliance\MasterController@mbmUnit');

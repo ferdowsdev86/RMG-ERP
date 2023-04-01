@@ -58,9 +58,9 @@
             </div>
 
             <!-- Start :: Add Edit Modal -->
-            <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
+            <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: flex;align-items: center; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
                 <div role="document" class="modal-dialog modal-lg">
-                    <div class="modal-content">
+                    <div class="modal-content" style="width: 358px;">
                         <div class="modal-header">
                             <h4 class="modal-title text-primary">{{modalTitle}}</h4>
                             <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false"><i class="fa fa-window-close text-white"></i></a>
@@ -76,6 +76,22 @@
                                             </div>
                                         </div>
                                         <div class="col-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select class="select-data" id="unit"  v-model="fields.unit_id"
+                                                    :options="Object.values(attributes.units)" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id"
+                                                    placeholder="Choose Unit...">
+                                                </v-select>
+
+                                                <label for="unit"> Unit </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="number" class="form-control" id="serial" v-model="fields.serial" placeholder="serial" autocomplete="off" />
+                                                <label for="serial">Serial</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <v-select v-model="fields.status" :options="status" label="value" :reduce="status=>status.key" id="status"> </v-select>
                                                 <label for="status">Status</label>
@@ -87,6 +103,22 @@
                                             <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="name" v-model="fieldsEdit.name" placeholder="Name" autocomplete="off" />
                                                 <label for="name">Name</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label">
+                                                <v-select class="select-data" id="unit"  v-model="fieldsEdit.unit_id"
+                                                    :options="Object.values(attributes.units)" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id"
+                                                    placeholder="Choose Unit...">
+                                                </v-select>
+
+                                                <label for="unit"> Unit </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                                <input type="number" class="form-control" id="serial" v-model="fieldsEdit.serial" placeholder="serial" autocomplete="off" />
+                                                <label for="serial">Serial</label>
                                             </div>
                                         </div>
                                         <div class="col-12">
@@ -124,10 +156,14 @@
                 modalTitle: "",
                 fields: {
                     name: "",
+                    unit_id: null,
+                    serial: null,
                     status: "",
                 },
                 fieldsEdit: {
                     name: "",
+                    unit_id: null,
+                    serial: null,
                     status: "",
                 },
                 status: [
@@ -149,6 +185,22 @@
                     {
                         text: "Name",
                         value: "name",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Unit",
+                        value: "unit.hr_unit_short_name",
+                        align: "center",
+                        //   width: "25%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Serial",
+                        value: "serial",
                         align: "center",
                         //   width: "25%",
                         filterable: true,
@@ -268,6 +320,8 @@
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.status = parseInt(data.status);
                 this.fieldsEdit.name = data.name;
+                this.fieldsEdit.serial = data.serial;
+                this.fieldsEdit.unit_id = parseInt(data.unit_id);
                 this.fieldsEdit.index = k;
                 this.modalType = "Update";
                 this.modalTitle = "Edit Defect Point";
@@ -275,17 +329,20 @@
             },
 
             update() {
-                console.log(this.fieldsEdit);
+                // console.log(this.fieldsEdit);
                 try {
                     axios.patch("/store_inventory/setup/defect_point/" + this.fieldsEdit.id, this.fieldsEdit).then((response) => {
                         if (response.data.status === true) {
-                            var k = this.fieldsEdit.index;
-                            console.log(this.filteredData[k]);
-                            this.filteredData[k].name = response.data.value.name;
-                            this.filteredData[k].status = response.data.value.status;
+                            this.getDataLoad();
+                            // var k = this.fieldsEdit.index;
+                            // console.log(this.filteredData[k]);
+                            // this.filteredData[k].name = response.data.value.name;
+                            // this.filteredData[k].status = response.data.value.status;
                             this.fieldsEdit = {
                                 name: "",
                                 status: "",
+                                unit_id: null,
+                                serial: null,
                             };
                         }
                         this.dialog = false;
@@ -303,6 +360,8 @@
                         this.fields = {
                             name: "",
                             status: "",
+                            unit_id: null,
+                            serial: null,
                         };
 
                         this.dialog = false;

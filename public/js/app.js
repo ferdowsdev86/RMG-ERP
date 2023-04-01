@@ -85257,10 +85257,14 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       fields: {
         name: "",
+        unit_id: null,
+        serial: null,
         status: ""
       },
       fieldsEdit: {
         name: "",
+        unit_id: null,
+        serial: null,
         status: ""
       },
       status: [{
@@ -85282,6 +85286,20 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Name",
         value: "name",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Unit",
+        value: "unit.hr_unit_short_name",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Serial",
+        value: "serial",
         align: "center",
         //   width: "25%",
         filterable: true,
@@ -85394,6 +85412,8 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.status = parseInt(data.status);
       this.fieldsEdit.name = data.name;
+      this.fieldsEdit.serial = data.serial;
+      this.fieldsEdit.unit_id = parseInt(data.unit_id);
       this.fieldsEdit.index = k;
       this.modalType = "Update";
       this.modalTitle = "Edit Defect Point";
@@ -85401,17 +85421,20 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this2 = this;
-      console.log(this.fieldsEdit);
+      // console.log(this.fieldsEdit);
       try {
         axios.patch("/store_inventory/setup/defect_point/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           if (response.data.status === true) {
-            var k = _this2.fieldsEdit.index;
-            console.log(_this2.filteredData[k]);
-            _this2.filteredData[k].name = response.data.value.name;
-            _this2.filteredData[k].status = response.data.value.status;
+            _this2.getDataLoad();
+            // var k = this.fieldsEdit.index;
+            // console.log(this.filteredData[k]);
+            // this.filteredData[k].name = response.data.value.name;
+            // this.filteredData[k].status = response.data.value.status;
             _this2.fieldsEdit = {
               name: "",
-              status: ""
+              status: "",
+              unit_id: null,
+              serial: null
             };
           }
           _this2.dialog = false;
@@ -85428,7 +85451,9 @@ __webpack_require__.r(__webpack_exports__);
           _this3.getDataLoad();
           _this3.fields = {
             name: "",
-            status: ""
+            status: "",
+            unit_id: null,
+            serial: null
           };
           _this3.dialog = false;
         }
@@ -315767,7 +315792,8 @@ var render = function render() {
   }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1)], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
-      display: "block",
+      display: "flex",
+      "align-items": "center",
       "padding-left": "0px",
       background: "rgba(0, 0, 0, 0.5)",
       overflow: "scroll"
@@ -315784,7 +315810,10 @@ var render = function render() {
       role: "document"
     }
   }, [_c("div", {
-    staticClass: "modal-content"
+    staticClass: "modal-content",
+    staticStyle: {
+      width: "358px"
+    }
   }, [_c("div", {
     staticClass: "modal-header"
   }, [_c("h4", {
@@ -315855,6 +315884,66 @@ var render = function render() {
   }, [_vm._v("Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "unit",
+      options: Object.values(_vm.attributes.units),
+      label: "hr_unit_short_name",
+      reduce: function reduce(unit) {
+        return unit.hr_unit_id;
+      },
+      placeholder: "Choose Unit..."
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v(" Unit ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.serial,
+      expression: "fields.serial"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "serial",
+      placeholder: "serial",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.serial
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "serial", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "serial"
+    }
+  }, [_vm._v("Serial")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
     staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
@@ -315916,6 +316005,66 @@ var render = function render() {
       "for": "name"
     }
   }, [_vm._v("Name")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "unit",
+      options: Object.values(_vm.attributes.units),
+      label: "hr_unit_short_name",
+      reduce: function reduce(unit) {
+        return unit.hr_unit_id;
+      },
+      placeholder: "Choose Unit..."
+    },
+    model: {
+      value: _vm.fieldsEdit.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "unit_id", $$v);
+      },
+      expression: "fieldsEdit.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v(" Unit ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fieldsEdit.serial,
+      expression: "fieldsEdit.serial"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "serial",
+      placeholder: "serial",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fieldsEdit.serial
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fieldsEdit, "serial", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "serial"
+    }
+  }, [_vm._v("Serial")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label",

@@ -712,9 +712,7 @@
                                         </div>
                                     </div>
                                 </div>
-<<<<<<< HEAD
                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
-=======
                                 <div class="col">
                                     <div class="form-group has-float-label has-required">
                                         <input
@@ -731,7 +729,6 @@
                                 </div>
                             </div>
                             <!-- <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
->>>>>>> f4f03e337cf2fbc4ae49852c87cd5dea7e205172
                                 <div class="col">
 
                                 </div>

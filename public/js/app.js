@@ -202127,7 +202127,7 @@ var render = function render() {
         return _vm.openNav("file_no", "mouseleave");
       }
     }
-  }, [_vm._v("\n                                    File No.\n                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                File No.\n                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-9 input-col z-index-2"
   }, [_vm.showAttributes.file_no.show ? _c("div", {
     staticClass: "form-group has-float-label"
@@ -202150,7 +202150,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No.\n                                            ...")])], 2) : _vm.fields.report_type === "btb_certificate" || _vm.fields.report_type === "Shipping_Guarantee_Submission" ? _c("v-select", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2) : _vm.fields.report_type === "btb_certificate" || _vm.fields.report_type === "Shipping_Guarantee_Submission" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_files,
       label: "file_no",
@@ -202171,7 +202171,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No.\n                                            ...")])], 2) : _vm.fields.report_type === "proceeds_realization_certificate" || _vm.fields.report_type === "file_wise_export_monitoring" ? _c("v-select", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2) : _vm.fields.report_type === "proceeds_realization_certificate" || _vm.fields.report_type === "file_wise_export_monitoring" ? _c("v-select", {
     attrs: {
       options: _vm.attributes.erp_files,
       label: "file_no",
@@ -202189,7 +202189,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No.\n                                            ...")])], 2) : _c("v-select", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2) : _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.attributes.oracle_files,
@@ -202208,7 +202208,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No.\n                                            ...")])], 2)], 1) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "btb_certificate" || _vm.fields.report_type === "Shipping_Guarantee_Submission" ? _c("div", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2)], 1) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "btb_certificate" || _vm.fields.report_type === "Shipping_Guarantee_Submission" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "w-100 px-3 table-responsive",
@@ -202228,10 +202228,10 @@ var render = function render() {
     attrs: {
       colspan: "7"
     }
-  }, [_vm._v("\n                                                No L/C Found\n                                            ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
+  }, [_vm._v("\n                                            No L/C Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.fields.btb, function (btb_item, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(btb_item.lc_currency) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+    }, [_c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
   })], 2)])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "btb_certificate" && _vm.fields.report_type !== "Shipping_Guarantee_Submission" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "import_vat_return" && _vm.fields.report_type !== "canada_customs_invoice" && _vm.fields.report_type !== "file_wise_export_monitoring" && _vm.fields.report_type !== "proceeds_realization_certificate" && _vm.fields.report_type !== "export_monitoring" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -202249,7 +202249,7 @@ var render = function render() {
         return _vm.openNav("bank", "mouseleave");
       }
     }
-  }, [_vm._v("\n                                    Bank\n                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                Bank\n                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.bank.show ? _c("div", {
     staticClass: "form-group has-float-label"
@@ -202320,7 +202320,7 @@ var render = function render() {
         return _vm.openNav("export_invoice", "mouseleave");
       }
     }
-  }, [_vm._v("\n                                    Invoice No.\n                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                Invoice No.\n                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-9 input-col z-index-1"
   }, [_vm.showAttributes.export_invoice.show ? _c("div", {
     staticClass: "form-group has-float-label"
@@ -203042,12 +203042,12 @@ var render = function render() {
     attrs: {
       "for": "to_month_year"
     }
-  }, [_vm._v(_vm._s(_vm.fields.report_type === "consignment_import_monitoring" ? "BL To Date" : "To Date"))])])])]) : _vm._e(), _vm._v("\n<<<<<<< HEAD\n                            "), _vm.fields.report_type === "proceeds_realization_certificate" ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type === "consignment_import_monitoring" ? "BL To Date" : "To Date"))])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "proceeds_realization_certificate" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
     }
-  }, [_vm._v("\n=======\n                                "), _c("div", {
+  }, [_c("div", {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -203251,7 +203251,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate\n                            ")])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+  }), _vm._v(" Generate\n                        ")])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
     attrs: {
       persistent: "",
       "max-width": "800px"
@@ -203337,7 +203337,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                Date\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                            Date\n                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -203360,7 +203360,7 @@ var render = function render() {
     attrs: {
       colspan: "8"
     }
-  }, [_vm._v("\n                                                No L/C Found\n                                            ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredLcData, function (btb_item, index) {
+  }, [_vm._v("\n                                            No L/C Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredLcData, function (btb_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -203401,7 +203401,7 @@ var render = function render() {
           }
         }
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(btb_item.lc_currency) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_status))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.lc_date))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(btb_item.lc_currency) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.previous_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.total_amend_amount))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(btb_item.sup_name))])]);
   })], 2)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
@@ -203412,7 +203412,7 @@ var render = function render() {
         _vm.dialog = false;
       }
     }
-  }, [_vm._v("\n                            Close\n                        ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
     staticStyle: {
       color: "white"
     },
@@ -203422,7 +203422,7 @@ var render = function render() {
     on: {
       click: _vm.selected_lc
     }
-  }, [_vm._v("\n                            Done\n                        ")])], 1)], 1)], 1)], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "report-section",
     attrs: {
       id: "report-section-container"
@@ -203459,7 +203459,7 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                Date\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                            Date\n                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

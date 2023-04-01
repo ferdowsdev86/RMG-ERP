@@ -100,6 +100,7 @@ class DailyProductionController extends Controller
                 ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
                 ->where(['p.status'=>'In', 'dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id])
                 ->sum('prod_qty');
+                $p->in_qty = $p->wpInQty;
                 $p->wp = (int) $p->wpInQty -  $p->out_qty;
                 }
                 if($status==='In')

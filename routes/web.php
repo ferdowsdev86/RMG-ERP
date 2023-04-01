@@ -95,6 +95,7 @@ Route::group(['middleware' => 'auth'], function(){
     include('modules/pms.php');
     include('modules/my_project.php');
     include('modules/accounting.php');
+    include('modules/industrial_engineering.php');
 
 
     Route::get('/department-sections', 'Hr\Adminstrator\UserController@departmentSections')->name('department-sections');

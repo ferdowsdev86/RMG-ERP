@@ -5,6 +5,7 @@ namespace App\Models\StoreInventory\Setup;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Models\Hr\Unit;
 
 class DefectPoint extends Model
 {
@@ -30,5 +31,9 @@ class DefectPoint extends Model
         static::updating(function ($model) {
             $model->updated_by = auth()->user()->id;
         });
+    }
+    public function unit()
+    {
+    	return $this->hasOne(Unit::class, 'hr_unit_id', 'unit_id');
     }
 }

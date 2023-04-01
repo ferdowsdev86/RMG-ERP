@@ -626,6 +626,7 @@ class OrderPoBookingController extends Controller
     public function bookingReport(Request $request, $booking_id)
     {
         $data = $this->bookingReportData($booking_id);
+        $view_type = $request["view_type"];
 
 
         $booking_info = $data["booking_info"];
@@ -1151,7 +1152,8 @@ class OrderPoBookingController extends Controller
                 "styleWash",
                 "userName",
                 "booking_id",
-                "reportType"
+                "reportType",
+                'view_type'
             )
         );
     }

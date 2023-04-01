@@ -25,12 +25,13 @@ class DefectPointController extends Controller
     {
         //$data['defectPoint'] = DefectPoint::orderByDesc('id')->get();
         $data['defectPoint'] = [];
+        $data['units'] = unit_by_id();
         return view('store_inventory.setup.defect_point', compact('data'));
     }
 
     public function list(Request $request)
     {
-        $query = DefectPoint::select('id','name','status','created_by','updated_by','created_at','updated_at');
+        $query = DefectPoint::with('unit')->select('id','name','unit_id','serial','status','created_by','updated_by','created_at','updated_at');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -76,6 +77,8 @@ class DefectPointController extends Controller
          try {
                  $defectPoint = new DefectPoint();
                  $defectPoint->name = $request->name;
+                 $defectPoint->unit_id = $request->unit_id;
+                 $defectPoint->serial = $request->serial;
                  $defectPoint->status = $request->status;
                  $defectPoint->created_by = auth()->user()->id;
                  $defectPoint->save();

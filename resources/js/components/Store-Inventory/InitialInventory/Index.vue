@@ -101,6 +101,9 @@
                                                             Color
                                                         </th>
                                                         <th scope="col" class="text-center">
+                                                            Article
+                                                        </th>
+                                                        <th scope="col" class="text-center">
                                                             Challan Qty
                                                         </th>
                                                         <th scope="col" class="text-center" style="width:120px;"
@@ -130,6 +133,7 @@
                                                         <td class="text-center">{{ item.pi_no }}</td>
                                                         <td class="text-center">{{ item.item_name }}</td>
                                                         <td class="text-center"> {{ item.clr_name }}</td>
+                                                        <td class="text-center"> {{ item.article_name }}</td>
                                                         <td class="text-center"> {{ item.qty }}</td>
                                                         <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
                                                             v-if="parseInt(fields.mr_cat_id) === 1">

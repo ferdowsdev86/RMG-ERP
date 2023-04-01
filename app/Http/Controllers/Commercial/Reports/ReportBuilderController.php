@@ -849,11 +849,11 @@ class ReportBuilderController extends Controller
     public function consignmentMonitoringReport($input)
     {
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
-
         if ($monitoring_type == 'land_road_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
+                    'btb_master.bank',
                     'btb_master.supplier',
                     'ship_mode',
                     'feeder_vessel',
@@ -866,29 +866,49 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 4)
-                ->where(function (Builder $builder){
+                ->where(function (Builder $builder) {
                     $builder->where('vsl_berth', '!=', null)
-                        ->orWhere('document_dsp', '!=', null);
+                    ->orWhere('document_dsp', '!=', null);
                 })
-                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
-                    if ($input['delivery_date'] == 'already_delivered'){
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
+                    if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));
-                    }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where(function (Builder $builder){
+                    } else if ($input['delivery_date'] == 'not_delivered') {
+                        $builder->where(function (Builder $builder) {
                             $builder->where('delivery', '>=', date('Y-m-d'))
-                                ->orWhere('delivery', '=', null);
+                            ->orWhere('delivery', '=', null);
                         });
                     }
                 })
+                ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master', function ($q) use ($input) {
+                        $q->where('lc_status', $input['lc_type']);
+                    });
+                })
+                ->when(isset($input['file_no']) && isset($input['file_no']) != [], function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.file', function ($q) use ($input) {
+                        $q->whereIn('id', $input['file_no']);
+                    });
+                })
+                ->when(isset($input['bank']) && isset($input['bank']) != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.bank', function ($q) use ($input) {
+                        $q->where('id', $input['bank']);
+                    });
+                })
+                ->when(isset($input['freight']) && $input['freight'] != '', function (Builder $builder) use ($input) {
+                    $builder->where('freight', $input['freight']);
+                })
+                ->when(isset($input['from_month_year']) && isset($input['to_month_year']) &&$input['from_month_year'] != ''&&$input['to_month_year'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereBetween('transp_doc_date', [$input['from_month_year'], $input['to_month_year']]);
+                })
                 ->get()
                 ->groupBy('ship_mode_id');
-
             return $this->makeShipModeAndEpzReportData($import_master);
-
-        }elseif ($monitoring_type == 'sea_ship_wise_report') {
+        } elseif ($monitoring_type == 'sea_ship_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
+                    'btb_master.bank',
                     'btb_master.supplier',
                     'ship_mode',
                     'feeder_vessel',
@@ -901,29 +921,50 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 2)
-                ->where(function (Builder $builder){
+                ->where(function (Builder $builder) {
                     $builder->where('vsl_berth', '!=', null)
-                        ->orWhere('document_dsp', '!=', null);
+                    ->orWhere('document_dsp', '!=', null);
                 })
-                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
-                    if ($input['delivery_date'] == 'already_delivered'){
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
+                    if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));
-                    }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where(function (Builder $builder){
+                    } else if ($input['delivery_date'] == 'not_delivered') {
+                        $builder->where(function (Builder $builder) {
                             $builder->where('delivery', '>=', date('Y-m-d'))
-                                ->orWhere('delivery', '=', null);
+                            ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master', function ($q) use ($input) {
+                        $q->where('lc_status', $input['lc_type']);
+                    });
+                })
+                ->when(isset($input['file_no']) && isset($input['file_no']) != [], function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.file', function ($q) use ($input) {
+                        $q->whereIn('id', $input['file_no']);
+                    });
+                })
+                ->when(isset($input['bank']) && isset($input['bank']) != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.bank', function ($q) use ($input) {
+                        $q->where('id', $input['bank']);
+                    });
+                })
+                ->when(isset($input['freight']) && $input['freight'] != '', function (Builder $builder) use ($input) {
+                    $builder->where('freight', $input['freight']);
+                })
+                ->when(isset($input['from_month_year']) && isset($input['to_month_year']) &&$input['from_month_year'] != ''&&$input['to_month_year'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereBetween('transp_doc_date', [$input['from_month_year'], $input['to_month_year']]);
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
 
             return $this->makeShipModeAndEpzReportData($import_master);
-
-        }elseif ($monitoring_type == 'air_wise_report') {
+        } elseif ($monitoring_type == 'air_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
+                    'btb_master.bank',
                     'btb_master.supplier',
                     'ship_mode',
                     'feeder_vessel',
@@ -936,29 +977,50 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 3)
-                ->where(function (Builder $builder){
+                ->where(function (Builder $builder) {
                     $builder->where('vsl_berth', '!=', null)
-                        ->orWhere('document_dsp', '!=', null);
+                    ->orWhere('document_dsp', '!=', null);
                 })
-                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
-                    if ($input['delivery_date'] == 'already_delivered'){
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
+                    if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));
-                    }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where(function (Builder $builder){
+                    } else if ($input['delivery_date'] == 'not_delivered') {
+                        $builder->where(function (Builder $builder) {
                             $builder->where('delivery', '>=', date('Y-m-d'))
-                                ->orWhere('delivery', '=', null);
+                            ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master', function ($q) use ($input) {
+                        $q->where('lc_status', $input['lc_type']);
+                    });
+                })
+                ->when(isset($input['file_no']) && isset($input['file_no']) != [], function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.file', function ($q) use ($input) {
+                        $q->whereIn('id', $input['file_no']);
+                    });
+                })
+                ->when(isset($input['bank']) && isset($input['bank']) != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.bank', function ($q) use ($input) {
+                        $q->where('id', $input['bank']);
+                    });
+                })
+                ->when(isset($input['freight']) && $input['freight'] != '', function (Builder $builder) use ($input) {
+                    $builder->where('freight', $input['freight']);
+                })
+                ->when(isset($input['from_month_year']) && isset($input['to_month_year']) &&$input['from_month_year'] != ''&&$input['to_month_year'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereBetween('transp_doc_date', [$input['from_month_year'], $input['to_month_year']]);
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
 
             return $this->makeShipModeAndEpzReportData($import_master);
-
-        }elseif ($monitoring_type == 'depz_wise_report'){
+        } elseif ($monitoring_type == 'depz_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
+                    'btb_master.bank',
                     'btb_master.supplier',
                     'ship_mode',
                     'epz',
@@ -971,27 +1033,47 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
-                ->where(function (Builder $builder){
+                ->where(function (Builder $builder) {
                     $builder->where('vsl_berth', '!=', null)
-                        ->orWhere('document_dsp', '!=', null);
+                    ->orWhere('document_dsp', '!=', null);
                 })
-                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
-                    if ($input['delivery_date'] == 'already_delivered'){
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
+                    if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));
-                    }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where(function (Builder $builder){
+                    } else if ($input['delivery_date'] == 'not_delivered') {
+                        $builder->where(function (Builder $builder) {
                             $builder->where('delivery', '>=', date('Y-m-d'))
-                                ->orWhere('delivery', '=', null);
+                            ->orWhere('delivery', '=', null);
                         });
                     }
                 })
                 ->orderByDesc('epz_id')
+                ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master', function ($q) use ($input) {
+                        $q->where('lc_status', $input['lc_type']);
+                    });
+                })
+                ->when(isset($input['file_no']) && isset($input['file_no']) != [], function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.file', function ($q) use ($input) {
+                        $q->whereIn('id', $input['file_no']);
+                    });
+                })
+                ->when(isset($input['bank']) && isset($input['bank']) != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.bank', function ($q) use ($input) {
+                        $q->where('id', $input['bank']);
+                    });
+                })
+                ->when(isset($input['freight']) && $input['freight'] != '', function (Builder $builder) use ($input) {
+                    $builder->where('freight', $input['freight']);
+                })
+                ->when(isset($input['from_month_year']) && isset($input['to_month_year']) &&$input['from_month_year'] != ''&&$input['to_month_year'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereBetween('transp_doc_date', [$input['from_month_year'], $input['to_month_year']]);
+                })
                 ->get()
                 ->groupBy('epz_id');
 
             return $this->makeEpzReportData($import_master);
-
-        }elseif ($monitoring_type == 'buyer_wise_report'){
+        } elseif ($monitoring_type == 'buyer_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
                     'btb_master.file',
@@ -1008,15 +1090,36 @@ class ReportBuilderController extends Controller
                     'import_child_manual_pi.cm_pi_master_for_buyer',
                 ])
                 ->whereHas('btb_master')
-                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input){
-                    if ($input['delivery_date'] == 'already_delivered'){
+                ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
+                    if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));
-                    }else if ($input['delivery_date'] == 'not_delivered'){
-                        $builder->where(function (Builder $builder){
+                    } else if ($input['delivery_date'] == 'not_delivered') {
+                        $builder->where(function (Builder $builder) {
                             $builder->where('delivery', '>=', date('Y-m-d'))
-                                ->orWhere('delivery', '=', null);
+                            ->orWhere('delivery', '=', null);
                         });
                     }
+                })
+                ->when(isset($input['lc_type']) && $input['lc_type'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master', function ($q) use ($input) {
+                        $q->where('lc_status', $input['lc_type']);
+                    });
+                })
+                ->when(isset($input['file_no']) && isset($input['file_no']) != [], function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.file', function ($q) use ($input) {
+                        $q->whereIn('id', $input['file_no']);
+                    });
+                })
+                ->when(isset($input['bank']) && isset($input['bank']) != '', function (Builder $builder) use ($input) {
+                    $builder->whereHas('btb_master.bank', function ($q) use ($input) {
+                        $q->where('id', $input['bank']);
+                    });
+                })
+                ->when(isset($input['freight']) && $input['freight'] != '', function (Builder $builder) use ($input) {
+                    $builder->where('freight', $input['freight']);
+                })
+                ->when(isset($input['from_month_year']) && isset($input['to_month_year']) &&$input['from_month_year'] != ''&&$input['to_month_year'] != '', function (Builder $builder) use ($input) {
+                    $builder->whereBetween('transp_doc_date', [$input['from_month_year'], $input['to_month_year']]);
                 })
                 ->get();
 
@@ -1117,7 +1220,7 @@ class ReportBuilderController extends Controller
                     'master_bl' => $import_data->transp_doc_no1,
                     'house_bl' => $import_data->transp_doc_no2,
                     'fcl' => $fclInfo[$import_data->fcl],
-                    'cmb' => $import_data->cubic_measurement,
+                    'cbm' => $import_data->cubic_measurement,
                     'fdr_vessel_name' => optional($import_data->feeder_vessel)->vessel_name,
                     'package' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
                     'document_dispatch' => $import_data->document_dsp,
@@ -1176,7 +1279,8 @@ class ReportBuilderController extends Controller
                     'master_bl' => $import_data->transp_doc_no1,
                     'house_bl' => $import_data->transp_doc_no2,
                     'fcl' => $fclInfo[$import_data->fcl],
-                    'cmb' => $import_data->cubic_measurement,
+                    'cbm' => $import_data->cubic_measurement,
+                    'mother_vessel' => optional($import_data->mother_vessel)->vessel_name,
                     'fdr_vessel_name' => optional($import_data->feeder_vessel)->vessel_name,
                     'package' => $import_data->package .' '.optional($import_data->uom)->measurement_short_name,
                     'document_dispatch' => $import_data->document_dsp,

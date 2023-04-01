@@ -34,8 +34,8 @@
                         <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.supplier_id" multiple :options="attributes.supplier"
-                                    label="sup_name" :reduce="sup_name => sup_name.sup_id"
-                                    placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
+                                    label="sup_name" :reduce="sup_name => sup_name.sup_id" placeholder="Choose Supplier..."
+                                    id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
                                         <div style="display: flex; align-items: baseline">
                                             <p>{{ option.sup_name }}</p>
@@ -48,8 +48,8 @@
                         <div class='col-sm-2 pr-0' v-if="fields.supplier_id">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_supplier_id" :options="attributes.booking_supplier"
-                                    label="sup_name" :reduce="sup_name => sup_name.sup_id"
-                                    placeholder="Choose Supplier..." id="supplier">
+                                    label="sup_name" :reduce="sup_name => sup_name.sup_id" placeholder="Choose Supplier..."
+                                    id="supplier">
                                     <template slot="option.sup_id" slot-scope="option">
                                         <div style="display: flex; align-items: baseline">
                                             <p>{{ option.sup_name }}</p>
@@ -94,12 +94,12 @@
                     <div class="modal-header">
                         <div class="row w-100">
                             <div class="col-md-7 d-flex">
-                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal"
-                                    data-placement="top" title="" data-original-title="Back to Report">
+                                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top"
+                                    title="" data-original-title="Back to Report">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize"
-                                    id="modal-title-common"> Choose Tracking Item </h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
+                                    Choose Tracking Item </h5>
                             </div>
                             <div class="col-md-5 d-flex justify-content-end">
                                 <div class="icon-input">
@@ -131,35 +131,227 @@
                                 <div v-else class="item_section">
                                     <div class="panel">
                                         <div class="panel-body">
-
                                             <table class="table table-bordered table-fixed table-head table-quick"
                                                 id="itemList">
                                                 <thead>
                                                     <tr class="text-center active">
-
-                                                        <th class="vertical-align">Order No </th>
-                                                        <th class="vertical-align">Order Delivery</th>
-                                                        <th class="vertical-align">Style</th>
-                                                        <th class="vertical-align">Season </th>
-                                                        <th class="vertical-align">Item </th>
-                                                        <th class="vertical-align">Item Description </th>
-                                                        <th class="vertical-align">Supplier</th>
-                                                        <th class="vertical-align">Article</th>
+                                                        <th style="width: 50px;">
+                                                            <div v-if="
+                                                                Object.keys(
+                                                                    chooseItem
+                                                                ).length > 0 && Object.values(orderList).length > 0
+                                                            "
+                                                                class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                <input type="checkbox"
+                                                                    class="custom-control-input other-input-checkbox"
+                                                                    id="item-check-all" :value="false"
+                                                                    v-model="check_all_order_tracking_data" @change="
+                                                                        check_all_tracking_data()
+                                                                    ">
+                                                                <label class="custom-control-label"
+                                                                    for="item-check-all"></label>
+                                                            </div>
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_order_no
+                                                            " id="filter_order_no" class="form-control"
+                                                                autocomplete="off" placeholder="Order No"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_order_delivery
+                                                            " id="filter_order_delivery" class="form-control"
+                                                                autocomplete="off" placeholder="Order Delivery"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_style
+                                                            " id="filter_style" class="form-control" autocomplete="off"
+                                                                placeholder="Style" style="background: aliceblue;"
+                                                                :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_season
+                                                            " id="filter_season" class="form-control"
+                                                                autocomplete="off" placeholder="Season"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_item
+                                                            " id="filter_item" class="form-control" autocomplete="off"
+                                                                placeholder="Item" style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_item_description
+                                                            " id="filter_item_description" class="form-control"
+                                                                autocomplete="off" placeholder="Item Description"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_supplier
+                                                            " id="filter_supplier" class="form-control"
+                                                                autocomplete="off" placeholder="Supplier"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_article
+                                                            " id="filter_article" class="form-control"
+                                                                autocomplete="off" placeholder="Article"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
                                                         <!-- <th class="vertical-align">Color</th> -->
-                                                        <th class="vertical-align">Depends On</th>
-                                                        <th class="vertical-align">Unit Consumption</th>
-                                                        <th class="vertical-align">UOM</th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_depends_on
+                                                            " id="filter_depends_on" class="form-control"
+                                                                autocomplete="off" placeholder="Depends On"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_garment_qty
+                                                            " id="filter_garment_qty" class="form-control"
+                                                                autocomplete="off" placeholder="Garment Qty"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_unit_consumption
+                                                            " id="filter_unit_consumption" class="form-control"
+                                                                autocomplete="off" placeholder="Unit Consumption"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_uom
+                                                            " id="filter_uom" class="form-control" autocomplete="off"
+                                                                placeholder="UOM" style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+                                                        </th>
 
                                                         <!-- <th class="vertical-align">Currency</th> -->
-                                                        <th class="vertical-align">Unit Price</th>
-                                                        <th class="vertical-align">Required Qty</th>
-                                                        <th style="width: 50px;"> &nbsp; </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_unit_price
+                                                            " id="filter_unit_price" class="form-control"
+                                                                autocomplete="off" placeholder="Unit Price"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+
+                                                        </th>
+                                                        <th class="vertical-align">
+                                                            <input type="text" name="filter" v-model="
+                                                                filter_required_qty
+                                                            " id="filter_required_qty" class="form-control"
+                                                                autocomplete="off" placeholder="Required Qty"
+                                                                style="background: aliceblue;" :readonly="
+                                                                    Object.keys(
+                                                                        chooseItem
+                                                                    ).length == 0
+                                                                " />
+
+
+                                                        </th>
                                                     </tr>
                                                 </thead>
 
                                                 <tbody class="xyz-body">
                                                     <tr v-for="(item, f) in orderList" :key="f" class="">
-
+                                                        <td class="text-center">
+                                                            <template
+                                                                v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
+                                                                <div v-if="item.item_name === 'Thread'"
+                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                    <input :disabled="parseInt(item.depends_on) === 0"
+                                                                        @change="calculate_total_garments" type="checkbox"
+                                                                        class="custom-control-input" :id="'item-' + item.id"
+                                                                        v-model="selectedItems" :value="item">
+                                                                    <label class="custom-control-label"
+                                                                        :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''"
+                                                                        :for="'item-' + item.id"></label>
+                                                                </div>
+                                                                <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'"
+                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                    <input :disabled="parseInt(item.depends_on) !== 3"
+                                                                        @change="calculate_total_garments" type="checkbox"
+                                                                        class="custom-control-input" :id="'item-' + item.id"
+                                                                        v-model="selectedItems" :value="item">
+                                                                    <label class="custom-control-label"
+                                                                        :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''"
+                                                                        :for="'item-' + item.id"></label>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else>
+                                                                <div
+                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                                    <input type="checkbox"
+                                                                        @change="calculate_total_garments"
+                                                                        class="custom-control-input other-input-checkbox"
+                                                                        :id="'item-' + item.id" v-model="selectedItems"
+                                                                        :value="item">
+                                                                    <label class="custom-control-label"
+                                                                        :for="'item-' + item.id"></label>
+                                                                </div>
+                                                            </template>
+                                                        </td>
                                                         <td> {{ item.order_code }} </td>
                                                         <td> {{ item.order_delivery_date }} </td>
                                                         <td> {{ item.stl_no }} </td>
@@ -181,6 +373,7 @@
                                                             <span v-if="parseInt(item.depends_on) === 4">Country</span>
                                                         </td>
                                                         <!-- <td> {{ item.color_name }}</td> -->
+                                                        <td> {{ item.garments_qty }} </td>
                                                         <td> {{ item.unit_consumption }}</td>
                                                         <td> {{ item.uom }}</td>
                                                         <!-- <td>
@@ -190,42 +383,6 @@
                                                         <!-- <td> {{ item.currency }}</td> -->
                                                         <td> {{ item.precost_unit_price }}</td>
                                                         <td> {{ item.precost_req_qty }}</td>
-                                                        <td class="text-center">
-                                                            <template
-                                                                v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
-                                                                <div v-if="item.item_name === 'Thread'"
-                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                                    <input :disabled="parseInt(item.depends_on) === 0"
-                                                                        type="checkbox" class="custom-control-input"
-                                                                        :id="'item-' + item.id" v-model="selectedItems"
-                                                                        :value="item">
-                                                                    <label class="custom-control-label"
-                                                                        :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''"
-                                                                        :for="'item-' + item.id"></label>
-                                                                </div>
-                                                                <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'"
-                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                                    <input :disabled="parseInt(item.depends_on) !== 3"
-                                                                        type="checkbox" class="custom-control-input"
-                                                                        :id="'item-' + item.id" v-model="selectedItems"
-                                                                        :value="item">
-                                                                    <label class="custom-control-label"
-                                                                        :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''"
-                                                                        :for="'item-' + item.id"></label>
-                                                                </div>
-                                                            </template>
-                                                            <template v-else>
-                                                                <div
-                                                                    class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                                    <input type="checkbox" class="custom-control-input other-input-checkbox"
-                                                                        :id="'item-' + item.id" v-model="selectedItems"
-                                                                        :value="item">
-                                                                    <label class="custom-control-label"
-                                                                        :for="'item-' + item.id"></label>
-                                                                </div>
-                                                            </template>
-
-                                                        </td>
                                                     </tr>
                                                     <tr v-if="orderList.length === 0">
                                                         <td colspan="14">
@@ -241,13 +398,20 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <div style="display: flex; justify-content: center;">
+                            <div class="form-group has-float-label">
+                                <input type="text" v-model="total_gmt_qty" class="form-control" id="total_garments_qty"
+                                    placeholder="Total Garments Qty" readonly />
+                                <label for="total_garments_qty">Total Garments Qty :</label>
+                            </div>
+                        </div>
                         <div class="inner_buttons">
-                            <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data"
-                                type="submit" tabindex="0" @click="selectedOk">
+                            <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit"
+                                tabindex="0" @click="selectedOk">
                                 <i class="las la-check"></i> Done
                             </button>
-                            <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip"
-                                data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
+                            <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i
+                                    class="las la-times"></i> Cancel </a>
 
                         </div>
                     </div>
@@ -412,10 +576,10 @@
                                             <td colspan="6"><b>{{ orderDeta.orderBom.order_code }}</b></td>
                                             <td colspan="6" class="text-right">
                                                 <b style="float:left;">Total Order Price: {{
-                                                        parseFloat(orderDeta.orderBom.total_price).toFixed(4)
+                                                    parseFloat(orderDeta.orderBom.total_price).toFixed(4)
                                                 }}</b>
                                                 <b style="float:right;">Total Booking Price: {{
-                                                        parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)
+                                                    parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)
                                                 }}</b>
                                             </td>
                                         </tr>
@@ -443,7 +607,7 @@
                                                     <td class="text-center"> {{ tex.length }} </td>
 
                                                     <td class="text-right">{{ parseFloat(singleBom.consumption) +
-                                                            parseFloat(singleBom.extra_qty)
+                                                        parseFloat(singleBom.extra_qty)
                                                     }}</td>
                                                     <td>
                                                         <input type="text" step="any"
@@ -476,11 +640,11 @@
                                         <tr>
                                             <td colspan="9" class="text-right"><b>Total</b></td>
                                             <td class="text-center"><b>{{
-                                                    parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)
+                                                parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)
                                             }}</b>
                                             </td>
                                             <td class="text-right"><b>{{
-                                                    parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)
+                                                parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)
                                             }}</b>
                                             </td>
                                         </tr>
@@ -525,7 +689,7 @@
                                                         {{ orderDeta.orderBom.item_description }}
                                                         <br>
                                                         {{ orderDeta.orderBom.composition }}, {{
-                                                                orderDeta.orderBom.construction
+                                                            orderDeta.orderBom.construction
                                                         }}
                                                     </td>
                                                     <td> {{ orderDeta.orderBom.unit_consumption }}</td>
@@ -536,14 +700,12 @@
                                                     <td> {{ orderDeta.orderBom.garments_qty }} </td>
                                                     <td> {{ orderDeta.orderBom.precost_req_qty }} </td>
                                                     <td>
-                                                        <input type="number" step="any"
-                                                            class="form-control cursor-pointer"
+                                                        <input type="number" step="any" class="form-control cursor-pointer"
                                                             v-model="orderDeta.orderBom.booking_qty">
                                                     </td>
                                                     <td
                                                         v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
-                                                        <input type="text" step="any"
-                                                            class="form-control cursor-pointer"
+                                                        <input type="text" step="any" class="form-control cursor-pointer"
                                                             @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
@@ -559,7 +721,7 @@
                                                         {{ orderDeta.orderBom.item_description }}
                                                         <br>
                                                         {{ orderDeta.orderBom.composition }}, {{
-                                                                orderDeta.orderBom.construction
+                                                            orderDeta.orderBom.construction
                                                         }}
                                                     </td>
                                                     <td> {{ orderDeta.orderBom.unit_consumption }}</td>
@@ -570,14 +732,12 @@
                                                     <td> {{ data.qty }} </td>
                                                     <td> {{ data.req_qty }} </td>
                                                     <td>
-                                                        <input type="number" step="any"
-                                                            class="form-control cursor-pointer"
+                                                        <input type="number" step="any" class="form-control cursor-pointer"
                                                             v-model="data.booking_qty">
                                                     </td>
                                                     <td
                                                         v-if="singleBom.item_name === 'Zipper' || singleBom.item_name === 'Hidden Zipper'">
-                                                        <input type="text" step="any"
-                                                            class="form-control cursor-pointer"
+                                                        <input type="text" step="any" class="form-control cursor-pointer"
                                                             @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
@@ -591,7 +751,7 @@
                                                         {{ orderDeta.orderBom.item_description }}
                                                         <br>
                                                         {{ orderDeta.orderBom.composition }}, {{
-                                                                orderDeta.orderBom.construction
+                                                            orderDeta.orderBom.construction
                                                         }}
                                                     </td>
                                                     <td> {{ orderDeta.orderBom.unit_consumption }}</td>
@@ -602,8 +762,7 @@
                                                     <td> {{ data.qty }} </td>
                                                     <td> {{ data.req_qty }} </td>
                                                     <td>
-                                                        <input type="number" step="any"
-                                                            class="form-control cursor-pointer"
+                                                        <input type="number" step="any" class="form-control cursor-pointer"
                                                             v-model="data.booking_qty">
                                                     </td>
                                                 </tr>
@@ -642,10 +801,10 @@
                                                 <td colspan="8"><b>{{ orderDeta.orderBom.order_code }}</b></td>
                                                 <td colspan="6" class="text-right">
                                                     <b style="float:left;">Total Order Price: {{
-                                                            parseFloat(orderDeta.orderBom.total_price).toFixed(4)
+                                                        parseFloat(orderDeta.orderBom.total_price).toFixed(4)
                                                     }}</b>
                                                     <b style="float:right;">Total Booking Price: {{
-                                                            parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)
+                                                        parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4)
                                                     }}</b>
                                                 </td>
                                             </tr>
@@ -659,11 +818,11 @@
                                                             {{ orderDeta.orderBom.item_description }}
                                                             <br>
                                                             {{ orderDeta.orderBom.composition }}, {{
-                                                                    orderDeta.orderBom.construction
+                                                                orderDeta.orderBom.construction
                                                             }}
                                                         </td>
                                                         <td class="text-right">{{ parseFloat(singleBom.consumption) +
-                                                                parseFloat(singleBom.extra_qty)
+                                                            parseFloat(singleBom.extra_qty)
                                                         }}</td>
                                                         <td>
                                                             <input type="text" step="any"
@@ -706,11 +865,11 @@
                                             <tr>
                                                 <td colspan="11" class="text-right"><b>Total</b></td>
                                                 <td class="text-center"><b>{{
-                                                        parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)
+                                                    parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)
                                                 }}</b></td>
                                                 <td></td>
                                                 <td class="text-right"><b>{{
-                                                        parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)
+                                                    parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4)
                                                 }}</b></td>
                                             </tr>
                                         </tbody>
@@ -772,9 +931,11 @@
             </div>
         </div>
         <!-- send commercial modal -->
-        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog"
+            aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 50%; border-radius: 10px;min-height: 150px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                <div class="modal-content"
+                    style="height:auto;width: 50%; border-radius: 10px;min-height: 150px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button> -->
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> Tracking Crated successfully done! </h4>
@@ -784,15 +945,18 @@
                             <br>
                             <div class="row">
                                 <div class="col">
-                                    <a class="prev_btn btn btn-outline-danger" :href="url+'/merch/order_sample_tracking'"><i class="las la-times"></i> Cancel </a>
+                                    <a class="prev_btn btn btn-outline-danger"
+                                        :href="url + '/merch/order_sample_tracking'"><i class="las la-times"></i> Cancel
+                                    </a>
                                 </div>
                                 <div class="col">
-                                    <a class="btn btn-sm btn-outline-success pull-right" @click="sentCommercial()"><i class="las la-mail-bulk"></i> Send To Commercial</a>
+                                    <a class="btn btn-sm btn-outline-success pull-right" @click="sentCommercial()"><i
+                                            class="las la-mail-bulk"></i> Send To Commercial</a>
                                 </div>
-                                
+
                             </div>
-                        </div> 
-                        
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -814,6 +978,22 @@ export default {
     props: ['attributes'],
     data() {
         return {
+            total_gmt_qty: null,
+            filter_order_no: "",
+            filter_order_delivery: "",
+            filter_style: "",
+            filter_season: "",
+            filter_item: "",
+            filter_item_description: "",
+            filter_supplier: "",
+            filter_article: "",
+            filter_depends_on: "",
+            filter_unit_consumption: "",
+            filter_uom: "",
+            filter_unit_price: "",
+            filter_required_qty: "",
+            filter_garment_qty: "",
+            check_all_order_tracking_data: false,
             url: window.location.origin,
             dataLoading: false,
             itemLoading: false,
@@ -867,6 +1047,22 @@ export default {
             );
             if (this.searchValue != "" && this.searchValue) {
                 resultArray = resultArray.filter((item) => {
+                    let filter_dep_on = null;
+                    if (item.depends_on == 0) {
+                        filter_dep_on = 'none';
+                    }
+                    if (item.depends_on == 1) {
+                        filter_dep_on = 'color';
+                    }
+                    if (item.depends_on == 2) {
+                        filter_dep_on = 'size';
+                    }
+                    if (item.depends_on == 3) {
+                        filter_dep_on = 'color & size';
+                    }
+                    if (item.depends_on == 4) {
+                        filter_dep_on = 'country';
+                    }
                     return (
                         item.item_name
                             ?.toLowerCase()
@@ -874,6 +1070,11 @@ export default {
                                 this.searchValue.toLowerCase().trim()
                             ) ||
                         item.order_code
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.order_delivery_date
                             ?.toLowerCase()
                             .includes(
                                 this.searchValue.toLowerCase().trim()
@@ -892,15 +1093,238 @@ export default {
                             ?.toLowerCase()
                             .includes(
                                 this.searchValue.toLowerCase().trim()
+                            ) ||
+                        (item.item_description + item.composition + ', ' + item.construction)
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.supplier_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        filter_dep_on
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.unit_consumption
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.uom
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.precost_unit_price
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.precost_req_qty
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) ||
+                        item.garments_qty
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
                             )
                     );
                 });
+            }
+            if (this.filter_order_no && this.filter_order_no.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.order_code
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_order_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_order_delivery && this.filter_order_delivery.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.order_delivery_date
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_order_delivery.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_style && this.filter_style.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.stl_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_style.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_season && this.filter_season.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.season_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_season.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_item && this.filter_item.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.item_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_item.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_item_description && this.filter_item_description.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return (value.item_description + value.composition + ', ' + value.construction)
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_item_description.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_supplier && this.filter_supplier.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.supplier_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_supplier.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_article && this.filter_article.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.article_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_article.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_depends_on && this.filter_depends_on.trim().lenght != 0) {
+
+                resultArray = resultArray.filter((value) => {
+                    let f_dep_on = null;
+                    if (value.depends_on == 0) {
+                        f_dep_on = 'none';
+                    }
+                    if (value.depends_on == 1) {
+                        f_dep_on = 'color';
+                    }
+                    if (value.depends_on == 2) {
+                        f_dep_on = 'size';
+                    }
+                    if (value.depends_on == 3) {
+                        f_dep_on = 'color & size';
+                    }
+                    if (value.depends_on == 4) {
+                        f_dep_on = 'country';
+                    }
+
+                    return f_dep_on
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_depends_on.trim().toLowerCase()
+                        );
+                });
+            }
+            if (this.filter_unit_consumption && this.filter_unit_consumption.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.unit_consumption
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_unit_consumption.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_uom && this.filter_uom.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.uom
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_uom.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_unit_price && this.filter_unit_price.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.precost_unit_price
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_unit_price.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_required_qty && this.filter_required_qty.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.precost_req_qty
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_required_qty.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_garment_qty && this.filter_garment_qty.trim().lenght != 0) {
+                resultArray = resultArray.filter((value) => {
+                    return value.garments_qty
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_garment_qty.trim().toLowerCase().trim()
+                        );
+                });
+            }
+
+            this.check_all_order_tracking_data = false;
+            if (Object.values(resultArray).length > 0 && Object.values(this.selectedItems).length > 0) {
+                let all_enable_id = [];
+                for (let i = 0; i < Object.values(resultArray).length; i++) {
+                    if (resultArray[i].item_name === 'Thread' || resultArray[i].item_name === 'Zipper' || resultArray[i].item_name === 'Hidden Zipper') {
+                        if (resultArray[i].item_name === 'Zipper' || resultArray[i].item_name === 'Hidden Zipper') {
+                            if (parseInt(resultArray[i].depends_on) === 3) {
+                                all_enable_id.push(resultArray[i].id);
+                            }
+                        }
+                        if (resultArray[i].item_name === 'Thread') {
+                            if (parseInt(resultArray[i].depends_on) != 0) {
+                                all_enable_id.push(resultArray[i].id);
+                            }
+                        }
+                    } else {
+                        all_enable_id.push(resultArray[i].id);
+                    }
+                }
+                let unselected_item_found = false;
+                for (let m = 0; m < all_enable_id.length; m++) {
+
+                    let found_id = false;
+                    for (let k = 0; k < Object.values(this.selectedItems).length; k++) {
+                        if (this.selectedItems[k].id == all_enable_id[m]) {
+                            found_id = true;
+                        }
+                    }
+                    if (found_id == false) {
+                        unselected_item_found = true
+                    }
+                }
+
+                this.check_all_order_tracking_data = true;
+                if (unselected_item_found) {
+                    this.check_all_order_tracking_data = false;
+                }
             }
             return resultArray;
         },
     },
     created() {
-        if(this.attributes.order_info !== ''){
+        if (this.attributes.order_info !== '') {
             this.fields.unit_id = parseInt(this.attributes.order_info.unit_id);
             this.fields.buyer_id = (this.attributes.order_info.mr_buyer_b_id);
             this.fields.supplier_id = [this.attributes.order_info.fabric_sup];
@@ -951,7 +1375,7 @@ export default {
                             this.chooseItem = '';
                         } else {
                             this.chooseItem = response.data.getItems;
-                            if(this.attributes.order_info !== ''){
+                            if (this.attributes.order_info !== '') {
                                 // setTimeout(() => {
                                 //     this.searchValue = this.attributes.order_info.order_code;
                                 //     if(this.orderList.length > 0){
@@ -960,7 +1384,7 @@ export default {
                                 //     }
                                 // }, 1000); 
                                 this.searchValue = this.attributes.order_info.order_code;
-                                if(this.orderList.length > 0){
+                                if (this.orderList.length > 0) {
                                     this.selectedItems.push(this.orderList[0]);
                                     this.selectedOk();
                                 }
@@ -1126,7 +1550,7 @@ export default {
             axios.post('/merch/order-tracking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
-                    console.log(response.data)
+                    // console.log(response.data)
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === 'success') {
                         this.nextStepTracking(response.data.value);
@@ -1150,7 +1574,7 @@ export default {
             this.editIndex = '';
             $('.close').click();
         },
-        
+
         singleDetailChange() {
             console.log('hi')
         },
@@ -1258,22 +1682,56 @@ export default {
                 this.bookingPoFlag = false;
             }
         },
-        nextStepTracking(trackingNo){
+        nextStepTracking(trackingNo) {
             this.tracking_no = trackingNo;
             $("#addNewItemModal").modal('show');
 
         },
-        sentCommercial(){
-            axios.post('/merch/order-tracking-sent-commercial',{tracking_no:this.tracking_no}).then(response => {
-                if(response.data.type === 'success')
-                {
-                    window.location.href = this.url+'/merch/order_sample_tracking';
+        sentCommercial() {
+            axios.post('/merch/order-tracking-sent-commercial', { tracking_no: this.tracking_no }).then(response => {
+                if (response.data.type === 'success') {
+                    window.location.href = this.url + '/merch/order_sample_tracking';
                 }
                 $.notify(response.data.message, response.data.type);
             })
-            .catch(error => {
-                this.errors = true;
-            });   
+                .catch(error => {
+                    this.errors = true;
+                });
+        },
+        check_all_tracking_data() {
+            if (this.check_all_order_tracking_data) {
+                for (let i = 0; i < Object.values(this.orderList).length; i++) {
+                    if (document.getElementById('item-' + this.orderList[i].id).disabled == false && document.getElementById('item-' + this.orderList[i].id).checked == false) {
+                        document.getElementById('item-' + this.orderList[i].id).checked = true;
+                        this.selectedItems.push(this.orderList[i]);
+                    }
+                }
+            } else {
+                for (let i = 0; i < Object.values(this.orderList).length; i++) {
+                    if (document.getElementById('item-' + this.orderList[i].id).disabled == false) {
+                        document.getElementById('item-' + this.orderList[i].id).checked = false;
+                    }
+
+                    for (let j = 0; j < Object.values(this.selectedItems).length; j++) {
+                        if (this.selectedItems[j].id == this.orderList[i].id) {
+                            this.selectedItems.splice(j, 1);
+                        }
+
+                    }
+                }
+            }
+            this.calculate_total_garments();
+        },
+        calculate_total_garments() {
+            if (Object.values(this.selectedItems).length > 0) {
+                let total_gmt_qty = 0
+                for (let j = 0; j < Object.values(this.selectedItems).length; j++) {
+                    total_gmt_qty += parseInt(this.selectedItems[j].garments_qty) ?? null;
+                }
+                this.total_gmt_qty = total_gmt_qty;
+            } else {
+                this.total_gmt_qty = null;
+            }
         }
     },
     mounted() {

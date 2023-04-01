@@ -113,7 +113,7 @@
                             <div class="row">
                                     <div class="col-sm-12" v-for="(report_data, index) in data" :key="index">
                                         <h3>Buyer: {{ index }}</h3>
-                                        <table class="table table-bordered table-striped table-hover table-head">
+                                        <table class="table table-bordered table-striped table-hover table-head" style="white-space: nowrap;">
                                             <thead>
                                             <tr>
                                                 <th v-for="(col, colIndex) in columnSequence"

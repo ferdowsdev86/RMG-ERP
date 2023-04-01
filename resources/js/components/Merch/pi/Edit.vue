@@ -30,7 +30,7 @@
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <ThreadComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
-                                                             :pi_categories="pi_categories"/>
+                                                             :pi_categories="pi_categories" />
                                     </div>
                                 </div>
                             </div>
@@ -38,7 +38,7 @@
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <ZipperComponentEdit :inputs="inputs" :pidata="pidata" :ship_modes="ship_modes"
-                                                             :pi_categories="pi_categories"/>
+                                                             :pi_categories="pi_categories" :suppliers="attributes.suppliers" :units="attributes.units" />
                                     </div>
                                 </div>
                             </div>

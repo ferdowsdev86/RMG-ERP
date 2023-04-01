@@ -16,6 +16,7 @@ class InsuranceSubmissionController extends Controller
         $exports = DB::table('mbmcomm.export_master')
             ->select('invoice_no', 'insurance_submit_id')
             ->whereNotNull('insurance_submit_id')
+            ->orderBy('insurance_serial_no','asc')
             ->get()
             ->groupBy('insurance_submit_id');
 
@@ -36,6 +37,7 @@ class InsuranceSubmissionController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
+
             $invoice = collect($request->invoices)->first();
             $insuranceSubmission = InsuranceSubmission::create([
                 'code' => date('ymdHis'),
@@ -47,12 +49,19 @@ class InsuranceSubmissionController extends Controller
             ]);
 
             if ($insuranceSubmission) {
-                ExportMaster::whereIn('id', collect($request->invoices)->pluck('id')->all())->update(['insurance_submit_id' => $insuranceSubmission->id]);
+                if(count($request->invoices) > 0)
+                {
+                    foreach ($request->invoices as $key => $invoice) {
+                        ExportMaster::find($invoice['id'])->update(['insurance_submit_id' => $insuranceSubmission->id,'insurance_serial_no' => $key+1]);
+                    }
+                }
+                
             }
 
             $exports = DB::table('mbmcomm.export_master')
                 ->select('invoice_no', 'insurance_submit_id')
                 ->where('insurance_submit_id', $insuranceSubmission->id)
+                ->orderBy('insurance_serial_no','asc')
                 ->get();
 
             $collection = DB::table('mbmcomm.export_insurance_submission')
@@ -76,7 +85,7 @@ class InsuranceSubmissionController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-
+           
             $exportMasterArray = DB::table('mbmcomm.export_master')
                 ->where('insurance_submit_id', $request->id)
                 ->pluck('id')
@@ -96,15 +105,22 @@ class InsuranceSubmissionController extends Controller
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
             if ($insuranceSubmission) {
-                ExportMaster::whereIn('id', collect($request->invoices)->pluck('id')->all())->update(['insurance_submit_id' => $request->id]);
+                if(count($request->invoices) > 0)
+                {
+                    foreach ($request->invoices as $key => $invoice) {
+                        ExportMaster::find($invoice['id'])->update(['insurance_submit_id' => $request->id,'insurance_serial_no' => $key+1]);
+                    }
+                }
+                
+                if (count($selectDiffArray) > 0) {
+                    ExportMaster::whereIn('id', $selectDiffArray)->update(['insurance_submit_id' => null,'insurance_serial_no'=>null]);
+                }
             }
-            if ($selectDiffArray) {
-                ExportMaster::whereIn('id', $selectDiffArray)->update(['insurance_submit_id' => null]);
-            }
-
+            
             $exports = DB::table('mbmcomm.export_master')
                 ->select('invoice_no', 'insurance_submit_id')
                 ->where('insurance_submit_id', $request->id)
+                ->orderBy('insurance_serial_no','asc')
                 ->get();
 
             $collection = DB::table('mbmcomm.export_insurance_submission')
@@ -137,6 +153,7 @@ class InsuranceSubmissionController extends Controller
                 'a.insurance_charge',
             )
             ->where('a.insurance_submit_id', $id)
+            ->orderBy('insurance_serial_no','asc')
             ->get();
         return response()->json($invoices);
     }
@@ -156,6 +173,7 @@ class InsuranceSubmissionController extends Controller
                 'is.date as submission_date'
             )
             ->where('a.insurance_submit_id', $id)
+            ->orderBy('insurance_serial_no','asc')
             ->get();
       
         return response()->json($data);

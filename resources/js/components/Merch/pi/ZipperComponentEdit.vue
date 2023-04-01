@@ -54,12 +54,26 @@
                     <label for="hs_code">HS Code</label>
                 </div>
             </div>
-
+<!-- 
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="pidata.unit_name"
                            placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Unit</label>
+                </div>
+            </div> -->
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="pidata.unit_id" :options="units"
+                                label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
+                                placeholder="Choose Unit..." id="unit">
+                        <template slot="option.hr_unit_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                                <p>{{ option.hr_unit_short_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="unit">Unit</label>
                 </div>
             </div>
             <div class='col-sm-2'>
@@ -69,11 +83,32 @@
                     <label for="order-no">Buyer</label>
                 </div>
             </div>
-            <div class='col-sm-2'>
+            <!-- <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="pidata.sup_name"
                            placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Supplier</label>
+                </div>
+            </div> -->
+            <div class="col-xs-12 col-sm-4">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="pidata.mr_supplier_sup_id" :options="suppliers"
+                                label="sup_name" :reduce="sup_name=>sup_name.sup_id"
+                                placeholder="Choose Supplier..." id="supplier">
+                        <template slot="option.sup_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                                <p>{{ option.sup_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="supplier">PI Supplier</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label">
+                    <input type="date" class="form-control" id="last_shipment_date" placeholder="Last Shipment Date"
+                           v-model="pidata.last_shipment_date"/>
+                    <label for="last_shipment_date">Last Shipment Date</label>
                 </div>
             </div>
         </div>
@@ -325,7 +360,7 @@
 <script>
 export default {
     name: "ZipperComponentEdit",
-    props: ['pidata', 'inputs', 'pi_categories', 'ship_modes'],
+    props: ['pidata', 'inputs', 'pi_categories', 'ship_modes','suppliers','units'],
     data() {
         return {
             url: window.location.origin,
@@ -342,6 +377,7 @@ export default {
         }
     },
     async created() {
+        this.pidata.unit_id = parseInt(this.pidata.unit_id);
         setTimeout(() => {
             $('[data-toggle="tooltip"]').tooltip()
         }, 300);

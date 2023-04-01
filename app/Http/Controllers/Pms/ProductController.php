@@ -238,7 +238,7 @@ class ProductController extends Controller
     {
         try {
             $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $sku = uniqueCode(14,$prefix,'products','id');
+            $sku = uniqueCode(14,$prefix,'pms.products','id');
 
             $data = [
                 'title' => 'New Product',
@@ -362,7 +362,7 @@ class ProductController extends Controller
             DB::commit();
 
             $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $sku = uniqueCode(14,$prefix,'products','id');
+            $sku = uniqueCode(14,$prefix,'pms.products','id');
 
             if($request->where_to_go == 'save'){
                 session()->flash('alert-type', 'success');

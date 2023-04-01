@@ -264,6 +264,12 @@
                             <p><b>Garments Qty</b></p>
                         </div>
                     </div>
+                    <div style="display: flex; justify-content: center;">
+                        <div class="info-box1 has-float-text">
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Require Qty"  class="number fwb">{{ parseFloat(check_req_qty).toFixed(2) }}</a>
+                            <p><b>Require Qty</b></p>
+                        </div>
+                    </div>
                   <div class="inner_buttons">
 
                     <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
@@ -661,6 +667,7 @@
                     total_booking_value: 0,
                 },
                 check_garment_qty:0,
+                check_req_qty:0,
                 getdata:[],
                 getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
                 getBookingCategory: ['Greige', 'Assort'],
@@ -889,11 +896,17 @@
             },
             allChecked() {
                 this.check_garment_qty = 0;
+                this.check_req_qty = 0;
+                // let reQty = 0;
                 if ( document.getElementById('itemAll').checked==true) {
 
                     for (let i = 0; i < Object.values(this.orderList).length; i++)
                     {
-                        this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+                        if(this.orderList[i].garments_qty !== '' && this.orderList[i].garments_qty !== null){
+                            this.check_garment_qty += parseInt(this.orderList[i].garments_qty);
+                            this.check_req_qty += parseFloat(this.orderList[i].precost_req_qty);
+                        }
+                        
                         if(document.getElementById('item-'+this.orderList[i].id).disabled== false && document.getElementById('item-'+this.orderList[i].id).checked == false)
                         {
                             document.getElementById('item-'+this.orderList[i].id).checked = true;
@@ -919,8 +932,10 @@
                         }
                     }
                     this.check_garment_qty = 0;
+                    this.check_req_qty = 0;
                    // this.selectedItems=[];
                 }
+                // this.check_req_qty = reQty;
             },
             selectedOk(){
                 if(this.selectedItems.length > 0){
@@ -1000,6 +1015,7 @@
             {
 
                 this.check_garment_qty = 0;
+                this.check_req_qty = 0;
               // console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
@@ -1268,11 +1284,17 @@
                 });*/
             },
             itemOnChange(item, event){
-                let qty = item.garments_qty;
+                let qty = 0;
+                if(item.garments_qty !== '' && item.garments_qty !== null){
+                    qty = item.garments_qty;
+                }
+                let req_qty = item.precost_req_qty;
                 if(event.target.checked){
                     this.check_garment_qty += parseInt(qty);
+                    this.check_req_qty += parseFloat(req_qty);
                 }else{
                     this.check_garment_qty -= parseInt(qty);
+                    this.check_req_qty -= parseFloat(req_qty);
                 }
             },
             changeBookingCategory(){

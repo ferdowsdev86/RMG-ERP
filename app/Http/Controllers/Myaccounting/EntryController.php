@@ -220,7 +220,7 @@ class EntryController extends Controller
             'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             'costCentres' => getCostCentres(),
             'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
-            'code' => entryUniqueCode(strlen($entryType->prefix)+12,$entryType->prefix.'-'.date('ymd').'-','entries','code'),
+            'code' => entryUniqueCode(strlen($entryType->prefix)+12,$entryType->prefix.'-'.date('ymd').'-','pms.entries','code'),
             'purchaseOrders' => $purchaseOrders,
             'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
                 return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);

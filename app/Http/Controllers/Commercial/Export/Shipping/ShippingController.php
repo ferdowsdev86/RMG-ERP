@@ -158,7 +158,6 @@ class ShippingController extends Controller
         DB::beginTransaction();
         try {
             DB::table('mbmcomm.export_master')->where('id', $id)->update([
-
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,

@@ -2,26 +2,26 @@
 
 namespace App\Http\Controllers\Commercial\Export\ExportEntry;
 
-use App\Exports\Commercial\ExportEntryExcel;
-use App\Exports\Commercial\ExportInvoiceExport;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Commercial\ExportEntryRequest;
-use App\Http\Resources\Commercial\ExportEntryResources;
-use App\Models\Commercial\CmUploadFile;
-use App\Models\Commercial\ExportChildPOInfo;
-use App\Models\Commercial\ExportChildPOSizeGroup;
-use App\Models\Commercial\ExportMaster;
-use App\Models\Merch\PurchaseOrder;
-use App\Traits\FileUpload;
-use Excel;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use PDF;
+use Excel;
 use stdClass;
 use Validator;
 use ZipArchive;
+use App\Traits\FileUpload;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\Merch\PurchaseOrder;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
+use App\Models\Commercial\CmUploadFile;
+use App\Models\Commercial\ExportMaster;
+use Illuminate\Support\Facades\Storage;
+use App\Exports\Commercial\ExportEntryExcel;
+use App\Models\Commercial\ExportChildPOInfo;
+use App\Exports\Commercial\ExportInvoiceExport;
+use App\Models\Commercial\ExportChildPOSizeGroup;
+use App\Http\Requests\Commercial\ExportEntryRequest;
+use App\Http\Resources\Commercial\ExportEntryResources;
 
 class ExportEntryController extends Controller
 {
@@ -161,7 +161,7 @@ class ExportEntryController extends Controller
                         if ($purchase_order) {
 
                             $export_qty = ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0);
-                            if ($purchase_order->po_qty == $export_qty) {
+                            if ($export_qty >= $purchase_order->po_qty) {
                                 $export_status = 1;
                             } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
                                 $export_status = 2;
@@ -258,7 +258,7 @@ class ExportEntryController extends Controller
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
         epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description")
+        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -442,7 +442,7 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($purchase_order->po_qty == $export_qty) {
+                                    if ($export_qty >= $purchase_order->po_qty) {
                                         $export_status = 1;
                                     } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
                                         $export_status = 2;
@@ -488,7 +488,7 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($purchase_order->po_qty == $export_qty) {
+                                    if ($export_qty >= $purchase_order->po_qty) {
                                         $export_status = 1;
                                     } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
                                         $export_status = 2;
@@ -670,7 +670,7 @@ class ExportEntryController extends Controller
                 'a.sl_no',
                 'a.lot_no',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                'a.mr_order_entry_order_id'
+                'a.mr_order_entry_order_id','a.delivery_id'
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -1759,7 +1759,7 @@ class ExportEntryController extends Controller
             ->where(function($q) use ($search_text){
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
-            ->where([['po.export_status', 3],['po.sent_commercial',1]])
+            ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name) as po_no"),
             'o.cm_sales_contract_id as contract_id','o.cm_sales_contract_amend_id')
             ->orderBy('po.po_id', 'asc')
@@ -1782,7 +1782,7 @@ class ExportEntryController extends Controller
             ->where(function($q) use ($search_text){
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
-            ->where([['po.export_status', 3],['po.sent_commercial',1]])
+            ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name) as po_no"),'o.contract_pi_id as contract_id')
             ->orderBy('po.po_id', 'asc')
             ->get();
@@ -1848,9 +1848,9 @@ class ExportEntryController extends Controller
                 ->join('mr_style as st', 'o.stl_id', '=', 'st.stl_id')
                 ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                 ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-                ->where([['cp.id', $contract_id], ['po.export_status', 3],['po.sent_commercial',1]])
+                ->where([['cp.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
                 ->select(
-                    'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty',
+                    'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code','sc.mr_buyer_b_id'
                 )
@@ -1865,10 +1865,10 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-            ->where([['sc.id', $contract_id], ['po.export_status', 3],['po.sent_commercial',1]])
+            ->where([['sc.id', $contract_id], ['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
-                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty',
+                'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code','o.cm_sales_contract_amend_id'
             )
@@ -1889,6 +1889,18 @@ class ExportEntryController extends Controller
         {
 
             $buyer_id = collect($file_data)->first()->mr_buyer_b_id;
+
+            if($buyer_id == 56)
+            {
+                $file_data = collect($file_data)->map(function($q){
+                    $q->po_qty = ($q->po_qty - $q->export_qty) > 0 ? ($q->po_qty - $q->export_qty) : 0;
+                    return $q;
+                });
+
+            }else{
+                $file_data = collect($file_data)->where('export_status',3);
+            }
+
             $po_ids = collect($file_data)->pluck('po_id')->all();
             if($buyer_id == 51)
             {
@@ -2005,6 +2017,7 @@ class ExportEntryController extends Controller
                 $po->size_list = isset($po_sizes[$p->po_id]) ? $po_sizes[$p->po_id] : [];
                 $po->stl_no = $p->stl_no;
                 $po->clr_name = $p->clr_name;
+                $po->delivery_id = $export_po_details ? $export_po_details->delivery_id : '';
                 if($export_po_details && $p->mr_buyer_b_id == 51)
                 {
                     $packing_data = isset($packing_list[$export_po_details->id]) ? $packing_list[$export_po_details->id] : [];
@@ -2022,9 +2035,6 @@ class ExportEntryController extends Controller
             $data->po_list = collect([]);
         }
         return response()->json($data);
-
-
-
     }
 
     public function file_information(int $type,int $file_id)

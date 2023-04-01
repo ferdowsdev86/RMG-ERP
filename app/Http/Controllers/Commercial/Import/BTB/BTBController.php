@@ -387,19 +387,16 @@ class BTBController extends Controller
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$file_id],['pim.status',1],['pim.btb_status','<>',1]])
-        ->orderBy('o.mr_order_entry_order_id','asc')
+
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
             'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name',
             'pim.revision_status','pim.pi_revision_value','o.cm_sales_contract_amend_id','o.cm_sales_contract_id','sc.lc_contract_no','f.file_no')
+        ->orderBy('pim.pi_no','asc')
+        ->orderByDesc('o.cm_sales_contract_amend_id')
         ->get();
 
-        // $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
-        // ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
-        // ->where('m.file_id',$file_id)
-        // ->whereNull('m.deleted_at')
-        // ->pluck('pi.cm_pi_master_id'))->all();
         $pi_data = collect($pi_data)->unique('pi_id');
 
         $file_data = new stdClass;
@@ -458,12 +455,7 @@ class BTBController extends Controller
 
     public function file_and_supplier_wise_pi_data(Request $request)
     {
-        // dd($request->item_id);
-        // if($request->item_id == 1){
-        //     $item = ['1'];
-        // }else{
-        //     $item = ['2','3'];
-        // }
+
         $pi_data = DB::table('cm_sales_contract_order as o')
         ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
         ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
@@ -473,22 +465,16 @@ class BTBController extends Controller
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1],['pim.btb_status','<>',1]])
-        ->orderBy('o.mr_order_entry_order_id')
+
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
             'i.mcat_name as item_name','pid.order_id','pim.revision_status','pim.pi_revision_value','o.cm_sales_contract_amend_id',
             'o.cm_sales_contract_id','sc.lc_contract_no','f.file_no')
+        ->orderBy('pim.pi_no','asc')
+        ->orderByDesc('o.cm_sales_contract_amend_id')
         ->get();
 
-
-
-        // $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
-        // ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
-        // ->where('m.file_id',$request->file_id)->whereNull('m.deleted_at')
-        // ->pluck('pi.cm_pi_master_id'))->all();
-        // $pi_data = collect($pi_data)->whereNotIn('pi_id',$btb_master_pi)->unique('pi_id');
-        // dd($pi_data);
         $pi_data = collect($pi_data)->unique('pi_id');
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
@@ -561,13 +547,6 @@ class BTBController extends Controller
         $btb_master = BTBMaster::with('file','bank','supplier')->findOrFail($id);
         $btb_master->unit = $btb_master->file->unit;
 
-        // $btb_master = DB::table('mbmcomm.btb_master as a')
-        // ->join('mr_supplier as b','a.mr_supplier_id','b.sup_id')
-        // ->where('id',$id)
-        // ->select('a.id','a.file_id','a.bank_id','a.lc_number','a.total_amend_amount','a.mr_supplier_id')
-        // ->get();
-                // dd($btb_master);
-                // dd($btb_master->file->unit);
         if($btb_master)
         {
             $data['status'] = true;
@@ -720,7 +699,7 @@ class BTBController extends Controller
                 ->where('a.btb_child_id', $data['last_amend_btb_child']->id??null)->get();
             $data['buyer_short_name'] = $data['btb_child_pi']->pluck('b_shortname')->unique()->first() ?? null;
 
-            
+
             $data['unit'] = unit_by_id()[$data['btb_master']->hr_unit] ?? null;
             $data['type'] = 'success';
             return $data;

@@ -1480,7 +1480,9 @@ class BookingPiService
                                         $sg->booking_consumption = $sg->unit_consumption;
 
                                         $sg->pi_unit_price = number_format($sg->booking_price, 4, '.', '');
-                                        $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
+                                        // policy wise unit 
+                                        // $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
+                                        $sg->pi_price = 0;
                                         $sg->total_pi_price = number_format($sg->total_booking_price, 4, '.', '');
                                         $sg->pi_price_variation = $sg->pi_price - $sg->pi_unit_price;
                                         $sg->pi_qty = $sg->booking_qty;
@@ -1619,12 +1621,13 @@ class BookingPiService
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_pi_consum =  $bd_data->total_book_consum;
+
                         $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
                         $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_pi_unit_price = $bd_data->total_book_unit_price;
                         $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0;
                         $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/$totalItemD), 4, '.', ''):0.0000;
-                        $bd_data->total_pi_price = $bd_data->total_book_price;
+
                         $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
                         $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/$totalItemD), 4, '.', ''):0.0000;
                         $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');
@@ -1633,7 +1636,20 @@ class BookingPiService
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
-                        $bd_data->total_pi_value = $bd_data->total_book_value;
+                        
+                        if(isset($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
+                            $totalPiUnitP = collect($bd_data->poSize)->sum('booking_unit_price')??0;
+                            $totalItemPiD = collect($bd_data->poSize)->where('qty', '>', 0)->count();
+                            if($totalItemPiD == 0){
+                                $totalItemPiD = 1;
+                            }
+                            $bd_data->total_pi_price = $totalPiUnitP > 0?number_format((float)($totalPiUnitP/$totalItemPiD), 4, '.', ''):0.0000;
+                            $bd_data->total_pi_value = collect($bd_data->poSize)->sum('booking_value')??0;
+
+                        }else{
+                            $bd_data->total_pi_price = $bd_data->total_book_price;
+                            $bd_data->total_pi_value = $bd_data->total_book_value;
+                        }
                         if($bd->uom == 'Gross' && in_array($bd->depends_on, [0])){
                             $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty/144, 2, '.', '');
                             $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
@@ -1759,9 +1775,10 @@ class BookingPiService
             $ps->unit_consumption_status = false;
             $ps->booking_price_status = false;
             // additional info
-
             $ps->booking_unit_price = $bdetails ? $bdetails->price : 0;
             $ps->bk_unit_price = $ps->booking_unit_price;
+            // policy price
+            // $ps->booking_unit_price = 0;
             $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
             $ps->req_qty = (int) round($ps->booking_consumption * $ps->qty);
             if($b->uom == 'Gross'){
@@ -1780,9 +1797,9 @@ class BookingPiService
                 }
             }
             $ps->booking_max_qty = $ps->req_qty;
-            $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 2, '.', '');
+            $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_unit_price, 2, '.', '');
             $ps->req_value = $ps->total_value;
-            $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 2, '.', '');
+            $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_unit_price, 2, '.', '');
             $ps->bk_value = $ps->booking_value;
             $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
             // $ps->booking_value = $ps->total_booking_price * $ps->booking_qty;
@@ -1836,12 +1853,14 @@ class BookingPiService
                 $ps->bk_unit_consumption = $ps->booking_consumption;
                 $ps->bk_qty = $ps->booking_qty;
                 $ps->booking_unit_price = $bdetails ? $bdetails->price : 0;
-                $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
-                $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_price, 4, '.', '');
-                $ps->req_value = $ps->total_value;
-                $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_price, 4, '.', '');
-                $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
                 $ps->bk_unit_price = $ps->booking_unit_price;
+                // $ps->booking_unit_price = 0; // policy
+                $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
+                $ps->total_require_value = number_format((float)$ps->booking_max_qty * $ps->booking_unit_price, 4, '.', '');
+                $ps->req_value = $ps->total_value;
+                $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_unit_price, 4, '.', '');
+                $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
+                
                 $ps->bk_value = $ps->booking_value;
                 return $ps;
             })->sortBy('size_name')->values();

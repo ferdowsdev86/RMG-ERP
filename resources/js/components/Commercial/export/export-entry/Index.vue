@@ -1454,6 +1454,13 @@
                                             <label for="sl_no">SL No.</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="delivery_id" class="form-control"
+                                                v-model="editRowData.delivery_id" autocomplete="off" />
+                                            <label for="delivery_id">Delivery ID</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

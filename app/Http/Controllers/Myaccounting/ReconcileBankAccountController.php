@@ -35,7 +35,7 @@ class ReconcileBankAccountController extends Controller
 
             $code = '';
             if(isset($bankAccount->id)){
-                $code = entryUniqueCode(strlen($bankAccount->code)+6, $bankAccount->code.'-', 'bank_reconciliation_statements', 'code');
+                $code = entryUniqueCode(strlen($bankAccount->code)+6, $bankAccount->code.'-', 'pms.bank_reconciliation_statements', 'code');
             }
 
             $data = [
@@ -268,7 +268,7 @@ class ReconcileBankAccountController extends Controller
 
                 $code = '';
                 if(isset($bankAccount->id)){
-                    $code = entryUniqueCode(strlen($bankAccount->code)+6, $bankAccount->code.'-', 'bank_reconciliation_statements', 'code');
+                    $code = entryUniqueCode(strlen($bankAccount->code)+6, $bankAccount->code.'-', 'pms.bank_reconciliation_statements', 'code');
                 }
 
                 BankReconciliationStatement::create([

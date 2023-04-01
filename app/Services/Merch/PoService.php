@@ -89,6 +89,60 @@ class PoService
         }
     }
 
+    public function poFileReProcess($request)
+    {
+        $data['type'] = 'error';
+        try {
+            $po_id = $request->po_id;
+            $buyer_id = $request->buyer_id;
+            $poFile = $this->po->getPoFilePoId($po_id);
+            // check file exist or not
+            if(file_exists(public_path($poFile))){
+                $parser = new \Smalot\PdfParser\Parser();
+                $pdf = $parser->parseFile(public_path($poFile));
+                $pages = $pdf->getPages();
+                if ($buyer_id == 68) {
+                    $flag = 0;
+                    foreach ($pages as $key => $page) {
+                        if(strpos($page->getText(), 'PPK PO ') !== false){
+                            $flag = 1;
+                        }
+                    }
+                    if($flag == 0){
+                        // purchase order file
+                        $summery = $this->levisSummery($pages);
+                        if($summery['type'] == 'success'){
+                            $sellingFob = $summery['value']['selling_fob'];
+                            $purchase = PurchaseOrder::findOrFail($po_id);
+                            if($purchase->selling_fob != $sellingFob){
+                                $data['type'] = 'success';
+                                $purchase->update(['selling_fob' => $sellingFob]);
+                                $data['message'] = 'Price Update Successfully!';
+                                return $data;
+                            }else{
+                                $msg = 'Price already correct!';
+                            }
+                        }else{
+                            $msg = $summery['message'];
+                        }
+                    }else{
+                        $msg = 'PPK format can not be process!';
+                    }
+                }else{
+                    $msg = 'This buyer process not completed !';
+                }
+            }else{
+                $msg = 'PO File not exists!';
+            }
+            $data['type'] = 'warning';
+            $data['message'] = $msg;
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
     /**
      * @return Levi's
      */
@@ -2015,7 +2069,7 @@ class PoService
                 }*/
             }
             dd($d);
-            $da = collect($d)->take(70);
+            $da = collect($d)->take(20);
             // dd($da);
             $up = 0;
             $in = 0;
@@ -2335,7 +2389,7 @@ class PoService
             $data['subject'] = 'Oracle purchase order Create/Update issue';
             $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
             $data['btn_link'] = url('/merch/po');
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {
@@ -2345,5 +2399,35 @@ class PoService
             DB::table('error_ora_syn')->insert(['msg'=> 'Oracle purchase order Create/Update issue '.$e->getMessage()]);
             return 'error';
         }
+    }
+
+    public function poFileReInfoCheck($poFile)
+    {
+        $data['type'] = 'error';
+        try {
+            $filePath = 'https://erp.mbm.group/'.$poFile;
+            $parser = new \Smalot\PdfParser\Parser();
+            $pdf = $parser->parseFile($filePath);
+            $pages = $pdf->getPages();
+            $flag = 0;
+            foreach ($pages as $key => $page) {
+                if(strpos($page->getText(), 'PPK PO ') !== false){
+                    $flag = 1;
+                }
+            }
+            $summery = $this->levisSummery($pages);
+            if($summery['type'] == 'success'){
+                $data['type'] = 'success';
+                $data['price'] = $summery['value']['selling_fob'];
+                $data['file_type'] = $flag == 1?'ppk':'regular';
+                return $data;
+            }
+            $data['type'] = 'warning';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+        
     }
 }

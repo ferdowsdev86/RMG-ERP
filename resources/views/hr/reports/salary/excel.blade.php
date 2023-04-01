@@ -127,7 +127,7 @@
                                     <td>
                                         <b>{{ $employee->as_name }}</b>
                                     </td>
-                                    <td>{{ $employee->as_gender }}</td>
+                                    <td>{{ $employee->as_gender??'' }}</td>
                                     <td>{{ $employee->ot_status == 1?'OT':'Non OT'}}</td>
                                     <td>{{ $designationName }}</td>
 
@@ -137,7 +137,7 @@
                                     <td>{{ date('m/d/Y', strtotime($employee->as_doj)) }}</td>
                                     <td>{{ emp_status_name($employee->emp_status) }}</td>
                                     <td>
-                                        @if($employee->emp_status != 1)
+                                        @if($employee->emp_status != 1 && $employee->as_status_date != '')
                                             {{ date('m/d/Y', strtotime($employee->as_status_date)) }}
                                         @endif
                                     </td>
@@ -227,7 +227,7 @@
                                     <td>
                                         <b>{{ $employee->as_name }}</b>
                                     </td>
-                                    <td>{{ $employee->as_gender }}</td>
+                                    <td>{{ $employee->as_gender??'' }}</td>
                                     <td>{{ $employee->ot_status == 1?'OT':'Non OT'}}</td>
                                     <td>{{ $designationName }}</td>
 
@@ -237,7 +237,7 @@
                                     <td>{{ date('m/d/Y', strtotime($employee->as_doj)) }}</td>
                                     <td>{{ emp_status_name($employee->emp_status) }}</td>
                                     <td>
-                                        @if($employee->emp_status != 1)
+                                        @if($employee->emp_status != 1 && isset($employee->as_status_date) && $employee->as_status_date != '')
                                             {{ date('m/d/Y', strtotime($employee->as_status_date)) }}
                                         @endif
                                     </td>

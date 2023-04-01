@@ -7,6 +7,8 @@
     .dropdown-toggle::after{
         display: none !important;
     }
+
+
 </style>
 @include('yajra.css')
 @endsection

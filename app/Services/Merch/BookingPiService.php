@@ -259,7 +259,7 @@ class BookingPiService
             $total_pi_qty = 0;
             $total_pi_value = 0;
            // $item_name = $itemDetail->item_name;
-
+  
             foreach ($itemDetails as $itemDetail) {
                 foreach ($itemDetail->orderDetails as $pi_data) {
                     if (in_array($itemDetail->item_name, $item_names)) {
@@ -279,7 +279,7 @@ class BookingPiService
                 $input->pi_no = trim($input->pi_no);
             }
             $pi_master = collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -493,7 +493,7 @@ class BookingPiService
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
 
             $pi_master = CmPiMaster::findOrFail($input->id)->update(collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 'updated_by' => auth()->id()])->all());;

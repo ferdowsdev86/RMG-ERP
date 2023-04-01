@@ -39,7 +39,7 @@
                     <label for="ship-mode">Ship Mode </label>
                 </div>
             </div>
-
+           
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label mb-0">
                     <input type="file" class="form-control" id="pi-file" placeholder="PI file"
@@ -55,11 +55,25 @@
                 </div>
             </div>
 
-            <div class='col-sm-2'>
+            <!-- <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="booking_master.unit_name"
                            placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Unit</label>
+                </div>
+            </div> -->
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="booking_master.unit_id" :options="units"
+                                label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
+                                placeholder="Choose Unit..." id="unit">
+                        <template slot="option.hr_unit_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                                <p>{{ option.hr_unit_short_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="unit">Unit</label>
                 </div>
             </div>
             <div class='col-sm-2'>
@@ -69,11 +83,32 @@
                     <label for="order-no">Buyer</label>
                 </div>
             </div>
-            <div class='col-sm-2'>
+            <!-- <div class='col-sm-2'>
                 <div class="form-group has-float-label">
                     <input type="text" class="form-control" id="order-no" :value="booking_master.supplier"
                            placeholder="Order No" autocomplete="off" readonly>
                     <label for="order-no">Supplier</label>
+                </div>
+            </div> -->
+            <div class="col-xs-12 col-sm-4">
+                <div class="form-group has-float-label has-required mb-0">
+                    <v-select v-model="booking_master.booking_supplier_id" :options="suppliers"
+                                label="sup_name" :reduce="sup_name=>sup_name.sup_id"
+                                placeholder="Choose Supplier..." id="supplier">
+                        <template slot="option.sup_id" slot-scope="option">
+                            <div style="display: flex; align-items: baseline">
+                                <p>{{ option.sup_name }}</p>
+                            </div>
+                        </template>
+                    </v-select>
+                    <label for="supplier">PI Supplier</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div class="form-group has-float-label">
+                    <input type="date" class="form-control" id="last_shipment_date" placeholder="Last Shipment Date"
+                           v-model="inputs.last_shipment_date"/>
+                    <label for="last_shipment_date">Last Shipment Date</label>
                 </div>
             </div>
         </div>
@@ -335,7 +370,7 @@
 <script>
 export default {
     name: "ZipperComponent",
-    props: ['singleBoms', 'tapes', 'inputs', 'pi_categories', 'uom', 'ship_modes', 'booking_master'],
+    props: ['singleBoms', 'tapes', 'inputs', 'pi_categories', 'uom', 'ship_modes', 'booking_master','suppliers','units'],
     data() {
         return {
             url: window.location.origin,
@@ -351,6 +386,7 @@ export default {
         }
     },
     created() {
+        this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.calculateAllData();
     },

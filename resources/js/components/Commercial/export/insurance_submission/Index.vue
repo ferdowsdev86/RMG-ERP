@@ -90,7 +90,7 @@
                                                         <div class="panel-body">
                                                             <div class="row">
                                                                 <div class="col-12">
-                                                                    <div class="table-responsive" style="height: 250px; padding-bottom: 0px; margin-bottom: 0px;">
+                                                                    <div class="table-responsive" style="padding-bottom: 0px; margin-bottom: 0px;">
                                                                         <table class="table table-sm table-bordered table-hover text-center">
                                                                             <thead>
                                                                                 <tr class="sticky-top bg-primary">

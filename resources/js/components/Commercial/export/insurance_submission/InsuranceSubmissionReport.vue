@@ -211,10 +211,24 @@
     }
 
     .modal-footer {
-        position: sticky;
+        position: fixed;
         bottom: 0;
-        background-color: inherit; /* [1] */
-        z-index: 1055; /* [2] */
+        right: 0;
+        width: 100%;
+        background-color: inherit;
+        z-index: 1055;
+        background: #fff;
+    }
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0.75rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom-right-radius: calc(0.3rem - 1px);
+        border-bottom-left-radius: calc(0.3rem - 1px);
+        z-index: 99999;
     }
     span {
         font-size: 12px;

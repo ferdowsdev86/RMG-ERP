@@ -151,7 +151,7 @@
                                             <label for="sender_id">Sender</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 px-1">
+                                    <div class="col-md-2 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
                                             <v-select v-model="query.country_ids" multiple
                                                 :options="Object.values(attributes.country_list)" label="cnt_name"
@@ -159,13 +159,22 @@
                                                 placeholder="Choose Country..."></v-select>
                                             <label for="country_id">Country</label>
                                         </div>
-                                    </div><div class="col-md-3 px-1">
+                                    </div>
+                                    <div class="col-md-2 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
                                             <input type="date" v-model="query.sent_date"
                                                 class="report_date datepicker form-control"
                                                 id="sent_date" placeholder="Y-m-d"
                                                 autocomplete="off" />
                                             <label for="sent_date">Sent Date</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 px-1">
+                                        <div class="form-group m-0 has-float-label select-search-group">
+                                            <v-select v-model="query.comments" label="value"
+                                                :reduce="remarks => remarks.value" :options="remarks"
+                                                placeholder="Choose remarks..." id="remarks"></v-select>
+                                            <label for="remarks">Remarks</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -295,17 +304,18 @@
                                             <th class="cursor-pointer text-center">
                                                 Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
                                             <th class="cursor-pointer text-center">Sent&nbsp;Date</th>   
-
+                                            <th class="cursor-pointer text-center">PO&nbsp;Type</th>   
+                                            <th class="cursor-pointer text-center">Teckpack</th>   
                                             <!-- <th class="cursor-pointer text-center">CM</th>
-                                    <th class="cursor-pointer text-center">FOB</th>
-                                    <th class="cursor-pointer text-center">Wash</th>
-                                    <th class="cursor-pointer text-center">SMV</th> -->
+                                                    <th class="cursor-pointer text-center">FOB</th>
+                                                    <th class="cursor-pointer text-center">Wash</th>
+                                                    <th class="cursor-pointer text-center">SMV</th> -->
 
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-show="!tableData.length">
-                                            <td class="text-center text-danger" colspan="35">No Data Found</td>
+                                            <td class="text-center text-danger" colspan="39">No Data Found</td>
                                         </tr>
                                         <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i"
                                             :class="item.request_status === '1' ? 'table-warning' : ''">
@@ -355,11 +365,17 @@
                                             <td class="text-center">{{ item.vendor_code }}</td>
                                             <td class="text-center">{{ item.ex_fty_date }}</td>
                                             <td class="text-center">{{ item.sent_date }}</td>
-
+                                            <td class="text-center">{{ item.po_type }}</td>
+                                            <td class="text-center">
+                                            <a v-if="item.techpack" type="button" class="btn btn-xs text-white article-update btn-success hidden-print" target="_blank"
+                                                :href="item.techpack? first_part+item.techpack:'#'"
+                                            ><i class="ace-icon fa fa-download bigger-120"></i></a>
+                                            <a v-else type="button" class="btn btn-xs text-white article-update btn-secondary hidden-print" disabled><i class="ace-icon fa fa-download bigger-120"></i></a>
+                                            </td>
                                             <!-- <td class="text-center">{{ item.cm }}</td>
-                                <td class="text-center">{{ item.fob }}</td>
-                                <td class="text-center">{{ item.wash }}</td>
-                                <td class="text-center">{{ item.smv }}</td> -->
+                                                    <td class="text-center">{{ item.fob }}</td>
+                                                    <td class="text-center">{{ item.wash }}</td>
+                                                    <td class="text-center">{{ item.smv }}</td> -->
                                         </tr>
                                     </tbody>
                                 </table>
@@ -431,6 +447,14 @@ export default {
                 { 'key': 0, 'value': 'No' },
                 { 'key': 2, 'value': 'Already Back' },
             ],
+            remarks:[
+                {'key':1,'value':'Price OK'},
+                {'key':2,'value':'Price Not OK'},
+                {'key':3,'value':'PO Split'},
+                {'key':4,'value':'PO Actual Shipment'},
+                {'key':5,'value':'D8 with pack and hold'},
+                {'key':6,'value':'Carton Info Not OK'},
+            ],
             inputField: {
                 po_all_check: false,
                 comment: "",
@@ -450,13 +474,15 @@ export default {
                 from_date: "",
                 to_date: "",
                 request_status: '',
-                sent_date:""
+                sent_date:"",
+                comments:""
             },
             pagination: {
                 current_page: 1
             },
             limit: 25,
-            per_page_data: [5, 10, 15, 25, 50, 100, 1000, 10000, "All"]
+            per_page_data: [5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
+            first_part:''
         };
     },
 
@@ -464,6 +490,7 @@ export default {
     created() {
         // this.getData();
         this.loader = false;
+        this.first_part = window.location.origin;
 
     },
     methods: {
@@ -508,7 +535,8 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
-                sent_date:""
+                sent_date:"",
+                comments:""
             };
             this.tableData = [];
             this.inputField.po_id = [];
@@ -630,14 +658,13 @@ tr>td:first-child {
     position: sticky !important;
     left: 0;
 }
-
 tr>td:first-child {
     background: white;
 }
-
 tr>th:first-child {
     background: #089eaf;
 }
+
 th {
 white-space: nowrap !important;
  }

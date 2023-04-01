@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
 use App\Models\ProductionTracking\Sewing\DailyLineTarget;
 use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -188,6 +189,7 @@ class DailyProductionListService extends BaseService
             $update = [];
             $delete = [];
             $valueData = [];
+            $poSizeData = [];
             $poId = [];
             $qtyColum = 'in_qty';
             if($request['input']['status'] == 'Out'){
@@ -196,7 +198,7 @@ class DailyProductionListService extends BaseService
 
             // dd($request->all());
             
-            // dd($request['data']);
+            //dd($request['data']);
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
@@ -210,12 +212,15 @@ class DailyProductionListService extends BaseService
                             'po_id' => $value['po_id'],
                             'clr_id' => $value['clr_id'],
                             'clr_qty' => $value['clr_qty'],
+                            'po_status' => $value['po_status'],
                             'prod_qty' => $value[$qtyColum],
                             'status' => $request['input']['status'],
                             'washing_status' => $value['washing_status'],
-                            'id' => $value['id']
+                            'id' => $value['id'],
+                            'po_size' => isset($value['po_size'])? $value['po_size']:null,
                         ];
                         $poId[] = $value['po_id'];
+                        $poSizeData[] = $value['po_size'];
                         if($value['in_qty'] == 0 && $value['out_qty'] == 0){
                             if($value['id'] != null){
                                 $delete[] = $value['id'];
@@ -234,11 +239,13 @@ class DailyProductionListService extends BaseService
                     }
                 }
             }
+           
             $getProduction = DB::table('daily_productions')
                 ->select('id', 'status', 'pt_daily_line_target_id', 'po_id')
                 ->whereIn('po_id', $poId)
                 ->where('status', $request['input']['status'])
                 ->get();
+              
             foreach ($valueData as $key => $val) {
                     $valD = collect($getProduction)->where('pt_daily_line_target_id', $val['pt_daily_line_target_id'])->where('po_id', $val['po_id'])->where('status', $request['input']['status'])->first()??'';
                     unset($val['id']);
@@ -246,6 +253,7 @@ class DailyProductionListService extends BaseService
                         $val['created_by'] = auth()->user()->id;
                         $create[] = $val;
                     }else{
+                        unset($val['po_size']);
                         $val['updated_by'] = auth()->user()->id;
                         $update[] = [
                             'data' => $val,
@@ -255,12 +263,70 @@ class DailyProductionListService extends BaseService
                 }    
             // dd($create, $update, $delete);
             // store
-            if(count($create) > 0){
-                $chunk = collect($create)->chunk(20);
-                foreach ($chunk as $key => $n) {
-                    $this->dailyProduction->multi_store(collect($n)->toArray());
+            // if(count($create) > 0){
+            //     $chunk = collect($create)->chunk(20);
+            //     foreach ($chunk as $key => $n) {
+            //         $this->dailyProduction->multi_store(collect($n)->toArray());
+            //     }
+            // }
+          
+             if(count($create) > 0)
+             {
+               foreach($create as $key1 => $value) 
+                {  
+                   
+                 $dailyProduction = DailyProduction::create([
+                            'pt_daily_line_target_id' => $value['pt_daily_line_target_id'],
+                            'hr_unit_id' => $value['hr_unit_id'],
+                            'stl_id' => $value['stl_id'],
+                            'order_id' => $value['order_id'],
+                            'mr_operation_type_id' => $value['mr_operation_type_id'],
+                            'po_id' => $value['po_id'],
+                            'clr_id' => $value['clr_id'],
+                            'clr_qty' => $value['clr_qty'],
+                            'prod_qty' => $value['prod_qty'],
+                            'status' => $value['status'],
+                            'po_status' => (int) $value['po_status'],
+                            'washing_status' => $value['washing_status'],
+                            'created_by' => auth()->user()->id
+                        ]);
+                      
+                   foreach($value['po_size'] as $key2 => $val) 
+                    {
+                             DailyProductionSize::create([
+                                 'production_id'=> $dailyProduction->id,
+                                 'po_id'=>$val['po_id'],
+                                 'size_id'=>$val['mr_product_size_id'],
+                                 'po_qty'=>$val['po_qty'],
+                                 'qty'=> (int) $val['output_qty'],
+                                 'created_by' => auth()->user()->id
+                                  ]);
+                     } 
+                }                   
+             }
+             else
+             {
+             foreach($poSizeData as $key1 => $value) 
+             { 
+                foreach($value as $key2 => $val) 
+                { 
+                DailyProductionSize::updateOrCreate(
+                    [
+                    'production_id'=> $val['production_id'],
+                    'po_id' => $val['po_id'],
+                    'size_id' =>$val['mr_product_size_id']
+                    ],[
+                    'po_id'=>$val['po_id'],
+                    'size_id'=>$val['mr_product_size_id'],
+                    'po_qty'=>$val['po_qty'],
+                    'qty'=>$val['output_qty'],
+                    'updated_by' => auth()->user()->id
+                     ]);
                 }
-            }
+             }
+
+             }
+             
             // update
             if(count($update) > 0){
                 (new QueryExtra)

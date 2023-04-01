@@ -91,7 +91,6 @@
                                                 <p style="margin-top: 5px;">For {{ item[0]?item[0].hr_unit_name:'' }}</p>
                                                 <br />
                                                 <br />
-                                                <br />
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>

@@ -8,6 +8,7 @@ use App\Models\Merch\Supplier;
 use App\Models\Merch\TexCount;
 use App\Models\Merch\Buyer;
 use Validator, DB;
+use Illuminate\Support\Facades\Cache;
 
 class TexCountController extends Controller
 {
@@ -65,8 +66,10 @@ class TexCountController extends Controller
 
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-
-
+            if (Cache::has('thread_tex_by_id'))
+            {
+               Cache::forget('thread_tex_by_id');
+            }
             $data["value"] = TexCount::with('supplier', 'buyer')->findOrFail($textCount->id);
             DB::commit();
         } catch (\Throwable $th) {
@@ -115,7 +118,6 @@ class TexCountController extends Controller
 
         DB::beginTransaction();
         try {
-
             $textCount = TexCount::find($id);
             $textCount->update(collect($request->all())->except(['id', 'index'])->merge([
                 'updated_by' => auth()->id()
@@ -123,6 +125,10 @@ class TexCountController extends Controller
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
+            if (Cache::has('thread_tex_by_id'))
+            {
+               Cache::forget('thread_tex_by_id');
+            }
             $data["value"] = TexCount::with('supplier', 'buyer')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {

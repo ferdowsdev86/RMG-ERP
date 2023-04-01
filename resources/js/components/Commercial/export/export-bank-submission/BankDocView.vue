@@ -71,7 +71,6 @@
                                                 <br />
                                                 <br />
                                                 <br />
-
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>
@@ -140,7 +139,6 @@
         methods: {
             currentDate() {
                 const current = new Date();
-
                 let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
                 let mo = new Intl.DateTimeFormat("en", { month: "short" }).format(current);
                 let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);

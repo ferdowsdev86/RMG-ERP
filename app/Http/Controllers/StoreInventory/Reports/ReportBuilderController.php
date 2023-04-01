@@ -201,7 +201,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
         ->leftJoin('uom AS um', 'm.uom', 'um.id')
         ->leftJoin('hr_unit AS h', 'g.unit_id', 'h.hr_unit_id')
-        ->select('m.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id','m.width','m.weight','h.hr_unit_name',
+        ->select('m.id','g.challan_no','g.stl_description','g.construction', 'g.direct_status', 'g.d_gate_in_master_id', 'g.unit_id','m.width','m.weight','h.hr_unit_name',
         'g.inv_no','s.stl_no','b.b_shortname','sp.sup_name',
         'm.act_qty as total_yds','um.measurement_short_name as uom','m.package_qty as total_rolls','m.comment','m.inspection_result')
         ->where([['g.id',$input['challans']],['m.type',1]])
@@ -234,7 +234,7 @@ class ReportBuilderController extends Controller
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                            ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
+                            ->select('id','name')->where('unit_id', $inspection_master->unit_id)->where('status',1)->orderBy('serial','asc')->get();
 
             $fabric_defects = collect(DB::table('mbm_store_inventory.st_inspection_fabric_defect')
                             ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point,

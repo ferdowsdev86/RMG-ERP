@@ -58,7 +58,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -2413,10 +2413,12 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2023-02-14'])
+            ->whereIn('in_date', ['2023-03-31'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
+            //->whereIn('hr_shift_code', ['U1M-2', 'U1M-3'])
+            ->where('ot_hour', '>', 3)
             ->get();
 
         foreach ($data as $key => $v) {

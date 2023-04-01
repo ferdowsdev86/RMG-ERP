@@ -179,7 +179,7 @@
                     <tbody>
                       @php $i=0; @endphp
                       @foreach($Prodsizegroup as $prod)
-                      @can("mr_setup")
+                      
                      <tr>
                       <td>{{ ++$i }}</td>
                       <td>{!! $prod->buyer['b_name'] !!}</td>
@@ -202,7 +202,6 @@
                         </div>
                       </td>
                     </tr>
-                    @endcan
                     @endforeach
                   </tbody>
                 </table>

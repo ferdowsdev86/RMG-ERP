@@ -248,7 +248,7 @@
                                                     "
                                                 >
                                                     Total Bill Amount:
-                                                    {{ total_invoice_amount }}
+                                                    {{ parseFloat(total_invoice_amount).toFixed(2) }}
                                                 </p>
                                                 <p
                                                     style="

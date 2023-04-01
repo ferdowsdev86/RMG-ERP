@@ -635,9 +635,11 @@
                 // }
 
                 let bookingQty = 0;
+                let bookingVal = 0;
                 $.each(items, function(index, val){
                     if(val.booking_qty !== ''){
                         bookingQty += parseFloat(val.booking_qty);
+                        bookingVal += parseFloat(val.booking_value);
                     }
                 });
                 if(itemSum.orderBom.uom === 'Gross' || itemSum.orderBom.uom === 'Dozen'){
@@ -647,7 +649,8 @@
                 }
 
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                // itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(2);
+                itemSum.total_book_value = parseFloat(bookingVal).toFixed(2);
                 itemSum.orderBom.total_booking_value = itemSum.total_book_value;
                 this.summaryCalChange();
             },

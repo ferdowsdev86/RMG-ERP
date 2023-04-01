@@ -118,7 +118,8 @@ class SalaryRepository implements SalaryInterface
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
             $q->serial = $q->temp_id;
-            $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y');
+            $q->as_doj = date('Y-m-d', strtotime($q->as_doj));
+            $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y')??'';
             if(isset($employee[$q->as_id]->as_gender)){
                 $q->as_gender = $employee[$q->as_id]->as_gender;
             }

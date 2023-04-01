@@ -321,7 +321,7 @@
                 this.fieldsEdit.status = parseInt(data.status);
                 this.fieldsEdit.name = data.name;
                 this.fieldsEdit.serial = data.serial;
-                this.fieldsEdit.unit_id = parseInt(data.unit_id);
+                this.fieldsEdit.unit_id = data.unit_id ? parseInt(data.unit_id) : null;
                 this.fieldsEdit.index = k;
                 this.modalType = "Update";
                 this.modalTitle = "Edit Defect Point";

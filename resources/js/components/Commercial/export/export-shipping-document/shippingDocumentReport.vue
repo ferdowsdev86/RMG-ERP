@@ -70,7 +70,7 @@
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.bl_date }}</td>
                                                             <td style="font-size: 12px !important; text-align: center !important;">{{inv.export_qty}}</td>
                                                         </tr>
-                                                        
+
                                                     </tbody>
                                                 </table>
                                                 <br />
@@ -162,7 +162,6 @@
         methods: {
             currentDate() {
                 const current = new Date();
-
                 let ye = new Intl.DateTimeFormat("en", { year: "numeric" }).format(current);
                 let mo = new Intl.DateTimeFormat("en", { month: "short" }).format(current);
                 let da = new Intl.DateTimeFormat("en", { day: "2-digit" }).format(current);

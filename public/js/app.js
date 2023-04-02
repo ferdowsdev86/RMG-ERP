@@ -83145,21 +83145,26 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     onLoad: function onLoad() {
-      this.fields.status = 'In';
+      //this.fields.status = 'In';
       this.in_disable = false;
       this.out_disable = false;
     },
     onSearch: function onSearch() {
-      this.onLoad();
+      var _this2 = this;
 
-      if (this.fields.opr_id !== null) {
-        if (this.fields.opr_id === '1') {
-          this.fields.status = 'Out';
-          this.in_disable = true;
+      setTimeout(function () {
+        if (_this2.fields.opr_id !== null) {
+          if (_this2.fields.opr_id === '1') {
+            _this2.fields.status = 'Out';
+            _this2.in_disable = true;
+          } else {
+            _this2.in_disable = false;
+            _this2.out_disable = false;
+          }
+
+          _this2.dailyProductionLoad();
         }
-
-        this.dailyProductionLoad();
-      }
+      }, 800);
     },
     onSearchDate: function onSearchDate() {
       this.dailyProductionLoad();
@@ -83174,9 +83179,10 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     dailyProductionLoad: function dailyProductionLoad() {
-      var _this2 = this;
+      var _this3 = this;
 
       var flag = 0;
+      var self = this;
 
       if (this.fields.unit_id === null) {
         flag = 1;
@@ -83194,15 +83200,15 @@ __webpack_require__.r(__webpack_exports__);
         this.result_data = [];
         this.loading = true;
         axios.get(this.url + '/production-tracking/daily-production/create', {
-          params: this.fields
+          params: self.fields
         }).then(function (response) {
           // console.log(response.data)
           if (response.data.type === 'success') {
-            _this2.result_data = response.data.value;
-            console.log(_this2.result_data, 'result_data');
-            _this2.loading = false;
+            _this3.result_data = response.data.value;
+            console.log(_this3.result_data, 'result_data');
+            _this3.loading = false;
 
-            _this2.loadDisable();
+            _this3.loadDisable();
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -83212,7 +83218,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addNewPo: function addNewPo(data, fk, lk) {
-      var _this3 = this;
+      var _this4 = this;
 
       this.prev_item = {
         fk: fk,
@@ -83227,8 +83233,8 @@ __webpack_require__.r(__webpack_exports__);
         input: this.fields
       }).then(function (response) {
         if (response.data.type === 'success') {
-          _this3.po_data = response.data.value;
-          _this3.po_loading = false;
+          _this4.po_data = response.data.value;
+          _this4.po_loading = false;
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -83344,7 +83350,7 @@ __webpack_require__.r(__webpack_exports__);
       return po_qty;
     },
     saveProd: function saveProd() {
-      var _this4 = this;
+      var _this5 = this;
 
       axios.post(this.url + '/production-tracking/daily-production', {
         data: this.result_data,
@@ -83353,7 +83359,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify(response.data.message, response.data.type);
 
         if (response.data.type === 'success') {
-          _this4.dailyProductionLoad();
+          _this5.dailyProductionLoad();
         }
       });
     },
@@ -90529,31 +90535,31 @@ __webpack_require__.r(__webpack_exports__);
         input_name_prefix: null
       }, {
         column: 3,
-        input_name_prefix: 'before-wash-length'
+        input_name_prefix: null
       }, {
         column: 4,
-        input_name_prefix: 'length-1'
+        input_name_prefix: 'before-wash-length'
       }, {
         column: 5,
-        input_name_prefix: 'length-2'
+        input_name_prefix: 'length-1'
       }, {
         column: 6,
-        input_name_prefix: 'length-3'
+        input_name_prefix: 'length-2'
       }, {
         column: 7,
-        input_name_prefix: 'before-wash-width'
+        input_name_prefix: 'length-3'
       }, {
         column: 8,
-        input_name_prefix: 'width-1'
+        input_name_prefix: 'before-wash-width'
       }, {
         column: 9,
-        input_name_prefix: 'width-2'
+        input_name_prefix: 'width-1'
       }, {
         column: 10,
-        input_name_prefix: 'width-3'
+        input_name_prefix: 'width-2'
       }, {
         column: 11,
-        input_name_prefix: null
+        input_name_prefix: 'width-3'
       }, {
         column: 12,
         input_name_prefix: null
@@ -90568,12 +90574,15 @@ __webpack_require__.r(__webpack_exports__);
         input_name_prefix: null
       }, {
         column: 16,
-        input_name_prefix: 'shrinkage-group'
+        input_name_prefix: null
       }, {
         column: 17,
-        input_name_prefix: 'shade'
+        input_name_prefix: 'shrinkage-group'
       }, {
         column: 18,
+        input_name_prefix: 'shade'
+      }, {
+        column: 19,
         input_name_prefix: 'remarks'
       }]
     };
@@ -97050,15 +97059,14 @@ __webpack_require__.r(__webpack_exports__);
         // width: "60px",
         filterable: true,
         divider: true
-      }, // {
-      //     text: "Status",
-      //     value: "styleStatus",
-      //     align: "center",
-      //     // width: "105px",
-      //     filterable: true,
-      //     divider: true,
-      // },
-      {
+      }, {
+        text: "Created By",
+        value: "created_by",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
         text: "SMV Status",
         value: "smv_status",
         align: "center",
@@ -305706,11 +305714,11 @@ var render = function render() {
     staticClass: "form-check-input",
     attrs: {
       type: "radio",
-      id: "in",
-      value: "In",
+      id: "In",
       disabled: _vm.in_disable
     },
     domProps: {
+      value: "In",
       checked: _vm._q(_vm.fields.status, "In")
     },
     on: {
@@ -305733,10 +305741,10 @@ var render = function render() {
     staticClass: "form-check-input",
     attrs: {
       type: "radio",
-      id: "out",
-      value: "Out"
+      id: "Out"
     },
     domProps: {
+      value: "Out",
       checked: _vm._q(_vm.fields.status, "Out")
     },
     on: {
@@ -306368,7 +306376,7 @@ var render = function render() {
     staticStyle: {
       height: "auto",
       width: "75%",
-      left: "12%",
+      left: "8%",
       background: "#fff",
       "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
       "border-radius": "10px",
@@ -306533,6 +306541,9 @@ var render = function render() {
     }
   }, [_vm._v("PO Ex-factory: ")])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
+    staticStyle: {
+      width: "100%"
+    },
     attrs: {
       id: "itemList"
     }
@@ -306588,7 +306599,10 @@ var render = function render() {
       }
     })])])]);
   }), 0)])])]), _vm._v(" "), _c("div", {
-    staticClass: "row"
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "20px !important"
+    }
   }, [_c("div", {
     staticClass: "col-sm-8"
   }), _vm._v(" "), _c("div", {
@@ -327808,7 +327822,7 @@ var render = function render() {
       display: "table"
     }
   }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.inspection_data, function (row, index) {
-    var _row$roll_no;
+    var _row$roll_no, _row$sup_roll_no;
 
     return _c("tr", {
       key: index
@@ -327817,6 +327831,8 @@ var render = function render() {
     }, [_vm._v("\n                                        " + _vm._s(index + 1) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                        " + _vm._s((_row$roll_no = row.roll_no) !== null && _row$roll_no !== void 0 ? _row$roll_no : "") + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v("\n                                        " + _vm._s((_row$sup_roll_no = row.sup_roll_no) !== null && _row$sup_roll_no !== void 0 ? _row$sup_roll_no : "") + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                        " + _vm._s(row.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
       "class": row.before_wash_length ? "table-warning" : "table-danger"
@@ -327849,21 +327865,21 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 3);
+          return _vm.focusPrevious($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 3);
+          return _vm.focusNext($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 3);
+          return _vm.focusNext($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 3);
+          return _vm.focusRight($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 3);
+          return _vm.focusLeft($event, row, 4);
         }]
       }
     })]), _vm._v(" "), _c("td", {
@@ -327897,21 +327913,21 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 4);
+          return _vm.focusPrevious($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 4);
+          return _vm.focusNext($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 4);
+          return _vm.focusNext($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 4);
+          return _vm.focusRight($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 4);
+          return _vm.focusLeft($event, row, 5);
         }]
       }
     })]), _vm._v(" "), _c("td", {
@@ -327945,21 +327961,21 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 5);
+          return _vm.focusPrevious($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 5);
+          return _vm.focusNext($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 5);
+          return _vm.focusNext($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 5);
+          return _vm.focusRight($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 5);
+          return _vm.focusLeft($event, row, 6);
         }]
       }
     })]), _vm._v(" "), _c("td", {
@@ -327986,21 +328002,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 6);
+          return _vm.focusPrevious($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 6);
+          return _vm.focusNext($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 6);
+          return _vm.focusNext($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 6);
+          return _vm.focusRight($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 6);
+          return _vm.focusLeft($event, row, 7);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -328041,21 +328057,21 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 7);
+          return _vm.focusPrevious($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 7);
+          return _vm.focusNext($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 7);
+          return _vm.focusNext($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 7);
+          return _vm.focusRight($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 7);
+          return _vm.focusLeft($event, row, 8);
         }]
       }
     })]), _vm._v(" "), _c("td", {
@@ -328089,21 +328105,21 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 8);
+          return _vm.focusPrevious($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 8);
+          return _vm.focusNext($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 8);
+          return _vm.focusNext($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 8);
+          return _vm.focusRight($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 8);
+          return _vm.focusLeft($event, row, 9);
         }]
       }
     })]), _vm._v(" "), _c("td", {
@@ -328130,21 +328146,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 9);
+          return _vm.focusPrevious($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 9);
+          return _vm.focusNext($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 9);
+          return _vm.focusNext($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 9);
+          return _vm.focusRight($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 9);
+          return _vm.focusLeft($event, row, 10);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -328178,21 +328194,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 10);
+          return _vm.focusPrevious($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 10);
+          return _vm.focusNext($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 10);
+          return _vm.focusNext($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 10);
+          return _vm.focusRight($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 10);
+          return _vm.focusLeft($event, row, 11);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -328259,21 +328275,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 16);
+          return _vm.focusPrevious($event, row, 17);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 16);
+          return _vm.focusNext($event, row, 17);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 16);
+          return _vm.focusNext($event, row, 17);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 16);
+          return _vm.focusRight($event, row, 17);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 16);
+          return _vm.focusLeft($event, row, 17);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -328305,21 +328321,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 17);
+          return _vm.focusPrevious($event, row, 18);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 17);
+          return _vm.focusNext($event, row, 18);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 17);
+          return _vm.focusNext($event, row, 18);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 17);
+          return _vm.focusRight($event, row, 18);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 17);
+          return _vm.focusLeft($event, row, 18);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -328351,21 +328367,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 18);
+          return _vm.focusPrevious($event, row, 19);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 18);
+          return _vm.focusNext($event, row, 19);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 18);
+          return _vm.focusNext($event, row, 19);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 18);
+          return _vm.focusRight($event, row, 19);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 18);
+          return _vm.focusLeft($event, row, 19);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -328469,7 +328485,15 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                        Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                        Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                        Sup Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     staticStyle: {
       width: "110px"
@@ -328697,7 +328721,7 @@ var render = function render() {
             }
           }
         }, [_c("i", {
-          staticClass: "las la-clipboard-list f-25",
+          staticClass: "las la-clipboard-list f-25 btn",
           "class": item.inspection_entry_status == "1" ? "text-green" : "text-yellow"
         })])];
       }
@@ -342666,29 +342690,9 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.styleStatus))])];
       }
     }, {
-      key: "item.stl_smv",
+      key: "item.smv_status",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("td", {
-          staticStyle: {
-            border: "thin solid rgba(0,0,0,.12)",
-            "text-align": "center"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.get_operation_wise_smv(item);
-            }
-          }
-        }, [_c("a", {
-          attrs: {
-            href: "#"
-          }
-        }, [_vm._v(_vm._s(item.stl_smv == null ? 0 : item.stl_smv))])])];
-      }
-    }, {
-      key: "item.smv_status",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
         return [_c("td", {
           "class": item.stl_smv == 0 || item.stl_smv == null ? "bg-danger" : "bg-success",
           staticStyle: {
@@ -342700,8 +342704,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref6) {
-        var item = _ref6.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {

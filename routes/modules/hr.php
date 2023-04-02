@@ -527,6 +527,9 @@ Route::get('hr/reports/bonus-report', 'Hr\Reports\BonusSheetController@report');
 Route::get('hr/reports/employee-cross-analysis', 'Hr\Reports\CrossAnalysisController@index');
 Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysisController@report');
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
+//e ot
+Route::get('hr/reports/e-ot', 'Hr\Reports\EOTReportController@index');
+Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
 
 // employee migration
 Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
@@ -1268,6 +1271,9 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+
+// e ot
+Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
 
 // salary bank sheet
 Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');

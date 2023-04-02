@@ -298084,6 +298084,9 @@ var render = function render() {
     }
   }, [_vm._v("PO Ex-factory: ")])])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
+    staticStyle: {
+      width: "100%"
+    },
     attrs: {
       id: "itemList"
     }
@@ -298137,7 +298140,10 @@ var render = function render() {
       }
     })])])]);
   }), 0)])])]), _vm._v(" "), _c("div", {
-    staticClass: "row"
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "20px !important"
+    }
   }, [_c("div", {
     staticClass: "col-sm-8"
   }), _vm._v(" "), _c("div", {

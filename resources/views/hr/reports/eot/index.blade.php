@@ -480,7 +480,7 @@
         processbar(0);
         $.ajax({
             type: "get",
-            url: '{{ url("hr/operation/unit-wise-salary-sheet")}}',
+            url: '{{ url("hr/eot/unit-wise-salary-sheet")}}',
             headers: {
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
             },

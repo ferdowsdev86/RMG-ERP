@@ -556,6 +556,9 @@
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
             @endif
+            @if($user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'e-ot') active @endif"><a href="{{ url('hr/reports/e-ot') }}"><i class="las la-calendar-alt"></i>E OT</a></li>
+            @endif
             @if($user->buyer_template_permission == 1)
             <li class="@if($segment3 == 'maternity-leave') active @endif">
                <a href="{{ url('hr/operation/maternity-leave/list') }}"><i class="las la-file-invoice-dollar"></i>Maternity Leave</a>

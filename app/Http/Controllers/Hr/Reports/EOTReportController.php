@@ -46,6 +46,7 @@ class EOTReportController extends Controller
        public function salary_sheet_extra_ot()
        {
            try {
+            
                $data['getEmployees']  = Employee::getSelectIdNameEmployee();
                $data['unitList']      = Unit::where('hr_unit_status', '1')
                    ->whereIn('hr_unit_id', auth()->user()->unit_permissions())

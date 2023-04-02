@@ -224,10 +224,26 @@ class DailyProductionController extends Controller
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
             $start_date = date('Y-m-d', strtotime('-1 month'));
-            $end_date = date('Y-m-d', strtotime('+12 months'));
+            $end_date = date('Y-m-d', strtotime('+6 months'));
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
             $getPoIds = [];
+
+            $getSize = size_by_id();
+            $poSizeQty = DB::table('mr_po_size_qty')
+                    ->select('po_id', 'mr_product_size_id', 'qty')
+                    ->get();
+            $poSizeQty = collect($poSizeQty)->groupBy('po_id', true)
+                ->map(function($r)use($getSize){
+                    return collect($r)->map(function($q)use($getSize){
+                        $q->size_name = $getSize[$q->mr_product_size_id]->mr_product_pallete_name ??"";
+                        unset($q->created_at, $q->updated_at);
+                        $q->output_qty = 0;
+                        $q->po_qty = $q->qty;
+                        return $q;
+                    });
+                });
+
             if((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9){
                 if((int)$oprId == 2)
                 {
@@ -247,10 +263,14 @@ class DailyProductionController extends Controller
                 $getPoIds = $this->getProductionPo($request['input'], $operaId);
             }
             $poIds = collect($request['data']['value'])->pluck('po_id')->values();
+            $getStyle = DB::table('mr_style')
+                ->select('stl_no', 'stl_id')
+                ->pluck('stl_no', 'stl_id');
+                
             $query = DB::table('mr_purchase_order as p')
-                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code', 's.stl_no', 's.stl_id', 'o.unit_id as hr_unit_id')
+                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
-                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                //->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->where('o.unit_id', $unitId);
             if((int)$oprId == 1){
                 $query->whereBetween('p.po_ex_fty', [$start_date, $end_date]);
@@ -262,11 +282,12 @@ class DailyProductionController extends Controller
             }
             $getPo = $query->get();
           
-            $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId,$status){
+            $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId,$status, $poSizeQty, $getStyle){
+                $q->stl_no = $getStyle[$q->stl_id]??'';
                 $q->clr_name = $color[$q->clr_id]->clr_name;
                 $q->country_name = $country[$q->po_delivery_country]->cnt_name;
                 $q->id = '';
-                $q->po_size = $this->getPoSizeinitail($q->po_id);
+                $q->po_size = $poSizeQty[$q->po_id]??[];
                 $q->po_status = '0';
                 $q->in_qty = 0;
                 $q->out_qty = 0;

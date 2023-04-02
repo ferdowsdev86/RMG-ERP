@@ -27,11 +27,11 @@
                                     <label>Status : </label>
                                     <div class="ml-3">
                                         <div class="form-check form-check-inline">
-                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="in" value="In" :disabled="in_disable">
+                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="In" :value="'In'" :disabled="in_disable">
                                             <label class="form-check-label">In</label>
                                         </div>
                                         <div class="form-check form-check-inline">
-                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="out" value="Out">
+                                            <input v-model="fields.status" @input="onSearch" class="form-check-input" type="radio" id="Out" :value="'Out'">
                                             <label class="form-check-label">Out</label>
                                         </div>
 
@@ -466,20 +466,23 @@ export default {
     },
     methods:{
         onLoad(){
-            this.fields.status = 'In';
+            //this.fields.status = 'In';
             this.in_disable = false;
             this.out_disable = false;
         },
         onSearch(){
-            this.onLoad();
-            if(this.fields.opr_id !== null){
-                if(this.fields.opr_id === '1'){
-                    this.fields.status = 'Out';
-                    this.in_disable = true;
+            setTimeout(() => {
+                if(this.fields.opr_id !== null){
+                    if(this.fields.opr_id === '1'){
+                        this.fields.status = 'Out';
+                        this.in_disable = true;
+                    }else{
+                        this.in_disable = false;
+                        this.out_disable = false;
+                    }
+                    this.dailyProductionLoad();
                 }
-                this.dailyProductionLoad();
-            }
-            
+            }, 800);
         },
         onSearchDate(){
             this.dailyProductionLoad();
@@ -495,6 +498,7 @@ export default {
         },
         dailyProductionLoad(){
             let flag = 0;
+            let self = this;
             if(this.fields.unit_id === null){
                 flag = 1;
             }
@@ -504,11 +508,12 @@ export default {
             if(this.fields.production_date === null){
                 flag = 1;
             }
-            if(flag === 0){
+            if(flag === 0)
+            {
                 this.result_data = [];
                 this.loading = true;
                 axios.get(this.url+'/production-tracking/daily-production/create', {
-                    params: this.fields
+                    params: self.fields
                 })
                 .then(response => {
                     // console.log(response.data)

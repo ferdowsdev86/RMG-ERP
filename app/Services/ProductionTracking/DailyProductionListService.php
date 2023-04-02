@@ -182,6 +182,8 @@ class DailyProductionListService extends BaseService
 
     public function storeProcess($request)
     {
+
+
         $data['type'] = 'success';
         DB::beginTransaction();
         try {
@@ -261,7 +263,7 @@ class DailyProductionListService extends BaseService
                         ]; 
                     }
                 }    
-            // dd($create, $update, $delete);
+           // dd($create, $update, $delete);
             // store
             // if(count($create) > 0){
             //     $chunk = collect($create)->chunk(20);
@@ -308,9 +310,12 @@ class DailyProductionListService extends BaseService
              {
              foreach($poSizeData as $key1 => $value) 
              { 
+            
                 foreach($value as $key2 => $val) 
                 { 
+                   
                 DailyProductionSize::updateOrCreate(
+
                     [
                     'production_id'=> $val['production_id'],
                     'po_id' => $val['po_id'],
@@ -325,7 +330,7 @@ class DailyProductionListService extends BaseService
                 }
              }
 
-             }
+              }
              
             // update
             if(count($update) > 0){

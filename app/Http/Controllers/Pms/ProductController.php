@@ -178,13 +178,13 @@ class ProductController extends Controller
                     ->editColumn('status', function($product) use($options){
                         $status = '';
                         if($product->status == 'pending'){
-                            if($options['Purchase-Department']){
+                            if($options['Purchase-Department'] || auth()->user()->hasRole('Super Admin')){
                                 $status .= '<a class="btn btn-xs btn-warning"  onclick="toggleProduct($(this))" data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Pending</a>';
                             }else{
                                 $status .= '<a class="btn btn-xs btn-warning"  data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Pending</a>';
                             }
                         }elseif ($product->status == 'approved') {
-                            if($options['Purchase-Department']){
+                            if($options['Purchase-Department'] || auth()->user()->hasRole('Super Admin')){
                                 $status .= '<a class="btn btn-xs btn-success"  onclick="toggleProduct($(this))" data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Approved</a>';
                             }else{
                                 $status .= '<a class="btn btn-xs btn-success"  data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Approved</a>';

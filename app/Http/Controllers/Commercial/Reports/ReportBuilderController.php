@@ -1629,7 +1629,7 @@ class ReportBuilderController extends Controller
             //         }
             //     }
             // }
-            
+
         } catch (\Throwable $th) {
             $result->message = $th->getMessage();
         }
@@ -1747,13 +1747,13 @@ class ReportBuilderController extends Controller
     }
 
     public function export_history_report($input)
-    {   
+    {
         $exp_po = DB::table('mbmcomm.export_child_po_info')
             ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
                 'carton_qty', 'hs_code_id','export_master_id')
             ->where('export_master_id','<>',0)
             ->get()->groupBy('export_master_id');
-    
+
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
         $exports = DB::table('mbmcomm.export_master as e')
@@ -2907,6 +2907,7 @@ class ReportBuilderController extends Controller
             $buyers = buyer_by_id();
             $from_start_date = '2022-10-01';
             $oracleDB = oracle_db();
+
             $bf_data = BudgetForcastingDetail::where([['start_date',$from_date],['end_date',$to_date]])->first();
             if($bf_data)
             {

@@ -42,343 +42,543 @@ class EOTReportController extends Controller
             return back()->with($e->getMessage());
         }
     }
+       // for extra ot
+       public function salary_sheet_extra_ot()
+       {
+           try {
+            
+               $data['getEmployees']  = Employee::getSelectIdNameEmployee();
+               $data['unitList']      = Unit::where('hr_unit_status', '1')
+                   ->whereIn('hr_unit_id', auth()->user()->unit_permissions())
+                   ->pluck('hr_unit_name', 'hr_unit_id');
+               $data['areaList']      = Area::where('hr_area_status', '1')->pluck('hr_area_name', 'hr_area_id');
+               $data['floorList']     = Floor::getFloorList();
+               $data['deptList']      = Department::getDeptList();
+               $data['sectionList']   = Section::getSectionList();
+               $data['subSectionList'] = Subsection::getSubSectionList();
+               $data['salaryMin']      = 0;
+               $data['salaryMax']      = Benefits::getSalaryRangeMax();
+               //return $data;
+               return view('hr.reports.salary_sheet_extra_ot', $data);
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function individualSearch(Request $request)
+       {
+           $input = $request->all();
+           try {
+               // form explode
+               $formExplode = explode('-', $input['form_date']);
+               $input['formMonth'] = $this->convertMonthNameToNumber($formExplode[0]);
+               $input['formYear']  = $formExplode[1];
+               // to explode
+               $toExplode          = explode('-', $input['to_date']);
+               $input['toMonth']   = $this->convertMonthNameToNumber($toExplode[0]);
+               $input['toYear']    = $toExplode[1];
+               $query              = Employee::getSingleEmployeeWiseSalarySheet($input);
+               $getSalaryList      = $query->get();
+               $locationDataSet    = $getSalaryList->toArray();
+               $locationList       = array_column($locationDataSet, 'as_location');
+               $uniqueLocation     = array_unique($locationList);
+               $locationDataSet    = array_chunk($locationDataSet, 5, true);
+               $getEmployee        = Employee::getEmployeeAssociateIdWise($input['as_id']);
+               $pageHead['current_date']   = date('Y-m-d');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = '';
+               $pageHead['unit_name']      = $getEmployee->unit['hr_unit_name_bn'];
+               $pageHead['for_date']       = $input['form_date'].' - '.$input['to_date'];
+               //$pageHead['total_work_day'] = $input['disbursed_date'];
+               $pageHead['floor_name']     = $getEmployee->floor['hr_floor_name_bn'];
+   
+               $pageHead = (object) $pageHead;
+               return view('hr.common.employee_salary_sheet', compact('uniqueLocation', 'getSalaryList', 'pageHead', 'locationDataSet'));
+           } catch (\Exception $e) {
+              return 'error';
+           }
+       }
+   
+       public function groupWiseSalarySheet($associate_id, $input)
+       {
+           try {
+               $getSalary = HrMonthlySalary::getSalaryListFilterWise($associate_id, $input['month'], $input['year'], $input['min_sal'], $input['max_sal']);
+               $holiday_ot_day = [];
+               if($getSalary != null){
+                   $total_ot_minutes = 0;
+                   if($input['ot_range'] > 0){
+                       $year   = $input['year'];
+                       $month  = $input['month'];
+                       $date   = ($year."-".$month."-"."01");
+                       $startDay   = date('Y-m-d', strtotime($date));
+                       $endDay     = date('Y-m-t', strtotime($date));
+                       $totalDays  = (date('d', strtotime($endDay))-date('d', strtotime($startDay)));
+                       $x  =   1;
+                       $get_salary_ot_minute = 0;
+                       $ot_hours = 0;
+                       for($i=0; $i<=$totalDays; $i++) {
+                           $date       = ($year."-".$month."-".$x++);
+                           // check holiday ot (if holiday+ot status found) than skip ot hour calculation
+                           $holiday_ot = YearlyHolyDay::where(['hr_yhp_dates_of_holidays' => $date, 'hr_yhp_unit' => $input['unit'], 'hr_yhp_open_status' => 2])->first();
+                           if(empty($holiday_ot)) {
+                               $startDay   = date('Y-m-d', strtotime($date));
+                               $att        = Attendance2::track($associate_id, $input['unit'], $startDay, $startDay);
+                               $ot_minutes    = $att->overtime_minutes;
+                               if($ot_minutes > ($input['ot_range'] * 60)) {
+                                   $ot_minutes = ($input['ot_range'] * 60);
+                               }
+                               $total_ot_minutes += $ot_minutes;
+                           }
+                       }
+                       // convert minute from hours
+                       if($getSalary->ot_hour) {
+                           $get_salary_ot_minute = ($this->hoursToseconds($getSalary->ot_hour)/60);
+                       }
+                      // change value if geter than salary ot_hour
+                       if($get_salary_ot_minute > $total_ot_minutes){
+                           $ot_hours = number_format((float)($total_ot_minutes/60), 2, '.', ''); // minute to float hours
+                           $ot_hours = sprintf('%02d:%02d', (int) $ot_hours, fmod($ot_hours, 1) * 60); // convert float hours to hour:minute
+                           $getSalary->ot_hour = $ot_hours;
+                       }
+                   }
+               }
+               return $getSalary;
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function hoursToseconds($inHour) 
+       {
+           try {
+               list($hours,$minutes,$seconds) = array_pad(explode(':',$inHour),3,'00');
+               sscanf($inHour, "%d:%d:%d", $hours, $minutes, $seconds);
+               return isset($hours) ? $hours * 3600 + $minutes * 60 + $seconds : $minutes * 60 + $seconds;
+           } catch(\Exception $e) {
+               return $inHour;
+           }
+       }
+   
+       // for extra ot
+       public function groupWiseSalarySheetExtraOt($associate_id, $input)
+       {
+           try {
+               $getSalary = HrMonthlySalary::getSalaryListFilterWise($associate_id, $input['month'], $input['year'], $input['min_sal'], $input['max_sal']);
+               $holiday_ot_day = [];
+               if($getSalary != null){
+                   $total_ot_minutes = 0;
+                   if($input['ot_range'] > 0){
+                       $year   = $input['year'];
+                       $month  = $input['month'];
+                       $date   = ($year."-".$month."-"."01");
+                       $startDay   = date('Y-m-d', strtotime($date));
+                       $endDay     = date('Y-m-t', strtotime($date));
+                       $totalDays  = (date('d', strtotime($endDay))-date('d', strtotime($startDay)));
+                       $x  =   1;
+                       $get_salary_ot_minute = 0;
+                       $ot_hours = 0;
+                       $getSalary->holiday_ot_minutes = 0;
+                       $ot_overtime_minutes = [];
+                       for($i=0; $i<=$totalDays; $i++) {
+                           $date       = ($year."-".sprintf("%02d", $month)."-".sprintf("%02d", $x++)); // prepend 0 to 1 to 9
+                           // check holiday ot (if holiday+ot status found) than skip ot hour calculation
+                           $holiday_ot = YearlyHolyDay::where(['hr_yhp_dates_of_holidays' => $date, 'hr_yhp_unit' => $input['unit'], 'hr_yhp_open_status' => 2])->first();
+                           $startDay   = date('Y-m-d', strtotime($date));
+                           $att        = Attendance2::track($associate_id, $input['unit'], $startDay, $startDay);
+                           $ot_minutes = $att->overtime_minutes;
+                           // if hoiliday not found
+                           if(empty($holiday_ot)) {
+                               if($ot_minutes > 0) {
+                                   $ot_overtime_minutes[] = $ot_minutes-($input['ot_range'] * 60);
+                               }
+                           } else {
+                               // get holiday ot minutes
+                               $ot_minutes = $this->getEmployeeHolidayOt($getSalary,$startDay,$input['unit']);
+                               if($ot_minutes) {
+                                   $getSalary->holiday_ot_minutes += $ot_minutes;
+                               }
+                               $ot_overtime_minutes[] = $ot_minutes;
+                           }
+                       }
+                       if(!empty($ot_overtime_minutes)) {
+                           // remove nagative values
+                           $ot_overtime_minutes = array_filter($ot_overtime_minutes, function ($v) {
+                             return $v > 0;
+                           });
+                           // calculate total ot_overtime minutes
+                           $total_ot_minutes = array_sum($ot_overtime_minutes);
+                           // convert minute from hours
+                           if($getSalary->ot_hour) {
+                               $get_salary_ot_minute = ($this->hoursToseconds($getSalary->ot_hour)/60);
+                           }
+                           if($get_salary_ot_minute > $total_ot_minutes) {
+                               $ot_hours = number_format((float)($total_ot_minutes/60), 2, '.', ''); // minute to float hours
+                               $ot_hours = sprintf('%02d:%02d', (int) $ot_hours, fmod($ot_hours, 1) * 60); // convert float hours to hour:minute
+                               $getSalary->ot_hour = $ot_hours;
+                           }
+                       } else {
+                           $getSalary->ot_hour = 0;
+                       }
+                   }
+               }
+               return $getSalary;
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function getEmployeeHolidayOt($getSalary,$startDay,$unit)
+       {
+           $data_ex = (object)[];
+           $extra_ot_minute = 0;
+           if($unit ==1 || $unit==4 || $unit==5 || $unit==9){
+               $tableName="hr_attendance_mbm";
+           } else if($unit ==2){
+               $tableName="hr_attendance_ceil";
+           } else if($unit ==3){
+               $tableName="hr_attendance_aql";
+           } else if($unit ==6){
+               $tableName="hr_attendance_ho";
+           } else if($unit ==8){
+               $tableName="hr_attendance_cew";
+           } else{
+               $tableName="hr_attendance_mbm";
+           }
+           // get holiday ot
+           $hr_basic = Employee::where('associate_id',$getSalary->as_id)->first();
+           $data_ex = DB::table($tableName)->where('as_id',$hr_basic->as_id)->whereDate('in_time', '=', $startDay)->first();
+           if(isset($data_ex->id)) {
+               $to = Carbon::createFromFormat('Y-m-d H:s:i', $data_ex->in_time);
+               $from = Carbon::createFromFormat('Y-m-d H:s:i', $data_ex->out_time);
+               $extra_ot_minute = $to->diffInMinutes($from);
+           }
+           return $extra_ot_minute;
+       }
+   
+       public function ajaxGetEmployee(Request $request)
+       {
+           $data = $request->all();
+           $getUnit = Unit::getUnitNameBangla($data['unit']);
+           $month = date("F", mktime(0, 0, 0, $data['month'], 10));
+           // return $data;
+           try {
+               $info = [];
+               if(isset($data['area'])){
+                   $info['area'] = Area::where('hr_area_id',$data['area'])->first()->hr_area_name_bn??'';
+               }
+               if(isset($data['floor'])){
+                   $info['floor'] = Floor::where('hr_floor_id',$data['floor'])->first()->hr_floor_name_bn??'';
+               }
+               if(isset($data['department'])){
+                   $info['department'] = Department::where('hr_department_id',$data['department'])->first()->hr_department_name_bn??'';
+               }
+               if(isset($data['section'])){
+                   $info['section'] = Section::where('hr_section_id',$data['section'])->first()->hr_section_name_bn??'';
+               }
+               if(isset($data['sub_section'])){
+                   $info['sub_section'] = Subsection::where('hr_subsec_id',$data['sub_section'])->first()->hr_subsec_name_bn??'';
+               }
+   
+   
+               $query = Employee::getEmployeeWiseSalarySheet($data);
+               $getSalaryList = $query->get();
+               $locationDataSet = $getSalaryList->toArray();
+               // $locationDataSet = array_slice($locationDataSet, 0, 15);
+               $locationList = array_column($locationDataSet, 'as_location');
+               $uniqueLocation = array_unique($locationList);
+               $locationDataSet = array_chunk($locationDataSet, 5, true);
+               // $title = $getUnit->hr_unit_name_bn;
+               $pageHead['current_date']   = date('Y-m-d');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = $data['disbursed_date'];
+               $pageHead['unit_name']      = $getUnit->hr_unit_name_bn;
+               $pageHead['for_date']       = Custom::engToBnConvert($month.' - '.$data['year']);
+               $pageHead['floor_name']     = $data['floor'];
+               $pageHead['month']     = $data['month'];
+               $pageHead['year']     = $data['year'];
+               $pageHead = (object)$pageHead;
+               // dd($locationDataSet, $uniqueLocation);
+               return view('hr.common.employee_salary_sheet', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet', 'info'));
+           } catch (\Exception $e) {
+               $bug = $e->getMessage();
+               // return $bug;
+               return 'error';
+   
+           }
+       }
+       public function employeeWise(Request $request)
+       {
+           $input = $request->all();
+           try {
+               $yearMonth = explode('-', $input['month']);
+               $month = $this->convertMonthNameToNumber($yearMonth[0]);
+               $data = [
+                   'month' => $month,
+                   'year'  => $yearMonth[1]
+               ];
+   
+               $query = Employee::whereIn('associate_id', $input['as_id'])
+               ->with(array('salary'=>function($query) use ($data)
+               {
+                   $query->where('month', $data['month']);
+                   $query->where('year', $data['year']);
+               }));
+               $getSalaryList = $query->get();
+               $locationDataSet = $getSalaryList->toArray();
+   
+               $locationList = array_column($locationDataSet, 'as_location');
+               $uniqueLocation = array_unique($locationList);
+               $locationDataSet = array_chunk($locationDataSet, 5, true);
+               // $title = $getUnit->hr_unit_name_bn;
+               $pageHead['current_date']   = date('Y-m-d');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = '';
+               $pageHead['unit_name']      = '';
+               $pageHead['for_date']       = Custom::engToBnConvert($month.' - '.$yearMonth[1]);
+               $pageHead['floor_name']     = '';
+               $pageHead['month']     = $data['month'];
+               $pageHead['year']     = $data['year'];
+               $pageHead = (object)$pageHead;
+               // dd($locationDataSet, $uniqueLocation);
+               return view('hr.common.employee_salary_sheet', compact('uniqueLocation', 'getSalaryList', 'pageHead','locationDataSet'));
+           } catch (\Exception $e) {
+               $bug = $e->getMessage();
+               return 'error';
+           }
+       }
+       public function ajaxGetMultiSearchResultChunk(Request $request)
+       {
+           try {
+               $input          = $request->input('input');
+               $getEmployees   = $request->input('employeechunk');
+               $input['unit']  = intval($input['unit']);
+   
+               $getUnit = Unit::getUnitNameBangla($input['unit']);
+               if($getUnit != null){
+                   $unitName = $getUnit->hr_unit_name_bn;
+               } else {
+                   $unitName = '';
+               }
+               $getFloor = Floor::getFloorNameBangla($input['floor']);
+   
+               if($getFloor != null){
+                   $floorName = $getFloor->hr_floor_name_bn;
+               } else {
+                   $floorName = '';
+               }
+               $pageHead['current_date']   = date('d-m-Y');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = $input['disbursed_date'];
+               $pageHead['unit_name']      = $unitName;
+               $pageHead['for_date']       = $input['month'].' - '.$input['year'];
+               //$pageHead['total_work_day'] = $input['disbursed_date'];
+               $pageHead['floor_name']     = $floorName;
+               $result['pageHead']         = $pageHead;
+               //
+               $getSalaryList    = array();
+               $result['group1'] = array();
+               $result['group2'] = array();
+               $result['group3'] = array();
+               foreach ($getEmployees as $k=>$employee) {
+                   if((intval($input['unit']) == $employee['as_unit_id']) && (intval($input['unit']) == $employee['as_location'])){
+   
+                       $group1 = $this->groupWiseSalarySheet($employee['associate_id'], $input);
+                       if($group1 != null){
+                           $result['group1'][] = $group1;
+                       }
+   
+                   } elseif ((intval($input['unit']) == $employee['as_unit_id']) && (intval($input['unit']) != $employee['as_location'])){
+   
+                       $group2 = $this->groupWiseSalarySheet($employee['associate_id'], $input);
+                       if($group2 != null){
+                           $result['group2'][] = $group2;
+                       }
+   
+                   } elseif ((intval($input['unit']) != $employee['as_unit_id']) && (intval($input['unit']) == $employee['as_location'])){
+                       $group3 = $this->groupWiseSalarySheet($employee['associate_id'], $input);
+                       if($group3 != null){
+                           $result['group3'][] = $group3;
+                       }
+                   } else {
+                       return 'error';
+                   }
+               }
+               return $result;
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       // for extra ot
+       public function ajaxGetMultiSearchResultExtraOtChunk(Request $request)
+       {
+           try{
+               $input          = $request->input('input');
+               $getEmployees   = $request->input('employeechunk');
+               $input['unit']  = intval($input['unit']);
+   
+               $getUnit = Unit::getUnitNameBangla($input['unit']);
+               if($getUnit != null){
+                   $unitName = $getUnit->hr_unit_name_bn;
+               } else {
+                   $unitName = '';
+               }
+               $getFloor = Floor::getFloorNameBangla($input['floor']);
+   
+               if($getFloor != null){
+                   $floorName = $getFloor->hr_floor_name_bn;
+               } else {
+                   $floorName = '';
+               }
+               $pageHead['current_date']   = date('d-m-Y');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = $input['disbursed_date'];
+               $pageHead['unit_name']      = $unitName;
+               $pageHead['for_date']       = $input['month'].' - '.$input['year'];
+               //$pageHead['total_work_day'] = $input['disbursed_date'];
+               $pageHead['floor_name']     = $floorName;
+               $result['pageHead']         = $pageHead;
+               //
+               $getSalaryList    = array();
+               $result['group1'] = array();
+               $result['group2'] = array();
+               $result['group3'] = array();
+               foreach ($getEmployees as $k=>$employee) {
+                   if((intval($input['unit']) == $employee['as_unit_id']) && (intval($input['unit']) == $employee['as_location'])){
+   
+                       $group1 = $this->groupWiseSalarySheetExtraOt($employee['associate_id'], $input);
+                       if($group1 != null){
+                           $result['group1'][] = $group1;
+                       }
+   
+                   } elseif ((intval($input['unit']) == $employee['as_unit_id']) && (intval($input['unit']) != $employee['as_location'])){
+   
+                       $group2 = $this->groupWiseSalarySheetExtraOt($employee['associate_id'], $input);
+                       if($group2 != null){
+                           $result['group2'][] = $group2;
+                       }
+   
+                   } elseif ((intval($input['unit']) != $employee['as_unit_id']) && (intval($input['unit']) == $employee['as_location'])){
+                       $group3 = $this->groupWiseSalarySheetExtraOt($employee['associate_id'], $input);
+                       if($group3 != null){
+                           $result['group3'][] = $group3;
+                       }
+                   } else {
+                       return 'error';
+                   }
+               }
+               return $result;
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function ajaxGetMultiSearchResultList(Request $request)
+       {
+           try{
+               $result = json_decode($request->viewdata);
+               $data['pageHead'] = $result->pageHead;
+               $data['group1'] = $result->group1;
+               $data['group2'] = $result->group2;
+               $data['group3'] = $result->group3;
+               // return $data;
+               $result = view('hr.common.group_wise_salary_sheet_list', $data)->render();
+               return json_encode($result);
+           } catch(\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function multiSearch(Request $request)
+       {
+           $input = $request->all();
+           $input['unit'] = intval($input['unit']);
+   
+           try {
+               //getEmployee Unit, Floor, Area, Deparment, Section, SubScetion with
+               $getEmployees = Employee::getEmployeeFilterWise($input);
+               $getUnit = Unit::getUnitNameBangla($input['unit']);
+   
+               if($getUnit != null){
+                   $unitName = $getUnit->hr_unit_name_bn;
+               } else {
+                   $unitName = '';
+               }
+               $getFloor = Floor::getFloorNameBangla($input['floor']);
+   
+               if($getFloor != null){
+                   $floorName = $getFloor->hr_floor_name_bn;
+               } else {
+                   $floorName = '';
+               }
+   
+               $pageHead['current_date']   = date('d-m-Y');
+               $pageHead['current_time']   = date('H:i');
+               $pageHead['pay_date']       = $input['disbursed_date'];
+               $pageHead['unit_name']      = $unitName;
+               $pageHead['for_date']       = $input['month'].' - '.$input['year'];
+               //$pageHead['total_work_day'] = $input['disbursed_date'];
+               $pageHead['floor_name']     = $floorName;
+               $result['pageHead']         = $pageHead;
+               //
+               $getSalaryList    = array();
+               $result['group1'] = array();
+               $result['group2'] = array();
+               $result['group3'] = array();
+               foreach ($getEmployees as $employee) {
+                   if((intval($input['unit']) == $employee->as_unit_id) && (intval($input['unit']) == $employee->as_location)){
+   
+                       $group1 = $this->groupWiseSalarySheet($employee->associate_id, $input);
+                       if($group1 != null){
+                           $result['group1'][] = $group1;
+                       }
+   
+                   } elseif ((intval($input['unit']) == $employee->as_unit_id) && (intval($input['unit']) != $employee->as_location)){
+   
+                       $group2 = $this->groupWiseSalarySheet($employee->associate_id, $input);
+                       if($group2 != null){
+                           $result['group2'][] = $group2;
+                       }
+   
+                   } elseif ((intval($input['unit']) != $employee->as_unit_id) && (intval($input['unit']) == $employee->as_location)){
+                       $group3 = $this->groupWiseSalarySheet($employee->associate_id, $input);
+                       if($group3 != null){
+                           $result['group3'][] = $group3;
+                       }
+                   } else {
+                       return "error";
+                   }
+               }
+               //return $result['group3'];
+               return view('hr.common.group_wise_salary_sheet_list', $result);
+           } catch (\Exception $e) {
+               return $e->getMessage();
+           }
+       }
+   
+       public function empDisbursed(Request $request){
+           $input = $request->all();
+           $result = array();
+           $result['status'] = 'error';
+           try {
+               $salary = HrMonthlySalary::getEmployeeSalary($input);
+               if($salary != null){
+                   $getSalary = HrMonthlySalary::where('id',$salary->id)
+                   ->update([
+                       'disburse_date' => date('Y-m-d'),
+                       'updated_by' => auth()->user()->id
+                   ]);
+                   $result['status'] = 'success';
+                   $result['value'] = 'হ্যাঁ '.Custom::engToBnConvert(date('Y-m-d'));
+               }else{
+                   $result['value'] = 'কর্মচারী পাওয়া যায় নি';
+               }
+               return $result;
+           } catch (\Exception $e) {
+               $result['value'] = $e->getMessage();
+               return $result;
+           }
+       }
     
-    public function disburseSheet(Request $request)
-    {
-        try {
-            $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->sortBy('serial');
-
-            $getEmpIds = collect($getSalary)->pluck('as_id');
-            $per_page = $request->perpage??6;
-            $com['salaryList'] = collect($getSalary)
-                            ->groupBy('as_unit_id',true)
-                            ->map(function($q) use ($per_page){
-                                return collect($q)->groupBy('as_location',true)
-                                ->map(function($p) use ($per_page) {
-                                    return collect($p)->chunk($per_page);
-                                });
-                            })
-                            ->all();
-            $com['sum'] = $this->salary->makeSummarySalary($getSalary);
-
-            // employee bangla name
-            $com['empBangla'] = DB::table('hr_employee_bengali')
-            ->whereIn('hr_bn_associate_id', $getEmpIds)
-            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
-
-            // salary adjust
-            $com['salaryAddDeduct'] = DB::table('hr_salary_add_deduct')
-                ->where('year', date('Y', strtotime($request->year_month)))
-                ->where('month', date('m', strtotime($request->year_month)))
-                ->get()->keyBy('associate_id')->toArray();
-
-            $firstDateMonth = date('Y-m-d', strtotime($request->year_month.'-01'));
-            $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
-
-            $com['salaryIncrement'] = DB::table('hr_increment')
-                ->select('associate_id','increment_amount')
-                ->where('effective_date','>=',$firstDateMonth)
-                ->where('effective_date','<=', $lastDateMonth)
-                ->get()->keyBy('associate_id')->toArray();
-
-            // salary adjustment 
-            $com['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
-            ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
-            ->where('m.month', date('m', strtotime($request->year_month)))
-            ->where('m.year', date('Y', strtotime($request->year_month)))
-            ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-            ->get()
-            ->groupBy('associate_id', true)
-            ->map(function($q){
-                return collect($q)->groupBy('type')
-                    ->map(function($p){
-                        $s = (object) array();
-                        $s->sum = collect($p)->sum('amount');
-                        $s->days = implode(',', collect($p)->pluck('data')->toArray());
-                        return $s;
-                    });
-            });
-
-            $com['input']       = $request->all();
-            $com['unit']        = unit_by_id();
-            $com['location']    = location_by_id();
-            $com['line']        = line_by_id();
-            $com['floor']       = floor_by_id();
-            $com['department']  = department_by_id();
-            $com['designation'] = designation_by_id();
-            $com['section']     = section_by_id();
-            $com['subSection']  = subSection_by_id();
-            $com['area']        = area_by_id();
-
-            if(isset($request->sheet) && $request->sheet == '1'){
-                $view = view('hr.operation.salary.payslip', $com)->render();
-            }else{
-                $view = view('hr.operation.salary.disbursed', $com)->render();
-            }
-            return response(['view' => $view]);
-        } catch (\Exception $e) {
-            return $e->getMessage();
-            return 'error';
-        }
-    }
-
-    public function previewSalary(Request $request)
-    {
-        $employee = get_employee_by_id($request->associate_id);
-        $voucher = '';
-        $exp = explode("-",$request->salary_date);
-        $salary = DB::table('hr_monthly_salary')
-            ->where('as_id', $employee->associate_id)
-            ->where('year', $exp[0])
-            ->where('month', $exp[1])
-            ->first();
-
-        if($salary){
-            $voucher = view('hr.common.partial_salary_sheet', compact('salary','employee'))->render();
-        }else{
-            $voucher = '<p class="text-center">No partial salary found!</p>';
-        }
-        return $voucher;
-    }
-
-    public function salaryAudit(Request $request)
-    {
-        
-        $getSalary = $this->processSalary($request);
-        dd($getSalary);
-        $result = $this->salary->getSalaryReport($request, $getSalary);
-        if(isset($request->export)){
-            $filename = 'Salary Report - ';
-            $filename .= '.xlsx';
-            return Excel::download(new SalarySheetExport($result, 'report'), $filename);
-        }
-        return view('hr.reports.salary.report', $result)->render();
-    }
-
-    // summery
-    public function summeryIndex(Request $request)
-    {
-        $yearMonth = $request->year_month??date('Y-m');
-        if(date('d') < 10){
-            $yearMonth = date('Y-m', strtotime('-1 month'));
-        }
-        $data['yearMonth'] = $yearMonth;
-        $data['months'] = monthly_navbar($data['yearMonth']);
-        $data['salaryMax'] = Benefits::getSalaryRangeMax();
-        return view('hr.reports.salary_summery.index', $data);
-    }
-
-    public function summeryReport(Request $request)
-    {
-        $getEmployee = Employee::with('benefits:ben_as_id,ben_current_salary,bank_no,bank_name,ben_cash_amount,ben_bank_amount,ben_tds_amount')
-            ->select('associate_id', 'as_name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_contact', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location')
-            ->whereIn('as_unit_id', $request->unit)
-            ->whereIn('as_location', $request->location)
-            ->whereIn('as_status', $request->emp_status)
-            ->get();
-        
-        $getGrade = designation_grade_by_id();
-        $getDesignation = designation_by_id();
-        
-        $getEmployees = collect($getEmployee)->filter(function ($value) { 
-            return !is_null($value->benefits); 
-        });
-
-        $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation) {
-            if($q->benefits != ''){
-                $p = (object)[];
-                $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
-                if($designationGrade == ''){
-                    $gradeSequence = 0;
-                    $gradeName = $getDesignation[$q->as_designation_id]['hr_designation_grade']??'';
-                }else{
-                    $gradeSequence = $getGrade[$designationGrade]->grade_sequence??0;
-                    $gradeName = $getGrade[$designationGrade]->grade_name??'';
-                }
-                $p->as_id = $q->associate_id;
-                $p->as_name = $q->as_name;
-                $p->emp_status = $q->emp_status;
-                $p->ot_status = $q->ot_status;
-                $p->as_emp_type_id = $q->as_emp_type_id;
-                $p->as_designation_id = $q->as_designation_id;
-                $p->as_department_id = $q->as_department_id;
-                $p->as_section_id = $q->as_section_id;
-                $p->as_subsection_id = $q->as_subsection_id;
-                $p->as_doj = date('Y-m-d', strtotime($q->as_doj));
-                $p->as_line_id = $q->as_line_id;
-                $p->as_floor_id = $q->as_floor_id;
-                $p->as_area_id = $q->as_area_id;
-                $p->as_unit_id  = $q->as_unit_id;
-                $p->as_location  = $q->as_location;
-                $p->serial = $q->as_oracle_sl.$q->temp_id;
-                $doj = date('Y-m-d', strtotime($q->as_doj));
-
-                $p->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y');
-                $p->grade_sequence = $gradeSequence;
-                $p->grade_name = $gradeName;
-                $p->gross = $q->benefits != ''?$q->benefits->ben_current_salary:0;
-                $p->bank_no = $q->benefits != ''?$q->benefits->bank_no:'';
-                $p->bank_name = $q->benefits != ''?$q->benefits->bank_name:'';
-                $p->pay_type = $q->bank_name;
-                $p->cash_payable = $q->benefits->ben_cash_amount??0;
-                $p->bank_payable = $q->benefits->ben_bank_amount??0;
-                $p->stamp = 10;
-                $p->tds = $q->benefits->ben_tds_amount??0;
-                $p->partial_amount = 0;
-                $p->attendance_bonus = 0;
-                $p->food_deduct = 0;
-                $p->ot_hour = 0;
-                $p->ot_rate = 0;
-                $p->total_payable = $q->benefits->ben_current_salary??0;
-                return $p;
-            }
-            
-        });
-        
-        $gemployees = collect($employees)->sortByDesc(function ($d) {
-            return $d->grade_sequence.$d->gross;
-        })->toArray();
-
-        $getSalary = $this->employee->getEmployeeByFilterAll($request, $gemployees);
-        
-        $result = $this->salary->getSalaryReport($request, $getSalary);
-        if(isset($request->export)){
-            $filename = 'Salary Report - ';
-            $filename .= '.xlsx';
-            return Excel::download(new SalarySheetExport($result, 'summery_report'), $filename);
-        }
-        return view('hr.reports.salary_summery.report', $result)->render();
-        
-    }
-
-    public function singleRange(Request $request)
-    {
-        $input = $request->all();
-        // return $input;
-        try {
-            $getSalary = DB::table('hr_monthly_salary')
-                ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
-                ->where('as_id', $input['as_id'])
-                ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
-                ->whereIn('unit_id', auth()->user()->unit_permissions())
-                ->whereIn('location_id', auth()->user()->location_permissions())
-                ->orderBy('gross', 'desc')
-                ->get();
-            $getEmployee = DB::table('hr_as_basic_info')->select('associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date')->where('associate_id', $input['as_id'])->get()->keyBy('associate_id');
-            $input['year_month'] = $input['form_date'];
-            $dataRow = $this->salary->getSalaryByFilter($input, $getSalary, $getEmployee);
-
-            $getEmpIds = collect($getSalary)->pluck('as_id');
-            $per_page = $request->perpage??6;
-            $com['salaryList'] = collect($getSalary)
-                            ->groupBy('as_unit_id',true)
-                            ->map(function($q) use ($per_page){
-                                return collect($q)->groupBy('as_location',true)
-                                ->map(function($p) use ($per_page) {
-                                    return collect($p)->chunk($per_page);
-                                });
-                            })
-                            ->all();
-            $com['sum'] = $this->salary->makeSummarySalary($getSalary);
-
-            // employee bangla name
-            $com['empBangla'] = DB::table('hr_employee_bengali')
-            ->whereIn('hr_bn_associate_id', $getEmpIds)
-            ->pluck('hr_bn_associate_name', 'hr_bn_associate_id');
-
-            $com['unit']        = unit_by_id();
-            $com['location']    = location_by_id();
-            $com['line']        = line_by_id();
-            $com['floor']       = floor_by_id();
-            $com['department']  = department_by_id();
-            $com['designation'] = designation_by_id();
-            $com['section']     = section_by_id();
-            $com['subSection']  = subSection_by_id();
-            $com['area']        = area_by_id();
-
-            $from_date = date('Y-m-d', strtotime($input['form_date'].'-01'));
-            $to_date = date('Y-m-d', strtotime($input['to_date'].'-01'));
-            $from_month   = new \DateTime($from_date);
-            $to_month     = new \DateTime($to_date);
-            $to_month->modify("+1 month");
-            
-            $interval = DateInterval::createFromDateString('1 month');
-            $period   = new DatePeriod($from_month, $interval, $to_month);
-
-            $getAddDeduct = DB::table('hr_salary_add_deduct')
-                    ->select('*', DB::raw("CONCAT(year,'-',month) as month_year"))
-                    ->where('associate_id', $input['as_id'])
-                    ->whereBetween(DB::raw("CONCAT(year,'-',month)"), [$input['form_date'], $input['to_date']])
-                    ->get()
-                    ->groupBy('month_year', true);
-
-            $salaryIncrement = DB::table('hr_increment')
-                    ->select('associate_id','increment_amount', DB::raw("DATE_FORMAT(effective_date, '%Y-%m') month_year"))
-                    ->where('associate_id', $input['as_id'])
-                    ->whereBetween('effective_date',[$from_date, $to_date])
-                    ->get()
-                    ->groupBy('month_year', true);
-
-            $salaryAdjust = DB::table('hr_salary_adjust_master AS m')
-                ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*', DB::raw("CONCAT(m.year,'-',m.month) as month_year"))
-                ->where('m.associate_id', $input['as_id'])
-                ->whereBetween(DB::raw("CONCAT(m.year,'-',m.month)"), [$input['form_date'], $input['to_date']])
-                ->leftjoin('hr_salary_adjust_details AS d', 'm.id', 'd.salary_adjust_master_id')
-                ->get()
-                ->groupBy('month_year', true);
-
-            $view = '';
-            foreach ($period as $dt) {
-                $yearMonthDay = $dt->format("Y-m-d");
-                $yearMonth = date('Y-m', strtotime($yearMonthDay));
-                $year = date('Y', strtotime($yearMonthDay));
-                $month = date('m', strtotime($yearMonthDay));
-                $firstDateMonth = date('Y-m-d', strtotime($yearMonthDay));
-                $lastDateMonth = date('Y-m-t', strtotime($firstDateMonth));
-                $salary = collect($getSalary)->where('year', $year)->where('month', $month)->all();
-                if(count($salary) > 0){
-                    $com['salaryList'] = collect($salary)
-                            ->groupBy('as_unit_id',true)
-                            ->map(function($q) use ($per_page){
-                                return collect($q)->groupBy('as_location',true)
-                                ->map(function($p) use ($per_page) {
-                                    return collect($p)->chunk($per_page);
-                                });
-                            })
-                            ->all();
-                    $com['sum'] = $this->salary->makeSummarySalary($salary);
-
-                    // salary adjust
-                    $com['salaryAddDeduct'] = [];
-                    $com['salaryIncrement'] = [];
-                    $com['salaryAdjust'] = [];
-                    if(count($getAddDeduct[$yearMonth]??[]) > 0){
-                        $com['salaryAddDeduct'][$input['as_id']] = $getAddDeduct[$yearMonth]??[];
-                    }
-                    if(count($salaryIncrement[$yearMonth]??[]) > 0){
-                        $com['salaryIncrement'][$input['as_id']] = $salaryIncrement[$yearMonth][0]??[];
-                    }
-
-                    // salary adjustment
-                    if(count($salaryAdjust[$yearMonth]??[]) > 0){ 
-                        $com['salaryAdjust'][$input['as_id']] = collect($salaryAdjust[$yearMonth]->toArray()??[])->groupBy('type')->map(function($p){
-                                $s = (object) array();
-                                $s->sum = collect($p)->sum('amount');
-                                $s->days = implode(',', collect($p)->pluck('data')->toArray());
-                                return $s;
-                            });
-                    }
-                    
-                    $input['year_month'] = $yearMonth;
-                    $com['input'] = $input;
-                    $view .= view('hr.operation.salary.disbursed', $com)->render();
-                }
-            }
-                
-            return response(['type'=>'success', 'view' => $view]);
-        } catch (\Exception $e) {
-            return response(['type'=>'error', 'msg' => $e->getMessage()]);
-        }
-    }
+ 
 }

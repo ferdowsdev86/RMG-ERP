@@ -404,11 +404,11 @@
                                                 <div id="show_selected_operations" class="mb-3">
                                                 </div>
                                             </div>
-                                            {{-- <hr>
+                                            <hr>
                                             <div id="operationWiseSmvField" class="">
                                             </div>
-                                             --}}
-                                            {{-- <div class="row">
+                                            
+                                            <div class="row">
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-float-label mb-0">
                                                         <input type="text" id="sewing_smv" name="operation_smv[]"
@@ -428,7 +428,7 @@
                                                         <label for="total_smv">Total SMV </label>
                                                     </div>
                                                 </div>
-                                            </div> --}}
+                                            </div>
                                             <hr>
                                             <div class="form-group has-float-label  wash d-none">
                                                 <button type="button" class="btn btn-outline-primary btn-sm"

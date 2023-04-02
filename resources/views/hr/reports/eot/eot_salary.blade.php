@@ -26,8 +26,8 @@
     <table class="table table-borderless text-center" style="width: 100%;">
         <tr>
             <th>
-                <h2 style="padding:2px; margin:2px;">{{$unitInfo['hr_unit_name']}}</h2>
-                <h4 style="padding:2px; margin:2px;">{{$unitInfo['hr_unit_address']}}</h4>
+                <h2 style="padding:2px; margin:2px;">{{$unitInfo?$unitInfo['hr_unit_name']:''}}</h2>
+                <h4 style="padding:2px; margin:2px;">{{$unitInfo?$unitInfo['hr_unit_address']:''}}</h4>
                 <h4 style="padding-top:0px; margin-top:0px;">E-OT Payment Sheet for the month of {{$month}}-{{$year}}</h4>
             </th>
         </tr>

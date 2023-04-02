@@ -76,17 +76,41 @@
                                                             </td>
 
                                                             <td :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_width_${i}`" :name="`invWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" @keydown.enter="focusNext($event,roll,'1')">
+                                                                <input type="text" :id="`inv-width_${i}`" :name="`invWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.inv_width" 
+                                                                @keydown.enter="focusNext($event,roll,'1')"
+                                                                @keydown.down="focusNext($event,roll,'1')"
+                                                                @keydown.up="focusPrevious($event,roll,'1')"
+                                                                @keydown.right="focusRight($event,roll,1)"
+                                                                @keydown.left="focusLeft($event,roll,1)"
+                                                                >
                                                             </td>
 
                                                             <td :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`act_width_${i}`" :name="`actWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" @keydown.enter="focusNext($event,roll,'2')">
+                                                                <input type="text" :id="`act-width_${i}`" :name="`actWidth${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.act_width" 
+                                                                @keydown.enter="focusNext($event,roll,'2')"
+                                                                @keydown.down="focusNext($event,roll,'2')"
+                                                                @keydown.up="focusPrevious($event,roll,'2')"
+                                                                @keydown.right="focusRight($event,roll,2)"
+                                                                @keydown.left="focusLeft($event,roll,2)">
                                                             </td>
                                                             <td :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`sup_roll_no_${i}`" :name="`supRollNo${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" @keydown.enter="focusNext($event,roll,'3')">
+                                                                <input type="text" :id="`sup-roll-no_${i}`" :name="`supRollNo${item.color.clr_name}_${i}`" class="form-control text-center bg-white" v-model="roll.sup_roll_no" 
+                                                                @keydown.enter="focusNext($event,roll,'3')"
+                                                                @keydown.down="focusNext($event,roll,'3')"
+                                                                @keydown.up="focusPrevious($event,roll,'3')"
+                                                                @keydown.right="focusRight($event,roll,3)"
+                                                                @keydown.left="focusLeft($event,roll,3)"
+
+                                                                >
                                                             </td>
                                                             <td :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" :id="`inv_yds_${i}`" :name="`invYds${item.color.clr_name}_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" @keydown.enter="focusNext($event,roll,'4')">
+                                                                <input type="text" :id="`inv-yds_${i}`" :name="`invYds${item.color.clr_name}_${i}`" @input="setActYds(roll)" class="form-control text-center bg-white" v-model="roll.inv_yds" 
+                                                                @keydown.enter="focusNext($event,roll,'4')"
+                                                                @keydown.down="focusNext($event,roll,'4')"
+                                                                @keydown.up="focusPrevious($event,roll,'4')"
+                                                                @keydown.right="focusRight($event,roll,4)"
+                                                                @keydown.left="focusLeft($event,roll,4)"
+                                                                >
                                                             </td>
                                                             <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
@@ -165,6 +189,28 @@ export default {
                 master_data: null,
             },
             roll: [],
+            tableData: [
+                {
+                    column: 0,
+                    input_id_prefix: null,
+                },
+                {
+                    column: 1,
+                    input_id_prefix: 'inv-width',
+                },
+                {
+                    column: 2,
+                    input_id_prefix: 'act-width',
+                },
+                {
+                    column: 3,
+                    input_id_prefix: 'sup-roll-no',
+                },
+                {
+                    column: 4,
+                    input_id_prefix: 'inv-yds',
+                },
+            ]
         };
     },
     created() {
@@ -181,6 +227,27 @@ export default {
         setActYds(roll)
         {
             roll.act_yds = roll.inv_yds ? roll.inv_yds : '';
+        },
+        focusPrevious(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+
+
+            if (index < inputs.length) {
+
+                const current_input = event.target.name
+                const current_input_prefix = current_input.split('_')[0]
+                const current_input_sl = current_input.split('_')[1]
+                const new_input_sl = (parseInt(current_input_sl) - 1)
+                const new_input = current_input_prefix + '_' + new_input_sl
+                let focusInput = document.getElementsByName(new_input)[0];
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more row are exist !', 'error');
+                }
+            }
         },
         focusNext(event,roll,column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -220,6 +287,62 @@ export default {
                     }
                 }
         },
+        focusRight(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+            if (index < inputs.length) {
+
+                const current_input = event.target.id
+                
+
+                const current_input_prefix = current_input.split('_')[0];
+
+                let new_input = ''
+                this.tableData.forEach((val) => {
+                    if (val.column == column + 1) {
+                        new_input = val.input_id_prefix;
+                    }
+                });
+
+                const current_input_sl = current_input.split('_')[1]
+                new_input += '_' + current_input_sl;
+                let focusInput = document.getElementById(new_input);
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more column are exist !', 'error');
+                }
+            }
+        },
+        focusLeft(event, roll, column) {
+            const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+            const index = inputs.indexOf(event.target);
+
+
+            if (index < inputs.length) {
+
+                const current_input = event.target.id
+
+                const current_input_prefix = current_input.split('_')[0];
+
+                let new_input = ''
+                this.tableData.forEach((val) => {
+                    if (val.column == column - 1) {
+                        new_input = val.input_id_prefix;
+                    }
+                });
+
+                const current_input_sl = current_input.split('_')[1]
+                new_input += '_' + current_input_sl;
+                let focusInput = document.getElementById(new_input);
+                if (focusInput) {
+                    focusInput.focus()
+                } else {
+                    $.notify('No more column are exist !', 'error');
+                }
+            }
+        },        
         save() {
             this.loading = true;
             axios

@@ -20,7 +20,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('commercial/reports/builder') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
         </li>
         @endif
-        @if (auth()->user()->canany(['Commercial Import', 'PI Forwarding List', 'BTB Entry List', 'Consignment List', 'Foc List', 'High Seas Port List', 'Bill Of Entry', 'Bill Of Entry Submission', 'Bank Acceptance Bill Payment', 'Passbook and Volume', 'UD List', 'Doc Receive From Bank','C&F Import Bill']))
+        @if (auth()->user()->canany(['Commercial Import', 'PI Forwarding List', 'BTB Entry List', 'Consignment List', 'Foc List', 'High Seas Port List', 'Bill Of Entry', 'Bill Of Entry Submission', 'Bank Acceptance Bill Payment', 'Passbook and Volume', 'UD List', 'Doc Receive From Bank','C&F Import Bill', 'Commercial Tracking List']))
         <li class="menu-level @if ($segment2 == 'import') active @endif">
             <a href="#import" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-plane-arrival"></i><span>Import</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="import" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -29,6 +29,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Commercial Tracking List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'tracking_list') active @endif">
+                    <a href="{{ url('commercial/import/tracking_list') }}"> <i class="las la-folder-plus"></i>Tracking List </a>
+                </li>
+				@endif
 				@if (auth()->user()->canany(['BTB Entry List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'btb_list') active @endif">
                     <a href="{{ url('commercial/import/btb_list') }}"><i class="las la-folder-plus"></i>BTB Entry List</a>

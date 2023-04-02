@@ -46,7 +46,7 @@
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
                                             || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
-                                            || fields.report_type === 'po_wise_ex_bd'
+                                            || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring' 
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -214,7 +214,7 @@
                                             'dad_transaction' || fields.report_type === 'import_vat_return' ||
                                             fields.report_type === 'fcy_transaction'
                                             || fields.report_type === 'po_wise_ex_fty'
-                                             || fields.report_type === 'po_wise_ex_bd'"
+                                             || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'"
                                         v-model="fields.bank"
                                         :options="attributes.erp_banks"
                                         label="bank_name"
@@ -326,6 +326,18 @@
                                         @input="reportChange"
                                     ></v-select>
                                     <label for="unit"> Delivery Date </label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <v-select class="select-data" v-model="fields.lc_type" :options="['Foreign','Local']"
+                                        placeholder="Choose LC Type..."></v-select>
+
+                                    <label for="lc_type"> LC Type </label>
+                                </div>
+                                <div  class="form-group has-float-label">
+                                    <v-select class="select-data" v-model="fields.freight" :options="['Collect', 'Prepaid']"
+                                        placeholder="Choose Freight..."></v-select>
+
+                                    <label for="freight"> Freight </label>
                                 </div>
                             </template>
                             <div
@@ -670,21 +682,37 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'budgeting_and_forcasting'">
-                                <div class="col">
-                                    <div class="form-group has-float-label has-required">
-                                        <input
-                                            type="date"
-                                            v-model="fields.from_month_year" @change="setFromMonthDate"
-                                            class="report_date datepicker form-control"
-                                            id="from_month_year"
-                                            autocomplete="off"
-                                        />
-                                        <label for="from_month_year"
-                                            >From Date</label
-                                        >
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'budgeting_and_forcasting' || fields.report_type === 'consignment_import_monitoring'">
+                                    <div class="col">
+                                        <div class="form-group has-float-label " :class="fields.report_type == 'consignment_import_monitoring' ? '' : 'has-required'">
+                                            <input
+                                                type="date"
+                                                v-model="fields.from_month_year" @change="setFromMonthDate"
+                                                class="report_date datepicker form-control"
+                                                id="from_month_year"
+                                                autocomplete="off"
+                                            />
+                                            <label for="from_month_year"
+                                                >{{ fields.report_type === 'consignment_import_monitoring' ? 'BL From Date' : 'From Date' }}</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label" :class="fields.report_type == 'consignment_import_monitoring' ? '' : 'has-required'">
+                                            <input
+                                                type="date"
+                                                v-model="fields.to_month_year" @change="setToMonthDate"
+                                                class="report_date datepicker form-control"
+                                                id="to_month_year"
+                                                autocomplete="off"
+                                            />
+                                            <label for="to_month_year"
+                                                >{{ fields.report_type === 'consignment_import_monitoring' ? 'BL To Date' : 'To Date' }}</label
+                                            >
+                                        </div>
                                     </div>
                                 </div>
+                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'proceeds_realization_certificate'">
                                 <div class="col">
                                     <div class="form-group has-float-label has-required">
                                         <input
@@ -1016,7 +1044,9 @@ export default {
                 ],
                 export_search_dates:[],
                 monitoring_type:"",
-                delivery_date:""
+                delivery_date:"",
+                lc_type: "",
+                freight: "",
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1580,7 +1610,8 @@ export default {
                         { sl: 10, name: "bl_date" },
                         { sl: 11, name: "house_bl" },
                         { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cmb" },
+                        { sl: 13, name: "cbm" },
+                        { sl: 14, name: "mother_vessel" },
                         { sl: 14, name: "fdr_vessel_name" },
                         { sl: 15, name: "package" },
                         { sl: 16, name: "document_dispatch" },
@@ -1608,7 +1639,8 @@ export default {
                         { sl: 10, name: "bl_date" },
                         { sl: 11, name: "house_bl" },
                         { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cmb" },
+                        { sl: 13, name: "cbm" },
+                        { sl: 14, name: "mother_vessel" },
                         { sl: 14, name: "fdr_vessel_name" },
                         { sl: 15, name: "package" },
                         { sl: 16, name: "document_dispatch" },
@@ -1677,7 +1709,7 @@ export default {
                         { sl: 10, name: "bl_date" },
                         { sl: 11, name: "house_bl" },
                         { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cmb" },
+                        { sl: 13, name: "cbm" },
                         { sl: 14, name: "fdr_vessel_name" },
                         { sl: 15, name: "package" },
                         { sl: 16, name: "document_dispatch" },
@@ -1704,7 +1736,7 @@ export default {
                         { sl: 10, name: "bl_date" },
                         { sl: 11, name: "house_bl" },
                         { sl: 12, name: "fcl" },
-                        { sl: 13, name: "cmb" },
+                        { sl: 13, name: "cbm" },
                         { sl: 14, name: "fdr_vessel_name" },
                         { sl: 15, name: "package" },
                         { sl: 16, name: "document_dispatch" },

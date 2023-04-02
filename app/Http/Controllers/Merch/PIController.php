@@ -48,14 +48,12 @@ class PIController extends Controller
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
         $data['booking_no'] = $booking_no;
         $data['carton_types'] = collect(carton_by_id())->values();
-
         return view('merch.pi.create', compact('data'));
     }
 
@@ -76,7 +74,6 @@ class PIController extends Controller
             'pi_category' => 'required',
             'hs_code' => 'nullable'
         ]);
-
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -386,6 +383,9 @@ class PIController extends Controller
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['suppliers'] = collect($supplier)->where('status', 1)->values();
         $data['carton_types'] = collect(carton_by_id())->values();
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['units'] = $unit->values();
         // dd($data);
         return view('merch.pi.edit', compact('data'));
 

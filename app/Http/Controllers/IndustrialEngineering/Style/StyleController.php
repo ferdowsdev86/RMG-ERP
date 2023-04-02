@@ -28,6 +28,7 @@ class StyleController extends Controller
 
         $data = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
+            ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->select(
                 "a.stl_id",
@@ -45,7 +46,8 @@ class StyleController extends Controller
                 "a.bom_status",
                 "a.costing_status",
                 "a.local_agent",
-                "b.order_id"
+                "b.order_id",
+                "u.name as created_by"
             )->orderBy('a.stl_smv', 'asc')->get();
         $stlIds = collect($data)->pluck("stl_id");
         $styleFOB = DB::table("mr_stl_bom_other_costing")

@@ -961,20 +961,21 @@ class StyleController extends Controller
             $data = $this->styleService->styleStore($request);
 
             if ($data['type'] == 'success') {
-                $data["btn_link"] = url("industrial_engineering/style/style_profile/" .$data['stl_id'] . "?view_type=ie_view");
                 
-                $data["subject"] = "New Style Create. $request->stl_no";
-                $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
-                $users = User::permission("IE Notification for Style Created")->get();
-                if (!$users->isEmpty()) {
-                    foreach ($users as $user) {
-                        $user->notify(
-                            (new NotifyWithEmail($data))->delay(
-                                now()->addSeconds(2)
-                            )
-                        );
-                    }
-                }
+                // $data["btn_link"] = url("industrial_engineering/style/style_profile/" .$data['stl_id'] . "?view_type=ie_view");
+                
+                // $data["subject"] = "New Style Create. $request->stl_no";
+                // $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
+                // $users = User::permission("IE Notification for Style Created")->get();
+                // if (!$users->isEmpty()) {
+                //     foreach ($users as $user) {
+                //         $user->notify(
+                //             (new NotifyWithEmail($data))->delay(
+                //                 now()->addSeconds(2)
+                //             )
+                //         );
+                //     }
+                // }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
                 return redirect("merch/style-costing/$stlId");

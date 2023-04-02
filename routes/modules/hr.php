@@ -529,7 +529,8 @@ Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysi
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 //e ot
 Route::get('hr/reports/e-ot', 'Hr\Reports\EOTReportController@index');
-Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\EOTReportController@disburseSheet');
+Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+
 // employee migration
 Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
 Route::get('hr/reports/employee-migration-report', 'Hr\Reports\EmployeeMigrationController@report');

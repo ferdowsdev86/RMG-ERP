@@ -236,14 +236,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "Status",
-                //     value: "styleStatus",
-                //     align: "center",
-                //     // width: "105px",
-                //     filterable: true,
-                //     divider: true,
-                // },
+                {
+                    text: "Created By",
+                    value: "created_by",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "SMV Status",
                     value: "smv_status",

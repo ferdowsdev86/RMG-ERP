@@ -25,12 +25,12 @@
                                     <template #item.styleStatus="{ item }">
                                         <td :class="item.backgroundColor">{{ item.styleStatus }}</td>
                                     </template>
-                                    <template #item.stl_smv="{ item }">
+                                    <!-- <template #item.stl_smv="{ item }">
                                         <td style="border: thin solid rgba(0,0,0,.12); text-align: center;"
                                             @click="get_operation_wise_smv(item)"><a href="#">{{
                                                 item.stl_smv == null ? 0 : item.stl_smv
                                             }}</a></td>
-                                    </template>
+                                    </template> -->
                                     <template #item.smv_status="{ item }">
                                         <td style="border: thin solid rgba(0,0,0,.12); text-align: center; white-space: nowrap;"
                                             :class="(item.stl_smv == 0 || item.stl_smv == null) ? 'bg-danger' : 'bg-success'">
@@ -236,14 +236,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "Status",
-                //     value: "styleStatus",
-                //     align: "center",
-                //     // width: "105px",
-                //     filterable: true,
-                //     divider: true,
-                // },
+                {
+                    text: "Created By",
+                    value: "created_by",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
                 {
                     text: "SMV Status",
                     value: "smv_status",

@@ -1272,6 +1272,9 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
 
+// e ot
+Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
+
 // salary bank sheet
 Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');
 

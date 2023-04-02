@@ -233,8 +233,10 @@ class ReportBuilderController extends Controller
             $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
+            // ->where('unit_id', $inspection_master->unit_id)
+            // ->orderBy('serial','asc')
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
-                            ->select('id','name')->where('unit_id', $inspection_master->unit_id)->where('status',1)->orderBy('serial','asc')->get();
+                            ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
 
             $fabric_defects = collect(DB::table('mbm_store_inventory.st_inspection_fabric_defect')
                             ->selectRaw('id, inspection_id, ins_fab_id, defect_point_id, first_point,

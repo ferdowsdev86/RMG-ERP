@@ -240,7 +240,7 @@
         <!-- show po modal -->
         <div class="modal fade apps-modal" id="poModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 75%;left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
+                <div class="modal-content" style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center"> List of PO</h4>
@@ -286,7 +286,8 @@
                                         </td>
                                     </tr>
                                 </table>
-                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                               
+                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
                                     <thead>
                                         <tr class="text-center active">
                                             <th width="250" class="vertical-align">Style</th>
@@ -323,15 +324,16 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                              
                             </div>
                         </div> 
                         
-                        <div class="row">
+                        <div class="row" style="margin-top: 20px !important;">
                             <div class="col-sm-8"></div>
                             <div class="col-sm-2">
                                 
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-2" >
                                 <div class="submit-invoice invoice-save-btn pull-right">
                                     <button type="button" class="btn btn-outline-success" @click="okModal()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
                                 </div>

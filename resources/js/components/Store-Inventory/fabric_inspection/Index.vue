@@ -22,7 +22,7 @@
                                     <template v-slot:item.actions="{ item }">
                                         <a data-toggle="tooltip" data-placement="top" title=""
                                             data-original-title="Fabric Inspection" @click="inspectionAction(item)">
-                                            <i class="las la-clipboard-list f-25"
+                                            <i class="las la-clipboard-list f-25 btn"
                                                 :class="item.inspection_entry_status == '1' ? 'text-green' : 'text-yellow'"></i>
                                         </a>
                                     </template>

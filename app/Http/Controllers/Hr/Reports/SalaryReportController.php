@@ -564,9 +564,8 @@ class SalaryReportController extends Controller
                         return $s;
                     });
             });
-
+           
             $com['input']       = $request->all();
-            $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
             $com['line']        = line_by_id();
             $com['floor']       = floor_by_id();
@@ -575,11 +574,12 @@ class SalaryReportController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-
+            $com['unitInfo']        = $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
+    
             if(isset($request->sheet) && $request->sheet == '1'){
-                $view = view('hr.operation.salary.payslip', $com)->render();
+                $view = view('hr.reports.eot.eot_summary_salary', $com)->render();
             }else{
-                $view = view('hr.operation.salary.disbursed', $com)->render();
+                $view = view('hr.reports.eot.eot_salary', $com)->render();
             }
             return response(['view' => $view]);
         } catch (\Exception $e) {

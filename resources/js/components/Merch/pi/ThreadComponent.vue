@@ -854,7 +854,6 @@ export default {
 
             }
 
-
         },
 
         onLoadTotalCalculation() {
@@ -865,6 +864,7 @@ export default {
                 let total_booking_value = 0;
                 let total_garments_qty = 0;
                 Object.values(singleBom.orderDetails[0].orderPo).forEach((po) => {
+
                     if (po.checked) {
                         if (parseFloat(po.qty) > 0 && po.color_name) {
                             total_garments_qty += parseFloat(po.qty);
@@ -902,11 +902,11 @@ export default {
                     }
                 });
 
-                if (parseFloat(total_garments_qty) > parseFloat(singleBom.garments_qty)) {
-                    $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
-                } else {
-                    singleBom.total_garments_qty = total_garments_qty;
-                }
+                // if (parseFloat(total_garments_qty) > parseFloat(singleBom.garments_qty)) {
+                //     $.notify("Booking garments quantity must less than or equal order garments quantity!", 'error');
+                // }
+                singleBom.total_garments_qty = total_garments_qty;
+
                 // this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
                 singleBom.orderDetails[0].orderBom.total_pi_qty = parseInt(Math.round(total_booking_qty));
                 singleBom.orderDetails[0].orderBom.total_pi_value = parseFloat(total_booking_value).toFixed(2);

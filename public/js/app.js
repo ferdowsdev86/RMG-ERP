@@ -79019,19 +79019,24 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     onLoad: function onLoad() {
-      this.fields.status = 'In';
+      //this.fields.status = 'In';
       this.in_disable = false;
       this.out_disable = false;
     },
     onSearch: function onSearch() {
-      this.onLoad();
-      if (this.fields.opr_id !== null) {
-        if (this.fields.opr_id === '1') {
-          this.fields.status = 'Out';
-          this.in_disable = true;
+      var _this2 = this;
+      setTimeout(function () {
+        if (_this2.fields.opr_id !== null) {
+          if (_this2.fields.opr_id === '1') {
+            _this2.fields.status = 'Out';
+            _this2.in_disable = true;
+          } else {
+            _this2.in_disable = false;
+            _this2.out_disable = false;
+          }
+          _this2.dailyProductionLoad();
         }
-        this.dailyProductionLoad();
-      }
+      }, 800);
     },
     onSearchDate: function onSearchDate() {
       this.dailyProductionLoad();
@@ -79046,8 +79051,9 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     dailyProductionLoad: function dailyProductionLoad() {
-      var _this2 = this;
+      var _this3 = this;
       var flag = 0;
+      var self = this;
       if (this.fields.unit_id === null) {
         flag = 1;
       }
@@ -79061,14 +79067,14 @@ __webpack_require__.r(__webpack_exports__);
         this.result_data = [];
         this.loading = true;
         axios.get(this.url + '/production-tracking/daily-production/create', {
-          params: this.fields
+          params: self.fields
         }).then(function (response) {
           // console.log(response.data)
           if (response.data.type === 'success') {
-            _this2.result_data = response.data.value;
-            console.log(_this2.result_data, 'result_data');
-            _this2.loading = false;
-            _this2.loadDisable();
+            _this3.result_data = response.data.value;
+            console.log(_this3.result_data, 'result_data');
+            _this3.loading = false;
+            _this3.loadDisable();
           } else {
             $.notify(response.data.message, response.data.type);
           }
@@ -79078,7 +79084,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addNewPo: function addNewPo(data, fk, lk) {
-      var _this3 = this;
+      var _this4 = this;
       this.prev_item = {
         fk: fk,
         lk: lk
@@ -79092,8 +79098,8 @@ __webpack_require__.r(__webpack_exports__);
         input: this.fields
       }).then(function (response) {
         if (response.data.type === 'success') {
-          _this3.po_data = response.data.value;
-          _this3.po_loading = false;
+          _this4.po_data = response.data.value;
+          _this4.po_loading = false;
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -79197,14 +79203,14 @@ __webpack_require__.r(__webpack_exports__);
       return po_qty;
     },
     saveProd: function saveProd() {
-      var _this4 = this;
+      var _this5 = this;
       axios.post(this.url + '/production-tracking/daily-production', {
         data: this.result_data,
         input: this.fields
       }).then(function (response) {
         $.notify(response.data.message, response.data.type);
         if (response.data.type === 'success') {
-          _this4.dailyProductionLoad();
+          _this5.dailyProductionLoad();
         }
       });
     },
@@ -295776,11 +295782,11 @@ var render = function render() {
     staticClass: "form-check-input",
     attrs: {
       type: "radio",
-      id: "in",
-      value: "In",
+      id: "In",
       disabled: _vm.in_disable
     },
     domProps: {
+      value: "In",
       checked: _vm._q(_vm.fields.status, "In")
     },
     on: {
@@ -295803,10 +295809,10 @@ var render = function render() {
     staticClass: "form-check-input",
     attrs: {
       type: "radio",
-      id: "out",
-      value: "Out"
+      id: "Out"
     },
     domProps: {
+      value: "Out",
       checked: _vm._q(_vm.fields.status, "Out")
     },
     on: {

@@ -297921,7 +297921,7 @@ var render = function render() {
     staticStyle: {
       height: "auto",
       width: "75%",
-      left: "12%",
+      left: "8%",
       background: "#fff",
       "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
       "border-radius": "10px",

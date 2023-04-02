@@ -333484,29 +333484,9 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.styleStatus))])];
       }
     }, {
-      key: "item.stl_smv",
+      key: "item.smv_status",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("td", {
-          staticStyle: {
-            border: "thin solid rgba(0,0,0,.12)",
-            "text-align": "center"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.get_operation_wise_smv(item);
-            }
-          }
-        }, [_c("a", {
-          attrs: {
-            href: "#"
-          }
-        }, [_vm._v(_vm._s(item.stl_smv == null ? 0 : item.stl_smv))])])];
-      }
-    }, {
-      key: "item.smv_status",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
         return [_c("td", {
           "class": item.stl_smv == 0 || item.stl_smv == null ? "bg-danger" : "bg-success",
           staticStyle: {
@@ -333518,8 +333498,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref6) {
-        var item = _ref6.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {

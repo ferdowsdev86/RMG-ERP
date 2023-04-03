@@ -153,7 +153,7 @@
                             @endif
 
                             @if ($loop->index == 0)
-                                <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
+                                <td style="font-size: 11px; border: 1px solid black;" rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
                             @endif
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->remarks??'' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>

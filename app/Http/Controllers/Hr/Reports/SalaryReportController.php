@@ -525,6 +525,8 @@ class SalaryReportController extends Controller
                                 });
                             })
                             ->all();
+
+          
             $com['sum'] = $this->salary->makeSummarySalary($getSalary);
 
             // employee bangla name

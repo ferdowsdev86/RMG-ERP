@@ -18,7 +18,6 @@
     </style>
     @php $loc_count = 0; $total_emp = 0; $total_sal = 0; $salmonth = date_to_bn_month($input['year_month']); $month = date('M', strtotime($input['year_month'].'-01')); $year = date('Y', strtotime($input['year_month'].'-01')); $totalPayable
     = 0; $attendanceBonus = 0; $sl = 0; @endphp @php $pageno = 0; $tEmp = 0; $tStamp = 0; $tBonus = 0;
-   
     @endphp
 
 

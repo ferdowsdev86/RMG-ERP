@@ -238832,7 +238832,7 @@ var render = function render() {
       key: f
     }, [_c("td", {
       staticClass: "text-center"
-    }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
+    }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" || item.item_name === "Drawcord" || item.item_name === "D-CORE" ? [item.item_name === "Thread" || item.item_name === "D-CORE" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -238880,7 +238880,7 @@ var render = function render() {
       attrs: {
         "for": "item-" + item.id
       }
-    })]) : _vm._e(), _vm._v(" "), item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? _c("div", {
+    })]) : _vm._e(), _vm._v(" "), item.item_name === "Zipper" || item.item_name === "Hidden Zipper" || item.item_name === "Drawcord" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
       directives: [{
@@ -238891,7 +238891,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) !== 3,
+        disabled: parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3 ? false : true,
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -238924,7 +238924,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "custom-control-label control-labelbox",
-      "class": parseInt(item.depends_on) === 0 ? "disable-color" : "",
+      "class": parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3 ? "" : "disable-color",
       attrs: {
         "for": "item-" + item.id
       }
@@ -242499,7 +242499,7 @@ var render = function render() {
         staticClass: "text-right tsticky-bottom"
       }, [_c("a", {
         staticClass: "font-weight-bold",
-        "class": parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? "text-danger" : "text-dark",
+        "class": parseFloat(orderDeta.orderBom.total_price).toFixed(2) < parseFloat(orderDeta.orderBom.total_booking_price) ? "text-danger" : "text-dark",
         attrs: {
           "data-toggle": "tooltip",
           "data-placement": "top",
@@ -243553,14 +243553,14 @@ var render = function render() {
         staticClass: "text-center tsticky-bottom"
       }, [_c("a", {
         staticClass: "font-weight-bold",
-        "class": parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? "text-danger" : "text-dark",
+        "class": parseFloat(orderDeta.orderBom.total_price).toFixed(2) < parseFloat(orderDeta.orderBom.total_booking_price) ? "text-danger" : "text-dark",
         attrs: {
           "data-toggle": "tooltip",
           "data-placement": "top",
           title: "",
           "data-original-title": "Total Booking Price"
         }
-      }, [_vm._v("\n                            " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)))])]), _vm._v(" "), _c("td", {
+      }, [_vm._v("\n                            " + _vm._s(parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2)))]), _c("br")]), _vm._v(" "), _c("td", {
         staticClass: "text-center tsticky-bottom"
       }, [_c("a", {
         staticClass: "font-weight-bold text-dark",

@@ -271,10 +271,12 @@
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold"
-                               :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : 'text-dark'"
+                               :class="parseFloat(orderDeta.orderBom.total_price).toFixed(2) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : 'text-dark'"
                                data-toggle="tooltip" data-placement="top" title=""
                                data-original-title="Total Booking Price">
-                                {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2) }}</a>
+                                {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(2) }}</a><br>
+
+                                
                         </td>
                         <td class="text-center tsticky-bottom">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title=""

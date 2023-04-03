@@ -556,7 +556,7 @@
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
             @endif
-            @if($user->hasRole('E OT Payment'))
+            @if($user->can('E OT Payment'))
             <li class="@if($segment3 == 'e-ot') active @endif"><a href="{{ url('hr/reports/e-ot') }}"><i class="las la-calendar-alt"></i>E OT</a></li>
             @endif
             @if($user->buyer_template_permission == 1)

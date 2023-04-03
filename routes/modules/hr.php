@@ -1861,3 +1861,6 @@ Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');
 Route::get('hr/test-othour-check', 'TestXYZController@testOtHourCheck');
 Route::get('hr/test-lefty-check', 'TestController@processLeftSalaryUnit');
 
+// data transfer
+Route::get('hr/data-transfer', 'Hr\AttSalTransferController@index');
+

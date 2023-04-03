@@ -173,7 +173,7 @@ class SalaryRepository implements SalaryInterface
         
         $yearMonthExp = explode('-', $params['year_month']);
         $tableName = 'hr_monthly_salary';
-        if(isset($params['salary_type']) && $params['salary_type'] == 'o-et' && $params['sheet'] == -1){
+        if(isset($params['salary_type']) && $params['salary_type'] == 'o-et'){
             $tableName = 'hr_salary_temp';
         }
         $data = DB::table($tableName)

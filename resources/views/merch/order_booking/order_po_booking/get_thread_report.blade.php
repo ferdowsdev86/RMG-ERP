@@ -132,6 +132,7 @@
                 <td>{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>
+                <td></td>
 
             </tr>
 

@@ -512,7 +512,24 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->sortBy('serial');
+            $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+            if($request->sheet == -1){
+                $request->request->remove('salary_type');
+                $getCusSalary = $this->salary->getSalaryByMonth($request);
+                $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+                $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                    $cusSalary = $getCusSalary[$q->as_id]??'';
+                    if($cusSalary != '' && $q->total_payable > $cusSalary->total_payable){
+                        $q->old_ot_hour = $q->ot_hour;
+                        $q->remain_ot_hour = $cusSalary->ot_hour;
+                        $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
+                        $q->old_total_payable = $q->total_payable;
+                        $q->remain_total_payable = $cusSalary->total_payable;
+                        $q->total_payable = $q->total_payable - $cusSalary->total_payable;
+                        return $q;
+                    }
+                })->filter();
+            }
 
             $getEmpIds = collect($getSalary)->pluck('as_id');
             $per_page = $request->perpage??6;
@@ -576,13 +593,17 @@ class SalaryReportController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-            $com['unitInfo']        = $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
-    
+            $com['unit']        = unit_by_id();
+            $com['unitInfo']    = $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
+            
             if(isset($request->sheet) && $request->sheet == '1'){
-                $view = view('hr.reports.eot.eot_summary_salary', $com)->render();
+                $view = view('hr.operation.salary.payslip', $com)->render();
+            }elseif(isset($request->sheet) && $request->sheet == '0'){
+                $view = view('hr.operation.salary.disbursed', $com)->render();
             }else{
                 $view = view('hr.reports.eot.eot_salary', $com)->render();
             }
+
             return response(['view' => $view]);
         } catch (\Exception $e) {
             return $e->getMessage();

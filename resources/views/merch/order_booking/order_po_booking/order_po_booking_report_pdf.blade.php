@@ -52,7 +52,7 @@
             vertical-align: middle;
         }
         .table-bordered {
-        border: 1px solid #dee2e6;
+        border: 1px solid #000;
         }
         table {
             border-collapse: collapse;
@@ -61,10 +61,10 @@
         border-bottom-width: 2px;
         }
         .table-bordered thead th {
-        border-bottom: 2px solid #dee2e6;
+        border-bottom: 2px solid #000;
         }
         .table-bordered th, .table-bordered td {
-        border: 1px solid #dee2e6;
+        border: 1px solid #000;
         }
         .print-thread{
             margin-bottom:1%;

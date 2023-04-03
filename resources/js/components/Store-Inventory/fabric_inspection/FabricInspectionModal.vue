@@ -44,7 +44,13 @@
                                             Sl&nbsp;NO
                                         </th>
                                         <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            Roll No.
+                                            Roll&nbsp;No.
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            Sup&nbsp;Roll&nbsp;No.
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            Supplier Length (Yds.)
                                         </th>
 
                                         <th scope="col" class="text-center bg-primary" style="width: 110px;">
@@ -110,6 +116,12 @@
                                         <td class="text-center">
                                             {{ row.roll_no ?? '' }}
                                         </td>
+                                        <td class="text-center">
+                                            {{ row.sup_roll_no ?? '' }}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ row.inv_yds }}
+                                        </td>
 
                                         <td class="text-center">
                                             {{ row.stl_no }}
@@ -118,83 +130,83 @@
                                         <td :class="row.before_wash_length ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`before-wash-length_${index}`"
                                                 @input="calculate_avg_length(row)" :name="`before-wash-length_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 3)"
-                                                @keydown.enter="focusNext($event, row, 3)"
-                                                @keydown.down="focusNext($event, row, 3)"
-                                                @keydown.right="focusRight($event, row, 3)"
-                                                @keydown.left="focusLeft($event, row, 3)"
+                                                @keydown.up="focusPrevious($event, row, 5)"
+                                                @keydown.enter="focusNext($event, row, 5)"
+                                                @keydown.down="focusNext($event, row, 5)"
+                                                @keydown.right="focusRight($event, row, 5)"
+                                                @keydown.left="focusLeft($event, row, 5)"
                                                 class="form-control text-center bg-white" v-model="row.before_wash_length"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.length_1 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`length-1_${index}`" :name="`length-1_${index}`"
-                                                @input="length_1_input(row)" @keydown.up="focusPrevious($event, row, 4)"
-                                                @keydown.enter="focusNext($event, row, 4)"
-                                                @keydown.down="focusNext($event, row, 4)"
-                                                @keydown.right="focusRight($event, row, 4)"
-                                                @keydown.left="focusLeft($event, row, 4)"
+                                                @input="length_1_input(row)" @keydown.up="focusPrevious($event, row, 6)"
+                                                @keydown.enter="focusNext($event, row, 6)"
+                                                @keydown.down="focusNext($event, row, 6)"
+                                                @keydown.right="focusRight($event, row, 6)"
+                                                @keydown.left="focusLeft($event, row, 6)"
                                                 class="form-control text-center bg-white" v-model="row.length_1"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.length_2 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`length-2_${index}`" :name="`length-2_${index}`"
                                                 @input="calculate_avg_length(row)"
-                                                @keydown.up="focusPrevious($event, row, 5)"
-                                                @keydown.enter="focusNext($event, row, 5)"
-                                                @keydown.down="focusNext($event, row, 5)"
-                                                @keydown.right="focusRight($event, row, 5)"
-                                                @keydown.left="focusLeft($event, row, 5)"
+                                                @keydown.up="focusPrevious($event, row, 7)"
+                                                @keydown.enter="focusNext($event, row, 7)"
+                                                @keydown.down="focusNext($event, row, 7)"
+                                                @keydown.right="focusRight($event, row, 7)"
+                                                @keydown.left="focusLeft($event, row, 7)"
                                                 class="form-control text-center bg-white" v-model="row.length_2"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.length_3 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`length-3_${index}`" :name="`length-3_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 6)"
-                                                @keydown.enter="focusNext($event, row, 6)"
-                                                @keydown.down="focusNext($event, row, 6)"
-                                                @keydown.right="focusRight($event, row, 6)"
-                                                @keydown.left="focusLeft($event, row, 6)" @input="calculate_avg_length(row)"
+                                                @keydown.up="focusPrevious($event, row, 8)"
+                                                @keydown.enter="focusNext($event, row, 8)"
+                                                @keydown.down="focusNext($event, row, 8)"
+                                                @keydown.right="focusRight($event, row, 8)"
+                                                @keydown.left="focusLeft($event, row, 8)" @input="calculate_avg_length(row)"
                                                 class="form-control text-center bg-white" v-model="row.length_3"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.before_wash_width ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`before-wash-width_${index}`"
                                                 @input="calculate_avg_width(row)" :name="`before-wash-width_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 7)"
-                                                @keydown.enter="focusNext($event, row, 7)"
-                                                @keydown.down="focusNext($event, row, 7)"
-                                                @keydown.right="focusRight($event, row, 7)"
-                                                @keydown.left="focusLeft($event, row, 7)"
+                                                @keydown.up="focusPrevious($event, row, 9)"
+                                                @keydown.enter="focusNext($event, row, 9)"
+                                                @keydown.down="focusNext($event, row, 9)"
+                                                @keydown.right="focusRight($event, row, 9)"
+                                                @keydown.left="focusLeft($event, row, 9)"
                                                 class="form-control text-center bg-white" v-model="row.before_wash_width"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.width_1 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`width-1_${index}`" :name="`width-1_${index}`"
-                                                @input="width_1_input(row)" @keydown.up="focusPrevious($event, row, 8)"
-                                                @keydown.enter="focusNext($event, row, 8)"
-                                                @keydown.down="focusNext($event, row, 8)"
-                                                @keydown.right="focusRight($event, row, 8)"
-                                                @keydown.left="focusLeft($event, row, 8)"
+                                                @input="width_1_input(row)" @keydown.up="focusPrevious($event, row, 10)"
+                                                @keydown.enter="focusNext($event, row, 10)"
+                                                @keydown.down="focusNext($event, row, 10)"
+                                                @keydown.right="focusRight($event, row, 10)"
+                                                @keydown.left="focusLeft($event, row, 10)"
                                                 class="form-control text-center bg-white" v-model="row.width_1"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.width_2 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`width-2_${index}`" :name="`width-2_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 9)"
-                                                @keydown.enter="focusNext($event, row, 9)"
-                                                @keydown.down="focusNext($event, row, 9)"
-                                                @keydown.right="focusRight($event, row, 9)"
-                                                @keydown.left="focusLeft($event, row, 9)" @input="calculate_avg_width(row)"
+                                                @keydown.up="focusPrevious($event, row, 11)"
+                                                @keydown.enter="focusNext($event, row, 11)"
+                                                @keydown.down="focusNext($event, row, 11)"
+                                                @keydown.right="focusRight($event, row, 11)"
+                                                @keydown.left="focusLeft($event, row, 11)" @input="calculate_avg_width(row)"
                                                 class="form-control text-center bg-white" v-model="row.width_2"
                                                 style="width: 110px;">
                                         </td>
                                         <td :class="row.width_3 ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`width-3_${index}`" :name="`width-3_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 10)"
-                                                @keydown.enter="focusNext($event, row, 10)"
-                                                @keydown.down="focusNext($event, row, 10)"
-                                                @keydown.right="focusRight($event, row, 10)"
-                                                @keydown.left="focusLeft($event, row, 10)" @input="calculate_avg_width(row)"
+                                                @keydown.up="focusPrevious($event, row, 12)"
+                                                @keydown.enter="focusNext($event, row, 12)"
+                                                @keydown.down="focusNext($event, row, 12)"
+                                                @keydown.right="focusRight($event, row, 12)"
+                                                @keydown.left="focusLeft($event, row, 12)" @input="calculate_avg_width(row)"
                                                 class="form-control text-center bg-white" v-model="row.width_3"
                                                 style="width: 110px;">
                                         </td>
@@ -221,31 +233,31 @@
                                         <td :class="row.shrinkage_group ? 'table-warning' : 'table-danger'">
                                             <input type="text" :id="`shrinkage-group_${index}`"
                                                 :name="`shrinkage-group_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 16)"
-                                                @keydown.enter="focusNext($event, row, 16)"
-                                                @keydown.down="focusNext($event, row, 16)"
-                                                @keydown.right="focusRight($event, row, 16)"
-                                                @keydown.left="focusLeft($event, row, 16)"
-                                                class="form-control text-center bg-white" v-model="row.shrinkage_group"
-                                                style="width: 110px;">
-                                        </td>
-                                        <td :class="row.shade ? 'table-warning' : 'table-danger'">
-                                            <input type="text" :id="`shade_${index}`" :name="`shade_${index}`"
-                                                @keydown.up="focusPrevious($event, row, 17)"
-                                                @keydown.enter="focusNext($event, row, 17)"
-                                                @keydown.down="focusNext($event, row, 17)"
-                                                @keydown.right="focusRight($event, row, 17)"
-                                                @keydown.left="focusLeft($event, row, 17)"
-                                                class="form-control text-center bg-white" v-model="row.shade"
-                                                style="width: 110px;">
-                                        </td>
-                                        <td :class="row.remarks ? 'table-warning' : 'table-danger'">
-                                            <input type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
                                                 @keydown.up="focusPrevious($event, row, 18)"
                                                 @keydown.enter="focusNext($event, row, 18)"
                                                 @keydown.down="focusNext($event, row, 18)"
                                                 @keydown.right="focusRight($event, row, 18)"
                                                 @keydown.left="focusLeft($event, row, 18)"
+                                                class="form-control text-center bg-white" v-model="row.shrinkage_group"
+                                                style="width: 110px;">
+                                        </td>
+                                        <td :class="row.shade ? 'table-warning' : 'table-danger'">
+                                            <input type="text" :id="`shade_${index}`" :name="`shade_${index}`"
+                                                @keydown.up="focusPrevious($event, row, 19)"
+                                                @keydown.enter="focusNext($event, row, 19)"
+                                                @keydown.down="focusNext($event, row, 19)"
+                                                @keydown.right="focusRight($event, row, 19)"
+                                                @keydown.left="focusLeft($event, row, 19)"
+                                                class="form-control text-center bg-white" v-model="row.shade"
+                                                style="width: 110px;">
+                                        </td>
+                                        <td :class="row.remarks ? 'table-warning' : 'table-danger'">
+                                            <input type="text" :id="`remarks_${index}`" :name="`remarks_${index}`"
+                                                @keydown.up="focusPrevious($event, row, 20)"
+                                                @keydown.enter="focusNext($event, row, 20)"
+                                                @keydown.down="focusNext($event, row, 20)"
+                                                @keydown.right="focusRight($event, row, 20)"
+                                                @keydown.left="focusLeft($event, row, 20)"
                                                 class="form-control text-center bg-white" v-model="row.remarks"
                                                 style="width: 110px;">
                                         </td>
@@ -299,43 +311,43 @@ export default {
                 },
                 {
                     column: 3,
-                    input_name_prefix: 'before-wash-length',
+                    input_name_prefix: null,
                 },
                 {
                     column: 4,
-                    input_name_prefix: 'length-1',
+                    input_name_prefix: null,
                 },
                 {
                     column: 5,
-                    input_name_prefix: 'length-2',
+                    input_name_prefix: 'before-wash-length',
                 },
                 {
                     column: 6,
-                    input_name_prefix: 'length-3',
+                    input_name_prefix: 'length-1',
                 },
                 {
                     column: 7,
-                    input_name_prefix: 'before-wash-width',
+                    input_name_prefix: 'length-2',
                 },
                 {
                     column: 8,
-                    input_name_prefix: 'width-1',
+                    input_name_prefix: 'length-3',
                 },
                 {
                     column: 9,
-                    input_name_prefix: 'width-2',
+                    input_name_prefix: 'before-wash-width',
                 },
                 {
                     column: 10,
-                    input_name_prefix: 'width-3',
+                    input_name_prefix: 'width-1',
                 },
                 {
                     column: 11,
-                    input_name_prefix: null,
+                    input_name_prefix: 'width-2',
                 },
                 {
                     column: 12,
-                    input_name_prefix: null,
+                    input_name_prefix: 'width-3',
                 },
                 {
                     column: 13,
@@ -351,14 +363,22 @@ export default {
                 },
                 {
                     column: 16,
-                    input_name_prefix: 'shrinkage-group',
+                    input_name_prefix: null,
                 },
                 {
                     column: 17,
-                    input_name_prefix: 'shade',
+                    input_name_prefix: null,
                 },
                 {
                     column: 18,
+                    input_name_prefix: 'shrinkage-group',
+                },
+                {
+                    column: 19,
+                    input_name_prefix: 'shade',
+                },
+                {
+                    column: 20,
                     input_name_prefix: 'remarks',
                 },
             ]

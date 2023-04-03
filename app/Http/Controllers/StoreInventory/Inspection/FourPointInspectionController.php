@@ -112,9 +112,9 @@ class FourPointInspectionController extends Controller
                 ->get();
 
                 $fabric_defects = !$fabric_defects->isEmpty() ? collect($fabric_defects)->groupBy('defect_point_id')->all() : [];
-
-                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')->where('unit_id', $inspection_fabrics->unit_id)
-                ->select('id','name')->where('status',1)->orderBy('serial','asc')->get())
+                // ->where('unit_id', $inspection_fabrics->unit_id)
+                // ->orderBy('serial','asc')
+                $inspection_fabrics->defect_points = collect(DB::table('mbm_store_inventory.st_defect_point')->select('id','name')->where('status',1)->orderBy('id','asc')->get())
                 ->map(function($q) use ($fabric_defects,$inspection_fabrics){
                     $fd = (object)[];
                     $fd->defect_name = $q->name;

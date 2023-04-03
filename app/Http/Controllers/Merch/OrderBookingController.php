@@ -348,7 +348,6 @@ class OrderBookingController extends Controller
                 ->orderBy('b.mr_cat_item_mcat_id', 'asc')
                 ->get();
 
-
             $po_wise_orders = DB::table('mr_booking as b')
                 ->select('b.id as booking_id', 'b.mr_cat_item_mcat_id', 'b.mr_material_color_id', 'b.size',
                     'b.qty as booking_gatments_qty', 'b.req_qty', 'b.booking_qty as booking_quantity', 'b.booking_value',

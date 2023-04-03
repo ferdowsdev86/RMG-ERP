@@ -259,7 +259,7 @@ class BookingPiService
             $total_pi_qty = 0;
             $total_pi_value = 0;
            // $item_name = $itemDetail->item_name;
-
+  
             foreach ($itemDetails as $itemDetail) {
                 foreach ($itemDetail->orderDetails as $pi_data) {
                     if (in_array($itemDetail->item_name, $item_names)) {
@@ -279,7 +279,7 @@ class BookingPiService
                 $input->pi_no = trim($input->pi_no);
             }
             $pi_master = collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -493,7 +493,7 @@ class BookingPiService
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
 
             $pi_master = CmPiMaster::findOrFail($input->id)->update(collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks",
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 'updated_by' => auth()->id()])->all());;
@@ -1637,7 +1637,7 @@ class BookingPiService
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
                         
-                        if(isset($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
+                        if(isset($bd_data->poSize) && is_array($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
                             $totalPiUnitP = collect($bd_data->poSize)->sum('booking_unit_price')??0;
                             $totalItemPiD = collect($bd_data->poSize)->where('qty', '>', 0)->count();
                             if($totalItemPiD == 0){

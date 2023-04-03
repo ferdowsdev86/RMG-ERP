@@ -85,4 +85,5 @@ Vue.component('audit-submission', require('./../components/Commercial/export/aud
 //insurance submission
 Vue.component('insurance-submission', require('./../components/Commercial/export/insurance_submission/Index.vue').default);
 Vue.component('export-contract-pi', require('./../components/Commercial/export/contract_pi/Index.vue').default);
+Vue.component('commercial-tracking-list', require('./../components/Commercial/import/tracking/index.vue').default);
 

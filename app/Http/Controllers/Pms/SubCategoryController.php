@@ -225,7 +225,7 @@ class SubCategoryController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', 'unique:categories'],
+            'code' => ['required', 'string', 'max:255', 'unique:pms.categories'],
             'name' => ['required', 'string', 'max:255'],
             'parent_id' => ['nullable', 'integer'],
             // 'requisition_type_id' => ['required', 'integer'],
@@ -351,7 +351,7 @@ class SubCategoryController extends Controller
         $category = Category::findOrFail($category_id);
 
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', Rule::unique('categories')->ignore($category->id)],
+            'code' => ['required', 'string', 'max:255', Rule::unique('pms.categories')->ignore($category->id)],
             'name' => ['required', 'string', 'max:255'],
             'parent_id' => ['nullable', 'integer'],
             // 'requisition_type_id' => ['required', 'integer'],

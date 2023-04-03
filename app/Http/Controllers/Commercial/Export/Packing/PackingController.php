@@ -930,6 +930,7 @@ class PackingController extends Controller
                             'lock_status' => 1,
                         ];
                     } else {
+
                         $update_data = [
                             'cbm' => $po_data->cbm ?? null,
                             'net_weight' => $po_data->net_weight ?? null,
@@ -942,7 +943,7 @@ class PackingController extends Controller
                             'carton_qty' => $po_data->carton_qty ?? null,
                             'size' => $po_data->carton_size ?? null,
                             'po_qty' => $po_data->po_qty ?? null,
-                            'clr_code' => $getColor[$po_data->clr_id] ?? null,
+                            'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
                             'lock_status' => 1,
                         ];
                     }
@@ -964,7 +965,7 @@ class PackingController extends Controller
                         'mr_purchase_order_id' => $po_id,
                         'mr_order_entry_order_id' => $po_data->mr_order_entry_order_id ?? null,
                         'po_qty' => $po_data->po_qty ?? null,
-                        'clr_code' => $getColor[$po_data->clr_id] ?? null,
+                        'clr_code' => $po_data->po_type == 'ppk' ? $po_data->remarks : $getColor[$po_data->clr_id],
                         'lock_status' => 1,
                     ]);
                 }

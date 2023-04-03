@@ -1766,11 +1766,21 @@ class ExportEntryController extends Controller
             ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
 
+            $sales_contracts = DB::table('cm_sales_contract as s')->select("id",
+            DB::raw("(SELECT a.id FROM cm_sales_contract_amend as a WHERE a.cm_sales_contract_id = s.id ORDER BY a.id DESC LIMIT 1) as cm_sales_contract_amend_id"))
+            ->whereIn('id',collect($po)->pluck('contract_id')->unique()->all())
+            ->pluck('cm_sales_contract_amend_id','id');
+
             if(collect($po)->count() > 0)
             {
-                $po = collect($po)->groupBy('po_id')->map(function($q){
-                    return collect($q)->first();
-                })->values()->all();
+                $po = collect($po)->map(function($q) use ($sales_contracts){
+
+                    if($q->cm_sales_contract_amend_id == $sales_contracts[$q->contract_id])
+                    {
+                        return $q;
+                    }
+                    return null;
+                })->filter()->values()->all();
             }
         }else{
             $po = DB::table('mr_purchase_order as po')

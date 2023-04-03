@@ -439,7 +439,7 @@
       @endif
 
 
-      @if(auth()->user()->canany(['Monthly OT','Monthly MMR','Shift Roster','Monthly Increment','Attendance Summary Report','Fixed Salary Sheet','Manual Attendance Report', 'Attendance Report','Outside List','Attendance Consecutive Report','Event History','Group Attendance','Leave Log', 'Salary Report','Bonus Report', 'Summary Report']))
+      @if(auth()->user()->canany(['Monthly OT','Monthly MMR','Shift Roster','Monthly Increment','Attendance Summary Report','Fixed Salary Sheet','Manual Attendance Report', 'Attendance Report','Outside List','Attendance Consecutive Report','Event History','Group Attendance','Leave Log', 'Salary Report','Bonus Report', 'Summary Report', 'E OT Payment']))
       <li class="@if($segment2 == 'reports') active @endif">
          <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-file-invoice"></i><span>Reports</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="report" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -556,7 +556,7 @@
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
             @endif
-            @if($user->hasRole('Super Admin'))
+            @if($user->hasRole('E OT Payment'))
             <li class="@if($segment3 == 'e-ot') active @endif"><a href="{{ url('hr/reports/e-ot') }}"><i class="las la-calendar-alt"></i>E OT</a></li>
             @endif
             @if($user->buyer_template_permission == 1)

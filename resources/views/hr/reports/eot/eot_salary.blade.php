@@ -137,7 +137,6 @@
                                     $otHour = numberToTimeClockFormat($emp->ot_hour);
                                     $ot = ((float)($emp->ot_rate) * $emp->ot_hour);
                                     $ot = number_format((float)$ot, 2, '.', '');
-                                    $totalPayable = $totalPayable + $emp->total_payable;
                                 @endphp
                                 <td>
                                     
@@ -191,48 +190,25 @@
             page-break-after: avoid; !important;
         }
     </style> 
-    <!-- <div id="unit-info">
+    <div id="unit-info">
         <table class="table" style="width:100%;border-bottom:1px solid #ccc;margin-bottom:0;font-size:12px;color:lightseagreen;text-align:left" cellpadding="5">
             <tr>
                 <td style="width:25%">
                     <p style="margin:0;padding: 0"><strong>মোট কর্মী/কর্মচারীঃ </strong>
                         {{ eng_to_bn(bn_money($sum->totalEmployees)) }}
                     </p>
-                    <p style="margin:0;padding: 0"><strong>স্ট্যাম্প বাবদঃ </strong>
-                        {{ eng_to_bn(bn_money($sum->totalStamp)) }}
-                    </p>
                     <p style="margin:0;padding: 0"><strong>অতিরিক্ত কাজের সময়: </strong>
                         {{ eng_to_bn(numberToTimeClockFormat($sum->totalOtHour)) }}
                     </p>
                 </td>
                 <td style="width:25%;">
-                    <p style="margin:0;padding: 0"><strong>সর্বমোট বেতন/মজুরী: </strong>
-                        {{ eng_to_bn(bn_money($sum->tSalaryPayable)) }}
-                    </p>
+                    
                     <p style="margin:0;padding: 0"><strong>অতিরিক্ত কাজের মজুরী: </strong>
                         {{ eng_to_bn(bn_money(round($sum->totalOTHourAmount))) }}
                     </p>
-                    <p style="margin:0;padding: 0"><strong> উপস্থিত বোনাস: </strong>
-                        {{ eng_to_bn(bn_money($sum->totalAttBonus)) }}
-                    </p>
                 </td>
                 
-                @php
-                    $fraction = ($sum->totalSalary + $sum->totalAdvanceAmount) - ($sum->tSalaryPayable + round($sum->totalOTHourAmount) + $sum->totalAttBonus);
-                    $fraction = $fraction<0?0:$fraction;
-                    $fraction = number_format((float)$fraction, 2, '.', '');
-                    
-                @endphp
-                @if($fraction > 0 || $sum->totalAdvanceAmount > 0)
-                <td style="width:19%;">
-                    <p style="margin:0;padding: 0"><strong> অগ্রিম সমন্বয়: </strong>
-                        {{ eng_to_bn(bn_money($sum->totalAdvanceAmount)) }}
-                    </p>
-                    <p style="margin:0;padding: 0"><strong>অন্যান্য সমন্বয়: </strong>
-                        {{ eng_to_bn(bn_money($fraction)) }}
-                    </p>
-                </td>
-                @endif
+                
                 <td style="width:25%; text-align:right;">
                     <p style="margin:0;padding: 0"><strong>সর্বমোট টাকার পরিমানঃ </strong>
                         {{ eng_to_bn(bn_money($sum->totalSalary)) }}
@@ -241,5 +217,5 @@
                 
             </tr>
         </table>
-    </div> -->
+    </div>
 </div>

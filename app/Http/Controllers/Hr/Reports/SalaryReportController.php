@@ -42,6 +42,27 @@ class SalaryReportController extends Controller
     public function report(Request $request)
     {
         $getSalary = $this->processSalary($request);
+        if(isset($request->salary_type) && $request->salary_type == 'o-et'){
+            $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+            $request->request->remove('salary_type');
+            $getCusSalary = $this->salary->getSalaryByMonth($request);
+            $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+            $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                $cusSalary = $getCusSalary[$q->as_id]??'';
+                if($cusSalary != '' && $q->total_payable > $cusSalary->total_payable){
+                    $q->old_ot_hour = $q->ot_hour;
+                    $q->remain_ot_hour = $cusSalary->ot_hour;
+                    $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
+                    $q->old_total_payable = $q->total_payable;
+                    $q->remain_total_payable = $cusSalary->total_payable;
+                    $q->total_payable = $q->total_payable - $cusSalary->total_payable;
+                    $q->cash_payable = $q->total_payable;
+                    $q->bank_payable = 0;
+                    $q->food_deduct = 0;
+                    return $q;
+                }
+            })->filter();
+        }
     	$result = $this->salary->getSalaryReport($request, $getSalary);
         
         if(isset($request->export)){
@@ -512,8 +533,8 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
-            if($request->sheet == -1){
+            if($request->sheet == '-1'){
+                $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
                 $request->request->remove('salary_type');
                 $getCusSalary = $this->salary->getSalaryByMonth($request);
                 $getCusSalary = collect($getCusSalary)->keyBy('as_id');

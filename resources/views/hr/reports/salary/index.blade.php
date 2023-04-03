@@ -56,7 +56,7 @@
             
             <div class="row">
                 <div class="col">
-                  <form role="form" method="get" action="{{ url("hr/reports/salary-report") }}" id="formReport">
+                  <form role="form" method="get" action="{{ url('hr/reports/salary-report') }}" id="formReport">
                     @csrf
                     <div class="iq-card" id="result-section">
                       <div class="iq-card-header d-flex mb-0">
@@ -194,6 +194,16 @@
     {{ Form::select('pay_status', $payType, 'all', ['placeholder'=>'Select Payment Type', 'class'=>'form-control capitalize select-search', 'id'=>'paymentType']) }}
     <label for="paymentType">Payment Type</label>
   </div>
+  @if(auth()->user()->can('E OT Payment'))
+  <hr class="mt-2">
+  <div class="form-group has-float-label select-search-group">
+    <?php
+      $salaryType = ['salary'=>'Salary', 'o-et'=>'E-OT'];
+    ?>
+    {{ Form::select('salary_type', $salaryType, 'salary', ['placeholder'=>'Select Sheet Type', 'class'=>'form-control capitalize select-search', 'id'=>'salaryType']) }}
+    <label for="salaryType">Payment Sheet</label>
+  </div>
+  @endif
 @endsection
   {{--  --}}
 @include('common.right-modal')

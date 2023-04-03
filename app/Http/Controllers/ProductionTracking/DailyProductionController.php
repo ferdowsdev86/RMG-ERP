@@ -154,10 +154,11 @@ class DailyProductionController extends Controller
 
                 if($status==='In' && $operationId != 1)
                 {
-                $p->out_qty = DB::table('daily_productions as p')
-                ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
-                ->where(['p.status'=>'Out', 'dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id,'p.pt_daily_line_target_id'=>$p->pt_daily_line_target_id])
-                ->sum('prod_qty');
+                // $p->out_qty = DB::table('daily_productions as p')
+                // ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
+                // ->where(['p.status'=>'Out', 'dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id,'p.pt_daily_line_target_id'=>$p->pt_daily_line_target_id])
+                // ->sum('prod_qty');
+                $p->out_qty = 0;
                 $p->wpInQty = $p->in_qty;  
                 $p->wp =  $p->in_qty - $p->out_qty;
                 }

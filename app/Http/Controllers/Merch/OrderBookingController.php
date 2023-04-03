@@ -1646,6 +1646,7 @@ class OrderBookingController extends Controller
             // $getBooking = collect($getBooking)->groupBy('mr_order_bom_costing_booking_id', true)->map(function($q){
             //     return $q->sum('qty')??0;
             // });
+
             $data = collect($itemDetails)->groupBy('id', true)
                 ->map(function ($s,$skey) use ($purchaseOrder, $poSizes, $getSize, $getColor, $size_measurements, $booking_supplier_id, $booking_buyer_id, $bookCategory, $styleColor, $byrItems, $common_shades_library, $additional_shades_library, $color_shades_texes, $color_shades, $getBooking) {
                     $b = (object)[];
@@ -2230,25 +2231,32 @@ class OrderBookingController extends Controller
     public function poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs = null)
     {
         if ($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
-            $size_list = collect($poSizeData)->groupBy('size_name', true)->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems) {
+            $size_list = collect($poSizeData)->groupBy('size_name', true)->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems,$cs) {
+
                 $ps = (object)[];
                 $pzs = array_values($q->toArray());
                 $ps->size_name = $k;
 
                 if (!$size_measurements->isEmpty()) {
                     $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
-                    $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
-                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
-                    $check_size_integer = end($check_size);
 
-                    if (!is_numeric($check_size_integer)) {
+                    if($bd->zipper_type == 0)
+                    {
+                        $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
+                        $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
+                        $check_size_integer = end($check_size);
+
+                        if (!is_numeric($check_size_integer)) {
+                            $size = $k;
+                        }
+                    }else{
                         $size = $k;
                     }
 
-                    // dd($size,$check_size,$check_size_integer);
-                    // dd($style_reference,$size,$size_measurements);
+
                     if ($style_reference) {
                         $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+
                         // if($size == '3XL')
                         // {
                         // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
@@ -2282,6 +2290,7 @@ class OrderBookingController extends Controller
                             $ps->size_length = $measurement ? $measurement->measurement : '';
                         }
                     }
+
                 } else {
                     $ps->size_length = '';
                 }
@@ -2293,71 +2302,123 @@ class OrderBookingController extends Controller
                 $ps->booking_price = $b->precost_unit_price;
                 $ps->booking_unit_price = $b->precost_unit_price;
                 $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
+
+                if($bd->zipper_type == 1)
+                {
+                    $ps->mr_product_size_name = $ps->size_name;
+                    $ps->mr_product_size_qty = collect($q)->sum('qty');
+                    $ps->unit_consumption = $ps->qty > 100 ? ($ps->unit_consumption + $ps->extra_qty) : $ps->unit_consumption;
+                    $ps->booked_qty = 0;
+                    if ($ps->qty > 100) {
+                        $ps->req_qty = (int)ceil($ps->qty * $ps->unit_consumption);
+                    } elseif ($ps->qty >= 1 && $ps->qty <= 30) {
+                        $ps->req_qty = (int)ceil($ps->qty + 3);
+                    } elseif ($ps->qty > 30 && $ps->qty <= 100) {
+                        $ps->req_qty = (int)ceil($ps->qty + 5);
+                    }
+                    $mr_costing_booking = MrBooking::where(['order_id' => $bd->order_id])->where('booking_status', 3);
+                    if ($mr_costing_booking->count() && $cs) {
+                        $mr_costing_booking = $mr_costing_booking->whereHas('booking_size_details', function ($bsd) use ($cs, $k) {
+                            return $bsd->where(['clr_id' => $cs->clr_id, 'size_name' => $k]);
+                        })->with('booking_size_details')->get();
+                        if ($mr_costing_booking) {
+                            $totalBooking = $mr_costing_booking->map(function ($q) use ($cs, $k) {
+                                return collect($q->booking_size_details)->where('clr_id', $cs->clr_id)->where('size_name', $k)->sum('booking_qty');
+                            })->first();
+
+                            $ps->booked_qty = ((int)$totalBooking ?? 0);
+                            $ps->req_qty = $ps->req_qty - ((int)$totalBooking ?? 0);
+                        }
+                    }
+
+                    $ps->booking_qty = $ps->req_qty;
+                    $ps->booking_max_qty = $ps->req_qty;
+                    $ps->price_variation = 0;
+                    $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 2, '.', '');
+                    $ps->total_require_value = $ps->total_value;
+                    $ps->booking_qty_status = false;
+                    $ps->unit_consumption_status = false;
+                    $ps->booking_price_status = false;
+                    $ps->booking_consumption = $ps->unit_consumption;
+                    $ps->req_value = $ps->total_value;
+                    $ps->booking_value = $ps->total_value;
+                    $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
+                    $ps->teeth_color = '';
+                    $ps->teeth_color_reference = '';
+                    $ps->puller_color = '';
+                    $ps->puller_color_reference = '';
+                }
                 return $ps;
             })->sortBy('size_name');
-
-            $size_group = collect($size_list)->groupBy('size_length')->map(function ($s) use ($cs, $bd) {
-                $sg = (object)[];
-                $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
-                $check_size = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name);
-                $check_size_integer = end($check_size);
-                if (!is_numeric($check_size_integer)) {
-                    $size_name = $s[0]->size_name;
-                }
-                $sg->size_name = $size_name;
-                $sg->size_length = $s[0]->size_length;
-                $sg->po_id = $s[0]->po_id;
-                $sg->mr_product_size_name = rtrim(implode(',', collect($s)->pluck('size_name')->all()), ',');
-                $sg->mr_product_size_id = rtrim(implode(',', collect($s)->pluck('mr_product_size_id')->all()), ',');
-                $sg->mr_product_size_qty = rtrim(implode(',', collect($s)->pluck('qty')->all()), ',');
-                $sg->qty = collect($s)->sum('qty');
-                $sg->unit_consumption = $sg->qty > 100 ? ($s[0]->unit_consumption + $s[0]->extra_qty) : $s[0]->unit_consumption;
-                $sg->extra_qty = $s[0]->extra_qty;
-                $sg->booking_price = $s[0]->booking_price;
-                $sg->booking_unit_price = $s[0]->booking_unit_price;
-                $sg->variation_unit_price = $sg->booking_price - $sg->booking_unit_price;
-                $sg->booked_qty = 0;
-                if ($sg->qty > 100) {
-                    $sg->req_qty = (int)ceil($sg->qty * $sg->unit_consumption);
-                } elseif ($sg->qty >= 1 && $sg->qty <= 30) {
-                    $sg->req_qty = (int)ceil($sg->qty + 3);
-                } elseif ($sg->qty > 30 && $sg->qty <= 100) {
-                    $sg->req_qty = (int)ceil($sg->qty + 5);
-                }
-                $mr_costing_booking = MrBooking::where(['order_id' => $bd->order_id])->where('booking_status', 3);
-                if ($mr_costing_booking->count() && $cs) {
-                    $mr_costing_booking = $mr_costing_booking->whereHas('booking_size_details', function ($bsd) use ($cs, $size_name) {
-                        return $bsd->where(['clr_id' => $cs->clr_id, 'size_name' => $size_name]);
-                    })->with('booking_size_details')->get();
-                    if ($mr_costing_booking) {
-                        $totalBooking = $mr_costing_booking->map(function ($q) use ($cs, $size_name) {
-                            return collect($q->booking_size_details)->where('clr_id', $cs->clr_id)->where('size_name', $size_name)->sum('booking_qty');
-                        })->first();
-
-                        $sg->booked_qty = ((int)$totalBooking ?? 0);
-                        $sg->req_qty = $sg->req_qty - ((int)$totalBooking ?? 0);
+      
+            if($bd->zipper_type == 1)
+            {
+                return collect($size_list)->values();
+            }else{
+                $size_group = collect($size_list)->groupBy('size_length')->map(function ($s) use ($cs, $bd) {
+                    $sg = (object)[];
+                    $size_name = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name)[0];
+                    $check_size = preg_split("/(\/| \?|=|X|x|-)/", $s[0]->size_name);
+                    $check_size_integer = end($check_size);
+                    if (!is_numeric($check_size_integer)) {
+                        $size_name = $s[0]->size_name;
                     }
-                }
+                    $sg->size_name = $size_name;
+                    $sg->size_length = $s[0]->size_length;
+                    $sg->po_id = $s[0]->po_id;
+                    $sg->mr_product_size_name = rtrim(implode(',', collect($s)->pluck('size_name')->all()), ',');
+                    $sg->mr_product_size_id = rtrim(implode(',', collect($s)->pluck('mr_product_size_id')->all()), ',');
+                    $sg->mr_product_size_qty = rtrim(implode(',', collect($s)->pluck('qty')->all()), ',');
+                    $sg->qty = collect($s)->sum('qty');
+                    $sg->unit_consumption = $sg->qty > 100 ? ($s[0]->unit_consumption + $s[0]->extra_qty) : $s[0]->unit_consumption;
+                    $sg->extra_qty = $s[0]->extra_qty;
+                    $sg->booking_price = $s[0]->booking_price;
+                    $sg->booking_unit_price = $s[0]->booking_unit_price;
+                    $sg->variation_unit_price = $sg->booking_price - $sg->booking_unit_price;
+                    $sg->booked_qty = 0;
+                    if ($sg->qty > 100) {
+                        $sg->req_qty = (int)ceil($sg->qty * $sg->unit_consumption);
+                    } elseif ($sg->qty >= 1 && $sg->qty <= 30) {
+                        $sg->req_qty = (int)ceil($sg->qty + 3);
+                    } elseif ($sg->qty > 30 && $sg->qty <= 100) {
+                        $sg->req_qty = (int)ceil($sg->qty + 5);
+                    }
+                    $mr_costing_booking = MrBooking::where(['order_id' => $bd->order_id])->where('booking_status', 3);
+                    if ($mr_costing_booking->count() && $cs) {
+                        $mr_costing_booking = $mr_costing_booking->whereHas('booking_size_details', function ($bsd) use ($cs, $size_name) {
+                            return $bsd->where(['clr_id' => $cs->clr_id, 'size_name' => $size_name]);
+                        })->with('booking_size_details')->get();
+                        if ($mr_costing_booking) {
+                            $totalBooking = $mr_costing_booking->map(function ($q) use ($cs, $size_name) {
+                                return collect($q->booking_size_details)->where('clr_id', $cs->clr_id)->where('size_name', $size_name)->sum('booking_qty');
+                            })->first();
 
-                $sg->booking_qty = $sg->req_qty;
-                $sg->booking_max_qty = $sg->req_qty;
-                $sg->price_variation = 0;
-                $sg->total_value = number_format((float)$sg->booking_qty * $sg->booking_price, 2, '.', '');
-                $sg->total_require_value = $sg->total_value;
-                $sg->booking_qty_status = false;
-                $sg->unit_consumption_status = false;
-                $sg->booking_price_status = false;
-                $sg->booking_consumption = $sg->unit_consumption;
-                $sg->req_value = $sg->total_value;
-                $sg->booking_value = $sg->total_value;
-                $sg->total_booking_price = number_format((float)$sg->booking_consumption * $sg->booking_unit_price, 4, '.', '');
-                $sg->teeth_color = '';
-                $sg->teeth_color_reference = '';
-                $sg->puller_color = '';
-                $sg->puller_color_reference = '';
-                return $sg;
-            })->filter()->sortBy('size_length')->values();
-            return $size_group;
+                            $sg->booked_qty = ((int)$totalBooking ?? 0);
+                            $sg->req_qty = $sg->req_qty - ((int)$totalBooking ?? 0);
+                        }
+                    }
+
+                    $sg->booking_qty = $sg->req_qty;
+                    $sg->booking_max_qty = $sg->req_qty;
+                    $sg->price_variation = 0;
+                    $sg->total_value = number_format((float)$sg->booking_qty * $sg->booking_price, 2, '.', '');
+                    $sg->total_require_value = $sg->total_value;
+                    $sg->booking_qty_status = false;
+                    $sg->unit_consumption_status = false;
+                    $sg->booking_price_status = false;
+                    $sg->booking_consumption = $sg->unit_consumption;
+                    $sg->req_value = $sg->total_value;
+                    $sg->booking_value = $sg->total_value;
+                    $sg->total_booking_price = number_format((float)$sg->booking_consumption * $sg->booking_unit_price, 4, '.', '');
+                    $sg->teeth_color = '';
+                    $sg->teeth_color_reference = '';
+                    $sg->puller_color = '';
+                    $sg->puller_color_reference = '';
+                    return $sg;
+                })->filter()->sortBy('size_length')->values();
+                return $size_group;
+            }
+
         } else {
             return collect($poSizeData)->groupBy('size_name', true)
                 ->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems) {

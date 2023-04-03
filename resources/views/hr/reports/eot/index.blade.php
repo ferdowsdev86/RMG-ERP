@@ -69,7 +69,6 @@
             });
         @endphp
         <div class="page-content"> 
-            {{-- <salary-disburse :library="{{ json_encode($library) }}" :unit='{{ $unit }}'></salary-disburse> --}}
             <div class="iq-accordion career-style mat-style  ">
                 <div class="iq-card iq-accordion-block accordion-active">
                    <div class="active-mat clearfix">
@@ -211,12 +210,13 @@
                                                     {{ Form::select('disbursed', $status, null, ['placeholder'=>'Select Salary Status ', 'class'=>'form-control capitalize select-search', 'id'=>'disbursed']) }}
                                                     <label for="disbursed">Disbursed</label>
                                                 </div>
-
+                                                <input type="hidden" value="o-et" name="salary_type">
                                                 <div class="form-group has-float-label select-search-group has-required">
                                                     <select name="sheet" class="form-control capitalize select-search" id="sheet" required="required">
                                                         <option selected="" value="">Choose...</option>
-                                                         <option value="0" selected="">E OT Salary</option>
-                                                         <option value="1">Summary</option>
+                                                         <option value="-1" selected="">E OT Salary</option>
+                                                         <option value="0">Act Salary</option>
+                                                         <option value="1">Act Payslip</option>
                                                     </select>
                                                     <label for="sheet">Sheet</label>
                                                 </div>

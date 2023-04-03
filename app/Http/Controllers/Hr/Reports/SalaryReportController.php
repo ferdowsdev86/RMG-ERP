@@ -44,8 +44,11 @@ class SalaryReportController extends Controller
         $getSalary = $this->processSalary($request);
         if(isset($request->salary_type) && $request->salary_type == 'o-et'){
             $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
-            $request->request->remove('salary_type');
-            $getCusSalary = $this->salary->getSalaryByMonth($request);
+            $requestCustom = $request->all();
+            unset($requestCustom['salary_type']);
+            // dd($requestCustom);
+            // $requestCustom->request->remove('salary_type');
+            $getCusSalary = $this->salary->getSalaryByMonth($requestCustom);
             $getCusSalary = collect($getCusSalary)->keyBy('as_id');
             $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
                 $cusSalary = $getCusSalary[$q->as_id]??'';
@@ -59,12 +62,14 @@ class SalaryReportController extends Controller
                     $q->cash_payable = $q->total_payable;
                     $q->bank_payable = 0;
                     $q->food_deduct = 0;
+                    $q->attendance_bonus = 0;
+                    $q->pay_type = '';
                     return $q;
                 }
             })->filter();
         }
     	$result = $this->salary->getSalaryReport($request, $getSalary);
-        
+        // dd($result);
         if(isset($request->export)){
             $result['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
             ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')

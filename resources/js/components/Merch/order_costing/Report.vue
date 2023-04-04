@@ -30,9 +30,9 @@
 		                                        <th style="vertical-align: middle;" width="10%">Depends</th>
 		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
 		                                        <th style="vertical-align: middle;" width="12%">
-		                                        	Width / Size 
+		                                        	Width-Size /
 			                                        <br>
-			                                        Color / Shade
+			                                        Color-Shade
 			                                    </th>
 		                                        <th style="vertical-align: middle;" width="10%">Consumption</th>
 		                                        <th style="vertical-align: middle;" width="8%">UOM</th>
@@ -408,6 +408,11 @@
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
+		                    				<div class="form-group has-float-label has-required" v-if="newItem.item_name === 'Zipper'">
+		                    					<v-select v-model="newItem.zipper_type" :options="zipperTypeColumn" placeholder="Choose..." label="key" :reduce="(report_type) => report_type.value" required id="item-zipper-type">
+			                                    </v-select>
+		                    					<label for="zipper-type">Zipper Type</label>
+		                    				</div>
 
 		                    				<div class="form-group has-float-label has-required">
 		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom" @input="calPerValue('newItem')">
@@ -621,6 +626,11 @@
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
+		                    				<div class="form-group has-float-label has-required" v-if="upItem.item_name === 'Zipper'">
+		                    					<v-select v-model="upItem.zipper_type" :options="zipperTypeColumn" placeholder="Choose..." label="key" :reduce="(report_type) => report_type.value" required id="update-zipper-type">
+			                                    </v-select>
+		                    					<label for="update-zipper-type">Zipper Type</label>
+		                    				</div>
 		                    				<div class="form-group has-float-label has-required">
 		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom" @input="calPerValue('upItem')" :disabled="upItem.booking_status=='0' ? false : true">
 			                                        <template slot="option.id" slot-scope="option">
@@ -823,7 +833,8 @@
                 thread_brand: "",
                 total:"0",
                 total_value:"0",
-                booking_status:"0"
+                booking_status:"0",
+                zipper_type:'0'
             },
             newItem:{},
             upItem:{},
@@ -850,6 +861,10 @@
             	'6': 'Waist Wise',
             	'0': 'None',
             },
+            zipperTypeColumn: [
+                { key: "Waist", value: "0" },
+                { key: "Insem", value: "1" },
+            ],
             categtoryType:{},
             area:{
             	fabric:[],

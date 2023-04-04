@@ -309,7 +309,7 @@ class POController extends Controller
                     $fileClass = "";
                     $fileDisble = "";
                 }
-                $return .= '<a href='.$filePath.' target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
+                $return .= '<a href="'.$filePath.'" target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
                 return $return;
             })
             ->rawColumns([

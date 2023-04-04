@@ -408,7 +408,11 @@
 			                                    </v-select>
 		                    					<label for="thread_brand">Thread Brand</label>
 		                    				</div>
-
+		                    				<!-- <div v-if="newItem.item_name === 'Zipper'" class="form-group has-float-label has-required">
+		                    					<v-select v-model="newItem.zipper_type" :options="zipperTypeColumn" label="measurement_name" placeholder="Choose..." required id="item-zipper-type">
+			                                    </v-select>
+		                    					<label for="zipper-type">Zipper Type</label>
+		                    				</div> -->
 		                    				<div class="form-group has-float-label has-required">
 		                    					<v-select v-model="newItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-uom" @input="calPerValue('newItem')">
 			                                        <template slot="option.id" slot-scope="option">
@@ -823,7 +827,8 @@
                 thread_brand: "",
                 total:"0",
                 total_value:"0",
-                booking_status:"0"
+                booking_status:"0",
+                zipper_type:0
             },
             newItem:{},
             upItem:{},
@@ -849,6 +854,10 @@
             	'5': 'PO',
             	'6': 'Waist Wise',
             	'0': 'None',
+            },
+            zipperTypeColumn: {
+            	'0': 'Waist',
+            	'1': 'Insem'
             },
             categtoryType:{},
             area:{

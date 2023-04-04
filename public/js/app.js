@@ -55711,7 +55711,7 @@ __webpack_require__.r(__webpack_exports__);
         total: "0",
         total_value: "0",
         booking_status: "0",
-        zipper_type: 0
+        zipper_type: '0'
       },
       newItem: {},
       upItem: {},
@@ -55738,10 +55738,13 @@ __webpack_require__.r(__webpack_exports__);
         '6': 'Waist Wise',
         '0': 'None'
       },
-      zipperTypeColumn: {
-        '0': 'Waist',
-        '1': 'Insem'
-      },
+      zipperTypeColumn: [{
+        key: "Waist",
+        value: "0"
+      }, {
+        key: "Insem",
+        value: "1"
+      }],
       categtoryType: {},
       area: {
         fabric: [],
@@ -240160,7 +240163,31 @@ var render = function render() {
     attrs: {
       "for": "thread_brand"
     }
-  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _vm.newItem.item_name === "Zipper" ? _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.zipperTypeColumn,
+      placeholder: "Choose...",
+      label: "key",
+      reduce: function reduce(report_type) {
+        return report_type.value;
+      },
+      required: "",
+      id: "item-zipper-type"
+    },
+    model: {
+      value: _vm.newItem.zipper_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.newItem, "zipper_type", $$v);
+      },
+      expression: "newItem.zipper_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "zipper-type"
+    }
+  }, [_vm._v("Zipper Type")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
@@ -241007,7 +241034,31 @@ var render = function render() {
     attrs: {
       "for": "thread_brand"
     }
-  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _vm.upItem.item_name === "Zipper" ? _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.zipperTypeColumn,
+      placeholder: "Choose...",
+      label: "key",
+      reduce: function reduce(report_type) {
+        return report_type.value;
+      },
+      required: "",
+      id: "update-zipper-type"
+    },
+    model: {
+      value: _vm.upItem.zipper_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.upItem, "zipper_type", $$v);
+      },
+      expression: "upItem.zipper_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "update-zipper-type"
+    }
+  }, [_vm._v("Zipper Type")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
@@ -241587,7 +241638,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "12%"
     }
-  }, [_vm._v("\n\t\t                                        \tWidth / Size \n\t\t\t                                        "), _c("br"), _vm._v("\n\t\t\t                                        Color / Shade\n\t\t\t                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n\t\t                                        \tWidth-Size /\n\t\t\t                                        "), _c("br"), _vm._v("\n\t\t\t                                        Color-Shade\n\t\t\t                                    ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },

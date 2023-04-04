@@ -297378,7 +297378,84 @@ var render = function render() {
     staticClass: "cost_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
-  }, [_vm._m(2), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "5%"
+    }
+  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("PO No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("IN Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("OUT Qty")]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Total In Qty")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Total Out Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v(" WP")])])]), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
     return [_c("tbody", {
       staticClass: "auto_fixed_sec"
     }, [_c("tr", {
@@ -297888,10 +297965,10 @@ var render = function render() {
               _vm.$set(pro, "out_qty", $event.target.value);
             }
           }
-        })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.wp))])]);
+        })]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v(_vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v(_vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.wp))])]);
       }), _vm._v(" "), prd_data.value.length > 1 ? _c("tr", {
         staticClass: "type-active"
-      }, [_vm._m(3, true), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _c("td")]) : _vm._e()];
+      }, [_vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _c("td")]) : _vm._e()];
     })], 2)];
   })], 2)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "action_but_section"
@@ -297932,7 +298009,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -297940,7 +298017,7 @@ var render = function render() {
     staticClass: "item_section quick-bom-table"
   }, [_vm.po_loading ? _c("div", {
     staticClass: "animationLoading"
-  }, [_vm._m(6), _vm._v(" "), _c("div", {
+  }, [_vm._m(5), _vm._v(" "), _c("div", {
     attrs: {
       id: "four"
     }
@@ -298097,7 +298174,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(7), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, _vm._l(_vm.poList, function (po) {
     return _c("tr", {
@@ -298189,7 +298266,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(8), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "row"
@@ -298202,7 +298279,7 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed"
-  }, [_vm._m(9), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
+  }, [_vm._m(8), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
     return _c("tr", {
       key: i
     }, [_c("th", {
@@ -298286,7 +298363,7 @@ var render = function render() {
     attrs: {
       "for": "totalQty"
     }
-  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(10)])])])])])]);
+  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(9)])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -298316,73 +298393,6 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "5%"
-    }
-  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("PO No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v(" IN Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v(" OUT Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "8%"
-    }
-  }, [_vm._v(" WP")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

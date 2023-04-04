@@ -1157,25 +1157,53 @@ table th {
 								                                    	@foreach($increments as $increment)
 									                                    <tr>
 									                                        <td >
-									                                        <?php
-																				$amount = $increment->current_salary;
-									                                         	if ($increment->amount_type==2)
-									                                         	{
-									                                         		$incrementAmount = ($increment->current_salary/100)*$increment->increment_amount;
-									                                         	} 
-									                                         	else
-									                                         	{
-									                                         		$incrementAmount = $increment->increment_amount;
-									                                         	}
-									                                         	echo $amount+$incrementAmount;
+													@if($increment->incrementShow)
+													
+													 <?php	
+													$amount = $increment->current_salary;
+													if ($increment->amount_type==2)
+													{
+														$incrementAmount = ($increment->current_salary/100)*$increment->increment_amount;
+													} 
+													else
+													{
+														$incrementAmount = $increment->increment_amount;
+													}
+													echo $amount+$incrementAmount;
 								                                         	?>
+													@else
+												          ...
+													@endif
+									                                       
 									                                         </td>
+
 									                                        <td >
 								                                        	{{ $increment->current_salary }}
 									                                        </td>
-									                                        <td ><?php if($increment->amount_type==1) echo $increment->increment_amount; else echo $increment->increment_amount. " %"; ?></td>
-									                                        <td >{{ date("d-M-Y",strtotime($increment->eligible_date)) }}</td>
-									                                        <td >{{ date("d-M-Y",strtotime($increment->effective_date)) }}</td>
+									                                        <td >
+                                                                                                                                  @if($increment->incrementShow)
+													<?php 
+													if($increment->amount_type==1) echo $increment->increment_amount; else echo $increment->increment_amount. " %"; 
+													?>
+													@else
+												          ...
+													@endif
+													</td>
+									                                        <td >
+													@if($increment->incrementShow)
+													{{ date("d-M-Y",strtotime($increment->eligible_date)) }}
+													@else
+												          ...
+													@endif
+													
+													</td>
+									                                        <td >
+													@if($increment->incrementShow)
+													{{ date("d-M-Y",strtotime($increment->effective_date)) }}
+													@else
+												          ...
+													@endif
+													</td>
 									                                    </tr> 
 									                                    @endforeach
 									                                    

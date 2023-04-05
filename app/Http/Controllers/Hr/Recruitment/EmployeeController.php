@@ -1186,6 +1186,13 @@ class EmployeeController extends Controller
 
             $increments = Increment::where('associate_id', $request->associate_id)
                 ->orderBy('effective_date', 'DESC')->get();
+            $increments =  collect($increments)->map(function($q){
+                $totalTimeDiff = Carbon::now()->diff($q->effective_date);
+                $q->incrementShow = $totalTimeDiff->days>60?true:false;
+                return $q;
+                });
+           
+              
 
             $educations = DB::table('hr_education AS e')
                 ->select(

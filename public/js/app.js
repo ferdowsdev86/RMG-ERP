@@ -58025,7 +58025,8 @@ __webpack_require__.r(__webpack_exports__);
         thread_brand: "",
         total: "0",
         total_value: "0",
-        booking_status: "0"
+        booking_status: "0",
+        zipper_type: '0'
       },
       newItem: {},
       upItem: {},
@@ -58052,6 +58053,13 @@ __webpack_require__.r(__webpack_exports__);
         '6': 'Waist Wise',
         '0': 'None'
       },
+      zipperTypeColumn: [{
+        key: "Waist",
+        value: "0"
+      }, {
+        key: "Insem",
+        value: "1"
+      }],
       categtoryType: {},
       area: {
         fabric: [],
@@ -67142,6 +67150,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }, {
           sl: 12,
           name: "garments_qty"
+        }, {
+          sl: 13,
+          name: "uom"
         }];
       } else if (this.fields.report_type === "shipment_schedule") {
         this.brandSection = true;
@@ -247440,7 +247451,31 @@ var render = function render() {
     attrs: {
       "for": "thread_brand"
     }
-  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _vm.newItem.item_name === "Zipper" ? _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.zipperTypeColumn,
+      placeholder: "Choose...",
+      label: "key",
+      reduce: function reduce(report_type) {
+        return report_type.value;
+      },
+      required: "",
+      id: "item-zipper-type"
+    },
+    model: {
+      value: _vm.newItem.zipper_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.newItem, "zipper_type", $$v);
+      },
+      expression: "newItem.zipper_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "zipper-type"
+    }
+  }, [_vm._v("Zipper Type")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
@@ -248304,7 +248339,31 @@ var render = function render() {
     attrs: {
       "for": "thread_brand"
     }
-  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
+  }, [_vm._v("Thread Brand")])], 1) : _vm._e(), _vm._v(" "), _vm.upItem.item_name === "Zipper" ? _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.zipperTypeColumn,
+      placeholder: "Choose...",
+      label: "key",
+      reduce: function reduce(report_type) {
+        return report_type.value;
+      },
+      required: "",
+      id: "update-zipper-type"
+    },
+    model: {
+      value: _vm.upItem.zipper_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.upItem, "zipper_type", $$v);
+      },
+      expression: "upItem.zipper_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "update-zipper-type"
+    }
+  }, [_vm._v("Zipper Type")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("v-select", {
     attrs: {
@@ -248898,7 +248957,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "12%"
     }
-  }, [_vm._v("\n\t\t                                        \tWidth / Size \n\t\t\t                                        "), _c("br"), _vm._v("\n\t\t\t                                        Color / Shade\n\t\t\t                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n\t\t                                        \tWidth-Size /\n\t\t\t                                        "), _c("br"), _vm._v("\n\t\t\t                                        Color-Shade\n\t\t\t                                    ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -305823,7 +305882,84 @@ var render = function render() {
     staticClass: "cost_making"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-quick"
-  }, [_vm._m(2), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "5%"
+    }
+  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("PO No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "10%"
+    }
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("IN Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "15%"
+    }
+  }, [_vm._v("OUT Qty")]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Total In Qty")]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("Total Out Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v(" WP")])])]), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
     return [_c("tbody", {
       staticClass: "auto_fixed_sec"
     }, [_c("tr", {
@@ -306341,10 +306477,10 @@ var render = function render() {
               _vm.$set(pro, "out_qty", $event.target.value);
             }
           }
-        })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.wp))])]);
+        })]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v(_vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v(_vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(pro.wp))])]);
       }), _vm._v(" "), prd_data.value.length > 1 ? _c("tr", {
         staticClass: "type-active"
-      }, [_vm._m(3, true), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _c("td")]) : _vm._e()];
+      }, [_vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _c("td")]) : _vm._e()];
     })], 2)];
   })], 2)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "action_but_section"
@@ -306385,7 +306521,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -306393,7 +306529,7 @@ var render = function render() {
     staticClass: "item_section quick-bom-table"
   }, [_vm.po_loading ? _c("div", {
     staticClass: "animationLoading"
-  }, [_vm._m(6), _vm._v(" "), _c("div", {
+  }, [_vm._m(5), _vm._v(" "), _c("div", {
     attrs: {
       id: "four"
     }
@@ -306550,7 +306686,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(7), _vm._v(" "), _c("tbody", {
+  }, [_vm._m(6), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
   }, _vm._l(_vm.poList, function (po) {
     return _c("tr", {
@@ -306644,7 +306780,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(8), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "row"
@@ -306657,7 +306793,7 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed"
-  }, [_vm._m(9), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
+  }, [_vm._m(8), _vm._v(" "), _c("tbody", _vm._l(_vm.po_size, function (size, i) {
     return _c("tr", {
       key: i
     }, [_c("th", {
@@ -306742,7 +306878,7 @@ var render = function render() {
     attrs: {
       "for": "totalQty"
     }
-  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(10)])])])])])]);
+  }, [_vm._v("Total Qty")])])]), _vm._v(" "), _vm._m(9)])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -306775,74 +306911,6 @@ var staticRenderFns = [function () {
       id: "three"
     }
   })]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "5%"
-    }
-  }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("PO No")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "10%"
-    }
-  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v(" IN Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "15%"
-    }
-  }, [_vm._v(" OUT Qty")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      "vertical-align": "middle"
-    },
-    attrs: {
-      width: "8%"
-    }
-  }, [_vm._v(" WP")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

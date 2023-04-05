@@ -73,13 +73,14 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-03-26'));
+        $startDate = date('Y-m-d', strtotime('2023-03-01'));
         $endDate = date('Y-m-d', strtotime('2023-03-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getAttendance = DB::table('hr_attendance_ceil')
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
-            ->where('ot_hour', '>', 4)
+            ->where('ot_hour', 0)
+            ->where('remarks', '!=', 'OM')
             ->get()
             ->toArray();
         // dd($getAttendance);
@@ -128,11 +129,16 @@ class AttSalTransferController extends Controller
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
                 $q->new_ot = 4;
+                if($q->remarks == 'BM'){
+                    $q->remarks = 'BOM';
+                }elseif($q->remarks == 'DSI'){
+                    $q->remarks = 'DOM';
+                }
                 $q->remarks = 'OM';
                 $p = [
                     'o_time' => $q->o_time,
                     'out_time' => $q->out_time,
-                    'ot_hour' => $q->new_ot,
+                    // 'ot_hour' => $q->new_ot,
                     'remarks' => $q->remarks
                 ];
                 // $data[$q->id] = $p;

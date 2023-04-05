@@ -309,7 +309,7 @@ class POController extends Controller
                     $fileClass = "";
                     $fileDisble = "";
                 }
-                $return .= '<a href='.$filePath.' target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
+                $return .= '<a href="'.$filePath.'" target="_blank" class="dropdown-item btn btn-md popover-text ' .$fileClass .'"' .$fileDisble .'><i class="fa '.$fileIcon.' icon-action"></i> PO File</a>';
                 return $return;
             })
             ->rawColumns([
@@ -1210,13 +1210,22 @@ class POController extends Controller
             if($request->hasFile('attached_file')){
                 if ($request->file("attached_file")) {
                     $poName = str_replace('/','', $poNo);
-                    $fname = $poName . '-size-color-breakdown.' . pathinfo($request->file("attached_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+                    $fname = uniqid().'-'.$poName . '-size-color-breakdown.' . pathinfo($request->file("attached_file")->getClientOriginalName(), PATHINFO_EXTENSION);
                     $filePath = $this->poService->fileSore($request->file("attached_file"), $fname);
-                    DB::table("mr_po_file")->where('po_id', $getPo->po_id)
-                    ->update([
-                        "file" => $filePath,
-                        "updated_by" => auth()->user()->id,
-                    ]);
+                    if(DB::table("mr_po_file")->where('po_id', $getPo->po_id)->exists()){
+                        DB::table("mr_po_file")->where('po_id', $getPo->po_id)
+                        ->update([
+                            "file" => $filePath,
+                            "updated_by" => auth()->user()->id,
+                        ]);
+                    }else{
+                        DB::table("mr_po_file")
+                        ->insert([
+                            "po_id" => $getPo->po_id,
+                            "file" => $filePath,
+                            "created_by" => auth()->user()->id,
+                        ]);
+                    }
                 }
             }
             // mr_po_size_qty update, delete & check

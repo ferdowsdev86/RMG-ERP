@@ -182,8 +182,6 @@ class DailyProductionListService extends BaseService
 
     public function storeProcess($request)
     {
-
-
         $data['type'] = 'success';
         DB::beginTransaction();
         try {

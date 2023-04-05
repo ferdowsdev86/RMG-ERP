@@ -47,6 +47,7 @@ class GRNController extends Controller
      */
     public function index(Request $request)
     {
+
         $title = "Gate-In List";
         $from_date = request()->has('from_date') && strtotime(request()->get('from_date')) > 0 ? request()->get('from_date') : '';
         $to_date = request()->has('to_date') && strtotime(request()->get('to_date')) > 0 ? request()->get('to_date') : '';

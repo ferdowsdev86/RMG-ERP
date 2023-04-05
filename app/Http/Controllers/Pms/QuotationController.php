@@ -2,31 +2,32 @@
 
 namespace App\Http\Controllers\Pms;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\User;
 use App\Http\Requests;
+use App\Models\Hr\Unit;
+use App,DB,PDF,DataTables;
+use Illuminate\Http\Request;
+use App\Models\Hr\Department;
 use App\Models\PmsModels\Product;
+use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
-use App\Models\PmsModels\Purchase\PurchaseOrderItem;
-use App\Models\PmsModels\Rfp\RequestProposal;
-use App\Models\PmsModels\Rfp\RequestProposalDetails;
-use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
+use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
-use App\Models\PmsModels\QuotationsItems;
-use App\Models\PmsModels\SupplierPaymentTerm;
-use App\Models\PmsModels\SupplierPayment;
+use Illuminate\Support\Facades\Auth;
 use App\Models\PmsModels\Requisition;
-use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
-use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\RequisitionTracking;
+use App\Models\PmsModels\Rfp\RequestProposal;
+use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Accounts\ExchangeRate;
-use App\Models\Hr\Unit;
-use App\Models\Hr\Department;
-use App\Models\PmsModels\Category;
-use App,DB,PDF,DataTables;
-use Illuminate\Support\Facades\Auth;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
+use App\Models\PmsModels\Purchase\PurchaseOrderItem;
+use App\Models\PmsModels\Rfp\RequestProposalDetails;
+use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
+use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
 
 class QuotationController extends Controller
 {
@@ -1967,6 +1968,7 @@ class QuotationController extends Controller
     }
 
     public function generatePoStore(Request $request){
+
         $this->validate($request, [
             'quotation_id' => ['required'],
             'po_qty' => ['required'],
@@ -2071,6 +2073,9 @@ class QuotationController extends Controller
 
             if(isset($request->requisition_id[0])){
                 foreach($request->requisition_id as $key => $requisition_id){
+                    $requisition = Requisition::find($requisition_id);
+                    $author = User::with('employee')->find($requisition->author_id);
+                    // dd($request->all(),$author->employee->as_department_id);
                     PurchaseOrderRequisition::updateOrCreate([
                         'purchase_order_id' => $po_data->id,
                         'requisition_id' => $requisition_id,

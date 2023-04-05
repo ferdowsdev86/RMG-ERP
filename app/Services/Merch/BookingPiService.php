@@ -259,7 +259,7 @@ class BookingPiService
             $total_pi_qty = 0;
             $total_pi_value = 0;
            // $item_name = $itemDetail->item_name;
-  
+
             foreach ($itemDetails as $itemDetail) {
                 foreach ($itemDetail->orderDetails as $pi_data) {
                     if (in_array($itemDetail->item_name, $item_names)) {
@@ -1480,7 +1480,7 @@ class BookingPiService
                                         $sg->booking_consumption = $sg->unit_consumption;
 
                                         $sg->pi_unit_price = number_format($sg->booking_price, 4, '.', '');
-                                        // policy wise unit 
+                                        // policy wise unit
                                         // $sg->pi_price = number_format($sg->booking_price, 4, '.', '');
                                         $sg->pi_price = 0;
                                         $sg->total_pi_price = number_format($sg->total_booking_price, 4, '.', '');
@@ -1636,7 +1636,7 @@ class BookingPiService
                         $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');
                         $bd_data->total_req_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_max_req_qty, 2, '.', '');
                         $bd_data->total_book_value =  number_format($bd_data->total_book_unit_price * $bd_data->total_book_req_qty, 2, '.', '');
-                        
+
                         if(isset($bd_data->poSize) && is_array($bd_data->poSize) && count($bd_data->poSize) > 0 && $bd->depends_on > 1){
                             $totalPiUnitP = collect($bd_data->poSize)->sum('booking_unit_price')??0;
                             $totalItemPiD = collect($bd_data->poSize)->where('qty', '>', 0)->count();
@@ -1860,7 +1860,7 @@ class BookingPiService
                 $ps->req_value = $ps->total_value;
                 $ps->booking_value = number_format((float) $ps->booking_qty * $ps->booking_unit_price, 4, '.', '');
                 $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
-                
+
                 $ps->bk_value = $ps->booking_value;
                 return $ps;
             })->sortBy('size_name')->values();

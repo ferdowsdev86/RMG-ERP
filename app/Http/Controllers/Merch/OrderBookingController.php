@@ -2232,7 +2232,6 @@ class OrderBookingController extends Controller
     {
         if ($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
             $size_list = collect($poSizeData)->groupBy('size_name', true)->map(function ($q, $k) use ($bd, $size_measurements, $b, $booking_supplier_id, $byrItems,$cs) {
-
                 $ps = (object)[];
                 $pzs = array_values($q->toArray());
                 $ps->size_name = $k;
@@ -2350,7 +2349,7 @@ class OrderBookingController extends Controller
                 }
                 return $ps;
             })->sortBy('size_name');
-      
+
             if($bd->zipper_type == 1)
             {
                 return collect($size_list)->values();

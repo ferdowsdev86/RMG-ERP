@@ -130,15 +130,16 @@ class ProformaInvoiceController extends Controller
                 return $p;
             });
 
-        $import_child_info = DB::table("mbmcomm.import_child_pi as i")
+        /*$import_child_info = DB::table("mbmcomm.import_child_pi as i")
             ->leftJoin(
                 "cm_pi_details as pid",
                 "i.cm_pi_details_id",
                 "pid.id"
             )
             ->leftJoin("cm_pi_master as pi", "pid.pi_id", "pi.id")
-            ->get()->groupBy('id', true);
-
+            ->get()->groupBy('id', true);*/
+        $import_child_info = DB::table("mbmcomm.import_child as i")
+            ->select('cm_pi_master_id')->get()->keyBy('cm_pi_master_id');
         $supplier = supplier_by_id();
 
         return DataTables::of($data)
@@ -898,7 +899,7 @@ class ProformaInvoiceController extends Controller
                                 $fileFullName =
                                     uniqid() .
                                     "-" .
-                                    $file->getClientOriginalName();
+                                    $piMaster->pi_no;
                                 $directory =
                                     "assets/files/pi/" .
                                     date("Y") .
@@ -1320,7 +1321,7 @@ class ProformaInvoiceController extends Controller
                     if ($request->hasfile("upload_pi")) {
                         foreach ($request->file("upload_pi") as $file) {
                             $fileFullName =
-                                uniqid() . "-" . $file->getClientOriginalName();
+                                uniqid() . "-" . $piMaster->pi_no;
                             $directory =
                                 "assets/files/pi/" .
                                 date("Y") .

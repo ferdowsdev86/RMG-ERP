@@ -40,6 +40,11 @@ class OrderService
                             return $data;
                         }
                     }
+                    if(!isset($value['article']['text']) || $value['article']['text'] == ''){
+                        $data['type'] = 'error';
+                        $data['message'] = 'Item Name - '.$value['item_name'].' - Article not found, Article is mandatory for fabric category items!';
+                        return $data;
+                    }
                 }
             }
             

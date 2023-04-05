@@ -5,7 +5,7 @@
                 <div class="panel-heading">PI Details For - {{ booking_master.supplier }}<b></b></div>
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-xs-12 col-sm-2">
+                        <div class="col-xs-12 col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="text" class="form-control" id="pi-no"
                                        @keydown.space.prevent
@@ -14,21 +14,21 @@
                                 <label for="pi-no">PI No.</label>
                             </div>
                         </div>
-                        <div class="col-xs-12 col-sm-2">
+                        <div class="col-xs-12 col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date" class="form-control" id="piDate" placeholder="PI Date"
                                        v-model="inputs.pi_date" required/>
                                 <label for="piDate">PI Date</label>
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="inputs.pi_category" :options="pi_categories"
                                           placeholder="Choose PI Category..." id="pi-category"></v-select>
                                 <label for="pi-category">PI Category </label>
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <v-select v-model="inputs.ship_mode" :options="ship_modes"
                                           label="shipping_mode_name"
@@ -43,7 +43,7 @@
                                 <label for="ship-mode">Ship Mode </label>
                             </div>
                         </div>
-                        <div class="col-xs-12 col-sm-2">
+                        <div class="col-xs-12 col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="booking_master.mr_supplier_sup_id" :options="suppliers"
                                           label="sup_name" :reduce="sup_name=>sup_name.sup_id"
@@ -71,6 +71,28 @@
                                 <label for="hs_code">HS Code</label>
                             </div>
                         </div> -->
+                    </div>
+                    <div class="row">
+                        <div class="col-2 pr-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="booking_master.unit_id" :options="units"
+                                label="hr_unit_short_name" :reduce="unit=>unit.hr_unit_id"
+                                placeholder="Choose Unit..." id="unit">
+                                    <template slot="option.hr_unit_id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.hr_unit_short_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="unit">Unit </label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label">
+                                <input type="date" class="form-control" id="last_shipment_date" placeholder="Last Shipment Date" v-model="inputs.last_shipment_date"/>
+                                <label for="last_shipment_date">Last Shipment Date</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
@@ -592,7 +614,7 @@ export default {
 
         }
     },
-    props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes'],
+    props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes', 'units'],
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         setTimeout(function () {
@@ -602,6 +624,7 @@ export default {
         }, 400);
         this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         // this.fields.shipment_date = this.booking_master.delivery_date;
+        this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
         // setTimeout(() => this.summaryChangeData(), 500);
         this.onLoadSummary();
     },

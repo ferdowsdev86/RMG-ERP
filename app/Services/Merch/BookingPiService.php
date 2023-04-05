@@ -604,7 +604,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = json_decode($request->inputs);
-
+            // dd($input);
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
             $total_bk_qty = 0.00;
@@ -618,7 +618,7 @@ class BookingPiService
                 $input->pi_no = trim($input->pi_no);
             }
             $pi_master = collect($input)->only([
-                "pi_no","ship_mode","pi_date","pi_category","remarks",
+                "pi_no","ship_mode","pi_date","pi_category","remarks","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -926,6 +926,8 @@ class BookingPiService
                 "total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "pi_no" => $input['pi_no'],
+                "unit_id" => $input['unit_id'],
+                "last_shipment_date" => $input['last_shipment_date'],
                 "pi_date" => $input['pi_date'],
                 "pi_category" => $input['pi_category'],
                 "ship_mode" => $input['ship_mode'],
@@ -950,7 +952,7 @@ class BookingPiService
     public function fileProcess($file)
     {
         $extension = $file->getClientOriginalExtension();
-        $filename = uniqid() .'-'. $file->getClientOriginalName();
+        $filename = uniqid() .'-'. date('ymdHis');
 
         $directory = 'assets/files/pi/' . date("Y").'/'.date("m").'/'.date("d") . '/';
         //If the directory doesn't already exists.

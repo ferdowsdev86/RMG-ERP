@@ -15,6 +15,7 @@ use App\Models\Hr\HolidayRoaster;
 use App\Models\Hr\Leave;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\AttDataProcessRepository;
 use App\Repository\Hr\AttendacneSynRepository;
 use App\Repository\Hr\AttendanceProcessRepository;
@@ -36,7 +37,7 @@ class TestXYZController extends Controller
     public $salary;
     public $shiftRepository;
     public $attDataProcess;
-    public $recruit;
+    public $recruit;    
     public $attSyn;
 
     public function __construct(AttendanceProcessRepository $attProcess, SalaryRepository $salary, ShiftRepository $shiftRepository, AttDataProcessRepository $attDataProcess, RecruitmentRepository $recruit, AttendacneSynRepository $attSyn, LeaveRepository $leave, AttendanceProcessRepository $att)
@@ -58,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->billUpdate();
+        return $this->ifterBillProcess();
         return "";
     }
 
@@ -694,7 +695,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 3;
+        $aunit = 2;
         $date = '2023-04-';
         $start = '01';
         $end = '02';
@@ -709,6 +710,8 @@ class TestXYZController extends Controller
             $uniti = [3];
         }elseif($aunit == 8){
             $uniti = [8];
+        }elseif($aunit == 9){
+            $uniti = [9];
         }
         
         $tb = get_att_table($aunit);
@@ -906,18 +909,18 @@ class TestXYZController extends Controller
     }
     public function aqlBillCheck()
     {
-        $date = '2023-02-';
+        $date = '2023-03-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-02-01', '2023-02-28'])
+            ->whereBetween('bill_date', ['2023-03-01', '2023-03-31'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
         
-        for ($i=01; $i <= 28; $i++) { 
+        for ($i=01; $i <= 31; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_attendance_aql AS m')
@@ -925,19 +928,19 @@ class TestXYZController extends Controller
             ->join('hr_as_basic_info AS b', function($q){
                 $q->on('b.as_id', 'm.as_id');
             })
-            ->join('hr_shift AS s', function($q){
-                $q->on('s.hr_shift_code', 'm.hr_shift_code');
-            })
+            // ->join('hr_shift AS s', function($q){
+            //     $q->on('s.hr_shift_code', 'm.hr_shift_code');
+            // })
             ->where('m.in_date', $day)
-            ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
-            ->where('m.out_time', '>', $day.' 23:59:59')
-            // ->where('m.out_time', '>', $day.' 21:59:59')
-            // ->where('m.out_time', '<=', $day.' 23:59:59')
-            ->where('s.hr_shift_night_flag', 0)
+            // ->where('m.out_time', '<=', $addEndDate.' 01:00:00')
+            // ->where('m.out_time', '>', $day.' 23:59:59')
+            ->where('m.out_time', '>', $day.' 22:59:59')
+            ->where('m.out_time', '<=', $day.' 23:59:59')
+            // ->where('s.hr_shift_night_flag', 0)
             ->whereIn('b.as_location', [9])
             //->whereNotIn('b.as_location', [12,13])
             ->where('b.as_subsection_id', '!=', 108)
-            ->whereIn('m.hr_shift_code', ['THREEDS']) // THREEDETHREEDE // THREEDA THREEDS
+            ->whereIn('m.hr_shift_code', ['THREEDA', 'U3D-2']) // THREEDETHREEDE // THREEDA/U3D-2 THREEDS/U3D(S)-1
             ->get()
             ->keyBy('asdate')
             ->toArray();
@@ -5371,6 +5374,37 @@ class TestXYZController extends Controller
 
         return Response::make($content, 200, $headers);
         dd($d);
+    }
+
+    public function otHourRemarkUpdate($value='')
+    {
+        $datax = [];
+        $x = [];
+        foreach ($datax as $key => $value) {
+            $p = [
+                'out_time' => $value['out_time'],
+                'ot_hour' => $value['ot_hour']
+            ];
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value['id']
+            ];
+            // DB::table('hr_attendance_ceil')
+            // ->where('id', $key)
+            // ->update(['ot_hour' => $value['ot_hour'],'remarks'=>$value['remarks']]);
+        }
+        $chunked = array_chunk($x, 100);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table('hr_attendance_ceil')
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        return count($x);
+        return 'success';
     }
 } 
 

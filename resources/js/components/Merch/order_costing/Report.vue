@@ -1135,11 +1135,18 @@
 	        		flag = 1;
 	        	}
 
-	        	if(this.categtoryType.name === 'fabric' && this.newItem.depends_on === '0'){
-	        		if(this.newItem.color === null || typeof this.newItem.color.text === 'undefined'){
-	        			$("#item-color").notify('Please Choose Color!', 'error');
+	        	if(this.newItem.mcat_id === '1'){
+	        		if(this.newItem.depends_on === '0'){
+	        			if(this.newItem.color === null || typeof this.newItem.color.text === 'undefined'){
+		        			$("#item-color").notify('Please Choose Color!', 'error');
+		        			flag = 1;
+		        		}
+	        		}
+	        		if(this.newItem.article === null || typeof this.newItem.article.text === 'undefined'){
+	        			$("#item-article").notify('Please Choose Article!', 'error');
 	        			flag = 1;
 	        		}
+	        		
 	        	}
 
 	        	if(flag === 0){
@@ -1176,11 +1183,18 @@
 	        	}
 	        	console.log(this.categtoryType.name)
 	        	console.log(this.upItem)
-	        	if(this.categtoryType.name === 'fabric' && this.upItem.depends_on === '0'){
-	        		if(this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === ''){
-	        			$("#update-item-color").notify('Please Choose Color!', 'error');
+	        	if(this.upItem.mcat_id === '1'){
+	        		if(this.upItem.depends_on === '0'){
+	        			if(this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === ''){
+		        			$("#update-item-color").notify('Please Choose Color!', 'error');
+		        			flag = 1;
+		        		}
+	        		}
+	        		if(this.upItem.article === null || typeof this.upItem.article.text === 'undefined'){
+	        			$("#item-update-article").notify('Please Choose Article!', 'error');
 	        			flag = 1;
 	        		}
+		        		
 	        	}
 
 	        	if(flag === 0){

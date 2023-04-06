@@ -12,7 +12,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->piDetails();
+        return $this->orderExFacWiseMonthCheck();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
@@ -752,5 +752,41 @@ class TestController extends Controller
         dd($getBOM[4068]);
         dd(collect($getBOM)->where('order_id', 4068));
         dd(collect($getBOM)->where('order_id', 4068), $otherCosting[4068], $spOperations[4068]);
+    }
+
+    public function orderExFacWiseMonthCheck($value='')
+    {
+        $getOrder = DB::table('mr_order_entry')
+            ->select('order_id', 'order_code', 'order_year', 'order_month', 'order_delivery_date', 'created_by', 'order_qty', 'created_at', 'pcd')
+            ->where('order_year', '>=', 2023)
+            ->where('order_month', '>=', 4)
+            ->get();
+        $getOrder = collect($getOrder)->map(function($q){
+            $checkDate = date('Y-m-d', strtotime($q->order_delivery_date));
+            $year = date('Y', strtotime($checkDate));
+            $month = date('n', strtotime($checkDate));
+            $validDate = date('Y-m-11', strtotime($checkDate));
+            if($checkDate < $validDate && $year == $q->order_year && $month == $q->order_month){
+                return $q;
+            }
+        })->filter();
+        $user = DB::table('users')->pluck('name', 'id');
+        $data = [];
+        foreach ($getOrder as $key => $value) {
+            $data[] = array(
+                'Order Code' => $value->order_code,
+                'Order Year' => $value->order_year,
+                'Order Month' => $value->order_month,
+                'Order Ex-factory' => $value->order_delivery_date,
+                'PCD Date' => $value->pcd,
+                'Order Qty' => $value->order_qty,
+                'Created AT' => $value->created_at,
+                'Created BY' => $user[$value->created_by]??''
+            );
+            
+        }
+        // dd($data);
+        return (new FastExcel(collect($data)))->download('Order month mismatch.xlsx');
+        dd($getOrder);
     }
 }

@@ -31526,7 +31526,7 @@ __webpack_require__.r(__webpack_exports__);
       this.totalPiInputedQtyCheck = false;
       this.totalPiInputedValueCheck = false;
       this.inputField.pi = [];
-      this.inputField.pi_type = null;
+      this.inputField.pi_type = 0;
       this.inputField.manual_pi = [];
       if (this.inputField.ilc_nbr) {
         this.resultData.btb_list.forEach(function (val) {
@@ -32268,7 +32268,7 @@ __webpack_require__.r(__webpack_exports__);
       this.totalPiInputedQtyCheck = false;
       this.totalPiInputedValueCheck = false;
       this.inputField.pi = [];
-      this.inputField.pi_type = null;
+      this.inputField.pi_type = 0;
       this.inputField.manual_pi = [];
       if (this.inputField.ilc_nbr) {
         this.resultData.btb_list.forEach(function (val) {
@@ -171758,6 +171758,9 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "row",
+    staticStyle: {
+      "font-size": "14px"
+    },
     attrs: {
       id: "printAreaOdc"
     }
@@ -171773,7 +171776,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      "max-height": "80px"
     },
     attrs: {
       src: _vm.image_src,
@@ -173772,44 +173775,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-4 pb-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [{
-        label: "System PI",
-        value: 0
-      }, {
-        label: "Manual PI",
-        value: 1
-      }],
-      label: "label",
-      reduce: function reduce(label) {
-        return label.value;
-      },
-      placeholder: "Choose PI Type...",
-      disabled: _vm.resultData.import_master.delivery != null
-    },
-    on: {
-      input: _vm.onInputPiTypeChange
-    },
-    model: {
-      value: _vm.inputField.pi_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "pi_type", $$v);
-      },
-      expression: "inputField.pi_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "pi_type"
-    }
-  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.inputField.pi_type == 0 ? _c("div", [_c("a", {
+  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.inputField.pi_type == 0 ? _c("div", [_c("a", {
     staticClass: "btn btn-sm btn-outline-success",
     attrs: {
       type: "button",
@@ -176105,43 +176071,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-4 pb-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [{
-        label: "System PI",
-        value: 0
-      }, {
-        label: "Manual PI",
-        value: 1
-      }],
-      label: "label",
-      reduce: function reduce(label) {
-        return label.value;
-      },
-      placeholder: "Choose PI Type..."
-    },
-    on: {
-      input: _vm.onInputPiTypeChange
-    },
-    model: {
-      value: _vm.inputField.pi_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "pi_type", $$v);
-      },
-      expression: "inputField.pi_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "pi_type"
-    }
-  }, [_vm._v("PI Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.inputField.pi_type == 0 ? _c("div", [_c("a", {
+  }, [_vm._v("Supplier")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm.inputField.pi_type == 0 ? _c("div", [_c("a", {
     staticClass: "btn btn-sm btn-outline-success",
     attrs: {
       type: "button"

@@ -463,7 +463,7 @@
                         </div>
                     </div>
                     <hr />
-                    <div class="row">
+                    <!-- <div class="row">
                         <div class="col-4 pb-0">
                             <div class="form-group has-float-label">
                                 <v-select @input="onInputPiTypeChange" class="select-data" v-model="inputField.pi_type"
@@ -476,7 +476,7 @@
                             </div>
                         </div>
                     </div>
-                    <hr />
+                    <hr /> -->
                     <div v-if="inputField.pi_type == 0">
                         <a type="button" class="btn btn-sm btn-outline-success"
                             :disabled='resultData.import_master.delivery != null' @click="addPiInfo">
@@ -1549,7 +1549,7 @@ export default {
             this.totalPiInputedQtyCheck = false;
             this.totalPiInputedValueCheck = false;
             this.inputField.pi = [];
-            this.inputField.pi_type = null;
+            this.inputField.pi_type = 0;
             this.inputField.manual_pi = [];
             if (this.inputField.ilc_nbr) {
                 this.resultData.btb_list.forEach((val) => {

@@ -51,3 +51,4 @@ Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate
 Vue.component('transfer-shipment-schedule-sent-commercial', require('./../components/Merch/transfer-shipment-schedule/SentCommercial.vue').default);
 Vue.component('contract-pi', require('./../components/Merch/contract_pi/Index.vue').default);
 
+Vue.component('merchandising-foc-tracking', require('./../components/Merch/Foc_Tracking/index.vue').default);

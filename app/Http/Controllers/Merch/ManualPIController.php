@@ -1255,7 +1255,7 @@ class ManualPIController extends Controller
     public function fileProcess($file)
     {
         $extension = $file->getClientOriginalExtension();
-        $filename = uniqid() .'-'. $file->getClientOriginalName();
+        $filename = uniqid() .'-'. date('ymdHis');
 
         $directory = 'assets/files/pi/' . date("Y").'/'.date("m").'/'.date("d") . '/';
         //If the directory doesn't already exists.

@@ -42,8 +42,34 @@ class SalaryReportController extends Controller
     public function report(Request $request)
     {
         $getSalary = $this->processSalary($request);
+        if(isset($request->salary_type) && $request->salary_type == 'o-et'){
+            $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+            $requestCustom = $request->all();
+            unset($requestCustom['salary_type']);
+            // dd($requestCustom);
+            // $requestCustom->request->remove('salary_type');
+            $getCusSalary = $this->salary->getSalaryByMonth($requestCustom);
+            $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+            $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                $cusSalary = $getCusSalary[$q->as_id]??'';
+                if($cusSalary != '' && $q->total_payable > $cusSalary->total_payable){
+                    $q->old_ot_hour = $q->ot_hour;
+                    $q->remain_ot_hour = $cusSalary->ot_hour;
+                    $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
+                    $q->old_total_payable = $q->total_payable;
+                    $q->remain_total_payable = $cusSalary->total_payable;
+                    $q->total_payable = $q->total_payable - $cusSalary->total_payable;
+                    $q->cash_payable = $q->total_payable;
+                    $q->bank_payable = 0;
+                    $q->food_deduct = 0;
+                    $q->attendance_bonus = 0;
+                    $q->pay_type = '';
+                    return $q;
+                }
+            })->filter();
+        }
     	$result = $this->salary->getSalaryReport($request, $getSalary);
-        
+        // dd($result);
         if(isset($request->export)){
             $result['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
             ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
@@ -512,7 +538,24 @@ class SalaryReportController extends Controller
     {
         try {
             $getSalary = $this->processSalary($request);
-            $getSalary = collect($getSalary)->sortBy('serial');
+            if($request->sheet == '-1'){
+                $getSalary = collect($getSalary)->where('ot_hour', '>', 0)->sortBy('serial');
+                $request->request->remove('salary_type');
+                $getCusSalary = $this->salary->getSalaryByMonth($request);
+                $getCusSalary = collect($getCusSalary)->keyBy('as_id');
+                $getSalary = collect($getSalary)->map(function($q)use($getCusSalary){
+                    $cusSalary = $getCusSalary[$q->as_id]??'';
+                    if($cusSalary != '' && $q->total_payable > $cusSalary->total_payable){
+                        $q->old_ot_hour = $q->ot_hour;
+                        $q->remain_ot_hour = $cusSalary->ot_hour;
+                        $q->ot_hour = $q->ot_hour - $cusSalary->ot_hour;
+                        $q->old_total_payable = $q->total_payable;
+                        $q->remain_total_payable = $cusSalary->total_payable;
+                        $q->total_payable = $q->total_payable - $cusSalary->total_payable;
+                        return $q;
+                    }
+                })->filter();
+            }
 
             $getEmpIds = collect($getSalary)->pluck('as_id');
             $per_page = $request->perpage??6;
@@ -525,6 +568,8 @@ class SalaryReportController extends Controller
                                 });
                             })
                             ->all();
+
+          
             $com['sum'] = $this->salary->makeSummarySalary($getSalary);
 
             // employee bangla name
@@ -564,9 +609,8 @@ class SalaryReportController extends Controller
                         return $s;
                     });
             });
-
+           
             $com['input']       = $request->all();
-            $com['unit']        = unit_by_id();
             $com['location']    = location_by_id();
             $com['line']        = line_by_id();
             $com['floor']       = floor_by_id();
@@ -575,12 +619,17 @@ class SalaryReportController extends Controller
             $com['section']     = section_by_id();
             $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
-
+            $com['unit']        = unit_by_id();
+            $com['unitInfo']    = $request->unit[0]?unit_by_id()[$request->unit[0]]:null;
+            
             if(isset($request->sheet) && $request->sheet == '1'){
                 $view = view('hr.operation.salary.payslip', $com)->render();
-            }else{
+            }elseif(isset($request->sheet) && $request->sheet == '0'){
                 $view = view('hr.operation.salary.disbursed', $com)->render();
+            }else{
+                $view = view('hr.reports.eot.eot_salary', $com)->render();
             }
+
             return response(['view' => $view]);
         } catch (\Exception $e) {
             return $e->getMessage();

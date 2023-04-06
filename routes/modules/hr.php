@@ -529,7 +529,8 @@ Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysi
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 //e ot
 Route::get('hr/reports/e-ot', 'Hr\Reports\EOTReportController@index');
-Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+//Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
 
 // employee migration
 Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
@@ -1272,9 +1273,6 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
 
-// e ot
-Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
-
 // salary bank sheet
 Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');
 
@@ -1866,4 +1864,7 @@ Route::get('hr/test-late-check', 'TestXYZController@testLate');
 Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');
 Route::get('hr/test-othour-check', 'TestXYZController@testOtHourCheck');
 Route::get('hr/test-lefty-check', 'TestController@processLeftSalaryUnit');
+
+// data transfer
+Route::get('hr/data-transfer', 'Hr\AttSalTransferController@index');
 

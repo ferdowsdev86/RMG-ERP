@@ -138,7 +138,7 @@ class RTGSController extends Controller
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
                 ->select('f.id as file_id','f.file_no', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
                 'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount')
-                ->where('s.lc_open_bank_id',$rtgs_master->from_bank_id)
+                ->where('s.lc_open_bank_id',$rtgs_master->to_bank_id)
                 ->where(function($q) use ($rtgs_export_ids){
                     $q->where('e.rtgs_status','<>','1')->orWhereIn('e.id',$rtgs_export_ids);
                 })
@@ -188,7 +188,7 @@ class RTGSController extends Controller
                 ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
                 ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->select('f.id as file_id','f.file_no','s.hr_unit_id', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
+                ->select('f.id as file_id','f.file_no','f.hr_unit as hr_unit_id', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
                 'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount','ref.id','ref.swift_ref','ref.total_amount','lbb.branch_name', 'lbb.address as bank_branch_address')
                 ->where('i.rtgs_master_id',$id)
                 ->get();

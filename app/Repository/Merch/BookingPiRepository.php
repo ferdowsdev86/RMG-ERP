@@ -181,7 +181,8 @@ class BookingPiRepository
     {
 
         $query = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', DB::raw("'order_costing' as booking_type"), 's.stl_no', 's.stl_product_name', DB::raw('(CASE
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type',
+            DB::raw("'order_costing' as booking_type"), 's.stl_no', 's.stl_product_name', DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
             ELSE ""

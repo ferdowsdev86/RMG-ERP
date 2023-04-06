@@ -172,9 +172,12 @@ class SalaryRepository implements SalaryInterface
         }
         
         $yearMonthExp = explode('-', $params['year_month']);
-
-        $data = DB::table('hr_monthly_salary')
-        ->select('hr_monthly_salary.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
+        $tableName = 'hr_monthly_salary';
+        if(isset($params['salary_type']) && $params['salary_type'] == 'o-et'){
+            $tableName = 'hr_salary_temp';
+        }
+        $data = DB::table($tableName)
+        ->select($tableName.'.*', DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'))
         ->whereIn('emp_status', $params['emp_status'])
         ->where('year', $yearMonthExp[0])
         ->where('month', $yearMonthExp[1])

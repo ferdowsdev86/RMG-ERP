@@ -69,7 +69,7 @@ class PaymentPlanningController extends Controller
 
             $cm_export_payment_planning_master_id = DB::table('mbmcomm.cm_export_payment_planning_master')->insertGetId([
                 'payment_code' => $cm_sales_contact['short_code']. substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT),
-                'unit_id' => $cm_sales_contact['hr_unit_id'] ?? null,
+                'unit_id' => $cm_sales_contact['hr_unit'] ?? null,
                 'buyer_id' => $cm_sales_contact['mr_buyer_b_id'] ?? null,
                 'file_id' => $cm_sales_contact['file_no_id'] ?? null,
                 'bank_id' => $cm_sales_contact['lc_open_bank_id'] ?? null,
@@ -264,7 +264,7 @@ class PaymentPlanningController extends Controller
                 ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
                 ->leftJoin('bank','a.lc_open_bank_id','=','bank.id')
                 ->when(isset($unit_id), function ($q) use ($unit_id) {
-                    $q->where('a.hr_unit_id', $unit_id);
+                    $q->where('f.hr_unit', $unit_id);
                 })
                 ->when(isset($buyer_id), function ($q) use ($buyer_id) {
                     $q->where('a.mr_buyer_b_id', $buyer_id);
@@ -282,7 +282,7 @@ class PaymentPlanningController extends Controller
                     $q->where('b.pp_status', '<>',1);
                 })
                 ->where('b.statement_date', '!=', null)
-                ->select('a.*', 'b.id as export_master_id', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
+                ->select('a.*','f.hr_unit', 'b.id as export_master_id', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
                  'b.bl_date as bill_date', 'b.total_invoice_value as value', 'c.currency_name as currency','b.statement_date','bank.bank_name','bank.short_code','f.file_no')
                  ->orderBy('b.statement_date','asc')
                  ->orderBy('bank.bank_name','asc')

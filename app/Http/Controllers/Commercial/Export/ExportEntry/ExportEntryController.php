@@ -9,6 +9,7 @@ use Validator;
 use ZipArchive;
 use App\Traits\FileUpload;
 use Illuminate\Http\Request;
+use App\Models\Commercial\CmDad;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
@@ -670,7 +671,7 @@ class ExportEntryController extends Controller
                 'a.sl_no',
                 'a.lot_no',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                'a.mr_order_entry_order_id','a.delivery_id','material_group'
+                'a.mr_order_entry_order_id','a.delivery_id','a.material_group'
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
@@ -1766,11 +1767,21 @@ class ExportEntryController extends Controller
             ->orderByDesc('o.cm_sales_contract_amend_id')
             ->get();
 
+            $sales_contracts = DB::table('cm_sales_contract as s')->select("id",
+            DB::raw("(SELECT a.id FROM cm_sales_contract_amend as a WHERE a.cm_sales_contract_id = s.id ORDER BY a.id DESC LIMIT 1) as cm_sales_contract_amend_id"))
+            ->whereIn('id',collect($po)->pluck('contract_id')->unique()->all())
+            ->pluck('cm_sales_contract_amend_id','id');
+
             if(collect($po)->count() > 0)
             {
-                $po = collect($po)->groupBy('po_id')->map(function($q){
-                    return collect($q)->first();
-                })->values()->all();
+                $po = collect($po)->map(function($q) use ($sales_contracts){
+
+                    if($q->cm_sales_contract_amend_id == $sales_contracts[$q->contract_id])
+                    {
+                        return $q;
+                    }
+                    return null;
+                })->filter()->values()->all();
             }
         }else{
             $po = DB::table('mr_purchase_order as po')
@@ -1852,7 +1863,7 @@ class ExportEntryController extends Controller
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code','sc.mr_buyer_b_id','material_group'
+                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code','sc.mr_buyer_b_id','po.material_group'
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -1870,7 +1881,7 @@ class ExportEntryController extends Controller
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code','o.cm_sales_contract_amend_id','material_group'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code','o.cm_sales_contract_amend_id','po.material_group'
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')

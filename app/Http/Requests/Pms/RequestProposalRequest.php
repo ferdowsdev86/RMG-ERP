@@ -26,12 +26,11 @@ class RequestProposalRequest extends FormRequest
     {
         return [
             'request_date' => ['required', 'date'],
-            'reference_no' => 'required|max:15|unique:request_proposals',
-
+            'reference_no' => 'required|max:15|unique:pms.request_proposals',
             "supplier_id"    => "required|array|min:1",
-            "supplier_id.*"  => "exists:suppliers,id",
+            "supplier_id.*"  => "exists:pms.suppliers,id",
             "product_id"    => "required|array|min:1",
-            "product_id.*"  => "exists:products,id",
+            "product_id.*"  => "exists:pms.products,id",
         ];
     }
 }

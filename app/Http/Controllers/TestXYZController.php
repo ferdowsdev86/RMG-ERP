@@ -695,7 +695,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 2;
+        $aunit = 1;
         $date = '2023-04-';
         $start = '01';
         $end = '02';

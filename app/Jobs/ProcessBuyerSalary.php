@@ -204,9 +204,15 @@ class ProcessBuyerSalary implements ShouldQueue
                             ->pluck('additional_flag');
                         $additionAmount = 0;
                         $perDGross = ($monthlySalary->gross/30);
+                        $perDayBasic = $monthlySalary->basic / 30;
+                        $monthDay = date($yearMonth.'-01');
+                        $fesPer = $perDGross;
+                        if($monthDay > date('Y-m-d', strtotime('2023-01-01'))){
+                            $fesPer = $perDayBasic;
+                        }
                         foreach ($addiAtt as $value) {
                             if($value == 2){
-                                $additionAmount += ($perDGross *2);
+                                $additionAmount += ($fesPer *2);
                             }elseif($value == 1){
                                 $additionAmount += $perDGross;
                             }

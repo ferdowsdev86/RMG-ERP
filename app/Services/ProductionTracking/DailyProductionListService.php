@@ -297,7 +297,7 @@ class DailyProductionListService extends BaseService
                                  'production_id'=> $dailyProduction->id,
                                  'po_id'=>$val['po_id'],
                                  'size_id'=>$val['mr_product_size_id'],
-                                 'po_qty'=>$val['po_qty'],
+                                 'po_qty'=>$val['po_qty']==null? 0 :$val['po_qty'],
                                  'qty'=> (int) $val['output_qty'],
                                  'created_by' => auth()->user()->id
                                   ]);
@@ -321,7 +321,7 @@ class DailyProductionListService extends BaseService
                     ],[
                     'po_id'=>$val['po_id'],
                     'size_id'=>$val['mr_product_size_id'],
-                    'po_qty'=>$val['po_qty'],
+                    'po_qty'=>$val['po_qty']==null? 0 :$val['po_qty'],
                     'qty'=>$val['output_qty'],
                     'updated_by' => auth()->user()->id
                      ]);

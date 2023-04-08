@@ -59,8 +59,8 @@
                                             {{item.vessel_booking.unit_id !=null? data.unit[item.vessel_booking.unit_id].hr_unit_short_name:''}}
                                         </template>
 
-                                        <template #item.po.po_delivery_country="{ item }">
-                                            {{item.po.po_delivery_country !=null? data.getCountry[item.po.po_delivery_country]:''}}
+                                        <template #item.po_delivery_country="{ item }">
+                                            {{item.po !=null? data.getCountry[item.po.po_delivery_country]:''}}
                                         </template>
                                         <!-- <template #item.country="{ item }">
                                         {{Object.values(item.country).toString()}}
@@ -540,7 +540,7 @@
                     },
                     {
                         text: "Country",
-                        value: "po.po_delivery_country",
+                        value: "po_delivery_country",
                         align: "center",
                         //   width: "20%",
                         filterable: true,

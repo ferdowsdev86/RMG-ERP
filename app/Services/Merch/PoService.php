@@ -429,15 +429,24 @@ class PoService
 
             $getCodeExp = array_filter(explode(' ', $getCodePregExp));
             $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 5), 5);
+
             // only number check
             $countryCheck = preg_replace("/[^0-9]/", "",$getCodeSplic[0]);
             if($countryCheck != "" && is_numeric($countryCheck)){
                 $getCodeExp = array_filter(explode(' ', $getCodePregExp));
                 $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 6), 6);
             }
+            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+                if (strpos($getCodePregExp, 'EA') !== false) {
+                    $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "EA"));
+                    $getCodeExp = array_filter(explode(' ', $getCodePregExp));
+                    array_pop($getCodeExp);
+                    $getCodeSplic[0] = end($getCodeExp);
+                    array_pop($getCodeExp);
+                }
+            }
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
-
             // get country id
             $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first() ?? '';
             if ($countryId == '') {

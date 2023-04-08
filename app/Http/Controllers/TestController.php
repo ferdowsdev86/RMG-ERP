@@ -69,7 +69,7 @@ class TestController extends Controller
     {
 
 
-        // return $this->makeHoliday();
+        // return $this->processLeftSalary();
         return '';
 
     }
@@ -116,7 +116,7 @@ class TestController extends Controller
             ->pluck('in_date','associate_id');
             
             //return $data;
-            // $data = ['19L107569N' => '2022-12-14'];
+            $data = ['22F502477O' => '2023-03-10'];
             // dd($data);
             $leave = DB::table('hr_leave')
              ->select('leave_ass_id', DB::raw('max(leave_to) as in_date'))

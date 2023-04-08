@@ -47,7 +47,11 @@ class OrderService
                     }
                 }
             }
-            
+            // check sent shipment schedule
+            $checkShipment = $this->checkShipmentSchedule($input['order_id'], $request->to_summary['agent_fob']);
+            if($checkShipment['type'] == 'error'){
+                return $checkShipment;
+            }
             // dd($input);
             // costing create or update
             $bomCosting = [];
@@ -603,5 +607,32 @@ class OrderService
             ->keyBy("cm_pi_details_id");
 
         return $data;
+    }
+
+    public function checkShipmentSchedule($ordId, $totalFob)
+    {
+        $data['type'] = 'error';
+        try {
+            $getPurchase = DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $ordId)
+                ->where('sent_commercial', 1)
+                ->exists();
+            if($getPurchase){
+                $getOther = DB::table('mr_order_bom_other_costing')
+                    ->select('agent_fob')
+                    ->where('mr_order_entry_order_id', $ordId)
+                    ->first();
+                if(number_format((float)$totalFob, 2) != number_format((float)$getOther->agent_fob, 2)){
+                    $data['message'] = "The total FOB cannot be revised, as the shipment schedule has already been sent!";
+                    return $data;
+                }
+            }
+            
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

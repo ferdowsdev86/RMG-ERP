@@ -73,10 +73,10 @@ class OrderCostingController extends Controller
                 ->whereIn('sup_id', $trimsSupplier)
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
-            $data['commercial_status'] = DB::table('mr_purchase_order')
-                ->where('mr_order_entry_order_id', $id)
-                ->where('sent_commercial', 1)
-                ->exists();
+            // $data['commercial_status'] = DB::table('mr_purchase_order')
+            //     ->where('mr_order_entry_order_id', $id)
+            //     ->where('sent_commercial', 1)
+            //     ->exists();
             return view('merch.order_costing.create', compact('data'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();

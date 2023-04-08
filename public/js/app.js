@@ -27304,7 +27304,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Country",
-        value: "po.po_delivery_country",
+        value: "po_delivery_country",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -157932,10 +157932,10 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(item.vessel_booking.unit_id != null ? _vm.data.unit[item.vessel_booking.unit_id].hr_unit_short_name : "") + "\n                                    ")];
       }
     }, {
-      key: "item.po.po_delivery_country",
+      key: "item.po_delivery_country",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_vm._v("\n                                        " + _vm._s(item.po.po_delivery_country != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
+        return [_vm._v("\n                                        " + _vm._s(item.po != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
       }
     }, {
       key: "item.booking_qty",

@@ -29,7 +29,6 @@ class ReportBuilderController extends Controller
 
     public function index(Request $request)
     {
-
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
@@ -50,6 +49,7 @@ class ReportBuilderController extends Controller
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
+
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -2391,234 +2391,234 @@ class ReportBuilderController extends Controller
                 ];
             });
 
-            $received = $oracleDB->table('EXPORT123')
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
-                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            $received = $oracleDB->table('EXPORT123_ERP_INT')
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt','EXPORT123_ERP_INT.invno',
+                DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                 )
-                ->whereNotNull('EXPORT123.vsl_sail')
-                ->whereNotNull('EXPORT123.rdt')
-                ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
+                ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                ->whereNotNull('EXPORT123_ERP_INT.rdt')
+                ->whereRaw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$start,$end])
                 ->get();
 
-            $transit_one = $oracleDB->table('EXPORT123')
-            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
-            DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-            DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            $transit_one = $oracleDB->table('EXPORT123_ERP_INT')
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+            'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt','EXPORT123_ERP_INT.invno',
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
             )
-            ->whereNotIn('EXPORT123.byr',['DBN'])
-            ->whereNotNull('EXPORT123.vsl_sail')
-            ->whereNull('EXPORT123.rdt')
-            ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start])
+            ->whereNotIn('EXPORT123_ERP_INT.byr',['DBN'])
+            ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+            ->whereNull('EXPORT123_ERP_INT.rdt')
+            ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start])
             ->get();
 
-            $transit_two = $oracleDB->table('EXPORT123')
-            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
-            DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-            DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            $transit_two = $oracleDB->table('EXPORT123_ERP_INT')
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+            'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt','EXPORT123_ERP_INT.invno',
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
             )
-            ->whereNotNull('EXPORT123.vsl_sail')
-            ->whereNull('EXPORT123.rdt')
-            ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$start,$end])
+            ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+            ->whereNull('EXPORT123_ERP_INT.rdt')
+            ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$start,$end])
             ->get();
 
 
@@ -2630,72 +2630,72 @@ class ReportBuilderController extends Controller
 
 
 
-            $expected = $oracleDB->table('EXPORT123')
-            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-            ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.dest','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-            'EXPORT123.vsl_sail','EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invdt','EXPORT123.invno',
-            DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-            DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            $expected = $oracleDB->table('EXPORT123_ERP_INT')
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.dest','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+            'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt','EXPORT123_ERP_INT.invno',
+            DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
             )
-            ->whereNotNull('EXPORT123.ex_fty')
-            ->whereNotNull('EXPORT123.invdt')
-            ->whereNull('EXPORT123.vsl_sail')
-            ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PAKISTAN'
-            OR EXPORT123.dest = 'BRAZIL'
-            OR EXPORT123.dest = 'EGYPT'
-            OR EXPORT123.dest = 'LEBANON'
-            OR EXPORT123.dest = 'MONACO'
-            OR EXPORT123.dest = 'CHINA'
-            OR EXPORT123.dest = 'ALGERIA'
-            OR EXPORT123.dest = 'UAE'
-            OR EXPORT123.dest = 'SAUDI ARABIA'
-            OR EXPORT123.dest = 'GUAM'
-            OR EXPORT123.dest = 'LYBIA'
-            OR EXPORT123.dest = 'SINGAPORE'
-            OR EXPORT123.dest = 'VIETNAM'
-            OR EXPORT123.dest = 'QATAR'
-            OR EXPORT123.dest = 'IRAQ'
-            ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-            OR EXPORT123.dest = 'TAIWAN'
-            OR EXPORT123.dest = 'INDIA'
-            OR EXPORT123.dest = 'PHILIPPINE'
-            OR EXPORT123.dest = 'SERBIA'
-            OR EXPORT123.dest = 'PERU'
-            OR EXPORT123.dest = 'KOREA'
-            OR EXPORT123.dest = 'CANADA'
-            ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$start,$end])
+            ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+            ->whereNotNull('EXPORT123_ERP_INT.invdt')
+            ->whereNull('EXPORT123_ERP_INT.vsl_sail')
+            ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$start,$end])
             ->get();
             $oracle_po_orders = collect($received)->merge($transit);
             $oracle_po_orders = collect($oracle_po_orders)->merge($expected);
@@ -2776,8 +2776,8 @@ class ReportBuilderController extends Controller
                 WHERE A.MBM_ORDER = B.MBM_ORDER
                 MINUS
             select EXPORT01B.PO_CODE
-                from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
-                and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
+                from EXPORT01B left join EXPORT123_ERP_INT on EXPORT123_ERP_INT.FNO = EXPORT01B.FNO and EXPORT123_ERP_INT.INVNO = EXPORT01B.INVNO
+                and EXPORT123_ERP_INT.INVDT = EXPORT01B.INVDT where (EXPORT123_ERP_INT.RDT >= '01-JAN-22' or EXPORT123_ERP_INT.VSL_SAIL >= '01-JAN-22' or EXPORT123_ERP_INT.EX_FTY >= '01-JAN-22')
                 )
             ")))->pluck('po_code')->all();
 
@@ -2913,70 +2913,70 @@ class ReportBuilderController extends Controller
             {
                 $received = json_decode($bf_data->received);
             }else{
-                $received = $oracleDB->table('EXPORT123')
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
-                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+                $received = $oracleDB->table('EXPORT123_ERP_INT')
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram AS value','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                 )
-                ->whereNotNull('EXPORT123.vsl_sail')
-                ->whereNotNull('EXPORT123.rdt')
-                ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+                ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                ->whereNotNull('EXPORT123_ERP_INT.rdt')
+                ->whereRaw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
             }
 
             if(auth()->user()->canany(['B&F Report PO Details'])){
-                $received_po = $oracleDB->table('EXPORT123')
+                $received_po = $oracleDB->table('EXPORT123_ERP_INT')
                 ->leftJoin('EXPORT01B', function($q) {
-                    $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                      ->on('EXPORT01B.invno','EXPORT123.invno' )
-                      ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                    $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+                      ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+                      ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
                 })
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.ram AS value','EXPORT123.bsd','EXPORT123.rdt',
-               'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno','EXPORT01B.po_code',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123.rdt,'yyyy-mm-dd') AS expected_dt"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram AS value','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+               'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno','EXPORT01B.po_code',
+                DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
                 'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                 )
-                ->whereNotNull('EXPORT123.vsl_sail')
-                ->whereNotNull('EXPORT123.rdt')
-                // ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
-                ->whereRaw("to_char(EXPORT123.rdt,'yyyy-mm-dd') <= ?",[$to_date])
+                ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                ->whereNotNull('EXPORT123_ERP_INT.rdt')
+                // ->whereRaw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') BETWEEN ? AND ?",[$from_date,$to_date])
+                ->whereRaw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') <= ?",[$to_date])
                 ->get();
             }else{
                 $received_po = [];
@@ -2994,202 +2994,202 @@ class ReportBuilderController extends Controller
                     $transit_po = [];
                 }
             }else{
-                $transit = $oracleDB->table('EXPORT123')
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                                DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+                $transit = $oracleDB->table('EXPORT123_ERP_INT')
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                 )
-                ->whereNotNull('EXPORT123.vsl_sail')
-                ->whereNull('EXPORT123.rdt')
-                ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
+                ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                ->whereNull('EXPORT123_ERP_INT.rdt')
+                ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
                 if(auth()->user()->canany(['B&F Report PO Details'])){
-                    $transit_po = $oracleDB->table('EXPORT123')
+                    $transit_po = $oracleDB->table('EXPORT123_ERP_INT')
                     ->leftJoin('EXPORT01B', function($q) {
-                        $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                        ->on('EXPORT01B.invno','EXPORT123.invno' )
-                        ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                        $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+                        ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+                        ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
                     })
-                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                    DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                    DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                    ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                    'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                    DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                    DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                    DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                    DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
                     'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                     )
-                    ->whereNotNull('EXPORT123.vsl_sail')
-                    ->whereNull('EXPORT123.rdt')
-                    ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                    ->whereNull('EXPORT123_ERP_INT.rdt')
+                    ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->get();
                 }else{
                     $transit_po = [];
@@ -3214,204 +3214,204 @@ class ReportBuilderController extends Controller
                         $transit_two_po = [];
                     }
                 }else{
-                    $transit_two = $oracleDB->table('EXPORT123')
-                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                    DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                    DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+                    $transit_two = $oracleDB->table('EXPORT123_ERP_INT')
+                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                    ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                    'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                    DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                    DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                    DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                    DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                     )
-                    ->whereNotIn('EXPORT123.byr',['DBN'])
-                    ->whereNotNull('EXPORT123.vsl_sail')
-                    ->whereNull('EXPORT123.rdt')
-                    ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PAKISTAN'
-                        OR EXPORT123.dest = 'BRAZIL'
-                        OR EXPORT123.dest = 'EGYPT'
-                        OR EXPORT123.dest = 'LEBANON'
-                        OR EXPORT123.dest = 'MONACO'
-                        OR EXPORT123.dest = 'CHINA'
-                        OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UAE'
-                        OR EXPORT123.dest = 'SAUDI ARABIA'
-                        OR EXPORT123.dest = 'GUAM'
-                        OR EXPORT123.dest = 'LYBIA'
-                        OR EXPORT123.dest = 'SINGAPORE'
-                        OR EXPORT123.dest = 'VIETNAM'
-                        OR EXPORT123.dest = 'QATAR'
-                        OR EXPORT123.dest = 'IRAQ'
-                        ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                        WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                        OR EXPORT123.dest = 'TAIWAN'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PHILIPPINE'
-                        OR EXPORT123.dest = 'SERBIA'
-                        OR EXPORT123.dest = 'PERU'
-                        OR EXPORT123.dest = 'KOREA'
-                        OR EXPORT123.dest = 'CANADA'
-                        ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
+                    ->whereNotIn('EXPORT123_ERP_INT.byr',['DBN'])
+                    ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                    ->whereNull('EXPORT123_ERP_INT.rdt')
+                    ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                        OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                        OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                        OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                        OR EXPORT123_ERP_INT.dest = 'MONACO'
+                        OR EXPORT123_ERP_INT.dest = 'CHINA'
+                        OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                        OR EXPORT123_ERP_INT.dest = 'UAE'
+                        OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                        OR EXPORT123_ERP_INT.dest = 'GUAM'
+                        OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                        OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                        OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                        OR EXPORT123_ERP_INT.dest = 'QATAR'
+                        OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                        ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                        WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                        OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                        OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                        OR EXPORT123_ERP_INT.dest = 'PERU'
+                        OR EXPORT123_ERP_INT.dest = 'KOREA'
+                        OR EXPORT123_ERP_INT.dest = 'CANADA'
+                        ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                        ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                     ->get();
                     if(auth()->user()->canany(['B&F Report PO Details'])){
-                        $transit_two_po = $oracleDB->table('EXPORT123')
+                        $transit_two_po = $oracleDB->table('EXPORT123_ERP_INT')
                         ->leftJoin('EXPORT01B', function($q) {
-                            $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                            ->on('EXPORT01B.invno','EXPORT123.invno' )
-                            ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                            $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+                            ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+                            ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
                         })
-                        ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                        ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                        'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                        DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                        DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                        DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PAKISTAN'
-                        OR EXPORT123.dest = 'BRAZIL'
-                        OR EXPORT123.dest = 'EGYPT'
-                        OR EXPORT123.dest = 'LEBANON'
-                        OR EXPORT123.dest = 'MONACO'
-                        OR EXPORT123.dest = 'CHINA'
-                        OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UAE'
-                        OR EXPORT123.dest = 'SAUDI ARABIA'
-                        OR EXPORT123.dest = 'GUAM'
-                        OR EXPORT123.dest = 'LYBIA'
-                        OR EXPORT123.dest = 'SINGAPORE'
-                        OR EXPORT123.dest = 'VIETNAM'
-                        OR EXPORT123.dest = 'QATAR'
-                        OR EXPORT123.dest = 'IRAQ'
-                        ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                        WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                        OR EXPORT123.dest = 'TAIWAN'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PHILIPPINE'
-                        OR EXPORT123.dest = 'SERBIA'
-                        OR EXPORT123.dest = 'PERU'
-                        OR EXPORT123.dest = 'KOREA'
-                        OR EXPORT123.dest = 'CANADA'
-                        ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                                       DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PAKISTAN'
-                        OR EXPORT123.dest = 'BRAZIL'
-                        OR EXPORT123.dest = 'EGYPT'
-                        OR EXPORT123.dest = 'LEBANON'
-                        OR EXPORT123.dest = 'MONACO'
-                        OR EXPORT123.dest = 'CHINA'
-                        OR EXPORT123.dest = 'ALGERIA'
-                        OR EXPORT123.dest = 'UAE'
-                        OR EXPORT123.dest = 'SAUDI ARABIA'
-                        OR EXPORT123.dest = 'GUAM'
-                        OR EXPORT123.dest = 'LYBIA'
-                        OR EXPORT123.dest = 'SINGAPORE'
-                        OR EXPORT123.dest = 'VIETNAM'
-                        OR EXPORT123.dest = 'QATAR'
-                        OR EXPORT123.dest = 'IRAQ'
-                        ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                        WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                        OR EXPORT123.dest = 'TAIWAN'
-                        OR EXPORT123.dest = 'INDIA'
-                        OR EXPORT123.dest = 'PHILIPPINE'
-                        OR EXPORT123.dest = 'SERBIA'
-                        OR EXPORT123.dest = 'PERU'
-                        OR EXPORT123.dest = 'KOREA'
-                        OR EXPORT123.dest = 'CANADA'
-                        ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
-                        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                        ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                        ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                        'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                        DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                        DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                        DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                        OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                        OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                        OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                        OR EXPORT123_ERP_INT.dest = 'MONACO'
+                        OR EXPORT123_ERP_INT.dest = 'CHINA'
+                        OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                        OR EXPORT123_ERP_INT.dest = 'UAE'
+                        OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                        OR EXPORT123_ERP_INT.dest = 'GUAM'
+                        OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                        OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                        OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                        OR EXPORT123_ERP_INT.dest = 'QATAR'
+                        OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                        ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                        WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                        OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                        OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                        OR EXPORT123_ERP_INT.dest = 'PERU'
+                        OR EXPORT123_ERP_INT.dest = 'KOREA'
+                        OR EXPORT123_ERP_INT.dest = 'CANADA'
+                        ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                        ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                                       DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                        OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                        OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                        OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                        OR EXPORT123_ERP_INT.dest = 'MONACO'
+                        OR EXPORT123_ERP_INT.dest = 'CHINA'
+                        OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                        OR EXPORT123_ERP_INT.dest = 'UAE'
+                        OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                        OR EXPORT123_ERP_INT.dest = 'GUAM'
+                        OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                        OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                        OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                        OR EXPORT123_ERP_INT.dest = 'QATAR'
+                        OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                        ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                        WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                        OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                        OR EXPORT123_ERP_INT.dest = 'INDIA'
+                        OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                        OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                        OR EXPORT123_ERP_INT.dest = 'PERU'
+                        OR EXPORT123_ERP_INT.dest = 'KOREA'
+                        OR EXPORT123_ERP_INT.dest = 'CANADA'
+                        ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                        ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as exp_fty_date"),
+                        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
                         'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                         )
-                        ->whereNotIn('EXPORT123.byr',['DBN'])
-                        ->whereNotNull('EXPORT123.vsl_sail')
-                        ->whereNull('EXPORT123.rdt')
-                        ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                            OR EXPORT123.dest = 'INDIA'
-                            OR EXPORT123.dest = 'PAKISTAN'
-                            OR EXPORT123.dest = 'BRAZIL'
-                            OR EXPORT123.dest = 'EGYPT'
-                            OR EXPORT123.dest = 'LEBANON'
-                            OR EXPORT123.dest = 'MONACO'
-                            OR EXPORT123.dest = 'CHINA'
-                            OR EXPORT123.dest = 'ALGERIA'
-                            OR EXPORT123.dest = 'UAE'
-                            OR EXPORT123.dest = 'SAUDI ARABIA'
-                            OR EXPORT123.dest = 'GUAM'
-                            OR EXPORT123.dest = 'LYBIA'
-                            OR EXPORT123.dest = 'SINGAPORE'
-                            OR EXPORT123.dest = 'VIETNAM'
-                            OR EXPORT123.dest = 'QATAR'
-                            OR EXPORT123.dest = 'IRAQ'
-                            ) THEN to_char(EXPORT123.vsl_sail + 90,'yyyy-mm-dd')
-                            WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                            OR EXPORT123.dest = 'TAIWAN'
-                            OR EXPORT123.dest = 'INDIA'
-                            OR EXPORT123.dest = 'PHILIPPINE'
-                            OR EXPORT123.dest = 'SERBIA'
-                            OR EXPORT123.dest = 'PERU'
-                            OR EXPORT123.dest = 'KOREA'
-                            OR EXPORT123.dest = 'CANADA'
-                            ) THEN to_char(LAST_DAY(EXPORT123.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
+                        ->whereNotIn('EXPORT123_ERP_INT.byr',['DBN'])
+                        ->whereNotNull('EXPORT123_ERP_INT.vsl_sail')
+                        ->whereNull('EXPORT123_ERP_INT.rdt')
+                        ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                            OR EXPORT123_ERP_INT.dest = 'INDIA'
+                            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                            OR EXPORT123_ERP_INT.dest = 'MONACO'
+                            OR EXPORT123_ERP_INT.dest = 'CHINA'
+                            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                            OR EXPORT123_ERP_INT.dest = 'UAE'
+                            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                            OR EXPORT123_ERP_INT.dest = 'GUAM'
+                            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                            OR EXPORT123_ERP_INT.dest = 'QATAR'
+                            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                            ) THEN to_char(EXPORT123_ERP_INT.vsl_sail + 90,'yyyy-mm-dd')
+                            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                            OR EXPORT123_ERP_INT.dest = 'INDIA'
+                            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                            OR EXPORT123_ERP_INT.dest = 'PERU'
+                            OR EXPORT123_ERP_INT.dest = 'KOREA'
+                            OR EXPORT123_ERP_INT.dest = 'CANADA'
+                            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
+                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
                         ->get();
                     }else{
                         $transit_two_po = [];
@@ -3431,150 +3431,150 @@ class ReportBuilderController extends Controller
                     $expected_po = [];
                 }
             }else{
-                $expected = $oracleDB->table('EXPORT123')
-                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+                $expected = $oracleDB->table('EXPORT123_ERP_INT')
+                ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+                DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
                 )
-                ->whereNotNull('EXPORT123.ex_fty')
-                ->whereNotNull('EXPORT123.invdt')
-                ->whereNull('EXPORT123.vsl_sail')
-                ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PAKISTAN'
-                OR EXPORT123.dest = 'BRAZIL'
-                OR EXPORT123.dest = 'EGYPT'
-                OR EXPORT123.dest = 'LEBANON'
-                OR EXPORT123.dest = 'MONACO'
-                OR EXPORT123.dest = 'CHINA'
-                OR EXPORT123.dest = 'ALGERIA'
-                OR EXPORT123.dest = 'UAE'
-                OR EXPORT123.dest = 'SAUDI ARABIA'
-                OR EXPORT123.dest = 'GUAM'
-                OR EXPORT123.dest = 'LYBIA'
-                OR EXPORT123.dest = 'SINGAPORE'
-                OR EXPORT123.dest = 'VIETNAM'
-                OR EXPORT123.dest = 'QATAR'
-                OR EXPORT123.dest = 'IRAQ'
-                ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                OR EXPORT123.dest = 'TAIWAN'
-                OR EXPORT123.dest = 'INDIA'
-                OR EXPORT123.dest = 'PHILIPPINE'
-                OR EXPORT123.dest = 'SERBIA'
-                OR EXPORT123.dest = 'PERU'
-                OR EXPORT123.dest = 'KOREA'
-                OR EXPORT123.dest = 'CANADA'
-                ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
+                ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+                ->whereNotNull('EXPORT123_ERP_INT.invdt')
+                ->whereNull('EXPORT123_ERP_INT.vsl_sail')
+                ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                OR EXPORT123_ERP_INT.dest = 'MONACO'
+                OR EXPORT123_ERP_INT.dest = 'CHINA'
+                OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                OR EXPORT123_ERP_INT.dest = 'UAE'
+                OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                OR EXPORT123_ERP_INT.dest = 'GUAM'
+                OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                OR EXPORT123_ERP_INT.dest = 'QATAR'
+                OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                OR EXPORT123_ERP_INT.dest = 'INDIA'
+                OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                OR EXPORT123_ERP_INT.dest = 'PERU'
+                OR EXPORT123_ERP_INT.dest = 'KOREA'
+                OR EXPORT123_ERP_INT.dest = 'CANADA'
+                ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->get();
                 if(auth()->user()->canany(['B&F Report PO Details'])){
-                    $expected_po = $oracleDB->table('EXPORT123')
+                    $expected_po = $oracleDB->table('EXPORT123_ERP_INT')
                     ->leftJoin('EXPORT01B', function($q) {
-                        $q->on('EXPORT01B.fno', 'EXPORT123.fno')
-                        ->on('EXPORT01B.invno','EXPORT123.invno' )
-                        ->on('EXPORT01B.invdt', 'EXPORT123.invdt');
+                        $q->on('EXPORT01B.fno', 'EXPORT123_ERP_INT.fno')
+                        ->on('EXPORT01B.invno','EXPORT123_ERP_INT.invno' )
+                        ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
                     })
-                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                    ->select('EXPORT123.fno','EXPORT123.bnk','EXPORT123.value','EXPORT123.ram','EXPORT123.bsd','EXPORT123.rdt',
-                    'EXPORT123.ex_fty','EXPORT123.REMRKS','EXPORT123.byr','EXPORT123.invno',
-                    DB::raw("to_char(EXPORT123.invdt,'yyyy-mm-dd') AS invdt"),
-                    DB::raw("to_char(EXPORT123.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
-                    DB::raw("to_char(EXPORT123.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
-                    DB::raw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
-                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123.fno, '_'), EXPORT123.invno), '_'),to_char(EXPORT123.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
+                    ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+                    ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                    'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
+                    DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
+                    DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
+                    DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+                    DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt"),
                     'EXPORT01B.exqty AS qty','EXPORT01B.upx',DB::raw("EXPORT01B.exqty * EXPORT01B.upx AS po_value"),'EXPORT01B.br4','EXPORT01B.febric_code','EXPORT01B.mbm_order'
                     )
-                    ->whereNotNull('EXPORT123.ex_fty')
-                    ->whereNotNull('EXPORT123.invdt')
-                    ->whereNull('EXPORT123.vsl_sail')
-                    ->whereRaw("(CASE WHEN EXPORT123.byr = 'LVI' AND (EXPORT123.dest = 'TURKEY'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PAKISTAN'
-                    OR EXPORT123.dest = 'BRAZIL'
-                    OR EXPORT123.dest = 'EGYPT'
-                    OR EXPORT123.dest = 'LEBANON'
-                    OR EXPORT123.dest = 'MONACO'
-                    OR EXPORT123.dest = 'CHINA'
-                    OR EXPORT123.dest = 'ALGERIA'
-                    OR EXPORT123.dest = 'UAE'
-                    OR EXPORT123.dest = 'SAUDI ARABIA'
-                    OR EXPORT123.dest = 'GUAM'
-                    OR EXPORT123.dest = 'LYBIA'
-                    OR EXPORT123.dest = 'SINGAPORE'
-                    OR EXPORT123.dest = 'VIETNAM'
-                    OR EXPORT123.dest = 'QATAR'
-                    OR EXPORT123.dest = 'IRAQ'
-                    ) THEN to_char(EXPORT123.ex_fty + 90,'yyyy-mm-dd')
-                    WHEN EXPORT123.byr = 'HNM' AND (EXPORT123.dest = 'CHILE'
-                    OR EXPORT123.dest = 'TAIWAN'
-                    OR EXPORT123.dest = 'INDIA'
-                    OR EXPORT123.dest = 'PHILIPPINE'
-                    OR EXPORT123.dest = 'SERBIA'
-                    OR EXPORT123.dest = 'PERU'
-                    OR EXPORT123.dest = 'KOREA'
-                    OR EXPORT123.dest = 'CANADA'
-                    ) THEN to_char(LAST_DAY(EXPORT123.ex_fty + 63),'yyyy-mm-dd')
-                    ELSE to_char(EXPORT123.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
+                    ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+                    ->whereNotNull('EXPORT123_ERP_INT.invdt')
+                    ->whereNull('EXPORT123_ERP_INT.vsl_sail')
+                    ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+                    OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+                    OR EXPORT123_ERP_INT.dest = 'EGYPT'
+                    OR EXPORT123_ERP_INT.dest = 'LEBANON'
+                    OR EXPORT123_ERP_INT.dest = 'MONACO'
+                    OR EXPORT123_ERP_INT.dest = 'CHINA'
+                    OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+                    OR EXPORT123_ERP_INT.dest = 'UAE'
+                    OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+                    OR EXPORT123_ERP_INT.dest = 'GUAM'
+                    OR EXPORT123_ERP_INT.dest = 'LYBIA'
+                    OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+                    OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+                    OR EXPORT123_ERP_INT.dest = 'QATAR'
+                    OR EXPORT123_ERP_INT.dest = 'IRAQ'
+                    ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+                    WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+                    OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+                    OR EXPORT123_ERP_INT.dest = 'INDIA'
+                    OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+                    OR EXPORT123_ERP_INT.dest = 'SERBIA'
+                    OR EXPORT123_ERP_INT.dest = 'PERU'
+                    OR EXPORT123_ERP_INT.dest = 'KOREA'
+                    OR EXPORT123_ERP_INT.dest = 'CANADA'
+                    ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+                    ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$from_date,$to_date])
                     ->get();
                 }else{
                     $expected_po = [];
@@ -3663,8 +3663,8 @@ class ReportBuilderController extends Controller
                 WHERE A.MBM_ORDER = B.MBM_ORDER
                 MINUS
             select EXPORT01B.PO_CODE
-                from EXPORT01B left join EXPORT123 on EXPORT123.FNO = EXPORT01B.FNO and EXPORT123.INVNO = EXPORT01B.INVNO
-                and EXPORT123.INVDT = EXPORT01B.INVDT where (EXPORT123.RDT >= '01-JAN-22' or EXPORT123.VSL_SAIL >= '01-JAN-22' or EXPORT123.EX_FTY >= '01-JAN-22')
+                from EXPORT01B left join EXPORT123_ERP_INT on EXPORT123_ERP_INT.FNO = EXPORT01B.FNO and EXPORT123_ERP_INT.INVNO = EXPORT01B.INVNO
+                and EXPORT123_ERP_INT.INVDT = EXPORT01B.INVDT where (EXPORT123_ERP_INT.RDT >= '01-JAN-22' or EXPORT123_ERP_INT.VSL_SAIL >= '01-JAN-22' or EXPORT123_ERP_INT.EX_FTY >= '01-JAN-22')
                 )
             ")))->pluck('po_code')->all();
 

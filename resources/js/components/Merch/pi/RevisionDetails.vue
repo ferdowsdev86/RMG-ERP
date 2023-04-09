@@ -424,11 +424,12 @@
 
                     let self = this;
                     let formData = new FormData();
+                    if(this.inputField.files !== null){
+                        for (var i = 0; i < this.inputField.files.length; i++) {
+                            let file = this.inputField.files[i];
 
-                    for (var i = 0; i < this.inputField.files.length; i++) {
-                        let file = this.inputField.files[i];
-
-                        formData.append("files[" + i + "]", file);
+                            formData.append("files[" + i + "]", file);
+                        }
                     }
                     formData.append(
                         "getdata",

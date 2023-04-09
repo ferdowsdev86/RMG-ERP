@@ -59053,9 +59053,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $('.app-loader').show();
         var self = this;
         var formData = new FormData();
-        for (var i = 0; i < this.inputField.files.length; i++) {
-          var file = this.inputField.files[i];
-          formData.append("files[" + i + "]", file);
+        if (this.inputField.files !== null) {
+          for (var i = 0; i < this.inputField.files.length; i++) {
+            var file = this.inputField.files[i];
+            formData.append("files[" + i + "]", file);
+          }
         }
         formData.append("getdata", JSON.stringify(this.getdata));
         axios.post(this.url + '/commercial/import/pi-revision', formData, {

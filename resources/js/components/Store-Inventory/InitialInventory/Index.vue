@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-12">
-                    <app-datatable :options="options"/>
+                    <app-datatable :options="options" />
                 </div>
                 <v-app>
                     <!-- start pi modal -->
@@ -11,7 +11,7 @@
                         <v-card>
                             <v-card-title class="modal-card-title" style="padding: 2px 24px 2px !important;">
                                 <div class="d-flex justify-content-between"
-                                     style="align-items: center; padding-bottom: 2px; width: 100%; font-family: 'Times New Roman', serif;">
+                                    style="align-items: center; padding-bottom: 2px; width: 100%; font-family: 'Times New Roman', serif;">
                                     <h3 style="color: #25a7b5; font-weight: bold; font-family: 'Times New Roman', serif;">
                                         Initial Inventory
                                     </h3>
@@ -23,141 +23,139 @@
                                     <div class="row border">
                                         <div class="col-12">
                                             <table class="table table-sm table-bordered table-hover"
-                                                   style="display: table; margin-bottom: 0rem;">
+                                                style="display: table; margin-bottom: 0rem;">
                                                 <thead></thead>
                                                 <tbody>
-                                                <tr>
-                                                    <th scope="col">
-                                                        Invoice No
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.inv_no }}
-                                                    </td>
-                                                    <th scope="col">
-                                                        Gate In No
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.gate_in_code }}
-                                                    </td>
-                                                    <th scope="col">
-                                                        Challan No
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.challan_no }}
-                                                    </td>
-                                                </tr>
-                                                <tr>
+                                                    <tr>
+                                                        <th scope="col">
+                                                            Invoice No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.inv_no }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Gate In No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.gate_in_code }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Challan No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.challan_no }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
 
-                                                    <th scope="col">
-                                                        PKG Qty
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.package }}
-                                                    </td>
-                                                    <th scope="col">
-                                                        PKG Uom
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.pkg_uom }}
-                                                    </td>
-                                                    <th scope="col">
-                                                        Value
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.pkg_value }}
-                                                    </td>
-                                                </tr>
-                                                <tr>
+                                                        <th scope="col">
+                                                            PKG Qty
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.package }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            PKG Uom
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.pkg_uom }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Value
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.pkg_value }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
 
-                                                    <th scope="col">
-                                                        Ship Mode
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.shipping_mode_name }}
-                                                    </td>
-                                                    <th scope="col">
-                                                        BL No
-                                                    </th>
-                                                    <td>
-                                                        {{ fields.transp_doc_no1 }}
-                                                    </td>
-                                                </tr>
+                                                        <th scope="col">
+                                                            Ship Mode
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.shipping_mode_name }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            BL No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.transp_doc_no1 }}
+                                                        </td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                         </div>
                                         <div class="col-12">
                                             <div class="w-100 table-responsive" style="max-height: 385px;">
                                                 <table class="table table-sm table-bordered table-hover"
-                                                       style="display: table; margin-bottom: 0rem;">
+                                                    style="display: table; margin-bottom: 0rem;">
                                                     <thead>
-                                                    <tr class="sticky-top" style="background: aliceblue;">
-                                                        <th scope="col" class="text-center">
-                                                            PI NO
-                                                        </th>
-                                                        <th scope="col" class="text-center">
-                                                            Item
-                                                        </th>
-                                                        <th scope="col" class="text-center">
-                                                            Color
-                                                        </th>
-                                                        <th scope="col" class="text-center">
-                                                            Article
-                                                        </th>
-                                                        <th scope="col" class="text-center">
-                                                            Challan Qty
-                                                        </th>
-                                                        <th scope="col" class="text-center" style="width:120px;"
-                                                            v-if="parseInt(fields.mr_cat_id) === 1">
-                                                            Receive Qty
-                                                        </th>
-                                                        <th scope="col" class="text-center" style="width: 105px;"
-                                                            v-if="parseInt(fields.mr_cat_id) === 1">
-                                                            Width
-                                                        </th>
-                                                        <th scope="col" class="text-center">
-                                                            UOM
-                                                        </th>
-                                                        <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col"
-                                                            class="text-center" style="width: 105px;">
-                                                            Roll Qty
-                                                        </th>
-                                                        <th scope="col" style="width: 105px;" class="text-center"
-                                                            v-else>
-                                                            Qty
-                                                        </th>
-                                                    </tr>
+                                                        <tr class="sticky-top" style="background: aliceblue;">
+                                                            <th scope="col" class="text-center">
+                                                                PI NO
+                                                            </th>
+                                                            <th scope="col" class="text-center">
+                                                                Item
+                                                            </th>
+                                                            <th scope="col" class="text-center">
+                                                                Color
+                                                            </th>
+                                                            <th scope="col" class="text-center">
+                                                                Article
+                                                            </th>
+                                                            <th scope="col" class="text-center">
+                                                                Challan Qty
+                                                            </th>
+                                                            <th scope="col" class="text-center" style="width:120px;"
+                                                                v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                Receive Qty
+                                                            </th>
+                                                            <th scope="col" class="text-center" style="width: 105px;"
+                                                                v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                Width
+                                                            </th>
+                                                            <th scope="col" class="text-center">
+                                                                UOM
+                                                            </th>
+                                                            <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col"
+                                                                class="text-center" style="width: 105px;">
+                                                                Roll Qty
+                                                            </th>
+                                                            <th scope="col" style="width: 105px;" class="text-center"
+                                                                v-else>
+                                                                Qty
+                                                            </th>
+                                                        </tr>
                                                     </thead>
                                                     <tbody>
 
-                                                    <tr v-for="(item, j) in fields.pi_data" :key="j">
-                                                        <td class="text-center">{{ item.pi_no }}</td>
-                                                        <td class="text-center">{{ item.item_name }}</td>
-                                                        <td class="text-center"> {{ item.clr_name }}</td>
-                                                        <td class="text-center"> {{ item.article_name }}</td>
-                                                        <td class="text-center"> {{ item.qty }}</td>
-                                                        <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
-                                                            v-if="parseInt(fields.mr_cat_id) === 1">
-                                                            <input type="text" v-model="item.act_qty"
-                                                                   class="form-control text-center bg-white"
-                                                                   autocomplete="off"
-                                                                   style="text-align: center;width:120px;"
-                                                            />
-                                                        </td>
-                                                        <td :class="item.cutable_witdh ? 'table-warning' : 'table-danger'"
-                                                            v-if="parseInt(fields.mr_cat_id) === 1">
-                                                            <input type="number" v-model="item.cutable_witdh"
-                                                                   class="form-control text-center bg-white" id="width"
-                                                                   style="text-align: center;"/>
-                                                        </td>
-                                                        <td class="text-center">{{ item.pi_uom }}</td>
-                                                        <td :class="item.receive_qty ? 'table-warning' : 'table-danger'">
-                                                            <input type="text" v-model="item.receive_qty"
-                                                                   class="form-control text-center bg-white"
-                                                                   autocomplete="off"
-                                                                   style="text-align: center;"
-                                                            />
-                                                        </td>
-                                                    </tr>
+                                                        <tr v-for="(item, j) in fields.pi_data" :key="j">
+                                                            <td class="text-center">{{ item.pi_no }}</td>
+                                                            <td class="text-center">{{ item.item_name }}</td>
+                                                            <td class="text-center"> {{ item.clr_name }}</td>
+                                                            <td class="text-center"> {{ item.article_name }}</td>
+                                                            <td class="text-center"> {{ item.qty }}</td>
+                                                            <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
+                                                                v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                <input type="text" v-model="item.act_qty"
+                                                                    class="form-control text-center bg-white"
+                                                                    autocomplete="off"
+                                                                    style="text-align: center;width:120px;" />
+                                                            </td>
+                                                            <td :class="item.cutable_witdh ? 'table-warning' : 'table-danger'"
+                                                                v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                <input type="number" v-model="item.cutable_witdh"
+                                                                    class="form-control text-center bg-white" id="width"
+                                                                    style="text-align: center;" />
+                                                            </td>
+                                                            <td class="text-center">{{ item.pi_uom }}</td>
+                                                            <td
+                                                                :class="item.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                <input type="text" v-model="item.receive_qty"
+                                                                    class="form-control text-center bg-white"
+                                                                    autocomplete="off" style="text-align: center;" />
+                                                            </td>
+                                                        </tr>
 
                                                     </tbody>
                                                 </table>
@@ -166,15 +164,11 @@
                                     </div>
 
                                     <div class="row" style="justify-content: space-around;">
-                                        <div
-                                            class="col-4"
-                                            v-for="(
-                                            file, file_key
-                                        ) in fields.files"
-                                            :key="file_key"
-                                        >
+                                        <div class="col-4" v-for="(
+                                                                                file, file_key
+                                                                            ) in fields.files" :key="file_key">
                                             <img class="" :src="url + file.file" alt="Image Not Found"
-                                                 style="max-height: 150px;"/>
+                                                style="max-height: 150px;" />
                                         </div>
                                     </div>
                                 </v-container>
@@ -192,12 +186,289 @@
                         </v-card>
                     </v-dialog>
                     <!-- end pi modal -->
+
+                    <!-- start item, color and article modal -->
+                    <v-dialog v-model="fab_dialog" persistent max-width="800px">
+                        <v-card>
+                            <v-card-title class="modal-card-title" style="padding: 2px 24px 2px !important;">
+                                <div class="d-flex justify-content-between"
+                                    style="align-items: center; padding-bottom: 2px; width: 100%; font-family: 'Times New Roman', serif;">
+                                    <h3 style="color: #25a7b5; font-weight: bold; font-family: 'Times New Roman', serif;">
+                                        Initial Inventory
+                                    </h3>
+                                </div>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container class="px-0">
+                                    <div class="row border">
+                                        <div class="col-12">
+                                            <table class="table table-sm table-bordered table-hover"
+                                                style="display: table; margin-bottom: 0rem;">
+                                                <thead></thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <th scope="col">
+                                                            Invoice No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.inv_no }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Gate In No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.gate_in_code }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Challan No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.challan_no }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+
+                                                        <th scope="col">
+                                                            PKG Qty
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.package }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            PKG Uom
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.pkg_uom }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            Value
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.pkg_value }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+
+                                                        <th scope="col">
+                                                            Ship Mode
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.shipping_mode_name }}
+                                                        </td>
+                                                        <th scope="col">
+                                                            BL No
+                                                        </th>
+                                                        <td>
+                                                            {{ fields.transp_doc_no1 }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-12">
+                                            <ul class="nav nav-pills mb-3 pl-0" id="pills-tab" role="tablist">
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link active" id="pills-color-wise-tab"
+                                                        data-toggle="pill" data-target="#pills-color-wise" type="button"
+                                                        role="tab" aria-controls="pills-color-wise" aria-selected="false"
+                                                        @click="fields.pi_or_color_wise = 'color_wise'">Color Wise</button>
+                                                </li>
+                                                <li class="nav-item" role="presentation">
+                                                    <button class="nav-link " id="pills-pi-tab" data-toggle="pill"
+                                                        data-target="#pills-pi" type="button" role="tab"
+                                                        aria-controls="pills-pi" aria-selected="true"
+                                                        @click="fields.pi_or_color_wise = 'pi_wise'">PI Wise</button>
+                                                </li>
+                                            </ul>
+                                            <div class="tab-content" id="pills-tabContent">
+                                                <div class="tab-pane fade show active" id="pills-color-wise" role="tabpanel"
+                                                    aria-labelledby="pills-color-wise-tab">
+                                                    <div class="w-100 table-responsive" style="max-height: 385px;">
+                                                        <table class="table table-sm table-bordered table-hover"
+                                                            style="display: table; margin-bottom: 0rem;">
+                                                            <thead>
+                                                                <tr class="sticky-top" style="background: aliceblue;">
+                                                                    <th scope="col" class="text-center">
+                                                                        Item
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Color
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Article
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Challan Qty
+                                                                    </th>
+                                                                    <th scope="col" class="text-center" style="width:120px;"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        Receive Qty
+                                                                    </th>
+                                                                    <th scope="col" class="text-center"
+                                                                        style="width: 105px;"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        Width
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        UOM
+                                                                    </th>
+                                                                    <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col"
+                                                                        class="text-center" style="width: 105px;">
+                                                                        Roll Qty
+                                                                    </th>
+                                                                    <th scope="col" style="width: 105px;"
+                                                                        class="text-center" v-else>
+                                                                        Qty
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+
+                                                                <tr v-for="(item, j) in fields.item_color_article_data"
+                                                                    :key="j">
+                                                                    <td class="text-center">{{ item.item_name }}</td>
+                                                                    <td class="text-center"> {{ item.clr_name }}</td>
+                                                                    <td class="text-center"> {{ item.article_name }}</td>
+                                                                    <td class="text-center"> {{ item.qty }}</td>
+                                                                    <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        <input type="text" v-model="item.act_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;width:120px;" />
+                                                                    </td>
+                                                                    <td :class="item.cutable_witdh ? 'table-warning' : 'table-danger'"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        <input type="number" v-model="item.cutable_witdh"
+                                                                            class="form-control text-center bg-white"
+                                                                            id="width" style="text-align: center;" />
+                                                                    </td>
+                                                                    <td class="text-center">{{ item.pi_uom }}</td>
+                                                                    <td
+                                                                        :class="item.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" v-model="item.receive_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;" />
+                                                                    </td>
+                                                                </tr>
+
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade " id="pills-pi" role="tabpanel"
+                                                    aria-labelledby="pills-pi-tab">
+                                                    <div class="w-100 table-responsive" style="max-height: 385px;">
+                                                        <table class="table table-sm table-bordered table-hover"
+                                                            style="display: table; margin-bottom: 0rem;">
+                                                            <thead>
+                                                                <tr class="sticky-top" style="background: aliceblue;">
+                                                                    <th scope="col" class="text-center">
+                                                                        PI NO
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Item
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Color
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Article
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        Challan Qty
+                                                                    </th>
+                                                                    <th scope="col" class="text-center" style="width:120px;"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        Receive Qty
+                                                                    </th>
+                                                                    <th scope="col" class="text-center"
+                                                                        style="width: 105px;"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        Width
+                                                                    </th>
+                                                                    <th scope="col" class="text-center">
+                                                                        UOM
+                                                                    </th>
+                                                                    <th v-if="parseInt(fields.mr_cat_id) === 1" scope="col"
+                                                                        class="text-center" style="width: 105px;">
+                                                                        Roll Qty
+                                                                    </th>
+                                                                    <th scope="col" style="width: 105px;"
+                                                                        class="text-center" v-else>
+                                                                        Qty
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+
+                                                                <tr v-for="(item, j) in fields.pi_data" :key="j">
+                                                                    <td class="text-center">{{ item.pi_no }}</td>
+                                                                    <td class="text-center">{{ item.item_name }}</td>
+                                                                    <td class="text-center"> {{ item.clr_name }}</td>
+                                                                    <td class="text-center"> {{ item.article_name }}</td>
+                                                                    <td class="text-center"> {{ item.qty }}</td>
+                                                                    <td :class="item.act_qty ? 'table-warning' : 'table-danger'"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        <input type="text" v-model="item.act_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;width:120px;" />
+                                                                    </td>
+                                                                    <td :class="item.cutable_witdh ? 'table-warning' : 'table-danger'"
+                                                                        v-if="parseInt(fields.mr_cat_id) === 1">
+                                                                        <input type="number" v-model="item.cutable_witdh"
+                                                                            class="form-control text-center bg-white"
+                                                                            id="width" style="text-align: center;" />
+                                                                    </td>
+                                                                    <td class="text-center">{{ item.pi_uom }}</td>
+                                                                    <td
+                                                                        :class="item.receive_qty ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" v-model="item.receive_qty"
+                                                                            class="form-control text-center bg-white"
+                                                                            autocomplete="off"
+                                                                            style="text-align: center;" />
+                                                                    </td>
+                                                                </tr>
+
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="justify-content: space-around;">
+                                        <div class="col-4" v-for="(
+                                                                                file, file_key
+                                                                            ) in fields.files" :key="file_key">
+                                            <img class="" :src="url + file.file" alt="Image Not Found"
+                                                style="max-height: 150px;" />
+                                        </div>
+                                    </div>
+                                </v-container>
+
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn color="blue darken-1" text @click="fab_dialog = false">
+                                    Close
+                                </v-btn>
+                                <v-btn color="blue darken-1" style="color: white;" @click="save">
+                                    Save
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- end item, color and article modal -->
                 </v-app>
             </div>
         </div>
-        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields"
-                        @hideModal="rollEntryModal = false"/>
-        <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false"/>
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" @hideModal="rollEntryModal = false" />
+        <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
 </template>
@@ -218,6 +489,7 @@ export default {
             loading: true,
             totalDesserts: 0,
             dialog: false,
+            fab_dialog: false,
             rollEntryModal: false,
             rollEntryData: {},
             rollEntrySelectedItem: null,
@@ -388,7 +660,7 @@ export default {
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
-            await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", {params: Object.assign(this.options.request, this.options.filter)})
+            await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
                     this.options.responseData = res.data.data
                     this.options.links = res.data.links
@@ -444,7 +716,13 @@ export default {
                     if (response.data.type == "success") {
                         this.fields = response.data.item_data;
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
-                        this.dialog = true;
+                        if (item.mr_cat_id.split(',').includes('1')) {
+                            this.fields.pi_or_color_wise = 'color_wise';
+                            this.fab_dialog = true;
+                        } else {
+                            this.fields.pi_or_color_wise = null;
+                            this.dialog = true;
+                        }
                     }
                 });
         },
@@ -456,11 +734,12 @@ export default {
                         $.notify(response.data.message, response.data.type);
                         this.options.responseData[
                             this.inputField.selected_index
-                            ].gate_in_status = 2;
+                        ].gate_in_status = 2;
                         this.options.responseData[
                             this.inputField.selected_index
-                            ].width = this.inputField.width;
+                        ].width = this.inputField.width;
                         this.dialog = false;
+                        this.fab_dialog = false;
                         if (this.fields.id) {
                             if (parseInt(this.fields.mr_cat_id) === 1) {
                                 this.roll_entry_modal(this.fields.id);

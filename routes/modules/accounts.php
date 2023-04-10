@@ -18,6 +18,11 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'as'=>'billing.list',
         'uses'=>'Accounts\SupplierPaymentController@billingList'
     ]);
+    Route::get('advance-billing-list',[
+        'middleware'=>'permission:accounts-po-advance-list',
+        'as'=>'advance.billing.list',
+        'uses'=>'Accounts\SupplierPaymentController@advanceBillingList'
+    ]);
 
         // Route::post('supplier-ledger-po-wise-generate',[
         //     //'middleware'=>'permission:supplier-ledger-generate',
@@ -61,7 +66,7 @@ Route::prefix('/accounts')->as('accounts.')->group(function (){
         'uses'=>'Accounts\EntryListController@supplierWiseEntryList'
     ]);
 
-}); 
+});
 
 //Purchase Order Cash Approval from Financial Department
 Route::get('po-cash-approval','Accounts\CashApprovalController@index')

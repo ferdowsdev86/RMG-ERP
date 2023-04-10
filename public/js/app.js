@@ -27304,7 +27304,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Country",
-        value: "po.po_delivery_country",
+        value: "po_delivery_country",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -59684,9 +59684,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $('.app-loader').show();
         var self = this;
         var formData = new FormData();
-        for (var i = 0; i < this.inputField.files.length; i++) {
-          var file = this.inputField.files[i];
-          formData.append("files[" + i + "]", file);
+        if (this.inputField.files !== null) {
+          for (var i = 0; i < this.inputField.files.length; i++) {
+            var file = this.inputField.files[i];
+            formData.append("files[" + i + "]", file);
+          }
         }
         formData.append("getdata", JSON.stringify(this.getdata));
         axios.post(this.url + '/commercial/import/pi-revision', formData, {
@@ -158586,10 +158588,10 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(item.vessel_booking.unit_id != null ? _vm.data.unit[item.vessel_booking.unit_id].hr_unit_short_name : "") + "\n                                    ")];
       }
     }, {
-      key: "item.po.po_delivery_country",
+      key: "item.po_delivery_country",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_vm._v("\n                                        " + _vm._s(item.po.po_delivery_country != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
+        return [_vm._v("\n                                        " + _vm._s(item.po != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
       }
     }, {
       key: "item.booking_qty",
@@ -179626,7 +179628,7 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "top"
     }
-  }, [_c("b", [_vm._v("Application for issuance freight certificate against FOB shipment of LC No. " + _vm._s(_vm.item.import_master.lc_number))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue two sets of freight certificate for the attached FOB shipment and deliver to us. We have attached freight invoice & BL copy for your reference only.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v("Application for issuance freight certificate against FOB shipment of LC No. " + _vm._s(_vm.item.import_master.lc_number))])])])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue a freight certificate for the attached FOB shipment and deliver to us. We have attached freight invoice & BL copy for your reference only.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")])])]), _vm._v(" "), _c("div", {
     staticClass: "content-footer-part"

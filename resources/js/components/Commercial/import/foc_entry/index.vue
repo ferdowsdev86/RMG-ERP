@@ -211,23 +211,34 @@ export default {
 };
 </script>
 <style >
-.v-data-table__wrapper {
+/* .v-data-table__wrapper {
     overflow-x: auto;
     white-space: nowrap;
 }
 
-.v-data-table>.v-data-table__wrapper>table td:last-child {
-    position: sticky;
-    width: 10px !important;
-    right: 0;
-    z-index: 10;
-    background: #fff;
-}
+.v-data-table>.v-data-table__wrapper>table td:last-child,
 .v-data-table>.v-data-table__wrapper>table th:last-child {
     position: sticky;
     width: 10px !important;
     right: 0;
     z-index: 10;
     background: #fff;
+} */
+
+/* .v-data-table>.v-data-table__wrapper>table td,
+.v-data-table>.v-data-table__wrapper>table th {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+.v-data-table>.v-data-table__wrapper>table td:hover,
+.v-data-table>.v-data-table__wrapper>table th:hover {
+    overflow: visible;
+    white-space: pre-line;
+} */
+
+
+
 </style>

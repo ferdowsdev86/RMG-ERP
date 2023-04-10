@@ -70888,6 +70888,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       filterShades: [],
       tex_list: [],
       thread_brands: [],
+      thread_remarks: [],
       errors: {},
       duplicateThread: {}
     };
@@ -70900,6 +70901,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.filterShades = Object.values(this.attributes.shades);
     this.tex_list = Object.values(this.attributes.tex_list);
     this.thread_brands = Object.values(this.attributes.thread_brands);
+    this.thread_remarks = Object.values(this.attributes.remarks);
     this.getAllSupplier();
   },
   computed: {
@@ -83412,7 +83414,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this2.fields = response.data.item_data;
           _this2.inputField.selected_index = _this2.options.responseData.indexOf(item);
           if (item.mr_cat_id.split(',').includes('1')) {
-            _this2.fields.pi_or_color_wise = 'color_wise';
+            _this2.fields.pi_or_color_wise = 'pi_wise';
             _this2.fab_dialog = true;
           } else {
             _this2.fields.pi_or_color_wise = null;
@@ -274606,7 +274608,7 @@ var render = function render() {
       staticClass: "form-group has-float-label"
     }, [_c("v-select", {
       attrs: {
-        options: ["BODY THD", "BUTTON THD", "POCKETING THD", "PATCH THD", "CONTRAST THD", "L-TAB THD", "BUTTON HOLE THD"],
+        options: _vm.thread_remarks,
         placeholder: "Choose remarks...",
         id: "remarks"
       },
@@ -274802,7 +274804,7 @@ var render = function render() {
       staticClass: "form-group has-float-label"
     }, [_c("v-select", {
       attrs: {
-        options: ["BODY THD", "BUTTON THD", "POCKETING THD", "PATCH THD", "CONTRAST THD", "L-TAB THD", "BUTTON HOLE THD"],
+        options: _vm.thread_remarks,
         placeholder: "Choose remarks...",
         id: "remarks"
       },
@@ -314797,27 +314799,6 @@ var render = function render() {
   }, [_c("button", {
     staticClass: "nav-link active",
     attrs: {
-      id: "pills-color-wise-tab",
-      "data-toggle": "pill",
-      "data-target": "#pills-color-wise",
-      type: "button",
-      role: "tab",
-      "aria-controls": "pills-color-wise",
-      "aria-selected": "false"
-    },
-    on: {
-      click: function click($event) {
-        _vm.fields.pi_or_color_wise = "color_wise";
-      }
-    }
-  }, [_vm._v("Color Wise")])]), _vm._v(" "), _c("li", {
-    staticClass: "nav-item",
-    attrs: {
-      role: "presentation"
-    }
-  }, [_c("button", {
-    staticClass: "nav-link",
-    attrs: {
       id: "pills-pi-tab",
       "data-toggle": "pill",
       "data-target": "#pills-pi",
@@ -314838,179 +314819,6 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "tab-pane fade show active",
-    attrs: {
-      id: "pills-color-wise",
-      role: "tabpanel",
-      "aria-labelledby": "pills-color-wise-tab"
-    }
-  }, [_c("div", {
-    staticClass: "w-100 table-responsive",
-    staticStyle: {
-      "max-height": "385px"
-    }
-  }, [_c("table", {
-    staticClass: "table table-sm table-bordered table-hover",
-    staticStyle: {
-      display: "table",
-      "margin-bottom": "0rem"
-    }
-  }, [_c("thead", [_c("tr", {
-    staticClass: "sticky-top",
-    staticStyle: {
-      background: "aliceblue"
-    }
-  }, [_c("th", {
-    staticClass: "text-center",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Item\n                                                                ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Color\n                                                                ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Article\n                                                                ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Challan Qty\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "120px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Receive Qty\n                                                                ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "105px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Width\n                                                                ")]) : _vm._e(), _vm._v(" "), _c("th", {
-    staticClass: "text-center",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    UOM\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "105px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Roll Qty\n                                                                ")]) : _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "105px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Qty\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.item_color_article_data, function (item, j) {
-    return _c("tr", {
-      key: j
-    }, [_c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.qty))]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
-      "class": item.act_qty ? "table-warning" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.act_qty,
-        expression: "item.act_qty"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        "text-align": "center",
-        width: "120px"
-      },
-      attrs: {
-        type: "text",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: item.act_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(item, "act_qty", $event.target.value);
-        }
-      }
-    })]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
-      "class": item.cutable_witdh ? "table-warning" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.cutable_witdh,
-        expression: "item.cutable_witdh"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        "text-align": "center"
-      },
-      attrs: {
-        type: "number",
-        id: "width"
-      },
-      domProps: {
-        value: item.cutable_witdh
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(item, "cutable_witdh", $event.target.value);
-        }
-      }
-    })]) : _vm._e(), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.pi_uom))]), _vm._v(" "), _c("td", {
-      "class": item.receive_qty ? "table-warning" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.receive_qty,
-        expression: "item.receive_qty"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        "text-align": "center"
-      },
-      attrs: {
-        type: "text",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: item.receive_qty
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-          _vm.$set(item, "receive_qty", $event.target.value);
-        }
-      }
-    })])]);
-  }), 0)])])]), _vm._v(" "), _c("div", {
-    staticClass: "tab-pane fade",
     attrs: {
       id: "pills-pi",
       role: "tabpanel",
@@ -315409,7 +315217,7 @@ var render = function render() {
   }, _vm._l(_vm.data, function (item) {
     return _c("v-tab", {
       key: item.color.clr_name
-    }, [_vm._v("\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (" + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + ")-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
+    }, [_vm._v("\n                                        " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    ")]);
   }), 1), _vm._v(" "), _c("v-tabs-items", {
     model: {
       value: _vm.tab,
@@ -361321,7 +361129,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.v-data-table__wrapper {\r\n    overflow-x: auto;\r\n    white-space: nowrap;\n}\n.v-data-table>.v-data-table__wrapper>table td:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\n.v-data-table>.v-data-table__wrapper>table th:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\n}\r\n", ""]);
+exports.push([module.i, "\r\n/* .v-data-table__wrapper {\r\n    overflow-x: auto;\r\n    white-space: nowrap;\r\n}\r\n\r\n.v-data-table>.v-data-table__wrapper>table td:last-child,\r\n.v-data-table>.v-data-table__wrapper>table th:last-child {\r\n    position: sticky;\r\n    width: 10px !important;\r\n    right: 0;\r\n    z-index: 10;\r\n    background: #fff;\r\n} */\r\n\r\n/* .v-data-table>.v-data-table__wrapper>table td,\r\n.v-data-table>.v-data-table__wrapper>table th {\r\n    max-width: 150px;\r\n    overflow: hidden;\r\n    text-overflow: ellipsis;\r\n    white-space: nowrap;\r\n}\r\n\r\n.v-data-table>.v-data-table__wrapper>table td:hover,\r\n.v-data-table>.v-data-table__wrapper>table th:hover {\r\n    overflow: visible;\r\n    white-space: pre-line;\r\n} */\r\n\r\n\r\n\r\n", ""]);
 
 // exports
 

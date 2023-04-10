@@ -268,21 +268,21 @@
                                         </div>
                                         <div class="col-12">
                                             <ul class="nav nav-pills mb-3 pl-0" id="pills-tab" role="tablist">
-                                                <li class="nav-item" role="presentation">
+                                                <!-- <li class="nav-item" role="presentation">
                                                     <button class="nav-link active" id="pills-color-wise-tab"
                                                         data-toggle="pill" data-target="#pills-color-wise" type="button"
                                                         role="tab" aria-controls="pills-color-wise" aria-selected="false"
                                                         @click="fields.pi_or_color_wise = 'color_wise'">Color Wise</button>
-                                                </li>
+                                                </li> -->
                                                 <li class="nav-item" role="presentation">
-                                                    <button class="nav-link " id="pills-pi-tab" data-toggle="pill"
+                                                    <button class="nav-link active" id="pills-pi-tab" data-toggle="pill"
                                                         data-target="#pills-pi" type="button" role="tab"
                                                         aria-controls="pills-pi" aria-selected="true"
                                                         @click="fields.pi_or_color_wise = 'pi_wise'">PI Wise</button>
                                                 </li>
                                             </ul>
                                             <div class="tab-content" id="pills-tabContent">
-                                                <div class="tab-pane fade show active" id="pills-color-wise" role="tabpanel"
+                                                <!-- <div class="tab-pane fade show active" id="pills-color-wise" role="tabpanel"
                                                     aria-labelledby="pills-color-wise-tab">
                                                     <div class="w-100 table-responsive" style="max-height: 385px;">
                                                         <table class="table table-sm table-bordered table-hover"
@@ -357,8 +357,8 @@
                                                             </tbody>
                                                         </table>
                                                     </div>
-                                                </div>
-                                                <div class="tab-pane fade " id="pills-pi" role="tabpanel"
+                                                </div> -->
+                                                <div class="tab-pane fade show active" id="pills-pi" role="tabpanel"
                                                     aria-labelledby="pills-pi-tab">
                                                     <div class="w-100 table-responsive" style="max-height: 385px;">
                                                         <table class="table table-sm table-bordered table-hover"
@@ -717,7 +717,7 @@ export default {
                         this.fields = response.data.item_data;
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
                         if (item.mr_cat_id.split(',').includes('1')) {
-                            this.fields.pi_or_color_wise = 'color_wise';
+                            this.fields.pi_or_color_wise = 'pi_wise';
                             this.fab_dialog = true;
                         } else {
                             this.fields.pi_or_color_wise = null;

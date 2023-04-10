@@ -1261,12 +1261,12 @@ class IncrementController extends Controller
                     ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
                     ->whereIn('b.as_location', auth()->user()->location_permissions())
                     ->where('i.status', 0);
-                if(auth()->user()->can('Increment Process 1')){
-                    $query->whereNull('level_1_approval')
+                if(auth()->user()->can('Increment Process 2')){
+                    $query->whereNotNull('level_1_approval')
                     ->whereNull('level_2_approval')
                     ->whereNull('level_3_approval');
-                }elseif(auth()->user()->can('Increment Process 2')){
-                    $query->whereNotNull('level_1_approval')
+                }elseif(auth()->user()->can('Increment Process 1')){
+                    $query->whereNull('level_1_approval')
                     ->whereNull('level_2_approval')
                     ->whereNull('level_3_approval');
                 }elseif(auth()->user()->can('Increment Approval')){

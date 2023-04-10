@@ -396,6 +396,16 @@ class PoService
                 return $dataFormat;
             }
             // get description
+            if (isset($styleColor[2])) {
+                $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
+
+                $getDesExp = explode($exFactoryDate, $getDescriptionEx);
+
+                $getDes = explode(' ', $getDesExp[0]);
+                if (count($getDes) > 1) {
+                    $summery['item_description'] = $getDes[0];
+                }
+            }
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
                 $getDesExColor = explode($colorCode, $page->getText());
                 if(isset($getDesExColor[1])){
@@ -407,17 +417,6 @@ class PoService
                         array_pop($itDesEx);
                     }
                     $summery['item_description'] = implode(' ', $itDesEx);
-                }
-            }else{
-                if (isset($styleColor[2])) {
-                    $getDescriptionEx = preg_replace('/([\r\n\t\s])/', ' ', $styleColor[2]);
-
-                    $getDesExp = explode($exFactoryDate, $getDescriptionEx);
-
-                    $getDes = explode(' ', $getDesExp[0]);
-                    if (count($getDes) > 1) {
-                        $summery['item_description'] = $getDes[0];
-                    }
                 }
             }
             

@@ -169,14 +169,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
+                // {
+                //     text: "Actions",
+                //     value: "actions",
+                //     // width: "100px",
+                //     align: "center",
+                //     sortable: false,
+                //     divider: true,
+                // },
             ],
         };
     },

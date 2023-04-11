@@ -42,7 +42,7 @@
                     >
                         <div class="panel">
                             <div class="panel-body">
-                                <div class="row" id="printAreaOdc">
+                                <div class="row" id="printAreaOdc" style="font-size: 14px;">
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
@@ -55,7 +55,7 @@
                                                         class=""
                                                         :src="image_src"
                                                         alt="Image Not Found"
-                                                        style="max-height: 70px"
+                                                        style="max-height: 80px"
                                                     />
                                                 </div>
                                             </div>

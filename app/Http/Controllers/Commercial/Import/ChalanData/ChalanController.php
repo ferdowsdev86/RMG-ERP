@@ -1764,9 +1764,9 @@ class ChalanController extends Controller
     {
         try {
             $pi_ids = DB::table('mbmcomm.btb_child_pi as a')
-            ->leftJoin('mbmcomm.btb_child as b', 'a.btb_child_id', 'b.id')
-            ->where('b.amend_reason', '!=', 'Cancel')
-            ->where('a.btb_master_id', $request->btb_id)->pluck('a.cm_pi_master_id')->toArray();
+                ->leftJoin('mbmcomm.btb_child as b', 'a.btb_child_id', 'b.id')
+                ->where('b.amend_reason', '!=', 'Cancel')
+                ->where('a.btb_master_id', $request->btb_id)->pluck('a.cm_pi_master_id')->toArray();
             $pi = DB::table('cm_pi_master as a')
                 ->select('a.pi_no', 'a.id')
                 ->whereIn('a.id', $pi_ids)
@@ -2294,6 +2294,7 @@ class ChalanController extends Controller
                 )
                 ->where('a.id', $id)
                 ->first();
+            $data['import_master']->pkg_value = bn_money($data['import_master']->pkg_value) ?? null;
             if (strtolower($data['import_master']->shipping_mode_name) == 'epz') {
                 $cm_epz = DB::table('mbmcomm.cm_epz')->where('id', $data['import_master']->epz_id)->first();
                 $data['import_master']->epz_name = $cm_epz->name ?? null;
@@ -2316,7 +2317,6 @@ class ChalanController extends Controller
             $data['currency'] = Currency::get()->keyBy('id')->toArray();
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit] ?? null;
             $data['type'] = 'success';
-
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];
@@ -2716,11 +2716,10 @@ class ChalanController extends Controller
             $import_master->pkg_value = number_format($import_master->pkg_value, 2, '.', ',');
             $import_master->ud_no = "";
             $import_master->ud_date = "";
-            if($import_master->file_id)
-            {
-                $ud = DB::table('mbmcomm.ud_master')->where('file_id',$import_master->file_id)->first();
+            if ($import_master->file_id) {
+                $ud = DB::table('mbmcomm.ud_master')->where('file_id', $import_master->file_id)->first();
                 $import_master->ud_no = $ud ? $ud->ud_no : "";
-                $import_master->ud_date =  $ud ? date('d-M-y',strtotime($ud->ud_date)) : "";
+                $import_master->ud_date =  $ud ? date('d-M-y', strtotime($ud->ud_date)) : "";
             }
 
             $sales_contract = collect($import_child_pi)->pluck('lc_contract_no', 'contract_issue_date')->unique()->all();

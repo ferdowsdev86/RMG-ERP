@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ifterBillProcess();
+        // return $this->incrementEntryManual();
         return "";
     }
 
@@ -4384,7 +4384,83 @@ class TestXYZController extends Controller
 
     public function incrementEntryManual()
     {
-        $data = [];
+        $data = array(
+            0 => array('associate_id' => '19D065134K', 'current_salary' => '9434', 'promotion' => '', 'increment_amount' => '379.00'),
+            1 => array('associate_id' => '19D102874N', 'current_salary' => '9398', 'promotion' => '', 'increment_amount' => '378.00'),
+            2 => array('associate_id' => '19D102875N', 'current_salary' => '8971', 'promotion' => '', 'increment_amount' => '356.00'),
+            3 => array('associate_id' => '19D102876N', 'current_salary' => '8971', 'promotion' => '', 'increment_amount' => '356.00'),
+            4 => array('associate_id' => '19D103568N', 'current_salary' => '11596', 'promotion' => '', 'increment_amount' => '487.00'),
+            5 => array('associate_id' => '19D103569N', 'current_salary' => '10771', 'promotion' => '', 'increment_amount' => '446.00'),
+            6 => array('associate_id' => '19D103574N', 'current_salary' => '10930', 'promotion' => '', 'increment_amount' => '454.00'),
+            7 => array('associate_id' => '19D103627N', 'current_salary' => '10344', 'promotion' => '', 'increment_amount' => '445.00'),
+            8 => array('associate_id' => '19D103662N', 'current_salary' => '10208', 'promotion' => '', 'increment_amount' => '418.00'),
+            9 => array('associate_id' => '19D103668N', 'current_salary' => '10091', 'promotion' => '', 'increment_amount' => '432.00'),
+            10 => array('associate_id' => '21D111274N', 'current_salary' => '8955', 'promotion' => '', 'increment_amount' => '373.00'),
+            11 => array('associate_id' => '21D111283N', 'current_salary' => '9200', 'promotion' => '', 'increment_amount' => '422.00'),
+            12 => array('associate_id' => '21D111290N', 'current_salary' => '10211', 'promotion' => '', 'increment_amount' => '418.00'),
+            13 => array('associate_id' => '21D111292N', 'current_salary' => '10935', 'promotion' => '', 'increment_amount' => '454.00'),
+            14 => array('associate_id' => '21D111293N', 'current_salary' => '10510', 'promotion' => '', 'increment_amount' => '433.00'),
+            15 => array('associate_id' => '21D111323N', 'current_salary' => '9224', 'promotion' => '', 'increment_amount' => '369.00'),
+            16 => array('associate_id' => '21D111326N', 'current_salary' => '10963', 'promotion' => '', 'increment_amount' => '456.00'),
+            17 => array('associate_id' => '21D501414O', 'current_salary' => '8749', 'promotion' => '', 'increment_amount' => '413.00'),
+            18 => array('associate_id' => '21D111328N', 'current_salary' => '9474', 'promotion' => '', 'increment_amount' => '381.00'),
+            19 => array('associate_id' => '21D111330N', 'current_salary' => '9094', 'promotion' => '', 'increment_amount' => '362.00'),
+            20 => array('associate_id' => '21D111333N', 'current_salary' => '9565', 'promotion' => '', 'increment_amount' => '386.00'),
+            21 => array('associate_id' => '21D111342N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            22 => array('associate_id' => '21D111345N', 'current_salary' => '8815', 'promotion' => '', 'increment_amount' => '365.00'),
+            23 => array('associate_id' => '21D111358N', 'current_salary' => '8962', 'promotion' => '', 'increment_amount' => '373.00'),
+            24 => array('associate_id' => '21D111362N', 'current_salary' => '9043', 'promotion' => '', 'increment_amount' => '360.00'),
+            25 => array('associate_id' => '21D111363N', 'current_salary' => '11375', 'promotion' => '', 'increment_amount' => '476.00'),
+            26 => array('associate_id' => '21D111365N', 'current_salary' => '9883', 'promotion' => '', 'increment_amount' => '402.00'),
+            27 => array('associate_id' => '21D111373N', 'current_salary' => '10892', 'promotion' => '', 'increment_amount' => '452.00'),
+            28 => array('associate_id' => '21D111397N', 'current_salary' => '8679', 'promotion' => '', 'increment_amount' => '443.00'),
+            29 => array('associate_id' => '21D111406N', 'current_salary' => '10743', 'promotion' => '', 'increment_amount' => '445.00'),
+            30 => array('associate_id' => '21D111407N', 'current_salary' => '9872', 'promotion' => '', 'increment_amount' => '401.00'),
+            31 => array('associate_id' => '21D111411N', 'current_salary' => '8749', 'promotion' => '', 'increment_amount' => '345.00'),
+            32 => array('associate_id' => '21D111413N', 'current_salary' => '9993', 'promotion' => '', 'increment_amount' => '407.00'),
+            33 => array('associate_id' => '21D111427N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            34 => array('associate_id' => '21D111433N', 'current_salary' => '10775', 'promotion' => '', 'increment_amount' => '446.00'),
+            35 => array('associate_id' => '21D111436N', 'current_salary' => '10191', 'promotion' => '', 'increment_amount' => '417.00'),
+            36 => array('associate_id' => '21F111439N', 'current_salary' => '9678', 'promotion' => '', 'increment_amount' => '392.00'),
+            37 => array('associate_id' => '21D111445N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            38 => array('associate_id' => '21D111449N', 'current_salary' => '8800', 'promotion' => '', 'increment_amount' => '348.00'),
+            39 => array('associate_id' => '21D111451N', 'current_salary' => '9988', 'promotion' => '', 'increment_amount' => '488.00'),
+            40 => array('associate_id' => '21D111457N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            41 => array('associate_id' => '21D111475N', 'current_salary' => '14503', 'promotion' => '', 'increment_amount' => '633.00'),
+            42 => array('associate_id' => '21D501442O', 'current_salary' => '9568', 'promotion' => '', 'increment_amount' => '386.00'),
+            43 => array('associate_id' => '21D111497N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            44 => array('associate_id' => '21D111498N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            45 => array('associate_id' => '21D111503N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            46 => array('associate_id' => '21D111507N', 'current_salary' => '9235', 'promotion' => '', 'increment_amount' => '480.00'),
+            47 => array('associate_id' => '21D111508N', 'current_salary' => '10722', 'promotion' => '', 'increment_amount' => '444.00'),
+            48 => array('associate_id' => '21D111509N', 'current_salary' => '8856', 'promotion' => '', 'increment_amount' => '385.00'),
+            49 => array('associate_id' => '21D111515N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            50 => array('associate_id' => '21D111523N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            51 => array('associate_id' => '21D111524N', 'current_salary' => '8800', 'promotion' => '', 'increment_amount' => '348.00'),
+            52 => array('associate_id' => '21D111530N', 'current_salary' => '9383', 'promotion' => '', 'increment_amount' => '451.00'),
+            53 => array('associate_id' => '21D111563N', 'current_salary' => '8916', 'promotion' => '', 'increment_amount' => '423.00'),
+            54 => array('associate_id' => '21D111565N', 'current_salary' => '10383', 'promotion' => '', 'increment_amount' => '427.00'),
+            55 => array('associate_id' => '21D111574N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            56 => array('associate_id' => '21D111587N', 'current_salary' => '10637', 'promotion' => '', 'increment_amount' => '439.00'),
+            57 => array('associate_id' => '21D111599N', 'current_salary' => '8989', 'promotion' => '', 'increment_amount' => '374.00'),
+            58 => array('associate_id' => '21D111625N', 'current_salary' => '11360', 'promotion' => '', 'increment_amount' => '476.00'),
+            59 => array('associate_id' => '21D111627N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            60 => array('associate_id' => '21D111660N', 'current_salary' => '8308', 'promotion' => '', 'increment_amount' => '323.00'),
+            61 => array('associate_id' => '22D118533N', 'current_salary' => '10600', 'promotion' => '', 'increment_amount' => '438.00'),
+            62 => array('associate_id' => '22D118536N', 'current_salary' => '9300', 'promotion' => '', 'increment_amount' => '409.00'),
+            63 => array('associate_id' => '22D118543N', 'current_salary' => '10500', 'promotion' => '', 'increment_amount' => '433.00'),
+            64 => array('associate_id' => '22D118550N', 'current_salary' => '10600', 'promotion' => '', 'increment_amount' => '438.00'),
+            65 => array('associate_id' => '22D118606N', 'current_salary' => '8000', 'promotion' => '', 'increment_amount' => '308.00'),
+            66 => array('associate_id' => '22D118613N', 'current_salary' => '10100', 'promotion' => '', 'increment_amount' => '413.00'),
+            67 => array('associate_id' => '22D118645N', 'current_salary' => '10750', 'promotion' => '', 'increment_amount' => '445.00'),
+            68 => array('associate_id' => '22D118646N', 'current_salary' => '8000', 'promotion' => '', 'increment_amount' => '308.00'),
+            69 => array('associate_id' => '22D118670N', 'current_salary' => '8000', 'promotion' => '', 'increment_amount' => '308.00'),
+            70 => array('associate_id' => '22D065302K', 'current_salary' => '8600', 'promotion' => '', 'increment_amount' => '338.00'),
+            71 => array('associate_id' => '22D118698N', 'current_salary' => '10600', 'promotion' => '', 'increment_amount' => '438.00'),
+            72 => array('associate_id' => '22D118713N', 'current_salary' => '8600', 'promotion' => '', 'increment_amount' => '338.00'),
+            73 => array('associate_id' => '22D118714N', 'current_salary' => '8600', 'promotion' => '', 'increment_amount' => '338.00'),
+            74 => array('associate_id' => '22D118715N', 'current_salary' => '10000', 'promotion' => '', 'increment_amount' => '468.00'),
+        );
         $insert = [];
         $designation = collect(designation_by_id())->pluck('hr_designation_id', 'hr_designation_name');
         foreach ($data as $key => $value) {
@@ -4397,7 +4473,7 @@ class TestXYZController extends Controller
                 'current_salary' => $value['current_salary'],
                 'increment_type' => 2,
                 'increment_amount' => $value['increment_amount'],
-                'effective_date' => '2023-03-01',
+                'effective_date' => '2023-04-01',
                 'initial_designation_id' => $promotion,
                 'designation_id' => $promotion,
                 'prepared_by' => 237,

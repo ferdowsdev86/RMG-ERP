@@ -117,13 +117,13 @@
 
                                 <div class="form-group has-float-label has-required">
 
-                                    <input type="text" name="contract_qty"  value="" placeholder="Enter Value" id="contract_qty" class="col-xs-12 form-control" autocomplete="off" required/>
+                                    <input type="text" name="contract_qty"  value="" placeholder="Enter Value" id="contract_qty" class="col-xs-12 form-control" autocomplete="off" required readonly="readonly"/>
                                     <label for="contract_qty" > Contract Qty: </label>
                                 </div>
 
                                 <div class="form-group has-float-label has-required">
 
-                                    <input type="text" name="contract_value"  value="" placeholder="Enter Value" id="contract_value" class="col-xs-12 form-control" autocomplete="off" required/>
+                                    <input type="text" name="contract_value"  value="" placeholder="Enter Value" id="contract_value" class="col-xs-12 form-control" autocomplete="off" required readonly="readonly"/>
                                     <label for="contract_value" > Contract Value: </label>
                                    <!-- <strong id="contract_value_suggestion"></strong> -->
                                 </div>

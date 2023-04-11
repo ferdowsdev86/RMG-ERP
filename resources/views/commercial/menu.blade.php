@@ -102,8 +102,8 @@ $segment5 = request()->segment(5);
                 </li>
                 @endif
                 @if (auth()->user()->canany(['Commercial Contract PI']))
-                <li class="@if ($segment2 == 'export' && $segment3 == 'contract-pi') active @endif">
-                    <a href="{{ url('commercial/export/contract-pi') }}"><i class="las la-folder-plus"></i>Contract PI List</a>
+                <li class="@if ($segment2 == 'export' && $segment3 == 'elc') active @endif">
+                    <a href="{{ url('commercial/export/elc') }}"><i class="las la-folder-plus"></i>ELC List</a>
                 </li>
                 @endif
 

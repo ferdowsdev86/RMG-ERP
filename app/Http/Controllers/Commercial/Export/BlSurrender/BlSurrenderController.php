@@ -157,12 +157,20 @@ class BlSurrenderController extends Controller
     public function edit(int $id)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-        ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
+        ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
+
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -178,8 +186,18 @@ class BlSurrenderController extends Controller
                 DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
             'a.exp_no',
                 DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-            'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-            'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+            // 'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
+            // 'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+            DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+            DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+            DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+            DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+            DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+            DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+            DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+            DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+            DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+            DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
             'a.ship_mode_id',
             'a.bank_bill_no as bill_no',
             'a.total_invoice_qty',
@@ -193,12 +211,12 @@ class BlSurrenderController extends Controller
             'c.hr_unit_logo',
             'c.hr_unit_telephone',
             'e.ship_company_name',
-            'b.mr_buyer_b_id',
+            // 'b.mr_buyer_b_id',
             'h.cnt_name',
-            'b.lc_bank_branch_id as branch_id',
-            'btb_bnk.bank_name as lc_issue_bank',
-            'lean_bnk.id as bank_id',
-            'lean_bnk.bank_name as negotiating_bank',
+            // 'b.lc_bank_branch_id as branch_id',
+            // 'btb_bnk.bank_name as lc_issue_bank',
+            // 'lean_bnk.id as bank_id',
+            // 'lean_bnk.bank_name as negotiating_bank',
             'fi.id as file_id',
             'fi.file_no as file_no',
             'ssm.shipping_mode_name',
@@ -215,12 +233,20 @@ class BlSurrenderController extends Controller
     public function view(int $id)
     {
             $data = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
+            ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
+
+            ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+            ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+            ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
             ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -232,6 +258,8 @@ class BlSurrenderController extends Controller
             ->leftJoin('users as user','bl.created_by', '=', 'user.id')
             ->leftJoin('hr_as_basic_info as info','user.associate_id', '=', 'info.associate_id')
             ->leftJoin('hr_designation as des','info.as_designation_id', '=', 'des.hr_designation_id')
+
+
             ->select(
                 'a.id',
                 'a.invoice_no',
@@ -244,8 +272,19 @@ class BlSurrenderController extends Controller
                     DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no',
                     DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                    DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+            DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+            DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+            DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+            DB::raw("COALESCE(lbb.address,leanbb.address) as bank_address"),
+            DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+            DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+            DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+            DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+            DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+            DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
+                // 'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
+                // 'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
                 'a.ship_mode_id',
                 'a.bank_bill_no as bill_no',
                 'a.total_invoice_qty',
@@ -259,15 +298,15 @@ class BlSurrenderController extends Controller
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
-                'b.mr_buyer_b_id',
+                // 'b.mr_buyer_b_id',
                 'h.cnt_name',
                 'ef.name as forwarded_name',
                 'ef.address as forwarded_address',
-                'b.lc_bank_branch_id as branch_id',
-                'btb_bnk.bank_name as lc_issue_bank',
-                'lean_bnk.id as bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
-                'lbb.address as bank_address',
+                // 'b.lc_bank_branch_id as branch_id',
+                // 'btb_bnk.bank_name as lc_issue_bank',
+                // 'lean_bnk.id as bank_id',
+                // 'lean_bnk.bank_name as negotiating_bank',
+                // 'lbb.address as bank_address',
                 'fi.id as file_id',
                 'fi.file_no as file_no',
                 'ssm.shipping_mode_name',
@@ -290,13 +329,21 @@ class BlSurrenderController extends Controller
     {
        // dd($search_text);
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-        ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
+        ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
+        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
+
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
         ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
         ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-        ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
@@ -310,8 +357,24 @@ class BlSurrenderController extends Controller
                 DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
             'a.exp_no',
                 DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-            'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-            'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+
+            // 'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
+            // 'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+            // 'b.lc_bank_branch_id as branch_id',
+            // 'btb_bnk.bank_name as lc_issue_bank',
+            // 'lean_bnk.id as bank_id',
+            // 'lean_bnk.bank_name as negotiating_bank',
+
+            DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+            DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+            DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+            DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+            DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+            DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+            DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+            DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+            DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+            DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
             'a.ship_mode_id',
             'a.bank_bill_no as bill_no',
             'a.total_invoice_qty',
@@ -324,13 +387,10 @@ class BlSurrenderController extends Controller
             'c.hr_unit_logo',
             'c.hr_unit_telephone',
             'e.ship_company_name',
-            'b.mr_buyer_b_id',
+
             'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
             'h.cnt_name',
-            'b.lc_bank_branch_id as branch_id',
-            'btb_bnk.bank_name as lc_issue_bank',
-            'lean_bnk.id as bank_id',
-            'lean_bnk.bank_name as negotiating_bank',
+
             'fi.id as file_id',
             'fi.file_no as file_no',
             'ssm.shipping_mode_name',

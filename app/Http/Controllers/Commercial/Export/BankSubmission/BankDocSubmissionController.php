@@ -165,9 +165,11 @@ class BankDocSubmissionController extends Controller
     public function edit(int $id)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-        ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
         ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
@@ -175,14 +177,15 @@ class BankDocSubmissionController extends Controller
             'a.id',
             'a.staffing_date',
             'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
-            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'b.lc_bank_branch_id as bank_branch_id',
+            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+            DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank_name"),
+            DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
             'a.notify_party_id',
             'a.total_invoice_qty',
             'a.total_invoice_value',
             'f.hr_unit as unit_id',
-            'b.mr_buyer_b_id',
-            'b.lc_open_bank_id',
-            'lean_bnk.bank_name',
             'np.name as np_name', 'des.cnt_name as destination','f.file_no','ssm.shipping_mode_name','a.ship_mode_id'
         )
         ->where('a.bank_doc_sub_id', $id)
@@ -228,9 +231,14 @@ class BankDocSubmissionController extends Controller
     public function invoice_list(string $search_text)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-        ->leftJoin('cm_file as f', 'b.file_no_id', '=', 'f.id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
+        ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
         ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
         ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
@@ -238,14 +246,18 @@ class BankDocSubmissionController extends Controller
             'a.id',
             'a.staffing_date',
             'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
-            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),'b.lc_bank_branch_id as bank_branch_id',
+            'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+
+            DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank_name"),
+            DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+
             'a.notify_party_id',
             'a.total_invoice_qty',
             'a.total_invoice_value',
             'f.hr_unit as unit_id',
-            'b.mr_buyer_b_id',
-            'b.lc_open_bank_id',
-            'lean_bnk.bank_name',
+
             'np.name as np_name', 'des.cnt_name as destination','f.file_no','ssm.shipping_mode_name','a.ship_mode_id'
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")

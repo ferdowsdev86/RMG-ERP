@@ -234,10 +234,11 @@ Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubm
 
 //Contract PI
 Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export\ContractPI'], function () {
-    Route::resource('contract-pi', 'ContractPIController');
-    Route::get('contract-pi-list', 'ContractPIController@getList');
-    Route::get('contract-pi-file-list/{search_text}', 'ContractPIController@file_list');
-    Route::get('contract-pi-sc-list', 'ContractPIController@sales_contract_list');
+    Route::resource('elc', 'ElcController');
+    Route::get('elc-list', 'ElcController@getList');
+    Route::get('elc-file-list/{search_text}', 'ElcController@file_list');
+    Route::get('elc-contract-list/{file_id}', 'ElcController@contract_pi_list');
+    Route::post('elc-amend-contract-list', 'ElcController@amend_contract_pi_list');
 });
 
 //--EXPORT-Data Entry

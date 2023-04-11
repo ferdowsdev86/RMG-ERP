@@ -1480,18 +1480,12 @@ class ReportBuilderController extends Controller
     public function export_monitoring_report($input)
     {
         $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL)) as xf,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL)) as xbd,
-        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as sfp,
-        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-        e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
-        FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e LEFT JOIN cm_sales_contract as s ON
-         e.cm_sales_contract_id = s.id WHERE s.mr_buyer_b_id = b.b_id) ORDER BY b.b_id ASC");
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL)) as dm,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL)) as xf,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL)) as xbd,
+        (SELECT COUNT(e.id) FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as sfp,
+        (SELECT REPLACE(FORMAT((IFNULL(SUM(e.total_invoice_value),0)/1000),2),',','') FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id AND (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2)) as total_amount
+        FROM mr_buyer as b WHERE EXISTS (SELECT e.id FROM mbmcomm.export_master as e WHERE e.buyer_id = b.b_id) ORDER BY b.b_id ASC");
         $buyers = collect($buyers);
         $data = (object)[];
         $data->total_dm = $buyers->sum('dm');
@@ -1514,9 +1508,8 @@ class ReportBuilderController extends Controller
             $buyer_id = $request->buyer_id;
             $current_date = date('Y-m-d');
             $export_invoices = DB::table('mbmcomm.export_master as e')
-            ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
             ->leftJoin('cm_file as f','e.file_id','f.id')
-            ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
+            ->leftJoin('mr_buyer as b','e.buyer_id','b.b_id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
             ->select('f.file_no','b.b_id','b.b_shortname as buyer','e.invoice_no','c.cnt_name as country','ssm.shipping_mode_name as ship_mode',
@@ -1549,7 +1542,7 @@ class ReportBuilderController extends Controller
                 $q->whereNotNull('e.payment_inv_sd_date')->where('e.dad_status',2);
             })
             ->when($buyer_id,function($q) use ($buyer_id){
-                $q->where('s.mr_buyer_b_id',$buyer_id);
+                $q->where('e.buyer_id',$buyer_id);
             })
 
             ->orderBy('f.file_no','asc')
@@ -1640,19 +1633,26 @@ class ReportBuilderController extends Controller
     public function po_wise_export_report($input)
     {
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
-        ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
-        ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
-        ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
-        // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+        ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+        ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
         ->leftJoin('hr_unit as unit','a.production_unit_id','=','unit.hr_unit_id')
+        // ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+
         ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-        ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-        ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
         ->select(
-            'f.file_no','byr.b_shortname as buyer','b.bank_name as bank','e.invoice_no','e.elc_no',
+            'f.file_no','byr.b_shortname as buyer',DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank"),'e.invoice_no','e.elc_no',
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description',
             'o.order_code as order_no','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
@@ -1662,13 +1662,13 @@ class ReportBuilderController extends Controller
             'c.cnt_name as destination','d.country_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit'
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
-            $q->whereIn('s.file_no_id',$input['file_no']);
+            $q->whereIn('e.file_id',$input['file_no']);
         })
         ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
-            $q->whereIn('s.mr_buyer_b_id',$input['erp_buyers']);
+            $q->whereIn('e.buyer_id',$input['erp_buyers']);
         })
         ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
-            $q->where('s.lc_open_bank_id',$input['bank']);
+            $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) = ?",$input['bank']);
         })
         ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
             $q->where('a.production_unit_id',$input['unit']);
@@ -1697,17 +1697,22 @@ class ReportBuilderController extends Controller
     {
         $file_no = DB::table('cm_file')->where('id',$input['file_id'])->value('file_no');
         $exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
             ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select(
-                'f.file_no','e.invoice_no','e.exp_no','b.short_code as bank',
+                'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
                 'byr.b_shortname as buyer','e.elc_no',DB::raw("SUBSTRING(ssm.shipping_mode_name,1,3)  as shipping_mode")
                 ,DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'c.cnt_name as destination','e.total_invoice_qty as qty',
@@ -1757,10 +1762,16 @@ class ReportBuilderController extends Controller
         $hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id','hs_code')->get();
 
         $exports = DB::table('mbmcomm.export_master as e')
+
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->leftJoin('hr_unit as unit','f.hr_unit','=','unit.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
@@ -1768,7 +1779,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
             ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
             ->select('e.id',
-            'f.file_no','e.invoice_no','e.exp_no','b.short_code as bank',
+            'f.file_no','e.invoice_no','e.exp_no',DB::raw("COALESCE(b.short_code,leanb.short_code) as bank"),
             'unit.hr_unit_short_name as unit', 'byr.b_shortname as buyer','e.elc_no',
             'e.item','e.garment_description','e.fabric_description',
             DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as pkg"),
@@ -1814,10 +1825,10 @@ class ReportBuilderController extends Controller
                 $q->whereIn('f.file_no',$input['file_no']);
             })
             ->when(isset($input['erp_buyers']) && count($input['erp_buyers']) > 0,function($q) use ($input){
-                $q->whereIn('s.mr_buyer_b_id',$input['erp_buyers']);
+                $q->whereIn('e.buyer_id',$input['erp_buyers']);
             })
             ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
-                $q->whereIn('s.lc_open_bank_id',$input['bank']);
+                $q->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) IN (?)",$input['bank']);
             });
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
@@ -4283,7 +4294,7 @@ class ReportBuilderController extends Controller
 
             ->leftJoin('hr_unit as m','b.hr_unit_id','=','m.hr_unit_id')
             ->select(
-                'a.cm_sales_contract_id',
+                // 'a.cm_sales_contract_id',
                 'a.invoice_no',
                 'a.invoice_date',
                 'a.exp_no',
@@ -4297,8 +4308,8 @@ class ReportBuilderController extends Controller
                 'a.port_of_loading',
                 'a.vessel_sail',
                 'a.size_group_status',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
+                'a.elc_no as lc_contract_no',
+                'a.elc_date as contract_issue_date',
                 'g.b_name',
                 'g.b_id',
                 'h.cnt_name',
@@ -4421,11 +4432,11 @@ class ReportBuilderController extends Controller
         $unit = unit_by_id();
         $country = country_by_id();
         $data = DB::table('mbmcomm.export_master as a')
-            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('cm_file as b','a.file_id','=','b.id')
             ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
             ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
             ->select(
-                'a.cm_sales_contract_id',
+                // 'a.cm_sales_contract_id',
                 'a.invoice_no',
                 'a.invoice_date',
                 'a.exp_no',
@@ -4444,10 +4455,10 @@ class ReportBuilderController extends Controller
                 'a.shipping_bill_date',
                 'a.warehouse_address_id',
                 'a.size_group_status',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
-                'b.hr_unit_id',
-                'b.mr_buyer_b_id',
+                'a.elc_no as lc_contract_no',
+                'a.elc_date as contract_issue_date',
+                'b.hr_unit as hr_unit_id',
+                'a.buyer_id as mr_buyer_b_id',
                 'n.address',
                 'dc.dc_code'
             )
@@ -4580,10 +4591,12 @@ class ReportBuilderController extends Controller
     }
 
     public function getB255EReport($input){
+
         $id = $input['export_master_id'];
         $unit = unit_by_id();
         $country = country_by_id();
         $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('currencies as cu', 'b.currency_id', 'cu.id')
         ->leftJoin('mr_buyer_notify_parties as n', 'a.notify_party_id', '=', 'n.id')
@@ -4591,7 +4604,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
         ->select(
             'a.id as export_master_id',
-            'a.cm_sales_contract_id',
+            // 'a.cm_sales_contract_id',
             'a.invoice_no',
             'a.invoice_date',
             'a.exp_no',
@@ -4611,18 +4624,19 @@ class ReportBuilderController extends Controller
             'a.warehouse_address_id',
             'a.feeder_vessel',
             'a.feeder_voyage_no',
-            'b.lc_contract_no',
-            'b.contract_issue_date',
-            'b.hr_unit_id',
-            'b.mr_buyer_b_id',
+            'a.elc_no as lc_contract_no',
+            'a.elc_date as contract_issue_date',
+            'f.hr_unit as hr_unit_id',
+            'a.buyer_id as mr_buyer_b_id',
             'n.address',
             'dc.dc_code',
             'j.port_name as discharge_port',
-            'cu.currency_English_name',
-            'cu.currency_symbol',
+            DB::raw("COALESCE(cu.currency_English_name,'US DOLLAR') as currency_English_name"),
+            DB::raw("COALESCE(cu.currency_symbol,'$') as currency_symbol"),
         )
             ->where('a.id', $id)
             ->first();
+
         $data->invoice_date = isset($data->invoice_date) ? date('d-M-Y', strtotime($data->invoice_date)) : null;
         $data->contract_issue_date = isset($data->contract_issue_date) ? date('d-M-Y', strtotime($data->contract_issue_date)) : null;
         $data->bl_date = isset($data->bl_date) ? date('d-M-Y', strtotime($data->bl_date)) : null;
@@ -4717,6 +4731,7 @@ class ReportBuilderController extends Controller
         $unit = unit_by_id();
         $country = country_by_id();
         $data = DB::table('mbmcomm.export_master as a')
+        ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('currencies as cu', 'b.currency_id', 'cu.id')
         ->leftJoin('mr_buyer_notify_parties as n', 'a.notify_party_id', '=', 'n.id')
@@ -4724,7 +4739,7 @@ class ReportBuilderController extends Controller
         ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
         ->select(
             'a.id as export_master_id',
-            'a.cm_sales_contract_id',
+            // 'a.cm_sales_contract_id',
             'a.invoice_no',
             'a.invoice_date',
             'a.exp_no',
@@ -4744,15 +4759,15 @@ class ReportBuilderController extends Controller
             'a.warehouse_address_id',
             'a.feeder_vessel',
             'a.feeder_voyage_no',
-            'b.lc_contract_no',
-            'b.contract_issue_date',
-            'b.hr_unit_id',
-            'b.mr_buyer_b_id',
+            'a.elc_no as lc_contract_no',
+            'a.elc_date as contract_issue_date',
+            'f.hr_unit as hr_unit_id',
+            'a.buyer_id as mr_buyer_b_id',
             'n.address',
             'dc.dc_code',
             'j.port_name as discharge_port',
-            'cu.currency_English_name',
-            'cu.currency_symbol',
+            DB::raw("COALESCE(cu.currency_English_name,'US DOLLAR') as currency_English_name"),
+            DB::raw("COALESCE(cu.currency_symbol,'$') as currency_symbol"),
         )
             ->where('a.id', $id)
             ->first();
@@ -4840,11 +4855,11 @@ class ReportBuilderController extends Controller
         $unit = unit_by_id();
         $country = country_by_id();
         $data = DB::table('mbmcomm.export_master as a')
-            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('cm_file as b','a.file_id','=','b.id')
             ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
             ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
             ->select(
-                'a.cm_sales_contract_id',
+                // 'a.cm_sales_contract_id',
                 'a.invoice_no',
                 'a.invoice_date',
                 'a.exp_no',
@@ -4861,9 +4876,9 @@ class ReportBuilderController extends Controller
                 'a.country_id',
                 'a.shipping_bill_no',
                 'a.shipping_bill_date',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
-                'b.hr_unit_id',
+                'a.elc_no as lc_contract_no',
+                'a.elc_date as contract_issue_date',
+                'b.hr_unit as hr_unit_id',
                 'n.address',
                 'dc.dc_code'
             )
@@ -4941,9 +4956,10 @@ class ReportBuilderController extends Controller
     {
         $id = $input['export_master_id'];
         $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_file as f','a.file_id','=','f.id')
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+            ->leftJoin('mr_buyer as g', 'a.buyer_id', '=', 'g.b_id')
+            ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
             ->select(
                 'a.cm_sales_contract_id',
                 'a.invoice_no',
@@ -4953,14 +4969,14 @@ class ReportBuilderController extends Controller
                 'a.port_of_loading',
                 'a.country_id',
                 'a.total_invoice_qty',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
-                'b.hr_unit_id',
+                'a.elc_no as lc_contract_no',
+                'a.elc_date as contract_issue_date',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
-                'b.mr_buyer_b_id',
+                'a.buyer_id as mr_buyer_b_id',
                 'g.b_name',
             )
             ->where('a.id', $id)
@@ -4999,9 +5015,10 @@ class ReportBuilderController extends Controller
     {
         $id = $input['export_master_id'];
         $data = DB::table('mbmcomm.export_master as a')
-            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        ->leftJoin('cm_file as f','a.file_id','=','f.id')
+        ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+        ->leftJoin('mr_buyer as g', 'a.buyer_id', '=', 'g.b_id')
+        ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
             ->select(
                 'a.cm_sales_contract_id',
                 'a.invoice_no',
@@ -5011,14 +5028,14 @@ class ReportBuilderController extends Controller
                 'a.port_of_loading',
                 'a.country_id',
                 'a.total_invoice_qty',
-                'b.lc_contract_no',
-                'b.contract_issue_date',
-                'b.hr_unit_id',
+                'a.elc_no as lc_contract_no',
+                'a.elc_date as contract_issue_date',
+                'c.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
-                'b.mr_buyer_b_id',
+                'a.buyer_id as mr_buyer_b_id',
                 'g.b_name',
             )
             ->where('a.id', $id)

@@ -740,7 +740,7 @@ class BonusController extends Controller
         
         $input['otnonot'] = isset($input['otnonot'])?$input['otnonot']:null;
     	return DB::table('hr_bonus_sheet as bns')
-    			->select('bns.*','sub.*','e.as_name','e.as_gender','b.hr_bn_associate_name','e.as_doj','e.temp_id','e.as_oracle_code','e.as_oracle_sl')
+    			->select('bns.*','sub.*','e.as_name','e.as_gender','b.hr_bn_associate_name','e.as_doj','e.temp_id','e.as_oracle_code','e.as_oracle_sl', 'e.as_section_id')
     			->where('bns.bonus_rule_id',$input['bonus_type'])
     			->whereIn('bns.unit_id',auth()->user()->unit_permissions())
     			->whereIn('bns.location_id',auth()->user()->location_permissions())
@@ -801,8 +801,8 @@ class BonusController extends Controller
 
 
                 })
-	            ->orderBy('e.as_oracle_sl')
-	            ->orderBy('e.temp_id')
+	            // ->orderBy('e.as_oracle_sl')
+	            ->orderBy('e.temp_id', 'asc')
 	            ->get();
 
 

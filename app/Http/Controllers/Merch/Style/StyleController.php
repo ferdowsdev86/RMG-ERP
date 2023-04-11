@@ -1057,8 +1057,6 @@ class StyleController extends Controller
             ->can("Edit Style")
             ? 1
             : 0;
-        // dd($styleFOB);
-
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn("status_color", " ")
@@ -1081,7 +1079,7 @@ class StyleController extends Controller
                 return $getProductType[$data->prd_type_id]->prd_type_name ?? "";
             })
             ->editColumn("se_name", function ($data) use ($getSeason) {
-                return $getSeason[$data->mr_season_se_id]->se_name .
+                return $getSeason[$data->mr_season_se_id]->se_name??"" .
                     "-" .
                     $data->stl_year ??
                     "";

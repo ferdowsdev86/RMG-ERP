@@ -28,7 +28,8 @@ class FocController extends Controller
                 'f.file_no',
                 'h.hr_unit_short_name',
                 'sc.lc_contract_no',
-                'e.shipping_mode_name'
+                'e.shipping_mode_name',
+                'foc.foc_no'
                 // , 'c.mcat_name as item_name'
             )
             ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
@@ -37,9 +38,9 @@ class FocController extends Controller
             ->leftJoin('mr_supplier as s', 'a.supplier_sup_id', '=', 's.sup_id')
             // ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mr_foc AS foc', 'a.mr_foc_id', 'foc.id')
             ->orderByDesc('a.id')
             ->get();
-
         // $data['items'] = DB::table('mr_material_category')->select('mcat_id as id', 'mcat_name as item_name')->get();
         $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();

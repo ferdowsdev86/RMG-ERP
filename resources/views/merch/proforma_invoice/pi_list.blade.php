@@ -149,11 +149,11 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body " style="height:250px;padding-left:50px; padding-right:50px">
+            <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
                 <input type="hidden" value="" id="send_pi_id">
                 <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o text-success"></i> Commercial</button></div>
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o text-success"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-success" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
                 </div>
             </div>
         </div>

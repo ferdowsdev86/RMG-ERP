@@ -1,62 +1,31 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Freight Certificate"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Freight Certificate">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
-                                    <div  class="col">
+                                    <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                <div
-                                                    style="
-                                                        text-align: right !important;
-                                                    "
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 70px"
-                                                    />
+                                                <div style="
+                                                            text-align: right !important;
+                                                        ">
+                                                    <img class="" :src="image_src" alt="Image Not Found"
+                                                        style="max-height: 70px" />
                                                 </div>
                                             </div>
                                         </div>
@@ -64,19 +33,23 @@
                                             <div class="col">
 
                                                 <p>
-                                                    Date: {{ date.getDate() }}-{{ date.getMonth() }}-{{ date.getFullYear() }}
+                                                    Date: {{ date.getDate() }}-{{ date.getMonth() + 1 }}-{{ date.getFullYear()
+                                                    }}
                                                 </p>
                                                 <br />
                                                 <p>The Manager,</p>
-                                                <p>{{item.import_master.bank_name}}</p>
-                                                <p>{{ item.import_master.bank_address}}</p>
+                                                <p>{{ item.import_master.bank_name }}</p>
+                                                <p>{{ item.import_master.bank_address }}</p>
                                                 <br />
                                                 <br />
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
-                                                            <td width="80px;padding:0;vertical-align: top;"><b>Subject: </b></td>
-                                                            <td style="vertical-align: top;"><b>Application for issuance freight certificate against FOB shipment of LC No. {{ item.import_master.lc_number}}</b></td>
+                                                            <td width="80px;padding:0;vertical-align: top;"><b>Subject: </b>
+                                                            </td>
+                                                            <td style="vertical-align: top;"><b>Application for issuance
+                                                                    freight certificate against FOB shipment of LC No. {{
+                                                                        item.import_master.lc_number }}</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -85,7 +58,9 @@
                                                 <p>Dear Sir,</p>
                                                 <br />
                                                 <p>
-                                                    Kindly issue a freight certificate for the attached FOB shipment and deliver to us. We have attached freight invoice &amp; BL copy for your reference only.
+                                                    Kindly issue a freight certificate for the attached FOB shipment and
+                                                    deliver to us. We have attached freight invoice &amp; BL copy for your
+                                                    reference only.
                                                 </p>
                                                 <br />
                                                 <br />
@@ -106,17 +81,12 @@
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
+                                            <div class="row bb-2" style="font-style: italic">
                                                 <p>
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
+                                            <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
                                                         Factory:{{
@@ -152,26 +122,17 @@
                                             </div>
                                         </div>
                                     </div>
-                                   
+
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
                     </a>
-                    <button 
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
                         <i class="fa fa-print"></i> Print
                     </button>
                 </div>
@@ -238,7 +199,7 @@ export default {
     width: 137px !important;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td {
+.fixed-a4-height table.table-bordered>tbody>tr>td {
     border: 1px solid #000;
 }
 
@@ -250,6 +211,7 @@ export default {
     border-bottom: 1px solid #000;
     font-size: 9pt !important;
 }
+
 .bb-2 p {
     margin-left: 10px !important;
     font-family: "Z003";
@@ -269,11 +231,17 @@ export default {
 .modal-footer {
     position: sticky;
     bottom: 0;
-    background-color: inherit; /* [1] */
-    z-index: 1055; /* [2] */
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
 }
+
 span {
     font-size: 12px;
 }
-table.subject td{padding: 0px !important;}
+
+table.subject td {
+    padding: 0px !important;
+}
 </style>

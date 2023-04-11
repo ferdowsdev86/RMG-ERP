@@ -17,7 +17,8 @@ class FocFormRequest extends CustomFormRequest
     public function rules()
     {
         $this->rules = [
-            'booking_id' => 'required',
+            'booking_id' => 'nullable',
+            'mr_foc_id' => 'nullable',
             'invoice_no' => 'required',
             'invoice_date' => 'required',
             'ship_mode_id' => 'required',

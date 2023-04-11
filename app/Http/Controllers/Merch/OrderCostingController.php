@@ -73,10 +73,10 @@ class OrderCostingController extends Controller
                 ->whereIn('sup_id', $trimsSupplier)
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
-            $data['commercial_status'] = DB::table('mr_purchase_order')
-                ->where('mr_order_entry_order_id', $id)
-                ->where('sent_commercial', 1)
-                ->exists();
+            // $data['commercial_status'] = DB::table('mr_purchase_order')
+            //     ->where('mr_order_entry_order_id', $id)
+            //     ->where('sent_commercial', 1)
+            //     ->exists();
             return view('merch.order_costing.create', compact('data'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
@@ -142,10 +142,10 @@ class OrderCostingController extends Controller
                         if(isset($q->unit_of_measurement->measurement_name) && $q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
                             // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
                             // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
-                            $q->required_qty = ceil(($q->garments_qty * $q->unit_consumption) / $size);
+                            $q->required_qty = ceil(($q->garments_qty * $q->unit_consumption) / (float)$size);
                         }
                         if($size > 0){
-                            $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / $size), 4, '.', '');
+                            $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / (float)$size), 4, '.', '');
                         }
                         
                         // $q->total_value = number_format((float)($q->precost_unit_price * $q->garments_qty), 4, '.', '');

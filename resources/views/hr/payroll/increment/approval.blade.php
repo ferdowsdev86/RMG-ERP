@@ -679,6 +679,9 @@
                 $('.approval-result').html(res);
                 getSum();
                 $('.app-loader').hide();
+                $('html, body').animate({
+                    scrollTop: $("#increment-action").offset().top
+                }, 400);
                 $('.eligible-print').show();
             },
             error: function (reject) {

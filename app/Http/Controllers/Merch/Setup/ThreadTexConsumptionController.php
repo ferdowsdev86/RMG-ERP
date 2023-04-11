@@ -35,7 +35,7 @@ class ThreadTexConsumptionController extends Controller
         $data['items'] = ThreadTexConsumptionMaster::orderBy('id', 'desc')->get();
 //        $data['items'] = $data['items']->groupBy('mr_supplier_id');
         $data['items'] = $data['items']->groupBy('clr_id');
-
+        $data['remarks'] = DB::table('thread_tex_consumption_remarks')->pluck('remarks');
         $items = [];
         foreach ($data['items'] as $key => $value) {
 

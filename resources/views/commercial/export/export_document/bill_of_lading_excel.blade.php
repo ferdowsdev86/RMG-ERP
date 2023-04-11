@@ -106,7 +106,8 @@
         <tr valign="middle">
             <td colspan="4" rowspan="3"
                 style="font-size:9px;border-right:1px solid black; border-left:1px solid black; border-bottom:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
-                <p>{{$export['export']->bank_branch_address??null}}</p>
+                {!!str_replace("&","&amp;",$export['export']->bank_branch_address) ??''!!}
+
             </td>
             <td colspan="3" rowspan="1"
                 style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
@@ -287,7 +288,7 @@
         </tr>
         <tr valign="middle">
             <td colspan="4" rowspan="1"
-                style=" font-size:11pxborder-left:1px solid black; border-right:1px solid black; border-left:1px solid black; background:#fff; text-align:left;">
+                style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; border-left:1px solid black; background:#fff; text-align:left;">
 
             </td>
             <td colspan="1" rowspan="1"

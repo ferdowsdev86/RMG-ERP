@@ -624,7 +624,7 @@ Route::get('hr/payroll/increment-approval', 'Hr\Payroll\IncrementController@appr
 Route::post('hr/payroll/increment/get-approval-data','Hr\Payroll\IncrementController@getApprovalData');
 Route::post('hr/payroll/increment-action-initial', 'Hr\Payroll\IncrementController@incrementActionInitial');
 
-// Route::post('hr/payroll/increment-action-approval','Hr\Payroll\IncrementController@incrementActionApproval');
+Route::post('hr/payroll/increment-action-approval','Hr\Payroll\IncrementController@incrementActionApproval');
 
 //Route::get('hr/payroll/increment', 'Hr\Recruitment\BenefitController@showIncrementForm');
 Route::get('hr/payroll/increment-list', 'Hr\Payroll\IncrementController@incrementList');

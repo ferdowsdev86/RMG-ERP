@@ -288,22 +288,6 @@
                                 <div class="row pt-4">
                                     <div class="col-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select id="booking_id" class="select-data" @search="onSearchBooking"
-                                                v-model="fields.booking_id" @input="get_booking_list" :options="bookings"
-                                                label="mr_booking_id" :reduce="(bk) => bk.id"
-                                                placeholder="Choose Tracking #..."
-                                                :disabled="modalType == 'Edit' || (fields.mr_foc_id != '' && fields.mr_foc_id != null) ? true : false"></v-select>
-
-                                            <label for="booking_id">
-                                                Tracking No
-                                            </label>
-                                            <small v-if="errors.booking_id" class="text-danger">{{
-                                                errors.booking_id[0]
-                                            }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-2 p-1">
-                                        <div class="form-group has-required has-float-label">
                                             <v-select id="foc_no" class="select-data" @search="onSearchFoc"
                                                 v-model="fields.mr_foc_id" @input="get_foc_list" :options="foc_items"
                                                 label="foc_no" :reduce="(foc_item) => foc_item.id"
@@ -315,6 +299,22 @@
                                             </label>
                                             <small v-if="errors.mr_foc_id" class="text-danger">{{
                                                 errors.mr_foc_id[0]
+                                            }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="booking_id" class="select-data" @search="onSearchBooking"
+                                                v-model="fields.booking_id" @input="get_booking_list" :options="bookings"
+                                                label="mr_booking_id" :reduce="(bk) => bk.id"
+                                                placeholder="Choose Tracking #..."
+                                                :disabled="modalType == 'Edit' || (fields.mr_foc_id != '' && fields.mr_foc_id != null) ? true : false"></v-select>
+
+                                            <label for="booking_id">
+                                                Tracking No
+                                            </label>
+                                            <small v-if="errors.booking_id" class="text-danger">{{
+                                                errors.booking_id[0]
                                             }}</small>
                                         </div>
                                     </div>
@@ -1461,6 +1461,14 @@ export default {
                 {
                     text: "Invoice No.",
                     value: "invoice_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "FOC No.",
+                    value: "foc_no",
                     align: "center",
                     // width: "20%",
                     filterable: true,

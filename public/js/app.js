@@ -34381,6 +34381,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "FOC No.",
+        value: "foc_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "File No.",
         value: "file_no",
         align: "center",
@@ -183799,39 +183806,6 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "booking_id",
-      options: _vm.bookings,
-      label: "mr_booking_id",
-      reduce: function reduce(bk) {
-        return bk.id;
-      },
-      placeholder: "Choose Tracking #...",
-      disabled: _vm.modalType == "Edit" || _vm.fields.mr_foc_id != "" && _vm.fields.mr_foc_id != null ? true : false
-    },
-    on: {
-      search: _vm.onSearchBooking,
-      input: _vm.get_booking_list
-    },
-    model: {
-      value: _vm.fields.booking_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "booking_id", $$v);
-      },
-      expression: "fields.booking_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "booking_id"
-    }
-  }, [_vm._v("\n                                            Tracking No\n                                        ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
       id: "foc_no",
       options: _vm.foc_items,
       label: "foc_no",
@@ -183858,7 +183832,40 @@ var render = function render() {
     }
   }, [_vm._v("\n                                            FOC No\n                                        ")]), _vm._v(" "), _vm.errors.mr_foc_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.mr_foc_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.mr_foc_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "booking_id",
+      options: _vm.bookings,
+      label: "mr_booking_id",
+      reduce: function reduce(bk) {
+        return bk.id;
+      },
+      placeholder: "Choose Tracking #...",
+      disabled: _vm.modalType == "Edit" || _vm.fields.mr_foc_id != "" && _vm.fields.mr_foc_id != null ? true : false
+    },
+    on: {
+      search: _vm.onSearchBooking,
+      input: _vm.get_booking_list
+    },
+    model: {
+      value: _vm.fields.booking_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "booking_id", $$v);
+      },
+      expression: "fields.booking_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "booking_id"
+    }
+  }, [_vm._v("\n                                            Tracking No\n                                        ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
     staticClass: "col-8"
   }, _vm._l(_vm.fields.sales_contract_wise_file, function (sc_d, sc_i) {
     return _c("div", {

@@ -21,7 +21,7 @@
                                 </div>
 
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="5"
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15"
                                         :search="search" class="elevation-2">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
@@ -29,7 +29,7 @@
                                         <template #item.item_name="{ item }">
                                             {{
                                                 item.item_id == '1,2' ?
-                                                    data.items[3].item_name : data.items[item.item_id].item_name
+                                                data.items[3].item_name : data.items[item.item_id].item_name
                                             }}
                                         </template>
                                         <template v-slot:header.lc_number="{ header }">
@@ -46,10 +46,11 @@
                                                         </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    ">
+                                                <div
+                                                    style="
+                                                                                                                                    background-color: white;
+                                                                                                                                    width: 280px;
+                                                                                                                                ">
                                                     <v-text-field v-model="filterIlcNbrInput" autofocus class="pa-4"
                                                         type="text" label="Enter the search term"></v-text-field>
                                                     <v-btn @click="
@@ -61,16 +62,15 @@
 
                                         <template v-slot:item.actions="{ item }">
                                             <div class="btn-group">
-                                                <a type="button" class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-                                                    title="Action">
+                                                <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
+                                                    aria-haspopup="true" aria-expanded="false" title="Action">
                                                     <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip" data-placement="top"
-                                                        title="Consignment View" @click="
+                                                        data-toggle="tooltip" data-placement="top" title="Consignment View"
+                                                        @click="
                                                             viewFoc(
                                                                 item
                                                             )
@@ -79,8 +79,8 @@
                                                     </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip" data-placement="top"
-                                                        title="Consignment Edit" @click="
+                                                        data-toggle="tooltip" data-placement="top" title="Consignment Edit"
+                                                        @click="
                                                             edit(
                                                                 item, tableData.indexOf(
                                                                     item
@@ -97,8 +97,8 @@
                                                     </a>
                                                     <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        data-toggle="tooltip" data-placement="top"
-                                                        title="FOC Certificate" @click="
+                                                        data-toggle="tooltip" data-placement="top" title="FOC Certificate"
+                                                        @click="
                                                             viewFocCertificate(
                                                                 item
                                                             )
@@ -198,8 +198,9 @@
                                         <tbody>
                                             <tr v-for="(items, index) in all_files" :key="index">
                                                 <td v-for="(
-                                                        filedata, filedataindex
-                                                    ) in items" :key="filedataindex">
+                                                                                                                                    filedata, filedataindex
+                                                                                                                                ) in items"
+                                                    :key="filedataindex">
                                                     <a :href="
                                                         '/commercial/import/foc/downloadFile/' +
                                                         filedata.id
@@ -209,12 +210,13 @@
                                                     </a>
 
                                                     <a style="
-                                                            vertical-align: 5px !important;
-                                                            border: 1px solid red;
-                                                            border-radius: 25px !important;
-                                                            background: red !important;
-                                                            color: #fff !important;
-                                                        " type="button" class="fa fa-times" @click="
+                                                                                                                                        vertical-align: 5px !important;
+                                                                                                                                        border: 1px solid red;
+                                                                                                                                        border-radius: 25px !important;
+                                                                                                                                        background: red !important;
+                                                                                                                                        color: #fff !important;
+                                                                                                                                    "
+                                                        type="button" class="fa fa-times" @click="
                                                             deleteFile(
                                                                 filedata.id,
                                                                 index,
@@ -287,10 +289,10 @@
                                     <div class="col-2 p-1">
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="booking_id" class="select-data" @search="onSearchBooking"
-                                                v-model="fields.booking_id" @input="get_booking_list"
-                                                :options="bookings" label="mr_booking_id" :reduce="(bk) => bk.id"
+                                                v-model="fields.booking_id" @input="get_booking_list" :options="bookings"
+                                                label="mr_booking_id" :reduce="(bk) => bk.id"
                                                 placeholder="Choose Tracking #..."
-                                                :disabled="modalType == 'Edit' ? true : false"></v-select>
+                                                :disabled="modalType == 'Edit' || (fields.mr_foc_id != '' && fields.mr_foc_id != null) ? true : false"></v-select>
 
                                             <label for="booking_id">
                                                 Tracking No
@@ -300,7 +302,23 @@
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-10" v-if="fields.sales_contract_wise_file.length">
+                                    <div class="col-2 p-1">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select id="foc_no" class="select-data" @search="onSearchFoc"
+                                                v-model="fields.mr_foc_id" @input="get_foc_list" :options="foc_items"
+                                                label="foc_no" :reduce="(foc_item) => foc_item.id"
+                                                placeholder="Choose FOC NO..."
+                                                :disabled="modalType == 'Edit' || (fields.booking_id != '' && fields.booking_id != null) ? true : false"></v-select>
+
+                                            <label for="foc_no">
+                                                FOC No
+                                            </label>
+                                            <small v-if="errors.mr_foc_id" class="text-danger">{{
+                                                errors.mr_foc_id[0]
+                                            }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-8" v-if="fields.sales_contract_wise_file.length">
                                         <div class="row" v-for="(sc_d, sc_i) in fields.sales_contract_wise_file">
                                             <div class="col-2 p-1">
                                                 <div class="form-group has-float-label">
@@ -316,9 +334,10 @@
                                             </div>
                                             <div class="col-md-2 p-1">
                                                 <div class="form-group has-required has-float-label">
-                                                    <v-select v-model="sc_d.file_id" :filterable="false"
-                                                        :options="files" label="file_no" :reduce="file => file.id"
-                                                        id="file_no" placeholder="Type to search File No. ..." :disabled="modalType == 'Edit' ? true : false">
+                                                    <v-select v-model="sc_d.file_id" :filterable="false" :options="files"
+                                                        label="file_no" :reduce="file => file.id" id="file_no"
+                                                        placeholder="Type to search File No. ..."
+                                                        :disabled="modalType == 'Edit' ? true : false">
                                                         <template slot="no-options">
                                                             Type to search File No. ...
                                                         </template>
@@ -357,9 +376,8 @@
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select id="ship_mode_id" class="select-data"
-                                                v-model="fields.ship_mode_id" :options="shipping_modes"
-                                                label="shipping_mode_name" :reduce="(sm) => sm.id"
+                                            <v-select id="ship_mode_id" class="select-data" v-model="fields.ship_mode_id"
+                                                :options="shipping_modes" label="shipping_mode_name" :reduce="(sm) => sm.id"
                                                 placeholder="Choose Ship Mode ..."></v-select>
 
                                             <label for="ship_mode_id">
@@ -416,8 +434,7 @@
                                     </div>
                                     <div class="col-md-2  p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <input type="date" class="form-control" id="bl_date"
-                                                v-model="fields.bl_date">
+                                            <input type="date" class="form-control" id="bl_date" v-model="fields.bl_date">
                                             <label for="bl_date">B/L Date</label>
                                             <small v-if="errors.bl_date" class="text-danger">{{
                                                 errors.bl_date[0]
@@ -463,8 +480,7 @@
                                     </div>
                                     <div class="col-md-2 p-1" v-if="fields.item_id == 1 || fields.item_id == 3">
                                         <div class="form-group  has-float-label">
-                                            <input type="text" class="form-control" id="quantity"
-                                                v-model="fields.quantity">
+                                            <input type="text" class="form-control" id="quantity" v-model="fields.quantity">
                                             <label for="quantity">Fab Quantity</label>
                                             <small v-if="errors.quantity" class="text-danger">{{
                                                 errors.quantity[0]
@@ -503,8 +519,7 @@
                                     </div> -->
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-required has-float-label">
-                                            <input type="text" class="form-control" id="package"
-                                                v-model="fields.package">
+                                            <input type="text" class="form-control" id="package" v-model="fields.package">
                                             <label for="package">Package</label>
                                             <small v-if="errors.package" class="text-danger">{{
                                                 errors.package[0]
@@ -526,8 +541,7 @@
                                     </div>
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" class="form-control" id="doc_date"
-                                                v-model="fields.doc_date">
+                                            <input type="date" class="form-control" id="doc_date" v-model="fields.doc_date">
                                             <label for="doc_date">Docoument Received Date</label>
                                             <small v-if="errors.doc_date" class="text-danger">{{
                                                 errors.doc_date[0]
@@ -657,8 +671,8 @@
 
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
-                                            <input type="date" v-model="fields.outer_vsl"
-                                                class="datepicker form-control" id="vsl_of_outer" autocomplete="off" />
+                                            <input type="date" v-model="fields.outer_vsl" class="datepicker form-control"
+                                                id="vsl_of_outer" autocomplete="off" />
                                             <label for="vsl_of_outer">Vsl of Outer</label>
                                         </div>
                                     </div>
@@ -781,6 +795,11 @@
                             <button @click="booking_dialog = true; filter_booking_id = '';" type="button"
                                 class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top"
                                 title="tracking List"><i class="fa fa-list" aria-hidden="true"></i></button>
+                        </div>
+                        <div v-if="fields.mr_foc_id">
+                            <button @click="foc_dialog = true; calculateFocInfo()" type="button" class="btn btn-info btn-sm"
+                                data-toggle="tooltip" data-placement="top" title="Foc List"><i class="fa fa-list"
+                                    aria-hidden="true"></i></button>
                         </div>
                         <div class="w-100 mt-1 table-responsive" style="height: 385px;margin-bottom: 60px;"
                             v-if="fields.booking_id">
@@ -963,6 +982,56 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div class="w-100 mt-1 table-responsive" style="height: 385px;margin-bottom: 60px;"
+                            v-if="fields.mr_foc_id">
+                            <table class="table table-sm table-bordered table-hover" style="display: table">
+                                <thead>
+                                    <tr class="sticky-top" style="background: aliceblue">
+                                        <th scope="col">Item</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Color</th>
+                                        <th scope="col">Article</th>
+                                        <th scope="col">Unit Price</th>
+                                        <th scope="col">QTY</th>
+                                        <th scope="col">UOM</th>
+                                        <th scope="col">Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-if="fields.foc_data.length == 0">
+                                        <td colspan="5" style="text-align: center">
+                                            No Foc Data Found
+                                        </td>
+                                    </tr>
+                                    <tr v-for="(foc_d, foc_i) in fields.foc_data" v-if="foc_d.check">
+                                        <td>
+                                            {{ foc_d.item_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.description }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.color_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.article_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.unit_price }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.qty }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.uom_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.value }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="modal-footer">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="focEntryModal = false">
@@ -981,8 +1050,7 @@
         <!-- End :: FOC Modal -->
 
         <!-- start addBooking modal -->
-        <v-dialog v-model="booking_dialog" v-if="fields.booking_id" persistent max-width="1200px"
-            style="z-index: 1111;">
+        <v-dialog v-model="booking_dialog" v-if="fields.booking_id" persistent max-width="1200px" style="z-index: 1111;">
             <v-card>
                 <v-card-title class="modal-card-title">
                     <div class="d-flex justify-content-between"
@@ -1224,12 +1292,96 @@
             </v-card>
         </v-dialog>
         <!-- end addBooking modal -->
+        <!-- start foc modal -->
+        <v-dialog v-model="foc_dialog" v-if="fields.mr_foc_id" persistent max-width="1200px" style="z-index: 1111;">
+            <v-card>
+                <v-card-title class="modal-card-title">
+                    <div class="d-flex justify-content-between"
+                        style=" align-items: center; padding-bottom: 5px; width: 100%; ">
+                        <div>
+                            <h6>FOC List</h6>
+                        </div>
+                    </div>
+                </v-card-title>
+
+                <v-card-text class="card-padding">
+                    <v-container class="px-0">
+                        <div class="w-100 table-responsive" style="height: 385px">
+                            <table class="table table-sm table-bordered table-hover" style="display: table">
+                                <thead>
+                                    <tr class="sticky-top" style="background: aliceblue">
+                                        <th scope="col" style="text-align: center;">
+                                            <input type="checkbox" v-if="fields.foc_data.length > 0"
+                                                v-model="fields.all_foc_checked" @change="all_foc_checked" />
+                                        </th>
+                                        <th scope="col">Item</th>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Color</th>
+                                        <th scope="col">Article</th>
+                                        <th scope="col">Unit Price</th>
+                                        <th scope="col">QTY</th>
+                                        <th scope="col">UOM</th>
+                                        <th scope="col">Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-if="fields.foc_data.length == 0">
+                                        <td colspan="9" style="text-align: center">
+                                            No Booking Data Found
+                                        </td>
+                                    </tr>
+                                    <tr v-for="(foc_d, foc_i) in fields.foc_data">
+                                        <td style="text-align: center;">
+                                            <input type="checkbox" v-model="foc_d.check"
+                                                @change="calculateFocInfo(foc_d)" />
+                                        </td>
+                                        <td>
+                                            {{ foc_d.item_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.description }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.color_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.article_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.unit_price }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.qty }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.uom_name }}
+                                        </td>
+                                        <td>
+                                            {{ foc_d.value }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </v-container>
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <v-btn color="blue darken-1" text @click="foc_dialog = false">
+                        Close
+                    </v-btn>
+                    <v-btn color="blue darken-1" style="color: white" @click="foc_dialog = false">
+                        Done
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+        <!-- end foc modal -->
 
 
         <ViewModal v-if="focViewModal" :item="focViewData" :booking="focViewBookingData"
             @hideModal="focViewModal = false" />
-        <FocCertificate v-if="focCertificateModal" :item="focCertificateData"
-            @hideModal="focCertificateModal = false" />
+        <FocCertificate v-if="focCertificateModal" :item="focCertificateData" @hideModal="focCertificateModal = false" />
         <FocBankCertificate v-if="focBankCertificateModal" :item="focBankCertificateData"
             @hideModal="focBankCertificateModal = false" />
 
@@ -1241,7 +1393,6 @@
         <FocBGMEACertificate v-if="focBGMEACertificateModal" :item="focBGMEACertificateData"
             @hideModal="focBGMEACertificateModal = false" />
     </div>
-
 </template>
 
 <script>
@@ -1284,6 +1435,7 @@ export default {
             focBGMEACertificateData: {},
             udCertificateData: {},
             bookings: [],
+            foc_items: [],
             files: [],
             shipping_modes: [],
             sc_list: [],
@@ -1412,6 +1564,7 @@ export default {
             inputField: { files: null, selected_foc_id: null },
             all_files: [],
             booking_dialog: false,
+            foc_dialog: false,
             filter_booking_id: "",
         };
     },
@@ -1488,6 +1641,23 @@ export default {
             }
 
         },
+        onSearchFoc(search, loading) {
+            if (search.length) {
+                loading(true);
+                axios.get(`/commercial/import/foc/get_foc_items/${search}`)
+                    .then(response => {
+                        this.foc_items = response.data;
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        loading(false);
+                    })
+            }
+
+        },
         getFileData() {
             this.fields.booking_data = [];
             this.fields.sales_contract_wise_file = [];
@@ -1527,6 +1697,7 @@ export default {
                 invoice_no: '',
                 invoice_date: '',
                 booking_id: '',
+                mr_foc_id: '',
                 ship_mode_id: '',
                 item_id: '',
                 unit_id: '',
@@ -1569,8 +1740,10 @@ export default {
                 // goods_unstaff_date:'',
                 po_list: [],
                 booking_data: [],
+                foc_data: [],
                 sales_contract_wise_file: [],
                 all_checked: false,
+                all_foc_checked: false,
             };
             this.modalType = 'Add';
             this.focEntryModal = true;
@@ -1579,21 +1752,26 @@ export default {
             this.editIndex = '';
         },
         save() {
-            axios
-                .post("/commercial/import/foc", this.fields)
-                .then((res) => {
-                    if (res.data.type === 'success') {
-                        this.filteredData.unshift(res.data.value);
-                        $.notify(res.data.message, res.data.type);
-                        this.focEntryModal = false;
-                    } else {
-                        console.log(res.data.errors, 'error');
-                        this.errors = res.data.errors;
-                    }
-                })
-                .catch((err) => {
-                    console.log(err);
-                });
+            if (((this.fields.booking_id == '' || this.fields.booking_id == null) && this.fields.mr_foc_id) || ((this.fields.mr_foc_id == '' || this.fields.mr_foc_id == null) && this.fields.booking_id)) {
+
+                axios
+                    .post("/commercial/import/foc", this.fields)
+                    .then((res) => {
+                        if (res.data.type === 'success') {
+                            this.filteredData.unshift(res.data.value);
+                            $.notify(res.data.message, res.data.type);
+                            this.focEntryModal = false;
+                        } else {
+                            console.log(res.data.errors, 'error');
+                            this.errors = res.data.errors;
+                        }
+                    })
+                    .catch((err) => {
+                        console.log(err);
+                    });
+            } else {
+                $.notify("Please select Tracking No or Foc No!", "error");
+            }
         },
         edit(item, index) {
             this.loader = true;
@@ -1602,6 +1780,7 @@ export default {
             this.editIndex = index;
             this.fields = {
                 booking_id: item.booking_id,
+                mr_foc_id: item.mr_foc_id,
                 id: item.id,
                 file_no: item.file_no,
                 invoice_no: item.invoice_no,
@@ -1648,19 +1827,23 @@ export default {
                 // goods_unstaff_date:item.goods_unstaff_date,
                 po_list: [],
                 booking_data: [],
+                foc_data: [],
                 sales_contract_wise_file: [],
                 all_checked: false,
+                all_foc_checked: false,
             };
             this.filter_booking_id = "";
 
 
-            axios.get(`/commercial/import/foc/edit/file/${this.fields.booking_id}/${item.id}/sales-contract-list`)
+            axios.get(`/commercial/import/foc/edit/file/${item.id}/sales-contract-list`)
                 .then(response => {
                     if (response.data.type == 'success') {
                         this.bookings = Object.values(response.data.booking);
+                        this.foc_items = Object.values(response.data.foc_items);
                         this.files = Object.values(response.data.files);
 
-                        this.fields.booking_data = Object.values(response.data.booking_list);
+                        this.fields.booking_data = response.data.booking_list ? Object.values(response.data.booking_list) : [];
+                        this.fields.foc_data = response.data.foc_data ? Object.values(response.data.foc_data) : [];
                         this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
                     } else {
                         $.notify('No Sales Contract Data Found', 'error');
@@ -1936,6 +2119,22 @@ export default {
                     });
             }
         },
+        get_foc_list() {
+            this.fields.foc_data = [];
+            this.fields.sales_contract_wise_file = [];
+            this.fields.all_foc_checked = false;
+            if (this.fields.mr_foc_id) {
+                axios
+                    .get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id)
+                    .then((response) => {
+                        if (response.data.type == 'success') {
+                            this.fields.foc_data = Object.values(response.data.value);
+                            this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+                            this.foc_dialog = true;
+                        }
+                    });
+            }
+        },
         all_checked() {
             if (this.fields.all_checked) {
                 Object.values(this.fields.booking_data).forEach(function (val) {
@@ -1970,6 +2169,19 @@ export default {
                             zip_val.checked = false
                         });
                     }
+                });
+            }
+
+        },
+        all_foc_checked() {
+            if (this.fields.all_foc_checked) {
+                Object.values(this.fields.foc_data).forEach(function (val) {
+                    val.check = true
+                });
+
+            } else {
+                Object.values(this.fields.foc_data).forEach(function (val) {
+                    val.check = false
                 });
             }
 
@@ -2051,6 +2263,18 @@ export default {
                 if (bk_d.import_qty == null) {
                     bk_d.import_qty = bk_d.booking_qty ? parseFloat(bk_d.booking_qty) : 0;
                 }
+            }
+        },
+        calculateFocInfo(foc_d = null) {
+            let unchecked_item = false;
+            Object.values(this.fields.foc_data).forEach(function (val) {
+                if (val.check == false) {
+                    unchecked_item = true;
+                }
+            });
+            this.fields.all_foc_checked = true;
+            if (unchecked_item) {
+                this.fields.all_foc_checked = false;
             }
         }
 

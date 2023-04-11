@@ -887,6 +887,10 @@ class OrderController extends Controller
         $order_bom_view = auth()->user()->can("Order BOM View");
         $po_list = auth()->user()->can("PO List");
         $booking_report = auth()->user()->can("Booking Report");
+        $getBooking = DB::table('mr_booking')
+            ->select('order_id')
+            ->get()
+            ->keyBy('order_id');
 
         $data = OrderEntry::getOrderListDelieryWithStyleResIdWise();
 
@@ -1131,13 +1135,13 @@ class OrderController extends Controller
                     </center>
                       </a>";
                 }
-                if (($totalPoQty == 0) && ($data->costing_status == 1) && ($unlock_order)) {
+                /*if (($totalPoQty == 0) && ($data->costing_status == 1) && ($unlock_order)) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Order\" onClick='showUnlockOrderModal($data->order_id)'>
                     <center>
                     <i class=\"ace-icon fa fa-unlock bigger-120 icon-color-edit\"></i>
                     </center>
                       </a>";
-                }
+                }*/
                 $return .= "</div>";
                 $return .= "</div> </center>";
                 return $return;
@@ -1156,7 +1160,8 @@ class OrderController extends Controller
                 $place_to_po,
                 $order_bom_view,
                 $po_list,
-                $booking_report
+                $booking_report,
+                $getBooking
             ) {
                 $return = '';
                 $totalPoQty = $orderPoQty[$data->order_id] ?? 0;
@@ -1249,7 +1254,7 @@ class OrderController extends Controller
                 }
                 $unlClass = "disabled-color";
                 $unlDisble = "disabled";
-                if ($totalPoQty == 0 && $data->costing_status == 1) {
+                if ($totalPoQty == 0 && $data->costing_status == 1 && !isset($getBooking[$data->order_id])) {
                     $unlClass = "";
                     $unlDisble = "";
                 }

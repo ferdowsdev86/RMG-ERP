@@ -29,9 +29,14 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Commercial Entry List']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'foc_entry_list') active @endif">
+                    <a href="{{ url('commercial/import/foc_entry_list') }}"> <i class="las la-folder-plus"></i>FOC Entry List </a>
+                </li>
+				@endif
                 @if (auth()->user()->canany(['Commercial Tracking List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'tracking_list') active @endif">
-                    <a href="{{ url('commercial/import/tracking_list') }}"> <i class="las la-folder-plus"></i>Tracking List </a>
+                    <a href="{{ url('commercial/import/tracking_list') }}"> <i class="las la-folder-plus"></i>FOC Tracking List </a>
                 </li>
 				@endif
 				@if (auth()->user()->canany(['BTB Entry List']))

@@ -28,7 +28,8 @@ class FocController extends Controller
                 'f.file_no',
                 'h.hr_unit_short_name',
                 'sc.lc_contract_no',
-                'e.shipping_mode_name'
+                'e.shipping_mode_name',
+                'foc.foc_no'
                 // , 'c.mcat_name as item_name'
             )
             ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
@@ -37,9 +38,9 @@ class FocController extends Controller
             ->leftJoin('mr_supplier as s', 'a.supplier_sup_id', '=', 's.sup_id')
             // ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
             ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+            ->leftJoin('mr_foc AS foc', 'a.mr_foc_id', 'foc.id')
             ->orderByDesc('a.id')
             ->get();
-
         // $data['items'] = DB::table('mr_material_category')->select('mcat_id as id', 'mcat_name as item_name')->get();
         $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();
@@ -94,14 +95,24 @@ class FocController extends Controller
             ->get();
         return response()->json($booking);
     }
-    public function edit_file_wise_sales_contract_list(int $booking_id, int $foc_id)
+    public function get_foc_items(string $search_text)
+    {
+        $foc = DB::table('mr_foc')
+            ->select('id', 'foc_no')
+            ->where('foc_no', "LIKE", "%{$search_text}%")
+            ->orderBy('id', 'asc')
+            ->get();
+        return response()->json($foc);
+    }
+    public function edit_file_wise_sales_contract_list(int $foc_id)
     {
         // $data = json_decode($this->file_wise_sales_contract_list($booking_id)->getContent());
         // $salseContractId = collect($data->sc_list)->first()->id ?? null;
+        $import_foc_data = DB::table('mbmcomm.import_foc')->where('id', $foc_id)->first();
 
+        $booking_id = $import_foc_data->booking_id;
         $booking_data = $this->get_booking_list($booking_id) ?? null;
         $booking_list = $booking_data['value'] ?? null;
-        $import_foc_data = DB::table('mbmcomm.import_foc')->where('id', $foc_id)->first();
         $contract_ids = explode(',', $import_foc_data->sales_contract_id);
         $file_ids = explode(',', $import_foc_data->file_id);
         $sales_contract_wise_file = DB::table('cm_sales_contract')
@@ -170,6 +181,33 @@ class FocController extends Controller
             ->where('id', $booking_id)
             ->get();
 
+        $item = item_by_id();
+        $uom = uom_by_id();
+        $article = article_by_id();
+        $color = material_color_by_id();
+        $foc_data = DB::table('mr_foc_item')->where('mr_foc_id', $import_foc_data->mr_foc_id)->get();
+        $com_foc_data = DB::table('mbmcomm.import_foc_item')->where('import_foc_id', $foc_id)->get();
+        collect($foc_data)->map(function ($q) use ($com_foc_data, $item, $uom, $article, $color) {
+            $com_foc = $com_foc_data->where('mr_foc_item_id', $q->id)->first();
+            $q->item_name = $item[$q->item_id]->item_name ?? null;
+            $q->uom_name = $uom[$q->uom_id]->measurement_short_name ?? null;
+            $q->article_name = $article[$q->article_id]->art_name ?? null;
+            $q->color_name = $color[$q->color_id]->clr_name ?? null;
+            if ($com_foc) {
+                $q->check = true;
+                $q->import_foc_item_id = $com_foc->id;
+            } else {
+                $q->check = false;
+                $q->import_foc_item_id = null;
+            }
+            return $q;
+        });
+        $data['foc_data'] = $foc_data;
+        $data['foc_items'] = DB::table('mr_foc')
+            ->select('id', 'foc_no')
+            ->where('id', $import_foc_data->mr_foc_id)
+            ->orderBy('id', 'asc')
+            ->get();
         return response()->json($data);
     }
 
@@ -219,7 +257,6 @@ class FocController extends Controller
             unset($collection['sales_contract_wise_file']);
             $import_foc = ImportFoc::create($collection);
             if ($import_foc) {
-
                 foreach ($request->booking_data as $booking_data) {
                     if ($booking_data['checked'] == null || $booking_data['checked'] == false) {
                         continue;
@@ -318,6 +355,24 @@ class FocController extends Controller
                             ]);
                         }
                     }
+                }
+                foreach ($request->foc_data as $foc_data) {
+                    if ($foc_data['check'] == null || $foc_data['check'] == false) {
+                        continue;
+                    }
+                    DB::table('mbmcomm.import_foc_item')->insert([
+                        'import_foc_id' => $import_foc->id,
+                        'mr_foc_item_id' => $foc_data['id'] ?? null,
+                        'mr_foc_id' => $foc_data['mr_foc_id'] ?? null,
+                        'item_id' => $foc_data['item_id'] ?? null,
+                        'article_id' => $foc_data['article_id'] ?? null,
+                        'color_id' => $foc_data['color_id'] ?? null,
+                        'description' => $foc_data['description'] ?? null,
+                        'unit_price' => $foc_data['unit_price'] ?? null,
+                        'qty' => $foc_data['qty'] ?? null,
+                        'uom_id' => $foc_data['uom_id'] ?? null,
+                        'value' => $foc_data['value'] ?? null,
+                    ]);
                 }
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
@@ -509,6 +564,36 @@ class FocController extends Controller
                 DB::table('mbmcomm.import_foc_booking')->whereIn('id', $removed_import_foc_booking_ids)->delete();
                 DB::table('mbmcomm.import_foc_booking_details')->whereIn('id', $removed_import_foc_booking_details_ids)->delete();
                 DB::table('mbmcomm.import_foc_booking_size_details')->whereIn('id', $removed_import_foc_booking_size_details_ids)->delete();
+
+                $import_foc_item_ids = DB::table('mbmcomm.import_foc_item')->where('import_foc_id', $request->id)->pluck('id');
+                $new_import_foc_item_ids = [];
+
+                foreach ($request->foc_data as $foc_data) {
+                    if ($foc_data['check'] == null || $foc_data['check'] == false) {
+                        continue;
+                    }
+                    if (isset($foc_data['import_foc_item_id'])) {
+                        $new_import_foc_item_ids[] = $foc_data['import_foc_item_id'];
+                    }
+                    DB::table('mbmcomm.import_foc_item')->updateOrInsert(
+                        ['id' => $foc_data['import_foc_item_id']],
+                        [
+                            'import_foc_id' => $request->id,
+                            'mr_foc_item_id' => $foc_data['id'] ?? null,
+                            'mr_foc_id' => $foc_data['mr_foc_id'] ?? null,
+                            'item_id' => $foc_data['item_id'] ?? null,
+                            'article_id' => $foc_data['article_id'] ?? null,
+                            'color_id' => $foc_data['color_id'] ?? null,
+                            'description' => $foc_data['description'] ?? null,
+                            'unit_price' => $foc_data['unit_price'] ?? null,
+                            'qty' => $foc_data['qty'] ?? null,
+                            'uom_id' => $foc_data['uom_id'] ?? null,
+                            'value' => $foc_data['value'] ?? null,
+                        ]
+                    );
+                }
+                $removed_import_foc_item_ids = array_diff($import_foc_item_ids->toArray(), $new_import_foc_item_ids);
+                DB::table('mbmcomm.import_foc_item')->whereIn('id', $removed_import_foc_item_ids)->delete();
 
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
@@ -923,6 +1008,42 @@ class FocController extends Controller
 
             $data['type'] = 'success';
             $data['value'] = $mr_booking;
+            $data['message'] = 'Successfully booking data found';
+            return $data;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function get_foc_list($foc_id)
+    {
+        try {
+            $mr_foc = DB::table('mr_foc')->where('id', $foc_id)->first();
+            $item = item_by_id();
+            $uom = uom_by_id();
+            $article = article_by_id();
+            $color = material_color_by_id();
+            $mr_foc_item = DB::table('mr_foc_item')
+                // ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', 'e.order_code as order_no', DB::raw('@import_qty := null AS import_qty'))
+                ->where('mr_foc_id', $foc_id)
+                ->get();
+            collect($mr_foc_item)->map(function ($q) use ($item, $uom, $article, $color) {
+                $q->check = false;
+                $q->item_name = $item[$q->item_id]->item_name ?? null;
+                $q->uom_name = $uom[$q->uom_id]->measurement_short_name ?? null;
+                $q->article_name = $article[$q->article_id]->art_name ?? null;
+                $q->color_name = $color[$q->color_id]->clr_name ?? null;
+                return $q;
+            });
+
+            $data['sales_contract_wise_file'] = DB::table('cm_sales_contract')
+                ->where('id', $mr_foc->cm_sales_contract_id)
+                ->select('id as sales_contract_id', 'file_no_id as file_id', 'lc_contract_no as contract_no')
+                ->distinct()
+                ->get();
+            $data['type'] = 'success';
+            $data['value'] = $mr_foc_item;
             $data['message'] = 'Successfully booking data found';
             return $data;
         } catch (\Exception $e) {

@@ -1,62 +1,31 @@
 <template>
-    <div
-        id="right_modal_item"
-        role="dialog"
-        aria-labelledby="right_modal_item"
-        class="modal right fade show"
-        aria-modal="true"
-        style="display: block"
-    >
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <a
-                        class="view prev_btn-job"
-                        @click="$emit('hideModal')"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Back to BTB List"
-                    >
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Back to BTB List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5
-                        class="modal-title right-modal-title text-center capitalize"
-                        id="modal-title-right"
-                    ></h5>
-                    <button
-                        type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                    >
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div
-                        class="modal-content-result content-result"
-                        id="body_result_section"
-                    >
+                    <div class="modal-content-result content-result" id="body_result_section">
                         <div class="panel">
                             <div class="panel-body">
-                                <div class="row" id="printAreaOdc">
+                                <div class="row" id="printAreaOdc" style="font-size: 14px;">
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                <div
-                                                    style="
-                                                        text-align: right !important;
-                                                    "
-                                                >
-                                                    <img
-                                                        class=""
-                                                        :src="image_src"
-                                                        alt="Image Not Found"
-                                                        style="max-height: 70px"
-                                                    />
+                                                <div style="
+                                                            text-align: right !important;
+                                                        ">
+                                                    <img class="" :src="image_src" alt="Image Not Found"
+                                                        style="height: 120px" />
                                                 </div>
                                             </div>
                                         </div>
@@ -67,9 +36,9 @@
                                                         item.import_master
                                                             .file_no
                                                     }}/I/{{
-                                                        item.import_master
-                                                            .sup_code
-                                                    }}
+    item.import_master
+        .sup_code
+}}
                                                 </p>
                                                 <br />
                                                 <p>
@@ -95,11 +64,9 @@
                                                 </p>
                                                 <br />
                                                 <br />
-                                                <p
-                                                    style="
-                                                        font-weight: 600 !important;
-                                                    "
-                                                >
+                                                <p style="
+                                                            font-weight: 600 !important;
+                                                        ">
                                                     Subject: Endorsement of copy
                                                     document against L/C #
                                                     {{
@@ -120,9 +87,7 @@
                                                     us and also help us to
                                                     smooth customs working.
                                                 </p>
-                                                <table
-                                                    class="table table-bordered text-center"
-                                                >
+                                                <table class="table table-bordered text-center">
                                                     <tr>
                                                         <td>Under BB L/C No</td>
                                                         <td>Draft Value</td>
@@ -136,22 +101,18 @@
                                                                     .lc_number
                                                             }}
                                                         </td>
-                                                        <td
-                                                            style="
-                                                                font-weight: bold;
-                                                            "
-                                                        >
-                                                            <span
-                                                                v-if="
-                                                                    typeof item
-                                                                        .currency[
-                                                                        item
-                                                                            .import_master
-                                                                            .pkg_currency_id
-                                                                    ] !=
-                                                                    'undefined'
-                                                                "
-                                                            >
+                                                        <td style="
+                                                                    font-weight: bold;
+                                                                ">
+                                                            <span v-if="
+                                                                typeof item
+                                                                    .currency[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_currency_id
+                                                                ] !=
+                                                                'undefined'
+                                                            ">
                                                                 {{
                                                                     item
                                                                         .currency[
@@ -169,12 +130,11 @@
                                                                             .pkg_currency_id
                                                                     ]
                                                                         .currency_symbol
-                                                                }} </span
-                                                            >{{
-                                                                item
-                                                                    .import_master
-                                                                    .pkg_value
-                                                            }}
+                                                                }} </span>{{
+    item
+        .import_master
+        .pkg_value
+}}
                                                         </td>
                                                         <td>
                                                             {{
@@ -206,20 +166,15 @@
                                             </div>
                                         </div>
                                         <div class="content-footer-part">
-                                            <div
-                                                class="row bb-2"
-                                                style="font-style: italic"
-                                            >
+                                            <div class="row bb-2" style="font-style: italic">
                                                 <p>
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
-                                            <div
-                                                class="row footer-address-section"
-                                            >
+                                            <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
-                                                        Factory:{{
+                                                        <span style="font-weight: 700;">Factory:</span> {{
                                                             item.unit
                                                                 .hr_unit_address
                                                         }}
@@ -258,19 +213,10 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
+                    <button type="button" class="btn btn-primary btn-sm" @click="printFunction()" tabindex="0">
                         <i class="fa fa-print"></i> Print
                     </button>
                 </div>
@@ -315,7 +261,7 @@ export default {
     mounted() {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
     },
-    created() {},
+    created() { },
     computed: {},
     methods: {
         printFunction() {
@@ -339,7 +285,7 @@ export default {
     width: 137px !important;
 }
 
-.fixed-a4-height table.table-bordered > tbody > tr > td {
+.fixed-a4-height table.table-bordered>tbody>tr>td {
     border: 1px solid #000;
 }
 
@@ -351,6 +297,7 @@ export default {
     border-bottom: 1px solid #000;
     font-size: 9pt !important;
 }
+
 .bb-2 p {
     margin-left: 10px !important;
     font-family: "Z003";
@@ -370,9 +317,12 @@ export default {
 .modal-footer {
     position: sticky;
     bottom: 0;
-    background-color: inherit; /* [1] */
-    z-index: 1055; /* [2] */
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
 }
+
 span {
     font-size: 12px;
 }

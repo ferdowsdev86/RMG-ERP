@@ -228,6 +228,7 @@ class PoService
             $summery['inco_term'] = '';
             $summery['ship_mode'] = '';
             $summery['po_type'] = 'regular';
+            $summery['item_description'] = '';
             $getColor = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
             $summery['selling_fob'] = 0;
             // basic info
@@ -405,6 +406,20 @@ class PoService
                     $summery['item_description'] = $getDes[0];
                 }
             }
+            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+                $getDesExColor = explode($colorCode, $page->getText());
+                if(isset($getDesExColor[1])){
+                    $getDesExPos = substr($getDesExColor[1], 0, strpos($getDesExColor[1], $exFactoryDate));
+                    $itDes = trim(preg_replace('/([\n])/', ' ', $getDesExPos));
+                    $itDesEx = explode(' ', $itDes);
+                    if(count($itDesEx) > 4){
+                        array_pop($itDesEx);
+                        array_pop($itDesEx);
+                    }
+                    $summery['item_description'] = implode(' ', $itDesEx);
+                }
+            }
+            
             $summery['po_ex_fty'] = date('Y-m-d', strtotime($exFactoryDate));
             // get plant and address
             $lastDate = end($plannedDates[0]);
@@ -429,15 +444,24 @@ class PoService
 
             $getCodeExp = array_filter(explode(' ', $getCodePregExp));
             $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 5), 5);
+
             // only number check
             $countryCheck = preg_replace("/[^0-9]/", "",$getCodeSplic[0]);
             if($countryCheck != "" && is_numeric($countryCheck)){
                 $getCodeExp = array_filter(explode(' ', $getCodePregExp));
                 $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 6), 6);
             }
+            if (strpos($page->getText(), 'Purchase Order #') !== false) {
+                if (strpos($getCodePregExp, 'EA') !== false) {
+                    $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "EA"));
+                    $getCodeExp = array_filter(explode(' ', $getCodePregExp));
+                    array_pop($getCodeExp);
+                    $getCodeSplic[0] = end($getCodeExp);
+                    array_pop($getCodeExp);
+                }
+            }
             $countryAddress = implode(' ', $getCodeExp);
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
-
             // get country id
             $countryId = collect(country_by_id())->where('cnt_name', $getCodeSplic[0])->pluck('cnt_id')->first() ?? '';
             if ($countryId == '') {
@@ -635,10 +659,59 @@ class PoService
                         }
                         $sizeQtyInfo = array();
                         // check exists item description
-
-                        // dd($reFirstS);
+                        $reFirstS = preg_replace('/\s+/', ' ',$reFirstS);
                         if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
-
+                            foreach ($reFirstS as $k => $value) {
+                                $valueExp = explode(' ', $value);
+                                $keyValue = array_filter(array_splice($valueExp, 0, -3));
+                                $keyValueSpli = array_filter(array_splice($keyValue, 0, -3));
+                                if($ship_mode == ''){
+                                    $inEXV = $valueExp;
+                                    array_pop($inEXV);
+                                    $ship_mode = $inEXV[0]??'';
+                                    $inco_term = $inEXV[1]??'';
+                                    break;
+                                }
+                            }
+                        } else {
+                            foreach ($reFirstS as $k => $value) {
+                                if ($k % 2) {
+                                    $value = explode(' ', $value);
+                                    array_shift($value);
+                                    $keyValue = array_filter(array_splice($value, 0, -3));
+                                    if($ship_mode == ''){
+                                        $inEXV = $value;
+                                        array_pop($inEXV);
+                                        $ship_mode = $inEXV[0]??'';
+                                        $inco_term = $inEXV[1]??'';
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        
+                        $rawData = [];
+                        foreach ($reFirstS as $key => $rawD) {
+                            $checkRaw = $ship_mode.' '.$inco_term;
+                            if(strpos($rawD, $checkRaw) !== false){
+                                $valueExp = explode(' ', $rawD);
+                                $keyValue = array_filter(array_splice($valueExp, 0, -3));
+                                $keyValueSpli = array_filter(array_splice($keyValue, 0, -3));
+                                if(is_numeric(end($keyValue))){
+                                   if (is_numeric($keyValue[0])) {
+                                        if (count($keyValue) > 2) {
+                                            $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                        } else {
+                                            $sizeQty[$keyValue[0]] = end($keyValue);
+                                        }
+                                    } else {
+                                        array_shift($keyValue);
+                                        $sizeQty[$keyValue[0]] = end($keyValue);
+                                    } 
+                                }
+                            }
+                        }
+                        /*if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = explode(' ', $value);
                                 $keyValue = array_filter(array_splice($valueExp, 0, -3));
@@ -649,16 +722,18 @@ class PoService
                                     $ship_mode = $inEXV[0]??'';
                                     $inco_term = $inEXV[1]??'';
                                 }
-                                if (is_numeric($keyValue[0])) {
-                                    if (count($keyValue) > 2) {
-                                        $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                if(is_numeric(end($keyValue))){
+                                   if (is_numeric($keyValue[0])) {
+                                        if (count($keyValue) > 2) {
+                                            $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                        } else {
+                                            $sizeQty[$keyValue[0]] = end($keyValue);
+                                        }
                                     } else {
+                                        array_shift($keyValue);
                                         $sizeQty[$keyValue[0]] = end($keyValue);
-                                    }
-                                } else {
-                                    array_shift($keyValue);
-                                    $sizeQty[$keyValue[0]] = end($keyValue);
-                                }
+                                    } 
+                                } 
                             }
                         } else {
                             foreach ($reFirstS as $k => $value) {
@@ -673,20 +748,21 @@ class PoService
                                         $inco_term = $inEXV[1]??'';
                                     }
                                     // count > 2 mean size multiple
-                                    if (count($keyValue) > 2) {
-                                        $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
-                                    } else {
-                                        $sizeQty[$keyValue[0]] = end($keyValue);
+                                    if(is_numeric(end($keyValue))){
+                                        if (count($keyValue) > 2) {
+                                            $sizeQty[$keyValue[0] . 'x' . $keyValue[1]] = end($keyValue);
+                                        } else {
+                                            $sizeQty[$keyValue[0]] = end($keyValue);
+                                        }
                                     }
                                 }
                             }
-                        }
+                        }*/
                     }
                 }
             }
 
             $result = array_filter($sizeQty); // remove empty array
-
             if (count($result) == 0) {
                 $dataFormat['message'] = 'Size not found!';
                 return $dataFormat;

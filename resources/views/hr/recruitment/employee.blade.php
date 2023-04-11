@@ -930,20 +930,34 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">Current Salary</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_current_salary }} </span>
+															
+																@if($incrementStatus)
+															          <span> {{ $info->ben_current_salary }} </span>	
+																@else
+																<span> ... </span>
+																@endif
 															</div>
 														</div>
 
 														<div class="profile-info-row">
 															<div class="profile-info-name">Basic Salary</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_basic }} </span>
+																@if($incrementStatus)
+															         <span> {{ $info->ben_basic }} </span>	
+																@else
+																<span> ... </span>
+																@endif
 															</div>
 														</div>
 														<div class="profile-info-row">
 															<div class="profile-info-name">House Rent</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_house_rent }} </span>
+																@if($incrementStatus)
+															        <span> {{ $info->ben_house_rent }} </span>
+																@else
+																<span> ... </span>
+																@endif
+																
 															</div>
 														</div>
 
@@ -984,21 +998,34 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">Cash Amount</div>
 															<div class="profile-info-value">
-																<span> {{ bn_money($info->ben_cash_amount) }} </span>
+																@if($incrementStatus)
+															           <span> {{ bn_money($info->ben_cash_amount) }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 														
 														<div class="profile-info-row">
 															<div class="profile-info-name">Bank Amount</div>
 															<div class="profile-info-value">
-																<span> {{ bn_money($info->ben_bank_amount) }} </span>
+																@if($incrementStatus)
+															          <span> {{ bn_money($info->ben_bank_amount) }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 
 														<div class="profile-info-row">
 															<div class="profile-info-name">TDS Amount</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_bank_amount > 0?$info->ben_tds_amount:'N/A' }} </span>
+																
+																@if($incrementStatus)
+															         <span> {{ $info->ben_bank_amount > 0?$info->ben_tds_amount:'N/A' }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 														<div class="profile-info-row">

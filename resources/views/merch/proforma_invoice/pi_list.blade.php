@@ -149,11 +149,11 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body " style="height:250px;padding-left:50px; padding-right:50px">
+            <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
                 <input type="hidden" value="" id="send_pi_id">
                 <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o text-success"></i> Commercial</button></div>
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o text-success"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-success" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
                 </div>
             </div>
         </div>
@@ -288,8 +288,11 @@
                     input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
                     $(input).appendTo($(column.header()).empty())
-                    .on('keyup', function () {
-                        column.search($(this).val(), false, false, true).draw();
+                    .on('keyup', function (e) {
+                        if(e.keyCode == 13){
+                            column.search($(this).val(), false, false, true).draw();
+                        }
+                        // column.search($(this).val(), false, false, true).draw();
                     });
 
                     $('input', this.column(column).header()).on('click', function(e) {

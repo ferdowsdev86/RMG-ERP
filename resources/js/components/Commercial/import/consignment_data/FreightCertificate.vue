@@ -85,7 +85,7 @@
                                                 <p>Dear Sir,</p>
                                                 <br />
                                                 <p>
-                                                    Kindly issue two sets of freight certificate for the attached FOB shipment and deliver to us. We have attached freight invoice &amp; BL copy for your reference only.
+                                                    Kindly issue a freight certificate for the attached FOB shipment and deliver to us. We have attached freight invoice &amp; BL copy for your reference only.
                                                 </p>
                                                 <br />
                                                 <br />

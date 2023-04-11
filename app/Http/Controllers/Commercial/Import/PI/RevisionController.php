@@ -239,11 +239,11 @@ class RevisionController extends Controller
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                         if(count($q->po_size_details) > 0){
                             $q->po_size_details = collect($q->po_size_details)->map(function($s)use($pi_master){
-                                if($pi_master->revision_status == 0){
+                                //if($pi_master->revision_status == 0){
                                     $s->pi_revision_price = $s->pi_price;
                                     $s->pi_revision_value = $s->pi_value;
                                     return $s;
-                                }
+                                //}
                             }); 
                         }
                     }
@@ -293,6 +293,7 @@ class RevisionController extends Controller
 
                 if($bookingdetail['depends_on'] == '1' || $bookingdetail['depends_on'] == '2'){
                     foreach ($bookingdetail['po_size_details'] as $key => $po) {
+                        $po = (array)$po;
                         if($po['pi_qty'] > 0){
                             DB::table('cm_pi_size_details')
                             ->where('id', $po['id'])
@@ -308,6 +309,7 @@ class RevisionController extends Controller
                 else if($bookingdetail['depends_on'] == '3'){
                     foreach ($bookingdetail['po_size_details'] as $key => $po) {
                         foreach ($po as $key => $value) {
+                            $value = (array)$value;
                             DB::table('cm_pi_size_details')
                             ->where('id', $value['id'])
                             ->update([

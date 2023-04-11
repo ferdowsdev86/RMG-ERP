@@ -86,4 +86,5 @@ Vue.component('audit-submission', require('./../components/Commercial/export/aud
 Vue.component('insurance-submission', require('./../components/Commercial/export/insurance_submission/Index.vue').default);
 Vue.component('export-elc', require('./../components/Commercial/export/elc/Index.vue').default);
 Vue.component('commercial-tracking-list', require('./../components/Commercial/import/tracking/index.vue').default);
+Vue.component('foc-entry-list', require('./../components/Commercial/import/foc_entry/index.vue').default);
 

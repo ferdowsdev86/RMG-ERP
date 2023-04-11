@@ -141,7 +141,7 @@
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
                                                         <v-select v-model="c_item.remarks"
-                                                                  :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                                  :options="thread_remarks"
                                                                   placeholder="Choose remarks..." id="remarks">
                                                         </v-select>
                                                         <!-- <textarea id="remarks" v-model="c_item.remarks"
@@ -243,7 +243,7 @@
                                                 <div class="col-3">
                                                     <div class="form-group has-float-label">
                                                         <v-select v-model="a_item.remarks"
-                                                                  :options="['BODY THD', 'BUTTON THD', 'POCKETING THD', 'PATCH THD', 'CONTRAST THD', 'L-TAB THD', 'BUTTON HOLE THD']"
+                                                                  :options="thread_remarks"
                                                                   placeholder="Choose remarks..." id="remarks">
                                                         </v-select>
                                                         <!-- <textarea id="remarks" v-model="a_item.remarks"
@@ -482,6 +482,7 @@ export default {
             filterShades: [],
             tex_list: [],
             thread_brands: [],
+            thread_remarks: [],
             errors: {},
             duplicateThread: {},
         };
@@ -494,6 +495,7 @@ export default {
         this.filterShades = Object.values(this.attributes.shades);
         this.tex_list = Object.values(this.attributes.tex_list);
         this.thread_brands = Object.values(this.attributes.thread_brands);
+        this.thread_remarks = Object.values(this.attributes.remarks);
         this.getAllSupplier()
     },
     computed: {

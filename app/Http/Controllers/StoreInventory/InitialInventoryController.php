@@ -523,7 +523,6 @@ class InitialInventoryController extends Controller
             $insId = $inspection->id;
 
             foreach ($pi_data as $details) {
-
                 if ($request->direct_status == "1") {
                     $st_child_data = GateInDetails::updateOrCreate(
                         [
@@ -545,6 +544,7 @@ class InitialInventoryController extends Controller
                             'cm_pi_details_id' => $details->cm_pi_details_id,
                             'garment_qty' => $details->garment_qty,
                             'consumption' => $details->consumption,
+                            'art_id' => $details->article_id,
                         ]
                     );
                 } else {
@@ -568,6 +568,7 @@ class InitialInventoryController extends Controller
                             'order_id' => $details->order_id,
                             'act_qty' => $details->act_qty,
                             'cutable_witdh' => isset($details->cutable_witdh) ? $details->cutable_witdh : '',
+                            'art_id' => $details->article_id,
                         ]
                     );
                 }
@@ -651,10 +652,8 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_article as c', 'b.art_id', 'c.id')
                 ->select('a.*', 'b.art_id', 'c.art_name')
                 ->whereIn('a.import_child_item_details_id', $consignment_pi_info->pluck('id'))->get();
-
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($gate_in_data, $gate_in_details, $color_by_id, $import_pi_article, $gate_in_details_fabric_summary) {
                 $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)->where('clr_id', $q->clr_id)->where('cm_pi_master_id', $q->cm_pi_master_id)->where('mr_cat_item_id', $q->mr_cat_item_id)->where('art_name', '!=', null);
-
                 $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
 
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
@@ -749,8 +748,18 @@ class InitialInventoryController extends Controller
                 $pi_data = collect($pi_data);
             }
             $gate_in_data->pi_data = $pi_data;
-
-            $item_color_article = $pi_data->groupBy(['mr_cat_item_id', 'clr_id', 'article_id']);
+            $art_segregate_pi_data = [];
+            $article_by_id = article_by_id();
+            foreach ($pi_data as $dt) {
+                foreach (explode(',', $dt->article_id) as $art) {
+                    $clone = (object) [];
+                    $clone = clone $dt;
+                    $clone->article_id = $art;
+                    $clone->article_name = $article_by_id[(int)$art]->art_name ?? null;
+                    $art_segregate_pi_data[] = $clone;
+                }
+            }
+            $item_color_article = collect($art_segregate_pi_data)->groupBy(['mr_cat_item_id', 'clr_id', 'article_id']);
             $item_color_article_data = [];
 
             foreach ($item_color_article as $item_id => $item) {
@@ -926,7 +935,7 @@ class InitialInventoryController extends Controller
                 ->select('a.*', 'b.clr_id', 'b.clr_name')
                 ->where('a.gate_in_id', $gate_id)
                 ->get();
-           
+
             $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric')
                 ->where('inspection_id', $inspection_master->id)
                 ->select(

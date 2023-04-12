@@ -55,7 +55,7 @@
                                                         class=""
                                                         :src="image_src"
                                                         alt="Image Not Found"
-                                                        style="max-height: 70px"
+                                                        style="height: 120px"
                                                     />
                                                 </div>
                                             </div>
@@ -210,7 +210,7 @@
                                                 class="row bb-2"
                                                 style="font-style: italic"
                                             >
-                                                <p>
+                                                <p style="font-family: 'Italianno', cursive; color: #d0a446; font-weight: bolder;">
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
@@ -219,7 +219,7 @@
                                             >
                                                 <div class="col br-2">
                                                     <p>
-                                                        Factory:{{
+                                                        <span style="font-weight: 700;">Factory:</span> {{
                                                             item.unit
                                                                 .hr_unit_address
                                                         }}
@@ -236,7 +236,7 @@
                                                 </div>
                                                 <div class="col">
                                                     <p>
-                                                        Corporate Office: Plot:
+                                                        <span style="font-weight: 700;">Corporate Office:</span> Plot:
                                                         # 1358, Road # 50
                                                         (old),9 (new)
                                                     </p>
@@ -324,6 +324,7 @@ export default {
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/commercial/odc-from-bank.css",
+                    base_url + "/assets/css/print/commercial/footer.css",
                 ],
             });
 

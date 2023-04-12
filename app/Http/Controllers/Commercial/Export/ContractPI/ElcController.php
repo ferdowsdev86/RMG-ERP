@@ -208,7 +208,6 @@ class ElcController extends Controller
         return response()->json($master);
     }
 
-
     public function contract_pi_list(int $file_id)
     {
         $sc_list =  DB::table('contract_pi as cpi')

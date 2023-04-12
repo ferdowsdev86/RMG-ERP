@@ -723,15 +723,15 @@ export default {
                         orderable: true,
                     },
                     {
-                        title: "LC No.",
+                        title: "ELC No.",
                         type: "text",
-                        key: "lc_code",
+                        key: "elc_no",
                         isVisible: true,
                         orderable: true,
                     },
 
                     {
-                        title: "LC Value",
+                        title: "SC Value",
                         type: "text",
                         key: "lc_value",
                         isVisible: true,

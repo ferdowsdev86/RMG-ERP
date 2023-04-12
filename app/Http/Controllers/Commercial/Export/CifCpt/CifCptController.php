@@ -146,49 +146,60 @@ class CifCptController extends Controller
     {
 
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-        ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
-        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+        ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
         ->select(
             'a.id',
-                'a.invoice_no',
-                 DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
-                'a.exp_no',
-                 DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
-                'a.ship_mode_id',
-                'a.bank_bill_no as bill_no',
-                'a.total_invoice_qty',
-                'a.total_invoice_value',
-                'a.cif_cpt_master_id',
-                'c.hr_unit_id',
-                'c.hr_unit_name',
-                'c.hr_unit_address',
-                'c.hr_unit_short_name',
-                'c.hr_unit_logo',
-                'c.hr_unit_telephone',
-                'e.ship_company_name',
-                'b.mr_buyer_b_id',
-                'h.cnt_name',
-                'b.lc_bank_branch_id as branch_id',
-                'btb_bnk.bank_name as lc_issue_bank',
-                'lean_bnk.id as bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
-                'fi.id as file_id',
-                'fi.file_no as file_no',
-                'ssm.shipping_mode_name',
-                'a.ship_mode',
-                'a.eta_destination_date',
-                'a.bl_no',
+            'a.invoice_no',
+             DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+            'a.exp_no',
+             DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+             DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+             DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+             DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+             DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+             DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+             DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+             DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+             DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+             DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
+            'a.ship_mode_id',
+            'a.bank_bill_no as bill_no',
+            'a.total_invoice_qty',
+            'a.total_invoice_value',
+            'a.cif_cpt_master_id',
+            'c.hr_unit_id',
+            'c.hr_unit_name',
+            'c.hr_unit_address',
+            'c.hr_unit_short_name',
+            'c.hr_unit_logo',
+            'c.hr_unit_telephone',
+            'e.ship_company_name',
+            'h.cnt_name',
+            'fi.id as file_id',
+            'fi.file_no as file_no',
+            'ssm.shipping_mode_name',
+            'a.ship_mode',
+            'a.eta_destination_date',
+            'a.bl_no',
         )
         ->where('a.cif_cpt_master_id', $id)
         ->get();
@@ -198,25 +209,41 @@ class CifCptController extends Controller
     public function view(int $id)
     {
             $data = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
-            ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-            ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-            ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+            ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
             ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
             ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+
+            ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+            ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+            ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+            ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+            ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+            ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
             ->select(
                 'a.id',
                 'a.invoice_no',
                  DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no',
                  DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                 DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+                 DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+                 DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+                 DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                 DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+                 DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+                 DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+                 DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+                 DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+                 DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
                 'a.ship_mode_id',
                 'a.bank_bill_no as bill_no',
                 'a.total_invoice_qty',
@@ -229,12 +256,7 @@ class CifCptController extends Controller
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
-                'b.mr_buyer_b_id',
                 'h.cnt_name',
-                'b.lc_bank_branch_id as branch_id',
-                'btb_bnk.bank_name as lc_issue_bank',
-                'lean_bnk.id as bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
                 'fi.id as file_id',
                 'fi.file_no as file_no',
                 'ssm.shipping_mode_name',
@@ -251,25 +273,41 @@ class CifCptController extends Controller
     public function invoice_list(string $search_text)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-        ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-        ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
-        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+        ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
         ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
         ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
         ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
         ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
         ->select(
             'a.id',
             'a.invoice_no',
              DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
             'a.exp_no',
              DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-            'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-            'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+             DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+             DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+             DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+             DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+             DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+             DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as bank_id"),
+             DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+             DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+             DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+             DB::raw("COALESCE(b.lc_bank_branch_id,elc.lean_bank_branch_id) as branch_id"),
             'a.ship_mode_id',
             'a.bank_bill_no as bill_no',
             'a.total_invoice_qty',
@@ -282,12 +320,7 @@ class CifCptController extends Controller
             'c.hr_unit_logo',
             'c.hr_unit_telephone',
             'e.ship_company_name',
-            'b.mr_buyer_b_id',
             'h.cnt_name',
-            'b.lc_bank_branch_id as branch_id',
-            'btb_bnk.bank_name as lc_issue_bank',
-            'lean_bnk.id as bank_id',
-            'lean_bnk.bank_name as negotiating_bank',
             'fi.id as file_id',
             'fi.file_no as file_no',
             'ssm.shipping_mode_name',

@@ -3,7 +3,11 @@
         <div class="panel panel-info">
             <div class="panel-body">
                 <div>
-
+                    <div class="row">
+                        <div class="col-md-12 px-1 text-right">
+                            <button class="btn btn-primary btn-sm" @click="addItem" style="position: absolute; right: 10px; top: -60px;"><i class="las la-plus-circle"></i> Add New</button>
+                        </div>
+                    </div>
                     <div class="row">
 
                         <div class="col-sm-4 col-md-2 px-1">
@@ -38,7 +42,7 @@
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <v-select v-model.lazy="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
+                                <v-select v-model="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
@@ -529,7 +533,7 @@ export default {
             loader: true,
             btnloader: true,
             filterLCNumberInput: "",
-            modalType: "Edit",
+            modalType: "Add",
             modalTitle: "",
             dialog: false,
             viewDialog: false,
@@ -843,7 +847,30 @@ export default {
                     });
             }
         },
-
+        addItem() {
+            this.btnloader = false;
+            this.orders = [];
+            this.sc_list = [];
+            this.checkedOrder=[];
+            this.isCheckAll=false;
+            this.total_order_qty=0;
+            this.total_order_value=0;
+            this.fields = {
+                id: "",
+                orders:[],
+                code:"",
+                cm_sales_contract_id:"",
+                cm_sales_contract_amend_id:"",
+                contract_amend_value:0,
+                lc_value:0,
+            };
+            this.dialog = true;
+            this.modalType = "Add";
+            this.modalTitle = `Add Contract PI`;
+            this.errors = {};
+            this.editIndex = "";
+            this.loader = false;
+        },
 
         editItem(data, k) {
             this.btnloader = false;
@@ -877,10 +904,6 @@ export default {
             } catch (e) {
                 console.log(e);
             }
-
-
-
-
         },
         update() {
             this.btnloader = true;

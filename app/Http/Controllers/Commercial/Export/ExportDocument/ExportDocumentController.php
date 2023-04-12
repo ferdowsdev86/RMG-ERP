@@ -19,24 +19,23 @@ class ExportDocumentController extends Controller
     public function index()
     {
         $data['export'] = DB::table('mbmcomm.export_master as e')
-            ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-            ->orderBy('e.id', 'DESC')
-            ->select(
-                'e.*',
-                's.lc_contract_no as elc_no',
-                's.contract_issue_date as elc_date',
-                'f.file_no',
-                'b.id as bank_id',
-                'b.bank_name',
-                'byr.b_id',
-                'byr.b_name',
-                'c.cnt_name'
-            )
-            ->get();
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+        DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+        DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+        ->orderByDesc('e.id')
+        ->get();
 
         $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
         return view('commercial.export.export_document.index', compact('data'));
@@ -394,11 +393,11 @@ class ExportDocumentController extends Controller
     {
 
         $data = DB::table('mbmcomm.export_master as a')
-            ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+            ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
+            ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->select(
-                'a.cm_sales_contract_id',
+                // 'a.cm_sales_contract_id',
                 'a.invoice_no',
                 'a.invoice_date',
                 'a.exp_no',
@@ -414,7 +413,6 @@ class ExportDocumentController extends Controller
                 'c.hr_unit_telephone',
                 'c.hr_unit_logo',
                 'e.ship_company_name',
-
             )
             ->where('a.id', $id)
             ->first();

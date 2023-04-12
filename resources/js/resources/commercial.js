@@ -84,7 +84,7 @@ Vue.component('bl-surrender', require('./../components/Commercial/export/bl-surr
 Vue.component('audit-submission', require('./../components/Commercial/export/audit-submission/index.vue').default);
 //insurance submission
 Vue.component('insurance-submission', require('./../components/Commercial/export/insurance_submission/Index.vue').default);
-Vue.component('export-contract-pi', require('./../components/Commercial/export/contract_pi/Index.vue').default);
+Vue.component('export-elc', require('./../components/Commercial/export/elc/Index.vue').default);
 Vue.component('commercial-tracking-list', require('./../components/Commercial/import/tracking/index.vue').default);
 Vue.component('foc-entry-list', require('./../components/Commercial/import/foc_entry/index.vue').default);
 

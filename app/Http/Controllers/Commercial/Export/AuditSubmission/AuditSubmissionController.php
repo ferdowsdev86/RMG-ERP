@@ -131,35 +131,54 @@ class AuditSubmissionController extends Controller
     public function edit(int $id)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
-            ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-            ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-            ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-            ->leftJoin('cm_file as file', 'b.file_no_id', '=', 'file.id')
-            ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
-            ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
-            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
-            ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-            ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
-            ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
-            ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
-            ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
-            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
-            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
-            ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
-            ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
-            ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+        ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
+        ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
+        ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
+        ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
+        ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
+        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
+        ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
+        ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+        ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
+        ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
+        ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('users as user', 'a.created_by', '=', 'user.id')
+        ->leftJoin('hr_as_basic_info as info', 'user.associate_id', '=', 'info.associate_id')
+        ->leftJoin('hr_designation as designation', 'info.as_designation_id', '=', 'designation.hr_designation_id')
             ->select(
                 'a.id',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+                DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+                DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+                DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+                DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+                DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+                DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
+                DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
                 'a.shipping_bill_no',
                 'a.port_of_loading',
                 'ed.delivery_address',
@@ -180,7 +199,6 @@ class AuditSubmissionController extends Controller
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
-                'g.b_name',
                 'b.mr_buyer_b_id',
                 'h.cnt_name',
                 'des.cnt_name as country_name',
@@ -192,8 +210,6 @@ class AuditSubmissionController extends Controller
                 'j.port_name',
                 'file.file_no as file_no',
                 'it.name as incoterm',
-                'btb_bnk.bank_name as lc_issue_bank', 'b.lc_open_bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
                 'e.short_name as shipping_company_name',
@@ -211,35 +227,54 @@ class AuditSubmissionController extends Controller
     public function view(int $id)
     {
         $data = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
-            ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-            ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-            ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-            ->leftJoin('cm_file as file', 'b.file_no_id', '=', 'file.id')
-            ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
-            ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
-            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
-            ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-            ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
-            ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
-            ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
-            ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
-            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
-            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
-            ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
-            ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
-            ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+        ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
+        ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
+        ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
+        ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
+        ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
+        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
+        ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
+        ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+        ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
+        ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
+        ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('users as user', 'a.created_by', '=', 'user.id')
+        ->leftJoin('hr_as_basic_info as info', 'user.associate_id', '=', 'info.associate_id')
+        ->leftJoin('hr_designation as designation', 'info.as_designation_id', '=', 'designation.hr_designation_id')
             ->select(
                 'a.id',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+                DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+                DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+                DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+                DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+                DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+                DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
+                DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
                 'a.shipping_bill_no',
                 'a.port_of_loading',
                 'ed.delivery_address',
@@ -261,7 +296,6 @@ class AuditSubmissionController extends Controller
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
                 'e.short_name as shipping_company_name',
-                'g.b_name',
                 'g.b_shortname',
                 'b.mr_buyer_b_id',
                 'h.cnt_name',
@@ -273,8 +307,6 @@ class AuditSubmissionController extends Controller
                 'j.port_name',
                 'file.file_no as file_no',
                 'it.name as incoterm',
-                'btb_bnk.bank_name as lc_issue_bank', 'b.lc_open_bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
                 'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination',
@@ -292,35 +324,54 @@ class AuditSubmissionController extends Controller
     public function invoice_list(string $search_text)
     {
         $invoices = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
-            ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
-            ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-            ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
-            ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-            ->leftJoin('cm_file as file', 'b.file_no_id', '=', 'file.id')
-            ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
-            ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
-            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
-            ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
-            ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
-            ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
-            ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
-            ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
-            ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
-            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
-            ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
-            ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
-            ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+        ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
+        ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
+        ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
+        ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+
+        ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('bank_branch as buyerbb', 'elc.buyer_bank_branch_id', '=', 'buyerbb.id')
+        ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
+        ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
+        ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
+        ->leftJoin('mbmcomm.ud_master as ud', 'b.file_no_id', '=', 'ud.file_id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
+        ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
+        ->leftJoin('mr_country as h', 'f.country_id', '=', 'h.cnt_id')
+        ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
+        ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
+        ->leftJoin('mbmcomm.setup_inco_term as it', 'a.inco_term_id', '=', 'it.id')
+        ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+        ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
+        ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
+        ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+        ->leftJoin('users as user', 'a.created_by', '=', 'user.id')
+        ->leftJoin('hr_as_basic_info as info', 'user.associate_id', '=', 'info.associate_id')
+        ->leftJoin('hr_designation as designation', 'info.as_designation_id', '=', 'designation.hr_designation_id')
             ->select(
                 'a.id',
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name', 'bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                DB::raw("COALESCE(bbb.branch_name,buyerbb.branch_name) as buyer_bank_branch_name"),
+                DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
+                DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+                DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
+                DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),
+                DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
+                DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
+                DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
                 'a.shipping_bill_no',
                 'a.port_of_loading',
                 'ed.delivery_address',
@@ -342,7 +393,7 @@ class AuditSubmissionController extends Controller
                 'c.hr_unit_telephone',
                 'e.ship_company_name',
                 'e.short_name as shipping_company_name',
-                'g.b_name',
+
                 'g.b_shortname',
                 'b.mr_buyer_b_id',
                 'h.cnt_name',
@@ -354,8 +405,7 @@ class AuditSubmissionController extends Controller
                 'j.port_name',
                 'file.file_no as file_no',
                 'it.name as incoterm',
-                'btb_bnk.bank_name as lc_issue_bank', 'b.lc_open_bank_id',
-                'lean_bnk.bank_name as negotiating_bank',
+
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
                 'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination',

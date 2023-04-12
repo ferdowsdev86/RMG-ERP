@@ -16,29 +16,25 @@ class ShippingController extends Controller
      */
     public function index()
     {
-        // dd(implode(',',collect(DB::table('mbm_production.pr_po_packing')->whereNotIn('export_child_po_info_id',[
-        //     1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67
-        // ])->get())->pluck('packing_no')->unique()->all()));
-        // dd(implode(',',collect(DB::table('mbmcomm.export_child_po_info')->pluck('id'))->all()));
         $data['export'] = DB::table('mbmcomm.export_master as e')
-            ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-            ->orderBy('e.id', 'DESC')
-            ->select(
-                'e.*',
-                's.lc_contract_no as elc_no',
-                's.contract_issue_date as elc_date',
-                'f.file_no',
-                'b.id as bank_id',
-                'b.bank_name',
-                'byr.b_id',
-                'byr.b_name',
-                'c.cnt_name'
-            )
-            ->get();
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+        DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+        DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+        ->orderByDesc('e.id')
+        ->get();
+        
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
 
         return view('commercial.export.shipping.index', compact('data'));

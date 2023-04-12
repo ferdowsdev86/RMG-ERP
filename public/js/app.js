@@ -27870,7 +27870,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css", base_url + "/assets/css/print/commercial/footer.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -27924,7 +27924,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css", base_url + "/assets/css/print/commercial/footer.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -34287,7 +34287,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css", base_url + "/assets/css/print/commercial/footer.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -34355,7 +34355,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css", base_url + "/assets/css/print/commercial/footer.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -34389,7 +34389,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css", base_url + "/assets/css/print/commercial/footer.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -156241,7 +156241,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      height: "120px"
     },
     attrs: {
       src: _vm.image_src,
@@ -156273,11 +156273,21 @@ var render = function render() {
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", {
+    staticStyle: {
+      "font-family": "'Italianno', cursive",
+      color: "#d0a446",
+      "font-weight": "bolder"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Factory:")]), _vm._v(" " + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -156360,7 +156370,11 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Corporate Office:")]), _vm._v(" Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -156468,7 +156482,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      height: "120px"
     },
     attrs: {
       src: _vm.image_src,
@@ -156507,11 +156521,21 @@ var render = function render() {
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", {
+    staticStyle: {
+      "font-family": "'Italianno', cursive",
+      color: "#d0a446",
+      "font-weight": "bolder"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.resultData.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Factory:")]), _vm._v(" " + _vm._s(_vm.resultData.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.resultData.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(2)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -156594,7 +156618,11 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Corporate Office:")]), _vm._v(" Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -178719,7 +178747,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      height: "120px"
     },
     attrs: {
       src: _vm.image_src,
@@ -178742,11 +178770,21 @@ var render = function render() {
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", {
+    staticStyle: {
+      "font-family": "'Italianno', cursive",
+      color: "#d0a446",
+      "font-weight": "bolder"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Factory:")]), _vm._v(" " + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -178789,7 +178827,11 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Corporate Office:")]), _vm._v(" Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -179034,7 +179076,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      height: "120px"
     },
     attrs: {
       src: _vm.image_src,
@@ -179055,11 +179097,21 @@ var render = function render() {
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", {
+    staticStyle: {
+      "font-family": "'Italianno', cursive",
+      color: "#d0a446",
+      "font-weight": "bolder"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Factory:")]), _vm._v(" " + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -179122,7 +179174,11 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Corporate Office:")]), _vm._v(" Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -179228,7 +179284,7 @@ var render = function render() {
     }
   }, [_c("img", {
     staticStyle: {
-      "max-height": "70px"
+      height: "120px"
     },
     attrs: {
       src: _vm.image_src,
@@ -179249,11 +179305,21 @@ var render = function render() {
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+  }, [_c("p", {
+    staticStyle: {
+      "font-family": "'Italianno', cursive",
+      color: "#d0a446",
+      "font-weight": "bolder"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Factory:")]), _vm._v(" " + _vm._s(_vm.item.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(3)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -179316,7 +179382,11 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
+  }, [_c("p", [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v("Corporate Office:")]), _vm._v(" Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 

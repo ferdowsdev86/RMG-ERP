@@ -23,605 +23,495 @@
           </div>
           <div class="modal-body">
             <div class="modal-content-result content-result" id="body_result_section">
-              <div class="panel" id="printArea">
-                <div v-if="item.b_id == 47" class="row">
+              <div class="panel">
+                <!-- <div v-if="item.b_id == 47" class="row">
                   <div class="col">
                     <img :src="shipping_logo" alt="" style="height:50px; width: 300px;">
                   </div>
-                </div>
-                <div class="panel-body pb-left-1 pb-right-1">
-                  <div class="row">
-                    <div class="col">
+                </div> -->
+                <div class="panel-body pb-left-1 pb-right-1" id="printArea">
+                  <div class="row m-2" style="border: 1px solid black;">
+                    <table class="w-100">
+                      <tbody>
+                        <tr valign="middle">
+                          <td colspan="12"
+                            style="text-transform: uppercase;font-weight: bold; font-size:11px; background:#fff;text-align:center; border:1px solid black; ">
+                            {{ "BILL OF LADING DRAFT" }}
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-weight: bold; font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
+                            {{ "SHIPPER (FULL NAME & ADDRESS)" }}
+                          </td>
+                          <td colspan="2" rowspan="15" style="border:1px solid black;">
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style=" font-size:9px;border-left:1px solid black;border-top:1px solid black;border-bottom:1px solid black;  background:#fff; text-align:left;text-transform: uppercase !important;">
+                            {{ "CARRIER BL NO:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style=" font-size:9px;border-right:1px solid black;border-top:1px solid black;border-bottom:1px solid black;  background:#fff; text-align:left;text-transform: uppercase !important;">
+                            {{ item.bl_no ?? null }}</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="border-top:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
+                            <p>{{ item.hr_unit_name ?? null }}</p>
+                          </td>
 
-                      <div class="row">
-                        <div class="col b-1" style="text-align: center">
-                          <h4>BILL OF LADING</h4>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col-5 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <p class="">
-                                    <b>SHIPPER:</b> (FULL NAME & ADDRESS)
-                                  </p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6>{{ item.hr_unit_name }}</h6>
-                                  <p>{{ item.hr_unit_address }}</p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <p><b>CONSIGNEE: (FULL NAME & ADDRESS)</b></p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <p v-if="item.b_id != 47">TO THE ORDER OF:</p>
-                                  <p class="text-uppercase">{{ item.bank_name }}</p>
-                                  <p class="text-uppercase">
-                                    {{ item.bank_branch_address }}
-                                  </p>
-                                </div>
-                              </div>
-                              <div v-if="item.b_id == 68" class="row">
-                                <div class="col b-bottom-1">
-                                  <p>
-                                    SHIP TO ADDRESS
-                                  </p>
-                                </div>
-                              </div>
-                              <div v-if="item.b_id == 68" class="row ">
-                                <div class="col b-bottom-1">
-                                  <p class="text-uppercase" v-html="item.delivery_address"></p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <p>
-                                    NOTIFY PARTY: (FULL NAME & ADDRESS / TEL /
-                                    FAX NO.)
-                                  </p>
-                                </div>
-                              </div>
-                              <div class="row " v-for="(notify, k) in item.notify_party" :key="k"
-                                :class="[k != item.notify_party.length - 1 ? 'b-bottom-1' : '']">
-                                <div class="col">
-                                  <p class="text-uppercase" v-html="notify.address"></p>
-                                </div>
-                              </div>
+                          <td colspan="6" rowspan="1" style="border:1px solid black;">
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="3"
+                            style="border-bottom:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
 
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2"></div>
-                        <div class="col-5 b-left-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <template>
-                                    <p class="">CARRIER BL NO: {{ item.bl_no }}</p>
-                                  </template>
+                            <p>{{ item.hr_unit_address ?? null }}</p>
+                          </td>
 
-                                </div>
-                              </div>
-                              <div class="row print-height-30">
-                                <div class="col b-bottom-1"></div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <p>EXPORT REFERENCES:</p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <table>
-                                    <tbody>
-                                      <tr>
-                                        <td>INV NO:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.invoice_no
-                                          }}
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td>INVOICE DATE:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.invoice_date | moment("DD-MM-YYYY") }}
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td>EXP NO:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.exp_no }}
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td>EXP DATE:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.exp_date | moment("DD-MM-YYYY") }}
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td>
-                                          <span v-if="item.b_id == '51'">LC NO:</span>
-                                          <span v-else>CONT NO:</span>
-                                        </td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.lc_contract_no
-                                          }}
-                                        </td>
-                                      </tr>
-                                      <tr>
-                                        <td>
-                                          <span v-if="item.b_id == '51'">LC DATE:</span>
-                                          <span v-else>CONT DATE:</span>
-                                        </td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.contract_issue_date | moment("DD-MM-YYYY") }}
-                                        </td>
-                                      </tr>
-                                      <tr v-if="item.b_id != 47">
-                                        <td>SHIPPING BILL NO:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.shipping_bill_no
-                                          }}
-                                        </td>
-                                      </tr>
-                                      <tr v-if="item.b_id != 47">
-                                        <td>SHIPPING BILL DATE:</td>
-                                        <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.shipping_bill_date | moment("DD-MM-YYYY") }}
-                                        </td>
-                                      </tr>
-                                    </tbody>
-                                  </table>
-                                </div>
-                              </div>
-                              <div class="row print-height-15">
-                                <div class="col b-bottom-1"></div>
-                              </div>
-                              <div class="row" v-for="(also_notify, k) in item.also_notify_party" :key="k">
-                                <div class="col">
-                                  <div class="row b-bottom-1">
-                                    <div class="col">
-                                      <p>
-                                        ALSO NOTIFY PARTY {{ k+ 1}}: (FULL NAME & ADDRESS /
-                                        TEL / FAX NO.)
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div class="row "
-                                    :class="[k != item.also_notify_party.length - 1 ? 'b-bottom-1' : '']">
-                                    <div class="col">
-                                      <p class="text-uppercase" v-html="also_notify.address"></p>
+                          <td colspan="6" rowspan="1"
+                            style="font-weight: bold;border:1px solid black; font-size:9px;  background:#fff;text-align:center; text-transform: uppercase;">
+                            {{ "EXPORT REFERENCES" }}</td>
 
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col-4 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6 class="">PRE-CARRIGE BY:</h6>
-                                  <h6 class="text-uppercase">{{ item.feeder_vessel }} V-{{ item.feeder_voyage_no }}</h6>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6>OCEAN VESSEL / VOYAGE NO:</h6>
-                                  <h6 class="text-uppercase">{{ item.mother_vessel }} V-{{ item.mother_voyage_no }}</h6>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col ">
-                                  <h6>PORT OF DISCHARGE:</h6>
-                                  <h6 class="text-uppercase">{{ item.port_name }}</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-4 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6>PLACE OF RECEIPT:</h6>
-                                  <h6>{{ item.port_of_loading }}</h6>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6>PORT OF LOADING:</h6>
-                                  <h6>{{ item.port_of_loading }}</h6>
+                        </tr>
+                        <tr valign="middle">
 
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col">
-                                  <h6>PLACE OF DELIVERY:</h6>
-                                  <h6 class="text-uppercase">{{ item.port_name }}</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-4">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-bottom-1">
-                                  <h6 class="">SPECIAL INSTRUCTION</h6>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col">
-                                  <template>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "INV NO:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.invoice_no ?? null }}</td>
 
-                                    <p v-if="item.b_id == 47" class="text-uppercase">
-                                    </p>
-                                    <p v-else class="text-uppercase">
-                                      THIS B/L IS ISSUED FOR SHIPMENTS UNDER FCR
-                                      NO. {{ item.fcr_no }} ISSUED BY {{ item.ship_company_name }}
-                                    </p>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "INV DATE:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.invoice_date ? item.invoice_date : null }}
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
 
-                                  </template>
+                            <p>{{ "CONSIGNEE : (FULL NAME & ADDRESS)" }}</p>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "EXP NO:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.exp_no }}</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="border-top:1px solid black; font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
+                            <p>{{ "TO THE ORDER OF" }}</p>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "EXP DATE:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.exp_date ? item.exp_date : null }}</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-size:9px;border-right:1px solid black; border-left:1px solid black;  background:#fff;text-align:left; vertical-align: middle !important;">
+                            <p>{{ item.bank_name }}</p>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            <span v-if="item.b_id == '51'">
+                              {{ "LC NO:" }}
+                            </span>
+                            <span v-else>
+                              {{ "CNT NO:" }}
+                            </span>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.lc_contract_no ?? null }}</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="3"
+                            style="font-size:9px;border-right:1px solid black; border-left:1px solid black; border-bottom:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
+                            <p v-html="item.bank_branch_address ? item.bank_branch_address : ''"></p>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            <span v-if="item.b_id == '51'">
 
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col-4">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">SHIPPING MARK</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6>QUANTITY</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-5">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">DESCRIPTION OF GOODS</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">(KGS)</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="">(CBM)</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1" style="min-height: 250px">
-                        <div class="col-4 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div v-if="item.b_id == 47" class="row">
-                                <div class="col">
-                                  <h6 class="text-uppercase">TO: {{ item.dc_code }}</h6>
-                                  <h6 class="">ORDER NO: {{ item.po_no }}</h6>
-                                </div>
-                                <br>
-                              </div>
-                              <div v-if="item.b_id == 47" class="row">
-                                <div class="col">
-                                  <h6 class="">SIZE:</h6>
-                                  <h6 class="">COLOUR</h6>
-                                  <h6 class="">NO. OF PCS IN CRTN</h6>
-                                  <h6 class="">CRTN NO:</h6>
-                                  <h6 class="">CRTN MSRMNT</h6>
-                                </div>
-                              </div>
-                              <div v-if="item.b_id != 47" class="row">
-                                <div class="col">
-                                  <h6 class="">MAIN MARK:</h6>
-                                  <h6 class="text-uppercase">{{ item.cnt_name }}</h6>
-                                  <h6 class="">C/NO:</h6>
-                                  <h6 class="">MADE IN BANGLADESH</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  <h6>{{ this.total_carton }} CTNS</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-5 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  <h5 class="text-center">
-                                    <b>{{ item.garment_description }}</b>
-                                  </h5>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col p-0">
-                                  <table class="table table-borderless" style="width: 100%">
-                                    <template>
-                                      <thead v-if="item.b_id == 47">
-                                        <tr>
-                                          <th>ORDER NO</th>
-                                          <th>QTY</th>
-                                          <th>CARTONS</th>
-                                        </tr>
-                                      </thead>
-                                      <thead v-else>
-                                        <tr>
-                                          <th>MATERIAL</th>
-                                          <th>PO NO</th>
-                                          <th>QTY</th>
-                                          <th>CARTONS</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody v-if="item.b_id == 47">
-                                        <tr v-for="po in item.po_info">
-                                          <td>{{ po.po_no }}</td>
-                                          <td>{{ po.po_qty }} PCS</td>
-                                          <td>{{ po.carton_qty }} CTNS</td>
-                                        </tr>
-                                      </tbody>
-                                      <tbody v-else>
-                                        <tr v-for="po in item.po_info">
-                                          <td>{{ po.remarks }}</td>
-                                          <td>{{ po.po_no }}</td>
-                                          <td>{{ po.po_qty }} PCS</td>
-                                          <td>{{ po.carton_qty }} CTNS</td>
-                                        </tr>
-                                      </tbody>
-                                    </template>
+                              {{ "LC DATE:" }}
+                            </span>
+                            <span v-else>
 
-                                  </table>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="text-center">
-                                    FABRIC: {{ item.fabric_description }}
-                                  </h6>
+                              {{ "CNT DATE:" }}
+                            </span>
+                          </td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.contract_issue_date ? item.contract_issue_date : null }}
+                          </td>
 
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="">Stuffing location:</h6>
-                                  <h6 class="">
-                                    {{ item.staffing_location }}
-                                  </h6>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "SHIPPING BILL NO:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.shipping_bill_no ?? null }}</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-left:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ "SHIPPING BILL DATE:" }}</td>
+                          <td colspan="3" rowspan="1"
+                            style="border-top:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            {{ item.shipping_bill_date ? item.shipping_bill_date : null }}
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
 
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="">HS CODE: {{ item.hs_code }}</h6>
-                                </div>
-                              </div>
-                              <div v-if="item.b_id != 47" class="row">
-                                <div class="col">
-                                  <h6 class="">CUSTOM CODE: 301</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="">{{ this.gross_weight }}</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  {{ this.cbm }}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col-4">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">CONTAINER NO</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6>SIZE</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">SEAL NO</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">QUANTITY</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col b-right-1">
-                                  <h6 class="">(KGS)</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <div class="row">
-                                <div class="col">
-                                  <h6 class="">(CBM)</h6>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1 print-height-40">
-                        <div class="col-4 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ item.container_no }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ item.container_size }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ item.container_sl }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-2 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ this.total_qty }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1 b-right-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ this.gross_weight }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-1">
-                          <div class="row">
-                            <div class="col">
-                              <h6>{{ this.cbm }}</h6>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col">
-                          <h6 class="text-center text-uppercase">FREIGHT: {{ item.feeder_mode }}</h6>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col">
-                          <h6 class="text-center">ORIGINAL B/L ISSUE</h6>
-                          <h6 class="text-center">3 (THREE)</h6>
-                        </div>
-                      </div>
-                      <div class="row b-left-right-bottom-1">
-                        <div class="col">
-                          <h6 class="">SHIPPED ON BOARD</h6>
-                          <h6 class="">Date: {{ item.vessel_sail | moment("DD-MM-YYYY") }}</h6>
+                            <p>{{ "NOTIFY PARTY:" }}</p>
+                          </td>
+                          <td colspan="6" rowspan="1"
+                            style=" font-weight: bold;border:1px solid black; border-right:1px solid black;border-bottom:1px solid black; font-size:9px;  background:#fff;text-align:center; text-transform: uppercase;">
+                            DELIVERY ADDRESS:</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-size:9px;border:1px solid black;  background:#fff;text-transform: uppercase;">
+                            <span v-html="item.notify_party ? Object.values(item.notify_party)[0].address : ''">
+                            </span>
+                          </td>
+                          <td colspan="6" rowspan="1"
+                            style="border:1px solid black; font-size:9px;border-right:1px solid black; background:#fff;text-align:left; vertical-align: middle !important;">
+                            <span v-html="item.delivery_address"></span>
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
+                            ALSO NOTIFY PARTY:
+                          </td>
+                          <td colspan="6" rowspan="2"
+                            style="font-weight: bold;font-size:9px;border:1px solid black;  background:#fff;text-align:center;text-transform: uppercase;">
+                          </td>
+                        </tr>
 
-                        </div>
-                      </div>
-                    </div>
+                        <tr valign="middle">
+
+                          <td colspan="4" rowspan="1"
+                            style="border:1px solid black;  font-size:9px;  background:#fff;text-align:left; text-transform: uppercase;">
+                            <span v-for="(notify, key) in item.also_notify_party" :key="key">
+                              <span v-html="notify.address"></span>
+                            </span>
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            PRE-CARRIGE BY</td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-top:1px solid black; background:#fff; text-align:left;">
+                            PLACE OF RECIEPT</td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;  border-bottom:1px solid black;background:#fff; text-align:left;">
+                            SPECIAL INSTRUCTION</td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            {{ item.feeder_vessel ?? '' }} {{ item.feeder_voyage_no }}
+                          </td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:left;">
+                            {{ item.port_of_loading ?? '' }}</td>
+                          <td colspan="4" rowspan="5"
+                            style=" font-size:11px; border-right:1px solid black;  border-bottom:1px solid black;background:#fff; text-align:left;">
+                            <p>THIS B/L IS ISSUED FOR SHIPMENTS UNDER FCR NO. {{ item.fcr_no ?? '' }}
+                              ISSUED BY
+                              {{ item.forwarder_name ?? '' }}</p>
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            OCEAN VESSEL / VOYAGE NO</td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-top:1px solid black; background:#fff; text-align:left;">
+                            PORT OF LOADING</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            {{ item.mother_vessel ?? '' }} {{ item.mother_voyage_no }}
+                          </td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:left;">
+                            {{ item.port_of_loading ?? '' }}</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            PORT OF DISCHARGE</td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-top:1px solid black; background:#fff; text-align:left;">
+                            PORT OF DELIVERY</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            {{ item.port_name ?? '' }}</td>
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
+                            {{ item.port_name ?? '' }}</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
+                            SHIPPING MARKS</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            QUANTITY</td>
+                          <td colspan="5" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            DESCRIPTION OF GOODS</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ "(KGS)" }}</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ "(CBM)" }}</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            <p>{{ item.warehouse_address ? item.warehouse_address
+                              : item.cnt_name }}</p>
+                            <p>C/NO:</p>
+                            <p>MADE IN BANGLADESH</p>
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                            {{ item.total_carton ?? '' }} CTNS</td>
+                          <td colspan="5" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left;">
+                            <span v-for="(gd, gd_key) in item.garment_description" :key="gd_key">
+                              <p>{{ gd }}</p>
+                            </span>
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                            {{ item.total_weight ? item.total_weight.toFixed(2) : null }}
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                            {{ item.total_cbm ? item.total_cbm.toFixed(2) : null }}
+                          </td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; border-left:1px solid black; background:#fff; text-align:left;">
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            MATERIAL
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            PO NO
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            QUANTITY
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            CARTONS
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+
+                        </tr>
+                        <tr valign="middle" v-for="(po, key) in item.po_info" :key="key">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ po.remarks }}
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ po.po_no }}
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ po.inv_qty }} PCS
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ po.carton_qty }} CTNS
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="5" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:left;">
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black; background:#fff; text-align:center;">
+                          </td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="5" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:left; ">
+                            <p>Stuffing Location:</p>
+                            <p>{{ item.staffing_location ?? '' }}</p>
+                            <p></p>
+                            <p>HS CODE:{{ item.hs_code ?? '' }}</p>
+                            <p></p>
+                            <p>CUSTOM CODE: {{ item.custom_code ?? '' }}</p>
+                            <p></p>
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                          </td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
+                            CONTAINER NO</td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            SIZE</td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            SEAL NO</td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            QUANTITY</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ "(KGS)" }}</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ "(CBM)" }}</td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="4" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
+                            {{ item.container_no ?? '' }}</td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
+                            {{ item.container_size ?? '' }}
+                          </td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ item.container_sl ?? '' }}
+                          </td>
+                          <td colspan="2" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ item.total_po_qty ?? '' }}</td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
+                            {{ item.total_weight ? item.total_weight.toFixed(2) : null }}
+                          </td>
+                          <td colspan="1" rowspan="1"
+                            style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;vertical-align: baseline;">
+                            {{ item.total_cbm ? item.total_cbm.toFixed(2) : null }}
+                          </td>
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="12" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
+                            FREIGHT: {{ item.feeder_mode ?? '' }}</td>
+
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="12" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:center;">
+                            <p>ORIGINAL B/L ISSUE</p>
+                            <p>3 {{ "(THREE)" }}</p>
+                          </td>
+
+
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="12" rowspan="1"
+                            style=" font-size:11px;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            <p style="border-botom:1px solid black !important;text-align: left;">SHIPPED ON BOARD</p>
+                          </td>
+                        </tr>
+                        <tr valign="middle">
+                          <td colspan="12" rowspan="1"
+                            style=" font-size:11px;border-bottom:1px solid black;border-left:1px solid black; border-right:1px solid black; background:#fff; text-align:left;">
+                            <p style="border-botom:1px solid black !important;text-align: left;">
+                              Date:{{ item.vessel_sail ? item.vessel_sail : null }}
+                            </p>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
                 <!-- /.end panel body -->

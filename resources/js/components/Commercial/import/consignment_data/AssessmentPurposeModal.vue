@@ -22,8 +22,8 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div style="
-                                                            text-align: right !important;
-                                                        ">
+                                                                        text-align: right !important;
+                                                                    ">
                                                     <img class="" :src="image_src" alt="Image Not Found"
                                                         style="height: 120px" />
                                                 </div>
@@ -65,8 +65,8 @@
                                                 <br />
                                                 <br />
                                                 <p style="
-                                                            font-weight: 600 !important;
-                                                        ">
+                                                                        font-weight: 600 !important;
+                                                                    ">
                                                     Subject: Endorsement of copy
                                                     document against L/C #
                                                     {{
@@ -102,8 +102,8 @@
                                                             }}
                                                         </td>
                                                         <td style="
-                                                                    font-weight: bold;
-                                                                ">
+                                                                                font-weight: bold;
+                                                                            ">
                                                             <span v-if="
                                                                 typeof item
                                                                     .currency[
@@ -167,7 +167,8 @@
                                         </div>
                                         <div class="content-footer-part">
                                             <div class="row bb-2" style="font-style: italic">
-                                                <p>
+                                                <p
+                                                    style="font-family: 'Italianno', cursive; color: #d0a446; font-weight: bolder;">
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
@@ -191,7 +192,7 @@
                                                 </div>
                                                 <div class="col">
                                                     <p>
-                                                        Corporate Office: Plot:
+                                                        <span style="font-weight: 700;">Corporate Office:</span> Plot:
                                                         # 1358, Road # 50
                                                         (old),9 (new)
                                                     </p>
@@ -270,6 +271,7 @@ export default {
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/commercial/odc-from-bank.css",
+                    base_url + "/assets/css/print/commercial/footer.css",
                 ],
             });
 
@@ -278,7 +280,9 @@ export default {
     },
 };
 </script>
-
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Italianno&display=swap');
+</style>
 <style scoped>
 .bt-1 {
     border-top: 1px solid #000;

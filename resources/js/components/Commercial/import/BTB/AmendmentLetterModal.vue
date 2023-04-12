@@ -43,9 +43,7 @@
                                         <div class="row">
                                             <div class="col">
                                                 <div
-                                                    style="
-                                                                                                                                                                                                                                                                                        text-align: right !important;
-                                                                                                                                                                                                                                                                                    ">
+                                                    style="text-align: right !important;">
                                                     <img class="" :src="image_src" alt="Image Not Found"
                                                         style="max-height: 70px" />
                                                 </div>

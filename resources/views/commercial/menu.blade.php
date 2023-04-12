@@ -31,7 +31,7 @@ $segment5 = request()->segment(5);
                 @endif
                 @if (auth()->user()->canany(['Commercial Entry List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'foc_entry_list') active @endif">
-                    <a href="{{ url('commercial/import/foc_entry_list') }}"> <i class="las la-folder-plus"></i>FOC Entry List </a>
+                    <a href="{{ url('commercial/import/foc_entry_list') }}"> <i class="las la-folder-plus"></i>FOC Booking List </a>
                 </li>
 				@endif
                 @if (auth()->user()->canany(['Commercial Tracking List']))

@@ -190,7 +190,7 @@
                                                     <th class="bg-primary text-white font-weight-bold text-center">Action</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Swift Ref</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">File No.</th>
-                                                    <th class="bg-primary text-white font-weight-bold text-center">Sales Contract No.</th>
+                                                    <th class="bg-primary text-white font-weight-bold text-center">Contract/ELC No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Exp No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice Value</th>
@@ -337,7 +337,7 @@
                                             <th class="text-center sticky-head bg-primary" width="25px">SL</th>
                                             <th class="text-center sticky-head bg-primary">File No.</th>
                                             <th class="text-center sticky-head bg-primary">Buyer</th>
-                                            <th class="text-center sticky-head bg-primary">Sales Contract No.</th>
+                                            <th class="text-center sticky-head bg-primary">Contract/ELC No.</th>
                                             <th class="text-center sticky-head bg-primary">Invoice No.</th>
                                             <th class="text-center sticky-head bg-primary">Exp No.</th>
                                             <th class="text-center sticky-head bg-primary">Invoice Value</th>

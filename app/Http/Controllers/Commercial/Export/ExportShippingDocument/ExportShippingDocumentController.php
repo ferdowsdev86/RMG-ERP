@@ -232,11 +232,18 @@ class ExportShippingDocumentController extends Controller
             $shippingDocumentMasterId = [$request->masterId,null];
 
             $collection = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
+
+            ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
+            ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
+
+            ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+
             ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
             ->select(
                 'a.id',
@@ -264,8 +271,8 @@ class ExportShippingDocumentController extends Controller
                 'c.hr_unit_short_name',
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
-                'g.b_name',
-                'lean_bnk.bank_name as negotiating_bank',
+                DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
+                DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as negotiating_bank"),
                 'fi.file_no as file_no', 'des.cnt_name as destination',
                 'a.ship_mode',
                 DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),
@@ -343,12 +350,19 @@ class ExportShippingDocumentController extends Controller
 
 
             $collection = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
-            ->join('cm_file as fi', 'b.file_no_id', '=', 'fi.id')
+            ->join('cm_file as fi', 'a.file_id', '=', 'fi.id')
+            ->leftJoin('hr_unit as c', 'fi.hr_unit', '=', 'c.hr_unit_id')
+
+            ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+
+            ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+            ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
             ->leftJoin('mr_country as des', 'a.country_id', '=', 'des.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('mbmcomm.cm_shipping_documents as sd', 'a.cm_shipping_documents_id', '=', 'sd.id')
@@ -357,7 +371,8 @@ class ExportShippingDocumentController extends Controller
                 'a.staffing_date',
                 'a.invoice_no', DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 'a.exp_no', DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'lbb.branch_name as lc_bank_branch_name', 'lbb.address as lc_bank_branch_address',
+                DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
+                DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
                 'a.shipping_bill_no',
                 'a.port_of_loading',
                 DB::raw('DATE_FORMAT(a.shipping_bill_date,"%d-%m-%Y") as shipping_bill_date'),
@@ -379,7 +394,7 @@ class ExportShippingDocumentController extends Controller
                 'c.hr_unit_short_name',
                 'c.hr_unit_logo',
                 'c.hr_unit_telephone',
-                'g.b_name',
+                DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
                 'lean_bnk.bank_name as negotiating_bank',
                 'fi.file_no as file_no', 'des.cnt_name as destination',
                 'ssm.shipping_mode_name','a.ship_mode',

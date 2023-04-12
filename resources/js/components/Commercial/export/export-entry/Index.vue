@@ -2873,7 +2873,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
-            this.checkedLC = parseInt(data.lc_type) === 1 ? data.cm_sales_contract_id : data.contract_pi_id;
+            this.checkedLC = parseInt(data.lc_type) === 1 ? data.cm_sales_contract_id : data.elc_id;
             this.fields = {
                 id: data.id,
                 lc_type: parseInt(data.lc_type),
@@ -3103,7 +3103,7 @@ export default {
                             this.filteredData[k].inspection_charge = res.data.value.inspection_charge;
                             this.filteredData[k].pli_discount = res.data.value.pli_discount;
                             this.filteredData[k].spl_discount = res.data.value.spl_discount;
-                            this.filteredData[k].size_group_status = res.data.value.size_group_status;
+                            // this.filteredData[k].size_group_status = res.data.value.size_group_status;
                             this.dialog = false;
                             this.editIndex = "";
                         } else {

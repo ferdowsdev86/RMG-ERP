@@ -10834,7 +10834,7 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/odc-from-bank.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/payment-planning.css"]
       });
       print.render(document.getElementById("printAreaOdc"));
     }
@@ -109483,7 +109483,11 @@ var render = function render() {
     return _c("span", {
       key: con_key
     }, [_vm._v("\n                                                    " + _vm._s(con_val) + "\n                                                    "), con_key != Object.keys(_vm.item.lc_contract_no).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
-  }), _vm._v(".\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                We have learnt from\n                                                yourselves that payment\n                                                against export bill no.\n                                                "), _vm._l(_vm.item.child_data, function (exp_val, exp_key) {
+  }), _vm._v(".\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "justify"
+    }
+  }, [_vm._v("\n                                                We have learnt from\n                                                yourselves that payment\n                                                against export bill no.\n                                                "), _vm._l(_vm.item.child_data, function (exp_val, exp_key) {
     return _c("span", {
       key: exp_key
     }, [_vm._v("\n                                                    INV#" + _vm._s(exp_val.invoice_no) + "\n                                                    for\n                                                    " + _vm._s(exp_val.currency_name) + _vm._s(exp_val.currency_symbol) + "\n                                                    " + _vm._s(exp_val.total_invoice_value)), exp_key != Object.keys(_vm.item.child_data).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);

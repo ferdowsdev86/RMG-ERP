@@ -24,7 +24,7 @@
                                             <div class="col py-0">
                                                 <div style="text-align:right;">
                                                     <img class="" :src="image_src" alt="Image Not Found"
-                                                        style="max-height: 70px" />
+                                                        style="height: 100px" />
                                                 </div>
                                             </div>
                                         </div>
@@ -145,14 +145,14 @@
                                         <br />
                                         <div class="content-footer-part">
                                             <div class="row bb-2" style="font-style: italic">
-                                                <p>
+                                                <p style="font-family: 'Italianno', cursive; color: #d0a446; font-weight: bolder;">
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
                                             <div class="row footer-address-section">
                                                 <div class="col br-2">
                                                     <p>
-                                                        Factory:
+                                                        <span style="font-weight: 700;">Factory:</span> 
                                                         {{
                                                             item.unit
                                                                 .hr_unit_address
@@ -170,7 +170,7 @@
                                                 </div>
                                                 <div class="col">
                                                     <p>
-                                                        Corporate Office: Plot:
+                                                        <span style="font-weight: 700;">Corporate Office:</span> Plot:
                                                         # 1358, Road # 50
                                                         (old),9 (new)
                                                     </p>

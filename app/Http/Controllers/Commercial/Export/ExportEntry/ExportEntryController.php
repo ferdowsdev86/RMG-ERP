@@ -676,6 +676,7 @@ class ExportEntryController extends Controller
         $decleration = DB::table('mbmcomm.cm_declaration')
             ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
             ->first();
+
         $export->decleration = false;
         if ($decleration) {
 

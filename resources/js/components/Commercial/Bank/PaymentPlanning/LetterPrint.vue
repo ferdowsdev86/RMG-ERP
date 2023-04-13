@@ -126,7 +126,7 @@
                                                 </p>
                                                 <br />
                                                 <p>Dear Sir,</p>
-                                                <p>
+                                                <p style="text-align: justify;">
                                                     We have learnt from
                                                     yourselves that payment
                                                     against export bill no.
@@ -626,7 +626,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/commercial/odc-from-bank.css",
+                    base_url + "/assets/css/print/commercial/payment-planning.css",
                 ],
             });
 

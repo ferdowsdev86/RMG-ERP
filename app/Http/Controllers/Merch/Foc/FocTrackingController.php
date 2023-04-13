@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Merch\Foc;
 
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Models\Commercial\SalesContract;
+use App\Models\Commercial\SalesContractAmend;
+use App\Models\Commercial\SalesContractOrder;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Style;
@@ -22,7 +24,7 @@ class FocTrackingController extends Controller
         $buyer = buyer_by_id();
         $unit = unit_by_id();
         $supplier = supplier_by_id();
-        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id','!=', null)->get();
+        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id', '!=', null)->get();
         $data = DB::table('mr_foc as a')
             ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
             ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
@@ -145,8 +147,26 @@ class FocTrackingController extends Controller
                 $sales_contract->hr_unit_id = $request->unit;
                 $sales_contract->contract_no_by = $request->contract_source;
                 $sales_contract->lc_contract_no = $request->contract_no;
+                $sales_contract->contract_issue_date = date('Y-m-d');
+                $sales_contract->lc_contract_type = 'FOC';
                 $sales_contract->created_by = auth()->user()->id;
                 $sales_contract->save();
+
+                $sales_contract_amend = new SalesContractAmend();
+                $sales_contract_amend->amend_no = 0;
+                $sales_contract_amend->elc_amend_date = date('Y-m-d');
+                $sales_contract_amend->contract_qty = 0;
+                $sales_contract_amend->cm_sales_contract_id = $sales_contract->id;
+                $sales_contract_amend->created_by = auth()->user()->id;
+                $sales_contract_amend->save();
+
+                $sales_contract_order = new SalesContractOrder();
+                $sales_contract_order->cm_sales_contract_id = $sales_contract->id;
+                $sales_contract_order->mr_order_entry_order_id = $order_id;
+                $sales_contract_order->cm_sales_contract_amend_id = $sales_contract_amend->id;
+                $sales_contract_order->stl_id = $style->stl_id;
+                $sales_contract_order->order_type = 2;
+                $sales_contract_order->save();
             }
             $foc_no = $this->autoCode();
             $foc_id = DB::table('mr_foc')->insertGetId([

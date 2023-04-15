@@ -1285,11 +1285,12 @@ class SalesContractController extends Controller
                             ->bulkup($ordUp);
                         }
                     }
-                    DB::commit();
+                    
                     $this->logFileWrite(
                         "Commercial Sales Contract Saved",
                         $last_sales_id
                     ); //log entry
+                    DB::commit();
                     toastr()->success("Contract Sales Saved Successfully!!");
                     return redirect(
                         "merch/sales_contract/amendment/" . $last_sales_id

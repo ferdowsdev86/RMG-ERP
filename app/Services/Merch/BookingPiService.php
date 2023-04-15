@@ -952,7 +952,7 @@ class BookingPiService
     public function fileProcess($file)
     {
         $extension = $file->getClientOriginalExtension();
-        $filename = uniqid() .'-'. date('ymdHis');
+        $filename = uniqid() .'-'. date('ymdHis').'.'.$extension;
 
         $directory = 'assets/files/pi/' . date("Y").'/'.date("m").'/'.date("d") . '/';
         //If the directory doesn't already exists.

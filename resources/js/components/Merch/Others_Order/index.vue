@@ -1,0 +1,175 @@
+<template>
+    <div class="panel panel-info">
+        <div class="panel-body">
+            <div class="col-md-12 text-right">
+                <a class="btn btn-primary btn-sm" @click="createModal = true">
+                    <i class="las la-plus-circle"></i> Add New
+                </a>
+            </div>
+            <v-app>
+                <v-main>
+                    <v-row>
+                        <v-col>
+                            <div class="panel-heading">
+                                <v-card-title class="custom-header">
+                                    Others Order List
+                                    <v-spacer></v-spacer>
+                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                        label="Search" single-line hide-details></v-text-field>
+                                </v-card-title>
+                            </div>
+                            <div class="panel-body">
+                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search"
+                                    class="elevation-2">
+                                    <template #item.index="{ item }">
+                                        {{ tableData.indexOf(item) + 1 }}
+                                    </template>
+                                    <template #item.status="{ item }">
+                                        <td :class="item.status ? 'bg-success' : 'bg-danger'" style="white-space: nowrap;">
+                                            {{ item.status ? 'Complete' : 'Incomplete' }}
+                                        </td>
+                                    </template>
+
+
+                                    <template v-slot:item.actions="{ item }">
+                                        <div class="btn-group">
+                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
+                                                aria-haspopup="true" aria-expanded="false" title="Action">
+                                                <i class="las la-cog action-icon-group"></i>
+                                            </a>
+                                            <div class="dropdown-menu"
+                                                style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
+                                                <a type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                        class="ace-icon fa fa-eye bigger-120"></i>
+                                                    <span class="text-black">View</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </v-data-table>
+                            </div>
+                        </v-col>
+                    </v-row>
+                </v-main>
+            </v-app>
+        </div>
+        <CreateModal v-if="createModal" @hideModal="createModal = false" />
+    </div>
+</template>
+
+<script>
+import CreateModal from "./create";
+
+
+export default {
+    name: "Others_Order_List",
+    components: {
+        CreateModal
+    },
+    data() {
+        return {
+            createModal: false,
+            search: null,
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "Buyer",
+                    value: "buyer_name",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Unit",
+                    value: "unit_name",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Style No",
+                    value: "stl_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Order No",
+                    value: "order_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Order Qty",
+                    value: "order_qty",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                // {
+                //     text: "Actions",
+                //     value: "actions",
+                //     // width: "100px",
+                //     align: "center",
+                //     sortable: false,
+                //     divider: true,
+                // },
+            ],
+        };
+    },
+
+    props: ["data"],
+
+    mounted() { },
+    created() {
+        this.tableData = this.data;
+    },
+    computed: {
+        filteredData() {
+            let conditions = [];
+
+            // if (this.filterIlcNbrInput) {
+            //     conditions.push(this.filterIlcNbr);
+            // }
+            // if (this.filterItemNameInput) {
+            //     conditions.push(this.filterItemName);
+            // }
+            // if (this.filterItemCodeInput) {
+            //     conditions.push(this.filterItemCode);
+            // }
+            // if (this.filterDescriptionInput) {
+            //     conditions.push(this.filterDescription);
+            // }
+
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
+
+            return this.tableData;
+        },
+    },
+    methods: {
+
+    },
+};
+</script>
+<style ></style>

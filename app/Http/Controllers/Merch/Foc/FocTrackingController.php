@@ -139,35 +139,34 @@ class FocTrackingController extends Controller
                     'mr_supplier_sup_id' => $request->supplier ?? null,
                 ]);
             }
+            $sales_contract = SalesContract::where('id', $request->contract_id)->first();
+            // if (!isset($sales_contract)) {
+            //     $sales_contract = new SalesContract();
+            //     $sales_contract->mr_buyer_b_id = $request->buyer;
+            //     $sales_contract->hr_unit_id = $request->unit;
+            //     $sales_contract->contract_no_by = $request->contract_source;
+            //     $sales_contract->lc_contract_no = $request->contract_no;
+            //     $sales_contract->contract_issue_date = date('Y-m-d');
+            //     $sales_contract->lc_contract_type = 'FOC';
+            //     $sales_contract->created_by = auth()->user()->id;
+            //     $sales_contract->save();
 
-            $sales_contract = SalesContract::where('lc_contract_no', $request->contract_no)->first();
-            if (!isset($sales_contract)) {
-                $sales_contract = new SalesContract();
-                $sales_contract->mr_buyer_b_id = $request->buyer;
-                $sales_contract->hr_unit_id = $request->unit;
-                $sales_contract->contract_no_by = $request->contract_source;
-                $sales_contract->lc_contract_no = $request->contract_no;
-                $sales_contract->contract_issue_date = date('Y-m-d');
-                $sales_contract->lc_contract_type = 'FOC';
-                $sales_contract->created_by = auth()->user()->id;
-                $sales_contract->save();
+            //     $sales_contract_amend = new SalesContractAmend();
+            //     $sales_contract_amend->amend_no = 0;
+            //     $sales_contract_amend->elc_amend_date = date('Y-m-d');
+            //     $sales_contract_amend->contract_qty = 0;
+            //     $sales_contract_amend->cm_sales_contract_id = $sales_contract->id;
+            //     $sales_contract_amend->created_by = auth()->user()->id;
+            //     $sales_contract_amend->save();
 
-                $sales_contract_amend = new SalesContractAmend();
-                $sales_contract_amend->amend_no = 0;
-                $sales_contract_amend->elc_amend_date = date('Y-m-d');
-                $sales_contract_amend->contract_qty = 0;
-                $sales_contract_amend->cm_sales_contract_id = $sales_contract->id;
-                $sales_contract_amend->created_by = auth()->user()->id;
-                $sales_contract_amend->save();
-
-                $sales_contract_order = new SalesContractOrder();
-                $sales_contract_order->cm_sales_contract_id = $sales_contract->id;
-                $sales_contract_order->mr_order_entry_order_id = $order_id;
-                $sales_contract_order->cm_sales_contract_amend_id = $sales_contract_amend->id;
-                $sales_contract_order->stl_id = $style->stl_id;
-                $sales_contract_order->order_type = 2;
-                $sales_contract_order->save();
-            }
+            //     $sales_contract_order = new SalesContractOrder();
+            //     $sales_contract_order->cm_sales_contract_id = $sales_contract->id;
+            //     $sales_contract_order->mr_order_entry_order_id = $order_id;
+            //     $sales_contract_order->cm_sales_contract_amend_id = $sales_contract_amend->id;
+            //     $sales_contract_order->stl_id = $style->stl_id;
+            //     $sales_contract_order->order_type = 2;
+            //     $sales_contract_order->save();
+            // }
             $foc_no = $this->autoCode();
             $foc_id = DB::table('mr_foc')->insertGetId([
                 'foc_no' => $foc_no,
@@ -295,8 +294,7 @@ class FocTrackingController extends Controller
     public function get_sales_contract(Request $request)
     {
         try {
-            $sales_contract = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->where('hr_unit_id', $request->unit_id)->get();
-            $data['sales_contract'] = $sales_contract->last();
+            $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->where('hr_unit_id', $request->unit_id)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

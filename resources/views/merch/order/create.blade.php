@@ -38,6 +38,8 @@
 				</li>
 				<li class="active">Create</li>
 				<li class="top-nav-btn">
+				<a class="btn btn-sm btn-primary text-white" href="{{ url('merch/others-order') }}"><i
+							class="las la-list"></i>Others Order</a>
 					<a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders') }}"><i
 							class="las la-list"></i> Order List</a>
 				</li>

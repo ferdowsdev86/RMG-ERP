@@ -1769,14 +1769,15 @@ class PoService
         // dd($sizeKey);
         $i = 0;
         foreach ($pages as $pageMul) {
-            // $pageMul = $pages[2];
+            // $pageMul = $pages[1];
             $deapPage = explode('Page ', $pageMul);
             foreach ($deapPage as $key => $page) {
+                // $page = $deapPage[2];
+                // dd($page);
                 if(strpos($page, 'Printed By:') === false || strpos($page, 'Delivery/color') === false){
                     continue;
                 }
-                // $page = $deapPage[1];
-                // dd($page);
+                
                 // get Country
                 $summaryAddress = '';
                 if($pageType == 'UPIM'){
@@ -1811,6 +1812,7 @@ class PoService
                     continue;
                 }
                 $getData = $dExp[1];
+                // dump($getData);
                 $getData = substr($getData, 0, strpos($getData, "Printed By"));
                 // check remove
                 $getData = preg_split('/\n|\t\n|\r\n?/', $getData);
@@ -2020,13 +2022,12 @@ class PoService
         if(isset($clrExpPreg[1])){
             $clrExpPreg[1] = str_replace("\r\n".'Delivery/color', 'Delivery/color', $clrExpPreg[1]);
             $colrPosition = strpos($clrExpPreg[1], "Delivery/color");
-            // dd($clrExpPreg[1], $colrPosition);
             if(strpos($page, 'Style Description:') !== false){
                 $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Style Description:"));
             }else{
-                $lotPosition = strpos($clrExpPreg[1], "LOT :");
+                $lotPosition = strpos($clrExpPreg[1], "Means of Transport");
                 if($lotPosition > $colrPosition){
-                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "LOT :"));
+                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Means of Transport"));
                 }else{
                     $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Act Final"));
                 }

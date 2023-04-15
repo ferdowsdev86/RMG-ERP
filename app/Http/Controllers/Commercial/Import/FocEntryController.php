@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Commercial\Import;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\Port;
 use Illuminate\Http\Request;
 use DB;
 
@@ -18,7 +19,7 @@ class FocEntryController extends Controller
         $buyer = buyer_by_id();
         $unit = unit_by_id();
         $supplier = supplier_by_id();
-        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id','!=', null)->get();
+        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id', '!=', null)->get();
         $data = DB::table('mr_foc as a')
             ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
             ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
@@ -36,7 +37,6 @@ class FocEntryController extends Controller
             return $q;
         });
         return view('commercial/import/foc_entry/index', compact('data'));
-
     }
 
     /**
@@ -44,9 +44,42 @@ class FocEntryController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        //
+        try {
+            $foc_data = (object)json_decode($request->foc_data, true);
+            $data['foc_items'] = DB::table('mr_foc')
+                ->select('id', 'foc_no')
+                ->where('id', "LIKE", $foc_data->id)
+                ->orderBy('id', 'asc')
+                ->get();
+            $data['files'] = DB::table('cm_file')
+                ->select('id', 'file_no',)
+                ->where('status', 1)
+                ->whereNull('close_date')
+                ->orderBy('file_no', 'asc')
+                ->get();
+            $data['shipping_modes'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
+            $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
+            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get();
+            $data['currencies'] = DB::table('currencies')->select('id', 'currency_name')->get();
+            $data['portList'] = Port::with('country')->get();
+            collect($data['portList'])->map(function ($q) {
+                $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+                return $q;
+            });
+            $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
+            $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();
+
+
+            // dd($data);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**

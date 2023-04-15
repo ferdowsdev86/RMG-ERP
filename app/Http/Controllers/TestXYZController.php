@@ -59,7 +59,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->ifterBillProcess();
         return "";
     }
 
@@ -695,10 +695,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 8;
+        $aunit = 9;
         $date = '2023-04-';
-        $start = '01';
-        $end = '07';
+        $start = '03';
+        $end = '12';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -1242,13 +1242,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1,2])
-        ->whereIn('b.as_unit_id', [1,4,5])
+        ->whereIn('t.bill_type', [4])
+        ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
-        //->whereIn('b.as_location', [7])
+        ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2023-02-16')
-        ->where('t.bill_date', '<=', '2023-02-28')
+        ->where('t.bill_date', '>=', '2023-04-03')
+        ->where('t.bill_date', '<=', '2023-04-12')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])

@@ -67,11 +67,20 @@
                                                 </vue-autosuggest>
                                                 <label for="autosuggest__input">Style No.</label>
                                             </div>
-                                            <div class="form-group has-required has-float-label">
+                                            <!-- <div class="form-group has-required has-float-label">
                                                 <input type="text" v-model="inputField.contract_no" class="form-control"
                                                     id="contract_no" placeholder="contract_no"
                                                     :readonly="(exist_sales_contract == false && inputField.contract_source == 'Buyer') ? false : true" />
                                                 <label for="contract_no">Contract No:</label>
+                                            </div> -->
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="contract_id"
+                                                    v-model="inputField.contract_id" :options="contract"
+                                                    label="lc_contract_no" :reduce="(contract) => contract.id"
+                                                    placeholder="Choose Contract..."
+                                                    :disabled="(inputField.buyer && inputField.unit) ? false : true">
+                                                </v-select>
+                                                <label for="contract_id">Sales Contract</label>
                                             </div>
                                         </div>
                                         <div class="col-3">
@@ -84,14 +93,14 @@
                                                 <label for="supplier">Supplier</label>
                                             </div>
 
-                                            <div class="form-group has-float-label" v-if="exist_sales_contract == false">
+                                            <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
                                                 <v-select class="select-data" id="contract_source"
                                                     @input="onChangeContractSource" v-model="inputField.contract_source"
                                                     :options="['In House', 'Buyer']"
                                                     placeholder="Choose Contract Source...">
                                                 </v-select>
                                                 <label for="contract_source">Contract Source</label>
-                                            </div>
+                                            </div> -->
 
                                         </div>
 
@@ -124,7 +133,7 @@
                                                         <th scope="col">Color</th>
                                                         <th scope="col">Article</th>
                                                         <th scope="col">Unit Price</th>
-                                                        <th scope="col">Qty</th>
+                                                        <th scope="col">Material Qty</th>
                                                         <th scope="col">UOM</th>
                                                         <th scope="col">Value</th>
                                                     </tr>
@@ -222,6 +231,7 @@ export default {
             items: null,
             uom: null,
             article: [],
+            contract: [],
             color: null,
             inputField: {
                 buyer: null,
@@ -231,6 +241,7 @@ export default {
                 contract_no: "",
                 contract_source: null,
                 courier_no: null,
+                contract_id: null,
                 items: [{
                     item_id: null,
                     color_id: null,
@@ -306,6 +317,8 @@ export default {
             this.selected = {};
             this.suggestions = [];
             this.exist_sales_contract = true;
+            this.inputField.contract_id = null;
+            this.contract = [];
             if (this.inputField.buyer) {
                 axios.get("/merch/foc-tracking-get-style", { params: { buyer_id: this.inputField.buyer } })
                     .then((response) => {
@@ -320,6 +333,8 @@ export default {
             this.inputField.contract_no = "";
             this.inputField.contract_source = null;
             this.exist_sales_contract = true;
+            this.inputField.contract_id = null;
+            this.contract = [];
             if (this.inputField.unit) {
                 this.getSalesContractInfo();
             }
@@ -342,14 +357,16 @@ export default {
                 await axios.get("/merch/foc-tracking-get-sales-contract", { params: { buyer_id: this.inputField.buyer, unit_id: this.inputField.unit } })
                     .then((response) => {
                         if (response.data.type === "success") {
-                            if (response.data.sales_contract == null) {
+                            this.contract = Object.values(response.data.sales_contract);
+                            if (Object.values(response.data.sales_contract).length == 0) {
                                 $.notify("There is no existing sale agreement for this unit and the buyer!", "error");
-                                this.inputField.contract_no = "";
-                                this.exist_sales_contract = false;
-                            } else {
-                                this.exist_sales_contract = true;
-                                this.inputField.contract_no = response.data.sales_contract.lc_contract_no;
-                            }
+                                // this.inputField.contract_no = "";
+                                // this.exist_sales_contract = false;
+                            } 
+                            // else {
+                            //     this.exist_sales_contract = true;
+                            //     this.inputField.contract_no = response.data.sales_contract.lc_contract_no;
+                            // }
                         }
                     });
             }
@@ -419,9 +436,13 @@ export default {
                 $.notify("Style No. is required!", "error");
             } else if (!this.inputField.unit) {
                 $.notify("Unit is required!", "error");
-            } else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
-                $.notify("Contract No. is required!", "error");
-            } else if (Object.values(this.inputField.items).length == 0) {
+            } else if (!this.inputField.contract_id) {
+                $.notify("Contract is required!", "error");
+            } 
+            // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
+            //     $.notify("Contract No. is required!", "error");
+            // } 
+            else if (Object.values(this.inputField.items).length == 0) {
                 $.notify("Please select At least one Item!", "error");
             } else {
                 e.preventDefault();

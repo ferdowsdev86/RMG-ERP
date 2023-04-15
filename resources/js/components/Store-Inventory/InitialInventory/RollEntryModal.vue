@@ -19,11 +19,11 @@
                             <div class="panel-body p-0">
                                 <v-tabs v-model="tab" background-color="cyan">
                                     <v-tab v-for="item in data" :key="item.color.clr_name">
-                                        <!-- {{ item.color.item_name ? item.color.item_name : 'N/A' }}- -->
-                                        <!-- ( -->
+                                        {{ item.color.item_name ? item.color.item_name : 'N/A' }}-
+                                        (
                                             {{ item.color.clr_name ? item.color.clr_name : 'N/A' }}
-                                        <!-- )- -->
-                                        <!-- ({{ item.color.article_name ? item.color.article_name : 'N/A' }}) -->
+                                        )-
+                                        ({{ item.color.article_name ? item.color.article_name : 'N/A' }})
                                     </v-tab>
                                 </v-tabs>
 
@@ -457,5 +457,8 @@ export default {
 
 .v-tabs-slider-wrapper {
     color: #0796a5 !important;
+}
+.v-tabs:not(.v-tabs--vertical) .v-tab {
+    white-space: nowrap !important;
 }
 </style>

@@ -34,12 +34,18 @@ class ExportEntryController extends Controller
         $data['invoice_view'] = auth()->user()->canany(['Export Invoice View']) ? true : false;
         $data['export'] = DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
             ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
             ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-            ->select('e.*', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name','byr.b_id', 'byr.b_name','c.cnt_name')
+            ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+            DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+            DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+            'byr.b_id','byr.b_name','c.cnt_name')
             ->orderByDesc('e.id')
             ->get();
 
@@ -96,7 +102,7 @@ class ExportEntryController extends Controller
 
         DB::beginTransaction();
         try {
-            // dd($request->all());
+
             $invoice_no = $request->invoice_no;
             $invoice_exist = DB::table('mbmcomm.export_master')->where('invoice_no', $invoice_no)->exists();
             if($invoice_exist)
@@ -119,9 +125,10 @@ class ExportEntryController extends Controller
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
-                "pli_discount_amount","spl_discount_amount","io_no","contract_pi_id","file_id","lc_type"
+                "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id"
             ])->merge([
-                'cm_sales_contract_id' => $request->elc_id,
+                'cm_sales_contract_id' => $request->lc_type == 1 ? $request->elc_id : '',
+                'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
                 'buyer_address_id' => $buyer_address_id,
                 'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                 'created_by' => auth()->user()->id,
@@ -209,15 +216,21 @@ class ExportEntryController extends Controller
                 }
 
                 $data['value'] = DB::table('mbmcomm.export_master as e')
-                    ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                    ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-                    ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-                    ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                    ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-                    ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-                    ->select('e.*', DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_no ELSE s.lc_contract_no END AS elc_no"),
-                    DB::raw("CASE WHEN s.mr_buyer_b_id='51' THEN e.elc_date ELSE s.contract_issue_date END AS elc_date"), 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name'
-                        , 'byr.b_id', 'byr.b_name','c.cnt_name')
+                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+                ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+                ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+                ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+                ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+                DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+                DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+                DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+                DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
                     ->where('e.id', $export->id)
                     ->first();
 
@@ -241,16 +254,42 @@ class ExportEntryController extends Controller
         $data = new stdClass;
 
         $export_invoice = DB::table('mbmcomm.export_master as e')
-            ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-            ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-            ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-            ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+            // ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+            // ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+            // ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            // ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
             ->leftJoin('mr_buyer_notify_parties as n', 'e.notify_party_id', '=', 'n.id')
-            ->select('e.*', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name',
-                'byr.b_id', 'byr.b_name', 'n.name as notify_party_name', 'n.address as notify_party_address')
+            ->select('e.*', 'f.file_no', 'f.id as file_id', 'n.name as notify_party_name', 'n.address as notify_party_address')
             ->where('e.id', $id)
             ->first();
+        if($export_invoice->lc_type == 1){
+            $sales_contract = DB::table('cm_sales_contract as s')
+            ->select('b.id as bank_id', 'b.bank_name', 'bb.bank_name as buyer_bank_name','byr.b_id', 'byr.b_name')
+            ->join('mr_buyer as byr', 's.mr_buyer_b_id', 'byr.b_id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', 'b.id')
+            ->leftJoin('bank as bb', 's.btb_bank_id', 'bb.id')
+            ->where('s.id',$export_invoice->cm_sales_contract_id)
+            ->first();
+            $export_invoice->bank_id = $sales_contract->bank_id;
+            $export_invoice->bank_name = $sales_contract->bank_name;
+            $export_invoice->buyer_bank_name = $sales_contract->buyer_bank_name;
+            $export_invoice->b_id = $sales_contract->b_id;
+            $export_invoice->b_name = $sales_contract->b_name;
+        }else{
+            $elc = DB::table('mbmcomm.elc as s')
+            ->select('lb.id as bank_id', 'lb.bank_name', 'bb.bank_name as buyer_bank_name','byr.b_id', 'byr.b_name')
+            ->join('mr_buyer as byr', 's.buyer_id', 'byr.b_id')
+            ->leftJoin('bank as lb', 's.lean_bank_id', 'lb.id')
+            ->leftJoin('bank as bb', 's.buyer_bank_id', 'bb.id')
+            ->where('s.id',$export_invoice->elc_id)
+            ->first();
+            $export_invoice->bank_id = $elc->bank_id;
+            $export_invoice->bank_name = $elc->bank_name;
+            $export_invoice->buyer_bank_name = $elc->buyer_bank_name;
+            $export_invoice->b_id = $elc->b_id;
+            $export_invoice->b_name = $elc->b_name;
+        }
 
         $data->notify_party_contacts = $export_invoice->notify_party_contact_id ? explode(',', $export_invoice->notify_party_contact_id) : [];
         $export_po_list = DB::table('mbmcomm.export_child_po_info as epo')
@@ -545,13 +584,21 @@ class ExportEntryController extends Controller
                     }
 
                     $data['value'] = DB::table('mbmcomm.export_master as e')
-                        ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                        ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
-                        ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-                        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-                        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-                        ->select('e.*', 'f.file_no', 'f.id as file_id', 'b.id as bank_id', 'b.bank_name', 'byr.b_id', 'byr.b_name','c.cnt_name')
+                    ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                    ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                    ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+                    ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+                    ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+                    ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+                    ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                    ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                    ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+                    ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                    ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+                    DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+                    DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+                    DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+                    DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
                         ->where('e.id', $id)
                         ->first();
                     $data['type'] = 'success';
@@ -629,6 +676,7 @@ class ExportEntryController extends Controller
         $decleration = DB::table('mbmcomm.cm_declaration')
             ->where(['buyer_id' => $export->mr_buyer_b_id, 'country_id' => $export->country_id])
             ->first();
+
         $export->decleration = false;
         if ($decleration) {
 
@@ -943,6 +991,16 @@ class ExportEntryController extends Controller
                 $export->hs_code = '';
             }
         }
+        $declaration_hscode = collect($export_po)->map(function ($q) {
+            $hs_code = (object) [];
+            $hs_code->hs_code = substr($q->hs_code, 0, 4);
+            return $hs_code;
+        })
+            ->pluck('hs_code')
+            ->unique()
+            ->filter()
+            ->all();
+            $export->declaration_hscode = count($declaration_hscode) > 2 ? rtrim(implode(", ", $declaration_hscode), ',') : rtrim(implode(" & ", $declaration_hscode), '&');
         if (count($order_code) > 0) {
             $export->order_code = str_replace('-', '/', rtrim(implode(", ", $order_code), ','));
         } else {
@@ -1788,13 +1846,14 @@ class ExportEntryController extends Controller
             ->join('contract_pi_orders as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.stl_id', '=', 'st.stl_id')
             ->join('contract_pi as sc', 'o.contract_pi_id', '=', 'sc.id')
+            ->join('mbmcomm.elc as e', 'sc.elc_id', '=', 'e.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->where(function($q) use ($search_text){
                 $q->where('po.po_no', "LIKE", "%{$search_text}%")->orWhere('st.stl_no', "LIKE", "%{$search_text}%");
             })
             ->where([['po.export_status', '<>',1],['po.sent_commercial',1]])
-            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name) as po_no"),'o.contract_pi_id as contract_id')
+            ->select('po.po_id', DB::raw("CONCAT(CONCAT(CONCAT(po.po_no,' | ',st.stl_no),' | ',c.cnt_name),' | ',m.clr_name) as po_no"),'e.id as contract_id')
             ->orderBy('po.po_id', 'asc')
             ->get();
         }
@@ -1817,16 +1876,16 @@ class ExportEntryController extends Controller
               'sc.contract_issue_date as elc_date',DB::raw("null as contract_pi_id"))
             ->first();
         }else{
-            $file_data = DB::table('contract_pi as cp')
-            ->join('cm_sales_contract as sc', 'cp.cm_sales_contract_id', 'sc.id')
-            ->leftjoin('cm_file as f', 'sc.file_no_id', 'f.id')
+            $file_data = DB::table('mbmcomm.elc as cp')
+            // ->join('cm_sales_contract as sc', 'cp.id', 'sc.id')
+            ->leftjoin('cm_file as f', 'cp.file_id', 'f.id')
             ->leftjoin('hr_unit as u', 'f.hr_unit', 'u.hr_unit_id')
-            ->leftjoin('bank as b', 'sc.lc_open_bank_id', 'b.id')
-            ->leftjoin('bank as bb', 'sc.btb_bank_id', 'bb.id')
-            ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', 'byr.b_id')
+            ->leftjoin('bank as lb', 'cp.lean_bank_id', 'lb.id')
+            ->leftjoin('bank as bb', 'cp.buyer_bank_id', 'bb.id')
+            ->leftjoin('mr_buyer as byr', 'cp.buyer_id', 'byr.b_id')
             ->where('cp.id', $contract_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name','sc.id as elc_id', 'cp.id as contract_pi_id','cp.lc_code as elc_no', 'cp.lc_date as elc_date')
+             'byr.b_name as buyer_name','lb.bank_name', 'bb.bank_name as buyer_bank_name','cp.id as elc_id','cp.elc_no', 'cp.elc_date')
             ->first();
         }
 
@@ -1852,18 +1911,20 @@ class ExportEntryController extends Controller
         $data = new stdClass;
         if($type == 2)
         {
+
             $file_data = DB::table('mr_purchase_order as po')
-                ->join('contract_pi_orders as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-                ->join('contract_pi as cp', 'o.contract_pi_id', '=', 'cp.id')
-                ->join('cm_sales_contract as sc', 'cp.cm_sales_contract_id', '=', 'sc.id')
-                ->join('mr_style as st', 'o.stl_id', '=', 'st.stl_id')
+                ->leftJoin('contract_pi_orders as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                ->leftJoin('contract_pi as cp', 'o.contract_pi_id', '=', 'cp.id')
+                ->leftJoin('mbmcomm.elc as e', 'cp.elc_id', '=', 'e.id')
+                ->leftJoin('mr_style as st', 'o.stl_id', '=', 'st.stl_id')
                 ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                 ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
-                ->where([['cp.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
+                ->where([['e.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code','sc.mr_buyer_b_id','po.material_group'
+                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code',
+                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type','po.remarks'
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -1881,7 +1942,8 @@ class ExportEntryController extends Controller
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code','o.cm_sales_contract_amend_id','po.material_group'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code',
+                'o.cm_sales_contract_amend_id','po.material_group','po.po_type','po.remarks'
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')
@@ -2005,7 +2067,7 @@ class ExportEntryController extends Controller
                 $po->gs_upx = '';
                 $po->gs_value = '';
                 $po->type = '';
-                $po->clr_code = $export_po_details ? $export_po_details->clr_code : $p->clr_code;
+                $po->clr_code = $export_po_details ? $export_po_details->clr_code : ($p->po_type == 'regular' ? $p->clr_code : $p->remarks);
                 $po->clr_name = $p->clr_name;
                 $po->size = $export_po_details ? $export_po_details->size : $p->carton_size;
                 $po->hs_code_id = [];
@@ -2065,16 +2127,16 @@ class ExportEntryController extends Controller
               'sc.contract_issue_date as elc_date',DB::raw("null as contract_pi_id"))
             ->get();
         }else{
-            $sc_list = DB::table('contract_pi as cp')
-            ->join('cm_sales_contract as sc', 'cp.cm_sales_contract_id', '=', 'sc.id')
-            ->leftjoin('cm_file as f', 'sc.file_no_id', '=', 'f.id')
+            $sc_list = DB::table('mbmcomm.elc as cp')
+            // ->join('cm_sales_contract as sc', 'cp.cm_sales_contract_id', '=', 'sc.id')
+            ->leftjoin('cm_file as f', 'cp.file_id', 'f.id')
             ->leftjoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
-            ->leftjoin('bank as b', 'sc.lc_open_bank_id', '=', 'b.id')
-            ->leftjoin('bank as bb', 'sc.btb_bank_id', '=', 'bb.id')
-            ->leftjoin('mr_buyer as byr', 'sc.mr_buyer_b_id', '=', 'byr.b_id')
-            ->where('sc.file_no_id', $file_id)
+            ->leftjoin('bank as lb', 'cp.lean_bank_id', 'lb.id')
+            ->leftjoin('bank as bb', 'cp.buyer_bank_id', 'bb.id')
+            ->leftjoin('mr_buyer as byr', 'cp.buyer_id', 'byr.b_id')
+            ->where('cp.file_id', $file_id)
             ->select('f.id as file_id', 'f.file_no','u.hr_unit_short_name as unit_name','byr.b_id as buyer_id',
-             'byr.b_name as buyer_name','b.bank_name', 'bb.bank_name as buyer_bank_name', 'cp.id as elc_id','cp.lc_code as elc_no', 'cp.lc_date as elc_date')
+             'byr.b_name as buyer_name','lb.bank_name', 'bb.bank_name as buyer_bank_name', 'cp.id as elc_id','cp.elc_no', 'cp.elc_date')
             ->get();
         }
         return response()->json($sc_list);

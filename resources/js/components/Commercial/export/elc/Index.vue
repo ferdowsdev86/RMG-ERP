@@ -1,0 +1,1688 @@
+<template>
+    <div>
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <div>
+                    <div class="row">
+                        <div class="col-md-12 px-1 text-right">
+                            <button class="btn btn-primary btn-sm" @click="addItem" style="position: absolute; right: 10px; top: -60px;"><i class="las la-plus-circle"></i> Add New</button>
+                        </div>
+                    </div>
+                    <div class="row">
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select v-model="options.filter.file_id" :filterable="false" :options="files" label="file_no"
+                                 :reduce="(file) => file.id" @search="onSearchFile" id="file_no" placeholder="Search File No. ... ...">
+                                    <template slot="no-options">
+                                        Type to
+                                        search
+                                        file no.
+                                        ...
+                                    </template>
+                                </v-select>
+                                <label for="file_no">File No.</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select v-model="options.filter.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
+                                <label for="buyer_id">Buyer</label>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4 col-md-2 px-1">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <input class="form-control" id="lc_code" type="text" v-model.lazy="options.filter.lc_code" />
+                                <label for="lc_code">ELC No.</label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-10">
+                        <div class="btn-group" role="group">
+                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                            </div>
+                        </div>
+
+                        <!-- <template v-for="(export_info, export_index) in Object.keys(options.exports)">
+                            <a href="javascript:void(0)" v-if="export_info === 'csv'" @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-success btn-sm rounded-pill mr-1">
+                                {{ export_info.toUpperCase() }}
+                            </a>
+
+                            <a href="javascript:void(0)" v-else-if="export_info === 'excel'" @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-warning btn-sm rounded-pill mr-1">
+                                {{ export_info.toUpperCase() }}
+                            </a>
+
+                            <a href="javascript:void(0)" v-else-if="export_info === 'pdf'" @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-primary btn-sm rounded-pill mr-1">
+                                {{ export_info.toUpperCase() }}
+                            </a>
+
+                            <a href="javascript:void(0)" v-else-if="export_info === 'print'" @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-secondary btn-sm rounded-pill mr-1">
+                                {{ export_info.toUpperCase() }}
+                            </a>
+
+                            <a href="javascript:void(0)" v-else @click="exportData(options.exports[export_info], export_info)" class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
+                        </template> -->
+                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm rounded-pill mr-1"> <i class="la la-refresh"></i> Refresh </a>
+                    </div>
+
+                    <div class="col-sm-12 col-md-2">
+                        <div class="form-group has-search">
+                            <span class="fa fa-search form-control-feedback"></span>
+                            <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
+                            <!--<span class="fa fa-times form-control-clear"></span>-->
+                        </div>
+                    </div>
+                </div>
+                <br/>
+                <template>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="table-container">
+                                <table class="table table-bordered table-sm" id="app-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                {{ column.title }}
+
+                                                <template v-if="column.orderable">
+                                                    <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                        &#8595;
+                                                    </span>
+                                                    <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                        &#8593;
+                                                    </span>
+                                                    <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                        &#8593; &#8595;
+                                                    </span>
+                                                </template>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <loader v-if="options.loader" :columns="options.columns" />
+                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                            <td class="text-center" v-for="(column, column_index) in options.columns" v-if="column.isVisible" @contextmenu.prevent="openDropDown(row_index)" @click.prevent="closeAction" :key="column_index">
+                                                <template v-if="column.type === 'sl'">
+                                                    {{ (parseInt(row_index) + parseInt(1)) }}
+                                                </template>
+                                                <template v-else-if="column.type === 'text'">
+                                                        {{ row[column.key] }}
+                                                </template>
+                                                <template v-else-if="column.type === 'link'">
+                                                    <a :href="column.url">{{ row[column.key] }}</a>
+                                                </template>
+                                                <template v-else-if="column.type === 'object'">
+                                                    {{ column.modifier(row[column.key], row) }}
+                                                </template>
+                                                <template v-else-if="column.type === 'component'">
+                                                    <component :is="column.componentName" :value="row[column.key]" />
+                                                </template>
+
+                                                <template v-else-if="column.type === 'action'">
+                                                    <div class="btn-group">
+                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                            <i class="las la-cog icon-action action-icon-group"></i>
+                                                        </a>
+                                                        <div class="dropdown-menu dropdown-button-menu">
+                                                            <a
+                                                                type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                data-toggle="tooltip"
+                                                                data-placement="top"
+                                                                title="Original Document Latter"
+                                                                @click="editItem(row, options.responseData.indexOf(row))"
+                                                            >
+                                                                <i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                <span class="text-black">{{ row[column.key].edit.name }}</span>
+                                                            </a>
+                                                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
+                                                                <i class="ace-icon fa fa-file-text bigger-120"></i>
+                                                                <span class="text-black">{{ row[column.key].view.name }}</span>
+                                                            </a>
+
+                                                        </div>
+                                                    </div>
+                                                    <!-- </center> -->
+                                                </template>
+                                                <template v-else-if="column.type === 'custom-html'">
+                                                    <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row row-pagination pt-3" v-if="options.loader === false">
+                        <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-end">
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                    </li>
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                            <i class="las la-angle-left"></i>
+                                        </a>
+                                    </li>
+
+                                    <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                        <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                            <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                {{ pagination.label }}
+                                            </a>
+                                        </li>
+                                    </template>
+
+                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                            <i class="las la-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- <template v-for="(row, row_index) in options.responseData">
+                    <div
+                        class="dropdown-menu dropdown-menu-right"
+                        :id="'open-dropdown-'+row_index"
+                        style="position: absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;"
+                        x-placement="bottom-start"
+                    >
+                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="Edit" @click="editItem(row, options.responseData.indexOf(row))">
+                            <i class="ace-icon fa fa-pencil bigger-120"></i> Edit
+                        </a>
+                        <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip" data-placement="top" title="View" @click="viewItem(row)">
+                            <i class="ace-icon fa fa-file-text bigger-120"></i> View
+                        </a>
+                    </div>
+                </template> -->
+            </div>
+        </div>
+
+        <!-- Start :: ELC Amend -->
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            {{ modalTitle }}
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3" style="position: relative;">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12 px-0">
+                                            <div class="card" style="z-index: 9 !important;">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">
+                                                        ELC Information
+                                                    </h5>
+                                                    <div class="row py-3">
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group m-0 has-float-label select-search-group">
+                                                                <v-select v-model="fields.file_id" :filterable="false" :options="files" label="file_no"
+                                                                :reduce="(file) => file.id" @search="onSearchFile" @input="getContractList" id="file_no" placeholder="Search File No. ... ...">
+                                                                    <template slot="no-options">
+                                                                        Type to
+                                                                        search
+                                                                        file no.
+                                                                        ...
+                                                                    </template>
+                                                                </v-select>
+                                                                <label for="file_no">File No.</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group m-0 has-float-label select-search-group">
+                                                                <v-select v-model="fields.buyer_id" id="buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="(buyer) => buyer.b_id" placeholder="Choose Buyer ..."></v-select>
+                                                                <label for="buyer_id">Buyer</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="text" id="code" class="form-control"
+                                                                    v-model="fields.elc_no" autocomplete="off" />
+                                                                <label for="code">ELC NO.</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="date" id="code" class="form-control"
+                                                                    v-model="fields.elc_date" autocomplete="off" />
+                                                                <label for="code">ELC Date</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select
+                                                                    class="select-data"
+                                                                    id="buyer_bank"
+                                                                    v-model="fields.buyer_bank_id"
+                                                                    :options="attributes.banks"
+                                                                    label="bank_name"
+                                                                    :reduce="(bank) => bank.id"
+                                                                    placeholder="Choose Bank..."
+                                                                    @input="bankToBranch(fields.buyer_bank_id,1)"
+                                                                ></v-select>
+                                                                <label for="buyer_bank">Buyer Bank</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    class="select-data"
+                                                                    id="buyer_bank_branch_id"
+                                                                    v-model="fields.buyer_bank_branch_id"
+                                                                    :options="buyer_bank_branches"
+                                                                    label="branch_name"
+                                                                    :reduce="(branch) => branch.id"
+                                                                ></v-select>
+
+                                                                <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select
+                                                                    class="select-data"
+                                                                    id="lean_bank_id"
+                                                                    v-model="fields.lean_bank_id"
+                                                                    :options="attributes.banks"
+                                                                    label="bank_name"
+                                                                    :reduce="(bank) => bank.id"
+                                                                    placeholder="Choose Bank..."
+                                                                    @input="bankToBranch(fields.lean_bank_id,2)"
+                                                                ></v-select>
+                                                                <label for="lean_bank_id">Lean Bank</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select
+                                                                    class="select-data"
+                                                                    id="lean_bank_branch_id"
+                                                                    v-model="fields.lean_bank_branch_id"
+                                                                    :options="lean_bank_branches"
+                                                                    label="branch_name"
+                                                                    :reduce="(branch) => branch.id"
+                                                                ></v-select>
+                                                                <label for="lean_bank_branch_id">Lean Bank Branch</label>
+                                                            </div>
+                                                        </div>
+
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 px-0 pt-2">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">ELC Amend List</h5>
+                                                    <div class="row">
+                                                        <div class="col-md-11">
+                                                            <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                                                                <li v-for="(item, k) in fields.amends" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
+                                                                    <a @click="amend_index = k" data-toggle="tab" class="amend-active-tav nav-link" style="margin-bottom:5px;" role="tab" aria-controls="home" aria-selected="true"
+                                                                        :href="'#tab_' + item.amend_no" :class="k === amend_index ? 'active' : ''">
+                                                                        <i class="green ace-icon fa fa-list bigger-120"></i>
+                                                                        Amend:
+                                                                        <span style="font-weight: 600;">{{ item.amend_no }}</span>
+                                                                    </a>
+                                                                    <button v-if="k !== 0 && k === (fields.amends.length - 1)" type="button" class="btn btn-danger btn-sm" @click="removeAmend(k)" :title="`Remove Amend: ${item.amend_no}`" style="position: absolute;top: -10px; right: -10px;border-radius: 50%;padding: 0px;width: 25px;height: 25px;"><i class="fa fa-close"></i></button>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-md-1 text-right" style="display: flex;justify-content: end;align-items: center;">
+                                                            <button v-if="modalType === 'Edit'" type="button" class="btn btn-success btn-sm" @click="addMoreAmend" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
+                                                        </div>
+                                                        <div class="col-md-12">
+                                                            <div class="tabbable">
+                                                                <div class="tab-content no-border">
+                                                                    <div v-for="(amend, k) in fields.amends" :key="k" :id="'tab_' + amend.amend_no" class="tab-pane" :class="k === amend_index ? ' in active' : ''">
+                                                                        <div class="panel">
+                                                                            <div class="panel-body p-0">
+                                                                                <div class="row">
+                                                                                    <div class="col-md-12 table-responsive">
+                                                                                        <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
+                                                                                                cellspacing="0" border="0">
+                                                                                                <thead>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                </thead>
+                                                                                                <tbody>
+                                                                                                    <template v-if="Object.values(amend.items).length > 0">
+                                                                                                        <tr v-for="(item, k) in amend.items" :key="k">
+                                                                                                            <td>{{ k+1 }}</td>
+                                                                                                            <td>{{ item.code }}</td>
+                                                                                                            <td>{{ item.sc_no }}</td>
+                                                                                                            <td class="text-center">{{item.qty}}</td>
+                                                                                                            <td class="text-right">{{item.value}}</td>
+                                                                                                        </tr>
+                                                                                                    </template>
+                                                                                                    <template v-else>
+                                                                                                        <tr><td colspan="5" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    </template>
+                                                                                                    <tr>
+                                                                                                        <td>
+                                                                                                            <button v-show="contractList.length > 0 || modalType === 'Edit'" type="button"
+                                                                                                                class="btn btn-sm btn-success"
+                                                                                                                title="Show PO List" @click="
+                                                                                                                    showContractList(amend.id)
+                                                                                                                ">
+                                                                                                                <i class="fa fa-list"></i>
+                                                                                                            </button>
+                                                                                                        </td>
+                                                                                                        <td colspan="2"><b>Total</b></td>
+                                                                                                        <td class="text-center"><b>{{amend.total_qty}}</b></td>
+                                                                                                        <td  class="text-right"><b>{{amend.total_value}}</b></td>
+                                                                                                    </tr>
+                                                                                                </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false"><i class="las la-times"></i> Close</button>
+                                <button
+                                    type="button"
+                                    id="splTrackDone"
+                                    class="btn btn-primary btn-sm text-white"
+                                    @click="modalType === 'Add' ? save() : update()">
+                                    <i v-if="btnloader" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> {{modalType === 'Add' ? 'Save' : 'Update'}}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: ELC Amend -->
+
+        <!-- Start :: PI Select Modal -->
+        <div v-if="contract_pi_dialog" id="right_modal_item" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="contract_pi_dialog = false" data-toggle="tooltip"
+                            data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">PI List</h5>
+                        <button type="button" class="close" @click="contract_pi_dialog = false" data-dismiss="modal"
+                            aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body py-2" style="padding-top: 20px">
+                        <div class="row mt-2">
+                            <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
+                                <input class="form-control float-right bg-white" style="width: 250px" type="text"
+                                    v-model="searchValue" placeholder="Search..." />
+                                <i class="fa fa-search"></i>
+                            </div>
+                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
+                                <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
+                                    cellspacing="0" border="0">
+                                    <thead>
+                                            <th style="vertical-align: middle;width:50px;" class="sticky-head text-center bg-primary">
+                                                <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                    <input :disabled="contractList.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-pi'"
+                                                        v-model="isCheckAll" @click="checkPIAll()" />
+                                                    <label class="custom-control-label" :for="'item-check-pi'"></label>
+                                                </div>
+                                            </th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
+                                            <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="Object.values(contractList).length > 0">
+                                                <tr v-for="(item, k) in contractList" :key="k">
+                                                    <td class="text-center">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
+                                                            <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
+                                                        </div>
+                                                    </td>
+                                                    <td>{{ k+1 }}</td>
+                                                    <td>{{ item.code }}</td>
+                                                    <td>{{ item.sc_no }}</td>
+                                                    <td class="text-center">{{item.qty}}</td>
+                                                    <td class="text-right">{{item.value}}</td>
+                                                </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td colspan="6" class="text-center text-danger">No Data Found</td></tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="contract_pi_dialog = false">
+                                <i class="las la-times"></i> Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="selectItem()">
+                                <i class="las la-check"></i> Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: PI Select Modal -->
+
+        <!-- Start :: ELC View -->
+        <div id="right_modal_item" v-if="view_dialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <a class="view prev_btn-job" @click="view_dialog = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                            <i class="las la-chevron-left"></i>
+                        </a>
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                            {{ modalTitle }}
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3" style="position: relative;">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12 px-0">
+                                            <div class="card" style="z-index: 9 !important;">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">
+                                                        ELC Information
+                                                    </h5>
+                                                    <div class="row py-3">
+                                                        <table class="table table-borderless">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <td><b>File No.</b></td>
+                                                                    <td><b>:</b> {{ viewData.file_no }}</td>
+                                                                    <td><b>ELC No.</b></td>
+                                                                    <td><b>:</b> {{ viewData.elc_no }}</td>
+                                                                    <td><b>ELC Date</b></td>
+                                                                    <td><b>:</b> {{ viewData.elc_date }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td><b>Buyer</b></td>
+                                                                    <td><b>:</b> {{ viewData.b_shortname }}</td>
+                                                                    <td><b>Buyer Bank</b></td>
+                                                                    <td><b>:</b> {{ viewData.buyer_bank }}</td>
+                                                                    <td><b>Lean Bank</b></td>
+                                                                    <td><b>:</b> {{ viewData.lean_bank }}</td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 px-0 pt-2">
+                                            <div class="card">
+                                                <div class="card-body bordered">
+                                                    <h5 class="floating-title">ELC Amend List</h5>
+                                                    <div class="row">
+                                                        <div class="col-md-11">
+                                                            <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
+                                                                <li v-for="(item, k) in viewData.amends" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
+                                                                    <a @click="amend_index = k" data-toggle="tab" class="amend-active-tav nav-link" style="margin-bottom:5px;" role="tab" aria-controls="home" aria-selected="true"
+                                                                        :href="'#tab_' + item.amend_no" :class="k === amend_index ? 'active' : ''">
+                                                                        <i class="green ace-icon fa fa-list bigger-120"></i>
+                                                                        Amend:
+                                                                        <span style="font-weight: 600;">{{ item.amend_no }}</span>
+                                                                    </a>
+
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-md-1 text-right" style="display: flex;justify-content: end;align-items: center;">
+
+                                                        </div>
+                                                        <div class="col-md-12">
+                                                            <div class="tabbable">
+                                                                <div class="tab-content no-border">
+                                                                    <div v-for="(amend, k) in viewData.amends" :key="k" :id="'tab_' + amend.amend_no" class="tab-pane" :class="k === amend_index ? ' in active' : ''">
+                                                                        <div class="panel">
+                                                                            <div class="panel-body p-0">
+                                                                                <div class="row">
+                                                                                    <div class="col-md-12 table-responsive">
+                                                                                        <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
+                                                                                                cellspacing="0" border="0">
+                                                                                                <thead>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Sl No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Tracking Code</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Qty</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                                                                                </thead>
+                                                                                                <tbody>
+                                                                                                    <template v-if="Object.values(amend.items).length > 0">
+                                                                                                        <tr v-for="(item, k) in amend.items" :key="k">
+                                                                                                            <td>{{ k+1 }}</td>
+                                                                                                            <td>{{ item.code }}</td>
+                                                                                                            <td>{{ item.sc_no }}</td>
+                                                                                                            <td class="text-center">{{item.qty}}</td>
+                                                                                                            <td class="text-right">{{item.value}}</td>
+                                                                                                        </tr>
+                                                                                                    </template>
+                                                                                                    <template v-else>
+                                                                                                        <tr><td colspan="5" class="text-center text-danger">No Data Found</td></tr>
+                                                                                                    </template>
+                                                                                                    <tr>
+                                                                                                        <td colspan="3"><b>Total</b></td>
+                                                                                                        <td class="text-center"><b>{{amend.total_qty}}</b></td>
+                                                                                                        <td  class="text-right"><b>{{amend.total_value}}</b></td>
+                                                                                                    </tr>
+                                                                                                </tbody>
+                                                                                        </table>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="view_dialog = false"><i class="las la-times"></i> Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: ELC Amend -->
+
+    </div>
+
+    <!-- /.page-content -->
+</template>
+
+<script>
+export default {
+    name: "ELC",
+    components: {
+
+    },
+    data() {
+        return {
+            loader: true,
+            btnloader: true,
+            filterLCNumberInput: "",
+            modalType: "Add",
+            modalTitle: "",
+            dialog: false,
+            view_dialog: false,
+            contract_pi_dialog: false,
+            viewDialog: false,
+            orderListDataModal:false,
+            searchValue: "",
+            files:[],
+            sc_list:[],
+            buyer_bank_branches:[],
+            lean_bank_branches:[],
+            fields: {},
+            editIndex:"",
+            amend_index:0,
+            errors:{},
+            checkedItems:[],
+            isCheckAll:false,
+            viewData:{},
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            dataUrl: window.location.origin + "/commercial/export/elc-list",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "File No.",
+                        type: "text",
+                        key: "file_no",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "b_shortname",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "ELC No.",
+                        type: "text",
+                        key: "elc_no",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "ELC Date",
+                        type: "text",
+                        key: "elc_date",
+                        isVisible: true,
+                        orderable: true,
+                    },
+
+                    {
+                        title: "ELC Value",
+                        type: "text",
+                        key: "total_value",
+                        isVisible: true,
+                        orderable: true,
+                    },
+
+                    {
+                        title: "Buyer Bank",
+                        type: "text",
+                        key: "buyer_bank",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "Lean Bank",
+                        type: "text",
+                        key: "lean_bank",
+                        isVisible: true,
+                        orderable: false,
+                    },
+
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 10,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "/commercial/export/elc-list?type=csv",
+                    excel: "/commercial/export/elc-list?type=excel",
+                    pdf: "/commercial/export/elc-list?type=pdf",
+                    print: "/commercial/export/elc-list?type=print",
+                },
+                filter: {
+                    file_id: "",
+                    buyer_id: "",
+                    code: "",
+                    lc_code: "",
+                    sc_id: "",
+                },
+            },
+        };
+    },
+    props: ["attributes"],
+    mounted() {
+        this.$nextTick(() => {
+            $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
+                e.stopPropagation();
+            });
+
+            $(document).on("contextmenu", "#app-table tr", function (event) {
+                return false;
+            });
+
+            $(document).on("click", "body", function (event) {
+                if (event.target.id !== "open-dropdown") {
+                    $("#open-dropdown").removeClass("show");
+                }
+            });
+
+            $(document).on("contextmenu", "#app-table tr", function (e) {
+                let htmldata = $(this).find(".dropdown-menu-right").html();
+                $("#open-dropdown").html(htmldata);
+                $("#open-dropdown").css({ left: e.pageX - 40, top: e.pageY - 300 });
+                // $("#dialog-box").toggleClass('show');
+                $("#open-dropdown").toggleClass("show");
+                // return false;
+            });
+        });
+        this.getListData();
+    },
+
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+            this.getListData();
+        },
+        "options.filter.lc_code": function () {
+            this.getListData();
+        },
+        "options.filter.file_id": function () {
+            this.getListData();
+        },
+        "options.filter.buyer_id": function () {
+            this.getListData();
+        },
+    },
+
+    created() {
+
+    },
+    computed: {
+        contractList() {
+            let resultArray = this.sc_list;
+            if (this.searchValue != "" && this.searchValue) {
+                resultArray = resultArray.filter((item) => {
+                    return (
+                        item.code
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim()) ||
+                        item.sc_no
+                            ?.toLowerCase()
+                            .includes(this.searchValue.toLowerCase().trim())
+                    );
+                });
+            }
+            return resultArray;
+        },
+    },
+
+    methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 40, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
+        onSearchFile(search, loading) {
+            if (search.length) {
+                loading(true);
+                axios
+                    .get(`/commercial/export/elc-file-list/${search}`)
+                    .then((response) => {
+                        this.files = response.data;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        loading(false);
+                    });
+            }
+        },
+        getContractList()
+        {
+            this.sc_list = [];
+            axios.get(`/commercial/export/elc-contract-list/${this.fields.file_id}`)
+                    .then((response) => {
+                        this.sc_list = response.data.items;
+                        Object.values(this.sc_list).forEach((item) => {
+                            item.checked = false;
+                        });
+                        if(this.fields.id)
+                        {
+                            if(Object.values(this.fields.amends[this.amend_index].items).length > 0)
+                            {
+                                let total_checked = 0;
+                                Object.values(this.fields.amends[this.amend_index].items).forEach((item) => {
+                                    item.checked = true;
+                                    total_checked++;
+                                    this.sc_list.push(item);
+                                });
+                                if (this.sc_list.length === total_checked) {
+                                    this.isCheckAll = true;
+                                }else {
+                                    this.isCheckAll = false;
+                                }
+                            }
+                        }else{
+                            this.fields.buyer_id = response.data.buyer_id;
+                        }
+                        this.contract_pi_dialog = true;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
+        },
+        showContractList(amend_id)
+        {
+            if(this.fields.id)
+            {
+                this.getContractList();
+            }else{
+                this.contract_pi_dialog = true;
+            }
+
+        },
+        selectItem() {
+            let total_checked = 0;
+            let total_qty = 0;
+            let total_value = 0;
+            let pi_data = [];
+            Object.values(this.contractList).forEach((item) => {
+                if(item.checked === true)
+                {
+                    total_checked++;
+                    pi_data.push(item);
+                    total_qty += item.qty;
+                    total_value += item.value;
+                }
+            });
+            if (total_checked > 0) {
+                this.fields.amends[this.amend_index].items = [];
+                this.fields.amends[this.amend_index].items = pi_data;
+                this.fields.amends[this.amend_index].total_qty = parseInt(total_qty);
+                this.fields.amends[this.amend_index].total_value = parseFloat(total_value).toFixed(2);
+                this.contract_pi_dialog = false;
+            }else{
+                $.notify('Please checked at least one data','error');
+            }
+        },
+        checkPIAll() {
+            this.isCheckAll = !this.isCheckAll;
+            if (this.contractList.length > 0 && this.isCheckAll === true) {
+                Object.values(this.contractList).forEach((item) => {
+                    item.checked = true;
+                });
+            } else {
+                Object.values(this.contractList).forEach((item) => {
+                    item.checked = false;
+                });
+            }
+        },
+        selectedPIItem() {
+            let total_checked = 0;
+            Object.values(this.contractList).forEach((item) => {
+                if(item.checked === true)
+                {
+                    total_checked++;
+                }
+            });
+            if (this.contractList.length === total_checked) {
+                this.isCheckAll = true;
+            }else {
+                this.isCheckAll = false;
+            }
+        },
+        bankToBranch(data,condition){
+            axios.get('/commercial/export/sales_contract/branch/'+data)
+                .then((response) => {
+
+                    if(condition==1){
+                        this.buyer_bank_branches=response.data;
+                        this.fields.buyer_bank_branch_id='';
+                    }else{
+                        this.lean_bank_branches=response.data;
+                        this.fields.lean_bank_branch_id='';
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+
+        addMoreAmend(){
+            let amend = 0;
+            if(this.fields.amends.length > 0)
+            {
+                amend = parseInt(this.fields.amends[this.fields.amends.length - 1].amend_no) + 1;
+            }
+            this.amend_index = this.fields.amends.length;
+            this.fields.amends.push({
+                id:"",
+                amend_no:amend,
+                items:[],
+                total_qty:0,
+                total_value:0,
+            });
+        },
+        removeAmend(index){
+            this.fields.amends.splice(index, 1);
+            this.amend_index = 0;
+            this.amend_pi_foc();
+        },
+        addItem()
+        {
+            this.btnloader = false;
+            this.sc_list = [];
+            this.files = [];
+            this.checkedItems=[];
+            this.isCheckAll=false;
+            this.fields = {
+                id:"",
+                file_id: "",
+                file_no: "",
+                buyer_id: '',
+                buyer: '',
+                buyer_bank_id: '',
+                buyer_bank_branch_id: '',
+                lean_bank_id: '',
+                lean_bank_branch_id: '',
+                elc_no:'',
+                elc_date:'',
+                amends:[{
+                    id:"",
+                    amend_no:0,
+                    items:[],
+                    total_qty:0,
+                    total_value:0,
+                }],
+            };
+            this.dialog = true;
+            this.modalType = "Add";
+            this.modalTitle = `Add ELC`;
+            this.errors = {};
+            this.loader = false;
+        },
+
+        editItem(data, k) {
+            this.btnloader = false;
+            this.loader = true;
+            this.dialog = true;
+            this.modalType = "Edit";
+            this.modalTitle = `Edit ELC ${data.elc_no} Data`;
+            this.errors = {};
+            this.editIndex = k;
+            this.sc_list = [];
+            this.files = [{id:data.file_id,file_no:data.file_no}];
+            this.checkedItems=[];
+            this.isCheckAll=false;
+            this.buyer_bank_branches=[];
+            this.lean_bank_branches=[];
+            this.bankToBranch(data.buyer_bank_id,1);
+            this.bankToBranch(data.lean_bank_id,2);
+            this.fields = {
+                id:data.id,
+                file_id: data.file_id,
+                file_no: data.file_no,
+                buyer_id: data.buyer_id,
+                buyer: data.b_shortname,
+                buyer_bank_id: data.buyer_bank_id,
+                buyer_bank_branch_id: '',
+                lean_bank_id: data.lean_bank_id,
+                lean_bank_branch_id: '',
+                elc_no:data.elc_no,
+                elc_date:data.elc_date,
+                amends:[],
+            };
+            try {
+                axios.get("/commercial/export/elc/" + data.id).then((response) => {
+                    this.loader = false;
+                    this.fields.amends = response.data.amends;
+                    this.fields.buyer_bank_branch_id = parseInt(response.data.buyer_bank_branch_id);
+                    this.fields.lean_bank_branch_id = parseInt(response.data.lean_bank_branch_id);
+                });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewItem(data) {
+            this.loader = true;
+            this.view_dialog = true;
+            this.modalType = "VIew";
+            this.modalTitle = `ELC ${data.elc_no} Data`;
+            this.viewData = {};
+            try {
+                axios.get("/commercial/export/elc/" + data.id).then((response) => {
+                    this.viewData = response.data;
+                    this.loader = false;
+
+                });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+
+        save() {
+            if(!this.fields.file_id)
+            {
+                $.notify('File No. is required!','error');
+            }else if(!this.fields.buyer_id)
+            {
+                $.notify('Buyer is requried!','error');
+            }else if(!this.fields.elc_no)
+            {
+                $.notify('ELC No. is requried!','error');
+            }else if(!this.fields.elc_date)
+            {
+                $.notify('ELC date is requried!','error');
+            }else if(!this.fields.buyer_bank_id)
+            {
+                $.notify('Buyer bank is requried!','error');
+            }else if(!this.fields.buyer_bank_branch_id)
+            {
+                $.notify('Buyer bank branch is requried!','error');
+            }else if(!this.fields.lean_bank_id)
+            {
+                $.notify('Lean bank is requried!','error');
+            }else if(!this.fields.lean_bank_branch_id)
+            {
+                $.notify('Lean bank branch is requried!','error');
+            }else{
+                try {
+                    this.btnloader = true;
+                    axios
+                    .post("/commercial/export/elc", this.fields)
+                    .then((response) => {
+                        $.notify(response.data.message, response.data.type);
+                        this.btnloader = false;
+                        if (response.data.type === "success") {
+                            this.getListData();
+                            this.dialog = false;
+                        }
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        },
+        update() {
+            if(!this.fields.file_id)
+            {
+                $.notify('File No. is required!','error');
+            }else if(!this.fields.buyer_id)
+            {
+                $.notify('Buyer is requried!','error');
+            }else if(!this.fields.elc_no)
+            {
+                $.notify('ELC No. is requried!','error');
+            }else if(!this.fields.elc_date)
+            {
+                $.notify('ELC date is requried!','error');
+            }else if(!this.fields.buyer_bank_id)
+            {
+                $.notify('Buyer bank is requried!','error');
+            }else if(!this.fields.buyer_bank_branch_id)
+            {
+                $.notify('Buyer bank branch is requried!','error');
+            }else if(!this.fields.lean_bank_id)
+            {
+                $.notify('Lean bank is requried!','error');
+            }else if(!this.fields.lean_bank_branch_id)
+            {
+                $.notify('Lean bank branch is requried!','error');
+            }else{
+                try {
+                    this.btnloader = true;
+                    axios
+                    .put("/commercial/export/elc/"+this.fields.id, this.fields)
+                    .then((response) => {
+                        $.notify(response.data.message, response.data.type);
+                        this.btnloader = false;
+                        if (response.data.type === "success") {
+                            this.getListData();
+                            this.editIndex = '';
+                            this.dialog = false;
+                        }
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        },
+
+    },
+};
+</script>
+
+<style scoped>
+    .report-header {
+        display: none;
+    }
+    .wd100 {
+        width: 100px !important;
+    }
+    .form-control {
+        height: 35px !important;
+    }
+    .form-group label {
+        color: black !important;
+    }
+
+    .vs__search {
+        height: 16px !important;
+    }
+    .modal-header {
+        position: sticky;
+        top: 0;
+        background-color: inherit;
+        z-index: 1055;
+    }
+    .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 1rem 1rem;
+        border-bottom: 1px solid #dee2e6;
+        border-top-left-radius: calc(0.3rem - 1px);
+        border-top-right-radius: calc(0.3rem - 1px);
+    }
+    .modal-footer {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        background-color: inherit;
+        z-index: 1055;
+        background: #fff;
+        z-index: 99999;
+    }
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0.75rem;
+        border-top: 1px solid #dee2e6;
+        border-bottom-right-radius: calc(0.3rem - 1px);
+        border-bottom-left-radius: calc(0.3rem - 1px);
+    }
+    #amendment_section td {
+        vertical-align: middle !important;
+    }
+    #amendment_section th,
+    #amendment_section td {
+        font-size: 11px;
+    }
+    #amendment_section th,
+    #charge_section td {
+        vertical-align: baseline !important;
+    }
+    .cancel_section {
+        border: 1px solid #eee;
+    }
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    .font12 {
+        font-size: 12px !important;
+    }
+    .v-data-table > .v-data-table__wrapper > table > tbody > tr > td,
+    .v-data-table > .v-data-table__wrapper > table > tfoot > tr > td,
+    .v-data-table > .v-data-table__wrapper > table > thead > tr > td {
+        font-size: 12px !important;
+    }
+    .delete_title {
+        width: 400px;
+        margin: 0 auto;
+        font-weight: bold;
+    }
+    .action-btn::after {
+        display: none !important;
+    }
+    .card {
+        z-index: 0;
+        border: none;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #fff;
+        background-clip: border-box;
+        border-radius: 0.25rem;
+    }
+    .card-body {
+        flex: 1 1 auto;
+        min-height: 1px;
+        padding-top: 20px !important;
+        padding-bottom: 0px !important;
+    }
+    .bordered {
+        border: 1px #ccc solid;
+    }
+    .floating-title {
+        position: absolute;
+        top: -13px;
+        left: 15px;
+        background: white;
+        padding: 0px 5px 5px 5px;
+        font-weight: 500;
+    }
+    .form-group {
+        margin-bottom: 0px !important;
+    }
+    .float-span {
+        position: absolute;
+        top: 0px;
+        right: 16px;
+        background: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 0 6px 6px 0;
+        padding: 9px 0;
+        font-size: 10px;
+        text-align: center;
+        border: 1px solid #d7dbda;
+    }
+    .w-80px {
+        width: 80px !important;
+    }
+    .icon-input {
+        position: relative;
+    }
+    .icon-input i {
+        position: absolute;
+        top: 0;
+        right: 0px;
+        width: 30px;
+        height: 35px;
+        background: #0796a5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 0 6px 6px 0;
+        color: white;
+    }
+    .remove-icon {
+        position: absolute;
+        left: -5px;
+        top: -5px;
+        z-index: 99;
+        font-size: 17px;
+        color: red;
+        background: white;
+        border-radius: 50%;
+    }
+
+    /* This bridges the gap so you can mouse into the tooltip without it disappearing */
+    .tooltip-wrapper {
+        position: relative;
+    }
+
+    .tooltip-wrapper .toolTip {
+        background: #ff6f00;
+        bottom: 100%;
+        color: #fff;
+        display: block;
+        left: -65px;
+        margin-bottom: 5px;
+        opacity: 0;
+        padding: 5px;
+        pointer-events: none;
+        position: absolute;
+        width: 250px;
+        transform: translateY(10px);
+        transition: all 0.25s ease-out;
+        -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+        border-radius: 5px;
+        text-align: center;
+        z-index: 999;
+    }
+
+    .tooltip-wrapper .toolTip:before {
+        bottom: -20px;
+        content: " ";
+        display: block;
+        height: 20px;
+        left: 0;
+        position: absolute;
+        width: 100%;
+    }
+
+    /* CSS Triangles - see Trevor's post */
+    .tooltip-wrapper .toolTip:after {
+        border-left: solid transparent 10px;
+        border-right: solid transparent 10px;
+        border-top: solid #ff6f00 10px;
+        bottom: -10px;
+        content: " ";
+        height: 0;
+        left: 50%;
+        margin-left: -13px;
+        position: absolute;
+        width: 0;
+    }
+
+    .tooltip-wrapper:hover .toolTip {
+        opacity: 1;
+        pointer-events: auto;
+        -webkit-transform: translateY(0px);
+        -moz-transform: translateY(0px);
+        -ms-transform: translateY(0px);
+        -o-transform: translateY(0px);
+        transform: translateY(0px);
+    }
+    .custom-bg {
+        background: #e9ecef;
+    }
+    .sticky-head {
+        position: sticky;
+        top: 0;
+        background: #fff;
+    }
+    .c-table td {
+        white-space: nowrap;
+    }
+    .table-title {
+        background-color: #089bab;
+        color: #ffffff;
+    }
+
+    .per_page {
+        border: 1px solid #089bab;
+    }
+
+    .has-search {
+        margin-bottom: -5px !important;
+    }
+
+    .has-search .form-control-feedback {
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        pointer-events: none;
+        color: #aaa;
+        background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 5px;
+        margin-left: 2px;
+        border-radius: 50%;
+    }
+
+    .has-search .form-control-clear {
+        position: relative;
+        /*z-index: 2;*/
+        display: block;
+        width: 27.375rem;
+        height: 0;
+        text-align: center;
+        pointer-events: none;
+        color: #aaa;
+    }
+
+    .search-input {
+        border-radius: 20px !important;
+        padding-left: 30px !important;
+    }
+
+    #per-page-dropdown:hover {
+        background-color: #089bab !important;
+        color: #ffffff !important;
+    }
+
+    .scroll {
+        height: 140px;
+        width: 100%;
+        overflow-y: auto;
+    }
+
+    .scroll:active::-webkit-scrollbar-thumb,
+    .scroll:focus::-webkit-scrollbar-thumb,
+    .scroll:hover::-webkit-scrollbar-thumb {
+        visibility: visible;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+        background-color: darkgrey;
+        visibility: hidden;
+    }
+
+    .scroll::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    .row-pagination {
+        margin-top: 0px;
+    }
+
+    .dropdown-button-menu {
+        left: -60px !important;
+    }
+
+    /*Scrollable and fixed column table*/
+    .table-container {
+        width: 100%;
+        height: 550px;
+        overflow: scroll;
+    }
+
+    table th,
+    table td {
+        white-space: nowrap;
+    }
+
+    table tr th:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 11;
+        /* background: #089bab; */
+    }
+
+    table td:last-child {
+        position: sticky;
+        width: 10px !important;
+        right: 0;
+        z-index: 10;
+        background: #fff;
+    }
+
+    table tr th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #089bab;
+    }
+    .custom-label-warning {
+        background: orange !important;
+        color: #fff !important;
+    }
+    .custom-label-success {
+        background: #2fa360 !important;
+        color: #fff !important;
+    }
+</style>

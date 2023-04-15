@@ -31,7 +31,7 @@ $segment5 = request()->segment(5);
                 @endif
                 @if (auth()->user()->canany(['Commercial Entry List']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'foc_entry_list') active @endif">
-                    <a href="{{ url('commercial/import/foc_entry_list') }}"> <i class="las la-folder-plus"></i>FOC Entry List </a>
+                    <a href="{{ url('commercial/import/foc_entry_list') }}"> <i class="las la-folder-plus"></i>FOC Booking List </a>
                 </li>
 				@endif
                 @if (auth()->user()->canany(['Commercial Tracking List']))
@@ -107,8 +107,8 @@ $segment5 = request()->segment(5);
                 </li>
                 @endif
                 @if (auth()->user()->canany(['Commercial Contract PI']))
-                <li class="@if ($segment2 == 'export' && $segment3 == 'contract-pi') active @endif">
-                    <a href="{{ url('commercial/export/contract-pi') }}"><i class="las la-folder-plus"></i>Contract PI List</a>
+                <li class="@if ($segment2 == 'export' && $segment3 == 'elc') active @endif">
+                    <a href="{{ url('commercial/export/elc') }}"><i class="las la-folder-plus"></i>ELC List</a>
                 </li>
                 @endif
 

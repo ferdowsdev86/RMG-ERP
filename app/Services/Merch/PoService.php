@@ -1763,7 +1763,9 @@ class PoService
                 $sizeKeySec = substr($itemCodeSec[1], 0, strpos($itemCodeSec[1], "Total"));
                 $spacekeyword = ' ';
                 $sizeKeySec = preg_replace("/($spacekeyword)/i", "\r\n", $sizeKeySec);
-                $sizeKey = array_values(array_filter(explode("\r\n", $sizeKeySec)));
+                $sizeKey = preg_split('/\n|\t\n|\r\n?/', $sizeKeySec);
+                $sizeKey = array_values(array_filter($sizeKey));
+                // $sizeKey = array_values(array_filter(explode("\r\n", $sizeKeySec)));
             }
         }
         // dd($sizeKey);
@@ -1805,7 +1807,9 @@ class PoService
                 }
                 // get data
                 // dd($page);
-                $dExp = explode("\r\n".'In Store Date ', $page);
+                $pageRep = str_replace("\r\n", "\n", $page);
+                $dExp = explode("\n".'In Store Date ', $pageRep);
+                // $dExp = explode("\n".'In Store Date ', $page);
                 // dd($dExp);
                 if(!isset($dExp[1])){
                     // dd('error');
@@ -1822,14 +1826,14 @@ class PoService
                 if($getData[0] == 'TOTAL'){
                     array_shift($getData);
                 }
-                $getData = implode("\r\n", $getData);
+                $getData = implode("\n", $getData);
                 // dd($getData);
                 $spacekeyword = ' ';
-                $getData = preg_replace("/($spacekeyword)/i", "\r\n", $getData);
+                $getData = preg_replace("/($spacekeyword)/i", "\n", $getData);
                 // dump($getData);
                 $keyword = 'Qty';
                 $getData = preg_replace("/($keyword)/i", '', $getData);
-                $getDEx = array_values(array_filter(explode("\r\n", $getData), 'strlen'));
+                $getDEx = array_values(array_filter(explode("\n", $getData), 'strlen'));
                 // dump($getDEx);
                 // single letter issue
                 if(count(array_intersect($getDEx, ['XS', 'S', 'X', 'XX', 'M', 'L', 'XL'])) > 0){
@@ -1975,7 +1979,7 @@ class PoService
         $poEx = explode('Style Code:', $texts);
         if(isset($poEx[1])){
             $poExPos = substr($poEx[1], 0, strpos($poEx[1], "PM:"));
-            $po_no = trim(preg_replace('/([\r\n])/', '', $poExPos));
+            $po_no = trim(preg_replace('/([\r\n|\n])/', '', $poExPos));
         }
         
         // inco term
@@ -1983,7 +1987,7 @@ class PoService
         $incoEx = explode('Del Terms:', $texts);
         if(isset($incoEx[1])){
             $incoExPos = substr($incoEx[1], 0, strpos($incoEx[1], "Hanging / Flat"));
-            $inco_term = trim(preg_replace('/([\r\n])/', '', $incoExPos));
+            $inco_term = trim(preg_replace('/([\r\n|\n])/', '', $incoExPos));
         }
         // dd($inco_term);
         // ship mode
@@ -1991,7 +1995,7 @@ class PoService
         $shipModeEx = explode('Means of Trans:', $texts);
         if(isset($shipModeEx[1])){
             $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], "Style Coll"));
-            $ship_mode = trim(preg_replace('/([\r\n])/', '', $shipModeExPos));
+            $ship_mode = trim(preg_replace('/([\r\n|\n])/', '', $shipModeExPos));
         }
         $vendorEx = explode('Main Supplier:', $texts);
         $vendorCode = '';
@@ -2020,7 +2024,7 @@ class PoService
         $clrExpPreg = explode('COLLECTION STYLE :', $colorSection);
         // dd($clrExpPreg);
         if(isset($clrExpPreg[1])){
-            $clrExpPreg[1] = str_replace("\r\n".'Delivery/color', 'Delivery/color', $clrExpPreg[1]);
+            $clrExpPreg[1] = str_replace(["\r\n".'Delivery/color',"\n".'Delivery/color'], 'Delivery/color', $clrExpPreg[1]);
             $colrPosition = strpos($clrExpPreg[1], "Delivery/color");
             if(strpos($page, 'Style Description:') !== false){
                 $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Style Description:"));
@@ -2038,14 +2042,16 @@ class PoService
             }
             foreach ($clrDesExp as $key => $clr) {
                 $clrRem = str_replace('Net Cost', '', $clr);
-                $clrRem = preg_replace('/([\r\n])/', '-', $clrRem);
+                $clrRem = preg_replace('/([\r\n|\n])/', '-', $clrRem);
                 $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
                 $clrRef = array_values(array_filter(explode("--", $clrRem)))[0];
                 $colors[] = trim($clrRef);
             }
         }else{
-            $page = str_replace("\r\n\r\n".'Net Cost'."\r\n", '', $page);
-            $page = str_replace('Delivery/color'."\r\n", 'Delivery/color ', $page);
+            // $page = str_replace("\r\n\r\n".'Net Cost'."\r\n", '', $page);
+            // $page = str_replace('Delivery/color'."\r\n", 'Delivery/color ', $page);
+            $page = str_replace(["\r\n\r\n".'Net Cost'."\r\n","\n\n".'Net Cost'."\n"], '', $page);
+            $page = str_replace(['Delivery/color'."\r\n",'Delivery/color'."\n"], 'Delivery/color ', $page);
             // color wise
             $clrExp = explode('Delivery/color', $page);
             if(count($clrExp) > 1){
@@ -2053,7 +2059,8 @@ class PoService
             }
             // get all color
             foreach ($clrExp as $key => $clr) {
-                $clrRef = explode("\r\n", $clr)[0]??'';
+                // $clrRef = explode("\r\n", $clr)[0]??'';
+                $clrRef = preg_split('/\n|\t\n|\r\n?/', $clr)[0]??'';
                 $colors[] = trim($clrRef);
             }
         }
@@ -2078,9 +2085,11 @@ class PoService
         }else{
             $countryEx = explode('OVS', $page);
             if(isset($countryEx[1])){
-                $countryFirst = explode("\r\n", $countryEx[0]);
+                // $countryFirst = explode("\r\n", $countryEx[0]);
+                $countryFirst = preg_split('/\n|\t\n|\r\n?/', $countryEx[0]);
                 $countryFirst = trim(end($countryFirst));
-                $countryRef = explode("\r\n", $countryEx[1])[0]??'';
+                // $countryRef = explode("\r\n", $countryEx[1])[0]??'';
+                $countryRef = preg_split('/\n|\t\n|\r\n?/', $countryEx[1])[0]??'';
                 $countryRef = preg_replace('/[0-9]+/', '', $countryRef);
                 $countryName = trim($countryRef);
             }

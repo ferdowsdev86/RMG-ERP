@@ -12,6 +12,7 @@ use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\PoRepository;
 use App\User;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Spatie\PdfToText\Pdf;
 use Validator, DB, Excel;
 
 class PoService
@@ -61,6 +62,16 @@ class PoService
                         return $this->levisSizeBreakDownFormat($pages, $request);
                     } else if ($input['b_id'] == 47) {
                         return $this->hnmSizeBreakDownFormat($pages, $request);
+                    } else if ($input['b_id'] == 51) {
+                        if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
+                            $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
+                        }else{
+                            $path = '/usr/bin/pdftotext';
+                        }
+                        $texts = (new Pdf($path))
+                            ->setPdf($request->file('size_color_file'))
+                            ->text();
+                        return $this->ovsSizeBreakDownFormat($texts, $request);
                     } else {
                         $result['message'] = 'This layout is under construction, please PO Save Manual!';
                     }
@@ -87,6 +98,11 @@ class PoService
             $result['message'] = $e->getMessage();
             return $result;
         }
+    }
+    function clean_ascii_characters($string) {
+        $string = str_replace(array('-', '–'), '-', $string);
+        $string = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $string);  
+        return $string;
     }
 
     public function poFileReProcess($request)
@@ -1717,6 +1733,376 @@ class PoService
         }
         return collect($data)->pluck('ex-factory', 'code');
 
+    }
+
+    // ovs format
+    public function ovsSizeBreakDownFormat($texts, $request)
+    {
+        $summary = $this->ovsMainSummary($texts, $request);
+        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+        $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+        if($request->style == $summary['po_no']){
+
+        }
+        $pageData = [];
+        $pages = explode('HEADING :', $texts);
+        if(count($pages) > 1){
+            unset($pages[0]);
+        }
+        $data_result = [];
+        // dd($pages);
+        $pageType = 'OVS';
+        if(strpos($texts, 'UPIM') !== false){
+            $pageType = 'UPIM';
+        }
+        // size key
+        $sizeKey = [];
+        if(strpos($texts, 'Item Code') !== false){
+            $itemCodeSec = explode("Item Code", $texts);
+            if(isset($itemCodeSec[1]) && strpos($texts, 'Total') !== false){
+                $sizeKeySec = substr($itemCodeSec[1], 0, strpos($itemCodeSec[1], "Total"));
+                $spacekeyword = ' ';
+                $sizeKeySec = preg_replace("/($spacekeyword)/i", "\r\n", $sizeKeySec);
+                $sizeKey = array_values(array_filter(explode("\r\n", $sizeKeySec)));
+            }
+        }
+        // dd($sizeKey);
+        $i = 0;
+        foreach ($pages as $pageMul) {
+            // $pageMul = $pages[1];
+            $deapPage = explode('Page ', $pageMul);
+            foreach ($deapPage as $key => $page) {
+                // $page = $deapPage[2];
+                // dd($page);
+                if(strpos($page, 'Printed By:') === false || strpos($page, 'Delivery/color') === false){
+                    continue;
+                }
+                
+                // get Country
+                $summaryAddress = '';
+                if($pageType == 'UPIM'){
+                    $countryEx = explode('UPIM', $page);
+                    if(!isset($countryEx[1])){
+                        $summaryAddress = $getCnt['country_address']??'UPIM';
+                    }
+                }
+                $getCnt = $this->ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType);
+                $summary['country_address'] = $getCnt['country_address'];
+                $summary['po_delivery_country'] = $getCnt['country_id'];
+                // get all color section
+                $colors = $this->ovsSummaryColor($page);
+                // dd($colors);
+                // shipment date
+                $shipEx = explode('Shipment Date', $page);
+                if(count($shipEx) > 1){
+                    unset($shipEx[0]);
+                }
+                $shipments = [];
+                foreach ($shipEx as $key => $ship) {
+                    $shipRef = substr($ship, 0, strpos($ship, "Original Ship Date"));
+                    $shipDate = date('Y-m-d', strtotime(trim($shipRef)));
+                    $shipments[] = $shipDate;
+                }
+                // get data
+                // dd($page);
+                $dExp = explode("\r\n".'In Store Date ', $page);
+                // dd($dExp);
+                if(!isset($dExp[1])){
+                    // dd('error');
+                    continue;
+                }
+                $getData = $dExp[1];
+                // dump($getData);
+                $getData = substr($getData, 0, strpos($getData, "Printed By"));
+                // check remove
+                $getData = preg_split('/\n|\t\n|\r\n?/', $getData);
+
+                $getData = array_values(array_filter($getData, 'strlen'));
+                array_shift($getData);
+                if($getData[0] == 'TOTAL'){
+                    array_shift($getData);
+                }
+                $getData = implode("\r\n", $getData);
+                // dd($getData);
+                $spacekeyword = ' ';
+                $getData = preg_replace("/($spacekeyword)/i", "\r\n", $getData);
+                // dump($getData);
+                $keyword = 'Qty';
+                $getData = preg_replace("/($keyword)/i", '', $getData);
+                $getDEx = array_values(array_filter(explode("\r\n", $getData), 'strlen'));
+                // dump($getDEx);
+                // single letter issue
+                if(count(array_intersect($getDEx, ['XS', 'S', 'X', 'XX', 'M', 'L', 'XL'])) > 0){
+                    $numbers = preg_replace('/[^0-9]/', '', $getDEx);
+                    $letters = preg_replace('/[^a-zA-Z]/', '', $getDEx);
+                    $letter_size = array_values(array_filter($letters, 'strlen'));
+                    $number_qty = array_values(array_filter($numbers, 'strlen'));
+                    // dd($letter_size, $number_qty);
+                    $letterKey = count($letter_size);
+                    $number_qty = array_slice($number_qty, 0, $letterKey, true);
+                    $key = array_search ('Total', $letter_size);
+                    $divKey = $key+1;
+                    $letter_size = array_chunk($letter_size, $divKey);
+                    $number_qty = array_chunk($number_qty, $divKey);
+                    $dataKeyValue = [];
+                    for ($j=0; $j < count($letter_size); $j++) { 
+                        $var[0] = $letter_size[$j];
+                        $var[1] = $number_qty[$j];
+                        if(count($dataKeyValue) == 0){
+                            $dataKeyValue[] = $var;
+                        }else{
+                            array_push($dataKeyValue, $var);
+                        }
+                    }
+                }else{
+                    $getDEx = array_map('trim', $getDEx);
+                    $key = array_search ('Total', $getDEx);
+                    $divKey = $key+1;
+                    // dd($getDEx, $divKey);
+                    $dataChunk = array_chunk($getDEx, $divKey);
+                    if(count($dataChunk) % 2 != 0){
+                        array_pop($dataChunk);
+                    }
+                    $dataKeyValue = array_chunk($dataChunk, 2);
+                    if($i > 0){
+                        $sizeKey = array_keys($res);
+                        array_push($sizeKey, 'Total');
+                        $sizeKey = str_replace('/', '-', $sizeKey);
+                        if(count($sizeKey) != count($dataChunk[0])){
+                            $letter_size = [];
+                            $number_qty = [];
+                            // dd($getDEx);
+                            $letInx = 0;
+                            foreach ($getDEx as $key => $de) {
+                                if(in_array($de, $sizeKey)){
+                                    ++$letInx;
+                                    $letter_size[] = $de;
+                                }else{
+                                    if($letInx > 0){
+                                        $number_qty[] = $de;
+                                        --$letInx;
+                                    }
+                                }
+                            }
+                            $letterKey = count($letter_size);
+                            $number_qty = array_slice($number_qty, 0, $letterKey, true);
+                            $key = array_search ('Total', $letter_size);
+                            $divKey = $key+1;
+                            $letter_size = array_chunk($letter_size, $divKey);
+                            $number_qty = array_chunk($number_qty, $divKey);
+                            $dataKeyValue = [];
+                            for ($j=0; $j < count($letter_size); $j++) { 
+                                $var[0] = $letter_size[$j];
+                                $var[1] = $number_qty[$j];
+                                if(count($dataKeyValue) == 0){
+                                    $dataKeyValue[] = $var;
+                                }else{
+                                    array_push($dataKeyValue, $var);
+                                }
+                            }
+                        }
+                    }
+                    
+                }
+                // dd($dataKeyValue);
+                // dump($dataKeyValue);
+                
+                foreach ($dataKeyValue as $key => $keyValueChunk) {
+                    $keyValueChunk = array_values($keyValueChunk);
+                    array_pop($keyValueChunk[0]);
+                    array_pop($keyValueChunk[1]);
+                    // str_replace('-', '/', $str);
+                    $keyValueChunk[0] = str_replace('-', '/', $keyValueChunk[0]);
+                    // dd($keyValueChunk);
+                    $res = array_combine($keyValueChunk[0], $keyValueChunk[1]);
+                    $clr = $colors[$key];
+                    $summary['color'] = $clr;
+                    $colorId = $getColor[$clr] ?? '';
+                    if ($colorId == '') {
+                        $colorId = $this->po->insertColor($clr);
+                        $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
+                    }
+                    $summary['clr_id'] = $colorId;
+                    $exFac = $shipments[$key];
+                    $summary['po_ex_fty'] = $exFac;
+                    $data_result[] = [
+                        'summery' => $summary,
+                        'value' => $res
+                    ];
+                    ++$i;
+                }
+            }
+        }
+        // dd($data_result);
+        if (count($data_result) == 0) {
+            $resultData['type'] = 'error';
+            $resultData['message'] = $request->style . ' Style Size Not Found!';;
+            return $resultData;
+        }
+        $fname = $data_result[0]['summery']['po_no'].'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+
+        $dataFormat['input'] = $input;
+        // order wise bom & costing info
+        $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
+        $resultData['type'] = 'success';
+
+        $totalPO = count($data_result);
+
+        for ($i = 0; $i < $totalPO; $i++) {
+            if (!isset($data_result[$i]['value']) || count($data_result[$i]['value']) == 0) {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $data_result[$i]['po_no'] . ' size qty not found!';
+                continue;
+            }
+            $dataFormat['summery'] = $data_result[$i]['summery'];
+            $dataFormat['value'] = $data_result[$i]['value'];
+            $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+
+            if ($result['type'] == 'error') {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $result['message'];
+            }
+        }
+
+        return $resultData;
+    }
+
+    public function ovsMainSummary($texts, $request)
+    {
+        // po number
+        $po_no = '';
+        $poEx = explode('Style Code:', $texts);
+        if(isset($poEx[1])){
+            $poExPos = substr($poEx[1], 0, strpos($poEx[1], "PM:"));
+            $po_no = trim(preg_replace('/([\r\n])/', '', $poExPos));
+        }
+        
+        // inco term
+        $inco_term = '';
+        $incoEx = explode('Del Terms:', $texts);
+        if(isset($incoEx[1])){
+            $incoExPos = substr($incoEx[1], 0, strpos($incoEx[1], "Hanging / Flat"));
+            $inco_term = trim(preg_replace('/([\r\n])/', '', $incoExPos));
+        }
+        // dd($inco_term);
+        // ship mode
+        $ship_mode = '';
+        $shipModeEx = explode('Means of Trans:', $texts);
+        if(isset($shipModeEx[1])){
+            $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], "Style Coll"));
+            $ship_mode = trim(preg_replace('/([\r\n])/', '', $shipModeExPos));
+        }
+        $vendorEx = explode('Main Supplier:', $texts);
+        $vendorCode = '';
+        if(isset($vendorEx[1])){
+            $vendorExPos = substr($vendorEx[1], 0, strpos($vendorEx[1], "Supplier Style Description:"));
+            $vendorCode = preg_replace('/[^0-9]+/', '', $vendorExPos);
+        }
+        $summary = [
+            'po_no' => $po_no,
+            'order_id' => $request->order_id,
+            'season_code' => $request->season_code??'',
+            'ship_mode' => $ship_mode,
+            'inco_term' => $inco_term,
+            'remarks' => '',
+            'vendor_code' => $vendorCode,
+            'selling_fob' => '',
+            'rfid_requirement' => '',
+        ];
+        return $summary;
+    }
+
+    public function ovsSummaryColor($page)
+    {
+        $colors = [];
+        $colorSection = $page;
+        $clrExpPreg = explode('COLLECTION STYLE :', $colorSection);
+        // dd($clrExpPreg);
+        if(isset($clrExpPreg[1])){
+            $clrExpPreg[1] = str_replace("\r\n".'Delivery/color', 'Delivery/color', $clrExpPreg[1]);
+            $colrPosition = strpos($clrExpPreg[1], "Delivery/color");
+            if(strpos($page, 'Style Description:') !== false){
+                $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Style Description:"));
+            }else{
+                $lotPosition = strpos($clrExpPreg[1], "Means of Transport");
+                if($lotPosition > $colrPosition){
+                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Means of Transport"));
+                }else{
+                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Act Final"));
+                }
+            }
+            $clrDesExp = explode('Delivery/color', $clrDesPos);
+            if(count($clrDesExp) > 1){
+                unset($clrDesExp[0]);
+            }
+            foreach ($clrDesExp as $key => $clr) {
+                $clrRem = str_replace('Net Cost', '', $clr);
+                $clrRem = preg_replace('/([\r\n])/', '-', $clrRem);
+                $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
+                $clrRef = array_values(array_filter(explode("--", $clrRem)))[0];
+                $colors[] = trim($clrRef);
+            }
+        }else{
+            $page = str_replace("\r\n\r\n".'Net Cost'."\r\n", '', $page);
+            $page = str_replace('Delivery/color'."\r\n", 'Delivery/color ', $page);
+            // color wise
+            $clrExp = explode('Delivery/color', $page);
+            if(count($clrExp) > 1){
+                unset($clrExp[0]);
+            }
+            // get all color
+            foreach ($clrExp as $key => $clr) {
+                $clrRef = explode("\r\n", $clr)[0]??'';
+                $colors[] = trim($clrRef);
+            }
+        }
+        return $colors;
+    }
+
+    public function ovsSummaryCountry($page, $getCountry, $summaryAddress, $pageType)
+    {
+        $countryName = '';
+        $countryAddress = '';
+        if($pageType == 'UPIM'){
+            $countryEx = explode('UPIM', $page);
+            $countryName = 'UPIM';
+            if(isset($countryEx[1])){
+                $countryFirst = explode("\r\n", $countryEx[0]);
+                $countryFirst = trim(end($countryFirst));
+                $countryAddress = trim($countryFirst.' '.$countryName);
+            }else{
+                $countryAddress = $summaryAddress??$countryName;
+            }
+            
+        }else{
+            $countryEx = explode('OVS', $page);
+            if(isset($countryEx[1])){
+                $countryFirst = explode("\r\n", $countryEx[0]);
+                $countryFirst = trim(end($countryFirst));
+                $countryRef = explode("\r\n", $countryEx[1])[0]??'';
+                $countryRef = preg_replace('/[0-9]+/', '', $countryRef);
+                $countryName = trim($countryRef);
+            }
+            $countryAddress = trim($countryFirst.' OVS '.$countryName);
+        }
+        $summaryAddress = $countryAddress;
+        // dump($countryName);
+        $countryId = $getCountry[$countryName] ?? '';
+        if ($countryId == '') {
+            $countryId = $this->po->insertCountry($countryName, $countryName);
+            $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
+        }
+
+        return [
+            'country_id' => $countryId,
+            'country_address' => $countryAddress
+        ];
+    }
+
+    public function ovsSummery($pages)
+    {
+        // code...
     }
 
     public function replaceVal($countValue, $inc, $num)

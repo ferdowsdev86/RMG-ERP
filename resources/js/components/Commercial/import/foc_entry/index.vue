@@ -15,7 +15,7 @@
                             </div>
                             <div class="panel-body">
                                 <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search"
-                                    class="elevation-2">
+                                    @dblclick:row="rowClick" class="elevation-2">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
@@ -33,10 +33,12 @@
                                             </a>
                                             <div class="dropdown-menu"
                                                 style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
-                                                        class="ace-icon fa fa-eye bigger-120"></i>
-                                                    <span class="text-black">View</span>
+                                                <a type="button" @click="add_foc(item)"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    :style="item.status ? 'color: gray;' : 'color: green;'"><i
+                                                        class="ace-icon fa fa-plus bigger-120"></i>
+                                                    <span class="text-black"
+                                                        :style="item.status ? 'color: gray;' : 'color: green;'">Add</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -48,10 +50,12 @@
                 </v-main>
             </v-app>
         </div>
+        <FocAddModal v-if="FocAddModal" :foc_item_data="focData" @hideModal="FocAddModal = false" />
     </div>
 </template>
 
 <script>
+import FocAddModal from "./foc_add";
 
 
 export default {
@@ -60,6 +64,8 @@ export default {
     },
     data() {
         return {
+            FocAddModal: false,
+            focData: null,
             search: null,
             headers: [
                 {
@@ -159,18 +165,20 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "Actions",
-                //     value: "actions",
-                //     // width: "100px",
-                //     align: "center",
-                //     sortable: false,
-                //     divider: true,
-                // },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
             ],
         };
     },
-
+    components: {
+        FocAddModal,
+    },
     props: ["data"],
 
     mounted() { },
@@ -206,7 +214,17 @@ export default {
         },
     },
     methods: {
-
+        rowClick(cellData, item) {
+            this.add_foc(item.item);
+        },
+        add_foc(item) {
+            if (item.status) {
+                $.notify("Already Foc Created!", "error");
+            } else {
+                this.FocAddModal = true;
+                this.focData = item;
+            }
+        }
     },
 };
 </script>
@@ -238,7 +256,4 @@ export default {
     overflow: visible;
     white-space: pre-line;
 } */
-
-
-
 </style>

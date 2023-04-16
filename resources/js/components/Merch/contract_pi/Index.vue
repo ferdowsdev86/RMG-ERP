@@ -466,9 +466,9 @@
                                                             </tr>
                                                             <tr>
                                                                 <td><b>LC No.</b></td>
-                                                                <td><b>: </b>{{ viewData.lc_code }}</td>
+                                                                <td><b>: </b>{{ viewData.elc_no }}</td>
                                                                 <td><b>LC Date</b></td>
-                                                                <td><b>: </b>{{ viewData.lc_date }}</td>
+                                                                <td><b>: </b>{{ viewData.elc_date }}</td>
                                                             </tr>
                                                         </table>
 

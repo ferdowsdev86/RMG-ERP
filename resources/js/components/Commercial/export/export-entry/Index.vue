@@ -2938,8 +2938,6 @@ export default {
                     console.log(error);
                     this.errors = true;
                 });
-
-
             if (
                 this.countries.filter(
                     (cnt) =>

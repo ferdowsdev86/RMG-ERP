@@ -137751,6 +137751,15 @@ var render = function render() {
     staticClass: "btn btn-success btn-sm",
     attrs: {
       type: "button",
+      href: "/commercial/export/export-document/bill-of-lading-dsv/" + _vm.item.id + "?export=excel",
+      tabindex: "0"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  }), _vm._v("DSV Excel\n          ")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      type: "button",
       href: "/commercial/export/export-document/bill-of-lading/" + _vm.item.id + "?export=excel",
       tabindex: "0"
     }

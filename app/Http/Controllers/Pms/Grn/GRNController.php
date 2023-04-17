@@ -47,7 +47,6 @@ class GRNController extends Controller
      */
     public function index(Request $request)
     {
-
         $title = "Gate-In List";
         $from_date = request()->has('from_date') && strtotime(request()->get('from_date')) > 0 ? request()->get('from_date') : '';
         $to_date = request()->has('to_date') && strtotime(request()->get('to_date')) > 0 ? request()->get('to_date') : '';
@@ -60,12 +59,12 @@ class GRNController extends Controller
                     'relGoodsReceivedItems'
                 ])
                 ->when(!auth()->user()->hasRole('Gate Permission'), function($query){
-                    return $query->when(auth()->user()->hasRole('Department-Head'), function($query){
+                    return $query->when(auth()->user()->hasRole('Department-Head') && !auth()->user()->hasRole('Store-Manager'), function($query){
                         return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query){
                             return $query->whereIn('hr_department_id', auth()->user()->priorities->pluck('hr_department_id')->toArray());
                         });
                     })
-                    ->when(!auth()->user()->hasRole('Department-Head'), function($query){
+                    ->when(!auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Store-Manager'), function($query){
                         return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query){
                             return $query->where('hr_department_id', 0);
                         });
@@ -399,7 +398,7 @@ class GRNController extends Controller
 
             $title = "Gate-In Recieve";
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
+            $refNo = uniqueCode(20,$prefix,'goods_received_notes','id');
             return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','refNo', 'gateOuts'));
 
         }catch(Throwable $th){
@@ -426,7 +425,7 @@ class GRNController extends Controller
     {
         $this->validate($request, [
             'received_date' => 'required|date',
-            'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
+            'reference_no'  => "required|unique:goods_received_notes|max:100",
             'challan'  => "required|max:100",
             'delivery_by'  => "nullable|max:200",
             'note'  => "nullable|max:500",
@@ -454,7 +453,7 @@ class GRNController extends Controller
             }
 
             $prefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $grnReferenceNo=uniqueCode(16,$prefix,'pms.goods_received_notes','id');
+            $grnReferenceNo=uniqueCode(16,$prefix,'goods_received_notes','id');
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,

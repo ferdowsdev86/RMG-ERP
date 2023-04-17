@@ -23,6 +23,7 @@ use App\Jobs\SendEmailToBuyerWithAttachment;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
 use App\Notifications\SendEmailWithAttachment;
+use App\Models\Commercial\SalesContractHistory;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
 
 
@@ -1794,7 +1795,7 @@ class SalesContractController extends Controller
                                 ->groupBy("mr_order_entry_order_id", true);
 
                     // update deleted order in order entry table
-                    $cm_sales_contract_oreder_id = SalesContractOrder::where(
+                    $cm_sales_contract_oreder_info = SalesContractOrder::where(
                         "cm_sales_contract_id",
                         $request->con_id
                     )
@@ -1802,9 +1803,30 @@ class SalesContractController extends Controller
                             "cm_sales_contract_amend_id",
                             $request->amendment_id
                         )
-                        ->get()
-                        ->pluck("id", "mr_order_entry_order_id");
+                        ->get()->toArray();
+                    $cm_sales_contract_oreder_info_json = json_encode($cm_sales_contract_oreder_info);
 
+                    $amend_info = SalesContractAmend::where(
+                            "id",
+                            $request->amendment_id
+                        )->first();
+
+                    // save history
+                    $historyUpdate = new SalesContractHistory();
+
+                    
+                    $historyUpdate->cm_sales_contract_id = $request->con_id;
+                    $historyUpdate->amend_id = $request->amendment_id;
+                    $historyUpdate->amend_no = $amend_info->amend_no;
+                    $historyUpdate->contract_qty = $amend_info->contract_qty;
+                    $historyUpdate->contract_value = $amend_info->contract_value;
+                    $historyUpdate->order_info = $cm_sales_contract_oreder_info_json;
+                    $historyUpdate->created_by = auth()->user()->id;
+
+                    $historyUpdate->save();
+
+                    $cm_sales_contract_oreder_id = collect($cm_sales_contract_oreder_info)->pluck("id", "mr_order_entry_order_id");
+                            // dd($cm_sales_contract_oreder_info,$cm_sales_contract_oreder_id);
                     $cm_sales_contract_oreder_id_keys = collect($cm_sales_contract_oreder_id)->keys();
 
                     $deleted_order_id = array_diff( 
@@ -1830,15 +1852,8 @@ class SalesContractController extends Controller
                         $contract_value = $request->total_amend_value;
                     }
                     if (isset($request->is_amend) && $request->is_amend == 1) {
-                        $previous_amend_no = SalesContractAmend::where(
-                            "cm_sales_contract_id",
-                            $request->con_id
-                        )->value(DB::raw("max(amend_no)"));
-                        $previous_amend_id = SalesContractAmend::where(
-                            "cm_sales_contract_id",
-                            $request->con_id
-                        )->value(DB::raw("max(id)"));
-
+                        $previous_amend_no = $amend_info['amend_no'];
+                       
                         $amend = new SalesContractAmend();
 
                         $amend->amend_no = $previous_amend_no + 1;
@@ -1935,7 +1950,7 @@ class SalesContractController extends Controller
                         }
 
                         SalesContractAmend::where([
-                            "id" => $previous_amend_id,
+                            "id" => $request->amendment_id,
                         ])->update([
                             "lock_status" => 1,
                         ]);
@@ -1963,6 +1978,7 @@ class SalesContractController extends Controller
                         ); //log entry
                         toastr()->success("Amendment Add Successfully");
                     } else {
+
                         $amend_qty = $contract_qty;
                         $amend_value = $contract_value;
 
@@ -2247,7 +2263,7 @@ class SalesContractController extends Controller
                 DB::commit();
                 return redirect()->back();
             } catch (\Exception $e) {
-                dd($e->getMessage());
+                // dd($e->getMessage());
                 DB::rollback();
                 if ($e->getCode() == 23000) {
                     $msg =

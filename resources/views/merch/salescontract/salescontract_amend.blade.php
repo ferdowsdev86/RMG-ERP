@@ -31,7 +31,7 @@
   z-index: 1;
   margin: auto;
   overflow: auto;
-  height: 400px;
+  height: 380px;
 }
 .table-scroll table {
   width: 100%;

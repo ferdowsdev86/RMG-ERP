@@ -274,12 +274,12 @@
                                                         role="tab" aria-controls="pills-color-wise" aria-selected="false"
                                                         @click="fields.pi_or_color_wise = 'color_wise'">Color Wise</button>
                                                 </li>
-                                                <!-- <li class="nav-item" role="presentation">
+                                                <li class="nav-item" role="presentation">
                                                     <button class="nav-link" id="pills-pi-tab" data-toggle="pill"
                                                         data-target="#pills-pi" type="button" role="tab"
                                                         aria-controls="pills-pi" aria-selected="true"
                                                         @click="fields.pi_or_color_wise = 'pi_wise'">PI Wise</button>
-                                                </li> -->
+                                                </li>
                                             </ul>
                                             <div class="tab-content" id="pills-tabContent">
                                                 <div class="tab-pane fade show active" id="pills-color-wise" role="tabpanel"
@@ -358,7 +358,7 @@
                                                         </table>
                                                     </div>
                                                 </div>
-                                                <!-- <div class="tab-pane fade" id="pills-pi" role="tabpanel"
+                                                <div class="tab-pane fade" id="pills-pi" role="tabpanel"
                                                     aria-labelledby="pills-pi-tab">
                                                     <div class="w-100 table-responsive" style="max-height: 385px;">
                                                         <table class="table table-sm table-bordered table-hover"
@@ -436,7 +436,7 @@
                                                             </tbody>
                                                         </table>
                                                     </div>
-                                                </div> -->
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

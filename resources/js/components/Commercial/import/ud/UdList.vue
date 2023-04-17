@@ -21,7 +21,7 @@
                                 </div>
 
                                 <div class="panel-body">
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="5"
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="10"
                                         :search="search" class="elevation-2">
                                         <template v-slot:header.file.file_no="{ header, }">
                                             {{ header.text }}

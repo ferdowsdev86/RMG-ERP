@@ -2920,10 +2920,8 @@ export default {
                 po_list: [],
                 io_no:data.io_no
             };
-
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
-
             axios
                 .get(
                     `/commercial/export/export-entry/notify-party-list/${this.fields.country_id}/${this.fields.buyer_id}`
@@ -2938,8 +2936,6 @@ export default {
                     console.log(error);
                     this.errors = true;
                 });
-
-
             if (
                 this.countries.filter(
                     (cnt) =>

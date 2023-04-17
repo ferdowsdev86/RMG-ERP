@@ -314,8 +314,10 @@
                                                                             cellspacing="0" border="0">
                                                                             <thead>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">ILC No.</th>
+                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
+                                                                                <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                                 <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
@@ -328,8 +330,10 @@
                                                                                 <template v-if="Object.values(amend.pi_items).length > 0">
                                                                                     <tr v-for="(item, k) in amend.pi_items" :key="k">
                                                                                         <td>{{ item.lc_number }}</td>
+                                                                                        <td class="text-center">{{ item.amend_no }}</td>
                                                                                         <td>{{ item.sup_name }}</td>
                                                                                         <td>{{ item.pi_no }}</td>
+                                                                                        <td>{{ item.order_code }}</td>
                                                                                         <td class="text-center">{{ item.category }}</td>
                                                                                         <td>{{ item.item_name }}</td>
                                                                                         <td class="text-center">{{ item.uom_name }}</td>

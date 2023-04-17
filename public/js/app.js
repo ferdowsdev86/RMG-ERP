@@ -38763,7 +38763,11 @@ __webpack_require__.r(__webpack_exports__);
       pi_total: 0,
       consumption_total_foc: 0,
       foc_total: 0,
-      searchValue: ""
+      searchValue: "",
+      total_gmt_qty: 0,
+      total_consumption: 0,
+      total_imp_qty: 0,
+      categories: ['Fabric', 'Accessories']
     };
   },
   props: ["item", "cat_items", "uoms"],
@@ -38779,9 +38783,9 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.searchValue != "" && this.searchValue) {
         resultArray = resultArray.filter(function (item) {
-          var _item$pi_no, _item$lc_number, _item$item_name, _item$category, _item$uom_name;
+          var _item$pi_no, _item$bl_no, _item$lc_number, _item$amend_no, _item$order_code, _item$item_name, _item$category, _item$uom_name;
 
-          return ((_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$item_name = item.item_name) === null || _item$item_name === void 0 ? void 0 : _item$item_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$uom_name = item.uom_name) === null || _item$uom_name === void 0 ? void 0 : _item$uom_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          return ((_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$bl_no = item.bl_no) === null || _item$bl_no === void 0 ? void 0 : _item$bl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$amend_no = item.amend_no) === null || _item$amend_no === void 0 ? void 0 : _item$amend_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$item_name = item.item_name) === null || _item$item_name === void 0 ? void 0 : _item$item_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$uom_name = item.uom_name) === null || _item$uom_name === void 0 ? void 0 : _item$uom_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
         });
       }
 
@@ -38817,7 +38821,7 @@ __webpack_require__.r(__webpack_exports__);
     selectItem: function selectItem() {
       var total_checked = 0;
       var pi_data = [];
-      Object.values(this.piData).forEach(function (item) {
+      Object.values(this.piList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
           pi_data.push(item);
@@ -38834,10 +38838,35 @@ __webpack_require__.r(__webpack_exports__);
         $.notify('Please checked at least one data', 'error');
       }
     },
+    calculateTotalQty: function calculateTotalQty() {
+      var gmt_qty = 0;
+      var imp_qty = 0;
+      this.total_gmt_qty = 0;
+      this.total_consumption = 0;
+      this.total_imp_qty = 0;
+      var orders = [];
+      Object.values(this.piList).forEach(function (item) {
+        if (item.checked === true) {
+          if (orders.some(function (order) {
+            return item.category === order.category && item.order_code === order.order_code && parseInt(item.imp_uom_id) === parseInt(order.imp_uom_id);
+          })) {
+            console.log(item.order_code);
+          } else {
+            orders.push(item);
+            gmt_qty += parseFloat(item.garments_qty);
+          }
+
+          imp_qty += parseFloat(item.imp_qty);
+        }
+      });
+      this.total_gmt_qty = parseInt(gmt_qty);
+      this.total_consumption = parseInt(gmt_qty) > 0 ? parseFloat(parseInt(imp_qty) / parseInt(gmt_qty)).toFixed(2) : 0;
+      this.total_imp_qty = parseInt(imp_qty);
+    },
     selectFocItem: function selectFocItem() {
       var total_checked = 0;
       var foc_data = [];
-      Object.values(this.foc_data).forEach(function (item) {
+      Object.values(this.focList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
           foc_data.push(item);
@@ -38914,13 +38943,14 @@ __webpack_require__.r(__webpack_exports__);
           lc: this.fields.lc
         }).then(function (response) {
           _this5.pi_search_loading = false;
-          _this5.piData = Object.values(response.data.pi_data);
-
-          _this5.checkPIAll();
+          _this5.piData = Object.values(response.data.pi_data); // this.checkPIAll();
 
           _this5.pi_dialog = false;
           _this5.foc_dialog = false;
           _this5.pi_select_dialog = true;
+          _this5.total_gmt_qty = 0;
+          _this5.total_consumption = 0;
+          _this5.total_pi_qty = 0;
         })["catch"](function (err) {
           console.log(err);
         });
@@ -39039,56 +39069,65 @@ __webpack_require__.r(__webpack_exports__);
     checkPIAll: function checkPIAll() {
       this.pi_all_check = !this.pi_all_check;
 
-      if (this.piData.length > 0 && this.pi_all_check === true) {
-        Object.values(this.piData).forEach(function (item) {
+      if (this.piList.length > 0 && this.pi_all_check === true) {
+        Object.values(this.piList).forEach(function (item) {
           item.checked = true;
         });
       } else {
-        Object.values(this.piData).forEach(function (item) {
+        Object.values(this.piList).forEach(function (item) {
           item.checked = false;
         });
       }
+
+      this.calculateTotalQty();
     },
     checkFocAll: function checkFocAll() {
       this.foc_all_check = !this.foc_all_check;
 
-      if (this.foc_data.length > 0 && this.foc_all_check === true) {
-        Object.values(this.foc_data).forEach(function (item) {
+      if (this.focList.length > 0 && this.foc_all_check === true) {
+        Object.values(this.focList).forEach(function (item) {
           item.checked = true;
         });
       } else {
-        Object.values(this.foc_data).forEach(function (item) {
+        Object.values(this.focList).forEach(function (item) {
           item.checked = false;
         });
       }
     },
     selectedPIItem: function selectedPIItem() {
       var total_checked = 0;
-      Object.values(this.piData).forEach(function (item) {
+      Object.values(this.piList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
         }
       });
 
-      if (this.piData.length === total_checked) {
+      if (this.piList.length === total_checked) {
         this.pi_all_check = true;
       } else {
         this.pi_all_check = false;
       }
+
+      this.calculateTotalQty();
     },
     selectedFocItem: function selectedFocItem() {
       var total_checked = 0;
-      Object.values(this.foc_data).forEach(function (item) {
+      Object.values(this.focList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
         }
       });
 
-      if (this.foc_data.length === total_checked) {
+      if (this.focList.length === total_checked) {
         this.foc_all_check = true;
       } else {
         this.foc_all_check = false;
       }
+    },
+    setItemCategory: function setItemCategory(item) {
+      item.category = this.categories.filter(function (category) {
+        return category == item.category;
+      })[0];
     },
     setItemName: function setItemName(item) {
       item.item_name = this.cat_items.filter(function (cat_item) {
@@ -39168,7 +39207,11 @@ __webpack_require__.r(__webpack_exports__);
       pi_total: 0,
       consumption_total_foc: 0,
       foc_total: 0,
-      searchValue: ""
+      searchValue: "",
+      total_gmt_qty: 0,
+      total_consumption: 0,
+      total_imp_qty: 0,
+      categories: ['Fabric', 'Accessories']
     };
   },
   props: ["item", "cat_items", "uoms"],
@@ -39212,9 +39255,9 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.searchValue != "" && this.searchValue) {
         resultArray = resultArray.filter(function (item) {
-          var _item$pi_no, _item$bl_no, _item$lc_number, _item$item_name, _item$category, _item$uom_name;
+          var _item$pi_no, _item$bl_no, _item$lc_number, _item$amend_no, _item$order_code, _item$item_name, _item$category, _item$uom_name;
 
-          return ((_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$bl_no = item.bl_no) === null || _item$bl_no === void 0 ? void 0 : _item$bl_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$item_name = item.item_name) === null || _item$item_name === void 0 ? void 0 : _item$item_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$uom_name = item.uom_name) === null || _item$uom_name === void 0 ? void 0 : _item$uom_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim()));
+          return ((_item$pi_no = item.pi_no) === null || _item$pi_no === void 0 ? void 0 : _item$pi_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$bl_no = item.bl_no) === null || _item$bl_no === void 0 ? void 0 : _item$bl_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$amend_no = item.amend_no) === null || _item$amend_no === void 0 ? void 0 : _item$amend_no.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$order_code = item.order_code) === null || _item$order_code === void 0 ? void 0 : _item$order_code.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$item_name = item.item_name) === null || _item$item_name === void 0 ? void 0 : _item$item_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$category = item.category) === null || _item$category === void 0 ? void 0 : _item$category.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_item$uom_name = item.uom_name) === null || _item$uom_name === void 0 ? void 0 : _item$uom_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim()));
         });
       }
 
@@ -39330,6 +39373,31 @@ __webpack_require__.r(__webpack_exports__);
         console.log(err);
       });
     },
+    calculateTotalQty: function calculateTotalQty() {
+      var gmt_qty = 0;
+      var imp_qty = 0;
+      this.total_gmt_qty = 0;
+      this.total_consumption = 0;
+      this.total_imp_qty = 0;
+      var orders = [];
+      Object.values(this.piList).forEach(function (item) {
+        if (item.checked === true) {
+          if (orders.some(function (order) {
+            return item.category === order.category && item.order_code === order.order_code && parseInt(item.imp_uom_id) === parseInt(order.imp_uom_id);
+          })) {
+            console.log(item.order_code);
+          } else {
+            orders.push(item);
+            gmt_qty += parseFloat(item.garments_qty);
+          }
+
+          imp_qty += parseFloat(item.imp_qty);
+        }
+      });
+      this.total_gmt_qty = parseInt(gmt_qty);
+      this.total_consumption = parseInt(gmt_qty) > 0 ? parseFloat(parseInt(imp_qty) / parseInt(gmt_qty)).toFixed(2) : 0;
+      this.total_imp_qty = parseInt(imp_qty);
+    },
     sendFocId: function sendFocId() {
       var _this7 = this;
 
@@ -39434,7 +39502,7 @@ __webpack_require__.r(__webpack_exports__);
     selectItem: function selectItem() {
       var total_checked = 0;
       var pi_data = [];
-      Object.values(this.piData).forEach(function (item) {
+      Object.values(this.piList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
           pi_data.push(item);
@@ -39454,7 +39522,7 @@ __webpack_require__.r(__webpack_exports__);
     selectFocItem: function selectFocItem() {
       var total_checked = 0;
       var foc_data = [];
-      Object.values(this.foc_data).forEach(function (item) {
+      Object.values(this.focList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
           foc_data.push(item);
@@ -39475,8 +39543,8 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_all_check = false;
       var count = 0;
 
-      if (this.piData.length > 0) {
-        Object.values(this.piData).forEach(function (item) {
+      if (this.piList.length > 0) {
+        Object.values(this.piList).forEach(function (item) {
           if (parseInt(item.checked) === 1) {
             item.checked = true;
             count++;
@@ -39485,21 +39553,23 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
 
-        if (this.piData.length === count) {
+        if (this.piList.length === count) {
           this.pi_all_check = true;
         }
       } else {
-        Object.values(this.piData).forEach(function (item) {
+        Object.values(this.piList).forEach(function (item) {
           item.checked = false;
         });
       }
+
+      this.calculateTotalQty();
     },
     checkPrevFocAll: function checkPrevFocAll() {
       this.foc_all_check = false;
       var count = 0;
 
-      if (this.foc_data.length > 0) {
-        Object.values(this.foc_data).forEach(function (item) {
+      if (this.focList.length > 0) {
+        Object.values(this.focList).forEach(function (item) {
           if (parseInt(item.checked) === 1) {
             item.checked = true;
             count++;
@@ -39508,11 +39578,11 @@ __webpack_require__.r(__webpack_exports__);
           }
         });
 
-        if (this.foc_data.length === count) {
+        if (this.focList.length === count) {
           this.foc_all_check = true;
         }
       } else {
-        Object.values(this.foc_data).forEach(function (item) {
+        Object.values(this.focList).forEach(function (item) {
           item.checked = false;
         });
       }
@@ -39520,56 +39590,65 @@ __webpack_require__.r(__webpack_exports__);
     checkPIAll: function checkPIAll() {
       this.pi_all_check = !this.pi_all_check;
 
-      if (this.piData.length > 0 && this.pi_all_check === true) {
-        Object.values(this.piData).forEach(function (item) {
+      if (this.piList.length > 0 && this.pi_all_check === true) {
+        Object.values(this.piList).forEach(function (item) {
           item.checked = true;
         });
       } else {
-        Object.values(this.piData).forEach(function (item) {
+        Object.values(this.piList).forEach(function (item) {
           item.checked = false;
         });
       }
+
+      this.calculateTotalQty();
     },
     checkFocAll: function checkFocAll() {
       this.foc_all_check = !this.foc_all_check;
 
-      if (this.foc_data.length > 0 && this.foc_all_check === true) {
-        Object.values(this.foc_data).forEach(function (item) {
+      if (this.focList.length > 0 && this.foc_all_check === true) {
+        Object.values(this.focList).forEach(function (item) {
           item.checked = true;
         });
       } else {
-        Object.values(this.foc_data).forEach(function (item) {
+        Object.values(this.focList).forEach(function (item) {
           item.checked = false;
         });
       }
     },
     selectedPIItem: function selectedPIItem() {
       var total_checked = 0;
-      Object.values(this.piData).forEach(function (item) {
+      Object.values(this.piList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
         }
       });
 
-      if (this.piData.length === total_checked) {
+      if (this.piList.length === total_checked) {
         this.pi_all_check = true;
       } else {
         this.pi_all_check = false;
       }
+
+      this.calculateTotalQty();
     },
     selectedFocItem: function selectedFocItem() {
       var total_checked = 0;
-      Object.values(this.foc_data).forEach(function (item) {
+      Object.values(this.focList).forEach(function (item) {
         if (item.checked === true) {
           total_checked++;
         }
       });
 
-      if (this.foc_data.length === total_checked) {
+      if (this.focList.length === total_checked) {
         this.foc_all_check = true;
       } else {
         this.foc_all_check = false;
       }
+    },
+    setItemCategory: function setItemCategory(item) {
+      item.category = this.categories.filter(function (category) {
+        return category == item.category;
+      })[0];
     },
     setItemName: function setItemName(item) {
       item.item_name = this.cat_items.filter(function (cat_item) {
@@ -137674,6 +137753,15 @@ var render = function render() {
     staticClass: "btn btn-success btn-sm",
     attrs: {
       type: "button",
+      href: "/commercial/export/export-document/bill-of-lading-dsv/" + _vm.item.id + "?export=excel",
+      tabindex: "0"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  }), _vm._v("DSV Excel\n          ")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      type: "button",
       href: "/commercial/export/export-document/bill-of-lading/" + _vm.item.id + "?export=excel",
       tabindex: "0"
     }
@@ -196354,16 +196442,16 @@ var render = function render() {
       border: "0"
     }
   }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm.fields.summary["Fabric"] ? [_vm._l(_vm.fields.summary["Fabric"].cat_items, function (item, i) {
-    return _vm._l(item.item_uoms, function (uom, j) {
+    return [_vm._l(item.item_uoms, function (uom, j) {
       return _c("tr", {
         key: i + "_" + j
       }, [j === 0 ? _c("td", {
         attrs: {
           rowspan: item.rowspan
         }
-      }, [_vm._v(_vm._s(item.item_name))]) : _vm._e(), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.uom_name))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v(_vm._s(uom.uom_name))]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(uom.item_name))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(uom.garments_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -196372,7 +196460,22 @@ var render = function render() {
       }, [_vm._v(_vm._s(uom.imp_qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
       }, [_vm._v(_vm._s(uom.imp_value))])]);
-    });
+    }), _vm._v(" "), _c("tr", {
+      key: i + "_" + item.item_name
+    }, [_c("td", {
+      staticClass: "font-weight-bold",
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.garments_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.consumption))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_qty))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right font-weight-bold"
+    }, [_vm._v(_vm._s(item.imp_value))])])];
   })] : _vm._e()], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-pane",
     attrs: {
@@ -196441,7 +196544,9 @@ var render = function render() {
   }, [_vm._m(6), _vm._v(" "), _c("tbody", [Object.values(_vm.fields.pi_items).length > 0 ? _vm._l(_vm.fields.pi_items, function (item, k) {
     return _c("tr", {
       key: k
-    }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -196834,8 +196939,8 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_c("thead", [_c("th", {
-    staticClass: "sticky-head text-center",
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -196889,56 +196994,66 @@ var render = function render() {
       "for": "item-check-pi"
     }
   })])]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("ILC No.")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Amend No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("PI Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head3 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("Value")])]), _vm._v(" "), _c("tbody", [Object.values(_vm.piList).length > 0 ? _vm._l(_vm.piList, function (item, k) {
+  }, [_vm._v("Value")])])]), _vm._v(" "), _c("tbody", [Object.values(_vm.piList).length > 0 ? _vm._l(_vm.piList, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", {
@@ -196987,11 +197102,31 @@ var render = function render() {
       attrs: {
         "for": "item-check-" + (k + 1)
       }
-    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
+    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_c("v-select", {
+    }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_c("v-select", {
       staticStyle: {
-        width: "200px"
+        width: "150px"
+      },
+      attrs: {
+        options: _vm.categories,
+        placeholder: "Select Category"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setItemCategory(item);
+        }
+      },
+      model: {
+        value: item.category,
+        callback: function callback($$v) {
+          _vm.$set(item, "category", $$v);
+        },
+        expression: "item.category"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "250px"
       },
       attrs: {
         options: _vm.cat_items,
@@ -197144,6 +197279,109 @@ var render = function render() {
     })])]);
   }) : [_vm._m(13)]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_gmt_qty,
+      expression: "total_gmt_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_gmt_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_gmt_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_gmt_qty = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_gmt_qty"
+    }
+  }, [_vm._v("Total Garments Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_consumption,
+      expression: "total_consumption"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_consumption",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_consumption
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_consumption = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_consumption"
+    }
+  }, [_vm._v("Total Consumption")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_imp_qty,
+      expression: "total_imp_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_imp_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_imp_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_imp_qty = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_imp_qty"
+    }
+  }, [_vm._v("Total PI Qty")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
     attrs: {
@@ -197157,7 +197395,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                      ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                                  ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -197172,7 +197410,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n                      ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.foc_select_dialog ? _c("div", {
+  }), _vm._v(" Done\n                                  ")])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.foc_select_dialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -197274,7 +197512,7 @@ var render = function render() {
       border: "0"
     }
   }, [_c("thead", [_c("tr", [_c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -197328,42 +197566,42 @@ var render = function render() {
       "for": "item-check-foc"
     }
   })])]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center",
+    staticClass: "sticky-head4 text-center",
     staticStyle: {
       "vertical-align": "middle"
     }
@@ -197666,9 +197904,9 @@ var staticRenderFns = [function () {
 
   return _c("thead", [_c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -197708,7 +197946,12 @@ var staticRenderFns = [function () {
     staticStyle: {
       "vertical-align": "middle"
     }
-  }, [_vm._v("BTB L/C No.")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("ILC No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Amend No.")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
@@ -197719,6 +197962,11 @@ var staticRenderFns = [function () {
       "vertical-align": "middle"
     }
   }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
@@ -197761,7 +198009,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "10"
+      colspan: "12"
     }
   }, [_vm._v("No Data Found")])]);
 }, function () {
@@ -197776,42 +198024,42 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("thead", [_c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Invoice No")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Category")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Garment Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Consumption")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("Import Qty")]), _vm._v(" "), _c("th", {
-    staticClass: "sticky-head text-center bg-primary",
+    staticClass: "sticky-head2 text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
@@ -197851,7 +198099,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
   }, [_vm._v("No Data Found")])]);
 }];
@@ -198430,7 +198678,9 @@ var render = function render() {
     }, [_vm._m(9, true), _vm._v(" "), _c("tbody", [Object.values(amend.pi_items).length > 0 ? _vm._l(amend.pi_items, function (item, k) {
       return _c("tr", {
         key: k
-      }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
+      }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -198842,6 +199092,11 @@ var render = function render() {
     staticStyle: {
       "vertical-align": "middle"
     }
+  }, [_vm._v("Amend No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center",
     staticStyle: {
@@ -198936,9 +199191,29 @@ var render = function render() {
       attrs: {
         "for": "item-check-" + (k + 1)
       }
-    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
+    })])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_c("v-select", {
+    }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", [_c("v-select", {
+      staticStyle: {
+        width: "150px"
+      },
+      attrs: {
+        options: _vm.categories,
+        placeholder: "Select Category"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setItemCategory(item);
+        }
+      },
+      model: {
+        value: item.category,
+        callback: function callback($$v) {
+          _vm.$set(item, "category", $$v);
+        },
+        expression: "item.category"
+      }
+    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
       staticStyle: {
         width: "200px"
       },
@@ -199093,6 +199368,109 @@ var render = function render() {
     })])]);
   }) : [_vm._m(16)]], 2)])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-8"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_gmt_qty,
+      expression: "total_gmt_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_gmt_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_gmt_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_gmt_qty = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_gmt_qty"
+    }
+  }, [_vm._v("Total Garments Qty")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_consumption,
+      expression: "total_consumption"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_consumption",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_consumption
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_consumption = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_consumption"
+    }
+  }, [_vm._v("Total Consumption")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.total_imp_qty,
+      expression: "total_imp_qty"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "total_imp_qty",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.total_imp_qty
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.total_imp_qty = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "total_imp_qty"
+    }
+  }, [_vm._v("Total PI Qty")])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-right"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
     attrs: {
@@ -199106,7 +199484,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                      ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                                        ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -199121,7 +199499,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n                      ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.foc_select_dialog ? _c("div", {
+  }), _vm._v(" Done\n                                        ")])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.foc_select_dialog ? _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
       display: "block",
@@ -199535,7 +199913,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                  ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                    ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -199550,7 +199928,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n                  ")])])])])])]) : _vm._e()]);
+  }), _vm._v(" Done\n                    ")])])])])])]) : _vm._e()]);
 };
 
 var staticRenderFns = [function () {
@@ -199701,12 +200079,22 @@ var staticRenderFns = [function () {
     staticStyle: {
       "vertical-align": "middle"
     }
+  }, [_vm._v("Amend No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
@@ -199749,7 +200137,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "10"
+      colspan: "12"
     }
   }, [_vm._v("No Data Found")])]);
 }, function () {
@@ -199904,7 +200292,7 @@ var render = function render() {
     attrs: {
       headers: _vm.headers,
       items: _vm.filteredData,
-      "items-per-page": 5,
+      "items-per-page": 10,
       search: _vm.search
     },
     scopedSlots: _vm._u([{
@@ -200427,7 +200815,9 @@ var render = function render() {
     }, [_vm._m(17, true), _vm._v(" "), _c("tbody", [Object.values(amend.pi_items).length > 0 ? _vm._l(amend.pi_items, function (item, k) {
       return _c("tr", {
         key: k
-      }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
+      }, [_c("td", [_vm._v(_vm._s(item.lc_number))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.amend_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.order_code))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(item.category))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
@@ -200705,12 +201095,22 @@ var staticRenderFns = [function () {
     staticStyle: {
       "vertical-align": "middle"
     }
+  }, [_vm._v("Amend No.")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
     }
   }, [_vm._v("PI No")]), _vm._v(" "), _c("th", {
+    staticClass: "sticky-head text-center bg-primary",
+    staticStyle: {
+      "vertical-align": "middle"
+    }
+  }, [_vm._v("Order No")]), _vm._v(" "), _c("th", {
     staticClass: "sticky-head text-center bg-primary",
     staticStyle: {
       "vertical-align": "middle"
@@ -247625,7 +248025,7 @@ var render = function render() {
     attrs: {
       width: "35%"
     }
-  }, [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.code))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.lc_code))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.lc_date))])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.code))])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.elc_no))]), _vm._v(" "), _vm._m(9), _vm._v(" "), _c("td", [_c("b", [_vm._v(": ")]), _vm._v(_vm._s(_vm.viewData.elc_date))])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 px-0 pt-5"
   }, [_c("div", {
     staticClass: "card"
@@ -323771,7 +324171,28 @@ var render = function render() {
         _vm.fields.pi_or_color_wise = "color_wise";
       }
     }
-  }, [_vm._v("Color Wise")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Color Wise")])]), _vm._v(" "), _c("li", {
+    staticClass: "nav-item",
+    attrs: {
+      role: "presentation"
+    }
+  }, [_c("button", {
+    staticClass: "nav-link",
+    attrs: {
+      id: "pills-pi-tab",
+      "data-toggle": "pill",
+      "data-target": "#pills-pi",
+      type: "button",
+      role: "tab",
+      "aria-controls": "pills-pi",
+      "aria-selected": "true"
+    },
+    on: {
+      click: function click($event) {
+        _vm.fields.pi_or_color_wise = "pi_wise";
+      }
+    }
+  }, [_vm._v("PI Wise")])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-content",
     attrs: {
       id: "pills-tabContent"
@@ -323860,6 +324281,189 @@ var render = function render() {
     return _c("tr", {
       key: j
     }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(" " + _vm._s(item.qty))]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
+      "class": item.act_qty ? "table-warning" : "table-danger"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.act_qty,
+        expression: "item.act_qty"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        "text-align": "center",
+        width: "120px"
+      },
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: item.act_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "act_qty", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
+      "class": item.cutable_witdh ? "table-warning" : "table-danger"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.cutable_witdh,
+        expression: "item.cutable_witdh"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        "text-align": "center"
+      },
+      attrs: {
+        type: "number",
+        id: "width"
+      },
+      domProps: {
+        value: item.cutable_witdh
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "cutable_witdh", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_uom))]), _vm._v(" "), _c("td", {
+      "class": item.receive_qty ? "table-warning" : "table-danger"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.receive_qty,
+        expression: "item.receive_qty"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        "text-align": "center"
+      },
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: item.receive_qty
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(item, "receive_qty", $event.target.value);
+        }
+      }
+    })])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "tab-pane fade",
+    attrs: {
+      id: "pills-pi",
+      role: "tabpanel",
+      "aria-labelledby": "pills-pi-tab"
+    }
+  }, [_c("div", {
+    staticClass: "w-100 table-responsive",
+    staticStyle: {
+      "max-height": "385px"
+    }
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered table-hover",
+    staticStyle: {
+      display: "table",
+      "margin-bottom": "0rem"
+    }
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top",
+    staticStyle: {
+      background: "aliceblue"
+    }
+  }, [_c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    PI NO\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Item\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Color\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Article\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Challan Qty\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "120px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Receive Qty\n                                                                ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "105px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Width\n                                                                ")]) : _vm._e(), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    UOM\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "105px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Roll Qty\n                                                                ")]) : _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "105px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Qty\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.pi_data, function (item, j) {
+    return _c("tr", {
+      key: j
+    }, [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -370630,7 +371234,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-561c6ab2] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-561c6ab2] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-561c6ab2] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n.c-table[data-v-561c6ab2]{\n    white-space: nowrap;\n}\n.sticky-head[data-v-561c6ab2]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-561c6ab2] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-561c6ab2] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-561c6ab2] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-561c6ab2] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-table[data-v-561c6ab2]{\n    white-space: nowrap;\n}\n.sticky-head[data-v-561c6ab2]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.sticky-head2[data-v-561c6ab2]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.sticky-head3[data-v-561c6ab2]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n.sticky-head4[data-v-561c6ab2]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
 
 // exports
 
@@ -370649,7 +371253,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-2a1736f9] {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  padding: 1rem 1rem;\n  border-bottom: 1px solid #dee2e6;\n  border-top-left-radius: calc(0.3rem - 1px);\n  border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a1736f9] {\n  position: fixed;\n  bottom: 0;\n  right: 0;\n  width:100%;\n  background-color: inherit;\n  z-index: 1055;\n  background: #fff;\n}\n.modal-footer[data-v-2a1736f9] {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  padding: 0.75rem;\n  border-top: 1px solid #dee2e6;\n  border-bottom-right-radius: calc(0.3rem - 1px);\n  border-bottom-left-radius: calc(0.3rem - 1px);\n  z-index: 99999;\n}\n.c-table[data-v-2a1736f9]{\n    white-space: nowrap;\n}\n.sticky-head[data-v-2a1736f9]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-2a1736f9] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-2a1736f9] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-2a1736f9] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-2a1736f9] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.c-table[data-v-2a1736f9]{\n    white-space: nowrap;\n}\n.sticky-head[data-v-2a1736f9]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
 
 // exports
 

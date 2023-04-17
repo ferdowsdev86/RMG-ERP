@@ -80,8 +80,10 @@
                                                 <th style="vertical-align: middle;" width="10%">PO No</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Code</th>
                                                 <th style="vertical-align: middle;" width="10%">Color Qty</th>
-                                                <th style="vertical-align: middle;" width="15%"> IN Qty</th>
-                                                <th style="vertical-align: middle;" width="15%"> OUT Qty</th>
+                                                <th style="vertical-align: middle;" width="15%">IN Qty</th>
+                                                <th style="vertical-align: middle;" width="15%">OUT Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status=='In' && fields.opr_id != 1">Total In Qty</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.status=='Out' && fields.opr_id != 1">Total Out Qty</th>
                                                 <th style="vertical-align: middle;" width="8%"> WP</th>
                                             </tr>
                                         </thead>
@@ -200,6 +202,8 @@
                                                         <td v-else>
                                                             <input type="number" v-model="pro.out_qty" class="form-control" step="any" disabled> 
                                                         </td>
+                                                        <td v-if="fields.status=='In' && fields.opr_id != 1">{{pro.totalQty}}</td>
+                                                        <td v-if="fields.status=='Out' && fields.opr_id != 1">{{pro.totalQty}}</td>
                                                         <td>{{pro.wp}}</td>
                                                     </tr>
                                                     
@@ -211,6 +215,8 @@
                                                        <td></td>
                                                        <td><h5 v-if="show_out" >{{ prd_data.in_qty }}</h5></td>
                                                        <td><h5 v-if="show_in">{{ prd_data.out_qty }}</h5></td>
+                                                       <td v-if="fields.status=='In' && fields.opr_id != 1"></td>
+                                                       <td v-if="fields.status=='Out' && fields.opr_id != 1"></td>
                                                        <td></td>
                                                     </tr>
                                                 </template>

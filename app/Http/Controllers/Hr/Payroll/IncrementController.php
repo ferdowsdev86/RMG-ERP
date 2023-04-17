@@ -22,6 +22,7 @@ use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\SalaryStructure;
 use App\Models\Hr\Unit;
 use App\Packages\NumberLakh\NumberLakh;
+use App\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -1255,18 +1256,18 @@ class IncrementController extends Controller
     {
         $increment = [];
         if(auth()->user()->canany(['Increment Process 1', 'Increment Process 2', 'Increment Approval'])){
-            $query = DB::table('hr_increment_approval as i')
+            /*$query = DB::table('hr_increment_approval as i')
                     ->select(DB::raw('count(*) as count'),'b.as_unit_id')
                     ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
                     ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
                     ->whereIn('b.as_location', auth()->user()->location_permissions())
                     ->where('i.status', 0);
-                if(auth()->user()->can('Increment Process 1')){
-                    $query->whereNull('level_1_approval')
+                if(auth()->user()->can('Increment Process 2')){
+                    $query->whereNotNull('level_1_approval')
                     ->whereNull('level_2_approval')
                     ->whereNull('level_3_approval');
-                }elseif(auth()->user()->can('Increment Process 2')){
-                    $query->whereNotNull('level_1_approval')
+                }elseif(auth()->user()->can('Increment Process 1')){
+                    $query->whereNull('level_1_approval')
                     ->whereNull('level_2_approval')
                     ->whereNull('level_3_approval');
                 }elseif(auth()->user()->can('Increment Approval')){
@@ -1275,10 +1276,17 @@ class IncrementController extends Controller
                     ->whereNull('level_3_approval');
                 }else{
                     $query->where('status', 3); // not accessible
-                }
+                }*/
+                $query = DB::table('hr_increment_approval as i')
+                ->select(DB::raw('count(*) as count'),'b.as_unit_id')
+                ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+                ->where('i.status', 1)
+                ->whereNoTNull('level_3_approval')
+                ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+                ->whereIn('b.as_location',auth()->user()->location_permissions())
+                ->where('effective_date', 'like', '2023-04%');
             $increment = $query->groupBy('b.as_unit_id')->get()->pluck('count','as_unit_id');
         }
-        
         $unit_data = [];
         $unit_data[1] = 0;
         foreach ($increment as $key => $v) {
@@ -1400,6 +1408,79 @@ class IncrementController extends Controller
         return view('hr.payroll.increment.on_approval', $variables);
     }
 
+    public function onApproved(Request $request)
+    {
+        $input = $request->all();
+        $set = [];
+        $set['type'] = 'Management';
+        $set['field'] = 'level_3';
+        $set['exfield'] = 'increment_amount';
+        $set['extype'] = 'HR Proposed';
+        $set['next'] = 'Approve';
+        $yrmon = date('Y-m');
+        if(isset($request->year_month)){
+            $yrmon = $request->year_month;
+        }
+        $unit = unit_by_id();
+        $location = location_by_id();
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $section = section_by_id();
+
+        $query = DB::table('hr_increment_approval as i')
+            ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+            ->where('i.status', 1)
+            ->whereNoTNull('level_3_approval')
+            ->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('b.as_unit_id',[1,4,5]);
+                }else{
+                    $q->where('b.as_unit_id', $request->unit);
+                }
+            })
+            ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+            ->whereIn('b.as_location',auth()->user()->location_permissions())
+            ->where('effective_date', 'like', $yrmon.'%');  
+        $increment = $query->orderBy('as_unit_id', 'asc')->orderby('increment_amount', 'desc')->get();
+        // dd($increment);
+        $un = 'Increment on Approval';
+        if(in_array($request->unit, [1,4,5])){
+            $un = 'MBM Garments Ltd.';
+        }else{
+            if($request->unit){
+                $un = $unit[$request->unit]['hr_unit_name'];
+            }
+        }
+        $unitWise = collect($increment)->groupBy('as_unit_id', true)->map(function($q, $k)use($unit){
+            $p = (object)[];
+            $p->unit_name = $unit[$k]['hr_unit_short_name'];
+            $p->total = collect($q)->count();
+            return $p;
+        });
+        $users = User::get()->keyBy('id');
+        $variables = array(
+            'input' => $input,
+            'unit' => $unit,
+            'location' => $location,
+            'department' => $department,
+            'designation' => $designation,
+            'section' => $section,
+            'increment' => $increment,
+            'set' => $set,
+            'un' => $un,
+            'unitWise' => $unitWise,
+            'users' => $users
+        );
+
+        if(isset($request->export)){
+            $filename = 'Increment on Approved - '.$un;
+            $filename .= '.xlsx';
+            return Excel::download(new IncrementExport($variables, 'onapproval'), $filename);
+        }
+
+        return view('hr.payroll.increment.on_approved', $variables);
+    }
+
     public function getApprovalData(Request $request)
     {
         $input = $request->all();
@@ -1408,20 +1489,20 @@ class IncrementController extends Controller
 
         $input['employee_type'] = isset($request->employee_type)?$request->employee_type:'';
         
-        if(auth()->user()->can('Increment Process 1')){
-            $set['type'] = ' HR Head';
-            $set['field'] = 'level_1';
-            $set['exfield'] = 'increment_amount';
-            $set['extype'] = 'HR Proposed';
-            $set['next'] = 'Proceed 2';
-            $set['step'] = 1;
-        }else if(auth()->user()->can('Increment Process 2')){
+        if(auth()->user()->can('Increment Process 2')){
             $set['type'] = 'Senior Management';
             $set['field'] = 'level_2';
             $set['exfield'] = 'level_1_amount';
             $set['extype'] = 'Management 1 Proposed';
             $set['next'] = 'Proceed to Approve';
             $set['step'] = 2;
+        }else if(auth()->user()->can('Increment Process 1')){
+            $set['type'] = ' HR Head';
+            $set['field'] = 'level_1';
+            $set['exfield'] = 'increment_amount';
+            $set['extype'] = 'HR Proposed';
+            $set['next'] = 'Proceed 2';
+            $set['step'] = 1;
         }else if(auth()->user()->canany(['Increment Approval'])){
             $set['type'] = 'Top Management';
             $set['field'] = 'level_3';
@@ -1447,7 +1528,7 @@ class IncrementController extends Controller
         $designation = designation_by_id();
         $section = section_by_id();
 
-        $query = DB::table('hr_increment_approval as i')
+        /*$query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
             ->where('i.status', 0);
             
@@ -1464,7 +1545,28 @@ class IncrementController extends Controller
                 }else if($request->employee_type == 'management'){
                     return $q->whereIn('b.as_emp_type_id',[1,2]);
                 }
-            });
+            });*/
+            $query = DB::table('hr_increment_approval as i')
+            ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
+            ->where('i.status', 1)
+            ->whereNoTNull('level_3_approval')
+            ->when(isset($request->unit), function($q) use ($request){
+                if(in_array($request->unit, [1,4,5])){
+                    $q->whereIn('b.as_unit_id',[1,4,5]);
+                }else{
+                    $q->where('b.as_unit_id', $request->unit);
+                }
+            })
+            ->when(isset($request->employee_type), function($q) use($request){
+                if($request->employee_type == 'worker'){
+                    return $q->where('b.as_emp_type_id',3);
+                }else if($request->employee_type == 'management'){
+                    return $q->whereIn('b.as_emp_type_id',[1,2]);
+                }
+            })
+            ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
+            ->whereIn('b.as_location',auth()->user()->location_permissions())
+            ->where('effective_date', 'like', '2023-04%'); 
             // extra permission
             // if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
             //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
@@ -1512,7 +1614,8 @@ class IncrementController extends Controller
         if($set['field'] == 'level_1'){
             $increment = collect($incrementStage)->whereNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
         }elseif($set['field'] == 'level_2'){
-            $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
+            // $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
+            $increment = collect($incrementStage);
         }elseif($set['field'] == 'level_3'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval')->whereNull('level_3_approval');
         }else{
@@ -1554,7 +1657,6 @@ class IncrementController extends Controller
         $worker = collect($designations)
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
-
         return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary'))->render();
         
     }

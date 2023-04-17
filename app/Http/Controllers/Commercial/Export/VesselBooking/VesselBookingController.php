@@ -280,13 +280,22 @@ class VesselBookingController extends Controller
 
     $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) { 
 
-        $unit = DB::table('mr_order_entry as oe')
-        ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
-        ->select(['u.hr_unit_short_name'])
-        ->where('oe.order_id',$item->po->mr_order_entry_order_id)
-        ->first();
+          if($item->po)
+          {
+            $unit = DB::table('mr_order_entry as oe')
+            ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+            ->select(['u.hr_unit_short_name'])
+            ->where('oe.order_id',$item->po->mr_order_entry_order_id)
+            ->first();
+            $item->unit = $unit->hr_unit_short_name;
+          }
+           else{
+            $unit =[];
+            $item->unit = '';
+           }
+       
 
-        $item->unit = $unit->hr_unit_short_name;
+       
         return $item;
     });
 

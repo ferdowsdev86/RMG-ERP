@@ -19,8 +19,9 @@ class ContractPIController extends Controller
     public function getList(Request $request)
     {
         $data = DB::table('contract_pi AS a')
-            ->select( 'a.*','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
+            ->select( 'a.*','e.elc_no','b.lc_contract_no','cf.file_no','c.b_shortname',DB::raw("CASE WHEN a.status = 0 THEN 'PENDING' ELSE 'SENT' END as status_label"))
             ->leftJoin('cm_sales_contract AS b', 'a.cm_sales_contract_id', 'b.id')
+            ->leftJoin('mbmcomm.elc AS e', 'a.elc_id', 'e.id')
             ->leftJoin('mr_buyer AS c', 'b.mr_buyer_b_id', 'c.b_id')
             ->leftJoin('cm_file AS cf', 'b.file_no_id', 'cf.id')
             ->when($request->filled('sc_id'), function ($q) use ($request) {

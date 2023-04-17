@@ -62,12 +62,12 @@
                                 <ZipperComponent :singleBoms="singleBom" :tapes="tapes" :inputs="inputs"
                                                  :pi_categories="pi_categories"
                                                  :uom="uom" :booking_master="booking_master"
-                                                 :ship_modes="ship_modes"  :suppliers="suppliers"  :units="units"
+                                                 :ship_modes="ship_modes"  :suppliers="suppliers" :units="units"
                                                  @submitForm="submitFormData"/>
                             </div>
                             <div v-else>
                                 <BookingDetails :getdata="getdata"
-                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers" :cartontypes="carton_types"></BookingDetails>
+                                    :booking_master="booking_master" :summary="summary" :inputs="inputs" :ship_modes="ship_modes" :pi_categories="pi_categories" :suppliers="suppliers" :cartontypes="carton_types" :units="units"></BookingDetails>
                             </div>
                         </div>
 
@@ -136,6 +136,7 @@ export default {
                 total_pi_qty: 0,
                 total_pi_value: 0,
                 pi_per_unit_price: 0,
+                last_shipment_date: '',
             },
             pi_categories: ['Foreign', 'Local'],
             attachments:"",

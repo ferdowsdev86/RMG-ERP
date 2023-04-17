@@ -166,7 +166,7 @@
                                                                                 </template>
 
                                                                                 <tr v-if="doc_headings.length == 0">
-                                                                                    <td>No Record Found</td>
+                                                                                    <td colspan="3">No Record Found</td>
 
                                                                                 </tr>
                                                                             </tbody>

@@ -1183,9 +1183,25 @@ class EmployeeController extends Controller
                 ->where('p.associate_id', $request->associate_id)
                 ->orderBy('p.effective_date', "DESC")
                 ->get();
-
+          
             $increments = Increment::where('associate_id', $request->associate_id)
                 ->orderBy('effective_date', 'DESC')->get();
+            $increments =  collect($increments)->map(function($q) use ($request){
+                $totalTimeDiff = Carbon::now()->diff($q->effective_date);
+
+                if($request->associate_id == auth()->user()->associate_id){
+                    $q->incrementShow = $totalTimeDiff->days>30?true:false;
+                }
+                else
+                {
+                    $q->incrementShow = true;
+                }
+               
+                return $q;
+                });
+           
+              
+            $incrementStatus = collect($increments)->where('incrementShow', false)->isEmpty();
 
             $educations = DB::table('hr_education AS e')
                 ->select(
@@ -1243,6 +1259,7 @@ class EmployeeController extends Controller
                     'records',
                     'promotions',
                     'increments',
+                    'incrementStatus',
                     'educations',
                     "station",
                     'status',

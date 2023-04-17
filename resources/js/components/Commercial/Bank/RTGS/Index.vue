@@ -128,7 +128,7 @@
                                             <div class="row">
                                                 <div class="col-md-3 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
                                                     <div class="form-group has-required has-float-label">
-                                                        <v-select v-model="fields.from_bank_id" @input="checkSameBank();getFromBankInvoices()" :options="attributes.banks" label="bank_name"
+                                                        <v-select v-model="fields.from_bank_id" @input="checkSameBank()" :options="attributes.banks" label="bank_name"
                                                             :reduce="from_bank=>from_bank.id" id="from_bank_id" placeholder="Type to search File No. ...">
                                                         <template slot="no-options">
                                                         Type to search bank ...
@@ -146,7 +146,7 @@
                                                 </div>
                                                 <div class="col-md-3 col-sm-4 px-1 py-0 pb-3" v-if="modalType === 'Add'">
                                                     <div class="form-group has-required has-float-label">
-                                                        <v-select v-model="fields.to_bank_id" @input="checkSameBank()" :options="attributes.banks" label="bank_name"
+                                                        <v-select v-model="fields.to_bank_id" @input="checkSameBank();getFromBankInvoices()" :options="attributes.banks" label="bank_name"
                                                             :reduce="to_bank=>to_bank.id" id="to_bank_id" placeholder="Type to search File No. ...">
                                                         <template slot="no-options">
                                                         Type to search bank ...
@@ -190,7 +190,7 @@
                                                     <th class="bg-primary text-white font-weight-bold text-center">Action</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Swift Ref</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">File No.</th>
-                                                    <th class="bg-primary text-white font-weight-bold text-center">Sales Contract No.</th>
+                                                    <th class="bg-primary text-white font-weight-bold text-center">Contract/ELC No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Exp No.</th>
                                                     <th class="bg-primary text-white font-weight-bold text-center">Invoice Value</th>
@@ -337,7 +337,7 @@
                                             <th class="text-center sticky-head bg-primary" width="25px">SL</th>
                                             <th class="text-center sticky-head bg-primary">File No.</th>
                                             <th class="text-center sticky-head bg-primary">Buyer</th>
-                                            <th class="text-center sticky-head bg-primary">Sales Contract No.</th>
+                                            <th class="text-center sticky-head bg-primary">Contract/ELC No.</th>
                                             <th class="text-center sticky-head bg-primary">Invoice No.</th>
                                             <th class="text-center sticky-head bg-primary">Exp No.</th>
                                             <th class="text-center sticky-head bg-primary">Invoice Value</th>
@@ -588,7 +588,7 @@ export default {
             this.invoices = [];
             this.fields.invoice_list = [];
             this.AddMoreSwiftRef();
-            axios.get(`/commercial/bank/rtgs-bank-invoice-list/${this.fields.from_bank_id}`)
+            axios.get(`/commercial/bank/rtgs-bank-invoice-list/${this.fields.to_bank_id}`)
             .then(response => {
                 this.invoices = response.data;
                 if(this.invoices.length > 0)

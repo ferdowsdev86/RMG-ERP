@@ -529,7 +529,8 @@ Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysi
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 //e ot
 Route::get('hr/reports/e-ot', 'Hr\Reports\EOTReportController@index');
-Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+//Route::get('hr/reports/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
+Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
 
 // employee migration
 Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
@@ -616,6 +617,8 @@ Route::post('hr/payroll/increment-action', 'Hr\Payroll\IncrementController@incre
 Route::get('hr/payroll/increment-process', 'Hr\Payroll\IncrementController@process');
 Route::get('hr/payroll/increment-on-process', 'Hr\Payroll\IncrementController@viewOnApproval');
 Route::get('hr/payroll/increment-on-process-delete/{id}', 'Hr\Payroll\IncrementController@deleteOnApproval');
+
+Route::get('hr/payroll/increment-on-approved', 'Hr\Payroll\IncrementController@onApproved');
 
 Route::get('hr/payroll/increment-approval', 'Hr\Payroll\IncrementController@approval')->middleware(['permission:Increment Approval|Increment Process']);
 Route::post('hr/payroll/increment/get-approval-data','Hr\Payroll\IncrementController@getApprovalData');
@@ -1271,9 +1274,6 @@ Route::get('hr/reports/monthly-attendance-activity-data', 'Hr\Reports\SalaryRepo
 
 // salary disburse
 Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@disburseSheet');
-
-// e ot
-Route::get('hr/eot/unit-wise-salary-sheet', 'Hr\Reports\SalaryReportController@eotSalary');
 
 // salary bank sheet
 Route::get('hr/reports/bank-part-salary-report', 'Hr\Reports\SalaryReportController@bankSheetReport');

@@ -80,9 +80,9 @@
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b> {{ item.ud_date }}</td>
                                     </tr>
                                     <tr>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.lc_contract_no }}</td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b>{{ item.contract_issue_date }}</td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}</b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.elc_no }}</td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b>{{ item.elc_date }}</td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>Exp No.</b></td>
@@ -221,17 +221,17 @@
                                            <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
 
                                         </td>
@@ -425,7 +425,7 @@
                                             <td></td>
                                             <td style="text-align:left;">
                                             Cat No: {{item.cat_no}}<br>
-                                            HS Code: {{item.packing_hs_code}}
+                                            H.S Code: {{item.packing_hs_code}}
                                             </td>
                                             <td></td>
                                             <td></td>
@@ -549,17 +549,17 @@
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>REX DECLARATION :<br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 <b>REX DECLARATION :<br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
+                                                and that the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 <b>REX DECLARATION :<br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.hs_code }}</b>
+                                                the origin criterion in "W" {{ item.packing_hs_code ? item.packing_hs_code : item.declaration_hscode }}</b>
                                             </p>
                                         </td>
                                     </tr>
@@ -582,7 +582,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;">S/C NO.:  {{ item.lc_contract_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.contract_issue_date) }}</b></td>
+                                        <td width="30%" rowspan="2" style="vertical-align: top !important;padding:5px;"><b style="float: left;"> {{ parseInt(item.lc_type) === 1 ?  'S/C NO.:' : 'L/C No.:' }}  {{ item.elc_no }}</b><b style="float: right;">DATE: {{ dateFormat(item.elc_date) }}</b></td>
                                         <td width="50%" style="padding:5px;"><b style="float: left;">INV NO.: {{ item.invoice_no }}</b><b style="float:right;">DATE: {{ dateFormat(item.invoice_date) }}</b></td>
                                     </tr>
                                     <tr>
@@ -776,10 +776,10 @@
                                             <table class="table table-borderless" width="100%" style="margin:0px;">
                                                 <tbody>
                                                     <tr>
-                                                        <td width="23%" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Invoice No.</b></td>
-                                                        <td style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: {{ item.invoice_no }}</b></td>
-                                                        <td width="10%" style="text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                                        <td width="20%" style="text-align:left;border-top:0px;border-right:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.invoice_date }}</b></td>
+                                                        <td width="23%" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Invoice No.</b></td>
+                                                        <td style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>: {{ item.invoice_no }}</b></td>
+                                                        <td width="10%" style="text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>Date</b></td>
+                                                        <td width="20%" style="text-align:left;border-top:0px;border-right:0px;border-left:0px;padding: 0px 5px 5px 5px;"><b>: {{ item.invoice_date }}</b></td>
                                                     </tr>
                                                     <tr>
                                                         <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>Exp No.</b></td>
@@ -788,10 +788,10 @@
                                                         <td style="text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;"><b>: {{ item.exp_date }}</b></td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
-                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: {{ item.lc_contract_no }}</b></td>
-                                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>Date</b></td>
-                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.contract_issue_date }}</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_no }}</b></td>
+                                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>Date</b></td>
+                                                        <td style="text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 5px 5px 0px 5px;"><b>: {{ item.elc_date }}</b></td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -1060,6 +1060,31 @@
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>IO No.: {{ item.io_no }}</b></td>
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"></td>
                                     </tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 136">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                            <b>H.S CODE: {{ item.hs_code }}</b><br>
+                                            <b>CAT: {{item.cat_no}}</b>
+                                        </td>
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                            <b>BL NO: {{ item.bl_no }}</b><br>
+                                            <b>DATE: {{item.bl_date}}</b>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 134">
+                                        <td colspan="4" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                            <b>TERMS OF PAYMENT: AT 60 DAYS END OF THE MONTH AFTER SHIPMENT DATE</b>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 134">
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                            <b>H.S CODE: {{ item.hs_code }}</b><br>
+                                            <b>CAT: {{item.cat_no}}</b>
+                                        </td>
+                                        <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;">
+                                            <b>BILL OF LADING NO: {{ item.bl_no }}</b><br>
+                                            <b>DATE: {{item.bl_date}}</b>
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%" v-else>
@@ -1127,6 +1152,63 @@
                                             </td>
                                         </tr>
 
+                                    </tbody>
+                                </template>
+                                <template v-else-if="parseInt(item.mr_buyer_b_id) === 136 || parseInt(item.mr_buyer_b_id) === 134">
+                                    <tbody>
+                                        <tr>
+                                            <td width="14%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>SHIPPING MARK</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Style No.</b></td>
+                                            <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>Description Of Goods</b></td>
+                                            <td width="16%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Fabric Composition</b></td>
+                                            <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
+                                            <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
+                                        </tr>
+
+                                        <tr v-for="(po,i) in item.po_info" :key="i">
+                                            <td style="vertical-align: top !important;" class="pt-6" v-if="i === 0 && parseInt(item.mr_buyer_b_id) === 136" :rowspan="Object.values(item.po_info).length">
+                                                <p><b style="text-decoration: underline;">MAIN MARKS: </b></p>
+                                                <p>STYLE NO :  </p>
+                                                <p>CARTON NO :     </p>
+                                                <p>PIECES :  </p>
+                                                <p><b style="text-decoration: underline;">SIDE SHIP MARK </b></p>
+                                                <p>COLOR / SIZE</p>
+                                                <p>QTY :&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PCS</p>
+                                                <p>G.W. :&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KGS</p>
+                                                <p>N.W. :&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KGS</p>
+                                                <p>CARTON MEAS : CM</p>
+                                            </td>
+                                            <td style="vertical-align: top !important;" class="pt-6" v-if="i === 0 && parseInt(item.mr_buyer_b_id) === 134" :rowspan="Object.values(item.po_info).length">
+
+                                                <p>OKAIDI S.A.</p>
+                                                <p>LOG GRIMONPRE</p>
+                                                <p>FRANCE</p>
+                                            </td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ po.stl_no }}</td>
+                                            <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
+                                            <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
+                                            <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                            <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align:right;" colspan="5"><b>TOTAL</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
+                                            <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
+                                            <td></td>
+                                            <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="9" style="text-transform:uppercase;text-align:center;">
+                                                <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </template>
                                 <template v-else>
@@ -1221,7 +1303,7 @@
                                                     <b>INVOICE VALUE IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b>
                                                 </td>
                                             </template>
-                                            
+
                                         </tr>
                                     </tbody>
                                 </template>
@@ -1238,13 +1320,21 @@
                                         <td width="20%" style="text-align:left;padding-left:5px;text-transform:uppercase;border-bottom:0px;border-top:0px;border-right:0px;"><b>Total Net Weight</b></td>
                                         <td style="text-align:left;text-transform:uppercase;border-bottom:0px;border-top:0px;border-left:0px;"><b>: {{ parseFloat(item.total_net_weight).toFixed(2) }} KG</b></td>
                                     </tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 134">
+                                        <td width="20%" style="text-align:left;padding-left:5px;text-transform:uppercase;border-top:0px;border-bottom:0px;border-right:0px;"><b>Total PCS QTY</b></td>
+                                        <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseInt(item.total_invoice_qty) }}</b></td>
+                                    </tr>
+                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 134">
+                                        <td width="20%" style="text-align:left;padding-left:5px;text-transform:uppercase;border-top:0px;border-bottom:0px;border-right:0px;"><b>Total CTNS QTY</b></td>
+                                        <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseInt(item.total_ctn_qty) }}</b></td>
+                                    </tr>
                                     <tr>
                                         <td width="20%" style="text-align:left;padding-left:5px;text-transform:uppercase;border-top:0px;border-bottom:0px;border-right:0px;"><b>Total CBM</b></td>
                                         <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-bottom:0px;border-left:0px;"><b>: {{ parseFloat(item.total_cbm).toFixed(2) }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td width="20%" :style="parseInt(item.mr_buyer_b_id) === 44 ? '' : 'border-bottom:0px;'" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>
-                                        <td  :style="parseInt(item.mr_buyer_b_id) === 44 ? '' : 'border-bottom:0px;'" style="text-align:left;text-transform:uppercase;padding-bottom:5px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
+                                        <td width="20%" :style="parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 47 ? 'border-bottom:0px;' : ''" style="text-align:left;padding-left:5px;padding-bottom:5px;text-transform:uppercase;border-top:0px;border-right:0px;"><b>Carton Measurement</b></td>
+                                        <td  :style="parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 47 ? 'border-bottom:0px;' : ''" style="text-align:left;text-transform:uppercase;padding-bottom:5px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
 
                                     <tr v-if="parseInt(item.mr_buyer_b_id) === 68">
@@ -1273,21 +1363,21 @@
                                         </td>
                                     </tr>
                                     <tr v-if="item.decleration">
-                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                        <td colspan="11" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
-                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 1">
                                                 <b>DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
-                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
                                             <p v-if="parseInt(item.hr_unit_id) === 3">
                                                 <b>DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
-                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                                the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                             </p>
 
                                         </td>

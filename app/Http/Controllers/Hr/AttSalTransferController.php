@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Hr;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hr\AttCEIL;
+use App\Models\Hr\AttCEW;
 use App\Models\Hr\HrMonthlySalary;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Hr\OvertimeRepository;
 use App\Repository\Hr\ShiftRepository;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use App\Packages\QueryExtra\QueryExtra;
-use Carbon\Carbon;
 
 class AttSalTransferController extends Controller
 {
@@ -31,18 +32,18 @@ class AttSalTransferController extends Controller
 
     public function attTransfer()
     {
-        $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        $table_columns = Schema::getColumnListing('hr_attendance_cew');
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-03-28'));
+        $startDate = date('Y-m-d', strtotime('2023-03-16'));
         $endDate = date('Y-m-d', strtotime('2023-03-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $getAttendance = AttCEIL::select($select)
+        $getAttendance = AttCEW::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
             ->toArray();
         // dd(count($getAttendance));
-        $chunked = array_chunk($getAttendance, 200);
+        $chunked = array_chunk($getAttendance, 300);
         foreach ($chunked as $key => $insert) {
             DB::table('hr_att_temp')->insertOrIgnore($insert);
         }
@@ -58,7 +59,7 @@ class AttSalTransferController extends Controller
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
             ->where('month', '03')
-            ->where('unit_id', 2)
+            ->where('unit_id', 8)
             ->get()
             ->toArray();
         // dd($getSalary);
@@ -73,16 +74,18 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-03-26'));
+        $startDate = date('Y-m-d', strtotime('2023-03-01'));
         $endDate = date('Y-m-d', strtotime('2023-03-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $getAttendance = DB::table('hr_attendance_ceil')
+        $getAttendance = DB::table('hr_attendance_cew')
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
-            ->where('ot_hour', '>', 4)
+            // ->where('ot_hour', '>', 4)
+            ->where('ot_hour', 0)
+            ->where('remarks', '!=', 'OM')
             ->get()
             ->toArray();
-        // dd($getAttendance);
+        // dd(count($getAttendance));
         $getShiftCode = collect($getAttendance)->pluck('hr_shift_code')->unique();
         $getShiftMaster = DB::table('hr_shift')
             ->select('hr_shift_id', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_night_flag')
@@ -128,11 +131,18 @@ class AttSalTransferController extends Controller
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
                 $q->new_ot = 4;
-                $q->remarks = 'OM';
+                if($q->remarks == 'BM'){
+                    $q->remarks = 'BOM';
+                }elseif($q->remarks == 'DSI'){
+                    $q->remarks = 'DOM';
+                }else{
+                    $q->remarks = 'OM';
+                }
+                
                 $p = [
                     'o_time' => $q->o_time,
                     'out_time' => $q->out_time,
-                    'ot_hour' => $q->new_ot,
+                    // 'ot_hour' => $q->new_ot,
                     'remarks' => $q->remarks
                 ];
                 // $data[$q->id] = $p;
@@ -148,7 +158,7 @@ class AttSalTransferController extends Controller
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){
                 (new QueryExtra)
-                ->table('hr_attendance_ceil')
+                ->table('hr_attendance_cew')
                 ->whereKey('id')
                 ->bulkup($update);
             }

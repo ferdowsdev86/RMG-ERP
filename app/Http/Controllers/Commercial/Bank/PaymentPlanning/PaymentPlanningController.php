@@ -48,7 +48,7 @@ class PaymentPlanningController extends Controller
             $data['file_list'] = CMFile::get();
             $data['currencyList'] = Currency::get();
             $data['bank'] = Bank::get();
-            $data['export_bills'] = $child_all_data = $this->get_export_info($type = 1)['export_bills'] ?? null;
+            $data['export_bills'] = $this->get_export_info(1)['export_bills'] ?? null;
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -69,7 +69,7 @@ class PaymentPlanningController extends Controller
 
             $cm_export_payment_planning_master_id = DB::table('mbmcomm.cm_export_payment_planning_master')->insertGetId([
                 'payment_code' => $cm_sales_contact['short_code']. substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT),
-                'unit_id' => $cm_sales_contact['hr_unit_id'] ?? null,
+                'unit_id' => $cm_sales_contact['hr_unit'] ?? null,
                 'buyer_id' => $cm_sales_contact['mr_buyer_b_id'] ?? null,
                 'file_id' => $cm_sales_contact['file_no_id'] ?? null,
                 'bank_id' => $cm_sales_contact['lc_open_bank_id'] ?? null,
@@ -101,7 +101,7 @@ class PaymentPlanningController extends Controller
                     $export_master_id[] = $export_bill['export_master_id'];
                     $cm_export_payment_planning_child[] = [
                         'cm_export_payment_planning_master_id' => $cm_export_payment_planning_master_id,
-                        'cm_sales_contract_id' => $export_bill['id'],
+                        // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
                         'realize_amount' => $export_bill['realize_amount'] ?? null,
                         'fcc_amount' => $export_bill['value'] - ($export_bill['realize_amount'] ?? 0),
@@ -139,10 +139,10 @@ class PaymentPlanningController extends Controller
             $data['currencyList'] = Currency::get();
             $child_data = DB::table('mbmcomm.cm_export_payment_planning_child')->where('cm_export_payment_planning_master_id', $id)->get();
 
-            $child_all_data = $this->get_export_info($type = 2,$master_data->unit_id, $master_data->buyer_id, $master_data->file_id, $master_data->bank_id, $master_data->branch_id,$id)['export_bills'] ?? null;
+            $child_all_data = $this->get_export_info(2,$master_data->unit_id, $master_data->buyer_id, $master_data->file_id, $master_data->bank_id, $master_data->branch_id,$id)['export_bills'] ?? null;
 
             collect($child_all_data)->map(function ($q) use ($child_data) {
-                $existing_child = $child_data->where('export_master_id', $q->export_master_id)->where('cm_sales_contract_id', $q->id)->first();
+                $existing_child = $child_data->where('export_master_id', $q->export_master_id)->first();
 
                 $q->child_data_id = null;
                 $q->check = false;
@@ -209,7 +209,7 @@ class PaymentPlanningController extends Controller
                     ['id' => $export_bill['child_data_id']],
                     [
                         'cm_export_payment_planning_master_id' => $id,
-                        'cm_sales_contract_id' => $export_bill['id'],
+                        // 'cm_sales_contract_id' => $export_bill['id'],
                         'export_master_id' => $export_bill['export_master_id'] ?? null,
                         'realize_amount' => $export_bill['realize_amount'] ?? null,
                         'fcc_amount' => $export_bill['value'] - ($export_bill['realize_amount'] ?? 0),
@@ -258,34 +258,43 @@ class PaymentPlanningController extends Controller
     public function get_export_info($type,$unit_id = null, $buyer_id = null, $file_id = null, $lc_open_bank_id = null, $lc_bank_branch_id = null,$master_id = null)
     {
         try {
-            $export_bills = DB::table('cm_sales_contract AS a')
-                ->join('mbmcomm.export_master AS b', 'a.id', 'b.cm_sales_contract_id')
-                ->leftJoin('cm_file as f','a.file_no_id','=','f.id')
+
+            $export_bills = DB::table('mbmcomm.export_master AS b')
+                ->leftJoin('cm_file as f','b.file_id','f.id')
+                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
                 ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->leftJoin('bank','a.lc_open_bank_id','=','bank.id')
+                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
+                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
+
                 ->when(isset($unit_id), function ($q) use ($unit_id) {
-                    $q->where('a.hr_unit_id', $unit_id);
+                    $q->where('f.hr_unit', $unit_id);
                 })
                 ->when(isset($buyer_id), function ($q) use ($buyer_id) {
-                    $q->where('a.mr_buyer_b_id', $buyer_id);
+                    $q->whereRaw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) = ?", [$buyer_id]);
                 })
                 ->when(isset($file_id), function ($q) use ($file_id) {
-                    $q->where('a.file_no_id', $file_id);
+                    $q->where('b.file_id', $file_id);
                 })
                 ->when(isset($lc_open_bank_id), function ($q) use ($lc_open_bank_id) {
-                    $q->where('a.lc_open_bank_id', $lc_open_bank_id);
+                    $q->whereRaw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) = ? ", [$lc_open_bank_id]);
                 })
                 ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
-                    $q->where('a.lc_bank_branch_id', $lc_bank_branch_id);
+                    $q->whereRaw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) = ?", [$lc_bank_branch_id]);
                 })
                 ->when($type == 1, function ($q) {
                     $q->where('b.pp_status', '<>',1);
                 })
                 ->where('b.statement_date', '!=', null)
-                ->select('a.*', 'b.id as export_master_id', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
-                 'b.bl_date as bill_date', 'b.total_invoice_value as value', 'c.currency_name as currency','b.statement_date','bank.bank_name','bank.short_code','f.file_no')
+                ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
+                 'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
+                 DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
+                 DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
+                 DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
+                 DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
+                 DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
                  ->orderBy('b.statement_date','asc')
-                 ->orderBy('bank.bank_name','asc')
+                //  ->orderBy('lb.bank_name','asc')
                  ->orderBy('b.id','asc')
                 ->get();
 
@@ -326,17 +335,19 @@ class PaymentPlanningController extends Controller
         try {
             $data['master_data'] = DB::table('mbmcomm.cm_export_payment_planning_master as a')
                 ->join('cm_file as b', 'a.file_id', 'b.id')
-                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
+                // ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
                 ->where('a.id', $cm_export_payment_planning_master_id)
-                ->select('a.*', 'b.file_no', 'c.currency_name', 'c.currency_symbol')
+                ->select('a.*', 'b.file_no', DB::raw("'USD' as currency_name"), DB::raw("'$' as currency_symbol"))
                 ->first();
 
             $data['child_data'] = DB::table('mbmcomm.cm_export_payment_planning_child as a')
                 ->join('mbmcomm.export_master as b', 'a.export_master_id', 'b.id')
-                ->join('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+                ->leftJoin('cm_sales_contract as c', 'b.cm_sales_contract_id', 'c.id')
+                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id', 'elc.id')
                 ->leftJoin('currencies AS d', 'c.currency_id', 'd.id')
                 ->where('a.cm_export_payment_planning_master_id', $cm_export_payment_planning_master_id)
-                ->select('a.*', 'b.invoice_no', 'b.total_invoice_value', 'c.lc_contract_no', 'd.currency_name', 'd.currency_symbol')
+                ->select('a.*', 'b.invoice_no', 'b.total_invoice_value', 'b.elc_no as lc_contract_no',
+                DB::raw("COALESCE(d.currency_name,'USD') as currency_name"), DB::raw("COALESCE(d.currency_symbol,'$') as currency_symbol"))
                 ->get();
 
             $data['lc_contract_no'] = $data['child_data']->pluck('lc_contract_no')->unique();

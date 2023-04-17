@@ -1,0 +1,557 @@
+<template>
+    <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block">
+        <div class="modal-dialog modal-lg right-modal-width" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
+                        data-placement="top" title="" data-original-title="Back to Foc List">
+                        <i class="las la-chevron-right"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"></h5>
+                    <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-content-result content-result" id="body_result_section">
+                        <div class="panel">
+                            <div class="panel-body">
+                                <div class="row" v-if="loader">
+                                    <div class="col">
+                                        <div class="panel">
+                                            <div class="panel-body pt-5">
+                                                <div class="pageload report-section-fixed">
+                                                    <div class="animationLoading">
+                                                        <div id="container-loader">
+                                                            <div id="one"></div>
+                                                            <div id="two"></div>
+                                                            <div id="three"></div>
+                                                        </div>
+                                                        <div id="four"></div>
+                                                        <div id="five"></div>
+                                                        <div id="six"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div v-else>
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="buyer" v-model="inputField.buyer"
+                                                    :options="buyer" label="b_shortname" :reduce="(buyer) => buyer.b_id"
+                                                    placeholder="Choose Buyer..." @input="onChangeBuyer">
+                                                </v-select>
+                                                <label for="buyer">Buyer</label>
+                                            </div>
+                                            <div class="form-group has-float-label">
+                                                <input type="text" v-model="inputField.courier_no" class="form-control"
+                                                    id="courier_no" placeholder="Courier No" />
+                                                <label for="courier_no">Courier No:</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <vue-autosuggest v-model="inputField.stl_no" :suggestions="filteredOptions"
+                                                    @focus="focusMe" @click="clickHandler" @input="onInputChange"
+                                                    @selected="onSelected" :get-suggestion-value="getSuggestionValue"
+                                                    :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: inputField.buyer == null ? true : false, placeholder: 'Choose Style...' }">
+                                                    <div slot-scope="{suggestion}"
+                                                        style="display: flex; align-items: center;">
+                                                        <div style="{ display: 'flex', color: 'navyblue'}">
+                                                            {{ suggestion.item.stl_no }}</div>
+                                                    </div>
+                                                </vue-autosuggest>
+                                                <label for="autosuggest__input">Style No.</label>
+                                            </div>
+                                            <!-- <div class="form-group has-required has-float-label">
+                                                <input type="text" v-model="inputField.contract_no" class="form-control"
+                                                    id="contract_no" placeholder="contract_no"
+                                                    :readonly="(exist_sales_contract == false && inputField.contract_source == 'Buyer') ? false : true" />
+                                                <label for="contract_no">Contract No:</label>
+                                            </div> -->
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="contract_id"
+                                                    v-model="inputField.contract_id" :options="contract"
+                                                    label="lc_contract_no" :reduce="(contract) => contract.id"
+                                                    placeholder="Choose Contract..."
+                                                    :disabled="(inputField.buyer && inputField.unit) ? false : true">
+                                                </v-select>
+                                                <label for="contract_id">Sales Contract</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="supplier" v-model="inputField.supplier"
+                                                    @input="onChangeSupplier" :options="supplier" label="sup_name"
+                                                    :reduce="(supplier) => supplier.sup_id"
+                                                    placeholder="Choose Supplier...">
+                                                </v-select>
+                                                <label for="supplier">Supplier</label>
+                                            </div>
+
+                                            <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
+                                                <v-select class="select-data" id="contract_source"
+                                                    @input="onChangeContractSource" v-model="inputField.contract_source"
+                                                    :options="['In House', 'Buyer']"
+                                                    placeholder="Choose Contract Source...">
+                                                </v-select>
+                                                <label for="contract_source">Contract Source</label>
+                                            </div> -->
+
+                                        </div>
+
+                                        <div class="col-3">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="supplier" v-model="inputField.unit"
+                                                    @input="onChangeUnit" :options="unit" label="hr_unit_short_name"
+                                                    :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit...">
+                                                </v-select>
+                                                <label for="unit">Unit</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="px-3 w-100 table-responsive"
+                                            style="min-height: calc(100vh - 345px); z-index: 0">
+                                            <table class="table table-hover table-sm table-bordered"
+                                                style="text-align: center">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col" style="width: 50px">
+                                                            <button class="btn btn-xs btn-outline-success"
+                                                                @click="addItemRow">
+                                                                <i class="ace-icon fa fa-plus"></i>
+                                                            </button>
+                                                        </th>
+                                                        <th scope="col">Item</th>
+                                                        <th scope="col">Description</th>
+                                                        <th scope="col">Color</th>
+                                                        <th scope="col">Article</th>
+                                                        <th scope="col">Unit Price</th>
+                                                        <th scope="col">Material Qty</th>
+                                                        <th scope="col">UOM</th>
+                                                        <th scope="col">Value</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr v-for="(item, index) in inputField.items" :key="index">
+                                                        <td>
+                                                            <button class="btn btn-xs btn-outline-danger"
+                                                                @click="removeItemRow(index)">
+                                                                <i class="ace-icon fa fa-trash">
+                                                                </i>
+                                                            </button>
+                                                        </td>
+                                                        <td style="width: 150px;">
+                                                            <v-select class="select-data " v-model="item.item_id"
+                                                                @input="itemSet(item)" :options="items" label="item_name"
+                                                                :reduce="(item) => item.id" placeholder="item..."
+                                                                autocomplete="off" style="text-align: center;">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <textarea id="to_address" v-model="item.description"
+                                                                placeholder="Enter Description..."
+                                                                style="border-radius: 6px; border: 1px solid #d7dbda; height: 35px; border-color: #d7dbda; width: 100%; padding: 5px 12px;"
+                                                                autocomplete="off" rows="1"></textarea>
+                                                        </td>
+                                                        <td style="width: 150px;">
+                                                            <v-select class="select-data " v-model="item.color_id"
+                                                                :options="color" label="clr_name"
+                                                                :reduce="(color) => color.clr_id" placeholder="Color..."
+                                                                autocomplete="off" style="text-align: center;">
+                                                            </v-select>
+                                                        </td>
+                                                        <td style="width: 150px;">
+                                                            <v-select class="select-data " v-model="item.article_id"
+                                                                :options="article" label="art_name"
+                                                                :reduce="(art) => art.id" placeholder="Article..."
+                                                                autocomplete="off" style="text-align: center;">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model="item.unit_price"
+                                                                @input="calculateItemValue(item)" class="p-0 form-control"
+                                                                style="    text-align: center;" autocomplete="off" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model="item.qty"
+                                                                @input="calculateItemValue(item)" class="p-0 form-control"
+                                                                style="   text-align: center;" autocomplete="off" />
+                                                        </td>
+                                                        <td style="width: 100px;">
+                                                            <v-select class="select-data" v-model="item.uom_id"
+                                                                :options="uom" label="measurement_short_name"
+                                                                :reduce="(measurement_short_name) => measurement_short_name.id"
+                                                                placeholder="UOM" autocomplete="off">
+                                                            </v-select>
+                                                        </td>
+                                                        <td>
+                                                            {{ item.value }}
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel
+                    </a>
+                    <button type="button" @click="store" :disabled="loader" class="btn btn-primary btn-sm" tabindex="0">
+                        <i class="fa fa-save"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "foc_create",
+    data() {
+        return {
+            today_date: new Date(),
+            loader: true,
+            buyer: null,
+            unit: null,
+            supplier: null,
+            items: null,
+            uom: null,
+            article: [],
+            contract: [],
+            color: null,
+            inputField: {
+                buyer: null,
+                supplier: null,
+                unit: null,
+                stl_no: "",
+                contract_no: "",
+                contract_source: null,
+                courier_no: null,
+                contract_id: null,
+                items: [{
+                    item_id: null,
+                    color_id: null,
+                    article_id: null,
+                    unit_price: null,
+                    qty: null,
+                    uom_id: null,
+                    value: null,
+                    description: null,
+                }],
+            },
+
+            selected: {},
+            suggestions: [],
+            exist_sales_contract: true,
+        };
+    },
+
+
+    mounted() {
+    },
+    created() {
+        axios
+            .get("/merch/foc-tracking/create")
+            .then((response) => {
+                if (response.data.type === "success") {
+                    this.buyer = Object.values(response.data.buyer);
+                    this.unit = Object.values(response.data.unit);
+                    this.supplier = Object.values(response.data.supplier);
+                    this.items = Object.values(response.data.items);
+                    this.uom = Object.values(response.data.uom);
+                    this.color = Object.values(response.data.color);
+                    this.loader = false;
+                }
+            });
+    },
+    computed: {
+        filteredOptions() {
+            return [
+                {
+                    data: this.suggestions.filter(option => {
+                        return option.stl_no.toLowerCase().indexOf(this.inputField.stl_no.toLowerCase()) > -1;
+                    })
+                }
+            ];
+        }
+    },
+    methods: {
+        clickHandler(item) {
+            // event fired when clicking on the input
+        },
+        onSelected(item) {
+            this.selected = item.item;
+            this.inputField.stl_no = item.item.stl_no;
+        },
+        onInputChange(text) {
+            // event fired when the input changes
+        },
+        /**
+         * This is what the <input/> value is set to when you are selecting a suggestion.
+         */
+        getSuggestionValue(suggestion) {
+            return suggestion.item.stl_no;
+        },
+        focusMe(e) {
+            // console.log(e) 
+            // FocusEvent
+        },
+        onChangeBuyer() {
+            this.inputField.contract_no = "";
+            this.inputField.contract_source = null;
+            this.inputField.stl_no = "";
+            this.selected = {};
+            this.suggestions = [];
+            this.exist_sales_contract = true;
+            this.inputField.contract_id = null;
+            this.contract = [];
+            if (this.inputField.buyer) {
+                axios.get("/merch/foc-tracking-get-style", { params: { buyer_id: this.inputField.buyer } })
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.suggestions = Object.values(response.data.style);
+                        }
+                    });
+                this.getSalesContractInfo();
+            }
+        },
+        onChangeUnit() {
+            this.inputField.contract_no = "";
+            this.inputField.contract_source = null;
+            this.exist_sales_contract = true;
+            this.inputField.contract_id = null;
+            this.contract = [];
+            if (this.inputField.unit) {
+                this.getSalesContractInfo();
+            }
+        },
+        onChangeSupplier() {
+            Object.values(this.inputField.items).forEach(val => {
+                val.article_id = null;
+            });
+            if (this.inputField.supplier) {
+                axios.get("/merch/foc-tracking-get-article", { params: { supplier_id: this.inputField.supplier } })
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.article = Object.values(response.data.article);
+                        }
+                    });
+            }
+        },
+        async getSalesContractInfo() {
+            if (this.inputField.buyer && this.inputField.unit) {
+                await axios.get("/merch/foc-tracking-get-sales-contract", { params: { buyer_id: this.inputField.buyer, unit_id: this.inputField.unit } })
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.contract = Object.values(response.data.sales_contract);
+                            if (Object.values(response.data.sales_contract).length == 0) {
+                                $.notify("There is no existing sale agreement for this unit and the buyer!", "error");
+                                // this.inputField.contract_no = "";
+                                // this.exist_sales_contract = false;
+                            } 
+                            // else {
+                            //     this.exist_sales_contract = true;
+                            //     this.inputField.contract_no = response.data.sales_contract.lc_contract_no;
+                            // }
+                        }
+                    });
+            }
+
+        },
+        onChangeContractSource() {
+            this.inputField.contract_no = "";
+            if (this.inputField.contract_source == 'In House') {
+                this.buyer.forEach(val => {
+                    if (val.b_id == this.inputField.buyer) {
+                        this.inputField.contract_no += val.b_shortname + '/';
+                    }
+                });
+                this.unit.forEach(val => {
+                    if (val.hr_unit_id == this.inputField.unit) {
+                        this.inputField.contract_no += val.hr_unit_short_name + '/';
+                    }
+                });
+                this.inputField.contract_no += (this.today_date.getMonth() + 1).toString().padStart(2, "0") + '/' + this.today_date.getFullYear();
+            }
+        },
+        addItemRow() {
+            this.inputField.items.push({
+                item_id: null,
+                color_id: null,
+                article_id: null,
+                unit_price: null,
+                qty: null,
+                uom_id: null,
+                value: null,
+                description: null,
+            });
+        },
+        removeItemRow(index) {
+            this.inputField.items.splice(index, 1);
+        },
+        itemSet(item) {
+            let item_mcat_id = null;
+            this.items.forEach(val => {
+                if (val.id == item.item_id) {
+                    item_mcat_id = val.mcat_id;
+                }
+            });
+            if (item_mcat_id == '1') {
+                this.uom.forEach(val => {
+                    if (val.measurement_short_name == 'yd.') {
+                        item.uom_id = val.id;
+                    }
+                });
+            } else {
+                this.uom.forEach(val => {
+                    if (val.measurement_short_name == 'pcs.') {
+                        item.uom_id = val.id;
+                    }
+                });
+            }
+        },
+        calculateItemValue(item) {
+            item.value = (parseFloat(item.unit_price) * parseFloat(item.qty)).toFixed(2);
+        },
+        store(e) {
+            if (!this.inputField.buyer) {
+                $.notify("Buyer is required!", "error");
+            } else if (!this.inputField.supplier) {
+                $.notify("Supplier is required!", "error");
+            } else if (this.inputField.stl_no == null || this.inputField.stl_no == "" || this.inputField.stl_no.trim().length == "") {
+                $.notify("Style No. is required!", "error");
+            } else if (!this.inputField.unit) {
+                $.notify("Unit is required!", "error");
+            } else if (!this.inputField.contract_id) {
+                $.notify("Contract is required!", "error");
+            } 
+            // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
+            //     $.notify("Contract No. is required!", "error");
+            // } 
+            else if (Object.values(this.inputField.items).length == 0) {
+                $.notify("Please select At least one Item!", "error");
+            } else {
+                e.preventDefault();
+                axios
+                    .post("/merch/foc-tracking", this.inputField)
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href = window.location.origin + "/merch/foc-tracking";
+                            }, 500);
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+            }
+        }
+    },
+};
+</script>
+
+<style scoped>
+.bt-1 {
+    border-top: 1px solid #000;
+    width: 137px !important;
+}
+
+.fixed-a4-height table.table-bordered>tbody>tr>td {
+    border: 1px solid #000;
+}
+
+.bb-2 {
+    border-bottom: 2px solid #000;
+}
+
+.bb-1 {
+    border-bottom: 1px solid #000;
+    font-size: 9pt !important;
+}
+
+.bb-2 p {
+    margin-left: 10px !important;
+    font-family: "Z003";
+    font-size: 20px !important;
+}
+
+.br-2 {
+    border-right: 3px solid #000;
+    margin-top: 5px;
+}
+
+.fixed-a4-height {
+    height: 800px !important;
+    min-height: 800px !important;
+}
+
+.modal-footer {
+    position: sticky;
+    bottom: 0;
+    background-color: inherit;
+    /* [1] */
+    z-index: 1055;
+    /* [2] */
+}
+
+span {
+    font-size: 12px;
+}
+
+.demo {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+input {
+    /* width: 260px; */
+    padding: 0.5rem;
+}
+
+ul {
+    width: 100%;
+    color: rgba(30, 39, 46, 1.0);
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0 .5rem 0;
+}
+
+li {
+    margin: 0 0 0 0;
+    border-radius: 5px;
+    padding: 0.75rem 0 0.75rem 0.75rem;
+    display: flex;
+    align-items: center;
+}
+
+li:hover {
+    cursor: pointer;
+}
+
+.autosuggest-container {
+    display: flex;
+    justify-content: center;
+    width: 280px;
+}
+
+#autosuggest {
+    width: 100%;
+    display: block;
+}
+
+.autosuggest__results-item--highlighted {
+    background-color: rgba(51, 217, 178, 0.2);
+}
+</style>

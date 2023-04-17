@@ -22,7 +22,7 @@ class RTGSController extends Controller
 
     public function index()
     {
-        $data['banks']        = DB::table('bank')->select('bank_name','id')->get();
+        $data['banks']        = DB::table('bank')->select('bank_name','id')->where('status',1)->get();
         $data['current_date'] = date('Y-m-d');
         return view('commercial.bank.rtgs', compact('data'));
     }
@@ -123,22 +123,28 @@ class RTGSController extends Controller
                 ->leftJoin('mbmcomm.rtgs_child_ref as ref','i.rtgs_child_ref_id','ref.id')
                 ->leftJoin('mbmcomm.export_master as e','i.export_master_id','e.id')
                 ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
+                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
                 ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->select('f.id as file_id','f.file_no', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                ->select('f.id as file_id','f.file_no', DB::raw("COALESCE(byr.b_shortname,buyer.b_shortname) as buyer"),'s.lc_contract_no as sc_no',
                 'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount','ref.id','ref.swift_ref','ref.total_amount')
                 ->where('i.rtgs_master_id',$id)
                 ->get();
                 $rtgs_export_ids = collect($rtgs_ref_child)->pluck('export_master_id')->all();
                 $data['invoices'] = DB::table('mbmcomm.export_master as e')
                 ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
+                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
                 ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->select('f.id as file_id','f.file_no', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                ->select('f.id as file_id','f.file_no', DB::raw("COALESCE(byr.b_shortname,buyer.b_shortname) as buyer"),'s.lc_contract_no as sc_no',
                 'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount')
-                ->where('s.lc_open_bank_id',$rtgs_master->from_bank_id)
+                ->where('s.lc_open_bank_id',$rtgs_master->to_bank_id)
                 ->where(function($q) use ($rtgs_export_ids){
                     $q->where('e.rtgs_status','<>','1')->orWhereIn('e.id',$rtgs_export_ids);
                 })
@@ -183,13 +189,22 @@ class RTGSController extends Controller
                 $rtgs_ref_child = DB::table('mbmcomm.rtgs_child_ref_invoice as i')
                 ->leftJoin('mbmcomm.rtgs_child_ref as ref','i.rtgs_child_ref_id','ref.id')
                 ->leftJoin('mbmcomm.export_master as e','i.export_master_id','e.id')
+                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+
                 ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                ->leftJoin('bank_branch as lbb', 's.lc_bank_branch_id', '=', 'lbb.id')
-                ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
                 ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
                 ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->select('f.id as file_id','f.file_no','s.hr_unit_id', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
-                'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount','ref.id','ref.swift_ref','ref.total_amount','lbb.branch_name', 'lbb.address as bank_branch_address')
+                ->leftJoin('bank_branch as lbb', 's.lc_bank_branch_id', '=', 'lbb.id')
+
+                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
+                ->select('f.id as file_id','f.file_no','f.hr_unit as hr_unit_id', DB::raw("COALESCE(byr.b_shortname,buyer.b_shortname) as buyer"),'e.elc_no as sc_no',
+                'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount','ref.id','ref.swift_ref','ref.total_amount',
+                DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as branch_name"),
+                DB::raw("COALESCE(lbb.address,leanbb.address) as bank_branch_address"))
                 ->where('i.rtgs_master_id',$id)
                 ->get();
 
@@ -229,13 +244,20 @@ class RTGSController extends Controller
     public function bank_invoice_list(int $bank_id)
     {
         $invoices = DB::table('mbmcomm.export_master as e')
+        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+
         ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-        ->leftJoin('cm_file as f', 's.file_no_id', '=', 'f.id')
         ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-        ->select('f.id as file_id','f.file_no', 'byr.b_shortname as buyer','s.lc_contract_no as sc_no',
+
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+
+        ->select('f.id as file_id','f.file_no',DB::raw("COALESCE(byr.b_shortname,buyer.b_shortname) as buyer"), 'e.elc_no as sc_no',
         'e.id as export_master_id','e.invoice_no','e.exp_no', 'e.total_invoice_value as amount')
-        ->where([['s.lc_open_bank_id',$bank_id],['e.rtgs_status','<>','1']])
+        ->where('e.rtgs_status','<>','1')
+        ->whereRaw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) = ?",[$bank_id])
         ->orderByDesc('f.file_no')
         ->orderByDesc('e.id')
         ->get();

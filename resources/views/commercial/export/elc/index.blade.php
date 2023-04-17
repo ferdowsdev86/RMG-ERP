@@ -10,10 +10,10 @@
                     <i class="ace-icon fa fa-home home-icon"></i>
                     <a href="#"> Commercial </a>
                 </li>
-                <li class="active">Contract PI </li>
+                <li class="active">ELC List </li>
             </ul>
         </div>
-        <export-contract-pi :attributes="{{ json_encode($data) }}" />
+        <export-elc :attributes="{{ json_encode($data) }}" />
     </div>
 </div>
 @endsection

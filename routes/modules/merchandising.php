@@ -805,6 +805,18 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 *--------------------------------------------------------------
 */
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::group([ 'namespace' => 'Foc'], function () {
+        Route::resource('/foc-tracking', 'FocTrackingController');
+        Route::get('/foc-tracking-get-style', 'FocTrackingController@get_style');
+        Route::get('/foc-tracking-get-article', 'FocTrackingController@get_article');
+        Route::get('/foc-tracking-get-sales-contract', 'FocTrackingController@get_sales_contract');
+    });
+    Route::group([ 'namespace' => 'OthersOrder'], function () {
+        Route::resource('/others-order', 'OthersOrderController');
+        Route::get('/others-order-get-style', 'OthersOrderController@get_style');
+        Route::get('/others-order-get-article', 'OthersOrderController@get_article');
+        Route::get('/others-order-get-sales-contract', 'OthersOrderController@get_sales_contract');
+    });
     Route::resource('order-tracking', 'OrderTrackingController');
     Route::get('order-tracking-get-item', 'OrderTrackingController@getItem');
     Route::post('order-tracking-sent-commercial', 'OrderTrackingController@sendComm');

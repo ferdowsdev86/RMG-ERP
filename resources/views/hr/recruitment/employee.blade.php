@@ -930,20 +930,34 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">Current Salary</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_current_salary }} </span>
+															
+																@if($incrementStatus)
+															          <span> {{ $info->ben_current_salary }} </span>	
+																@else
+																<span> ... </span>
+																@endif
 															</div>
 														</div>
 
 														<div class="profile-info-row">
 															<div class="profile-info-name">Basic Salary</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_basic }} </span>
+																@if($incrementStatus)
+															         <span> {{ $info->ben_basic }} </span>	
+																@else
+																<span> ... </span>
+																@endif
 															</div>
 														</div>
 														<div class="profile-info-row">
 															<div class="profile-info-name">House Rent</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_house_rent }} </span>
+																@if($incrementStatus)
+															        <span> {{ $info->ben_house_rent }} </span>
+																@else
+																<span> ... </span>
+																@endif
+																
 															</div>
 														</div>
 
@@ -984,21 +998,34 @@ table th {
 														<div class="profile-info-row">
 															<div class="profile-info-name">Cash Amount</div>
 															<div class="profile-info-value">
-																<span> {{ bn_money($info->ben_cash_amount) }} </span>
+																@if($incrementStatus)
+															           <span> {{ bn_money($info->ben_cash_amount) }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 														
 														<div class="profile-info-row">
 															<div class="profile-info-name">Bank Amount</div>
 															<div class="profile-info-value">
-																<span> {{ bn_money($info->ben_bank_amount) }} </span>
+																@if($incrementStatus)
+															          <span> {{ bn_money($info->ben_bank_amount) }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 
 														<div class="profile-info-row">
 															<div class="profile-info-name">TDS Amount</div>
 															<div class="profile-info-value">
-																<span> {{ $info->ben_bank_amount > 0?$info->ben_tds_amount:'N/A' }} </span>
+																
+																@if($incrementStatus)
+															         <span> {{ $info->ben_bank_amount > 0?$info->ben_tds_amount:'N/A' }} </span>	
+																@else
+																	<span> ... </span>
+																@endif
 															</div>
 														</div>
 														<div class="profile-info-row">
@@ -1157,25 +1184,53 @@ table th {
 								                                    	@foreach($increments as $increment)
 									                                    <tr>
 									                                        <td >
-									                                        <?php
-																				$amount = $increment->current_salary;
-									                                         	if ($increment->amount_type==2)
-									                                         	{
-									                                         		$incrementAmount = ($increment->current_salary/100)*$increment->increment_amount;
-									                                         	} 
-									                                         	else
-									                                         	{
-									                                         		$incrementAmount = $increment->increment_amount;
-									                                         	}
-									                                         	echo $amount+$incrementAmount;
+													@if($increment->incrementShow)
+													
+													 <?php	
+													$amount = $increment->current_salary;
+													if ($increment->amount_type==2)
+													{
+														$incrementAmount = ($increment->current_salary/100)*$increment->increment_amount;
+													} 
+													else
+													{
+														$incrementAmount = $increment->increment_amount;
+													}
+													echo $amount+$incrementAmount;
 								                                         	?>
+													@else
+												          ...
+													@endif
+									                                       
 									                                         </td>
+
 									                                        <td >
 								                                        	{{ $increment->current_salary }}
 									                                        </td>
-									                                        <td ><?php if($increment->amount_type==1) echo $increment->increment_amount; else echo $increment->increment_amount. " %"; ?></td>
-									                                        <td >{{ date("d-M-Y",strtotime($increment->eligible_date)) }}</td>
-									                                        <td >{{ date("d-M-Y",strtotime($increment->effective_date)) }}</td>
+									                                        <td >
+                                                                                                                                  @if($increment->incrementShow)
+													<?php 
+													if($increment->amount_type==1) echo $increment->increment_amount; else echo $increment->increment_amount. " %"; 
+													?>
+													@else
+												          ...
+													@endif
+													</td>
+									                                        <td >
+													@if($increment->incrementShow)
+													{{ date("d-M-Y",strtotime($increment->eligible_date)) }}
+													@else
+												          ...
+													@endif
+													
+													</td>
+									                                        <td >
+													@if($increment->incrementShow)
+													{{ date("d-M-Y",strtotime($increment->effective_date)) }}
+													@else
+												          ...
+													@endif
+													</td>
 									                                    </tr> 
 									                                    @endforeach
 									                                    

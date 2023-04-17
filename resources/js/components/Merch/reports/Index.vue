@@ -1326,6 +1326,7 @@ export default {
                     { sl: 10, name: "pi_qty" },
                     { sl: 11, name: "pi_value" },
                     { sl: 12, name: "garments_qty" },
+                    { sl: 13, name: "uom" },
                 ];
             } else if (this.fields.report_type === "shipment_schedule") {
                 this.brandSection = true;

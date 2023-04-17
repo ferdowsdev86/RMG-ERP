@@ -25,6 +25,41 @@
         margin-right: 5px;
     }
 
+  .table-scroll {
+  position: relative;
+  width:100%;
+  z-index: 1;
+  margin: auto;
+  overflow: auto;
+  height: 400px;
+}
+.table-scroll table {
+  width: 100%;
+  min-width: 1280px;
+  margin: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table-scroll thead th {
+  background-color: #fff; /* [1] */
+  
+
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+/* safari and ios need the tfoot itself to be position:sticky also */
+.table-scroll tfoot,
+.table-scroll tfoot th,
+.table-scroll tfoot td {
+  position: -webkit-sticky;
+  position: sticky;
+  bottom: 0;
+  background-color: #fff; /* [1] */
+  z-index: 1055;
+}
 
 </style>
 @endpush
@@ -304,9 +339,14 @@
                                     @foreach ($amendDataValue as $key1 => $order)
 
                                       <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == array_key_last($amendDataValue) ? ' in active' : '' }}">
-                                        <div class="col-sm-12 table-responsive p-0">
-                                          <table class="table table-bordered table-striped">
-                                              <thead>
+                                        <div class="col-sm-12 table-responsive p-0 table-scroll" id="table-scroll">
+                                          <table class="table table-bordered table-striped main-table" id="main-table">
+                                            <?php 
+                                            $amend_qty=0; $amend_order_val=0;
+                                            
+                                             ?>
+                                            </thead>
+                                            <thead>
                                                       <tr>
                                                         <th class="text-center" width="15%">Order Number</th>
                                                         <th class="text-center" width="15%">Style</th>
@@ -325,7 +365,7 @@
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
-                                                <?php $amend_qty=0; $amend_order_val=0; ?>
+                                                
                                                       @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="10%">{{$data->order_no??''}}</td>
@@ -364,14 +404,16 @@
 
                                                   <tfoot>
                                                     @if ($sales['mr_buyer_b_id'] == 68)
-                                                      <th width="20%" class="text-right" colspan="6" ><b>Total :</b></th>
-                                                      <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%" colspan="3">{{$amend_order_val}}</th>
-                                                    @else
-                                                      <th width="20%" class="text-right" colspan="3" ><b>Total :</b></th>
-                                                      <th class="text-center" >{{$amend_qty}}</th>
-                                                      <th class="text-center" width="20%" colspan="3">{{$amend_order_val}}</th>
-                                                    @endif
+                                                    <th width="20%" class="text-right" colspan="2" ><b>Total Qty:</b></th>
+                                                    <th class="text-left" colspan="3" >{{$amend_qty}}</th>
+                                                    <th width="20%" class="text-right" colspan="2" ><b>Total Value:</b></th>
+                                                    <th class="text-left" width="20%" colspan="3">{{$amend_order_val}}</th>
+                                                  @else
+                                                    <th width="20%" class="text-right" colspan="3" ><b>Total Qty:</b></th>
+                                                    <th class="text-left" >{{$amend_qty}}</th>
+                                                    <th width="20%" class="text-right"  ><b>Total Value:</b></th>
+                                                    <th class="text-left" width="20%" colspan="3">{{$amend_order_val}}</th>
+                                                  @endif
 
 
                                                   </tfoot>

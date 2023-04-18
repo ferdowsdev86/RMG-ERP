@@ -38,23 +38,23 @@ class BillOfLadingExport extends DefaultValueBinder implements FromView, WithHea
     {
         $export = $this->data;
         // dd($export);
-        $total_carton = 0;
-        $total_po_qty = 0;
-        $total_weight = 0;
-        $total_cbm = 0;
+        // $total_carton = 0;
+        // $total_po_qty = 0;
+        // $total_weight = 0;
+        // $total_cbm = 0;
 
 
-        for ($i = 0; $i < sizeof($export['export']->po_info); $i++) {
-            $total_carton += $export['export']->po_info[$i]->carton_qty;
-            $total_po_qty += $export['export']->po_info[$i]->inv_qty;
-            $total_weight += $export['export']->po_info[$i]->gross_weight;
-            $total_cbm += $export['export']->po_info[$i]->cbm;
-        }
-        $export['export']->total_carton = $total_carton;
-        $export['export']->total_po_qty = $total_po_qty;
-        $export['export']->total_weight = $total_weight;
-        $export['export']->total_cbm = $total_cbm;
-        $export['export']->exp_no = strval($export['export']->exp_no);
+        // for ($i = 0; $i < sizeof($export['export']->po_info); $i++) {
+        //     $total_carton += $export['export']->po_info[$i]->carton_qty;
+        //     $total_po_qty += $export['export']->po_info[$i]->inv_qty;
+        //     $total_weight += $export['export']->po_info[$i]->gross_weight;
+        //     $total_cbm += $export['export']->po_info[$i]->cbm;
+        // }
+        // $export['export']->total_carton = $total_carton;
+        // $export['export']->total_po_qty = $total_po_qty;
+        // $export['export']->total_weight = $total_weight;
+        // $export['export']->total_cbm = $total_cbm;
+        // $export['export']->exp_no = strval($export['export']->exp_no);
 
         return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
     }

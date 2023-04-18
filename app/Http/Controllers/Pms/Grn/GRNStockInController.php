@@ -413,100 +413,102 @@ class GRNStockInController extends Controller
 
     public function runLedgerQueries($ids, $grn)
     {
-
-        $purchase = DB::table('pms.purchase_orders as p')
-        ->leftJoin('pms.cost_centres as c','p.cost_centre_id','c.id')
-        ->leftJoin('pms.quotations as q','p.quotation_id','q.id')
-        ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
-        ->leftJoin('hr_unit as u','p.hr_unit_id','u.hr_unit_id')
-        ->leftJoin('hr_department as d','c.hr_department_id','d.hr_department_id')
-        ->select('p.reference_no as po_no','c.code as cost_center_code','u.hr_unit_short_name as unit','d.hr_department_name','s.name as supplier_name','s.code as supplier_code')
-        ->where('p.id',$grn->purchase_order_id)
-        ->first();
-
-        $requisitions = DB::table('pms.requisition_items as ri')
-        ->leftJoin('pms.requisitions as r','ri.requisition_id','r.id')
-        ->leftJoin('pms.purchase_order_requisitions as por','r.id','por.requisition_id')
-        ->leftJoin('pms.products as p','ri.product_id','p.id')
-        ->leftJoin('pms.product_units as pu','p.product_unit_id','pu.id')
-        ->select('r.reference_no as indent_no','ri.requisition_qty','p.sku as item_code','p.name as item_name','pu.unit_name','ri.product_id')
-        ->where('por.purchase_order_id',$grn->purchase_order_id)
-        ->get()->groupBy('product_id');
-
-        $stockIns = GoodsReceivedItemStockIn::with(['relGoodsReceivedItems','relWarehouse','relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute'])->whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
-
-        $items = [];
-        $oracle_items = [];
-        if(isset($stockIns[0])){
-            foreach($stockIns as $key => $item){
-
-                $account_code = DB::table('pms.chart_of_accounts')->where('id',((isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account'])))->value('code');
-                $oracle_items[] = [
-                    'grn_id' => $grn->id,
-                    'unit' => $item->relWarehouse->name == 'CEIL' ? 'CEG' : $item->relWarehouse->name,
-                    'indent_no' => isset($requisitions[$item->relGoodsReceivedItems->product_id]) ? $requisitions[$item->relGoodsReceivedItems->product_id][0]->indent_no : '',
-                    'item_name' => (isset($item->relGoodsReceivedItems->relProduct->name)?$item->relGoodsReceivedItems->relProduct->name:'').' '.getProductAttributesFaster($item->relGoodsReceivedItems->relProduct),
-                    'indent_quantity' => isset($requisitions[$item->relGoodsReceivedItems->product_id]) ? $requisitions[$item->relGoodsReceivedItems->product_id][0]->requisition_qty : '',
-                    'qty_unit' => isset($requisitions[$item->relGoodsReceivedItems->product_id]) ? $requisitions[$item->relGoodsReceivedItems->product_id][0]->unit_name : '',
-                    'receive_quantity' => $item->received_qty,
-                    'supplier' => $purchase->supplier_name,
-                    'challan_number' => $grn->challan,
-                    'challan_date' => $grn->received_date,
-                    'grn' => $grn->grn_reference_no,
-                    'input_date' => date('Y-m-d'),
-                    'entry_by' => auth()->user()->name,
-                    'purchase_order_number' => $purchase->po_no,
-                    'purchase_order_master_id' => $grn->purchase_order_id,
-                    'ap_status' => 'A',
-                    'po_rate' => $item->unit_amount,
-                    'po_amount' => $item->total_amount,
-                    'item_code' => isset($requisitions[$item->relGoodsReceivedItems->product_id]) ? $requisitions[$item->relGoodsReceivedItems->product_id][0]->item_code : '',
-                    'head_code' => $account_code,
-                    'item_type' => 'PARCH',
-                    'cost_center_code' => $purchase->cost_center_code,
-                    'bill_date' => '',
-                    'bill_number' => '',
-                    'department_name' => $purchase->hr_department_name,
-                    'supplier_code' => $purchase->supplier_code,
-                ];
-
-                array_push($items, [
-                    'cost_centre_id' => 2,
-                    'chart_of_account_id' => (isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account']),
-                    'debit' => $item->total_amount-$item->discount,
-                    'credit' => 0,
-                    'narration' => 'GRN :: Inventory Debit',
-                ]);
-
-                array_push($items, [
-                    'cost_centre_id' => 2,
-                    // 'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
-                    'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                    'debit' => 0,
-                    'credit' => $item->total_amount,
-                    'narration' => 'GRN :: GR/IR Credit',
-                ]);
-
-                // array_push($items, [
-                //     'cost_centre_id' => 2,
-                //     'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id : accountDefaultSettings()['supplier_payable_discount_account']),
-                //     'debit' => $item->discount,
-                //     'credit' => 0,
-                //     'narration' => 'GRN :: Supplier Discount Payable Debit',
-                // ]);
-            }
-        }
         try {
+            $product_units = DB::table("pms.product_units")->pluck('unit_name','id');
+            $cost_centers = DB::table("pms.cost_centres")->pluck('code','id');
+            $hr_departments = DB::table("hr_department")->pluck('hr_department_name','hr_department_id');
+            $stockIns = GoodsReceivedItemStockIn::with(['relGoodsReceivedItems','relWarehouse','relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute'])->whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
+
+            $items = [];
+            $oracle_items = [];
+            if(isset($stockIns[0])){
+                foreach($stockIns as $key => $item){
+
+
+                    $requisitions = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->purchaseOrderRequisitions;
+
+                    $account_code = DB::table('pms.chart_of_accounts')->where('id',((isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account'])))->value('code');
+                    if(collect($requisitions)->count() > 0)
+                    {
+                        foreach ($requisitions as $requisition) {
+
+                            $department_id = $requisition->requisition->relUsersList->employee->as_department_id;
+
+                            $requisition_data = $requisition->requisition;
+
+                            $requisition_item = collect($requisition->requisition->requisitionItems)->where('product_id',$item->relGoodsReceivedItems->product_id)->first();
+                            if(!empty($requisition_item) && $requisition_item->qc_qty > 0){
+                                $oracle_items[] = [
+                                    'grn_id' => $grn->id,
+                                    'unit' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->unit->hr_unit_short_name == 'CEIL' ? 'CEG' : $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->unit->hr_unit_short_name,
+                                    'indent_no' => $requisition_data->reference_no,
+                                    'item_name' => (isset($item->relGoodsReceivedItems->relProduct->name)?$item->relGoodsReceivedItems->relProduct->name:'').' '.getProductAttributesFaster($item->relGoodsReceivedItems->relProduct),
+                                    'indent_quantity' => $requisition_item->purchase_qty ?? 0,
+                                    'qty_unit' => isset($requisition_item->product) ? (isset($product_units[$requisition_item->product->product_unit_id]) ? $product_units[$requisition_item->product->product_unit_id] : '') : '',
+                                    'receive_quantity' => $requisition_item->qc_qty ?? 0,
+                                    'supplier' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->relQuotation->relSuppliers->name,
+                                    'challan_number' => $grn->challan,
+                                    'challan_date' => $grn->received_date,
+                                    'grn' => $grn->grn_reference_no,
+                                    'input_date' => date('Y-m-d'),
+                                    'entry_by' => auth()->user()->name,
+                                    'purchase_order_number' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->reference_no,
+                                    'purchase_order_master_id' => $grn->purchase_order_id,
+                                    'ap_status' => 'A',
+                                    'po_rate' => $item->unit_amount,
+                                    'po_amount' => $item->total_amount,
+                                    'item_code' => $requisition_item->product->sku ?? '',
+                                    'head_code' => $account_code,
+                                    'item_type' => 'PARCH',
+                                    'cost_center_code' => isset($cost_centers[$item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id]) ? $cost_centers[$item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id] : '',
+                                    'bill_date' => '',
+                                    'bill_number' => '',
+                                    'department_name' => isset($hr_departments[$department_id]) ? $hr_departments[$department_id] : '',
+                                    'supplier_code' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->relQuotation->relSuppliers->code,
+                                ];
+                            }
+                        }
+                    }
+
+                    array_push($items, [
+                        'cost_centre_id' => 2,
+                        'chart_of_account_id' => (isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account']),
+                        'debit' => $item->total_amount-$item->discount,
+                        'credit' => 0,
+                        'narration' => 'GRN :: Inventory Debit',
+                    ]);
+
+                    array_push($items, [
+                        'cost_centre_id' => 2,
+                        // 'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                        'debit' => 0,
+                        'credit' => $item->total_amount,
+                        'narration' => 'GRN :: GR/IR Credit',
+                    ]);
+
+                    // array_push($items, [
+                    //     'cost_centre_id' => 2,
+                    //     'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id : accountDefaultSettings()['supplier_payable_discount_account']),
+                    //     'debit' => $item->discount,
+                    //     'credit' => 0,
+                    //     'narration' => 'GRN :: Supplier Discount Payable Debit',
+                    // ]);
+                }
+            }
+
+            // dd($oracle_items);
             $oracleDB = oracle_db();
             foreach ($oracle_items as $value) {
 
                 $oracleDB->table('purhase_payable_erp')->insert($value);
             }
+            return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id);
         } catch (\Throwable $th) {
            dd($th->getMessage());
         }
 
-        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id);
+
     }
 
     public function grnSlip($id)

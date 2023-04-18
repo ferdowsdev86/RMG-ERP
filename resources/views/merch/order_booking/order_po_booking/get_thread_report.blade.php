@@ -132,7 +132,9 @@
                 <td>{{ $total_booking_qty_master }}</td>
                 <td></td>
                 <td></td>
+                @if ($buyer_id == 68)
                 <td></td>
+                @endif
 
             </tr>
 

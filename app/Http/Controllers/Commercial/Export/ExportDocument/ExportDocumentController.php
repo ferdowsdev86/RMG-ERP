@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Commercial\BillOfLadingExport;
+use App\Exports\Commercial\BillOfLadingDsvExport;
 
 class ExportDocumentController extends Controller
 {
@@ -19,23 +20,29 @@ class ExportDocumentController extends Controller
     public function index()
     {
         $data['export'] = DB::table('mbmcomm.export_master as e')
-        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
-        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
-        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
-        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
-        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
-        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
-        DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
-        DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
-        ->orderByDesc('e.id')
-        ->get();
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+            ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+            ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            ->select(
+                'e.*',
+                'f.file_no',
+                'f.id as file_id',
+                DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+                DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+                DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+                DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+                DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),
+                'c.cnt_name'
+            )
+            ->orderByDesc('e.id')
+            ->get();
 
         $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
         return view('commercial.export.export_document.index', compact('data'));
@@ -204,9 +211,9 @@ class ExportDocumentController extends Controller
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
 
-            ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
-            ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
+                ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
+                ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
                 ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
 
                 ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
@@ -283,15 +290,15 @@ class ExportDocumentController extends Controller
                 ->first();
             $data['export']->custom_code = DB::table('mr_port')->where('port_name', $data['export']->port_of_loading)->first()->custom_code ?? null;
             $notify_party = DB::table('mr_buyer_notify_parties as a')
-            ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
-            ->leftJoin('mr_country as c', 'a.country_id', '=', 'c.cnt_id')
-            ->select(
-                'a.name',
-                'a.contact_no',
-                'a.address',
-                'b.b_name',
-                'c.cnt_name'
-            )
+                ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
+                ->leftJoin('mr_country as c', 'a.country_id', '=', 'c.cnt_id')
+                ->select(
+                    'a.name',
+                    'a.contact_no',
+                    'a.address',
+                    'b.b_name',
+                    'c.cnt_name'
+                )
                 ->where('id', $data['export']->notify_party_id)
                 ->get();
             $data['export']->notify_party = $notify_party;
@@ -300,21 +307,21 @@ class ExportDocumentController extends Controller
 
             $also_notify_party = DB::table('mr_notify_party_contacts as a')
 
-            ->select(
-                'a.name',
-                'a.contact_no',
-                'a.address',
+                ->select(
+                    'a.name',
+                    'a.contact_no',
+                    'a.address',
 
-            )
+                )
                 ->whereIn('id', $also_notify_id)
                 ->get();
             $data['export']->also_notify_party = $also_notify_party;
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
-            ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
-            ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
-            ->leftJoin('mbmcomm.garment_hs_code as e', 'a.hs_code_id', '=', 'e.id')
+                ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+                ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+                ->leftJoin('mbmcomm.garment_hs_code as e', 'a.hs_code_id', '=', 'e.id')
                 ->leftJoin('mr_material_color as f', 'd.clr_id', '=', 'f.clr_id')
                 ->select(
                     'a.carton_qty',
@@ -359,9 +366,9 @@ class ExportDocumentController extends Controller
             }
 
             $export_child_container = DB::table('mbmcomm.export_child_container as a')
-            ->select(
-                'a.*'
-            )
+                ->select(
+                    'a.*'
+                )
                 ->where('a.export_master_id', $id)
                 ->get();
             $data['export']->container_no = implode(',', array_column($export_child_container->all(), 'container_no'));
@@ -372,7 +379,23 @@ class ExportDocumentController extends Controller
             $garment_description = collect($export_po)->pluck('garment_description')->unique();
             $data['export']->garment_description = $garment_description;
 
+            $total_carton = 0;
+            $total_po_qty = 0;
+            $total_weight = 0;
+            $total_cbm = 0;
 
+
+            for ($i = 0; $i < sizeof($data['export']->po_info); $i++) {
+                $total_carton += $data['export']->po_info[$i]->carton_qty;
+                $total_po_qty += $data['export']->po_info[$i]->inv_qty;
+                $total_weight += $data['export']->po_info[$i]->gross_weight;
+                $total_cbm += $data['export']->po_info[$i]->cbm;
+            }
+            $data['export']->total_carton = $total_carton;
+            $data['export']->total_po_qty = $total_po_qty;
+            $data['export']->total_weight = $total_weight;
+            $data['export']->total_cbm = $total_cbm;
+            $data['export']->exp_no = strval($data['export']->exp_no);
 
             $data['type'] = 'success';
             // $export = $data;
@@ -381,6 +404,218 @@ class ExportDocumentController extends Controller
                 $filename .= '.xlsx';
                 // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
                 return Excel::download(new BillOfLadingExport($data), $filename);
+            }
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+    }
+    public function billOfLadingDsv(Request $request, $id)
+    {
+        $data['type'] = 'error';
+        try {
+            $data['export'] = DB::table('mbmcomm.export_master as a')
+
+                ->leftJoin('cm_file as file', 'a.file_id', '=', 'file.id')
+                ->leftJoin('hr_unit as c', 'file.hr_unit', '=', 'c.hr_unit_id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
+                ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
+
+                ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
+                ->leftJoin('mr_buyer as g', 'f.mr_buyer_id', '=', 'g.b_id')
+                ->leftJoin('bank as m', 'b.lc_open_bank_id', '=', 'm.id')
+                ->leftJoin('bank_branch as n', 'b.lc_bank_branch_id', '=', 'n.id')
+
+                ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
+                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                ->leftJoin('bank_branch as leanbb', 'elc.lean_bank_branch_id', '=', 'leanbb.id')
+
+                ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
+                ->leftJoin('mr_port as j', 'a.mr_port_id', '=', 'j.id')
+                ->leftJoin('country_dc_code as k', 'a.country_dccode_id', '=', 'k.id')
+                // ->leftJoin('cm_sales_contract as l', 'a.cm_sales_contract_id', '=', 'l.id')
+
+                ->leftJoin('mbmcomm.cm_warehouse_address as o', 'a.warehouse_address_id', '=', 'o.id')
+                ->leftJoin('mbmcomm.cm_export_delivery_address as ed', 'a.delivery_address_id', '=', 'ed.id')
+                ->leftJoin('mbmcomm.stuffing_location as sl', 'a.staffing_location', '=', 'sl.id')
+                ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
+                ->leftJoin('mbmcomm.setup_inco_term as itm', 'a.inco_term_id', '=', 'itm.id')
+                ->select(
+                    'a.id',
+                    'a.cm_sales_contract_id',
+                    'a.total_invoice_value',
+                    'a.invoice_no',
+                    'a.invoice_date',
+                    'a.exp_no',
+                    'a.exp_date',
+                    'a.shipping_bill_no',
+                    'a.shipping_bill_date',
+                    'a.fabric_description',
+                    'a.garment_description',
+                    'a.fcr_no',
+                    'a.voyage',
+                    'a.mother_vessel',
+                    'a.mother_voyage_no',
+                    'a.feeder_vessel',
+                    'a.feeder_voyage_no',
+                    'a.notify_party_id',
+                    'a.notify_party_contact_id',
+                    'a.ship_mode_id',
+                    'sl.address as staffing_location',
+                    'a.feeder_mode',
+                    'a.vessel_sail',
+                    'ed.delivery_address',
+                    'a.bl_no',
+                    'a.port_of_loading',
+                    'a.forwarder_name',
+                    'a.elc_no as lc_contract_no',
+                    'a.elc_date as contract_issue_date',
+                    'a.lc_type',
+                    'c.hr_unit_name',
+                    'c.hr_unit_address',
+                    'e.ship_company_name',
+                    // 'g.b_name',
+                    // 'g.b_id',
+                    'h.cnt_name',
+                    'f.road',
+                    'f.city',
+                    'f.zip',
+                    'f.address',
+                    'j.port_name',
+                    'k.dc_code',
+                    // 'm.bank_name',
+                    // 'n.address as bank_branch_address',
+                    DB::raw("COALESCE(n.branch_name,leanbb.branch_name) as bank_branch_name"),
+                    DB::raw("COALESCE(n.address,leanbb.address) as bank_branch_address"),
+                    DB::raw("COALESCE(m.bank_name,leanb.bank_name) as bank_name"),
+                    DB::raw("COALESCE(g.b_name,buyer.b_name) as b_name"),
+                    DB::raw("COALESCE(b.mr_buyer_b_id,elc.buyer_id) as b_id"),
+                    'a.warehouse_address_id',
+                    'o.warehouse_address',
+                    'cr.currency_symbol',
+                    'itm.name as incoterm',
+                )
+                ->where('a.id', $id)
+                ->first();
+            $data['export']->custom_code = DB::table('mr_port')->where('port_name', $data['export']->port_of_loading)->first()->custom_code ?? null;
+            $notify_party = DB::table('mr_buyer_notify_parties as a')
+                ->leftJoin('mr_buyer as b', 'a.mr_buyer_id', '=', 'b.b_id')
+                ->leftJoin('mr_country as c', 'a.country_id', '=', 'c.cnt_id')
+                ->select(
+                    'a.name',
+                    'a.contact_no',
+                    'a.address',
+                    'b.b_name',
+                    'c.cnt_name'
+                )
+                ->where('id', $data['export']->notify_party_id)
+                ->get();
+            $data['export']->notify_party = $notify_party;
+
+            $also_notify_id = explode(",", $data['export']->notify_party_contact_id);
+
+            $also_notify_party = DB::table('mr_notify_party_contacts as a')
+
+                ->select(
+                    'a.name',
+                    'a.contact_no',
+                    'a.address',
+
+                )
+                ->whereIn('id', $also_notify_id)
+                ->get();
+            $data['export']->also_notify_party = $also_notify_party;
+
+            $export_po = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+                ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+                ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+                ->leftJoin('mbmcomm.garment_hs_code as e', 'a.hs_code_id', '=', 'e.id')
+                ->leftJoin('mr_material_color as f', 'd.clr_id', '=', 'f.clr_id')
+                ->select(
+                    'a.carton_qty',
+                    'a.po_qty',
+                    'a.inv_qty',
+                    'a.gross_weight',
+                    'a.cbm',
+                    'a.garment_description',
+                    'c.stl_no as material',
+                    'd.po_no',
+                    'd.remarks',
+                    'd.po_type',
+                    'e.hs_code',
+                    'd.clr_id',
+                    'f.clr_name'
+                )
+                ->where('a.export_master_id', $id)
+                ->get();
+            collect($export_po)->map(function ($q) {
+                $q->remarks = $q->po_type == 'ppk' ? $q->remarks : $q->clr_name;
+                return $q;
+            });
+            $data['export']->po_info = $export_po;
+            $hs_code = collect($export_po)
+                ->pluck('hs_code')
+                ->unique()
+                ->toArray();
+            if (count($hs_code) > 1) {
+                $data['export']->hs_code  = $hs_code = implode(", ", $hs_code);
+            } else {
+                $data['export']->hs_code  = $hs_code = implode("", $hs_code);
+            }
+
+            $po_no = collect($export_po)
+                ->pluck('po_no')
+                ->unique()
+                ->toArray();
+            if (count($po_no) > 1) {
+                $data['export']->po_no  = $po_no = implode(", ", $po_no);
+            } else {
+                $data['export']->po_no  = $po_no = implode("", $po_no);
+            }
+
+            $export_child_container = DB::table('mbmcomm.export_child_container as a')
+                ->select(
+                    'a.*'
+                )
+                ->where('a.export_master_id', $id)
+                ->get();
+            $data['export']->container_no = implode(',', array_column($export_child_container->all(), 'container_no'));
+            $data['export']->container_size = implode(',', array_column($export_child_container->all(), 'size'));
+            $data['export']->container_sl = implode(',', array_column($export_child_container->all(), 'container_sl'));
+
+
+            $garment_description =  implode(', ', array_column($export_po->toArray(), 'garment_description'));
+            $data['export']->garment_description = $garment_description;
+
+            $total_carton = 0;
+            $total_po_qty = 0;
+            $total_weight = 0;
+            $total_cbm = 0;
+
+
+            for ($i = 0; $i < sizeof($data['export']->po_info); $i++) {
+                $total_carton += $data['export']->po_info[$i]->carton_qty;
+                $total_po_qty += $data['export']->po_info[$i]->inv_qty;
+                $total_weight += $data['export']->po_info[$i]->gross_weight;
+                $total_cbm += $data['export']->po_info[$i]->cbm;
+            }
+            $data['export']->total_carton = $total_carton;
+            $data['export']->total_po_qty = $total_po_qty;
+            $data['export']->total_weight = $total_weight;
+            $data['export']->total_cbm = $total_cbm;
+            $data['export']->exp_no = strval($data['export']->exp_no);
+            $data['export']->style_no = implode(', ', array_column($export_po->toArray(), 'material'));
+
+            $data['type'] = 'success';
+            // $export = $data;
+            if ($request->export == 'excel') {
+                $filename = 'Bill_of_lading';
+                $filename .= '.xlsx';
+                // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
+                return Excel::download(new BillOfLadingDsvExport($data), $filename);
             }
             return response()->json($data);
         } catch (\Exception $e) {

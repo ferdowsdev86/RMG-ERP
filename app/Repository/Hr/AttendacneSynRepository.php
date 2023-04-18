@@ -150,18 +150,19 @@ class AttendacneSynRepository
     public function hoDataSyn()
     {
         try {
-            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_time')->first()??'';
+            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_id')->first()??'';
             $query = DB::connection('hoface')
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
                 if($getlastSynTime != ''){
-                    $query->where('punch_time', '>=', $getlastSynTime);
+                    $query->where('id', '>=', $getlastSynTime);
                 }
             $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('punch_time', 'asc')->limit(10)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
                 $lastSynTime = '';
+                $lastSynId = '';
                 // $lastSynTime = $lastIndex->entry_at;
                 $chunk = collect($getData)->chunk(5);
 
@@ -175,14 +176,15 @@ class AttendacneSynRepository
                     if($flag == 0){
                         $lastArray = collect($n)->last();
                         $lastSynTime = $lastArray->entry_at??'';
+                        $lastSynId = $lastArray->id??'';
                     }else{
                         $flag = 1;
                     }
                 }
                 
-                if($lastSynTime != ''){
+                if($lastSynId != ''){
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
-                    DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
+                    DB::table('hr_attsyn_setup')->update(['ho_syn_id' => $lastSynId]);
                     // if($getlastSynTime != ''){
                     //     DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
                     // }else{

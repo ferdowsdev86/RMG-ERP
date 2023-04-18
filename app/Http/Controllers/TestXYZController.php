@@ -54,12 +54,13 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
+        
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ifterBillProcess();
+        return $this->mbmBillProcess();
         return "";
     }
 
@@ -755,8 +756,8 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $startDate = date('Y-m-d', strtotime('2023-03-15'));
-        $endDate = date('Y-m-d', strtotime('2023-03-31'));
+        $startDate = date('Y-m-d', strtotime('2023-04-01'));
+        $endDate = date('Y-m-d', strtotime('2023-04-15'));
         $date = date('Y-m-', strtotime($startDate));
         $data = [];
         $insert = [];

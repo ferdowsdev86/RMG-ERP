@@ -29,6 +29,7 @@ Route::group(['prefix' => 'commercial'], function () {
     #--------- Import ------------------ #
     // PI Master_Fabric / Accessories file assign by commercial
     Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
+    Route::get('import/pi/pi_forwarding_list_data', 'Commercial\Import\PI\PiForwardingController@pifowdinglistdata');
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry

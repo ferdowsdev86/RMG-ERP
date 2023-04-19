@@ -19,7 +19,7 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                               
+
                                             </div>
                                         </div>
 
@@ -29,9 +29,7 @@
                                                 <br />
                                                 <p>To,</p>
                                                 <p style="text-transform: uppercase;">{{item[0]?item[0].forwarded_name:''}}</p>
-                                                <p style="text-transform: uppercase;" v-html="item[0].forwarded_address"></p>
-
-                                                <br />
+                                                <p style="text-transform: uppercase;margin-bottom: 10px;" v-html="item[0].forwarded_address"></p>
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -43,9 +41,7 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <br />
-
-                                                <p>
+                                                <p style="margin-top: 10px;">
                                                     Dear Sir, <br />
                                                     This is to certify that we have already received the Full payment against below shipment from c'nee <br />
                                                     <b>{{item[0]?item[0].notify_party_name:''}}</b>
@@ -56,19 +52,19 @@
                                                         Now we are surrender the following original bank endorse B/L and NOC to your office.
                                                     </b>
                                                 </p>
-                                                <table class="table table-bordered subject text-center" style="padding: -0.25rem !important; font-size: 9pt !important;">
+                                                <table class="table table-bordered subject text-center" style="padding: 2px !important; font-size: 8pt !important;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">INV NO.</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">CTNS</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">B/L NO</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">B/L DATE</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">INV NO.</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">CTNS</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">B/L NO</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">B/L DATE</td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">{{inv.invoice_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">{{inv.export_qty}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">{{inv.bl_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important;">{{inv.bl_date}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">{{inv.invoice_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">{{inv.export_qty}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">{{inv.bl_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important;">{{inv.bl_date}}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -88,7 +84,7 @@
                                                 </p>
                                                 <br />
                                                 <br />
-                                                
+
                                                 <p class="bt-1">
                                                     (Authorized Signature)
                                                 </p>

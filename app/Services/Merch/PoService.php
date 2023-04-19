@@ -339,7 +339,6 @@ class PoService
                 // get style no, color code, ex-factory date, country code
                 $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
-
                 if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
                     $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
                 }
@@ -400,9 +399,21 @@ class PoService
             //
             $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
             preg_match_all($regEx, $getRegularInfo, $plannedDates);
-
+            $exFacFlag = 0;
+            if (strpos($page->getText(), 'Purchase Order') !== false) {
+                $removeNewLine = str_replace("\n", '', $page->getText());
+                $removeNewLine = str_replace(" ", '', $removeNewLine);
+                $removeNewLine = preg_replace("/\s+/", "", $removeNewLine);
+                if(strpos($removeNewLine, 'OriginalEx-facDate.') !== false){
+                    $exFacFlag = 1;
+                }
+            }
             if (count($plannedDates[0]) > 2) {
-                $exFactoryDate = $plannedDates[0][1] ?? '';
+                if($exFacFlag == 1 && count($plannedDates[0]) == 3){
+                    $exFactoryDate = $plannedDates[0][0] ?? '';
+                }else{
+                    $exFactoryDate = $plannedDates[0][1] ?? '';
+                }
             } else {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
             }
@@ -1739,6 +1750,7 @@ class PoService
     public function ovsSizeBreakDownFormat($texts, $request)
     {
         $summary = $this->ovsMainSummary($texts, $request);
+        // dd($summary);
         $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
         $getCountry = collect(country_by_id())->pluck('cnt_id', 'cnt_code');
         if($request->style == $summary['po_no']){
@@ -1758,11 +1770,12 @@ class PoService
         // size key
         $sizeKey = [];
         if(strpos($texts, 'Item Code') !== false){
-            $itemCodeSec = explode("Item Code", $texts);
+            //$itemCodeSec = explode("Item Code", $texts);
+            $itemCodeSec = preg_split('/Item Code|Item\nCode?/', $texts);
             if(isset($itemCodeSec[1]) && strpos($texts, 'Total') !== false){
                 $sizeKeySec = substr($itemCodeSec[1], 0, strpos($itemCodeSec[1], "Total"));
                 $spacekeyword = ' ';
-                $sizeKeySec = preg_replace("/($spacekeyword)/i", "\r\n", $sizeKeySec);
+                $sizeKeySec = preg_replace("/($spacekeyword)/i", "\n", $sizeKeySec);
                 $sizeKey = preg_split('/\n|\t\n|\r\n?/', $sizeKeySec);
                 $sizeKey = array_values(array_filter($sizeKey));
                 // $sizeKey = array_values(array_filter(explode("\r\n", $sizeKeySec)));
@@ -1774,6 +1787,7 @@ class PoService
             // $pageMul = $pages[1];
             $deapPage = explode('Page ', $pageMul);
             foreach ($deapPage as $key => $page) {
+                $page = str_replace('Buying O ce: OVS BD', '', $page);
                 // $page = $deapPage[2];
                 // dd($page);
                 if(strpos($page, 'Printed By:') === false || strpos($page, 'Delivery/color') === false){
@@ -1801,33 +1815,48 @@ class PoService
                 }
                 $shipments = [];
                 foreach ($shipEx as $key => $ship) {
-                    $shipRef = substr($ship, 0, strpos($ship, "Original Ship Date"));
+                    if(strpos($ship, $summary['ship_mode']) !== false){
+                        $shipRef = explode($summary['ship_mode'], $ship);
+                        if(count($shipRef) > 1){
+                            unset($shipRef[0]);
+                        }
+                        $shipRef = preg_split('/\n|\t\n|\r\n?/', $shipRef[1]);
+                        $shipRef = array_values(array_filter($shipRef))[0];
+                    }else{
+                        $shipRef = substr($ship, 0, strpos($ship, "Original Ship Date"));
+                    }
                     $shipDate = date('Y-m-d', strtotime(trim($shipRef)));
                     $shipments[] = $shipDate;
                 }
                 // get data
-                // dd($page);
-                $pageRep = str_replace("\r\n", "\n", $page);
-                $dExp = explode("\n".'In Store Date ', $pageRep);
-                // $dExp = explode("\n".'In Store Date ', $page);
-                // dd($dExp);
-                if(!isset($dExp[1])){
-                    // dd('error');
-                    continue;
+                if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                    $pageRep = str_replace("\r\n", "\n", $page);
+                    $dExp = explode("\n".'In Store Date ', $pageRep);
+                    // $dExp = explode("\n".'In Store Date ', $page);
+                    if(!isset($dExp[1])){
+                        // dd('error');
+                        continue;
+                    }
+                    $getData = $dExp[1];
+                    // dump($getData);
+                    $getData = substr($getData, 0, strpos($getData, "Printed By"));
+                } else {
+                    $pageRep = str_replace("\r\n", "\n", $page);
+                    $dExp = explode('Year Period: ', $pageRep);
+                    if(!isset($dExp[1])){
+                        // dd('error');
+                        continue;
+                    }
+                    $getData = $dExp[1];
                 }
-                $getData = $dExp[1];
-                // dump($getData);
-                $getData = substr($getData, 0, strpos($getData, "Printed By"));
-                // check remove
+                
                 $getData = preg_split('/\n|\t\n|\r\n?/', $getData);
-
                 $getData = array_values(array_filter($getData, 'strlen'));
                 array_shift($getData);
                 if($getData[0] == 'TOTAL'){
                     array_shift($getData);
                 }
                 $getData = implode("\n", $getData);
-                // dd($getData);
                 $spacekeyword = ' ';
                 $getData = preg_replace("/($spacekeyword)/i", "\n", $getData);
                 // dump($getData);
@@ -1977,31 +2006,35 @@ class PoService
         // po number
         $po_no = '';
         $poEx = explode('Style Code:', $texts);
+       
         if(isset($poEx[1])){
             $poExPos = substr($poEx[1], 0, strpos($poEx[1], "PM:"));
-            $po_no = trim(preg_replace('/([\r\n|\n])/', '', $poExPos));
+            $po_no = trim(preg_split('/\n|\t\n|\r\n?/', $poEx[1])[0]);
+            //$po_no = trim(preg_replace('/([\r\n])/', '', $poExPos));
         }
-        
         // inco term
         $inco_term = '';
         $incoEx = explode('Del Terms:', $texts);
         if(isset($incoEx[1])){
             $incoExPos = substr($incoEx[1], 0, strpos($incoEx[1], "Hanging / Flat"));
-            $inco_term = trim(preg_replace('/([\r\n|\n])/', '', $incoExPos));
+            $inco_term = trim(preg_split('/\n|\t\n|\r\n?/', $incoExPos)[0]);
+            //$inco_term = trim(preg_replace('/([\r\n])/', '', $incoExPos));
         }
-        // dd($inco_term);
+        
         // ship mode
         $ship_mode = '';
         $shipModeEx = explode('Means of Trans:', $texts);
         if(isset($shipModeEx[1])){
             $shipModeExPos = substr($shipModeEx[1], 0, strpos($shipModeEx[1], "Style Coll"));
-            $ship_mode = trim(preg_replace('/([\r\n|\n])/', '', $shipModeExPos));
+            $ship_mode = trim(preg_split('/\n|\t\n|\r\n?/', $shipModeEx[1])[0]);
+            //$ship_mode = trim(preg_replace('/([\r\n\n])/', '', $shipModeExPos));
         }
         $vendorEx = explode('Main Supplier:', $texts);
         $vendorCode = '';
         if(isset($vendorEx[1])){
-            $vendorExPos = substr($vendorEx[1], 0, strpos($vendorEx[1], "Supplier Style Description:"));
-            $vendorCode = preg_replace('/[^0-9]+/', '', $vendorExPos);
+            /*$vendorExPos = substr($vendorEx[1], 0, strpos($vendorEx[1], "Supplier Style Description:"));
+            $vendorCode = preg_replace('/[^0-9]+/', '', $vendorExPos);*/
+            $vendorCode = array_values(array_filter(preg_split('/\s+/', $vendorEx[1])))[0]??'';
         }
         $summary = [
             'po_no' => $po_no,
@@ -2026,25 +2059,40 @@ class PoService
         if(isset($clrExpPreg[1])){
             $clrExpPreg[1] = str_replace(["\r\n".'Delivery/color',"\n".'Delivery/color'], 'Delivery/color', $clrExpPreg[1]);
             $colrPosition = strpos($clrExpPreg[1], "Delivery/color");
-            if(strpos($page, 'Style Description:') !== false){
-                $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Style Description:"));
-            }else{
-                $lotPosition = strpos($clrExpPreg[1], "Means of Transport");
-                if($lotPosition > $colrPosition){
-                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Means of Transport"));
+            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                if(strpos($page, 'Style Description:') !== false){
+                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Style Description:"));
                 }else{
-                    $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Act Final"));
+                    $lotPosition = strpos($clrExpPreg[1], "Printed By:");
+                    if($lotPosition > $colrPosition){
+                        $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Printed By:"));
+                    }else{
+                        $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Act Final"));
+                    }
+                
+                }
+                $clrDesExp = explode('Delivery/color', $clrDesPos);
+            }else{
+                $clrDesPos = substr($clrExpPreg[1], $colrPosition, strpos($clrExpPreg[1], "Printed By:"));
+                $clrDesExp = array_values(array_filter(explode('Delivery/color', $clrDesPos)));
+            }
+            
+            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                if(count($clrDesExp) > 1){
+                    unset($clrDesExp[0]);
                 }
             }
-            $clrDesExp = explode('Delivery/color', $clrDesPos);
-            if(count($clrDesExp) > 1){
-                unset($clrDesExp[0]);
-            }
+            // dump($clrDesExp);
             foreach ($clrDesExp as $key => $clr) {
                 $clrRem = str_replace('Net Cost', '', $clr);
-                $clrRem = preg_replace('/([\r\n|\n])/', '-', $clrRem);
+                $clrRem = str_replace('Means of Transport', '', $clrRem);
+                $clrRem = str_replace('Shipment Date', '', $clrRem);
+                $clrRem = str_replace('In Store Date', '', $clrRem);
+                $clrRem = preg_replace('/([\r\n\n])/', '-', $clrRem);
                 $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
-                $clrRef = array_values(array_filter(explode("--", $clrRem)))[0];
+                $clrRem = explode("--", $clrRem);
+                $clrRem = array_map('trim', $clrRem);
+                $clrRef = array_values(array_filter($clrRem))[0];
                 $colors[] = trim($clrRef);
             }
         }else{
@@ -2059,11 +2107,22 @@ class PoService
             }
             // get all color
             foreach ($clrExp as $key => $clr) {
+                
                 // $clrRef = explode("\r\n", $clr)[0]??'';
-                $clrRef = preg_split('/\n|\t\n|\r\n?/', $clr)[0]??'';
+                $clrRem = str_replace('Net Cost', '', $clr);
+                $clrRem = str_replace('Means of Transport', '', $clrRem);
+                $clrRem = str_replace('Shipment Date', '', $clrRem);
+                $clrRem = str_replace('In Store Date', '', $clrRem);
+                $clrRem = preg_replace('/([\r\n\n])/', '-', $clrRem);
+                $clrRem = preg_replace('~-{2,}~', '--', $clrRem);
+                $clrRem = explode("--", $clrRem);
+                $clrRem = array_map('trim', $clrRem);
+                $clrRef = array_values(array_filter($clrRem))[0];
                 $colors[] = trim($clrRef);
+                // dump(trim($clrRef));
             }
         }
+
         return $colors;
     }
 

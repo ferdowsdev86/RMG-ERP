@@ -102,7 +102,9 @@ export default {
     },
     methods: {
         rollEntry(item){
-            if(item.roll.length === 9){
+            
+            if(item.roll.length === 10){
+                console.log('hi')
                 if(item.roll_lock === 1){
                     $.notify("Issue quantity cannot exists Requisition quantity", "error");
                     item.roll = '';

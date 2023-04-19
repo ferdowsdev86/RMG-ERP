@@ -91,7 +91,7 @@
 
 <tr class="add">
         <td>
-          <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data" @if(in_array($value->order_id,$contractOrderIds)) checked @endif>
+          <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input  select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>
           <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
           <input type="hidden" class="qty" value="{{$value->order_qty}}">
           <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">

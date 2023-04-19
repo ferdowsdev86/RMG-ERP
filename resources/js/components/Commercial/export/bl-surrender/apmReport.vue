@@ -19,7 +19,7 @@
                                     <div class="col">
                                         <div class="row">
                                             <div class="col">
-                                                
+
                                             </div>
                                         </div>
 
@@ -29,8 +29,7 @@
                                                 <br />
                                                 <p style="text-transform: uppercase;">To,</p>
                                                 <p style="text-transform: uppercase;">{{item[0]?item[0].forwarded_name:''}}</p>
-                                                <p style="text-transform: uppercase;" v-html="item[0].forwarded_address"></p>
-                                                <br />
+                                                <p style="text-transform: uppercase;margin-bottom: 10px;" v-html="item[0].forwarded_address"></p>
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
@@ -41,7 +40,7 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <p>
+                                                <p style="margin-top: 10px;">
                                                     Dear Sir, <br />
                                                     We would confirm that we, {{ item[0]?item[0].hr_unit_name:'' }} have duly received our full payment against the sales proceeds of the under-notted consignments throught the bank
                                                     <b>{{ item[0]?item[0].negotiating_bank:'' }} {{item[0]?item[0].bank_address:''}}</b>
@@ -51,21 +50,21 @@
                                                     <b>{{item[0]?item[0].notify_party_name:''}}</b> at the erarliest.
                                                 </p>
                                                 <br />
-                                                <table class="table table-bordered subject text-center" style="padding: -0.25rem !important; font-size: 9pt !important;">
+                                                <table class="table table-bordered subject text-center" style="padding: 2px !important; font-size: 8pt !important;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">SL</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">B/L NO & DATE</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Commercial Invoice no & Date</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Ctns</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Commodity</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">SL</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">B/L NO & DATE</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Commercial Invoice no & Date</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Ctns</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Commodity</td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{i+1}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.bl_no}} DT.{{inv.bl_date}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.invoice_no}} DT.{{inv.invoice_date}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.export_qty}} Ctns</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Readymade Garments</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{i+1}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.bl_no}} DT.{{inv.bl_date}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.invoice_no}} DT.{{inv.invoice_date}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.export_qty}} Ctns</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Readymade Garments</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

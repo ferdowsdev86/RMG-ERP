@@ -126061,48 +126061,53 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].forwarded_name : ""))]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "margin-bottom": "10px"
     },
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                We would confirm that we, " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + " have duly received our full payment against the sales proceeds of the under-notted consignments throught the bank\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].negotiating_bank : "") + " " + _vm._s(_vm.item[0] ? _vm.item[0].bank_address : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                So, you are requested to kindly accept the surrender of thr under-noted bills of Lading and delived the relevant goods directly to the consignee\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))]), _vm._v(" at the erarliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                We would confirm that we, " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + " have duly received our full payment against the sales proceeds of the under-notted consignments throught the bank\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].negotiating_bank : "") + " " + _vm._s(_vm.item[0] ? _vm.item[0].bank_address : ""))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                So, you are requested to kindly accept the surrender of thr under-noted bills of Lading and delived the relevant goods directly to the consignee\n                                                "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))]), _vm._v(" at the erarliest.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_c("tbody", [_vm._m(2), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.bl_no) + " DT." + _vm._s(inv.bl_date))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.invoice_no) + " DT." + _vm._s(inv.invoice_date))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.export_qty) + " Ctns")]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v("Readymade Garments")])]);
@@ -126168,32 +126173,32 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("B/L NO & DATE")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Commercial Invoice no & Date")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Ctns")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Commodity")])]);
@@ -126330,58 +126335,63 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].forwarded_name : ""))])]), _vm._v(" "), _c("p", [_c("b", {
     staticStyle: {
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "margin-bottom": "10px"
     },
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  })]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir,\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  })]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("\n                                                Dear Sir,\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-bottom": "1px"
     }
   }, [_vm._v("\n                                                We have submitted the Original Endorsed HB/L & Bank NOC as follows.\n                                            ")]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.export_qty))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.cnt_name))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important",
+        padding: "2px !important",
+        "font-size": "8pt !important",
         "text-align": "center !important"
       }
     }, [inv.buyer_id == 51 ? _c("span", [_vm._v(_vm._s(inv.elc_no))]) : _c("span", [_vm._v(" " + _vm._s(inv.lc_contract_no))])])]);
@@ -126468,38 +126478,38 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("S/L NO.")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Invoice No:")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Pkg/Ctns")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("COUNTRY")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("B/L No:")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important",
+      padding: "2px !important",
+      "font-size": "8pt !important",
       "text-align": "center !important"
     }
   }, [_vm._v("Contract NO.")])]);
@@ -127071,39 +127081,44 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].forwarded_name : ""))]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "text-transform": "uppercase"
+      "text-transform": "uppercase",
+      "margin-bottom": "10px"
     },
     domProps: {
       innerHTML: _vm._s(_vm.item[0].forwarded_address)
     }
-  }), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
+  }), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "margin-top": "10px"
+    }
+  }, [_vm._v("\n                                                Dear Sir, "), _c("br"), _vm._v("\n                                                This is to certify that we have already received the Full payment against below shipment from c'nee "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered subject text-center",
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important"
+        padding: "2px !important",
+        "font-size": "8pt !important"
       }
     }, [_vm._v(_vm._s(inv.invoice_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important"
+        padding: "2px !important",
+        "font-size": "8pt !important"
       }
     }, [_vm._v(_vm._s(inv.export_qty))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important"
+        padding: "2px !important",
+        "font-size": "8pt !important"
       }
     }, [_vm._v(_vm._s(inv.bl_no))]), _vm._v(" "), _c("td", {
       staticStyle: {
-        padding: "-0.25rem !important",
-        "font-size": "9pt !important"
+        padding: "2px !important",
+        "font-size": "8pt !important"
       }
     }, [_vm._v(_vm._s(inv.bl_date))])]);
   })], 2)]), _vm._v(" "), _c("p", [_vm._v("\n                                                In this connection, we have no objection to surrender the original B/L and delivered the goods to c'ne "), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item[0] ? _vm.item[0].notify_party_name : ""))])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("We also hereby declare that in the same affair if any claim arises regarding the payment then the the carrier as well as forwarder will not responsible for that.")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item[0] ? _vm.item[0].hr_unit_name : "") + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
@@ -127178,23 +127193,23 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("tr", [_c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_vm._v("INV NO.")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_vm._v("CTNS")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_vm._v("B/L NO")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      padding: "-0.25rem !important",
-      "font-size": "9pt !important"
+      padding: "2px !important",
+      "font-size": "8pt !important"
     }
   }, [_vm._v("B/L DATE")])]);
 }];

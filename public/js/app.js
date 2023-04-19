@@ -7860,6 +7860,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             var k = _this4.fieldsEdit.index;
             _this4.options.responseData.splice(k, 1);
             _this4.dialogDelete = false;
+            _this4.getDataLoad();
           }
           $.notify(response.data.message, response.data.type);
         });
@@ -7973,6 +7974,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
             _this6.commercial_invoice = [];
             _this6.billReceiveDialog = false;
             $(".close").click();
+            _this6.getDataLoad();
           }
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
         });
@@ -8024,6 +8026,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           _this7.inputField = {
             files: []
           };
+          _this7.getDataLoad();
         }
         $.notify(response.data.message, response.data.status === true ? "success" : "error");
       });
@@ -8687,7 +8690,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Department",
-        value: "department.hr_department_name",
+        value: "hr_department_name",
         align: "center",
         width: "20%",
         filterable: true,
@@ -8798,7 +8801,8 @@ __webpack_require__.r(__webpack_exports__);
     editBillType: function editBillType(data, k) {
       this.fields.id = this.filteredData[k].id;
       this.fields.bill_type = this.filteredData[k].bill_type;
-      this.fields.department_id = this.filteredData[k].department_id !== null && parseInt(this.filteredData[k].department_id) !== 0 ? parseInt(this.filteredData[k].department_id) : "";
+      this.fields.department_id = this.filteredData[k].department_id !== null ? this.filteredData[k].department_id : "";
+      // this.fields.department_id = this.filteredData[k].department_id !== null && parseInt(this.filteredData[k].department_id) !== 0 ? parseInt(this.filteredData[k].department_id) : "";
       this.fields.head_code = this.filteredData[k].head_code;
       this.fields.cost_center = parseInt(this.filteredData[k].cost_center);
       this.fields.index = k;
@@ -8814,6 +8818,7 @@ __webpack_require__.r(__webpack_exports__);
             var k = _this2.fields.index;
             _this2.filteredData[k].bill_type = response.data.value.bill_type;
             _this2.filteredData[k].department = response.data.value.department;
+            _this2.filteredData[k].hr_department_name = response.data.value.hr_department_name;
             _this2.filteredData[k].department_id = response.data.value.department_id;
             _this2.filteredData[k].head_code = response.data.value.head_code;
             _this2.filteredData[k].cost_center = response.data.value.cost_center;
@@ -99002,27 +99007,47 @@ var render = function render() {
       key: "item.expense_head",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("a", {
-          staticClass: "btn btn-xs btn-link",
+        return [item.status == 1 || item.status == 2 || item.status == 3 ? _c("td", {
+          staticStyle: {
+            "text-align": "center",
+            border: "thin solid rgba(0,0,0,.12)"
+          }
+        }, [_vm._v("\n                                            " + _vm._s(item.acc_head != null ? item.acc_head.head_name : "") + "\n                                        ")]) : _c("td", {
+          staticStyle: {
+            "text-align": "center",
+            border: "thin solid rgba(0,0,0,.12)"
+          },
           on: {
             click: function click($event) {
               _vm.expenseCost(item, _vm.tableData.indexOf(item));
             }
           }
-        }, [_vm._v(_vm._s(item.acc_head != null ? item.acc_head.head_name : ""))])];
+        }, [_c("a", {
+          staticClass: "btn btn-xs btn-link"
+        }, [_vm._v(_vm._s(item.acc_head != null ? item.acc_head.head_name : ""))])])];
       }
     }, {
       key: "item.cost_center",
       fn: function fn(_ref5) {
         var item = _ref5.item;
-        return [_c("a", {
-          staticClass: "btn btn-xs btn-link",
+        return [item.status == 1 || item.status == 2 || item.status == 3 ? _c("td", {
+          staticStyle: {
+            "text-align": "center",
+            border: "thin solid rgba(0,0,0,.12)"
+          }
+        }, [_vm._v("\n                                            " + _vm._s(item.costcenter != null ? item.costcenter.hr_department_name : "") + "\n                                        ")]) : _c("td", {
+          staticStyle: {
+            "text-align": "center",
+            border: "thin solid rgba(0,0,0,.12)"
+          },
           on: {
             click: function click($event) {
               _vm.expenseCost(item, _vm.tableData.indexOf(item));
             }
           }
-        }, [_vm._v(_vm._s(item.costcenter != null ? item.costcenter.hr_department_name : ""))])];
+        }, [_c("a", {
+          staticClass: "btn btn-xs btn-link"
+        }, [_vm._v(_vm._s(item.costcenter != null ? item.costcenter.hr_department_name : ""))])])];
       }
     }, {
       key: "item.actions",
@@ -100367,7 +100392,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" Add\n                    New")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
@@ -100440,7 +100465,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "font-weight-bold text-center"
-  }, [_vm._v("Are you sure you want to delete " + _vm._s(_vm.fieldsEdit.bill_type) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Are you sure you want to delete\n                            " + _vm._s(_vm.fieldsEdit.bill_type) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -100601,6 +100626,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.attributes.department,
+      multiple: "",
       label: "hr_department_name",
       reduce: function reduce(hr_department_name) {
         return hr_department_name.hr_department_id;
@@ -358832,7 +358858,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}", ""]);
 
 // exports
 

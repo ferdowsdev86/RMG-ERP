@@ -1170,6 +1170,7 @@ export default {
                         var k = this.fieldsEdit.index;
                         this.options.responseData.splice(k, 1);
                         this.dialogDelete = false;
+                        this.getDataLoad();
                     }
 
                     $.notify(response.data.message, response.data.type);
@@ -1289,6 +1290,7 @@ export default {
 
                         this.billReceiveDialog = false;
                         $(".close").click();
+                        this.getDataLoad();
                     }
                     $.notify(response.data.message, response.data.status === true ? "success" : "error");
                 });
@@ -1338,6 +1340,7 @@ export default {
                     this.inputField = {
                         files: [],
                     };
+                    this.getDataLoad();
                 }
 
                 $.notify(response.data.message, response.data.status === true ? "success" : "error");

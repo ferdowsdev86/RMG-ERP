@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers\Commercial\Import\PI;
 
+use App\User;
 use stdClass;
+use ZipArchive;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
 use App\Models\Commercial\CmPiMaster;
 use DB, ACL, DataTables, Auth, Validator;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\File;
 use App\Notifications\Commercial\PiReturn;
-use ZipArchive;
-use App\User;
+use App\Http\Resources\Commercial\PIForwardingResources;
 
 class PiForwardingController extends Controller
 {
@@ -304,36 +305,36 @@ class PiForwardingController extends Controller
       $order_ids = DB::table("cm_pi_details")
             ->select("order_id", "pi_id")
             ->get();
-    $order_ids = collect($order_ids)
-        ->groupBy("pi_id", true)
-        ->map(function ($q) {
-            return collect($q)->first()->order_id;
+        $order_ids = collect($order_ids)
+            ->groupBy("pi_id", true)
+            ->map(function ($q) {
+                return collect($q)->first()->order_id;
+            });
+
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
         });
 
-    $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
-    ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
-    ->orderBy('a.amend_no', 'desc')
-    ->get();
-    $sales_contact_amend = collect($sales_contact_amend)
-    ->groupBy('cm_sales_contract_id', true)
-    ->map(function($q){
-        return $q->pluck('id')->first();
-    });
+        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
 
-    $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
-
-    $sales_contact_info = DB::table('cm_sales_contract_order as a')
-    ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
-    ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
-    ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
-    ->get();
-    $sales_contract = collect($sales_contact_info)
-    ->groupBy('mr_order_entry_order_id', true)
-    ->map(function($q) use($file_info){
-        $p = $q->first();
-        $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
-        return $p;
-    });
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        ->get();
+        $sales_contract = collect($sales_contact_info)
+        ->groupBy('mr_order_entry_order_id', true)
+        ->map(function($q) use($file_info){
+            $p = $q->first();
+            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+            return $p;
+        });
 
       $data = collect($data)->map(function ($q) use ($piFile,$order_ids,$sales_contract) {
 
@@ -357,69 +358,115 @@ class PiForwardingController extends Controller
   }
 
 
-  public function pifowdinglistdata()
+  public function pifowdinglistdata(Request $request)
   {
-
-
-    $data = DB::table('mbmcomm.pi_forwarding_details_view as a')
-      ->select([
+    // $sales_contract = DB::table('cm_pi_details')
+    // ->leftJoin('mr_order_entry as o','cm_pi_details.order_id','o.order_id')
+    // ->leftJoin('mr_order_entry as o','cm_pi_details.order_id','o.order_id')
+    //             ->select('another_table.detail')
+    //             ->whereRaw('a.another_table_id = another_table.id')
+    //             ->take(1);
+    $query = DB::table('cm_pi_master as a')
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+        ->leftJoin('hr_unit as u', 'a.unit_id', 'u.hr_unit_id')
+        ->leftJoin('mr_buyer as byr', 'a.mr_buyer_b_id', 'byr.b_id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', 'sm.id')
+        ->leftJoin('mbmcomm.btb_child_pi as bpi', 'a.id', 'bpi.cm_pi_master_id')
+        ->leftJoin('mbmcomm.btb_child as btba', 'bpi.btb_child_id', 'btba.id')
+        ->leftJoin('mbmcomm.btb_master as btb', 'bpi.btb_master_id', 'btb.id')
+        ->leftJoin('cm_file as f', 'btb.file_id', '=', 'f.id')
+        ->select(
         'a.id',
-        'a.ref_no',
-        'a.payment_type_name',
-        'a.lc_status',
-        'a.lc_amount',
-        'a.period_days',
-        'a.lc_type_name',
-        'a.sup_name',
-        'a.currency',
-        'a.hr_unit_short_name',
-        'a.buyer_name',
-        'a.file_number'
-      ])
-      ->groupBy(
-        'a.id',
-        'a.ref_no',
-        'a.payment_type_name',
-        'a.lc_status',
-        'a.lc_amount',
-        'a.period_days',
-        'a.lc_type_name',
-        'a.sup_name',
-        'a.currency',
-        'a.hr_unit_short_name',
-        'a.buyer_name',
-        'a.file_number'
-      )
-      ->orderBy('a.hr_unit_short_name', 'asc', 'a.sup_name', 'asc', 'a.ref_no', 'asc')
-      ->get();
+        'a.pi_no',
+        'a.total_pi_qty',
+        // 'a.total_pi_value',
+        'a.pi_category',
+        'sm.shipping_mode_name as ship_mode',
+        'a.pi_date',
+        'a.pi_status','a.btb_status',DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
+        DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),
+        'b.sup_name','u.hr_unit_short_name','byr.b_shortname','btb.lc_number','btba.amend_no','f.file_no',
+        DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date")
+        )
+        ->whereIn('a.status', [1,5])
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where('byr.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhere('b.sup_name', 'like', "%{$request->search}%")
+                // ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('btb.lc_number', 'like', "%{$request->search}%")
+                ->orWhere('b.b_name', 'like', "%{$request->search}%");
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('a.id');
+        });
+
+        if ($request->per_page == 'All' && $data->count() > 0) {
+            $per_page = $data->count();
+        } else if ($request->per_page == 'All' && $data->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI','PI-REVISED'])->groupBy('subject_id')->get();
+
+        $order_ids = DB::table("cm_pi_details")
+            ->select("order_id", "pi_id")
+            ->get();
+        $order_ids = collect($order_ids)
+            ->groupBy("pi_id", true)
+            ->map(function ($q) {
+                return collect($q)->first()->order_id;
+            });
 
 
-    if (count($data) > 0) {
-      $GetPiNo = DB::table('mbmcomm.pi_forwarding_details_view')
-        ->select([
-          'id', DB::raw("group_concat(`pi_no` separator ',') as pi_no")
-        ])
-        ->where('id', $data[0]->id)
-        ->groupBy('id')
-        ->pluck('pi_no', 'id');
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+        ->orderBy('a.amend_no', 'desc')
+        ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+        ->groupBy('cm_sales_contract_id', true)
+        ->map(function($q){
+            return $q->pluck('id')->first();
+        });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no','id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+        ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
+        ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
+        ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+        ->get();
+        $sales_contract = collect($sales_contact_info)
+        ->groupBy('mr_order_entry_order_id', true)
+        ->map(function($q) use($file_info){
+            $p = $q->first();
+            $p->file_no =isset($file_info[$p->file_no_id])? $file_info[$p->file_no_id] : '';
+            return $p;
+        });
+
+        $data = tap($query, function ($q) use ($piFile,$order_ids,$sales_contract){
+            $q->getCollection()->transform(function ($value) use ($piFile,$order_ids,$sales_contract){
+                $value->file_exists = false;
+                if ($piFile->where('subject_id', $value->id)->first()) {
+                    $value->file_exists = true;
+                }
+                $order_id = $order_ids[$value->id] ?? "";
+                $value->sales_contract_no  = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
+                return $value;
+            })->filter()->values();
+            return $q;
+        })->filter()->values();
 
 
-      $data = collect($data)->map(function ($q) use ($GetPiNo) {
-        $q->pi_no = $GetPiNo[$q->id] ?? '';
-        return $q;
-      });
-    }
+        return new PIForwardingResources($data, []);
 
-    return DataTables::of($data)
-      ->addIndexColumn()
-      ->editColumn('sup_name', function ($data) {
-        return '<a href=' . url("commercial/import/pi/pi-forwarding-edit/$data->id") . ' data-toggle="tooltip" title="Update PI Forwarding">' . $data->sup_name . '</a>';
-      })
-      ->editColumn('ref_no', function ($data) {
-        return '<a href=' . url("commercial/import/btb/btb_entry/$data->id") . ' data-toggle="tooltip" title="BTB Entry">' . $data->ref_no . '</a>';
-      })
-      ->rawColumns(['sup_name', 'ref_no'])
-      ->make(true);
   }
 
 

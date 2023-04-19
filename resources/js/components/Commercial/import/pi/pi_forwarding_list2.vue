@@ -1,0 +1,632 @@
+<template>
+    <div>
+        <div class="panel panel-info">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-10">
+                        <div class="btn-group" role="group">
+                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                            </button>
+                            <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                            </div>
+                        </div>
+                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm rounded-pill mr-1"> <i class="la la-refresh"></i> Refresh </a>
+                    </div>
+
+                    <div class="col-sm-12 col-md-2">
+                        <div class="form-group has-search">
+                            <span class="fa fa-search form-control-feedback"></span>
+                            <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
+                            <!--<span class="fa fa-times form-control-clear"></span>-->
+                        </div>
+                    </div>
+                </div>
+                <br/>
+                <template>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="table-container">
+                                <table class="table table-bordered table-sm" id="app-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                {{ column.title }}
+
+                                                <template v-if="column.orderable">
+                                                    <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                        &#8595;
+                                                    </span>
+                                                    <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                        &#8593;
+                                                    </span>
+                                                    <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                        &#8593; &#8595;
+                                                    </span>
+                                                </template>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <loader v-if="options.loader" :columns="options.columns" />
+                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                            <td class="text-center" v-for="(column, column_index) in options.columns" v-if="column.isVisible" @contextmenu.prevent="openDropDown(row_index)" @click.prevent="closeAction" :key="column_index">
+                                                <template v-if="column.type === 'sl'">
+                                                    {{ (parseInt(row_index) + parseInt(1)) }}
+                                                </template>
+                                                <template v-else-if="column.type === 'text'">
+                                                        {{ row[column.key] }}
+                                                </template>
+                                                <template v-else-if="column.type === 'link'">
+                                                    <a :href="column.url">{{ row[column.key] }}</a>
+                                                </template>
+                                                <template v-else-if="column.type === 'object'">
+                                                    {{ column.modifier(row[column.key], row) }}
+                                                </template>
+                                                <template v-else-if="column.type === 'component'">
+                                                    <component :is="column.componentName" :value="row[column.key]" />
+                                                </template>
+
+                                                <template v-else-if="column.type === 'action'">
+                                                    <div class="btn-group">
+                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                            <i class="las la-cog icon-action action-icon-group"></i>
+                                                        </a>
+                                                        <div class="dropdown-menu dropdown-button-menu">
+
+                                                            <a :href="`view/${row.id}?view_type=commercial_view`" type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                                    class="ace-icon fa fa-eye bigger-120"></i>
+                                                                <span class="text-black">View</span>
+                                                            </a>
+
+                                                            <a :href="url + '/commercial/import/pi-revision/' + row.id" type="button"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                                    class="text-warning fa fa-pencil bigger-120"></i><span
+                                                                    class="text-black"> Revision</span></a>
+
+                                                            <a :href="row.file_exists ? '/commercial/import/pi/pi_download/' + row.id : '#'"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                <i class="fa fa-download" :class="row.file_exists ? 'text-success' : 'text-muted'"></i>
+                                                                <span class="text-black">Download</span>
+                                                            </a>
+
+                                                            <a v-if="parseInt(row.btb_status) === 0" @click="returnModal(row,options.responseData.indexOf(row))" :disabled="row.status == 1 || item.status == 5 ? false : true"
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                <i class="fa fa-arrow-circle-left" :class="item.status == 1 || item.status == 5 ? '' : 'text-muted'"></i>
+                                                                <span class="text-black">Return</span>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                    <!-- </center> -->
+                                                </template>
+                                                <template v-else-if="column.type === 'custom-html'">
+                                                    <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row row-pagination pt-3" v-if="options.loader === false">
+                        <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-end">
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                    </li>
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                            <i class="las la-angle-left"></i>
+                                        </a>
+                                    </li>
+
+                                    <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                        <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                            <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                {{ pagination.label }}
+                                            </a>
+                                        </li>
+                                    </template>
+
+                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                            <i class="las la-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <v-dialog v-model="dialog" persistent max-width="500px">
+            <v-card>
+                <v-card-title class="modal-card-title">
+                    <h6>Return to Merchandiser</h6>
+                    <v-spacer></v-spacer>
+                    <button type="button" class="close" @click="dialog = false">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </v-card-title>
+
+                <v-card-text class="card-padding">
+                    <v-container>
+                        <div class="form-group has-required has-float-label">
+                            <textarea rows="3" v-model="inputField.comment" class="form-control"
+                                autocomplete="off"></textarea>
+                            <label for="comment">Comment</label>
+                        </div>
+                    </v-container>
+                </v-card-text>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+
+                    <v-btn color="cyan darken-1" style="color: white" @click="returnToMerch">
+                        Return
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "SalesContract",
+    data() {
+        return {
+            url: window.location.origin,
+            filterSalesContractNo: "",
+            filterPiNo: "",
+            filterSupplier: "",
+            dialogDelete: false,
+            dialog: false,
+            selectedIndex: "",
+            inputField: {
+                comment: "",
+                selected_pi_id: null,
+                status: null,
+            },
+            fields: {
+                name: "",
+                symbol: "",
+            },
+            fieldsEdit: {
+                name: "",
+                symbol: "",
+                id: "",
+            },
+            searchValue: "",
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            dataUrl: window.location.origin + "/commercial/import/pi/pi_forwarding_list_data",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "PI No.",
+                        type: "text",
+                        key: "pi_no",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "Supplier",
+                        type: "text",
+                        key: "sup_name",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "File No.",
+                        type: "text",
+                        key: "file_no",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "SC No.",
+                        type: "text",
+                        key: "sales_contract_no",
+                        isVisible: true,
+                        orderable: false,
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "b_shortname",
+                        isVisible: true,
+                        orderable: true,
+                    },
+
+                    {
+                        title: "ILC No",
+                        type: "text",
+                        key: "lc_number",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "ILC Amend No",
+                        type: "text",
+                        key: "amend_no",
+                        isVisible: true,
+                        orderable: true,
+                    },
+
+                    {
+                        title: "PI Qty",
+                        type: "text",
+                        key: "total_pi_qty",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "PI Value",
+                        type: "text",
+                        key: "total_pi_value",
+                        isVisible: true,
+                        orderable: true,
+                    },
+                    {
+                        title: "Last Shipment Date",
+                        type: "text",
+                        key: "last_shipment_date",
+                        isVisible: true,
+                        orderable: true,
+                    },
+
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 10,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
+                },
+                filter: {},
+            },
+        };
+    },
+
+    props: ["dbdata"],
+
+    mounted() {
+        this.$nextTick(() => {
+            $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
+                e.stopPropagation();
+            });
+
+            $(document).on("contextmenu", "#app-table tr", function (event) {
+                return false;
+            });
+
+            $(document).on("click", "body", function (event) {
+                if (event.target.id !== "open-dropdown") {
+                    $("#open-dropdown").removeClass("show");
+                }
+            });
+
+            $(document).on("contextmenu", "#app-table tr", function (e) {
+                let htmldata = $(this).find(".dropdown-menu-right").html();
+                $("#open-dropdown").html(htmldata);
+                $("#open-dropdown").css({ left: e.pageX - 40, top: e.pageY - 300 });
+                // $("#dialog-box").toggleClass('show');
+                $("#open-dropdown").toggleClass("show");
+                // return false;
+            });
+        });
+        this.getListData();
+    },
+
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+            this.getListData();
+        },
+        "options.filter.lc_code": function () {
+            this.getListData();
+        },
+        "options.filter.file_id": function () {
+            this.getListData();
+        },
+        "options.filter.buyer_id": function () {
+            this.getListData();
+        },
+    },
+
+    computed: {
+
+    },
+    methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 40, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
+        returnModal(item, index) {
+            this.selectedIndex = index;
+            this.inputField.selected_pi_id = item.id;
+            this.inputField.status = item.status;
+
+            if (confirm("Are you sure?")) {
+                this.dialog = true;
+            }
+        },
+        returnToMerch() {
+            if (("return", this.inputField.comment.trim() == "")) {
+                $.notify("Provide a valid Reason", "error");
+            } else {
+
+                let status = 2;
+                if (this.inputField.status == '5') {
+                    status = 6;
+                }
+                try {
+                    axios
+                        .post(
+                            "/commercial/import/pi/return_to_merch",
+                            this.inputField
+                        )
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type == "success") {
+                                this.tableData[this.selectedIndex].status = status;
+                                // this.tableData.splice(this.selectedIndex, 1);
+                                this.dialog = false;
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        },
+
+    },
+};
+</script>
+
+<style scoped>
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 20px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -60px !important;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+table th,
+table td {
+    white-space: nowrap;
+}
+
+table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    /* background: #089bab; */
+}
+
+table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+}
+.custom-label-warning {
+    background: orange !important;
+    color: #fff !important;
+}
+.custom-label-success {
+    background: #2fa360 !important;
+    color: #fff !important;
+}
+</style>

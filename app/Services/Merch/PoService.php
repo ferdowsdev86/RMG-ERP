@@ -339,7 +339,6 @@ class PoService
                 // get style no, color code, ex-factory date, country code
                 $getRegularEx = explode('Line Qty U/M PO Unit Price Line Value', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
-
                 if(substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot")) != ''){
                     $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
                 }
@@ -400,9 +399,21 @@ class PoService
             //
             $regEx = '/(\d{2}[.])(\d{2}[.])(\d{4})/';
             preg_match_all($regEx, $getRegularInfo, $plannedDates);
-
+            $exFacFlag = 0;
+            if (strpos($page->getText(), 'Purchase Order') !== false) {
+                $removeNewLine = str_replace("\n", '', $page->getText());
+                $removeNewLine = str_replace(" ", '', $removeNewLine);
+                $removeNewLine = preg_replace("/\s+/", "", $removeNewLine);
+                if(strpos($removeNewLine, 'OriginalEx-facDate.') !== false){
+                    $exFacFlag = 1;
+                }
+            }
             if (count($plannedDates[0]) > 2) {
-                $exFactoryDate = $plannedDates[0][1] ?? '';
+                if($exFacFlag == 1 && count($plannedDates[0]) == 3){
+                    $exFactoryDate = $plannedDates[0][0] ?? '';
+                }else{
+                    $exFactoryDate = $plannedDates[0][1] ?? '';
+                }
             } else {
                 $exFactoryDate = $plannedDates[0][0] ?? '';
             }

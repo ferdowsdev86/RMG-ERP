@@ -34,7 +34,7 @@ class AttendacneSynRepository
         $this->zkoTechDataSynMBM();
         $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
-        $this->factoryDataSyn();
+        // $this->factoryDataSyn();
         
     }
 

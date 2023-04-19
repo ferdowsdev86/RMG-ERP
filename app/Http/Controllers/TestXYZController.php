@@ -60,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->mbmBillProcess();
+        // return $this->jobcardupdate();
         return "";
     }
 
@@ -2390,7 +2390,7 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2023-03-30'])
+            ->whereIn('in_date', ['2023-04-17'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')

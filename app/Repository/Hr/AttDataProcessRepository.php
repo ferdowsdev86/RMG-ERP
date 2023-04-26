@@ -64,6 +64,7 @@ class AttDataProcessRepository
             $getAttendance = AttendanceHistory::where('as_id', $asId)
             ->whereBetween('att_date', [$today, $tomorrow])
             ->get();
+
             $as_info = Employee::where('as_id', $asId)->first();
             $unit = $as_info->as_unit_id;
             $getAtt = '';
@@ -151,47 +152,6 @@ class AttDataProcessRepository
                     if($intimeRange < 1){
                         $intimeRange = 4;
                     }
-                    // $shift= DB::table("hr_shift_roaster")
-                    // ->where('shift_roaster_month', $month)
-                    // ->where('shift_roaster_year', $year)
-                    // ->where("shift_roaster_user_id", $as_info->as_id)
-                    // ->select([
-                    //     $day_num,
-                    //     'hr_shift.hr_shift_name',
-                    //     'hr_shift.hr_shift_id',
-                    //     'hr_shift.hr_shift_start_time',
-                    //     'hr_shift.hr_shift_end_time',
-                    //     'hr_shift.hr_shift_code',
-                    //     'hr_shift.hr_shift_break_time',
-                    //     'hr_shift.hr_shift_night_flag',
-                    //     'hr_shift.bill_eligible'
-
-                    // ])
-                    // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                    //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                    //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                    // })
-                    // ->orderBy('hr_shift.hr_shift_id', 'desc')
-                    // ->first();
-
-                    // if(!empty($shift) && $shift->$day_num != null){
-                    //     $shift_name= $shift->hr_shift_name;
-                    //     $shift_code= $shift->hr_shift_code;
-                    //     $shift_start_time= $shift->hr_shift_start_time;
-                    //     $shift_end_time= $shift->hr_shift_end_time;
-                    //     $shift_break_time= $shift->hr_shift_break_time;
-                    //     $shift_night_flag = $shift->hr_shift_night_flag;
-                    //     $billEligible = $shift->bill_eligible;
-                    // }
-                    // else{
-                    //     $shift_name= $as_info->shift['hr_shift_name'];
-                    //     $shift_code= $as_info->shift['hr_shift_code'];
-                    //     $shift_start_time= $as_info->shift['hr_shift_start_time'];
-                    //     $shift_end_time= $as_info->shift['hr_shift_end_time'];
-                    //     $shift_break_time= $as_info->shift['hr_shift_break_time'];
-                    //     $shift_night_flag = $as_info->shift['hr_shift_night_flag'];
-                    //     $billEligible = $as_info->shift['bill_eligible'];
-                    // }
 
                     $shift_start = $punch_date." ".$shift_start_time;
                     $shift_end = $punch_date." ".$shift_end_time;
@@ -356,50 +316,6 @@ class AttDataProcessRepository
                             continue;
                         }
                             
-                        // return $day_num;
-                        // $shift= DB::table("hr_shift_roaster")
-                        // ->where('shift_roaster_month', $month)
-                        // ->where('shift_roaster_year', $year)
-                        // ->where("shift_roaster_user_id", $as_info->as_id)
-                        // ->orderBy('shift_roaster_id', "DESC")
-                        // ->select([
-                        //     $day_num,
-                        //     'hr_shift.hr_shift_start_time',
-                        //     'hr_shift.hr_shift_end_time',
-                        //     'hr_shift.hr_shift_name',
-                        //     'hr_shift.hr_shift_code',
-                        //     'hr_shift.hr_shift_night_flag',
-                        //     'hr_shift.hr_shift_break_time',
-                        //     'hr_shift.bill_eligible'
-                        // ])
-                        // ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                        //     $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                        //     $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                        // })
-                        // ->orderBy('hr_shift.hr_shift_id', 'desc')
-                        // ->first();
-
-                        // if(!empty($shift) && $shift->$day_num != null){
-                        //     $shift_name= $shift->hr_shift_name;
-                        //     $shift_code_new= $shift->hr_shift_code;
-                        //     $shift_start_time= $shift->hr_shift_start_time;
-                        //     $shift_end_time= $shift->hr_shift_end_time;
-                        //     $shift_night_flag= $shift->hr_shift_night_flag;
-                        //     $shift_break_time = $shift->hr_shift_break_time;
-                        //     $billEligible = $shift->bill_eligible;
-                        // }
-                        // else{
-                        //     $defaultshift = $as_info->shift;
-                        //     $shift_name= $defaultshift['hr_shift_name'];
-                        //     $shift_code_new= $defaultshift['hr_shift_code'];
-                        //     $shift_start_time= $defaultshift['hr_shift_start_time'];
-                        //     $shift_end_time= $defaultshift['hr_shift_end_time'];
-                        //     $shift_night_flag= $defaultshift['hr_shift_night_flag'];
-                        //     $shift_break_time = $defaultshift['hr_shift_break_time'];
-                        //     $billEligible = $defaultshift['bill_eligible'];
-                        // }
-
-                        
                         $last_punch= DB::table($tableName)
                         ->where('as_id', $as_info->as_id)
                         ->where('in_date', $check_time->copy()->subDays(1)->format('Y-m-d'))
@@ -543,101 +459,120 @@ class AttDataProcessRepository
                     }
                 }
             }
-
+            $attData = [];
             if($as_info != null){
-                $getAtt = DB::table($tableName)
+                $getAttData = DB::table($tableName)
                 ->select('id','as_id', 'in_date', 'in_time', 'out_time', 'ot_hour', 'hr_shift_code')
                 ->where('as_id', $asId)
-                ->where('in_date', $recordDate)
-                ->first();
+                // ->where('in_date', $recordDate)
+                // ->first();
+                ->whereBetween('in_date', [$recordDate, $tomorrow])
+                ->get();
+                foreach ($getAttData as $getAtt) {
+                    /*if(count($getAttendance) == 0 && $getAtt != null){
+                        $checktime = $recordDate;
+                        $punch_date = date('Y-m-d', strtotime($checktime));
+                        $day_of_date = date('j', strtotime($checktime));
+                        $day_num = "day_".$day_of_date;
+                        $month = date('m', strtotime($checktime));
+                        $year = date('Y', strtotime($checktime));
 
-                if(count($getAttendance) == 0 && $getAtt != null){
-                    $checktime = $recordDate;
-                    $punch_date = date('Y-m-d', strtotime($checktime));
-                    $day_of_date = date('j', strtotime($checktime));
-                    $day_num = "day_".$day_of_date;
-                    $month = date('m', strtotime($checktime));
-                    $year = date('Y', strtotime($checktime));
+                        $shift= DB::table("hr_shift_roaster")
+                        ->where('shift_roaster_month', $month)
+                        ->where('shift_roaster_year', $year)
+                        ->where("shift_roaster_user_id", $as_info->as_id)
+                        ->orderBy('shift_roaster_id', "DESC")
+                        ->select([
+                            $day_num,
+                            'hr_shift.hr_shift_start_time',
+                            'hr_shift.hr_shift_end_time',
+                            'hr_shift.hr_shift_name',
+                            'hr_shift.hr_shift_code',
+                            'hr_shift.hr_shift_night_flag',
+                            'hr_shift.hr_shift_break_time',
+                            'hr_shift.bill_eligible'
+                        ])
+                        ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
+                            $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
+                            $q->where('hr_shift.hr_shift_unit_id', $unitId);
+                        })
+                        ->orderBy('hr_shift.hr_shift_id', 'desc')
+                        ->first();
 
-                    $shift= DB::table("hr_shift_roaster")
-                    ->where('shift_roaster_month', $month)
-                    ->where('shift_roaster_year', $year)
-                    ->where("shift_roaster_user_id", $as_info->as_id)
-                    ->orderBy('shift_roaster_id', "DESC")
-                    ->select([
-                        $day_num,
-                        'hr_shift.hr_shift_start_time',
-                        'hr_shift.hr_shift_end_time',
-                        'hr_shift.hr_shift_name',
-                        'hr_shift.hr_shift_code',
-                        'hr_shift.hr_shift_night_flag',
-                        'hr_shift.hr_shift_break_time',
-                        'hr_shift.bill_eligible'
-                    ])
-                    ->leftJoin('hr_shift', function($q) use($day_num, $unitId) {
-                        $q->on('hr_shift.hr_shift_name', 'hr_shift_roaster.'.$day_num);
-                        $q->where('hr_shift.hr_shift_unit_id', $unitId);
-                    })
-                    ->orderBy('hr_shift.hr_shift_id', 'desc')
-                    ->first();
-
-                    if(!empty($shift) && $shift->$day_num != null){
-                        $shift_code_new= $shift->hr_shift_code;
-                    }
-                    else{
-                        $shift_code_new= $as_info->shift['hr_shift_code'];
-                    }
-
-                    DB::table($tableName)
-                        ->where('as_id', $asId)
-                        ->where('in_date', $recordDate)
-                        ->update(['hr_shift_code' => $shift_code_new]);
-
-                    $getAtt->hr_shift_code = $shift_code_new;
-                }
-
-                $otHour = 0;
-                if($getAtt != null){
-                    $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $getAtt->in_date);
-                    $shift = $getShift->time;
-                    
-                    
-                    if($shift != null){
-                        if($as_info->as_ot == 1 && $getAtt->out_time != null && $getAtt->in_time != null){
-                            // $otHour = EmployeeHelper::daliyOTCalculation($getAtt->in_time, $getAtt->out_time, $shift->hr_shift_start_time, $shift->hr_shift_end_time, $shift->hr_shift_break_time, $shift->hr_shift_night_flag, $as_info->associate_id, $as_info->shift_roaster_status, $as_info->as_unit_id);
-
-                            
-                            $punch = (object)$getAtt;
-                            $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
+                        if(!empty($shift) && $shift->$day_num != null){
+                            $shift_code_new= $shift->hr_shift_code;
+                        }
+                        else{
+                            $shift_code_new= $as_info->shift['hr_shift_code'];
                         }
 
                         DB::table($tableName)
-                        ->where('id', $getAtt->id)
-                        ->update(['ot_hour' => $otHour]);
+                            ->where('as_id', $asId)
+                            ->where('in_date', $recordDate)
+                            ->update(['hr_shift_code' => $shift_code_new]);
 
-                        // 
-                        $queue = (new ProcessAttendanceFile($tableName, $getAtt->id, $shift->hr_shift_name, $shift->hr_shift_start_time, '', $shift->hr_shift_night_flag))
-                        ->onQueue($queueName)
-                        ->delay(Carbon::now()->addSeconds(2));
-                        dispatch($queue);
+                        $getAtt->hr_shift_code = $shift_code_new;
+                    }*/
 
-                        $firstDateMonth = Carbon::parse($recordDate)->startOfMonth()->toDateString();
-                        $lastDateMonth = Carbon::parse($recordDate)->endOfMonth()->toDateString();
-                        $getOt = DB::table($tableName)
-                        ->select([
-                            DB::raw('SUM(ot_hour) as ot')
-                        ])
-                        ->where('as_id', $asId)
-                        ->where('in_date','>=',$firstDateMonth)
-                        ->where('in_date','<=', $lastDateMonth)
-                        ->first();
+                    $otHour = 0;
+                    if($getAtt != null){
+                        $getShift = $this->shiftRepository->getEmployeeShiftByDate($as_info->associate_id, $getAtt->in_date);
+                        $shift = $getShift->time;
                         
-                        $getAtt->ot_hour = numberToTimeClockFormat($otHour);
-                        $getAtt->in_time = $getAtt->in_time != null?date('H:i:s', strtotime($getAtt->in_time)):'';
-                        $getAtt->out_time = $getAtt->out_time != null?date('H:i:s', strtotime($getAtt->out_time)):'';
-                        $getAtt->totalOt = numberToTimeClockFormat($getOt->ot??0);
-                    }else{
-                        $getAtt = '';
+                        if($shift != null){
+                            $date = $getAtt->in_date;
+                            $hr_shift_code = $shift->hr_shift_code;
+                            $break_minute = $shift->hr_shift_break_time;
+                            $shift_start = $date.' '.$shift->hr_shift_start_time;
+                            $shift_end = date("Y-m-d H:i:s", strtotime("+".$shift->hr_shift_break_time." minute", strtotime($date.' '.$shift->hr_shift_end_time)));
+
+                            if($shift->hr_shift_night_flag == "1"){
+                                $shift_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_end)));
+                            }
+                            if($as_info->as_ot == 1 && $getAtt->out_time != null && $getAtt->in_time != null){
+                                
+                                $punch = (object)$getAtt;
+                                // $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
+                                $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
+                                $otHour = $getOtBreak['ot']??0;
+                                $break_minute = $getOtBreak['break_time']??0;
+                            }
+                            
+                            DB::table($tableName)
+                            ->where('id', $getAtt->id)
+                            ->update([
+                                'ot_hour' => $otHour,
+                                'hr_shift_code' => $hr_shift_code,
+                                'break_minute' => $break_minute,
+                                'shift_start' => $shift_start,
+                                'shift_end' => $shift_end
+                            ]);
+
+                            // 
+                            $queue = (new ProcessAttendanceFile($tableName, $getAtt->id, $shift->hr_shift_name, $shift->hr_shift_start_time, '', $shift->hr_shift_night_flag))
+                            ->onQueue($queueName)
+                            ->delay(Carbon::now()->addSeconds(2));
+                            dispatch($queue);
+
+                            /*$firstDateMonth = Carbon::parse($recordDate)->startOfMonth()->toDateString();
+                            $lastDateMonth = Carbon::parse($recordDate)->endOfMonth()->toDateString();
+                            $getOt = DB::table($tableName)
+                            ->select([
+                                DB::raw('SUM(ot_hour) as ot')
+                            ])
+                            ->where('as_id', $asId)
+                            ->where('in_date','>=',$firstDateMonth)
+                            ->where('in_date','<=', $lastDateMonth)
+                            ->first();*/
+                            
+                            $getAtt->ot_hour = numberToTimeClockFormat($otHour);
+                            $getAtt->in_time = $getAtt->in_time != null?date('H:i:s', strtotime($getAtt->in_time)):'';
+                            $getAtt->out_time = $getAtt->out_time != null?date('H:i:s', strtotime($getAtt->out_time)):'';
+                            // $getAtt->totalOt = numberToTimeClockFormat($getOt->ot??0);
+                        }else{
+                            $getAtt = '';
+                        }
+                        $attData[] = $getAtt;
                     }
                 }
                 
@@ -655,7 +590,21 @@ class AttDataProcessRepository
                 ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
-            return $getAtt;
+            if(count($attData) > 0){
+                $firstDateMonth = Carbon::parse($recordDate)->startOfMonth()->toDateString();
+                $lastDateMonth = Carbon::parse($recordDate)->endOfMonth()->toDateString();
+                $getOt = DB::table($tableName)
+                ->select([
+                    DB::raw('SUM(ot_hour) as ot')
+                ])
+                ->where('as_id', $asId)
+                ->where('in_date','>=',$firstDateMonth)
+                ->where('in_date','<=', $lastDateMonth)
+                ->first();
+                $attData[0]->totalOt = numberToTimeClockFormat($getOt->ot??0);
+                return $attData[0];
+            }
+            return (array)[];
         } catch (\Exception $e) {
             return $e->getMessage();
             return 'error';

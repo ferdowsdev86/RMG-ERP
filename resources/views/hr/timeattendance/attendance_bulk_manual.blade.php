@@ -176,9 +176,9 @@
                             $lock['year'] = date('Y', strtotime($yearMonth));
                             $lock['unit_id'] = $info->as_unit_id;
                             $lockActivity = monthly_activity_close($lock);
-                            if(($lastMonth == $thisMonth && $lockActivity == 0)|| $thisMonth == date('m')){
+                            <!-- if(($lastMonth == $thisMonth && $lockActivity == 0)|| $thisMonth == date('m')){
                                 $disabled = '';
-                            }
+                            } -->
 
                         @endphp
                         <div id="html-2-pdfwrapper" class="col-sm-12" style="margin:10px auto;">

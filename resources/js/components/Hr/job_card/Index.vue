@@ -10,10 +10,10 @@
                      </div>
                   </div>
                 </div>
-                <div class="accordion-details pt-4 pl-4 pr-4" style="margin-left: 20%;">
+                <div class="accordion-details p-4" style="margin-left: 14%;">
                     <form>
                         <div class="row">
-                            <div class="col-4">
+                            <div class="col-5 pr-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <v-select v-model="fields.associate" label="associate_id" :filterable="false" :options="associates" @search="onSearch" id="associate" placeholder="Type to search...">
                                         <template slot="no-options">
@@ -33,13 +33,13 @@
                                     <label for="associate"> Associate's ID </label>
                                 </div>
                             </div>
-                            <div class="col-2">
+                            <div class="col-2 pr-0">
                                 <div class="form-group has-float-label has-required select-search-group">
                                     <input type="month" class="form-control" id="month" v-model="fields.month_year" placeholder=" Month-Year" required="required" :max="attributes.max_month" />
                                     <label  for="month"> Month </label>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-5">
                                 <button type="button" class="btn btn-outline-success btn-md" @click="generate()"><i class="fa fa-search"></i> Generate</button>
                                 &nbsp;
                                 

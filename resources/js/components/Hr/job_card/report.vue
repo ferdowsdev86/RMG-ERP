@@ -226,7 +226,10 @@
         }
     }
 </script>
-<style>
+<style scoped>
+    span.lib-label{
+        font-size: 11px;
+    }
     .customize-header{
         min-height: 50px !important;
     }

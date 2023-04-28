@@ -482,6 +482,11 @@ Route::get('hr/timeattendance/get_holidays', 'Hr\TimeAttendance\YearlyHolidayCon
 Route::get('hr/timeattendance/operation/yearly_holidays/modal_data', 'Hr\TimeAttendance\YearlyHolidayController@modalData');
 Route::get('hr/timeattendance/operation/yearly_holidays/modal_save', 'Hr\TimeAttendance\YearlyHolidayController@modalSave');
 Route::get('hr/timeattendance/operation/yearly_holidays/modal_delete', 'Hr\TimeAttendance\YearlyHolidayController@modalDelete');
+// operation/ salary re-initialization
+Route::get('hr/operation/salary-re-initialization', 'Hr\Operation\SalaryReInitController@index');
+Route::post('hr/operation/salary-re-init-process', 'Hr\Operation\SalaryReInitController@process');
+Route::post('hr/operation/salary-re-init-process-execute', 'Hr\Operation\SalaryReInitController@execute');
+
 // operation/ salary process
 Route::get('hr/operation/employee-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@employeeWise');
 // Route::get('hr/operation/unit-wise-salary-sheet', 'Hr\Operation\SalaryProcessController@unitWise');
@@ -1866,6 +1871,7 @@ Route::get('hr/test-late-check', 'TestXYZController@testLate');
 Route::get('hr/test-nolate-check', 'TestXYZController@testNolate');
 Route::get('hr/test-othour-check', 'TestXYZController@testOtHourCheck');
 Route::get('hr/test-lefty-check', 'TestController@processLeftSalaryUnit');
+Route::get('hr/test-shift-info', 'TestXYZController@processShiftInfo');
 
 // data transfer
 Route::get('hr/data-transfer', 'Hr\AttSalTransferController@index');

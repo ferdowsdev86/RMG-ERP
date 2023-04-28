@@ -344,6 +344,11 @@
                <a href="{{ url('hr/operation/job_card') }}"><i class="las la-id-card"></i>Job Card</a>
             </li>
             @endif
+            @if($user->canany(['Salary Generate - HR']))
+            <li class="@if($segment3 == 'salary-re-initialization') active @endif">
+               <a href="{{ url('hr/operation/salary-re-initialization') }}"><i class="las la-sync-alt"></i>Salary re-initialization </a>
+            </li>
+            @endif
             @if($user->canany(['Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management']))
             <li class="@if($segment3 == 'salary-generate') active @endif">
                <a href="{{ url('hr/operation/salary-generate') }}"><i class="las la-file-invoice-dollar"></i>Salary Process</a>

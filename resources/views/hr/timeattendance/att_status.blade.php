@@ -306,7 +306,7 @@
             $.each(vals, function(k, valLog) {
                 setTimeout(function(){
                     $("#show-log-data").html('Processing Data - '+valLog);
-                }, (k+1) * 500);
+                }, (k+1) * 300);
             });
         }else{
             $("#show-log-data").html('Processing, please wait');

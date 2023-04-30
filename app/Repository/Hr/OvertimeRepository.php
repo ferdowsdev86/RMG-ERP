@@ -150,14 +150,14 @@ class OvertimeRepository
 
 		// OT will count after 10 minutes
 		$shiftOutWithOtLimit = Carbon::parse($shiftOutTime)->addMinutes(10)->format('Y-m-d H:i:s');
-
-		// if employee has not assigned OT and punched before shift end
-		if( $punch->out_time < $shiftOutWithOtLimit && $otCheck != 'OT'){
-			return 0;
-		}
-		
 		// add custom break
 		$totalBreak = $this->getExtraBreakMinutes($shift, $punch, $date);
+		
+		// if employee has not assigned OT and punched before shift end
+		if( $punch->out_time < $shiftOutWithOtLimit && $otCheck != 'OT'){
+			$tBreak = $break_properties->break??$totalBreak;
+			return ['ot'=>0, 'break_time'=>$tBreak, 'shift_end'=>$shiftOutTime];
+		}
 
 		$startTime = $shiftOutTime;
 		$endTime   = $punch->out_time;
@@ -176,7 +176,7 @@ class OvertimeRepository
 
 		$tBreak = $break_properties->break + $totalBreak;
 		// please add default break also, if you want to pass break data
-		return ['ot'=>$this->toOtHours($minutes), 'break_time'=>$tBreak];
+		return ['ot'=>$this->toOtHours($minutes), 'break_time'=>$tBreak, 'shift_end'=>$shiftOutTime];
 	}
 
 	/**

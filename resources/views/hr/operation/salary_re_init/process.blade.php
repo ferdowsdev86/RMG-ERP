@@ -185,7 +185,10 @@
 							    per = (100 / datas.length);
 							    i = 0;
 							    flag = 0;
-							    $("#show-log-data").html(request.stage_name);
+                                if (typeof datas[i+1] === "undefined") {
+                                    flag = 1;
+                                }
+                                $("#show-log-data").html(request.stage_name);
 	                        	initial(datas);
 	                        }, 3000);
                     	}else{
@@ -206,6 +209,7 @@
                 
                 } else{
                     $("#log-section").prepend("<h6>"+response.message+"</h6>");
+                    $("#top-msg").html('<div class="alert alert-success "><span class="alert-icon"><i class="fa fa-check"></i></span><div class="notification-info"><h5 class="">'+request.unit_name+' : '+request.month_year+' There was a problem with the salary process, please try again.</h5><a onClick="'+processingData(val, indKey, datas)+'" class="btn btn-warning btn-xs"> <i class="fa fa-reply-all"></i> Redo</a></div></div>');
                 }
             },
             error: function(response) {

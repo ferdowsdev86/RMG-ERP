@@ -847,6 +847,7 @@ class AttendanceFileProcessController extends Controller
                             $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
                             $otHour = $getOtBreak['ot']??0;
                             $break_minute = $getOtBreak['break_time']??$break_minute;
+                            $shift_end = $getOtBreak['shift_end']??$shift_end;
 
                         }
                     }

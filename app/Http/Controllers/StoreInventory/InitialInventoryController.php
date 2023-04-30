@@ -1410,10 +1410,11 @@ class InitialInventoryController extends Controller
                 foreach ($color['rolls'] as $roll) {
                     $inspection_fabric = InspectionFabric::where([
                         'inspection_id' => $color['inspection_master']['id'],
-                        'gi_child_id' => $color['color']['id'],
+                        'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id',$roll['clr_id'])->where('art_id',$color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id',$roll['clr_id'])->whereNull('art_id')->first()->id ,
+                        // 'gi_child_id' => $color['color']['id'],
                         'roll_no' => $roll['roll_no'],
                     ])->first();
-
+                        // dd($inspection_fabric);
                     if ($roll['act_yds'] != '' && (int) $roll['act_yds'] > 0) {
                         foreach ($importChild as $key => $poInfo) {
                             if ((int) $poInfo->qty > 0) {

@@ -45,7 +45,7 @@ class OvertimeRepository
 			$employee  = Employee::where('as_id', $punch->as_id)->first();
 		}
 
-		// get todays shift information, if shift not exist
+		// get today's shift information, if shift not exist
 		if($shift == null){
 			$shift 	   = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($punch->hr_shift_code, $date);
 		}
@@ -105,6 +105,78 @@ class OvertimeRepository
 
 		// please add default break also, if you want to pass break data
 		return $this->toOtHours($minutes);
+	}
+
+	public function calculateOvertimeBreak($punch, $employee = null, $shift = null)
+	{
+		$date    = $punch->in_date;
+		$dateOut = $punch->in_date;
+
+		// if employee not exist, fetch employee information
+		if($employee == null){
+			$employee = Employee::where('as_id', $punch->as_id)->first();
+		}
+
+		// get today's shift information, if shift not exist
+		if($shift == null){
+			$shift = $this->shiftRepository->getShiftPropertiesByTodaysSingleCode($punch->hr_shift_code, $date);
+		}
+
+		$shiftIntime = date('Y-m-d H:i:s', strtotime($date.' '.$shift->time->hr_shift_start_time));
+
+		/*
+		 * check employee working status for today 
+		 * output: Leave/General/Holiday/OT
+		 */
+		if(isset($punch->remarks) && $punch->remarks == 'OT'){
+			$otCheck = 'OT';
+		}else{
+			$otCheck = $this->attendanceRepository->getTodayEmployeeStatus($employee->associate_id,$employee->shift_roaster_status, $date);
+		}
+		
+		/* 
+		 * Get default break properties
+		 * Object
+				->break
+				->break_start
+				->hr_shift_out_time
+		 */
+		$break_properties = $this->getBreakProperties($shift, $date, $employee->as_designation_id);
+
+		if($shift->time->hr_shift_night_flag == 1 || $break_properties->hr_shift_out_time == '00:00:00'){
+			$dateOut = Carbon::parse($date)->addDay()->toDateString();
+		}
+		$shiftOutTime = date('Y-m-d H:i:s', strtotime($dateOut.' '.$break_properties->hr_shift_out_time));
+
+		// OT will count after 10 minutes
+		$shiftOutWithOtLimit = Carbon::parse($shiftOutTime)->addMinutes(10)->format('Y-m-d H:i:s');
+
+		// if employee has not assigned OT and punched before shift end
+		if( $punch->out_time < $shiftOutWithOtLimit && $otCheck != 'OT'){
+			return 0;
+		}
+		
+		// add custom break
+		$totalBreak = $this->getExtraBreakMinutes($shift, $punch, $date);
+
+		$startTime = $shiftOutTime;
+		$endTime   = $punch->out_time;
+
+		// if today is declared as Full Day OT
+		if($otCheck == 'OT'){
+			// break based on punch time
+			$mainBreak = $this->getBreakForFullDayOt($shift->time->hr_shift_start_time, $punch, $break_properties);
+			$totalBreak += $mainBreak;
+			// start time will be in punch
+			$startTime = $punch->in_time;
+			$startTime = $startTime < $shiftIntime?$shiftIntime:$startTime;
+
+		}
+		$minutes  = $this->toOtSeconds($startTime, $endTime, $totalBreak);
+
+		$tBreak = $break_properties->break + $totalBreak;
+		// please add default break also, if you want to pass break data
+		return ['ot'=>$this->toOtHours($minutes), 'break_time'=>$tBreak];
 	}
 
 	/**

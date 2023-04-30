@@ -43,10 +43,20 @@
                                             <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.transport_name.transport_name}}</a>
                                         </template>
                                         <template #item.expense_head="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.acc_head!=null?item.acc_head.head_name:''}}</a>
+                                            <td v-if="item.status == 1 || item.status == 2 || item.status == 3" style="text-align: center;border: thin solid rgba(0,0,0,.12);">
+                                                {{item.acc_head!=null?item.acc_head.head_name:''}}
+                                            </td>
+                                            <td v-else @click="expenseCost(item, tableData.indexOf(item))" style="text-align: center;border: thin solid rgba(0,0,0,.12);">
+                                                <a class="btn btn-xs btn-link">{{item.acc_head!=null?item.acc_head.head_name:''}}</a>
+                                            </td>
                                         </template>
                                         <template #item.cost_center="{ item }">
-                                            <a class="btn btn-xs btn-link" @click="expenseCost(item, tableData.indexOf(item))">{{item.costcenter!=null?item.costcenter.hr_department_name:''}}</a>
+                                            <td v-if="item.status == 1 || item.status == 2 || item.status == 3" style="text-align: center;border: thin solid rgba(0,0,0,.12);">
+                                                {{item.costcenter!=null?item.costcenter.hr_department_name:''}}
+                                            </td>
+                                            <td v-else @click="expenseCost(item, tableData.indexOf(item))" style="text-align: center;border: thin solid rgba(0,0,0,.12);">
+                                                <a class="btn btn-xs btn-link">{{item.costcenter!=null?item.costcenter.hr_department_name:''}}</a>
+                                            </td>
                                         </template>
 
                                         <template v-slot:item.actions="{ item }">

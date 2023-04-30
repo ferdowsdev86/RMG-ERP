@@ -176,6 +176,7 @@ class JobCardController extends Controller
                     // $value['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $employee, $shiftBill);
                     $value['ot_hour'] = $getOtBreak['ot']??0;
                     $value['break_minute'] = $getOtBreak['break_time']??0;
+                    $value['shift_end'] = $getOtBreak['shift_end']??$value['shift_end'];
                 }
                 
                 // attendance process

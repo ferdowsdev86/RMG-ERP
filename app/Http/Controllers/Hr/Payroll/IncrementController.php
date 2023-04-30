@@ -1256,7 +1256,7 @@ class IncrementController extends Controller
     {
         $increment = [];
         if(auth()->user()->canany(['Increment Process 1', 'Increment Process 2', 'Increment Approval'])){
-            /*$query = DB::table('hr_increment_approval as i')
+            $query = DB::table('hr_increment_approval as i')
                     ->select(DB::raw('count(*) as count'),'b.as_unit_id')
                     ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
                     ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
@@ -1276,15 +1276,15 @@ class IncrementController extends Controller
                     ->whereNull('level_3_approval');
                 }else{
                     $query->where('status', 3); // not accessible
-                }*/
-                $query = DB::table('hr_increment_approval as i')
+                }
+                /*$query = DB::table('hr_increment_approval as i')
                 ->select(DB::raw('count(*) as count'),'b.as_unit_id')
                 ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
                 ->where('i.status', 1)
                 ->whereNoTNull('level_3_approval')
                 ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
                 ->whereIn('b.as_location',auth()->user()->location_permissions())
-                ->where('effective_date', 'like', '2023-04%');
+                ->where('effective_date', 'like', '2023-04%');*/
             $increment = $query->groupBy('b.as_unit_id')->get()->pluck('count','as_unit_id');
         }
         $unit_data = [];
@@ -1528,7 +1528,7 @@ class IncrementController extends Controller
         $designation = designation_by_id();
         $section = section_by_id();
 
-        /*$query = DB::table('hr_increment_approval as i')
+        $query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
             ->where('i.status', 0);
             
@@ -1545,8 +1545,8 @@ class IncrementController extends Controller
                 }else if($request->employee_type == 'management'){
                     return $q->whereIn('b.as_emp_type_id',[1,2]);
                 }
-            });*/
-            $query = DB::table('hr_increment_approval as i')
+            });
+            /*$query = DB::table('hr_increment_approval as i')
             ->leftJoin('hr_as_basic_info as b','i.associate_id', 'b.associate_id')
             ->where('i.status', 1)
             ->whereNoTNull('level_3_approval')
@@ -1566,7 +1566,7 @@ class IncrementController extends Controller
             })
             ->whereIn('b.as_unit_id',auth()->user()->unit_permissions())
             ->whereIn('b.as_location',auth()->user()->location_permissions())
-            ->where('effective_date', 'like', '2023-04%'); 
+            ->where('effective_date', 'like', '2023-04%'); */
             // extra permission
             // if(in_array(auth()->user()->id, [12,18,53,84,127,41,85])){
             //     $query->whereIn('b.as_emp_type_id',[1,2,3]);
@@ -1614,7 +1614,7 @@ class IncrementController extends Controller
         if($set['field'] == 'level_1'){
             $increment = collect($incrementStage)->whereNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
         }elseif($set['field'] == 'level_2'){
-            // $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
+            $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
             $increment = collect($incrementStage);
         }elseif($set['field'] == 'level_3'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval')->whereNull('level_3_approval');

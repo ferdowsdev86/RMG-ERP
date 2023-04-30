@@ -479,10 +479,10 @@
                         <tr>
                             <td colspan="@if($set['step'] == 2) 20 @elseif($set['step'] == 3) 22 @else 18 @endif" class="text-right" style="text-align: center;position: sticky;background: #ececec;bottom: -1px; z-index: 100;padding: 10px !important;">
                                 <input type="hidden" name="next_process" value="{{$set['next']}}" class="btn btn-primary">
-                                <!-- @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
+                                @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
                                     <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-save"></i> @if($set['step']==3) Approve @else Process @endif</button>
-                                @endcan -->
-                                <h4 class="text-green">Approved By : {{ $users[$increment[0]->level_3_approval]->name??'' }}</h4>
+                                @endcan
+                                <!-- <h4 class="text-green">Approved By : {{ $users[$increment[0]->level_3_approval]->name??'' }}</h4> -->
                             </td>
                         </tr>
                     </tfoot>

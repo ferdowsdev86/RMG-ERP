@@ -84436,7 +84436,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 return axios.get(url !== null && url !== void 0 ? url : _this.url + "/store_inventory/initial_inventory/list", {
                   params: Object.assign(_this.options.request, _this.options.filter)
                 }).then(function (res) {
-                  _this.options.responseData = res.data.data;
+                  _this.options.responseData = Object.values(res.data.data);
                   _this.options.links = res.data.links;
                   _this.options.meta = res.data.meta;
                   _this.options.loader = false;

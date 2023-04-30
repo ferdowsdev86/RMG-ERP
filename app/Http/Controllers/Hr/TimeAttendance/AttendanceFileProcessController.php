@@ -817,16 +817,18 @@ class AttendanceFileProcessController extends Controller
 
             }
             // process attendance
-            if(isset($last_punch) && !empty($last_punch)){
+            if(isset($last_punch) && !empty($last_punch) && $last_punch != null){
                 $punchId = $last_punch->id;
             }
             if(isset($punchId) && $punchId != null){
-                if(!isset($last_punch) || $last_punch == null){
+                /*if(!isset($last_punch) || $last_punch == null){
                     $last_punch = DB::table($tableName)
                     ->where('id', $punchId)
                     ->first();
-                }
-                
+                }*/
+                $last_punch = DB::table($tableName)
+                    ->where('id', $punchId)
+                    ->first();
                 // extra calculation
                 if($last_punch != null){
                     $break_minute = $shift_break_time;
@@ -835,10 +837,11 @@ class AttendanceFileProcessController extends Controller
                     if($shift_night_flag == "1"){
                         $shift_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_end)));
                     }
+                    
                     $otHour = 0;
                     // OT hour 
-                    if($as_info->as_ot == 1){
-                        if($last_punch->out_time != null && $last_punch->in_time != null){
+                    if($as_info->as_ot == '1'){
+                        if($last_punch->out_time != null && $last_punch->in_time != null && $last_punch->remarks != 'DSI'){
                             $punch = (object)$last_punch;
                             // $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
                             $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
@@ -904,6 +907,7 @@ class AttendanceFileProcessController extends Controller
                 return 'duplicate';
             }*/
             // return $e->getMessage();
+            // dd($e->getMessage());
             return 'error';
         }
     }

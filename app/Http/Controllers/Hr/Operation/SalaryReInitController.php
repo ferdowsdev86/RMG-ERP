@@ -256,7 +256,7 @@ class SalaryReInitController extends Controller
                 $getShift = $this->shiftRepository->getEmployeeShiftByDate($value->associate_id, $value->in_date);
                 $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($value, $value, $getShift);
                 $otHour = $getOtBreak['ot']??0;
-                $break_minute = $getOtBreak['break_time']??$break_minute;
+                $break_minute = $getOtBreak['break_time']??0;
                 $p = [
                     'ot_hour' => $otHour,
                     'break_minute' => $break_minute,

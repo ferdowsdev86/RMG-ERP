@@ -10,11 +10,13 @@ use App\Models\Merch\OrderEntry;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
 use App\Models\Commercial\ImportMaster;
+use App\Models\Commercial\SalesContract;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
-use App\Exports\Commercial\CanadaCustomsInvoice;
 use App\Exports\Commercial\BFOrderDetailsExport;
+use App\Exports\Commercial\CanadaCustomsInvoice;
+use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
@@ -37,7 +39,7 @@ class ReportBuilderController extends Controller
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         $data['lc_no'] = DB::table('mbmcomm.btb_master')->select('lc_number','id')->whereNotNull('lc_number')->get();
-        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->get();
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
         $data['from_month_year'] = date('Y-m').'-01';
         $to_month_year   = date("Y-m-d", strtotime("110 DAYS", strtotime($data['from_month_year'])));
         $date = new DateTime($to_month_year);
@@ -260,6 +262,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'import_monitoring') {
                 $data = $this->import_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'file_wise_import_monitoring') {
+                $data = $this->file_wise_import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1475,6 +1490,99 @@ class ReportBuilderController extends Controller
 
         return  $btb_master;
 
+    }
+
+    public function file_wise_import_monitoring_report($input)
+    {
+        $file_id = $input['file_id'];
+        $data['file'] = DB::table('cm_file as f')->join('hr_unit as h','f.hr_unit','h.hr_unit_id')->select('f.file_no','f.close_date','f.closed_by','h.hr_unit_short_name as unit')->where('f.id',$file_id)->first();
+        $sales_contract = SalesContract::with('mr_unit','mr_buyer','latest_amend','bank_info','branch_info')->where('file_no_id', $file_id)->get();
+        $data['buyer'] = collect($sales_contract)->first()->mr_buyer->b_shortname;
+        $data['bank'] = collect($sales_contract)->first()->bank_info->bank_name;
+        $data['bank_address'] = collect($sales_contract)->first()->branch_info->address;
+        $data['sales_contracts'] = collect([]);
+        if(!$sales_contract->isEmpty())
+        {
+            $data['sales_contracts'] = collect($sales_contract)->map(function($q){
+                return (object)[
+                    'unit' => $q->mr_unit->hr_unit_short_name,
+                    'buyer' => $q->mr_buyer->b_shortname,
+                    'sc_no' => $q->lc_contract_no,
+                    'sc_value' => number_format($q->latest_amend->contract_value,2,'.',''),
+                ];
+            });
+        }
+        $data['total_sc_value'] = $data['sales_contracts']->count() > 0 ?  number_format($data['sales_contracts']->sum('sc_value'),2,'.',',') : 0;
+
+        $imports = DB::table('mbmcomm.btb_master as btb')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+        ->select('btb.id','btb.mr_cat_id','btb.lc_status','btb.lc_number',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%y') as lc_date"),DB::raw("REPLACE(FORMAT(btb.total_amend_amount,2),',','') as lc_value"),
+        's.sup_name as supplier_name',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("(SELECT bc.last_ship_date FROM mbmcomm.btb_child as bc WHERE bc.btb_master_id = btb.id AND bc.last_ship_date IS NOT NULL ORDER BY bc.id DESC LIMIT 1) as lsd"),
+        )
+        ->where('btb.file_id',$file_id)
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $import_ids = collect($imports)->pluck('id')->unique()->all();
+
+        $consignments = DB::table('mbmcomm.import_master as i')
+        ->leftJoin('mbmcomm.btb_master as btb','i.btb_master_id','btb.id')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as b','i.cm_bank_acpt_id','b.id')
+        ->select('btb.lc_number','s.sup_name as supplier_name',DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
+        DB::raw("REPLACE(FORMAT(i.pkg_value,2),',','') as pkg_value"),'i.fab_qty','i.package as pkg_qty',DB::raw("DATE_FORMAT(i.transp_doc_date,'%d-%b-%y') as ship_date"),
+        DB::raw("DATE_FORMAT(i.delivery,'%d-%b-%y') as factory_arrived"),DB::raw("DATE_FORMAT(b.supplier_due_date,'%d-%b-%y') as due_date"),
+        DB::raw("REPLACE(FORMAT(b.value,2),',','') as amount_paid"),DB::raw("REPLACE(FORMAT(b.interest_amount,2),',','') as interest_paid"),
+        DB::raw("DATE_FORMAT(b.dad_date,'%d-%b-%y') as payment_date"))
+        ->orderBy('btb.id','asc')
+        ->whereIn('i.btb_master_id',$import_ids)
+        ->get();
+
+        $foc_list = DB::table('mbmcomm.import_foc as i')
+        ->leftJoin('mr_supplier as s','i.supplier_sup_id','s.sup_id')
+        ->select('s.sup_name as supplier_name','i.value','i.bl_no','i.hbl_no',DB::raw("DATE_FORMAT(i.bl_date,'%d-%b-%y') as hbl_date"),
+        DB::raw("CASE WHEN i.item_id = '1' THEN 'FAB' WHEN i.item_id = '2' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),'i.quantity','i.package',
+        DB::raw("DATE_FORMAT(i.delivery_date,'%d-%b-%y') as delivery_date"))
+        ->where('i.file_id',$file_id)
+        ->orderBy('i.id','asc')
+        ->get();
+
+        $btb_fab_quantities = DB::table('cm_pi_details as pid')
+        ->leftJoin('mbmcomm.btb_child_pi as btbpi','pid.pi_id','btbpi.cm_pi_master_id')
+        ->whereIn('btbpi.btb_master_id',$import_ids)
+        ->where('pid.mr_cat_item_mcat_id',1)
+        ->select('btbpi.btb_master_id','pid.pi_qty')
+        ->get();
+
+
+        $imports = collect($imports)->map(function($q) use ($btb_fab_quantities,$consignments){
+            $q->fab_qty = collect($btb_fab_quantities)->where('btb_master_id',$q->id)->sum('pi_qty');
+            $q->ship_qty = collect($consignments)->where('lc_number',$q->lc_number)->sum('fab_qty');
+            $q->ship_amount = collect($consignments)->where('lc_number',$q->lc_number)->sum('pkg_value');
+            $q->total_ship = collect($consignments)->where('lc_number',$q->lc_number)->count();
+            $q->ship_percentage = $q->ship_qty > 0 ? round(($q->ship_qty/$q->fab_qty) * 100) : ($q->item == 'ACC' ? 100 : 0);
+            $q->fab_short =  ($q->fab_qty ?? 0) -  ($q->ship_qty ?? 0);
+            return $q;
+        })->values();
+
+        $data['imports'] = $imports;
+        $data['total_lc_value'] = number_format(collect($imports)->sum('lc_value'),2,'.',',');
+        $data['total_fab_qty'] = number_format(collect($imports)->sum('fab_qty'),2,'.',',');
+        $data['total_ship_value'] = number_format(collect($imports)->sum('ship_amount'),2,'.',',');
+        $data['avg_percentage'] = round(collect($imports)->avg('ship_percentage'));
+        $data['total_fab_short'] = number_format(collect($imports)->sum('fab_short'),2,'.',',');
+        $data['consignments'] = $consignments;
+        $data['total_consignment_value'] = number_format(collect($consignments)->sum('pkg_value'),2,'.',',');
+        $data['total_consignment_qty'] = number_format(collect($consignments)->sum('fab_qty'),2,'.',',');
+        $data['total_consignment_paid_value'] = number_format(collect($consignments)->sum('amount_paid'),2,'.',',');
+        $data['total_consignment_interest_paid'] = number_format(collect($consignments)->sum('interest_paid'),2,'.',',');
+        $data['total_consignment_dad_amount'] = number_format((collect($consignments)->sum('amount_paid') - collect($consignments)->sum('interest_paid')),2,'.',',');
+        $data['foc_list'] = $foc_list;
+        $data['total_foc_qty'] = number_format(collect($foc_list)->sum('quantity'),2,'.',',');
+        return $data;
     }
 
     public function export_monitoring_report($input)

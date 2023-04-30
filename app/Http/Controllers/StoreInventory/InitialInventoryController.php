@@ -1375,9 +1375,10 @@ class InitialInventoryController extends Controller
             $counter = 0;
             $totalPiQty = 0;
             $totalActQty = 0;
-            $importChildId = DB::table('mbm_store_inventory.gate_in_details')
-                ->where('gate_in_id', $gi_id)
-                ->pluck('import_child_details_id') ?? [];
+            $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')
+                ->where('gate_in_id', $gi_id)->get();
+            // dd($request->data,$gate_in_details);
+            $importChildId =  collect($gate_in_details)->pluck('import_child_details_id') ?? [];
             $importChild = DB::table('mbmcomm.import_child_pi as ic')
                 ->select('ic.mr_cat_item_id', 'ic.clr_id', 'ic.order_id', 'ic.qty', 'o.mr_style_stl_id as stl_id', 'o.order_delivery_date')
                 ->whereIn('import_child_item_details_id', $importChildId)
@@ -1467,12 +1468,13 @@ class InitialInventoryController extends Controller
                             'stl_id' => $stlId,
                             'order_id' => $ordId,
                             'po_id' => $poId,
-                            'cutable_witdh' => $roll['cutable_witdh']
+                            'cutable_witdh' => $roll['cutable_witdh'],
+                            'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id',$roll['clr_id'])->where('art_id',$color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id',$roll['clr_id'])->whereNull('art_id')->first()->id ,
                         ]);
                     } else {
                         $insertData[] = [
                             'inspection_id' => $color['inspection_master']['id'],
-                            'gi_child_id' => $color['color']['id'],
+                            'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id',$roll['clr_id'])->where('art_id',$color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id',$roll['clr_id'])->whereNull('art_id')->first()->id ,
                             'sup_roll_no' => $roll['sup_roll_no'],
                             'roll_no' => $roll['roll_no'],
                             'inv_width' => $roll['inv_width'],

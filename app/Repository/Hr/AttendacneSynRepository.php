@@ -34,7 +34,7 @@ class AttendacneSynRepository
         $this->zkoTechDataSynMBM();
         $this->zkoTechDataSynCEW();
         $this->hoDataSyn();
-        $this->factoryDataSyn();
+        // $this->factoryDataSyn();
         
     }
 
@@ -150,18 +150,19 @@ class AttendacneSynRepository
     public function hoDataSyn()
     {
         try {
-            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_time')->first()??'';
+            $getlastSynTime = DB::table('hr_attsyn_setup')->pluck('ho_syn_id')->first()??'';
             $query = DB::connection('hoface')
                 ->table('iclock_transaction')
                 ->select('id', 'punch_time', 'terminal_id as devid', 'emp_code as user_id', 'upload_time As entry_at');
                 if($getlastSynTime != ''){
-                    $query->where('upload_time', '>=', $getlastSynTime);
+                    $query->where('id', '>=', $getlastSynTime);
                 }
-            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('upload_time', 'asc')->limit(10)->get();
+            $getData = $query->groupBy('emp_code', DB::raw("DATE_FORMAT(punch_time, '%Y-%m-%d %H:%i')"))->distinct()->orderBy('punch_time', 'asc')->limit(10)->get();
             // dd($getData);
             if(count($getData) > 0){
                 $lastIndex = $getData[count($getData)-1];
                 $lastSynTime = '';
+                $lastSynId = '';
                 // $lastSynTime = $lastIndex->entry_at;
                 $chunk = collect($getData)->chunk(5);
 
@@ -175,14 +176,15 @@ class AttendacneSynRepository
                     if($flag == 0){
                         $lastArray = collect($n)->last();
                         $lastSynTime = $lastArray->entry_at??'';
+                        $lastSynId = $lastArray->id??'';
                     }else{
                         $flag = 1;
                     }
                 }
                 
-                if($lastSynTime != ''){
+                if($lastSynId != ''){
                     $lastSynTime = date('Y-m-d H:i:s', strtotime($lastSynTime));
-                    DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
+                    DB::table('hr_attsyn_setup')->update(['ho_syn_id' => $lastSynId]);
                     // if($getlastSynTime != ''){
                     //     DB::table('hr_attsyn_setup')->update(['ho_syn_time' => $lastSynTime]);
                     // }else{
@@ -463,6 +465,10 @@ class AttendacneSynRepository
 
             $shift_start = $punch_date." ".$shift_start_time;
             $shift_end = $punch_date." ".$shift_end_time;
+            $shift_time_end = date("Y-m-d H:i:s", strtotime("+".$shift_break_time." minute", strtotime($punch_date.' '.$shift_end_time)));
+            if($shift_night_flag == "1"){
+                $shift_time_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_time_end)));
+            }
             $shift_in_time = Carbon::createFromFormat('Y-m-d H:i:s', $shift_start);
             $shift_out_time = Carbon::createFromFormat('Y-m-d H:i:s', $shift_end);
         
@@ -530,6 +536,9 @@ class AttendacneSynRepository
                         'in_date' => date('Y-m-d', strtotime($checktime)),
                         'in_time' => $checktime,
                         'hr_shift_code' => $shift_code,
+                        'break_minute' => $shift_break_time??null,
+                        'shift_start' => $shift_start??null,
+                        'shift_end' => $shift_time_end??null,
                         'in_unit' => $unit,
                         'remarks' => ''
                     ]);
@@ -597,6 +606,9 @@ class AttendacneSynRepository
                         'in_time' => date('Y-m-d H:i:s', strtotime($shift_start)),
                         'out_time' => $checktime,
                         'hr_shift_code' => $shift_code,
+                        'break_minute' => $shift_break_time??null,
+                        'shift_start' => $shift_start??null,
+                        'shift_end' => $shift_time_end??null,
                         'remarks'       => "DSI",
                         'in_unit' => $unit,
                         'out_unit' => $unit
@@ -677,7 +689,10 @@ class AttendacneSynRepository
 
                 $shift_start = $punch_date." ".$shift_start_time;
                 $shift_end = $punch_date." ".$shift_end_time;
-
+                $shift_time_end = date("Y-m-d H:i:s", strtotime("+".$shift_break_time." minute", strtotime($punch_date.' '.$shift_end_time)));
+                if($shift_night_flag == "1"){
+                    $shift_time_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_time_end)));
+                }
                 $shift_in_time_new = Carbon::createFromFormat('Y-m-d H:i:s', $shift_start);
 
                 $shift_out_time_new = Carbon::createFromFormat('Y-m-d H:i:s', $shift_end);
@@ -807,6 +822,9 @@ class AttendacneSynRepository
                                 'in_time' => $defaultInTime,
                                 'out_time'      => $checktime,
                                 'hr_shift_code' => $shift_code_new,
+                                'break_minute' => $shift_break_time??null,
+                                'shift_start' => $shift_start??null,
+                                'shift_end' => $shift_time_end??null,
                                 'remarks'       => "DSI",
                                 'in_unit' => $unit,
                                 'out_unit' => $unit
@@ -829,7 +847,46 @@ class AttendacneSynRepository
 
             }
             // process attendance
+            if(isset($last_punch) && !empty($last_punch) && $last_punch != null){
+                $punchId = $last_punch->id;
+            }
             if(isset($punchId) && $punchId != null){
+                /*if(!isset($last_punch) || $last_punch == null){
+                    $last_punch = DB::table($tableName)
+                    ->where('id', $punchId)
+                    ->first();
+                }*/
+                $last_punch = DB::table($tableName)
+                    ->where('id', $punchId)
+                    ->first();
+                if($last_punch != null){
+                    $break_minute = $shift_break_time;
+                    $shift_start = $last_punch->in_date.' '.$shift_start_time;
+                    $shift_end = date("Y-m-d H:i:s", strtotime("+".$break_minute." minute", strtotime($last_punch->in_date.' '.$shift_end_time)));
+                    if($shift_night_flag == "1"){
+                        $shift_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_end)));
+                    }
+                    $otHour = 0;
+                    // OT hour 
+                    if($as_info->as_ot == '1'){
+                        if($last_punch->out_time != null && $last_punch->in_time != null && $last_punch->remarks != 'DSI'){
+                            $punch = (object)$last_punch;
+                            // $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
+                            $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
+                            $otHour = $getOtBreak['ot']??0;
+                            $break_minute = $getOtBreak['break_time']??$break_minute;
+                        }
+                    }
+                    DB::table($tableName)
+                    ->where('id', $last_punch->id)
+                    ->update([
+                        'ot_hour' => $otHour,
+                        'break_minute' => $break_minute,
+                        'shift_start' => $shift_start,
+                        'shift_end' => $shift_end
+                    ]); 
+                }
+
                 $queue = (new ProcessAttendanceFile($tableName, $punchId, $shift_name, $shift_start_time, $billEligible, $shift_night_flag))
                 ->onQueue($queueName)
                 ->delay(Carbon::now()->addSeconds(2));
@@ -869,34 +926,6 @@ class AttendacneSynRepository
 
             }
             
-            // extra calculation
-            if($last_punch != null){
-                // OT hour 
-                if($as_info->as_ot == 1){
-                    $getPunch = DB::table($tableName)
-                        ->where('id', $last_punch->id)
-                        ->where('as_id', $as_info->as_id)
-                        ->whereNotNull('out_time')
-                        ->whereNotNull('in_time')
-                        ->where('in_time', '!=', 'DSI')
-                        ->first();
-                    $otHour = 0;
-                    if($getPunch != null){
-                        $punch = (object)$getPunch;
-                        $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);                        
-                    }
-                    DB::table($tableName)
-                    ->where('id', $last_punch->id)
-                    ->update(['ot_hour' => $otHour]);
-                }  
-            }
-            // connection wise update flag
-            /*if(isset($rawData['connection']) && isset($rawData['connection_att_id'])){
-                DB::connection($rawData['connection'])
-                ->table('iclock_transaction')
-                ->where('id', $rawData['connection_att_id'])
-                ->update(['status' => 1]);
-            }*/
             return 'success';
         } catch (\Exception $e) {
             DB::table('error')->insert(['msg' => 'Att syn from attendance - '.$e->getMessage()]);

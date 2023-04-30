@@ -41,97 +41,120 @@ class BillReceiveController extends Controller
      */
     public function index()
     {
-        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
-        $billType = BillType::select('id', 'bill_type', 'department_id');
-        if ($departmentId != '') {
-            $billType->where('department_id', $departmentId);
+        $data['billType'] = [];
+        if (auth()->user()->hasRole('Super Admin')) {
+            $data['billType'] = BillType::select('id', 'bill_type', 'department_id')->get();
+        } else {
+            if (count(auth()->user()->userPriorities) != 0) {
+                $hr_department_ids = auth()->user()->userPriorities->pluck('hr_department_id')->unique()->toArray();
+                $billType = BillType::select('id', 'bill_type', 'department_id')->where('department_id', '!=', null)->where('department_id', '!=', "")->get();
+                $data['billType'] = collect($billType)->filter(function ($q) use ($hr_department_ids) {
+                    $exist_department = array_intersect(json_decode($q->department_id), $hr_department_ids);
+                    if (count($exist_department) > 0) {
+                        return $q;
+                    }
+                })->values();
+            } else {
+                $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
+                if ($departmentId != '') {
+                    $billType = BillType::select('id', 'bill_type', 'department_id')->where('department_id', '!=', null)->where('department_id', '!=', "")->get();
+                    $data['billType'] = collect($billType)->filter(function ($q) use ($departmentId) {
+                        if (in_array($departmentId, json_decode($q->department_id))) {
+                            return $q;
+                        }
+                    })->values();
+                }
+            }
         }
-        $data['billType'] = $billType->get();
+
+
+
+
         $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
-//        $transportSupplierData = [
-//            [
-//                "id" => "3274",
-//                "name" => "Perfect Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Perfect Transport Ltd",
-//            ],
-//            [
-//                "id" => "3275",
-//                "name" => "Oriental Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Oriental Transport Ltd",
-//            ],
-//            [
-//                "id" => "3276",
-//                "name" => "Jony Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Jony Transport Ltd",
-//            ],
-//            [
-//                "id" => "3277",
-//                "name" => "Sonali Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Sonali Transport Ltd",
-//            ],
-//            [
-//                "id" => "3278",
-//                "name" => "Shymoli Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Shymoli Transport Ltd",
-//            ],
-//            [
-//                "id" => "3279",
-//                "name" => "Driver Unnoyon Somiti",
-//                "cod" => "",
-//                "supplier" => "Driver Unnoyon Somiti",
-//            ],
-//            [
-//                "id" => "3280",
-//                "name" => "Arnisha Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Arnisha Transport Ltd",
-//            ],
-//            [
-//                "id" => "3281",
-//                "name" => "MBM Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "MBM Transport Ltd",
-//            ],
-//            [
-//                "id" => "3282",
-//                "name" => "Arafat Alim Transport Ltd",
-//                "cod" => "",
-//                "supplier" => "Arafat Alim Transport Ltd",
-//            ],
-//            [
-//                "id" => "3283",
-//                "name" => "APL Logistics Ltd",
-//                "cod" => "",
-//                "supplier" => "APL Logistics Ltd",
-//            ],
-//        ];
-//        $suppliers = DB::connection("oracle")
-//            ->table("comp_lb")
-//            ->select(
-//                "id",
-//                "name",
-//                "cod",
-//                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
-//            )
-//            ->get();
-//
-//        $collection = collect($suppliers)
-//            ->merge($transportSupplierData)
-//            ->all();
-//
-////         $data['transportNameView'] = collect($suppliers)
-////         ->merge($transportSupplierData)
-////         ->pluck('name', 'id')
-////         ->all();
-//        $data["transportName"] = $collection;
+        //        $transportSupplierData = [
+        //            [
+        //                "id" => "3274",
+        //                "name" => "Perfect Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Perfect Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3275",
+        //                "name" => "Oriental Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Oriental Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3276",
+        //                "name" => "Jony Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Jony Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3277",
+        //                "name" => "Sonali Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Sonali Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3278",
+        //                "name" => "Shymoli Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Shymoli Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3279",
+        //                "name" => "Driver Unnoyon Somiti",
+        //                "cod" => "",
+        //                "supplier" => "Driver Unnoyon Somiti",
+        //            ],
+        //            [
+        //                "id" => "3280",
+        //                "name" => "Arnisha Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Arnisha Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3281",
+        //                "name" => "MBM Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "MBM Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3282",
+        //                "name" => "Arafat Alim Transport Ltd",
+        //                "cod" => "",
+        //                "supplier" => "Arafat Alim Transport Ltd",
+        //            ],
+        //            [
+        //                "id" => "3283",
+        //                "name" => "APL Logistics Ltd",
+        //                "cod" => "",
+        //                "supplier" => "APL Logistics Ltd",
+        //            ],
+        //        ];
+        //        $suppliers = DB::connection("oracle")
+        //            ->table("comp_lb")
+        //            ->select(
+        //                "id",
+        //                "name",
+        //                "cod",
+        //                DB::raw("CONCAT(CONCAT(cod, ' | '), name) as supplier")
+        //            )
+        //            ->get();
+        //
+        //        $collection = collect($suppliers)
+        //            ->merge($transportSupplierData)
+        //            ->all();
+        //
+        ////         $data['transportNameView'] = collect($suppliers)
+        ////         ->merge($transportSupplierData)
+        ////         ->pluck('name', 'id')
+        ////         ->all();
+        //        $data["transportName"] = $collection;
         $data['getUser'] = User::pluck('name', 'id');
         $data['department'] = collect(department_by_id())->values();
-//        $data['accountHead'] = AccountHead::get();
+        //        $data['accountHead'] = AccountHead::get();
         $data['unitList'] = Unit::get();
 
 
@@ -249,14 +272,14 @@ class BillReceiveController extends Controller
         }
 
         if ($request->filled('orderBy') && $request->filled('orderDir')) {
-            if ($request->get('orderBy') === 'unit') $query->with(['unit' => fn($unit) => $unit->orderBy('hr_unit_short_name', request('orderDir'))]);
-            if ($request->get('orderBy') === 'bill') $query->with(['bill' => fn($bill) => $bill->orderBy('bill_type', request('orderDir'))]);
-            if ($request->get('orderBy') === 'acc_head') $query->with(['acc_head' => fn($acc_head) => $acc_head->orderBy('head_name', request('orderDir'))]);
-            if ($request->get('orderBy') === 'costcenter') $query->with(['costcenter' => fn($costcenter) => $costcenter->orderBy('hr_department_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'unit') $query->with(['unit' => fn ($unit) => $unit->orderBy('hr_unit_short_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'bill') $query->with(['bill' => fn ($bill) => $bill->orderBy('bill_type', request('orderDir'))]);
+            if ($request->get('orderBy') === 'acc_head') $query->with(['acc_head' => fn ($acc_head) => $acc_head->orderBy('head_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'costcenter') $query->with(['costcenter' => fn ($costcenter) => $costcenter->orderBy('hr_department_name', request('orderDir'))]);
             if ($request->get('orderBy') === 'amount') $query->orderBy('amount', request('orderDir'));
             if ($request->get('orderBy') === 'id') $query->orderBy('id', request('orderDir'));
 
-            $relation = array_filter(['unit', 'bill', 'costcenter', 'acc_head'], fn($item) => $item != request('orderBy'));
+            $relation = array_filter(['unit', 'bill', 'costcenter', 'acc_head'], fn ($item) => $item != request('orderBy'));
             $query->with($relation);
         } else {
             $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
@@ -400,12 +423,10 @@ class BillReceiveController extends Controller
                             'file_name' => $file->getClientOriginalName(),
                             'extension' => $file->getClientOriginalExtension()
                         ];
-
                     }
 
                     DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
                 }
-
             }
 
 
@@ -467,7 +488,6 @@ class BillReceiveController extends Controller
         $data["status"] = 'success';
         $data["value"] = BillReceive::with('unit', 'truck_no', 'bill_receive_history', 'supplier', 'bill', 'bill_receive_file', 'transport_name', 'acc_head', 'costcenter', 'invoice', 'com_invoice')->findOrFail($id);
         return response()->json($data);
-
     }
 
     /**
@@ -515,7 +535,7 @@ class BillReceiveController extends Controller
 
         DB::beginTransaction();
         try {
-//            $billType = BillType::find($input->bill_receive_type);
+            //            $billType = BillType::find($input->bill_receive_type);
             $billReceive = BillReceive::findOrFail($id);
             $billReceive->bill_receive_type = $input->bill_receive_type;
             $billReceive->amount = $input->amount;
@@ -551,7 +571,6 @@ class BillReceiveController extends Controller
                     $commercialInvoice->commercial_invoice = $val->text;
                     $commercialInvoice->created_by = auth()->user()->id;
                     $commercialInvoice->save();
-
                 }
             }
 
@@ -593,12 +612,10 @@ class BillReceiveController extends Controller
                             'file_name' => $file->getClientOriginalName(),
                             'extension' => $file->getClientOriginalExtension()
                         ];
-
                     }
 
                     DB::table('mbm_bt.bill_receive_file')->insert($bill_receive_file);
                 }
-
             }
 
             $data['status'] = true;
@@ -613,7 +630,6 @@ class BillReceiveController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
-
     }
 
     /**
@@ -667,13 +683,18 @@ class BillReceiveController extends Controller
         $journal = accountJournal::where('bill_recieve_id', $id)->orderBy('id', 'desc')->get();
         $pdf = PDF::loadView('bill-tracking.reports.journal_report_pdf', compact('journal'));
         return $pdf->stream('JournalReport.pdf');
-
     }
 
     public function downloadZipFile($id)
     {
 
         $billReceiveFiles = DB::table('mbm_bt.bill_receive_file')->where('bill_receive_id', $id)->get();
+
+        $BasePath = public_path('assets/files/billReceiveZip/');
+
+        if (!File::isDirectory($BasePath)) {
+            File::makeDirectory($BasePath, 0777, true, true);
+        }
 
         $fileName = 'assets/files/billReceiveZip/' . $id . '.zip';
         if (File::exists(public_path($fileName))) {
@@ -697,5 +718,4 @@ class BillReceiveController extends Controller
 
         return response()->json(['messages' => 'No File Found!']);
     }
-
 }

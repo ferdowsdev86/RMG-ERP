@@ -92,7 +92,9 @@ class ProcessAttendanceFile implements ShouldQueue
                 $shiftStartHour = Carbon::createFromFormat('Y-m-d H:i:s', $today." ".$shiftStartTime);
 
                 $addMin = '+'.$lateTime.' minute';
+                $addMinSec = '+'.$lateTime.' minute +1 seconds';
                 $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+                $late_start = date('Y-m-d H:i:s', strtotime($addMinSec, strtotime($shiftStartHour)));
                 $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
                 if($dayStatus == 'OT'){
                     $late = 0;
@@ -115,6 +117,7 @@ class ProcessAttendanceFile implements ShouldQueue
                 DB::table($this->tableName)
                 ->where('id', $this->tId)
                 ->update([
+                    'late_start' => $late_start,
                     'line_id' => !empty($lineFloorInfo->changed_line)?$lineFloorInfo->changed_line:$getEmployee->as_line_id,
                     'late_status' => $late
                 ]);

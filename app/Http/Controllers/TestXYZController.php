@@ -5557,7 +5557,7 @@ class TestXYZController extends Controller
             }else{
                 $lateTime = 2;
             }
-            if(in_array($getEmployee->as_unit_id, [1,4,5,9]) && $getEmpAtt->in_date == '2023-04-18'){
+            if(in_array($getEmployee->as_unit_id, [1,4,5,9]) && $getEmpAtt->in_date == '2023-04-18' && $getEmpAtt->hr_shift_code == 'U1M'){
                 $lateTime = 20;
             }
             

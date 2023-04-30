@@ -131,7 +131,7 @@ class SalaryReInitController extends Controller
     public function checkOtMissing($tbm, $startMonth, $endMonth)
     {
         $d = DB::table($tbm)
-            ->select('m.id', 'm.as_id', 'ba.associate_id', 'ba.shift_roaster_status', 'ba.as_ot', 'm.in_date', 'm.in_time', 'm.out_time', 'ba.as_designation_id', 'm.shift_end', 'm.ot_hour')
+            ->select('m.id', 'm.as_id', 'ba.associate_id', 'ba.shift_roaster_status', 'ba.as_ot', 'm.in_date', 'm.in_time', 'm.out_time', 'ba.as_designation_id', 'm.shift_end', 'm.ot_hour', 'm.remarks')
             ->leftJoin('hr_as_basic_info AS ba', function($q){
                 $q->on('ba.as_id', 'm.as_id');
             })
@@ -252,11 +252,11 @@ class SalaryReInitController extends Controller
         $update = [];
         foreach ($data as $key => $value) {
             $value = (object)$value;
-            if($value->out_time != null && $value->in_time != null){
+            if($value->out_time != null && $value->in_time != null && $value->remarks != 'DSI'){
                 $getShift = $this->shiftRepository->getEmployeeShiftByDate($value->associate_id, $value->in_date);
                 $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($value, $value, $getShift);
                 $otHour = $getOtBreak['ot']??0;
-                $break_minute = $getOtBreak['break_time']??$break_minute;
+                $break_minute = $getOtBreak['break_time']??0;
                 $p = [
                     'ot_hour' => $otHour,
                     'break_minute' => $break_minute,

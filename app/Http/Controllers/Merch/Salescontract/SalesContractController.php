@@ -62,7 +62,7 @@ class SalesContractController extends Controller
     {
         $list = "";
 
-        $contractOrderIds = [];
+        $amendOderList = [];
 
         $query = DB::table("mr_order_entry AS m")
             ->select(
@@ -157,7 +157,7 @@ class SalesContractController extends Controller
         })->unique('order_code');
 
         // dd($orderList);
-        $list = view("merch.salescontract.sales_contract_order_list",compact("orderList", "contractOrderIds"))->render();
+        $list = view("merch.salescontract.sales_contract_order_list",compact("orderList", "amendOderList"))->render();
         return $list;
     }
 
@@ -569,7 +569,7 @@ class SalesContractController extends Controller
         // dd();
 
         $list = "";
-        $contractOrderIds = [];
+        $amendOderList = [];
 
         $query = DB::table("mr_order_entry AS m")
             ->select(

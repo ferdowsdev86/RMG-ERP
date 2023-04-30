@@ -536,6 +536,7 @@ class AttDataProcessRepository
                                 $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
                                 $otHour = $getOtBreak['ot']??0;
                                 $break_minute = $getOtBreak['break_time']??0;
+                                $shift_end = $getOtBreak['shift_end']??$shift_end;
                             }
                             
                             DB::table($tableName)

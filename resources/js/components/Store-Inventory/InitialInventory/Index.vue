@@ -662,7 +662,7 @@ export default {
             this.options.links = {};
             await axios.get(url ?? this.url + "/store_inventory/initial_inventory/list", { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
-                    this.options.responseData = res.data.data
+                    this.options.responseData = Object.values(res.data.data)
                     this.options.links = res.data.links
                     this.options.meta = res.data.meta
                     this.options.loader = false

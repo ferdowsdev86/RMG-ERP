@@ -302,6 +302,11 @@
       <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            @if($user->can('HR Process Activity'))
+            <li class="@if($segment3 == 'support-process' || $segment3 == 'salary-re-initialization') active @endif">
+               <a href="{{ url('hr/operation/support-process') }}"><i class="las la-sync-alt"></i> Process Activity</a>
+            </li>
+            @endif
             @if($user->can('Attendance Operation'))
             <li class="@if($segment3 == 'attendance-operation') active @endif">
                <a href="{{ url('hr/operation/attendance-operation') }}"><i class="las la-fingerprint"></i> Attendance Operation</a>

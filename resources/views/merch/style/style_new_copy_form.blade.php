@@ -1638,13 +1638,15 @@ $(document).ready(function(){
                 success:function(result)
                 {
                     if(result === 'no'){
-                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">Style number available</label>');
+                     $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>');
                      $('#style-form').removeClass('has-error');
                      $('#style-form').addClass('has-success');
+                     $(':input[type="submit"]').prop('disabled', false)
                  }else{
-                    $('#error_stl_no').html('<label class="control-label status-label" for="inputError">Style number not available</label>');
+                    $('#error_stl_no').html('<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>');
                     $('#style-form').removeClass('has-success');
                     $('#style-form').addClass('has-error');
+                    $(':input[type="submit"]').prop('disabled', true)
                 }
 
             }

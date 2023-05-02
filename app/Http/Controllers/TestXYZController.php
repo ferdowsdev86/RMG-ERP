@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->processShiftInfo();
+        // return $this->ifterBillProcess();
         return "";
     }
 
@@ -697,10 +697,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 9;
+        $aunit = 3;
         $date = '2023-04-';
-        $start = '03';
-        $end = '12';
+        $start = '13';
+        $end = '21';
 
         $startDate = $date.$start;
         $endDate = $date.$end;

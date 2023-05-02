@@ -344,7 +344,7 @@
                <a href="{{ url('hr/operation/job_card') }}"><i class="las la-id-card"></i>Job Card</a>
             </li>
             @endif
-            @if($user->canany(['Salary Generate - HR']))
+            @if($user->canany(['Salary Sheet Init']))
             <li class="@if($segment3 == 'salary-re-initialization') active @endif">
                <a href="{{ url('hr/operation/salary-re-initialization') }}"><i class="las la-sync-alt"></i>Salary re-initialization </a>
             </li>

@@ -144,14 +144,15 @@ class SalaryReInitController extends Controller
             ->where('ot_hour', 0)
             ->get()
             ->toArray();
-        // dd($d);
+        
         $d = collect($d)->map(function($q){
             $otDiff = (strtotime($q->out_time) - (strtotime($q->shift_end) + (10 * 60)))/3600;
             if($otDiff > 0 && $q->ot_hour <= 0){
                 return $q;
             }
         })->toArray();
-        return array_values(array_filter($d));
+        $d = array_values(array_filter($d));
+        return $d;
 
     }
 
@@ -257,9 +258,11 @@ class SalaryReInitController extends Controller
                 $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($value, $value, $getShift);
                 $otHour = $getOtBreak['ot']??0;
                 $break_minute = $getOtBreak['break_time']??0;
+                $shift_end = $getOtBreak['shift_end']??$value->shift_end;
                 $p = [
                     'ot_hour' => $otHour,
                     'break_minute' => $break_minute,
+                    'shift_end' => $shift_end,
                 ];
                 $update[] = [
                     'data' => $p,

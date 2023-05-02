@@ -234,7 +234,7 @@
                 </div>
             </div>
 
-            <!--        Modal start-->
+            <!--Modal start-->
 
             <!-- add item modal -->
             <div id="addNewItemModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
@@ -475,8 +475,6 @@ export default {
         this.operation_types = this.data.operation_types;
         this.tableData = this.data.daily_line_targets;
         this.operationtype = this.data.operationtypes;
-        
-        
     },
     watch: {
         options: {

@@ -95,10 +95,15 @@
                                                     <td colspan="2"> 
                                                         <h4 class="capilize">Floor: {{ attributes.floors[fk] }}</h4> 
                                                     </td>
-                                                    <td colspan="3">
-                                                        
+                                                    <td colspan="3"> </td>
+                                                    <td v-if="show_out" colspan="3" class="text-left fwb">
+                                                        {{floorWiseTotalIn(tar_data)}}
                                                     </td>
-                                                    <td colspan="3" class="text-left fwb"></td>
+                                                    <td v-if="show_in">
+                                                    </td>
+                                                    <td v-if="show_in" colspan="2" class="text-left fwb">
+                                                        {{floorWiseTotalOut(tar_data)}}
+                                                    </td>
                                                 </tr>
                                             </tbody>
                                             <tbody>
@@ -174,8 +179,6 @@
                                                                 <div class="col-1" style="padding-left: 0px !important;">
                                                                     <button type="button" style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;" class="btn btn-outline-primary"  @click="sizeQtyCalculation(prd_data,pro)" disabled ><i style=" margin: 3px 1px !important; font-size: 16px !important;" class="fa fa-plus-square" aria-hidden="true"></i></button> 
                                                                </div>
-                                                              
-                                                              
                                                             </div>
                                                             <div class="row" style="margin-top: 0px !important; margin-bottom: 0px !important;" v-if="pro.po_status === '1'">
                                                                 <div class="col-11" style="padding-right: 0px !important;">
@@ -195,8 +198,6 @@
                                                                 <div class="col-1" style="padding-left: 0px !important;">
                                                                     <button type="button" style="margin-left: -41px !important; border: none !important; font-size: 13px !important;" class="btn btn-outline-primary"  @click="sizeQtyCalculation(prd_data,pro)"  ><i style=" margin: 3px 1px !important; font-size: 16px !important;" class="fa fa-plus-square" aria-hidden="true"></i></button> 
                                                                </div>
-                                                              
-                                                              
                                                             </div>
                                                         </td>
                                                         <td v-else>
@@ -709,6 +710,14 @@ export default {
             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
            
         },
+        floorWiseTotalIn(tar_data)
+        {
+             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty)&&value.in_qty!=null&&value.in_qty!=""?value.in_qty:0), 0);  
+        },
+        floorWiseTotalOut(tar_data)
+        {
+             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
+        }
        
     }
 }

@@ -42,6 +42,13 @@
                 </a>
             </li>
          @endif
+         @if (auth()->user()->canany(['Daily Production Report']))
+            <li class="{{ $segment2 == 'daily-production-status' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/daily-production-status') }}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Daily Production Status</span>
+                </a>
+            </li>
+         @endif
     </ul>
 </nav>
 

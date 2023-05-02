@@ -143,8 +143,15 @@ class OthersOrderController extends Controller
                     'mr_material_category_mcat_id' => $item->where('id', $item_value['item_id'])->first()->mcat_id ?? null,
                     'mr_cat_item_id' => $item_value['item_id'] ?? null,
                     'order_id' => $order_id,
+                    'uom' => $item_value['uom_id'],
+                    // 'clr_id' => $item_value['color_id'],
+                    // 'mr_article_id' => $item_value['article_id'],
+                    // 'item_description' => $item_value['description'],
                     'mr_supplier_sup_id' => $request->supplier ?? null,
                 ]);
+                
+               
+             
 
                 // DB::table('mr_booking')->insert([
                 //     'mr_booking_id' => $bookingID,
@@ -158,6 +165,8 @@ class OthersOrderController extends Controller
             }
 
             $sales_contract = SalesContract::where('lc_contract_no', $request->contract_no)->first();
+           
+           
             if (!isset($sales_contract)) {
                 $sales_contract = new SalesContract();
                 $sales_contract->mr_buyer_b_id = $request->buyer;
@@ -184,7 +193,44 @@ class OthersOrderController extends Controller
                 $sales_contract_order->stl_id = $style->stl_id;
                 $sales_contract_order->order_type = 4;
                 $sales_contract_order->save();
+
             }
+            else
+            {
+                if(!empty($sales_contract->id)){
+                    $sales_contact_amend = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sales_contract->id)->orderByDesc('amend_no')->first();
+                    if($sales_contact_amend)
+                    {
+                        DB::table('cm_sales_contract_order')->insert([
+                            'cm_sales_contract_id'=>$sales_contract->id,
+                            'mr_order_entry_order_id' => $order_id,
+                            'order_qty' => 0,
+                            'stl_no' =>'',
+                            'order_no' => '',
+                            'order_fob' => 0,
+                            'additional_cost' =>0,
+                            'contract_fob' => 0,
+                            'contract_value' => 0,
+                            'cm_sales_contract_amend_id' => $sales_contact_amend->id,
+                            'destination' => '',
+                            'stl_id' => $style->stl_id,
+                            'fabric_article_id' => '',
+                            'fabric_art_name' => '',
+                            'fabric_supplier_id' => '',
+                            'fabric_supplier' => '',
+                            'order_exfactory_date' => '',
+                            'po_info' => '',
+                            'stl_garment_description' => '',
+                            'order_type'=> 4,
+                        ]);
+    
+                    }
+    
+                }
+
+            }
+
+
             // $foc_no = $this->autoCode();
             // $foc_id = DB::table('mr_foc')->insertGetId([
             //     'foc_no' => $foc_no,

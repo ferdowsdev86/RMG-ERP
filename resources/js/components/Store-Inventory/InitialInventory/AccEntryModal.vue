@@ -121,6 +121,7 @@
                                                     <tr class="sticky-top">
                                                         <th scope="col" class="bg-primary text-center">Color</th>
                                                         <th scope="col" class="bg-primary text-center">Shade</th>
+                                                        <th scope="col" class="bg-primary text-center">Remarks</th>
                                                         <th scope="col" class="bg-primary text-center">Brand</th>
                                                         <th scope="col" class="bg-primary text-center">Tex</th>
                                                         <th scope="col" class="bg-primary text-center">Qty</th>
@@ -141,6 +142,9 @@
                                                                     </td>
                                                                     <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
                                                                         {{t.shade_name}}
+                                                                    </td>
+                                                                    <td class="text-center" v-if="sk === 0" :rowspan="t.rowSpan" style="vertical-align: top !important;padding-top: 15px;">
+                                                                        {{t.remarks}}
                                                                     </td>
 
                                                                     <td class="text-center">{{s.brand}}</td>

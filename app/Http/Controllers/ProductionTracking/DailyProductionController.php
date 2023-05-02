@@ -90,12 +90,11 @@ class DailyProductionController extends Controller
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
                
-
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
                 ->where('opr_id', $request->opr_id)
-                ->orderBy('id', 'asc')
+                ->orderBy('id','asc')
                 ->get()
                 ->keyBy('id');
 
@@ -198,7 +197,9 @@ class DailyProductionController extends Controller
                     $l->row_count = $totalCount > 1?$totalCount+2:$totalCount+1;
                     return $l;
                 });
+
             });
+
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {
@@ -267,13 +268,14 @@ class DailyProductionController extends Controller
     public function getPo(Request $request)
     {
         // dd($request);
+
         $data['type'] = 'success';
         try {
             // dd($request->all());
             $color = material_color_by_id();
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
-            $start_date = date('Y-m-d', strtotime('-1 month'));
+            $start_date = date('Y-m-d', strtotime('-2 month'));
             $end_date = date('Y-m-d', strtotime('+6 months'));
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
@@ -293,7 +295,6 @@ class DailyProductionController extends Controller
                     });
                 });
 
-                
                  $poWiseSumIn = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
                 ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
@@ -307,8 +308,6 @@ class DailyProductionController extends Controller
                 ->where('p.mr_operation_type_id','!=',1)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
-              
-               
 
             if((int)$oprId == 2 || (int)$oprId == 3 || (int)$oprId == 9){
                 if((int)$oprId == 2)

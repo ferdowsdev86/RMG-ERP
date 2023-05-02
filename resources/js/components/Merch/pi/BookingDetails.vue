@@ -626,10 +626,11 @@ export default {
         // this.fields.shipment_date = this.booking_master.delivery_date;
         this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
         // setTimeout(() => this.summaryChangeData(), 500);
-        this.onLoadSummary();
+        // this.onLoadSummary();
+        this.summaryCalChange();
     },
     updated(){
-        this.onLoadSummary();
+        // this.onLoadSummary();
     },
     methods: {
         summaryChangeData() {

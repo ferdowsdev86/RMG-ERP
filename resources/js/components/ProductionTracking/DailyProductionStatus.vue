@@ -84,7 +84,8 @@
                                                 <th style="vertical-align: middle;" width="6%">Buyer</th>
                                                 <th style="vertical-align: middle;" width="6%">Style</th>
                                                 <th style="vertical-align: middle;" width="6%">MBM NO</th>
-                                                <th style="vertical-align: middle;" width="6%">Status</th>
+                                                <th style="vertical-align: middle;" width="6%">Color Code</th>
+                                                <th style="vertical-align: middle;" width="6%">Color Qty</th>
                                                 <th style="vertical-align: middle;" width="6%">
                                                     Allocated <br />
                                                     Qty for <br />
@@ -129,7 +130,8 @@
                                                             <td>{{styleData.b_shortname }}</td>
                                                             <td>{{styleData.stl_no}}</td>
                                                             <td>{{styleData.order_code}}</td>
-                                                            <td>{{styleData.status}}</td>
+                                                            <td>{{styleData.clr_name}}</td>
+                                                            <td>{{styleData.clr_qty}}</td>
                                                             <td v-if=" key3==0" :rowspan="parseInt(lineData.row_count)+1"></td>
                                                             <td>{{styleData.in_qty }}</td>
                                                             <td>{{styleData.hour}}</td>
@@ -159,9 +161,11 @@
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
+                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>
                                                     <td style="vertical-align: middle; background-color: #ceebee;"></td>

@@ -200,8 +200,6 @@ class DailyProductionController extends Controller
 
             });
 
-           // dd($prodData);
-
             $data['value'] = $prodData;
             return response()->json($data);
         } catch (\Exception $e) {

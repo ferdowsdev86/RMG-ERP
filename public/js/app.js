@@ -301440,7 +301440,7 @@ var render = function render() {
           attrs: {
             rowspan: lineData.row_count
           }
-        }, [_vm._v("Running")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.status))]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v("Running")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
           }
@@ -301449,8 +301449,13 @@ var render = function render() {
             rowspan: lineData.row_count
           }
         }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.totalInQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.variation))])])];
-      }), _vm._v(" "), _c("tr", [_c("td", [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+      }), _vm._v(" "), _c("tr", [_c("td", [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "background-color": "#ceebee"
+      }
+    }), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
         "background-color": "#ceebee"
@@ -301623,7 +301628,14 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("Status")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },

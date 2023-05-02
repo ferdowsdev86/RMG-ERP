@@ -12,6 +12,7 @@ use App\Jobs\ProcessEmployeeAbsent;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Models\Hr\HolidayRoaster;
+use App\Models\Hr\HrLateCount;
 use App\Models\Hr\Leave;
 use App\Models\Hr\SalaryAdjustMaster;
 use App\Models\Hr\YearlyHolyDay;
@@ -54,12 +55,13 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
+        
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->ifterBillProcess();
         return "";
     }
 
@@ -695,10 +697,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 8;
+        $aunit = 3;
         $date = '2023-04-';
-        $start = '01';
-        $end = '07';
+        $start = '13';
+        $end = '21';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -755,8 +757,8 @@ class TestXYZController extends Controller
     }
     public function mbmBillProcess()
     {
-        $startDate = date('Y-m-d', strtotime('2023-03-15'));
-        $endDate = date('Y-m-d', strtotime('2023-03-31'));
+        $startDate = date('Y-m-d', strtotime('2023-04-01'));
+        $endDate = date('Y-m-d', strtotime('2023-04-15'));
         $date = date('Y-m-', strtotime($startDate));
         $data = [];
         $insert = [];
@@ -1242,13 +1244,13 @@ class TestXYZController extends Controller
         ->leftJoin('hr_as_basic_info AS b', function($q){
             $q->on('b.as_id', 't.as_id');
         })
-        ->whereIn('t.bill_type', [1,2])
-        ->whereIn('b.as_unit_id', [1,4,5])
+        ->whereIn('t.bill_type', [4])
+        ->whereIn('b.as_unit_id', [2])
         //->where('b.as_subsection_id', 108)
-        //->whereIn('b.as_location', [7])
+        ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2023-02-16')
-        ->where('t.bill_date', '<=', '2023-02-28')
+        ->where('t.bill_date', '>=', '2023-04-03')
+        ->where('t.bill_date', '<=', '2023-04-12')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
@@ -2389,7 +2391,7 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_mbm';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2023-03-30'])
+            ->whereIn('in_date', ['2023-04-17'])
             ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
@@ -5481,6 +5483,109 @@ class TestXYZController extends Controller
         }
         return count($x);
         return 'success';
+    }
+
+    public function processShiftInfo(Request $request)
+    {
+        $input = $request->all();
+        if(!isset($request->month) || !isset($request->unit)){
+            return "error";
+        }
+        $d = [];
+        $aunit = $request->unit;
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }elseif($aunit == 9){
+            $uniti = [9];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+        $yearMonth = $request->month;
+        $startDate = date('Y-m-d', strtotime($yearMonth.'-01'));
+        $endDate = date('Y-m-t', strtotime($startDate));
+        $getEmp = DB::table('hr_as_basic_info')
+            ->select('as_id', 'associate_id', 'as_unit_id', 'as_location')
+            ->whereIn('as_unit_id', $uniti)
+            ->get()
+            ->keyBy('as_id');
+        $getAttendance = DB::table($tb)
+            ->whereBetween('in_date', [$startDate, $endDate])
+            ->whereNull('late_start')
+            ->take(5000)
+            ->get();
+        $getShiftCode = collect($getAttendance)->pluck('hr_shift_code')->unique();
+        $getShiftMaster = DB::table('hr_shift')
+            ->select('hr_shift_id', 'hr_shift_name', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_night_flag')
+            ->whereIn('hr_shift_code', $getShiftCode)
+            ->get()
+            ->keyBy('hr_shift_code');
+        // dd($getShiftMaster);
+        $getShiftHistory = DB::table('hr_shift_history as h')
+            ->select('h.hr_shift_id', 's.hr_shift_name', 'h.hr_shift_code', 'h.hr_shift_start_time', 'h.hr_shift_end_time', 'h.hr_shift_break_time', 's.hr_shift_night_flag')
+            ->leftJoin('hr_shift as s', 'h.hr_shift_id', 's.hr_shift_id')
+            ->whereIn('h.hr_shift_code', $getShiftCode)
+            ->get()
+            ->keyBy('hr_shift_code');
+        $getShiftData = array_merge($getShiftMaster->toArray(), $getShiftHistory->toArray());
+        // dd($getShiftHistory);
+        $update = [];
+        foreach ($getAttendance as $key => $getEmpAtt) {
+            $getEmployee = $getEmp[$getEmpAtt->as_id]??[];
+            
+            $shift = $getShiftData[$getEmpAtt->hr_shift_code];
+            $shiftName    = $shift->hr_shift_name;
+            $break_minute = $shift->hr_shift_break_time;
+            $shift_start = $getEmpAtt->in_date.' '.$shift->hr_shift_start_time;
+            $shift_end = date("Y-m-d H:i:s", strtotime("+".$break_minute." minute", strtotime($getEmpAtt->in_date.' '.$shift->hr_shift_end_time)));
+            if($shift->hr_shift_night_flag == "1"){
+                $shift_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_end)));
+            }
+            // late
+            if(in_array($getEmployee->as_unit_id, [1,4,5,9]) || $getEmployee->as_location == '12'){
+                $lateTime = 2;
+            }elseif(in_array($getEmployee->as_unit_id, [2,3])){
+                $lateTime = 3;
+            }elseif(in_array($getEmployee->as_unit_id, [8])){
+                $lateTime = 5;
+            }else{
+                $lateTime = 2;
+            }
+            if(in_array($getEmployee->as_unit_id, [1,4,5,9]) && $getEmpAtt->in_date == '2023-04-18' && $getEmpAtt->hr_shift_code == 'U1M'){
+                $lateTime = 20;
+            }
+            
+            $addMinSec = '+'.$lateTime.' minute +1 seconds';
+            $late_start = date('Y-m-d H:i:s', strtotime($addMinSec, strtotime($shift_start)));
+            $p = [
+                'late_start' => $late_start,
+                'break_minute' => $break_minute,
+                'shift_start' => $shift_start,
+                'shift_end' => $shift_end
+            ];
+            $update[] = [
+                'data' => $p,
+                'keyval' => $getEmpAtt->id
+            ];
+        }
+
+        // dd($update);
+        $chunked = array_chunk($update, 500);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
     }
 } 
 

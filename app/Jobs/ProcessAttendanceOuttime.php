@@ -97,6 +97,8 @@ class ProcessAttendanceOuttime implements ShouldQueue
                 
                 $addMin = '+'.$lateTime.' minute';
                 $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+                $addMinSec = '+'.$lateTime.' minute +1 seconds';
+                $late_start = date('Y-m-d H:i:s', strtotime($addMinSec, strtotime($shiftStartHour)));
                 $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
                 if($dayStatus == 'OT'){
                     $late = 0;
@@ -109,20 +111,31 @@ class ProcessAttendanceOuttime implements ShouldQueue
                 // CALCULATE OVER TIME
                 if(!empty($cOut))
                 {  
+                    $break_minute = $shift->hr_shift_break_time;
+                    $shift_start = $getEmpAtt->in_date.' '.$shift->hr_shift_start_time;
+                    $shift_end = date("Y-m-d H:i:s", strtotime("+".$break_minute." minute", strtotime($getEmpAtt->in_date.' '.$shift->hr_shift_end_time)));
+                    if($shift->hr_shift_night_flag == "1"){
+                        $shift_end = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($shift_end)));
+                    }
+                    $otHour = 0;
                     if($getEmployee->as_ot == 1 && $getEmpAtt->remarks != 'DSI' && $getEmpAtt->in_time != null){
 
                         $punch = (object)$getEmpAtt;
-                        $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);
-
-
-                    }else{
-                        $otHour = 0;
+                        // $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);
+                        $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $getEmployee, $getShift);
+                        $otHour = $getOtBreak['ot']??0;
+                        $break_minute = $getOtBreak['break_time']??$break_minute;
+                        $shift_end = $getOtBreak['shift_end']??$shift_end;
                     }
                     // update attendance table ot_hour   
                     DB::table($this->tableName)
                     ->where('id', $this->tId)
                     ->update([
+                        'late_start' => $late_start,
                         'ot_hour' => $otHour,
+                        'break_minute' => $break_minute,
+                        'shift_start' => $shift_start,
+                        'shift_end' => $shift_end,
                         'late_status' => $late
                     ]);
 

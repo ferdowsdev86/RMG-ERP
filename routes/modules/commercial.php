@@ -29,6 +29,7 @@ Route::group(['prefix' => 'commercial'], function () {
     #--------- Import ------------------ #
     // PI Master_Fabric / Accessories file assign by commercial
     Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
+    Route::get('import/pi/pi_forwarding_list_data', 'Commercial\Import\PI\PiForwardingController@pifowdinglistdata');
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
     // BTB Entry
@@ -362,6 +363,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::group(['prefix' => 'export-document', 'namespace' => 'ExportDocument'], function () {
         Route::resource('/', 'ExportDocumentController');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+        Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
     });
 

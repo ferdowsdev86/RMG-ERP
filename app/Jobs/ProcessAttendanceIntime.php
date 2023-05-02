@@ -109,6 +109,8 @@ class ProcessAttendanceIntime implements ShouldQueue
                 
                 $addMin = '+'.$lateTime.' minute';
                 $cInTime = strtotime(date('Y-m-d H:i:s', strtotime($getEmpAtt->in_time)));
+                $addMinSec = '+'.$lateTime.' minute +1 seconds';
+                $late_start = date('Y-m-d H:i:s', strtotime($addMinSec, strtotime($shiftStartHour)));
                 $inTime = strtotime(date('Y-m-d H:i:s', strtotime($addMin, strtotime($shiftStartHour))));
                 if($dayStatus == 'OT'){
                     $late = 0;
@@ -122,6 +124,7 @@ class ProcessAttendanceIntime implements ShouldQueue
                 DB::table($this->tableName)
                 ->where('id', $this->tId)
                 ->update([
+                    'late_start' => $late_start,
                     'late_status' => $late
                 ]);
 

@@ -32,9 +32,7 @@
                                                 <p><b style="text-transform: uppercase;">To,</b></p>
                                                 <p><b style="text-transform: uppercase;">Manager</b></p>
                                                 <p><b style="text-transform: uppercase;">{{item[0]?item[0].forwarded_name:''}}</b></p>
-                                                <p><b style="text-transform: uppercase;" v-html="item[0].forwarded_address"></b></p>
-
-                                                <br />
+                                                <p><b style="text-transform: uppercase;margin-bottom: 10px;" v-html="item[0].forwarded_address"></b></p>
 
                                                 <table class="table table-borderless subject">
                                                     <tbody>
@@ -46,32 +44,30 @@
                                                         </tr>
                                                     </tbody>
                                                 </table>
-                                                <br />
-
-                                                <p>
+                                                <p style="margin-top: 10px;">
                                                     Dear Sir,
                                                 </p>
                                                 <br />
                                                 <p style="margin-bottom: 1px;">
                                                     We have submitted the Original Endorsed HB/L & Bank NOC as follows.
                                                 </p>
-                                                <table class="table table-bordered subject text-center" style="padding: -0.25rem !important; font-size: 9pt !important;">
+                                                <table class="table table-bordered subject text-center" style="padding: 2px !important; font-size: 8pt !important;">
                                                     <tbody>
                                                         <tr>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">S/L NO.</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Invoice No:</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Pkg/Ctns</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">COUNTRY</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">B/L No:</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">Contract NO.</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">S/L NO.</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Invoice No:</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Pkg/Ctns</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">COUNTRY</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">B/L No:</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">Contract NO.</td>
                                                         </tr>
                                                         <tr v-for="(inv,i) in item" :key="i">
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{i+1}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.invoice_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.export_qty}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.cnt_name}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">{{inv.bl_no}}</td>
-                                                            <td style="padding: -0.25rem !important; font-size: 9pt !important; text-align: center !important;">
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{i+1}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.invoice_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.export_qty}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.cnt_name}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">{{inv.bl_no}}</td>
+                                                            <td style="padding: 2px !important; font-size: 8pt !important; text-align: center !important;">
                                                                 <span v-if="inv.buyer_id==51">{{inv.elc_no}}</span><span v-else> {{inv.lc_contract_no}}</span>
                                                             </td>
                                                         </tr>

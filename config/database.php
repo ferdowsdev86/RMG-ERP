@@ -93,7 +93,7 @@ return [
         ],
         'biostar' => [
             'driver' => 'mysql',
-            'host' => env('DB_HOST1', '59.152.61.43'),
+            'host' => env('DB_HOST1', '123.200.11.74'),
             'port' => env('DB_PORT1', '8001'),
             'database' => env('DB_DATABASE2', 'biostar_tna'),
             'username' => env('DB_USERNAME2', 'dev'),
@@ -135,7 +135,7 @@ return [
         ],
         'mbmface' => [
             'driver' => 'mysql',
-            'host' => env('DB_HOST15', '59.152.61.43'),
+            'host' => env('DB_HOST15', '123.200.11.74'),
             'port' => env('DB_PORT15', '6306'),
             'database' => env('DB_DATABASE15', 'biotime'),
             'username' => env('DB_USERNAME15', 'attendance'),

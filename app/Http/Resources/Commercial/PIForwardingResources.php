@@ -1,0 +1,54 @@
+<?php
+namespace App\Http\Resources\Commercial;
+
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
+class PIForwardingResources extends QueryBuilderBaseDataTableCollection
+{
+    public function __construct($resource, $actions)
+    {
+        parent::__construct($resource, $actions);
+    }
+
+    /**
+     * @param $request
+     * @return array
+     */
+    public function toArray($request): array
+    {
+        return parent::toArray($request);
+    }
+
+    public function dataWithProperties()
+    {
+        return collect(collect($this->resource)['data'])->map(function ($item) {
+            $link_data['actions'] = [
+
+                'view' => [
+                    'name' => 'View',
+                    'type' => 'url',
+                    'url' => 'view/'.$item->id.'?view_type=commercial_view'
+                ],
+                'revision' => [
+                    'name' => 'Revision',
+                    'type' => 'url',
+                    'url' => '/commercial/import/pi-revision/'.$item->id
+                ],
+                'download' => [
+                    'name' => 'Download',
+                    'type' => 'url',
+                    'url' => $item->file_exists ? '/commercial/import/pi/pi_download/'.$item->id : '#'
+                ],
+                'return' => [
+                    'name' => 'Return',
+                    'type' => 'modal',
+                    'url' => ''
+                ],
+
+            ];
+            return array_merge((array)$item, $link_data);
+        });
+    }
+
+
+}

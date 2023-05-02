@@ -46,7 +46,7 @@
                                             fields.report_type ===
                                             'dad_transaction' || fields.report_type === 'import_vat_return'
                                             || fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
-                                            || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring' 
+                                            || fields.report_type === 'po_wise_ex_bd' || fields.report_type === 'consignment_import_monitoring'
                                         "
                                         v-model="fields.file_no"
                                         multiple
@@ -80,7 +80,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -189,8 +189,7 @@
                                 fields.report_type !== 'import_vat_return'&&
                                 fields.report_type !== 'canada_customs_invoice' &&
                                 fields.report_type !== 'file_wise_export_monitoring' &&
-                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !==
-                                    'export_monitoring'
+                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_import_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -245,7 +244,7 @@
                             </div>
                         </div>
                         <!-- End :: File No. Select Box -->
-                        
+
                         <!-- Start :: Invoice No. Select Box -->
                         <div class="row" v-if="fields.report_type === 'export_history'">
                             <div class="col-sm-3">
@@ -562,7 +561,7 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
-                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
+                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history' && fields.report_type !== 'file_wise_import_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -1081,87 +1080,36 @@ export default {
             ],
             reportWiseColumn: [],
             getType: [
-                {
-                    key: "Budgeting And Forecasting",
-                    value: "budgeting_and_forcasting",
-                },
+                { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
                 { key: "Import Monitoring", value: "import_monitoring" },
-                {
-                    key: "Import Bill Due Monitoring",
-                    value: "import_bill_due_monitoring",
-                },
-                {
-                    key: "Import Bill Due Summary",
-                    value: "import_bill_due_summary",
-                },
-
+                { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
+                { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
+                { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
                 { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export Monitoring", value: "export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
-                {
-                    key: "Export Bill Receive Summary",
-                    value: "export_bill_receive_summary",
-                },
-                {
-                    key: "Bank Advise Monitoring",
-                    value: "bank_advise_monitoring",
-                },
-                {
-                    key: "Fund Position Summary",
-                    value: "fund_position_summary",
-                },
-
+                { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
+                { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
+                { key: "Fund Position Summary", value: "fund_position_summary" },
                 { key: "DAD Transaction", value: "dad_transaction" },
                 { key: "FCY Transaction", value: "fcy_transaction" },
                 { key: "Import VAT Return", value: "import_vat_return" },
-
-                {
-                    key: "LCAF",
-                    value: "lcaf",
-                },
-                {
-                    key: "Application for L/C",
-                    value: "lc",
-                },
-                {
-                    key: "Certificate Of Origin",
-                    value: "certificate_of_origin",
-                },
-                {
-                    key: "Chile's Certificate Of Origin",
-                    value: "chiles_certificate_of_origin",
-                },
-
+                { key: "LCAF", value: "lcaf" },
+                { key: "Application for L/C", value: "lc"},
+                { key: "Certificate Of Origin", value: "certificate_of_origin" },
+                { key: "Chile's Certificate Of Origin", value: "chiles_certificate_of_origin" },
                 { key: "GSP", value: "GSP" },
                 { key: "B255E", value: "B255E" },
                 { key: "Canada Customs Invoice", value: "canada_customs_invoice" },
-                {
-                    key: "Manufacturer's Decleration",
-                    value: "manufacturers_decleration",
-                },
-                {
-                    key: "LDC",
-                    value: "ldc",
-                },
-                {
-                    key: "BTB Certificate",
-                    value: "btb_certificate",
-                },
-                {
-                    key: "Shipping Guarantee Submission",
-                    value: "Shipping_Guarantee_Submission"
-                },
-                {
-                    key: "Consignment monitoring Report",
-                    value: "consignment_import_monitoring",
-                },
-                {
-                    key: "Proceeds Realization Certificate",
-                    value: "proceeds_realization_certificate",
-                },
+                { key: "Manufacturer's Decleration", value: "manufacturers_decleration" },
+                { key: "LDC", value: "ldc"},
+                { key: "BTB Certificate", value: "btb_certificate" },
+                { key: "Shipping Guarantee Submission", value: "Shipping_Guarantee_Submission" },
+                { key: "Consignment monitoring Report", value: "consignment_import_monitoring" },
+                { key: "Proceeds Realization Certificate", value: "proceeds_realization_certificate" },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
             monitor_type:[
@@ -1290,7 +1238,7 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "proceeds_realization_certificate" || this.fields.report_type === 'file_wise_export_monitoring') {
+            if (this.fields.report_type === "proceeds_realization_certificate" || this.fields.report_type === 'file_wise_export_monitoring'  || this.fields.report_type === 'file_wise_import_monitoring') {
                 if (!this.fields.file_id) {
                     flag = false;
                     $.notify("File Field Is Required!", "error");
@@ -1799,6 +1747,10 @@ export default {
                 this.columnSection = false;
             }
             if(this.fields.report_type ==='file_wise_export_monitoring')
+            {
+                this.columnSection = false;
+            }
+            if(this.fields.report_type ==='file_wise_import_monitoring')
             {
                 this.columnSection = false;
             }

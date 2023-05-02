@@ -60,6 +60,12 @@ class JobCardController extends Controller
             }
             $value['as_id'] = $info['as_id'];
             $value['hr_shift_code'] = $shift['hr_shift_code'];
+            $value['break_minute'] = $shift['hr_shift_break_time'];
+            $value['shift_start'] = $date.' '.$shift['hr_shift_start_time'];
+            $value['shift_end'] = date("Y-m-d H:i:s", strtotime("+".$shift['hr_shift_break_time']." minute", strtotime($date.' '.$shift['hr_shift_end_time'])));
+            if($shift['hr_shift_night_flag'] == "1"){
+                $value['shift_end'] = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($value['shift_end'])));
+            }
             $value['line_id'] = $activity['lineId'];
             $value['ot_hour'] = 0;
             // set in, out time
@@ -128,16 +134,23 @@ class JobCardController extends Controller
 
                 $value['in_time'] = $date.' '.$empIntime;
                 $value['out_time'] = $date.' '.$outtime;
+
                 if($outtime == null){
                     $value['out_time'] = null;
                 }
-
+                $value['late_start'] = $this->getLateStartTime($info['as_unit_id'], $shift['hr_shift_name'], $date, $intime, $shift['hr_shift_start_time']);
                 // late status
                 if($checkDay == 'OT'){
                     $value['late_status'] = 0;
                 }else if($intime != null){
                     $value['in_unit'] = $info['as_unit_id'];
-                    $value['late_status'] = $this->getLateStatus($info['as_unit_id'], $shift['hr_shift_name'], $date, $intime, $shift['hr_shift_start_time']);
+                    // $value['late_status'] = $this->getLateStatus($info['as_unit_id'], $shift['hr_shift_name'], $date, $intime, $shift['hr_shift_start_time']);
+                    if(strtotime(date('Y-m-d H:i:s', strtotime($value['in_time']))) >= strtotime(date('Y-m-d H:i:s', strtotime($value['late_start'])))){
+                        $late = 1;
+                    }else{
+                        $late = 0;
+                    }
+                    $value['late_status'] = $late;
                 }
                 
                 // out time check
@@ -151,7 +164,7 @@ class JobCardController extends Controller
                         }
                     }
                 }
-
+                
                 $value['in_date'] = $date;
 
                 //check OT hour if out time exist
@@ -159,7 +172,11 @@ class JobCardController extends Controller
                 if($intime != null && $outtime != null && $info['as_ot'] != 0){
                     $punch = (object)$value;
                     $employee = (object)$info;
-                    $value['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $employee, $shiftBill);
+                    $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $employee, $shiftBill);
+                    // $value['ot_hour'] = $this->overtimeRepository->calculateOvertime($punch, $employee, $shiftBill);
+                    $value['ot_hour'] = $getOtBreak['ot']??0;
+                    $value['break_minute'] = $getOtBreak['break_time']??0;
+                    $value['shift_end'] = $getOtBreak['shift_end']??$value['shift_end'];
                 }
                 
                 // attendance process
@@ -227,6 +244,27 @@ class JobCardController extends Controller
             $late = 0;
         }
         return $late;
+    }
+
+    public function getLateStartTime($unit,$shift_name,$date,$intime,$shift_start)
+    {
+        $getLateCount = HrLateCount::getUnitShiftIdWiseCheckExists($unit, $shift_name);
+        
+        if($getLateCount != null){
+            if(date('Y-m-d', strtotime($date))>= $getLateCount->date_from && date('Y-m-d', strtotime($date)) <= $getLateCount->date_to){
+                $lateTime = $getLateCount->value;
+            }else{
+                $lateTime = $getLateCount->default_value;
+            }
+        }else{
+            $lateTime = 2;
+        }
+
+        $intime = date('Y-m-d H:i:s', strtotime($date.' '.$intime));
+        $shift_start = date('Y-m-d H:i:s', strtotime($date.' '.$shift_start));
+
+        $addMin = '+'.$lateTime.' minute +1 seconds';
+        return date('Y-m-d H:i:s', strtotime($addMin, strtotime($shift_start)));
     }
 
     public function individualSalaryProcess(Request $request)

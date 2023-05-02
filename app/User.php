@@ -63,6 +63,11 @@ class User extends Authenticatable
         'created_at', 'updated_at', 'deleted_at'
     ];
 
+    public function userPriorities()
+    {
+        return $this->hasMany(UserPriority::class, 'user_id', 'id');
+    }
+
     public function employee()
     {
         return $this->belongsTo(Employee::class, 'associate_id', 'associate_id');

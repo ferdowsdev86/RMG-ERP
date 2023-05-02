@@ -32,6 +32,9 @@
           <a href="#">Operation</a>
         </li>
         <li class="active"> Salary re-initialization</li>
+        <li class="top-nav-btn">
+            <a class="btn btn-primary btn-sm pull-right" href="{{ url('hr/operation/support-process') }}"><i class="las la-sync-alt"></i> Process Activity</a>
+        </li>
       </ul><!-- /.breadcrumb -->
     </div>
     <div class="iq-accordion career-style mat-style  ">

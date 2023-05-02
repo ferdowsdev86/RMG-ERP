@@ -359,6 +359,7 @@
             this.pi_rev_files = this.pi_revised_files;
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
+            this.summaryCalChange();
         },
         mounted() {
 

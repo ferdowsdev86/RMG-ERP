@@ -70,6 +70,9 @@
                     <a href="{{ url('hr/operation/support-process') }}">Operation</a>
                 </li>
                 <li class="active capitalize">{{ $type }}</li>
+                <li class="top-nav-btn">
+                    <a class="btn btn-outline-primary btn-sm pull-right" href="{{ url('hr/operation/support-process') }}"><i class="las la-sync-alt"></i> Process Activity</a>
+                </li>
             </ul><!-- /.breadcrumb -->
         </div>
 
@@ -78,7 +81,7 @@
             <div class="data-indexing" id="data-indexing">
                 <form id="form-action">
                     <div class="row">
-                        @if(!in_array($type, ['maternity-active', 'holiday-roster']))
+                        @if(!in_array($type, ['maternity-active']))
                         <div class="col-3">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <select name="unit" class="form-control capitalize select-search" id="unit" required="">
@@ -91,7 +94,7 @@
                         </div>
                         @endif
                         <input type="hidden" name="type" id="type" value="{{ $type }}">
-                        @if(in_array($type, ['salary', 'holiday-roster', 'shift-issue', 'lefty-process']))
+                        @if(in_array($type, ['salary', 'holiday-roster', 'shift-issue', 'lefty-process', 'rocket-account']))
                         @php
                             if(in_array($type, ['holiday-roster'])){
                                 $month = date('Y-m');
@@ -122,6 +125,17 @@
                               <input type="date" class="report_date form-control" id="to_date" name="to_date" placeholder="YYYY-MM-DD"  max="{{ date('Y-m-d') }}" required="required" value="{{ date('Y-m-d') }}" autocomplete="off" />
                               <label for="to_date">To Date</label>
                             </div>
+                        </div>
+                        @endif
+                        @if(in_array($type, ['rocket-account']))
+                        <div class="col-3">
+                            <div class="form-group has-float-label has-required">
+                                <input type="file" class="form-control" style="line-height: 16px;" id="file_upload" name="onExcelFile" />
+                                <label for="file_upload" >File Upload</label>
+                            </div>
+                            <a href="{{ url('/assets/excel/hr/sampleAddAccount.xlsx') }}" download>
+                                Sample Download
+                            </a>
                         </div>
                         @endif
                         <div class="col-3">
@@ -258,7 +272,7 @@ function generate() {
     }
     if(flag === 0){
         $.ajax({
-            url: '{{ url('/hr/operation/support-process') }}',
+            url: "{{ url('/hr/operation/support-process') }}",
             type: 'post',
             headers: {
               'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -266,24 +280,33 @@ function generate() {
             data: $("#form-action").serialize(),
         })
         .done(function(response) {
-            console.log(response);
+            // console.log(response);
         })
         .fail(function(response) {
             $.notify('Something wrong, please try again!', 'error');
         })
         .always(function(response) {
-            if(response.type === 'success'){
-                if(typeof(response.params) != "undefined" && response.params.type === 'tiffin-dinner'){
-                    dataProcess(response);
-                }else{
-                    $.notify(response.message, response.type);
+            if(typeof response.type !== 'undefined'){
+                $.notify(response.message, response.type);
+                if(response.type === 'success'){
                     $("#log-section").html(response.value);
                     setTimeout(function(){
                         $("#data-processing").hide();
                         $("#data-indexing").show();
                     }, 1000)
                 }
+            }else{
+                if(response !== 'error'){
+                    $("#log-section").html(response);
+                    setTimeout(function(){
+                        $("#data-processing").hide();
+                        $("#data-indexing").show();
+                    }, 1000)
+                }else{
+                    $.notify("Something wrong, please reload page", 'error');
+                }
             }
+            
         });
         
     }
@@ -302,7 +325,7 @@ function dataProcess(argument) {
         i++;
         setTimeout(function(){
             $.ajax({
-                url: '{{ url('/hr/operation/support-data-process') }}',
+                url: "{{ url('/hr/operation/support-data-process') }}",
                 type: 'post',
                 headers: {
                   'X-CSRF-TOKEN': '{{ csrf_token() }}',

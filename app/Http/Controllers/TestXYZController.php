@@ -55,7 +55,6 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
@@ -697,7 +696,7 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 3;
+        $aunit = 2;
         $date = '2023-04-';
         $start = '13';
         $end = '21';

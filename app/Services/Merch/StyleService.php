@@ -1061,6 +1061,7 @@ class StyleService
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
                 ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
                 ->whereNotIn('a.stl_id', $oracleStyle)
+                ->whereNotNull('a.prd_type_id')
                 ->orderBy('a.stl_id','asc')
                 ->get();
             

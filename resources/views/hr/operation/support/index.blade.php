@@ -53,7 +53,7 @@
                       </div>
                     </a>
                   </div>
-                  <div class="col-md-3">
+                  <!-- <div class="col-md-3">
                     <a class="approval" href="">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-warning">
@@ -64,15 +64,15 @@
                           </div>
                       </div>
                     </a>
-                  </div>
+                  </div> -->
                   <div class="col-md-3">
-                    <a class="approval" href="">
+                    <a class="approval" href="{{ url('hr/operation/salary-re-initialization') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-primary">
                             <i class="las la-file-invoice-dollar"></i>
                           </div>
                           <div class="feature-icon">
-                              <h5>Salary Re-process</h5>
+                              <h5>Salary Re-init</h5>
                           </div>
                       </div>
                     </a>
@@ -90,25 +90,13 @@
                     </a>
                   </div>
                   <div class="col-md-3">
-                    <a class="approval" href="">
+                    <a class="approval" href="{{ url('/hr/operation/support-process/tiffin-dinner') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-success">
                             <i class="las la-utensils"></i>
                           </div>
                           <div class="feature-icon">
                               <h5>Tiffin / Dinner</h5>
-                          </div>
-                      </div>
-                    </a>
-                  </div>
-                  <div class="col-md-3">
-                    <a class="approval" href="">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                          <div class="feature-i iq-bg-dark">
-                            <i class="las la-exchange-alt"></i>
-                          </div>
-                          <div class="feature-icon">
-                              <h5>Bank/Cash Transfer</h5>
                           </div>
                       </div>
                     </a>
@@ -125,30 +113,43 @@
                       </div>
                     </a>
                   </div>
+                  <!-- <div class="col-md-3">
+                    <a class="approval" href="#" disable>
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                          <div class="feature-i iq-bg-dark">
+                            <i class="las la-exchange-alt"></i>
+                          </div>
+                          <div class="feature-icon">
+                              <h5>Bank/Cash Transfer</h5>
+                          </div>
+                      </div>
+                    </a>
+                  </div> -->
                   <div class="col-md-3">
-                    <a class="approval" href="{{ url('/hr/operation/support-process/attendance') }}">
+                    <a class="approval" href="{{ url('/hr/operation/support-process/rocket-account') }}">
+                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                          <div class="feature-i iq-bg-primary">
+                            <i class="las la-cloud-upload-alt"></i>
+                          </div>
+                          <div class="feature-icon">
+                              <h5>Rocket Account</h5>
+                          </div>
+                      </div>
+                    </a>
+                  </div>
+                  <div class="col-md-3">
+                    <a class="approval" href="#">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-danger">
                             <i class="las la-fingerprint"></i>
                           </div>
                           <div class="feature-icon">
-                              <h5>Attendance Info</h5>
+                              <h5>Attendance Excel</h5>
                           </div>
                       </div>
                     </a>
                   </div>
-                  <div class="col-md-3">
-                    <a class="approval" href="{{ url('/hr/operation/support-process/maternity-active') }}">
-                      <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
-                          <div class="feature-i iq-bg-primary">
-                            <i class="las la-female"></i>
-                          </div>
-                          <div class="feature-icon">
-                              <h5>Maternity Active</h5>
-                          </div>
-                      </div>
-                    </a>
-                  </div>
+                  
                 </div>
               </div>
           </section>

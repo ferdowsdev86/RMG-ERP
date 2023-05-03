@@ -591,8 +591,6 @@ class SupportController extends Controller
         try {
             if($request->unit == null){
                 return back()->with('error', 'Unit fields required!');
-            }elseif($request->unit != '1'){
-                return back()->with('error', 'This unit process not completed!');
             }
             if($request->from_date == null || $request->to_date == null){
                 return back()->with('error', 'Date Mismatch!');

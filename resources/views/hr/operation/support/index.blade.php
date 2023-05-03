@@ -41,6 +41,7 @@
           <section id="features">
             <div class="container-fluid p-0">
                 <div class="row justify-content-center">
+                  @if(auth()->user()->can('HR Process Activity'))
                   <div class="col-md-3">
                     <a class="approval" href="{{ url('/hr/operation/support-process/shift-issue') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
@@ -137,8 +138,10 @@
                       </div>
                     </a>
                   </div>
+                  @endif
+                  @if(auth()->user()->can('Attendance Report'))
                   <div class="col-md-3">
-                    <a class="approval" href="#">
+                    <a class="approval" href="{{ url('/hr/operation/support-process/attendance-excel') }}">
                       <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                           <div class="feature-i iq-bg-danger">
                             <i class="las la-fingerprint"></i>
@@ -149,7 +152,7 @@
                       </div>
                     </a>
                   </div>
-                  
+                  @endif
                 </div>
               </div>
           </section>

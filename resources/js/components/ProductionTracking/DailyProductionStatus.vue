@@ -138,7 +138,7 @@
                                                             <td>{{styleData.out_qty }}</td>
                                                             <td>{{styleData.shortQty }}</td>
                                                             <td>{{styleData.average}}%</td>
-                                                            <td>{{styleData.countDay}}</td>
+                                                            <td>{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
                                                             <td v-if=" key3==0" :rowspan="lineData.row_count"></td>
                                                             <td>{{styleData.totalInQty}}</td>
                                                             <td>{{styleData.totalOutQty}}</td>

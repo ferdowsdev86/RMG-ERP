@@ -15,7 +15,8 @@ class AttendanceOperationController extends Controller
     {
         $data = [];
         $designation = designation_by_id();
-        $shiftData = shift_by_code();
+        $department = department_by_id();
+        // $shiftData = shift_by_code();
         $type = $request->type;
         $input = $request->all();
         if($type == 'All' || $type == 'Present' || $type == 'Present(Intime Empty)' || $type == 'Present(Outtime Empty)' || $type == 'Present (Halfday)' || $type == 'Present (Late)' || $type == 'Present (Late(Outtime Empty))'){
@@ -75,17 +76,33 @@ class AttendanceOperationController extends Controller
             }
         })
 
-        ->addColumn('oracle_id', function ($data) {
-            if(!empty($data->as_oracle_code)){
-                return $data->as_oracle_code;
-            }
-        })
         ->addColumn('hr_designation_name', function ($data) use ($designation) {
             return $designation[$data->as_designation_id]['hr_designation_name']??'';
         })
-        ->addColumn('hr_shift_name', function ($data) use ($shiftData) {
-            return $shiftData[$data->hr_shift_code]['hr_shift_name']??'';
+        ->addColumn('hr_department_name', function ($data) use ($department) {
+            return $department[$data->as_department_id]['hr_department_name']??'';
         })
+        ->addColumn('shift_start', function ($data) {
+            if($data->shift_start != null){
+                return date('H:i:s', strtotime($data->shift_start));
+            }
+            return '';
+        })
+        ->addColumn('shift_end', function ($data) {
+            if($data->shift_end != null){
+                return date('H:i:s', strtotime($data->shift_end));
+            }
+            return '';
+        })
+        ->addColumn('late_start', function ($data) {
+            if($data->late_start != null){
+                return date('H:i:s', strtotime($data->late_start));
+            }
+            return '';
+        })
+        /*->addColumn('hr_shift_name', function ($data) use ($shiftData) {
+            return $shiftData[$data->hr_shift_code]['hr_shift_name']??'';
+        })*/
         ->addColumn('att_status', function ($data) use ($date) {
             // if(isset($data->reportType) && $data->reportType == 'all'){
             if(isset($data->reportType) && ($data->reportType == 'all' || $data->reportType == 'present' )){
@@ -193,7 +210,7 @@ class AttendanceOperationController extends Controller
             return 'Non OT';
           }
         })
-        ->rawColumns(['associate_id','ot','hr_designation_name','hr_shift_name', 'in_punch', 'out_punch', 'att_date','att_status','oracle_id'])
+        ->rawColumns(['associate_id','ot','hr_designation_name','hr_department_name', 'shift_start', 'shift_end', 'shift_break', 'late_start', 'in_punch', 'out_punch', 'att_date','att_status','oracle_id'])
         ->make(true);
     }
 
@@ -206,7 +223,7 @@ class AttendanceOperationController extends Controller
     	//if(in_array($request['unit'], [1,4,5,9])){
     		$tableName = get_att_table($request['unit']);
             $attData = DB::table($tableName)
-            ->select($tableName.'.*', 'b.as_ot', 'b.as_oracle_code', 'b.as_id', 'b.associate_id', 'b.as_name', 'b.as_designation_id')
+            ->select($tableName.'.*', 'b.as_ot', 'b.as_oracle_code', 'b.as_id', 'b.associate_id', 'b.as_name', 'b.as_designation_id', 'b.as_department_id')
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->whereBetween('in_date', [$request['report_from'], $request['report_to']]);
@@ -355,6 +372,11 @@ class AttendanceOperationController extends Controller
                 $d->hr_shift_name      = $absent->as_shift_id;
                 $d->hr_unit_name      = $unit[$absent->hr_unit]['hr_unit_name'];
                 $d->as_designation_id = $absent->as_designation_id;
+                $d->as_department_id = $absent->as_department_id;
+                $d->late_start = null;
+                $d->shift_start = $d->hr_shift_start_time;
+                $d->shift_end = $d->hr_shift_end_time;
+                $d->break_minute = $d->hr_shift_break_time;
                 $d->as_ot              = $absent->as_ot;
                 $d->date              = $absent->date;
                 $d->status              = 'Absent';

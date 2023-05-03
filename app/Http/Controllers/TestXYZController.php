@@ -55,13 +55,12 @@ class TestXYZController extends Controller
 
     public function rfidUpdate()
     {
-        
         // $queue = (new ProcessDailyActivity())
         //         ->delay(Carbon::now()->addSeconds(2));
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ifterBillProcess();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -697,10 +696,10 @@ class TestXYZController extends Controller
     }
     public function ifterBillProcess()
     {
-        $aunit = 3;
+        $aunit = 8;
         $date = '2023-04-';
-        $start = '13';
-        $end = '21';
+        $start = '08';
+        $end = '19';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -1249,16 +1248,16 @@ class TestXYZController extends Controller
         //->where('b.as_subsection_id', 108)
         ->whereIn('b.as_location', [7])
         //->whereIn('b.as_location', [12,13])
-        ->where('t.bill_date', '>=', '2023-04-03')
-        ->where('t.bill_date', '<=', '2023-04-12')
+        ->where('t.bill_date', '>=', '2023-04-13')
+        ->where('t.bill_date', '<=', '2023-04-21')
         //->where('t.created_at', '>', '2021-06-02 15:00:00')
         //->whereIn('b.as_subsection_id', [185,108])
         //->whereIn('b.as_designation_id', [408,397,218,229,204,211,356,470,407,221,293,375,449,196,454,402,463])
         //->whereIn('b.as_department_id', [53,56]) //mbm
         //->whereIn('b.as_department_id', [52]) //hrd&m
         //->where('b.as_ot', 0)
-        //->whereIn('b.as_department_id', [53,64])// ceil
-        //->where('b.as_department_id', 53)
+        // ->whereIn('b.as_department_id', [53,64])// ceil
+        ->where('b.as_department_id', 53)
         ->delete();
         return ($getBill);
 
@@ -2081,132 +2080,7 @@ class TestXYZController extends Controller
     public function addRocket()
     {
 
-        $data = array(
-            '23C122808N' => array('Account' => '017359330921'),
-            '23C122970N' => array('Account' => '019134836873'),
-            '23C122908N' => array('Account' => '013195320907'),
-            '23C122971N' => array('Account' => '019923458058'),
-            '23C122909N' => array('Account' => '016755658174'),
-            '23C122955N' => array('Account' => '018596600465'),
-            '23C122960N' => array('Account' => '019765273248'),
-            '23C122836N' => array('Account' => '016166918925'),
-            '23C122838N' => array('Account' => '019301960420'),
-            '23C122857N' => array('Account' => '019753595102'),
-            '23C122859N' => array('Account' => '017194919797'),
-            '23C122783N' => array('Account' => '019883953710'),
-            '23C122868N' => array('Account' => '019596363506'),
-            '23C122864N' => array('Account' => '019102181550'),
-            '23C122952N' => array('Account' => '013223201600'),
-            '23C122832N' => array('Account' => '018301762543'),
-            '23C122833N' => array('Account' => '014054889560'),
-            '23C122843N' => array('Account' => '019282557830'),
-            '23C122847N' => array('Account' => '019128670032'),
-            '23C122894N' => array('Account' => '013278235794'),
-            '23C122939N' => array('Account' => '017873344818'),
-            '23C122846N' => array('Account' => '017980451228'),
-            '23C122900N' => array('Account' => '019192633803'),
-            '23C122951N' => array('Account' => '019559532816'),
-            '23C122777N' => array('Account' => '019272833201'),
-            '23C122778N' => array('Account' => '019620061400'),
-            '23C122880N' => array('Account' => '019131729211'),
-            '23C122906N' => array('Account' => '019635507484'),
-            '23C122954N' => array('Account' => '019723825035'),
-            '23C122953N' => array('Account' => '019406846125'),
-            '23C122961N' => array('Account' => '019812443272'),
-            '23C122830N' => array('Account' => '019962018496'),
-            '23C122831N' => array('Account' => '019725819979'),
-            '23C122870N' => array('Account' => '019252581791'),
-            '23C122834N' => array('Account' => '019664884592'),
-            '23C122840N' => array('Account' => '019253297243'),
-            '23C122913N' => array('Account' => '017771626371'),
-            '23C122916N' => array('Account' => '014043739751'),
-            '23C122962N' => array('Account' => '017812268795'),
-            '23C122779N' => array('Account' => '019497939200'),
-            '23C122839N' => array('Account' => '016327071610'),
-            '23C122869N' => array('Account' => '019291630793'),
-            '23C122877N' => array('Account' => '019414004155'),
-            '23C122897N' => array('Account' => '019790706527'),
-            '23C122963N' => array('Account' => '019796832362'),
-            '23C122966N' => array('Account' => '019793601890'),
-            '23C122773N' => array('Account' => '017345492692'),
-            '23C122886N' => array('Account' => '019395812975'),
-            '23C122863N' => array('Account' => '019865343089'),
-            '23C122845N' => array('Account' => '019030025794'),
-            '23C122815N' => array('Account' => '019312744150'),
-            '23C122876N' => array('Account' => '016285834359'),
-            '23C122905N' => array('Account' => '019380657739'),
-            '23C122891N' => array('Account' => '019579860480'),
-            '23C122776N' => array('Account' => '019231184794'),
-            '23C122885N' => array('Account' => '019556158821'),
-            '23C122965N' => array('Account' => '019697029885'),
-            '23C122784N' => array('Account' => '019493858906'),
-            '23C122814N' => array('Account' => '019431365411'),
-            '23C122867N' => array('Account' => '019896308927'),
-            '23C122914N' => array('Account' => '019497435198'),
-            '23C122921N' => array('Account' => '018461956416'),
-            '23C122915N' => array('Account' => '016025398838'),
-            '23C122902N' => array('Account' => '019497907408'),
-            '23C122844N' => array('Account' => '016306718307'),
-            '23C122841N' => array('Account' => '019497939311'),
-            '23C122883N' => array('Account' => '018711651406'),
-            '23C122888N' => array('Account' => '019847976362'),
-            '23C122810N' => array('Account' => '019693775673'),
-            '23C122842N' => array('Account' => '019884972680'),
-            '23C122813N' => array('Account' => '017456010131'),
-            '23C122811N' => array('Account' => '017276582609'),
-            '23C502876O' => array('Account' => '013294649725'),
-            '23C502878O' => array('Account' => '018805420802'),
-            '23C122788N' => array('Account' => '019497426955'),
-            '23C122786N' => array('Account' => '019380244170'),
-            '23C122918N' => array('Account' => '017231161651'),
-            '23C122904N' => array('Account' => '017047086214'),
-            '23C502880O' => array('Account' => '017266539630'),
-            '23C122917N' => array('Account' => '016159833266'),
-            '23C122942N' => array('Account' => '016041836088'),
-            '23C122775N' => array('Account' => '019406865411'),
-            '23C122924N' => array('Account' => '019662183892'),
-            '23C122919N' => array('Account' => '016473527336'),
-            '23C122828N' => array('Account' => '018762410557'),
-            '23C122922N' => array('Account' => '013120666298'),
-            '23C122816N' => array('Account' => '019450463058'),
-            '23C502887O' => array('Account' => '019380627880'),
-            '23C122941N' => array('Account' => '019497915719'),
-            '23C502886O' => array('Account' => '016021698679'),
-            '23C502885O' => array('Account' => '013241864505'),
-            '23C502879O' => array('Account' => '017535584581'),
-            '23C502877O' => array('Account' => '017170921788'),
-            '23C122861N' => array('Account' => '019666934757'),
-            '23C122865N' => array('Account' => '016153152791'),
-            '23C122964N' => array('Account' => '013273378245'),
-            '23C065367K' => array('Account' => '019811778987'),
-            '23C122860N' => array('Account' => '017017918747'),
-            '23C122893N' => array('Account' => '019299656657'),
-            '23C122871N' => array('Account' => '018711394882'),
-            '23C122907N' => array('Account' => '018320527446'),
-            '23C122935N' => array('Account' => '017647400430'),
-            '23C122789N' => array('Account' => '013294796247'),
-            '23C122817N' => array('Account' => '013254802580'),
-            '23C122780N' => array('Account' => '019497428531'),
-            '23C122782N' => array('Account' => '019333418891'),
-            '23C122781N' => array('Account' => '019188416845'),
-            '23C122812N' => array('Account' => '019883953410'),
-            '23C122829N' => array('Account' => '019982994664'),
-            '23C122887N' => array('Account' => '018840681836'),
-            '23C122879N' => array('Account' => '013273382449'),
-            '23C122881N' => array('Account' => '017213721520'),
-            '23C122862N' => array('Account' => '014039249644'),
-            '23C122873N' => array('Account' => '017109374171'),
-            '23C122872N' => array('Account' => '019791307735'),
-            '23C122878N' => array('Account' => '013273382350'),
-            '23C122837N' => array('Account' => '019791321893'),
-            '23C122923N' => array('Account' => '019196706685'),
-            '23C122899N' => array('Account' => '019492131891'),
-            '23C122901N' => array('Account' => '019089388755'),
-            '23C122884N' => array('Account' => '019435276171'),
-            '23C122787N' => array('Account' => '013273382505'),
-            '23C122785N' => array('Account' => '019437021485'),
-            '23C122910N' => array('Account' => '017924513303'),
-        );
+        $data = [];
         $emp = DB::table('hr_as_basic_info as b')
             ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'b.as_oracle_code', 'ben.bank_no')
             ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
@@ -2389,16 +2263,19 @@ class TestXYZController extends Controller
     public function jobcardupdate()
     {
 
-        $tb = 'hr_attendance_mbm';
+        $tb = 'hr_attendance_ceil';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2023-04-17'])
-            ->where('remarks', '!=', 'DSI')
+            ->where('in_date', 'like', '2023-04-%')
+            // ->whereIn('in_date', ['2023-04-07', '2023-04-19'])
+            // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            //->whereIn('hr_shift_code', ['U1M-2', 'U1M-3'])
-            ->where('ot_hour', '>', 3)
+            ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
+            // ->where('ot_hour', '>', 0)
+            ->where('break_minute', 0)
+            ->take(500)
             ->get();
-
+        // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
                 $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))

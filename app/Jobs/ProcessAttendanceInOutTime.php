@@ -127,7 +127,7 @@ class ProcessAttendanceInOutTime implements ShouldQueue
                 if($getEmployee->as_ot == 1 && $getEmpAtt->remarks != 'DSI'){
                     $punch = (object)$getEmpAtt;
                     // $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);
-                    $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $getEmployee, $getShift);
+                    $getOtBreak = $overtimeRepository->calculateOvertimeBreak($punch, $getEmployee, $getShift);
                     $otHour = $getOtBreak['ot']??0;
                     $break_minute = $getOtBreak['break_time']??$break_minute;
                     $shift_end = $getOtBreak['shift_end']??$shift_end;

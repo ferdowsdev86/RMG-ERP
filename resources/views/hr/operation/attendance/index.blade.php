@@ -2,9 +2,9 @@
 @section('title', 'Attendance Operation')
 @push('css')
   
-  <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-datetimepicker.min.css') }}" />
-  {{-- <link rel="stylesheet" href="{{ asset('assets/css/editor.dataTables.min.css') }}" /> --}}
-  <link rel="stylesheet" href="{{ asset('assets/css/sweetalert2.min.css') }}" />
+  <!-- <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-datetimepicker.min.css') }}" /> -->
+  <!-- <link rel="stylesheet" href="{{ asset('assets/css/editor.dataTables.min.css') }}" /> -->
+  <!-- <link rel="stylesheet" href="{{ asset('assets/css/sweetalert2.min.css') }}" /> -->
   <style>
     #dataTables th:nth-child(2) input{
       width: 80px !important;
@@ -18,10 +18,16 @@
     #dataTables th:nth-child(5) input{
       width: 90px !important;
     }
-    #dataTables th:nth-child(6) input, #dataTables th:nth-child(7) input{
+    #dataTables th:nth-child(6) input{
       width: 62px !important;
     }
-    #dataTables th:nth-child(8) input, #dataTables th:nth-child(9) input{
+    #dataTables th:nth-child(8) input{
+      width: 45px !important;
+    }
+    #dataTables th:nth-child(10) input{
+      width: 80px !important;
+    }
+    #dataTables th:nth-child(7) input, #dataTables th:nth-child(9) input, #dataTables th:nth-child(11) input, #dataTables th:nth-child(12) input{
       width: 62px !important;
     }
     #dataTables th:nth-child(11){
@@ -176,18 +182,21 @@
             <div class="row">
                 <div class="col">
                    <input type="hidden" value="1" id="lock_status">
-                    <div class="table d-table hide">
+                    <div class="table d-table1 hide1">
                       <div class="iq-card">
                         <div class="iq-card-body">
-                          <table id="dataTables" class="table table-striped table-bordered table-head table-responsive w-100" style="">
+                          <table id="dataTables" class="table table-striped table-bordered" style="display: block;overflow-x: auto;width: 100%;" border="1">
                              <thead>
                                 <tr>
-                                   <th>Sl.</th>
-                                   <th>Associate ID</th>
-                                   <th>Oracle ID</th>
+                                   <th>SL</th>
+                                   <th>ID</th>
                                    <th>Name</th>
+                                   <th>Department</th>
                                    <th>Designation</th>
-                                   <th>Shift</th>
+                                   <th>Shift Start</th>
+                                   <th>Shift End</th>
+                                   <th>Break</th>
+                                   <th>Late Start</th>
                                    <th>Date</th>
                                    <th width="10%">In Time</th>
                                    <th width="10%">Out Time</th>
@@ -208,10 +217,10 @@
 @push('js')
 <!-- Datepicker Css -->
 
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-{{-- <script src="{{ asset('assets/js/datatableedit.js') }}"></script> --}}
-<script src="{{ asset('assets/js/sweetalert2.min.js') }}"></script>
+<!-- <script src="{{ asset('assets/js/moment.min.js') }}"></script> -->
+<!-- <script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script> -->
+<!-- <script src="{{ asset('assets/js/datatableedit.js') }}"></script> -->
+<!-- <script src="{{ asset('assets/js/sweetalert2.min.js') }}"></script> -->
 <script type="text/javascript">
     $(document).ready(function(){  
         var loader = '<div class="panel"><div class="panel-body"><p style="text-align:center;margin:100px;"><i class="ace-icon fa fa-spinner fa-spin orange bigger-30" style="font-size:60px;"></i></p></div></div>';
@@ -418,19 +427,19 @@
          }
          },1000);
         }
-        var searchable = [1,2,3,4,5,6,7,8];
+        var searchable = [1,2,3,4,5,6,7,8,9,10,11];
         var selectable = []; //use 4,5,6,7,8,9,10,11,....and * for all
         var dropdownList = {};
 
-        var exportColName = ['Sl.','Associate ID','Oracle ID','Name','Designation','Shift', 'Date', 'In Time','Out Time','OT','Status'];
-        var exportCol = [0,1,2,3,4,5,6,7,8,9];
+        var exportColName = ['Sl.','Associate ID','Name', 'Department','Designation','Shift Start', 'Shift End', 'Shift Break', 'Late Start', 'Date', 'In Time','Out Time','OT','Status'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9,10,11,12,13];
 
         var dt =  $('#dataTables').DataTable({
 
          order: [], //reset auto order
          lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
          processing: true,
-         responsive: false,
+         responsive: true,
          serverSide: true,
          cache: false,
          language: {
@@ -599,10 +608,14 @@
            { data: 'DT_RowIndex', name: 'DT_RowIndex' },
            // { data: 'edit_jobcard', name: 'edit_jobcard' },
            { data: 'associate_id',  name: 'associate_id' },
-           { data: 'oracle_id',  name: 'oracle_id' },
+           // { data: 'oracle_id',  name: 'oracle_id' },
            { data: 'as_name', name: 'as_name' },
+           { data: 'hr_department_name', name: 'hr_department_name' },
            { data: 'hr_designation_name', name: 'hr_designation_name' },
-           { data: 'hr_shift_name', name: 'hr_shift_name' },
+           { data: 'shift_start', name: 'shift_start' },
+           { data: 'shift_end', name: 'shift_end' },
+           { data: 'break_minute', name: 'break_minute' },
+           { data: 'late_start', name: 'late_start' },
            { data: 'att_date', name: 'att_date' },
            { data: 'in_punch', name: 'in_punch' },
            { data: 'out_punch', name: 'out_punch' },
@@ -614,9 +627,9 @@
          createdRow: function ( row, data, index ) {
             var td_index = data.DT_RowIndex;
             var associateId = stripHtml(data.associate_id);
-            $('td', row).eq(7).attr('id', associateId+td_index+'_in');
-            $('td', row).eq(8).attr('id', associateId+td_index+'_out');
-            $('td', row).eq(9).attr('id', associateId+td_index+'_ot');
+            $('td', row).eq(10).attr('id', associateId+td_index+'_in');
+            $('td', row).eq(11).attr('id', associateId+td_index+'_out');
+            $('td', row).eq(12).attr('id', associateId+td_index+'_ot');
          },
          initComplete: function () {
            var api =  this.api();

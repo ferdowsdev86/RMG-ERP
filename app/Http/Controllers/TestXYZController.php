@@ -60,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->ifterBillProcess();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -2263,16 +2263,19 @@ class TestXYZController extends Controller
     public function jobcardupdate()
     {
 
-        $tb = 'hr_attendance_mbm';
+        $tb = 'hr_attendance_ceil';
         $data = DB::table($tb)
-            ->whereIn('in_date', ['2023-04-17'])
-            ->where('remarks', '!=', 'DSI')
+            ->where('in_date', 'like', '2023-04-%')
+            // ->whereIn('in_date', ['2023-04-07', '2023-04-19'])
+            // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            //->whereIn('hr_shift_code', ['U1M-2', 'U1M-3'])
-            ->where('ot_hour', '>', 3)
+            ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
+            // ->where('ot_hour', '>', 0)
+            ->where('break_minute', 0)
+            ->take(500)
             ->get();
-
+        // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
                 $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))

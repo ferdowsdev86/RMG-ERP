@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Hr\Operation;
 
 use App\Http\Controllers\Controller;
+use App\Imports\Merch\PoFileImport;
+use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Repository\Hr\PartialSalaryRepository;
 use Carbon\Carbon;
-use DB;
+use DB, Validator, Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
 
 class SupportController extends Controller
@@ -34,7 +37,7 @@ class SupportController extends Controller
             $data['units'] = collect(unit_authorization_by_id())->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
             unset($data['units'][4], $data['units'][5]);
         }
-        if($type == 'rocket-account'){
+        if(in_array($type, ['rocket-account', 'attendance-excel'])){
             return view('hr.operation.support.report_submit', $data);
         }
         return view('hr.operation.support.report', $data);
@@ -44,9 +47,7 @@ class SupportController extends Controller
     {
         $input = $request->all();
         $data = array();
-        if($input['type'] == 'attendance'){
-            $data = $this->getAttendance($input);
-        }elseif($input['type'] == 'maternity-active'){
+        if($input['type'] == 'maternity-active'){
             $data = $this->getMaternity($input);
         }elseif($input['type'] == 'holiday-roster'){
             $data = $this->getHolidayRoster($input);
@@ -57,75 +58,6 @@ class SupportController extends Controller
         }elseif($input['type'] == 'tiffin-dinner'){
             $data = $this->getTiffinDinnerProcess($input);
         }
-        return $data;
-    }
-
-    public function getAttendance($params)
-    {
-        $tableName = get_att_table($params['unit']).' AS a';
-        if($params['unit'] == 1){
-            $unit = [1,4,5];
-        }else{
-            $unit = [$params['unit']];
-        }
-
-        $fromDate = $params['from_date'];
-        $toDate = $params['to_date'];
-        $unit = unit_by_id();
-        $location = location_by_id();
-        $department = department_by_id();
-        $section = section_by_id();
-        $subSection = subSection_by_id();
-        $designation = designation_by_id();
-        $line = line_by_id();
-        $floor = floor_by_id();
-        $getEmp = DB::table('hr_as_basic_info')
-                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_status', 'as_ot','as_doj', 'as_emp_type', 'as_line_id', 'as_floor_id')
-                ->whereIn('as_unit_id', $unit)
-                ->whereNotIn('as_status', [0])
-                ->get()
-                ->keyBy('as_id');
-
-        $getAtt = DB::table($tableName)
-                ->whereBetween('in_date', [$fromDate, $toDate])
-                ->orderBy('in_date')
-                ->get();
-        dd($getAtt);
-        // $data = collect($getAtt)->map(function($q)use($getEmp, $unit, $location, $department, $section, $subSection, $designation){
-        //     $q->
-        // });
-
-
-        $data = DB::select("SELECT b.associate_id as 'Associate ID', b.as_name as 'Name', b.as_oracle_code as 'Oracle ID',
-            u.hr_unit_short_name as 'Unit',
-            loc.hr_location_name as 'Location',
-            d.hr_designation_name as 'Designation',
-            dp.hr_department_name as 'Department',
-            s.hr_section_name as 'Section',
-            sb.hr_subsec_name as 'Subsction', 
-            f.hr_floor_name as 'Floor',l.hr_line_name AS 'Line',
-            b.as_doj AS 'DOJ', 
-            et.hr_emp_type_name AS 'Type',
-            CASE when as_ot = 0 THEN 'Non OT' when as_ot = 1 THEN 'OT' END AS 'OT',
-            CASE when as_status = 1 THEN 'Active' when as_status = 2 THEN 'Resign' when as_status = 5 THEN 'Left' when as_status = 6 THEN 'Maternity' END AS 'Status',
-            sft.hr_shift_name as 'Shift Name',
-            sft.hr_shift_start_time as 'Shift Start',
-            sft.hr_shift_end_time AS 'Shift End',
-            sft.hr_shift_break_time AS 'Shift Break',
-            a.in_date AS 'Date', a.in_time AS 'In Time', a.out_time as 'Out Time', a.ot_hour as 'OT'
-            from $tableName 
-            left join hr_as_basic_info as b on a.as_id = b.as_id 
-            left join hr_location as loc on b.as_location = loc.hr_location_id
-            left join hr_unit as u on b.as_unit_id = u.hr_unit_id
-            left join hr_department as dp on b.as_department_id = dp.hr_department_id
-            left join hr_designation as d on b.as_designation_id = d.hr_designation_id
-            left join hr_section as s on b.as_section_id = s.hr_section_id
-            left join hr_emp_type et  on et.emp_type_id  = b.as_emp_type_id 
-            left join hr_subsection as sb on b.as_subsection_id = sb.hr_subsec_id
-            left join hr_floor as f on b.as_floor_id = f.hr_floor_id
-            left join hr_line as l on b.as_line_id = l.hr_line_id
-            left join hr_shift as sft on a.hr_shift_code = sft.hr_shift_code
-            where a.in_date >= $fromDate and a.in_date <= $toDate and b.as_unit_id in (1,4,5) AND a.remarks != 'DSI'");
         return $data;
     }
 
@@ -584,8 +516,170 @@ class SupportController extends Controller
         return 'Successfully tiffin bill process for '.$startDate.' To '.$endDate;
     }
 
+    public function getRocketProcess($request)
+    {
+        try {
+            $date = date('Y-m-d', strtotime($request->month_year.'-01'));
+            $totalDay = date('t', strtotime($date));
+            $monthYearEx = explode('-', $request->month_year);
+            $checkL['month'] = $monthYearEx[1];
+            $checkL['year'] = $monthYearEx[0];
+            $checkL['unit_id'] = $request->unit;
+            $checkLock = monthly_activity_close($checkL);
+            $getUnit = collect(unit_by_id());
+            $unitName = $getUnit[$request->unit]['hr_unit_name'];
+            if($checkLock == 1){
+                return back()->with('success', 'Month of '.$request->month_year.' '.$unitName.' Salary Already Lock!');
+            }
+            if($request->unit == 1){
+                $unit = [1,4,5];
+            }else{
+                $unit[] = $request->unit;
+            }
+            $tableName = get_att_table($request->unit);
+            $getEmp = DB::table('hr_as_basic_info as b')
+                ->select('b.as_id', 'b.associate_id', 'ben.ben_current_salary', 'ben.bank_no')
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id')
+                ->whereIn('b.as_unit_id', $unit)
+                ->where('b.as_status', 1)
+                ->get()->keyBy('associate_id');
+            // dd($getEmp);
+            $flag = 0;
+            $update = [];
+            $msg = 'No Employee found!';
+            if ($request->hasFile('file')) {
+                $importSheets = Excel::toArray(new PoFileImport, request()->file('file'));
+                if(isset($importSheets[0])){
+                    foreach ($importSheets[0] as $key => $value) {
+                        if(count($value) > 1){
+                            $emp = $getEmp[$value[0]]??'';
+                            if($emp != ''){
+                                $flag = 1;
+                                DB::table('hr_benefits')
+                                    ->where('ben_as_id', $emp->associate_id)
+                                    ->update([
+                                        'ben_bank_amount' => $emp->ben_current_salary,
+                                        'ben_cash_amount' => 0,
+                                        'bank_name' => 'rocket',
+                                        'bank_no' => $value[1],
+                                    ]);
+                                $queue = (new ProcessUnitWiseSalary($tableName, $checkL['month'], $checkL['year'], $emp->as_id, $totalDay))
+                                    ->onQueue('salarygenerate')
+                                    ->delay(Carbon::now()->addSeconds(2));
+                                    dispatch($queue);
+                            }
+                        }   
+                    }
+                }else{
+                    $msg = 'Attached file data Mismatch!';
+                }
+            }else{
+                $msg = 'No Attached file found!';
+            }
+
+            if($flag == 1){
+                $msg = 'Successfully rocket account upload,  please wait 10 minutes for preparation.';
+            }
+            return back()->with('success', $msg);
+        } catch (\Exception $e) {
+            return back()->with('success', $e->getMessage());
+        }
+    }
+
+    public function exportAttendanceExcel($request)
+    {
+        try {
+            if($request->unit == null){
+                return back()->with('error', 'Unit fields required!');
+            }elseif($request->unit != '1'){
+                return back()->with('error', 'This unit process not completed!');
+            }
+            if($request->from_date == null || $request->to_date == null){
+                return back()->with('error', 'Date Mismatch!');
+            }elseif($request->from_date > $request->to_date){
+                return back()->with('error', 'Date selection wrong!');
+            }
+            $tableName = get_att_table($request->unit).' AS a';
+            if($request->unit == 1){
+                $unitIds = [1,4,5];
+            }else{
+                $unitIds[] = $request->unit;
+            }
+
+            $fromDate = $request->from_date;
+            $toDate = $request->to_date;
+            $unit = unit_by_id();
+            $location = location_by_id();
+            $department = department_by_id();
+            $section = section_by_id();
+            $subSection = subSection_by_id();
+            $designation = designation_by_id();
+            $line = line_by_id();
+            $floor = floor_by_id();
+            $empTypes = emp_type_by_id();
+            $unitName = $unit[$request->unit]['hr_unit_short_name'];
+            $getEmp = DB::table('hr_as_basic_info')
+                ->select('as_id', 'as_name', 'associate_id', 'as_unit_id', 'as_location', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_designation_id', 'as_status', 'as_ot','as_doj', 'as_emp_type_id', 'as_line_id', 'as_floor_id')
+                ->whereIn('as_unit_id', $unitIds)
+                ->whereNotIn('as_status', [0])
+                ->get()
+                ->keyBy('as_id');
+
+            $getAtt = DB::table($tableName)
+                ->whereBetween('in_date', [$fromDate, $toDate])
+                ->orderBy('in_date')
+                ->get();
+            $res = [];
+            foreach ($getAtt as $key => $value) {
+                $emp = $getEmp[$value->as_id]??'';
+                if($emp != ''){
+                    $res[] = [
+                        'Associate ID' => $emp->associate_id,
+                        'Name' => $emp->as_name,
+                        'Unit' => $unit[$emp->as_unit_id]['hr_unit_short_name']??'',
+                        'Location' => $location[$emp->as_location]['hr_location_short_name']??'',
+                        'Designation' => $designation[$emp->as_designation_id]['hr_designation_name']??'',
+                        'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
+                        'Section' => $section[$emp->as_section_id]['hr_section_name']??'',
+                        'Subsction' => $subSection[$emp->as_subsection_id]['hr_subsec_name']??'',
+                        'Floor' => $floor[$emp->as_floor_id]['hr_floor_name']??'',
+                        'Line' => $line[$emp->as_line_id]['hr_line_name']??'',
+                        'DOJ' => $emp->as_doj,
+                        'Emp Type' => $empTypes[$emp->as_emp_type_id]['hr_emp_type_name']??'',
+                        'OT/Non-OT' => $emp->as_ot ==0?'Non-OT':'OT',
+                        'Status' => emp_status_name($emp->as_status),
+                        'Shift Code' => $value->hr_shift_code,
+                        'Shift Start' => $value->shift_start,
+                        'Shift End' => $value->shift_end,
+                        'Shift Break' => $value->break_minute,
+                        'Break minute' => $value->break_minute,
+                        'Attendance Date' => $value->in_date,
+                        'In Time' => $value->in_time,
+                        'Out Time' => $value->out_time,
+                        'OT' => $value->ot_hour,
+                    ];
+                }   
+            }
+            if(count($res) > 0){
+                return (new FastExcel(collect($res)))->download($unitName.' - Attendance Report - '.$fromDate.'To'.$toDate.'.xlsx');
+                // return back()->with('success', 'Successfully Export Excel');
+            }else{
+                return back()->with('error', 'No record found!');
+            }
+        } catch (\Exception $e) {
+            return back()->with('success', $e->getMessage());
+        }
+    }
+
     public function processSubmit(Request $request)
     {
-        dd($request->all());
+        $monthYearEx = explode('-', $request->month_year);
+        if($request->type == 'rocket-account'){
+            return $this->getRocketProcess($request);
+        }elseif($request->type == 'attendance-excel'){
+            return $this->exportAttendanceExcel($request);
+        }else{
+            return back()->with('error', 'Something wrong, please try again');
+        }
     }
 }

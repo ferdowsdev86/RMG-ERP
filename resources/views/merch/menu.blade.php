@@ -251,9 +251,9 @@
         @endif
 
 
-        @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Manage PI', 'Create PI', 'Edit PI', 'View PI', 'PI List', 'Block PI']) || $user->hasRole('Super Admin'))
 
-            <li class="@if($segment2 == 'pi') active @endif">
+            <li class="@if($segment2 == 'pi'|| $segment2 == 'block_pi') active @endif">
                 <a href="#pi" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-shopping-bag"></i><span>PI</span><i class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="pi" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -272,6 +272,12 @@
                     @if($user->can('Direct PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'direct-pi') active @endif">
                             <a href="{{url('merch/direct-pi/create')}}"><i class="las la-folder-plus"></i> Direct
+                                PI</a>
+                        </li>
+                    @endif
+                    @if($user->can('Block PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'block_pi') active @endif">
+                            <a href="{{url('merch/block_pi')}}"><i class="las la-folder-plus"></i> Block
                                 PI</a>
                         </li>
                     @endif

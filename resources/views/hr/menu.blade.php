@@ -302,6 +302,11 @@
       <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+            @if($user->canany(['HR Process Activity', 'Attendance Report']))
+            <li class="@if($segment3 == 'support-process' || $segment3 == 'salary-re-initialization') active @endif">
+               <a href="{{ url('hr/operation/support-process') }}"><i class="las la-sync-alt"></i> Process Activity</a>
+            </li>
+            @endif
             @if($user->can('Attendance Operation'))
             <li class="@if($segment3 == 'attendance-operation') active @endif">
                <a href="{{ url('hr/operation/attendance-operation') }}"><i class="las la-fingerprint"></i> Attendance Operation</a>
@@ -344,11 +349,11 @@
                <a href="{{ url('hr/operation/job_card') }}"><i class="las la-id-card"></i>Job Card</a>
             </li>
             @endif
-            @if($user->canany(['Salary Generate - HR']))
+            <!-- @if($user->canany(['Salary Sheet Init']))
             <li class="@if($segment3 == 'salary-re-initialization') active @endif">
                <a href="{{ url('hr/operation/salary-re-initialization') }}"><i class="las la-sync-alt"></i>Salary re-initialization </a>
             </li>
-            @endif
+            @endif -->
             @if($user->canany(['Salary Generate - HR','Salary Audit - Audit','Salary Verify - Accounts','Salary Confirmation - Management']))
             <li class="@if($segment3 == 'salary-generate') active @endif">
                <a href="{{ url('hr/operation/salary-generate') }}"><i class="las la-file-invoice-dollar"></i>Salary Process</a>

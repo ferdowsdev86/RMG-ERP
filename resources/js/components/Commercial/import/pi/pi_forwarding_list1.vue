@@ -50,8 +50,8 @@
                                     </thead>
                                     <tbody>
                                         <loader v-if="options.loader" :columns="options.columns" />
-                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
-                                            <td class="text-center" v-for="(column, column_index) in options.columns" v-if="column.isVisible" @contextmenu.prevent="openDropDown(row_index)" @click.prevent="closeAction" :key="column_index">
+                                        <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.btb_status) === 1 ? '' : 'background:#ffcaca;'">
+                                            <td class="text-center" v-for="(column, column_index) in options.columns" :key="column_index">
                                                 <template v-if="column.type === 'sl'">
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
                                                 </template>
@@ -75,26 +75,26 @@
                                                         </a>
                                                         <div class="dropdown-menu dropdown-button-menu">
 
-                                                            <a :href="`view/${row.id}?view_type=commercial_view`" type="button"
-                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
+                                                            <a :href="row[column.key].view.url"
+                                                            type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                                     class="ace-icon fa fa-eye bigger-120"></i>
-                                                                <span class="text-black">View</span>
+                                                                <span class="text-black">{{row[column.key].view.name}}</span>
                                                             </a>
 
-                                                            <a :href="url + '/commercial/import/pi-revision/' + row.id" type="button"
+                                                            <a :href="row[column.key].revision.url" type="button"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                                     class="text-warning fa fa-pencil bigger-120"></i><span
-                                                                    class="text-black"> Revision</span></a>
+                                                                    class="text-black"> {{row[column.key].revision.name}}</span></a>
 
-                                                            <a :href="row.file_exists ? '/commercial/import/pi/pi_download/' + row.id : '#'"
-                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                            <a :href="row[column.key].download.url"
+                                                            type="button"  class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-download" :class="row.file_exists ? 'text-success' : 'text-muted'"></i>
-                                                                <span class="text-black">Download</span>
+                                                                <span class="text-black">{{ row[column.key].download.name }}</span>
                                                             </a>
 
                                                             <a v-if="parseInt(row.btb_status) === 0" @click="returnModal(row,options.responseData.indexOf(row))" :disabled="row.status == 1 || item.status == 5 ? false : true"
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
-                                                                <i class="fa fa-arrow-circle-left" :class="item.status == 1 || item.status == 5 ? '' : 'text-muted'"></i>
+                                                                <i class="fa fa-arrow-circle-left" :class="row.status == 1 || row.status == 5 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
                                                         </div>
@@ -145,10 +145,48 @@
                             </nav>
                         </div>
                     </div>
+
+
                 </template>
             </div>
         </div>
-        <v-dialog v-model="dialog" persistent max-width="500px">
+
+
+        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg" style="width:500px !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">Return to Merchandiser</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="col-md-12">
+                            <div class="form-group has-required has-float-label">
+                                <textarea rows="3" v-model="inputField.comment" class="form-control"
+                                    autocomplete="off"></textarea>
+                                <label for="comment">Comment</label>
+                            </div>
+                        </div>
+                        <div style=" border-top: 1px solid #d7dbda; padding: 10px; text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white"
+                                @click="dialog = false">
+                                Close
+                            </button>
+                            <button type="button" data-dismiss="modal" class="btn btn-primary btn-sm text-white ml-2"
+                                @click="returnToMerch">
+                                Return
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- <v-dialog v-model="dialog" persistent max-width="500px">
             <v-card>
                 <v-card-title class="modal-card-title">
                     <h6>Return to Merchandiser</h6>
@@ -175,7 +213,7 @@
                     </v-btn>
                 </v-card-actions>
             </v-card>
-        </v-dialog>
+        </v-dialog> -->
     </div>
 </template>
 
@@ -289,13 +327,13 @@ export default {
                         isVisible: true,
                         orderable: true,
                     },
-                    {
-                        title: "Last Shipment Date",
-                        type: "text",
-                        key: "last_shipment_date",
-                        isVisible: true,
-                        orderable: true,
-                    },
+                    // {
+                    //     title: "Last Shipment Date",
+                    //     type: "text",
+                    //     key: "last_shipment_date",
+                    //     isVisible: true,
+                    //     orderable: true,
+                    // },
 
                     {
                         title: "Action",
@@ -309,7 +347,7 @@ export default {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 20,
                     search: "",
                     orderBy: "",
                     orderDir: "",
@@ -325,34 +363,16 @@ export default {
         };
     },
 
-    props: ["dbdata"],
-
     mounted() {
-        this.$nextTick(() => {
-            $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {
-                e.stopPropagation();
-            });
 
-            $(document).on("contextmenu", "#app-table tr", function (event) {
-                return false;
-            });
-
-            $(document).on("click", "body", function (event) {
-                if (event.target.id !== "open-dropdown") {
-                    $("#open-dropdown").removeClass("show");
-                }
-            });
-
-            $(document).on("contextmenu", "#app-table tr", function (e) {
-                let htmldata = $(this).find(".dropdown-menu-right").html();
-                $("#open-dropdown").html(htmldata);
-                $("#open-dropdown").css({ left: e.pageX - 40, top: e.pageY - 300 });
-                // $("#dialog-box").toggleClass('show');
-                $("#open-dropdown").toggleClass("show");
-                // return false;
-            });
-        });
         this.getListData();
+        // this.$nextTick(() => {
+        //     $(document).on("click.bs.dropdown", ".column-hide-show",
+        //         function (e) {
+        //             e.stopPropagation();
+        //         }
+        //     );
+        // })
     },
 
     watch: {
@@ -452,7 +472,7 @@ export default {
             this.closeAction();
             this.$nextTick(function () {
                 let e = event;
-                $("#open-dropdown-" + row_index).css({ left: e.pageX - 40, top: e.pageY - 300 });
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
             });
 
             document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
@@ -469,7 +489,7 @@ export default {
             this.selectedIndex = index;
             this.inputField.selected_pi_id = item.id;
             this.inputField.status = item.status;
-
+            this.inputField.comment = '';
             if (confirm("Are you sure?")) {
                 this.dialog = true;
             }
@@ -492,8 +512,7 @@ export default {
                         .then((response) => {
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type == "success") {
-                                this.tableData[this.selectedIndex].status = status;
-                                // this.tableData.splice(this.selectedIndex, 1);
+                                this.getListData();
                                 this.dialog = false;
                             }
                         });

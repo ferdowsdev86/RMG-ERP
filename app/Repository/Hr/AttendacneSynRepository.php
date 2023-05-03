@@ -847,15 +847,18 @@ class AttendacneSynRepository
 
             }
             // process attendance
-            if(isset($last_punch) && !empty($last_punch)){
+            if(isset($last_punch) && !empty($last_punch) && $last_punch != null){
                 $punchId = $last_punch->id;
             }
             if(isset($punchId) && $punchId != null){
-                if(!isset($last_punch) || $last_punch == null){
+                /*if(!isset($last_punch) || $last_punch == null){
                     $last_punch = DB::table($tableName)
                     ->where('id', $punchId)
                     ->first();
-                }
+                }*/
+                $last_punch = DB::table($tableName)
+                    ->where('id', $punchId)
+                    ->first();
                 if($last_punch != null){
                     $break_minute = $shift_break_time;
                     $shift_start = $last_punch->in_date.' '.$shift_start_time;
@@ -865,13 +868,14 @@ class AttendacneSynRepository
                     }
                     $otHour = 0;
                     // OT hour 
-                    if($as_info->as_ot == 1){
-                        if($last_punch->out_time != null && $last_punch->in_time != null){
+                    if($as_info->as_ot == '1'){
+                        if($last_punch->out_time != null && $last_punch->in_time != null && $last_punch->remarks != 'DSI'){
                             $punch = (object)$last_punch;
                             // $otHour = $this->overtimeRepository->calculateOvertime($punch, $as_info, $getShift);
                             $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $as_info, $getShift);
                             $otHour = $getOtBreak['ot']??0;
                             $break_minute = $getOtBreak['break_time']??$break_minute;
+                            $shift_end = $getOtBreak['shift_end']??$shift_end;
                         }
                     }
                     DB::table($tableName)

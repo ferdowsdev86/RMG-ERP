@@ -26,18 +26,18 @@ class PIForwardingResources extends QueryBuilderBaseDataTableCollection
 
                 'view' => [
                     'name' => 'View',
-                    'type' => 'modal',
-                    'url' => ''
+                    'type' => 'url',
+                    'url' => 'view/'.$item->id.'?view_type=commercial_view'
                 ],
                 'revision' => [
                     'name' => 'Revision',
-                    'type' => 'modal',
-                    'url' => ''
+                    'type' => 'url',
+                    'url' => '/commercial/import/pi-revision/'.$item->id
                 ],
                 'download' => [
                     'name' => 'Download',
-                    'type' => 'modal',
-                    'url' => ''
+                    'type' => 'url',
+                    'url' => $item->file_exists ? '/commercial/import/pi/pi_download/'.$item->id : '#'
                 ],
                 'return' => [
                     'name' => 'Return',

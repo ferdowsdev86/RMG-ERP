@@ -122,9 +122,10 @@ class ProcessAttendanceOuttime implements ShouldQueue
 
                         $punch = (object)$getEmpAtt;
                         // $otHour = $overtimeRepository->calculateOvertime($punch, $getEmployee, $getShift);
-                        $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($punch, $getEmployee, $getShift);
+                        $getOtBreak = $overtimeRepository->calculateOvertimeBreak($punch, $getEmployee, $getShift);
                         $otHour = $getOtBreak['ot']??0;
                         $break_minute = $getOtBreak['break_time']??$break_minute;
+                        $shift_end = $getOtBreak['shift_end']??$shift_end;
                     }
                     // update attendance table ot_hour   
                     DB::table($this->tableName)

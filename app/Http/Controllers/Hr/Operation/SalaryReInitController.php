@@ -131,7 +131,7 @@ class SalaryReInitController extends Controller
     public function checkOtMissing($tbm, $startMonth, $endMonth)
     {
         $d = DB::table($tbm)
-            ->select('m.id', 'm.as_id', 'ba.associate_id', 'ba.shift_roaster_status', 'ba.as_ot', 'm.in_date', 'm.in_time', 'm.out_time', 'ba.as_designation_id', 'm.shift_end', 'm.ot_hour')
+            ->select('m.id', 'm.as_id', 'ba.associate_id', 'ba.shift_roaster_status', 'ba.as_ot', 'm.in_date', 'm.in_time', 'm.out_time', 'ba.as_designation_id', 'm.shift_end', 'm.ot_hour', 'm.remarks')
             ->leftJoin('hr_as_basic_info AS ba', function($q){
                 $q->on('ba.as_id', 'm.as_id');
             })
@@ -144,14 +144,15 @@ class SalaryReInitController extends Controller
             ->where('ot_hour', 0)
             ->get()
             ->toArray();
-        // dd($d);
+        
         $d = collect($d)->map(function($q){
             $otDiff = (strtotime($q->out_time) - (strtotime($q->shift_end) + (10 * 60)))/3600;
             if($otDiff > 0 && $q->ot_hour <= 0){
                 return $q;
             }
         })->toArray();
-        return array_values(array_filter($d));
+        $d = array_values(array_filter($d));
+        return $d;
 
     }
 
@@ -252,14 +253,16 @@ class SalaryReInitController extends Controller
         $update = [];
         foreach ($data as $key => $value) {
             $value = (object)$value;
-            if($value->out_time != null && $value->in_time != null){
+            if($value->out_time != null && $value->in_time != null && $value->remarks != 'DSI'){
                 $getShift = $this->shiftRepository->getEmployeeShiftByDate($value->associate_id, $value->in_date);
                 $getOtBreak = $this->overtimeRepository->calculateOvertimeBreak($value, $value, $getShift);
                 $otHour = $getOtBreak['ot']??0;
-                $break_minute = $getOtBreak['break_time']??$break_minute;
+                $break_minute = $getOtBreak['break_time']??0;
+                $shift_end = $getOtBreak['shift_end']??$value->shift_end;
                 $p = [
                     'ot_hour' => $otHour,
                     'break_minute' => $break_minute,
+                    'shift_end' => $shift_end,
                 ];
                 $update[] = [
                     'data' => $p,

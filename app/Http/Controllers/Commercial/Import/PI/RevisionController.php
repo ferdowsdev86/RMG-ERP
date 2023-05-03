@@ -326,7 +326,7 @@ class RevisionController extends Controller
 
             $pi->update([
                 "revision_status" => 1,
-                "total_pi_value" => $input['pi_revision_value'],
+                "pi_revision_value" => $input['pi_revision_value'],
                 "pi_no" => $input['pi_no'],
                 'updated_by' => auth()->user()->id
             ]);

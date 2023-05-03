@@ -540,7 +540,7 @@
                             <hr>
 
                             <div class="form-group">
-                                <button style="width: 100px;" class="btn btn-success pull-right" type="submit">
+                                <button style="width: 100px;" id="style_store" class="btn btn-success pull-right" type="submit">
                                     <i class="fa fa-save"></i> Save &nbsp;
                                 </button>
                             </div>
@@ -1763,15 +1763,17 @@
                         console.log(result);
                         if (result === 'no') {
                             $('#error_stl_no').html(
-                                '<label class="control-label status-label" for="inputSuccess">Style number available</label>'
+                                '<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>'
                             );
                             $('#style-form').removeClass('has-error');
                             $('#style-form').addClass('has-success');
+                            $(':input[type="submit"]').prop('disabled', false)
                         } else {
                             $('#error_stl_no').html(
-                                '<label class="control-label status-label" for="inputError">Style number not available</label>'
+                                '<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>'
                             );
                             $('#style-form').removeClass('has-success');
+                            $(':input[type="submit"]').prop('disabled', true)
                             $('#style-form').addClass('has-error');
                         }
 

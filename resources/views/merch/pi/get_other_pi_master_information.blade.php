@@ -62,12 +62,6 @@
                         <td><b>BlocK PI VALUE</b></td>
                         <td>{{ $block_pi_info->total_pi_value }}</td>
                     </tr>
-                    <tr>
-                        <td><b>BlocK PI REMAINING VALUE</b></td>
-                        <td>{{ $block_pi_info->block_remaining_value }}</td>
-                        <td><b></b></td>
-                        <td></td>
-                    </tr>
                 @endif
         </table>
     </div>

@@ -208,7 +208,7 @@ class BlockPiController extends Controller
             $inputField = (object) $inputField;
 
             $cm_pi_master_id = $inputField->id;
-            $block_child_pi = DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->get();
+            $block_child_pi = DB::table('cm_pi_master')->where('block_pi_id', $cm_pi_master_id)->get();
             $total_pi_value = $block_child_pi->sum('total_pi_value') ?? 0;
             DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->update([
                 'pi_no' => $inputField->pi_no,

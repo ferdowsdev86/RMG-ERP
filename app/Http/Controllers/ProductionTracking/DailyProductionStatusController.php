@@ -128,12 +128,11 @@ class DailyProductionStatusController extends Controller
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
-                $poWiseSumOutForCutting = DB::table('daily_productions as p')
-                ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
+                $totalDailyProductionData = DB::table('daily_productions as p')
+                ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                ->where('p.mr_operation_type_id',2)
                 ->where('p.status','Out')
-                ->where('p.mr_operation_type_id','==',1)
-                ->groupBy('p.po_id')
-                ->pluck('prod_qty','po_id');
+                ->get();
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
@@ -148,7 +147,7 @@ class DailyProductionStatusController extends Controller
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
                 return $q;
             });
-            // dd($getTarget); mr_buyer_b_id mr_buyer pt_sewing_daily_line_targets
+
             $targetId = collect($getTarget)->pluck('id');
             $prodQuery = DB::table('daily_productions as p')
                 ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname','t.production_date')
@@ -161,6 +160,13 @@ class DailyProductionStatusController extends Controller
                 ->where('p.mr_operation_type_id', 2);
            
             $getProduction = $prodQuery->get();
+       
+            $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
+            $styleNullId = array_diff($targetId->all(), $getProductionId);
+            if(count($styleNullId)>0)
+            {
+              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+            }
 
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
@@ -169,9 +175,9 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$poWiseSumOutForCutting){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$totalDailyProductionData){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id.'-'.$item->production_date;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$poWiseSumOutForCutting){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$totalDailyProductionData){
                 $p = clone $q->first();
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
@@ -191,9 +197,8 @@ class DailyProductionStatusController extends Controller
                $p->hour = $target->hour??'';
                $p->shortQty = $p->out_qty-$p->in_qty;
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
-          
-               $p->countDay = count($pro->all());
-            
+               $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
+             
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
                
@@ -321,12 +326,11 @@ class DailyProductionStatusController extends Controller
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
-                $poWiseSumOutForCutting = DB::table('daily_productions as p')
-                ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
+                $totalDailyProductionData = DB::table('daily_productions as p')
+                ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
+                ->where('p.mr_operation_type_id',2)
                 ->where('p.status','Out')
-                ->where('p.mr_operation_type_id','==',1)
-                ->groupBy('p.po_id')
-                ->pluck('prod_qty','po_id');
+                ->get();
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
@@ -341,8 +345,9 @@ class DailyProductionStatusController extends Controller
                 $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
                 return $q;
             });
-            // dd($getTarget); mr_buyer_b_id mr_buyer
+            // dd($getTarget); 
             $targetId = collect($getTarget)->pluck('id');
+          
             $prodQuery = DB::table('daily_productions as p')
                 ->select('p.*', 's.stl_no', 'o.order_code', 'po.po_no','buyer.b_shortname')
                 ->leftJoin('mr_style as s', 'p.stl_id', 's.stl_id')
@@ -353,6 +358,13 @@ class DailyProductionStatusController extends Controller
                 ->where('p.mr_operation_type_id', 2);
            
             $getProduction = $prodQuery->get();
+
+            $getProductionId = collect($getProduction)->unique('pt_daily_line_target_id')->pluck('pt_daily_line_target_id')->all();
+            $styleNullId = array_diff($targetId->all(), $getProductionId);
+            if(count($styleNullId)>0)
+            {
+              $getTarget = collect($getTarget)->whereNotIn('id', $styleNullId)->all();
+            }
            
             $poWiseProd = collect($getProduction)->where('status', 'Out')->groupBy('po_id', true)->map(function($q){
                 return $q->po_qty = collect($q)->sum('prod_qty')??0;
@@ -363,9 +375,9 @@ class DailyProductionStatusController extends Controller
             $productionDate = $request->production_date;
             $productionData = $getProduction;
           
-            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$poWiseSumOutForCutting){
+            $detailsProData = collect($getProduction)->groupBy(function($item, $key)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$totalDailyProductionData){
                 return $item->pt_daily_line_target_id.'-'.$item->po_id.'-'.$item->clr_id;
-            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$poWiseSumOutForCutting){
+            })->map(function($q)use($floor, $line, $color, $productionData, $getTarget, $poWiseProd,$productionDate,$poSizeQty,$poSizeQtyExists,$poWiseSumIn,$poWiseSumOut,$totalDailyProductionData){
                 $p = clone $q->first();
                 
                 unset($p->prod_qty, $p->washing_status, $p->created_by, $p->updated_at);
@@ -383,7 +395,7 @@ class DailyProductionStatusController extends Controller
                $p->hour = $target->hour??'';
                $p->shortQty = $p->out_qty-$p->in_qty;
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
-               $p->countDay = count($pro->all());
+               $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
                

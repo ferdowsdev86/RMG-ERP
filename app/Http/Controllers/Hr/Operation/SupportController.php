@@ -657,7 +657,7 @@ class SupportController extends Controller
                         'Attendance Date' => $value->in_date,
                         'In Date Time' => $value->in_time,
                         'Out Date Time' => $value->out_time,
-                        'In Time' => date('H:i:s', strtotime($value->in_date)),
+                        'In Time' => date('H:i:s', strtotime($value->in_time)),
                         'Out Time' => date('H:i:s', strtotime($value->out_time)),
                         'OT' => $value->ot_hour,
                     ];

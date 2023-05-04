@@ -1856,7 +1856,6 @@ class ChalanController extends Controller
                 // ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                 ->leftJoin('mr_product_size as c', 'a.size_id', 'c.id')
                 ->whereIn('a.cm_pi_details_id', $pi->pluck('cm_pi_details_id'))
-                // ->whereIn('a.cm_pi_details_id', [122111])
                 ->select([
                     'a.*',
                     // 'b.clr_name',

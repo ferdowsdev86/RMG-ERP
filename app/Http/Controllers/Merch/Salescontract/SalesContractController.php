@@ -2861,26 +2861,60 @@ class SalesContractController extends Controller
             $po_list = array_column($sales_order_info->toArray(), "po_info");
            
             $po_info = [];
-            $pData = [];
+            $poData = [];
 
             foreach ($po_list as $key => $po) 
              {
                 $p = (array) json_decode($po);
-                foreach($p as $pm)
+               
+               
+
+                // foreach($p as $pm)
+                // { 
+                // if(count($pData) > 0){
+                //     $pData = array_merge($pData, array_values($pm));
+                // }else{
+                //     $pData = array_values($pm);
+                // }
+                // }
+
+                 foreach($p as $pm)
                 { 
-                if(count($pData) > 0){
-                    $pData = array_merge($pData, array_values($pm));
-                }else{
-                    $pData = array_values($pm);
+                    
+                // if(count($pData) > 0){
+                //     dd((array) $pm);
+                //    // $pData = array_merge($pData, array_values($pm));
+                // }else{
+                //     dd((array) $pm);
+                //     //$pData = array_values($pm);
+                //     $pData[] = $pm
+                // }
+                $poData[] =  $pm;
+              
                 }
-                }
+
                 if(!isset(array_values($p)[0])){
                     toastr()->error('PO Not Found for Some Order!');
                     return back();
                 }
+               
              }
 
-          
+             //dd($pData);
+            //  $pData = [];
+            //     foreach($poData as $pm)
+            //     { 
+            //         dd();
+            //     if(count($pData) > 0){
+                   
+            //         $pData = array_merge($pData, array_values($pm));
+            //     }else{
+            //         $pData = array_values($pm);
+            //     }
+            //     }
+
+                
+           
             $sales_order_info = collect($sales_order_info)->map(function ($q) 
             {
                 $item_description_info = DB::table("mr_order_bom_costing_booking")
@@ -2896,19 +2930,20 @@ class SalesContractController extends Controller
                 $q->stl_description = !empty($item_description_info)?implode(',', $item_description_info):'';
                 $p = (array) json_decode($q->po_info);
                 $r = array_values($p);
-               
                 if(!empty($r))
                  {
-                 $s = $r[0];
+                 $s = $r;
                  $q->po_ids = collect($s)->pluck("po_id")->toArray();
+                 
                  return $q;
                  }
             
             });
-           
-            $sales_order = collect($pData)
+        
+            $sales_order = collect($poData)
                 ->map(function ($q) use ($sales_order_info) {
                     $p = (object) [];
+                   
                     foreach ($sales_order_info as $ord)
                      {
                         if (in_array($q->po_id, $ord->po_ids)) 
@@ -2926,8 +2961,8 @@ class SalesContractController extends Controller
                 ->pluck("po_ex_fty")
                 ->values()->toArray();
                 
-            $latest_date_of_shipment = date("d-M-y",strTotime(min($order_delivery_date)));
-            $expiry_date_of_shipment = date("d-M-y",strTotime(max($order_delivery_date)));
+            $latest_date_of_shipment = $order_delivery_date ?date("d-M-y",strTotime(min($order_delivery_date))):'';
+            $expiry_date_of_shipment = $order_delivery_date ?date("d-M-y",strTotime(max($order_delivery_date))):'';
 
             $sales_order = collect($sales_order)->map(function($q)
             {
@@ -3026,7 +3061,7 @@ class SalesContractController extends Controller
                         $po_info = array_values($p)[0];
                     }
                 }
-
+                
                 $sales_order = collect($sales_order)->map(function ($q) {
                     $p = (array) json_decode($q->po_info);
                     $r = array_values($p);
@@ -3037,6 +3072,7 @@ class SalesContractController extends Controller
                     return $q;
                 });
 
+              
                 $sales_order = collect($po_info)
                 ->map(function ($q) use ($sales_order) {
                     $p = (object) [];

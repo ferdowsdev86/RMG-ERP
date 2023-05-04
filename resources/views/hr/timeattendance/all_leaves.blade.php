@@ -101,7 +101,7 @@ $(document).ready(function(){
     var dropdownList = {
         '3':[@foreach($unit as $u) <?php echo "'$u'," ?> @endforeach],
         '4':['Casual','Earned','Sick', 'Special','Maternity'],
-        '7':['Applied','Approved','Declined'], 
+        '7':['Applied','Approved','Declined', 'Processing'], 
         '8':['offline','online'], 
     };
     var exportColName = ['Associate ID','Oracle ID','Name','Unit', 'Leave Type', 'Leave Duration','Day(s)', 'Status'];

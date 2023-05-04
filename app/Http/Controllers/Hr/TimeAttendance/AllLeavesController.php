@@ -76,7 +76,7 @@ class AllLeavesController extends Controller
             ->whereIn('b.as_unit_id', auth()->user()->unit_permissions())
             ->whereIn('b.as_location', auth()->user()->location_permissions())
             ->where('l.leave_from','like',$month.'%')
-            ->where('l.leave_status', '!=', 3)
+            // ->where('l.leave_status', '!=', 3)
             ->orderBy('l.id','desc')
             ->get();
 
@@ -110,6 +110,8 @@ class AllLeavesController extends Controller
                 $leave = '<span class="badge badge-pill badge-primary">Approved</span>';
               }elseif($data->leave_status == 2){
                 $leave = '<span class="badge badge-pill badge-danger">Declined</span>';
+              }elseif($data->leave_status == 3){
+                $leave = '<span class="badge badge-pill badge-warning">Processing</span>';
               }else{
                 $leave = '<span class="badge badge-pill badge-warning">Applied</span>';
                 // $leave = '<span class="badge badge-pill badge-warning">Applied</span> <a class="btn btn-sm btn-outline-success" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/1" onclick=\'return confirm("Are you sure you want to Approved this Leave?");\'><i class="fa fa-check"></i></a> <a class="btn btn-sm btn-outline-danger" href="'.url('hr/timeattendance/leave_data/'.$data->id).'/2" onclick=\'return confirm("Are you sure you want to Declined this Leave?");\'><i class="fa fa-close"></i></a>';

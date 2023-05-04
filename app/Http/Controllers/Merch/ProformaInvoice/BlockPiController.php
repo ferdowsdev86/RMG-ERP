@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Validator, DB;
 
@@ -26,10 +27,11 @@ class BlockPiController extends Controller
     public function index()
     {
         $data['buyer'] = buyer_by_id();
-        $data['unit'] = unit_by_id();
-        $data['supplier'] = supplier_by_id();
+        $data['unit'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5]);
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1);
         $data['item'] = item_by_id();
-        $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+        // $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+        $data['sales_contract'] = [];
         return view('merch.proforma_invoice.block_pi.index', compact('data'));
     }
 
@@ -60,7 +62,6 @@ class BlockPiController extends Controller
             'total_value' => 'required',
             'contract_id' => 'required',
             'order_ids' => 'required',
-            'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -80,7 +81,8 @@ class BlockPiController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-
+        $d = $this->processForApproval($inputField);
+        dd($d);
         DB::beginTransaction();
         try {
             $inputField = (object) $inputField;
@@ -123,6 +125,8 @@ class BlockPiController extends Controller
                 }
             }
 
+            // approval process
+            $this->processForApproval($inputField);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Block PI insert';
@@ -133,6 +137,59 @@ class BlockPiController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+
+    public function processForApproval($inputField)
+    {
+        $getProcess = CmPiMaster::getBlockPiProcess();
+        dd($getProcess);
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $order->update(['approval' => 0]);
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'order_costing',
+                'description' => 'Order Costing Approval',
+                'subject_type' => 'App\Models\Merch\OrderEntry',
+                'subject_id' => $order->order_id,
+                'causer_type' => 'App\User',
+                // 'causer_id' => auth()->user()->id,
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            $buyer = (isset($getBuyer[$order->mr_buyer_b_id]) ? $getBuyer[$order->mr_buyer_b_id]->b_name : '');
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'order_costing';
+            $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$order->order_code;
+            $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$order->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
+             pending for approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            // dd($mail_notification_data);
+            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
+                $q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
+            })->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
+                    $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+
+            Cache::forget('typewise_approval_count');
+        }else{
+            $order->update(['approval' => 1]);
+        }
+        $this->orderRepository->tnaCostingStore($order->order_id);
+
     }
 
     /**
@@ -209,7 +266,7 @@ class BlockPiController extends Controller
             $inputField = (object) $inputField;
 
             $cm_pi_master_id = $inputField->id;
-            $block_child_pi = DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->get();
+            $block_child_pi = DB::table('cm_pi_master')->where('block_pi_id', $cm_pi_master_id)->get();
             $total_pi_value = $block_child_pi->sum('total_pi_value') ?? 0;
             DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->update([
                 'pi_no' => $inputField->pi_no,

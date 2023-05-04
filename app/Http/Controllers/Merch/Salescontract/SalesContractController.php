@@ -2866,29 +2866,9 @@ class SalesContractController extends Controller
             foreach ($po_list as $key => $po) 
              {
                 $p = (array) json_decode($po);
-               
-               
-
-                // foreach($p as $pm)
-                // { 
-                // if(count($pData) > 0){
-                //     $pData = array_merge($pData, array_values($pm));
-                // }else{
-                //     $pData = array_values($pm);
-                // }
-                // }
 
                  foreach($p as $pm)
                 { 
-                    
-                // if(count($pData) > 0){
-                //     dd((array) $pm);
-                //    // $pData = array_merge($pData, array_values($pm));
-                // }else{
-                //     dd((array) $pm);
-                //     //$pData = array_values($pm);
-                //     $pData[] = $pm
-                // }
                 $poData[] =  $pm;
               
                 }
@@ -2898,22 +2878,7 @@ class SalesContractController extends Controller
                     return back();
                 }
                
-             }
-
-             //dd($pData);
-            //  $pData = [];
-            //     foreach($poData as $pm)
-            //     { 
-            //         dd();
-            //     if(count($pData) > 0){
-                   
-            //         $pData = array_merge($pData, array_values($pm));
-            //     }else{
-            //         $pData = array_values($pm);
-            //     }
-            //     }
-
-                
+             } 
            
             $sales_order_info = collect($sales_order_info)->map(function ($q) 
             {
@@ -3061,7 +3026,7 @@ class SalesContractController extends Controller
                         $po_info = array_values($p)[0];
                     }
                 }
-                
+
                 $sales_order = collect($sales_order)->map(function ($q) {
                     $p = (array) json_decode($q->po_info);
                     $r = array_values($p);

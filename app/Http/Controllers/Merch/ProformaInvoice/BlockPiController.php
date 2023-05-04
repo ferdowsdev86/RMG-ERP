@@ -70,6 +70,17 @@ class BlockPiController extends Controller
             return $data;
         }
 
+        $validator1 = Validator::make($request->all(), [
+            'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
+        ]);
+        if ($validator1->fails()) {
+            foreach ($validator1->errors()->all() as $message) {
+                $data['message'][] = $message;
+            }
+            $data['type'] = 'error';
+            return $data;
+        }
+
         DB::beginTransaction();
         try {
             $inputField = (object) $inputField;
@@ -165,6 +176,7 @@ class BlockPiController extends Controller
     public function update(Request $request, $id)
     {
         $inputField = json_decode($request->inputField, true);
+        // dd($inputField);
         $validator = Validator::make($inputField, [
             'pi_no' => 'required|unique:cm_pi_master,pi_no,' . $inputField['id'] . ',id',
             'unit_id' => 'required',
@@ -173,10 +185,20 @@ class BlockPiController extends Controller
             'total_value' => 'required',
             'contract_id' => 'required',
             'order_ids' => 'required',
-            'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
+                $data['message'][] = $message;
+            }
+            $data['type'] = 'error';
+            return $data;
+        }
+        
+        $validator1 = Validator::make($request->all(), [
+            'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
+        ]);
+        if ($validator1->fails()) {
+            foreach ($validator1->errors()->all() as $message) {
                 $data['message'][] = $message;
             }
             $data['type'] = 'error';

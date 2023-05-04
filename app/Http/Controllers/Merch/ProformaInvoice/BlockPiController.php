@@ -176,7 +176,6 @@ class BlockPiController extends Controller
     public function update(Request $request, $id)
     {
         $inputField = json_decode($request->inputField, true);
-        // dd($inputField);
         $validator = Validator::make($inputField, [
             'pi_no' => 'required|unique:cm_pi_master,pi_no,' . $inputField['id'] . ',id',
             'unit_id' => 'required',
@@ -193,7 +192,7 @@ class BlockPiController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-        
+
         $validator1 = Validator::make($request->all(), [
             'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
         ]);

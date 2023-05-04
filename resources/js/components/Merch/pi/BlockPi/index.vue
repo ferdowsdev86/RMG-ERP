@@ -38,22 +38,18 @@
 
                                     <label for="unit"> Unit </label>
                                 </div>
-                                <div class="form-group has-float-label">
+                                <div class="form-group has-float-label has-required">
                                     <v-select class="select-data" v-model="inputField.item_ids" multiple
                                         :options="Object.values(data.item)" label="item_name" :reduce="(item) => item.id"
                                         placeholder="Choose Item..."></v-select>
 
                                     <label for="item"> Item </label>
                                 </div>
-                                <div class="form-group file-zone">
-                                    <label>PI Upload</label>
-                                    <input @change="onFileChange($event)" type="file" id="files" ref="files"
-                                        multiple="multiple" />
-                                </div>
+                                
                             </div>
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
-                                    <v-select class="select-data" v-model="inputField.buyer_id"
+                                    <v-select class="select-data" @input="buyerChange" v-model="inputField.buyer_id"
                                         :options="Object.values(data.buyer)" label="b_name" :reduce="(buyer) => buyer.b_id"
                                         placeholder="Choose Buyer..."></v-select>
 
@@ -64,7 +60,11 @@
                                         placeholder="Total Qty" />
                                     <label for="total_qty">Total Qty :</label>
                                 </div>
-
+                                <div class="form-group file-zone">
+                                    <label>PI Upload</label>
+                                    <input @change="onFileChange($event)" type="file" id="files" ref="files"
+                                        multiple="multiple" />
+                                </div>
                             </div>
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
@@ -80,12 +80,13 @@
                                     <label for="total_value">Total Value :</label>
                                 </div>
                             </div>
+
                         </div>
                         <div class="row my-0">
                             <div class="col-sm-12 py-0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
                                     <button type="button" class="btn btn-outline-success" @click="save">
-                                        <i class="fa fa-save"></i> Save
+                                        <i class="fa fa-save"></i> Save for Approval
                                     </button>
                                 </div>
                             </div>
@@ -123,6 +124,9 @@ export default {
 
     },
     methods: {
+        buyerChange(){
+            console.log(this.inputField.buyer_id)
+        },
         contract_select() {
             if (this.inputField.contract_id) {
                 axios

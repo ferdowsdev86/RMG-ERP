@@ -55,7 +55,14 @@
                     <td>{{ date('d-M-y',strtotime($pIMaster->first()->pi_date??'')) }}</td>
                     
                 </tr>
-                
+                @if(isset($pIMaster->first()->block_pi_id))
+                    <tr>
+                        <td><b>BlocK PI NO</b></td>
+                        <td>{{ $block_pi_info->pi_no }}</td>
+                        <td><b>BlocK PI VALUE</b></td>
+                        <td>{{ $block_pi_info->total_pi_value }}</td>
+                    </tr>
+                @endif
         </table>
     </div>
 </div>

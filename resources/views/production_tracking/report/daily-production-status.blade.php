@@ -22,45 +22,45 @@
             </thead>
             <thead>
                 <tr class="text-center">
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Floor Name</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Line</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style Status</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Buyer</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">MBM NO</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Code</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Qty</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Floor Name</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Line</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style Status</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Buyer</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Style</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">MBM NO</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Code</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color Qty</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Allocated <br />
                         Qty for <br />
                         Line
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Plan Target</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Hrs</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Achieved</th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Plan Target</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Hrs</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Achieved</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Short / Excess<br />
                         from Plan Tgt
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Achvd. <br />
                         Target in %
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         No. of days<br />
                         Running
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: white;"></th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: white;"></th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Total Plan <br />
                         Target till <br />
                         today
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Total Achv.<br />
                         till today
                     </th>
-                    <th style="text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Variation</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Variation</th>
                 </tr>
             </thead>
             @php $totalInSummary = 0; $totalOutSummary = 0; $totalShortQtySummary = 0; $totalTillTodayInSummary = 0; $totalTillTodayOutSummary = 0; $totalVariationSummary = 0; @endphp @foreach ($dailyProductionStatusData as $key1 =>
@@ -69,7 +69,9 @@
                 @php $additonalColumn = count($floorData); $sum_row = 0; $in_qty = 0; $out_qty = 0; $variation= 0; $short_qty = 0; $total_in_qty = 0; $total_out_qty= 0; foreach($floorData as $key=>$value) { $sum_row += $value->row_count;
                 $in_qty += $value->in_qty; $out_qty += $value->out_qty; $variation += $value->variation; $short_qty += $value->short_qty; $total_in_qty += $value->total_in_qty; $total_out_qty += $value->total_out_qty; } $floor_row_count =
                 $sum_row+$additonalColumn; $totalInSummary += $in_qty; $totalOutSummary += $out_qty; $totalShortQtySummary += $short_qty; $totalTillTodayInSummary +=$total_in_qty; $totalTillTodayOutSummary += $total_out_qty;
-                $totalVariationSummary += $variation; @endphp @foreach($floorData as $key2 => $lineData) @php $firstLoopForFloor = $loop->first; @endphp @foreach($lineData->value as $key3 => $styleData)
+                $totalVariationSummary += $variation; @endphp @foreach($floorData as $key2 => $lineData) @php $firstLoopForFloor = $loop->first; @endphp 
+              
+                @foreach($lineData->value as $key3 => $styleData)
                 <tr>
                     @if($firstLoopForFloor && $key3==0)
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" rowspan="{{$floor_row_count}}">{{$lineData->floor_name}}</td>
@@ -92,7 +94,7 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay??''}}</td>
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}"></td>
                     @endif

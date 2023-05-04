@@ -302674,7 +302674,7 @@ var render = function render() {
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
           }
-        }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.in_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.countDay))]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.in_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.countDay == 0 ? 1 : styleData.countDay))]), _vm._v(" "), key3 == 0 ? _c("td", {
           attrs: {
             rowspan: lineData.row_count
           }

@@ -143,6 +143,7 @@ export default {
         },
         save(e) {
             e.preventDefault();
+            this.inputField.pi_no = this.inputField.pi_no ? this.inputField.pi_no.trim() : null;
             let formData = new FormData();
 
             for (var i = 0; i < this.inputField.files.length; i++) {

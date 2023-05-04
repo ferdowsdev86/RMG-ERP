@@ -60,7 +60,6 @@ class BlockPiController extends Controller
             'total_value' => 'required',
             'contract_id' => 'required',
             'order_ids' => 'required',
-            'files.*' => 'mimes:csv,txt,xlx,xls,xlsx,pdf,tif,doc,docx'
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {

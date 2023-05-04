@@ -57991,6 +57991,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update(e) {
       e.preventDefault();
+      this.inputField.pi_no = this.inputField.pi_no ? this.inputField.pi_no.trim() : null;
       var formData = new FormData();
       for (var i = 0; i < this.inputField.files.length; i++) {
         var file = this.inputField.files[i];
@@ -58062,6 +58063,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save(e) {
       e.preventDefault();
+      this.inputField.pi_no = this.inputField.pi_no ? this.inputField.pi_no.trim() : null;
       var formData = new FormData();
       for (var i = 0; i < this.inputField.files.length; i++) {
         var file = this.inputField.files[i];

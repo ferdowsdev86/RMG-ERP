@@ -55,3 +55,5 @@ Vue.component('merchandising-foc-tracking', require('./../components/Merch/Foc_T
 
 //others order
 Vue.component('merchandising-others-order', require('./../components/Merch/Others_Order/index.vue').default);
+Vue.component('merchandising-block-pi', require('./../components/Merch/pi/BlockPi/index.vue').default);
+Vue.component('merchandising-block-pi-edit', require('./../components/Merch/pi/BlockPi/edit.vue').default);

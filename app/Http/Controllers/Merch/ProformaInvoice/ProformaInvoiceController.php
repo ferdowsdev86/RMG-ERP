@@ -55,6 +55,7 @@ class ProformaInvoiceController extends Controller
     public function getPIListData()
     {
         $edit_pi = auth()->user()->can("Edit PI");
+        $edit_block_pi = auth()->user()->can("Edit Block PI");
         $view_pi = auth()->user()->can("View PI");
         $send_to_commercial_or_store = auth()->user()->canany(["Send to Commercial", "Send to Commercial Or Store"]);
         $new_pi = auth()->user()->can("New PI");
@@ -83,6 +84,7 @@ class ProformaInvoiceController extends Controller
                 "a.status",
                 "a.btb_status",
                 'a.created_by',
+                'a.block_status',
                 DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
                 DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
@@ -223,10 +225,20 @@ class ProformaInvoiceController extends Controller
                     return '<span class="label bg-danger">Pending</span>';
                 }
             })
+            ->addColumn("block_status", function ($data) {
+                if($data->block_status == 1){
+                    $data->block_status_name = 'Block PI';
+                    return 'Block PI';
+                }else{
+                    $data->block_status_name = 'Regular PI';
+                    return 'Regular PI';
+                }
+            })
             ->addColumn("action", function ($data) use (
                 $order_ids,
                 $sales_contract,
                 $edit_pi,
+                $edit_block_pi,
                 $view_pi,
                 $send_to_commercial_or_store,
                 $new_pi,
@@ -250,6 +262,18 @@ class ProformaInvoiceController extends Controller
                         $data->pi_no .
                         ">
 							<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
+
+							</a>";
+
+                }
+                if ($edit_block_pi&&$data->block_status==1) {
+                    $action_buttons .=
+                        "<a href=\"/merch/block_pi/".$data->id."/edit\" class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Block PI\" data-id=" .
+                        $data->id .
+                        " data-pi-no=" .
+                        $data->pi_no .
+                        ">
+							<center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
 
 							</a>";
 
@@ -354,7 +378,7 @@ class ProformaInvoiceController extends Controller
                 
                 return $return;
             })
-            ->rawColumns(['pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action'])
+            ->rawColumns(['pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action' , 'block_status'])
             ->make(true);
     }
 
@@ -1866,18 +1890,18 @@ class ProformaInvoiceController extends Controller
         if (sizeof($style_info) > 1) {
             $season_info = [];
             for ($i = 0; $i < sizeof($style_info); $i++) {
-                $season_info[] =
+                $season_info[] = isset($style_info[$i]->mr_season_se_id)?
                     $getSeason[$style_info[$i]->mr_season_se_id]->se_name .
                     "-" .
-                    $style_info[$i]->stl_year;
+                    $style_info[$i]->stl_year : null;
             }
             $season = array_unique($season_info);
             $season = implode(",", $season);
         } else {
-            $season =
+            $season = isset($style_info->first()->mr_season_se_id)&&$style_info->first()->mr_season_se_id!='0'?
                 $getSeason[$style_info->first()->mr_season_se_id]->se_name .
                 "-" .
-                $style_info->first()->stl_year;
+                $style_info->first()->stl_year:null;
         }
 
         // if($reportType == 'Fabric'){
@@ -2091,7 +2115,10 @@ class ProformaInvoiceController extends Controller
         $export = $request->export;
 
         // dd($reportType,$getDetails,$piDetails);
-
+        $block_pi_info = null;
+        if(isset($pIMaster->first()->block_pi_id)){
+            $block_pi_info = DB::table('cm_pi_master')->where('id', $pIMaster->first()->block_pi_id)->first() ?? null;
+        }
         $pIMasterInformation = view(
             "merch.pi.get_other_pi_master_information",
             compact(
@@ -2109,7 +2136,8 @@ class ProformaInvoiceController extends Controller
                 "sales_contract_no",
                 "booking_no",
                 "greige_order_qty",
-                "file_no"
+                "file_no",
+                'block_pi_info'
             )
         )->render();
         switch ($reportType) {
@@ -2268,8 +2296,8 @@ class ProformaInvoiceController extends Controller
             ->get();
 
         // $booking_type = $pi_details_info->booking_type;
-        $pi_cat_id = $pi_details_info->first()->mr_cat_item_mcat_id;
-        $pi_item_id = $pi_details_info->first()->mr_cat_item_id;
+        $pi_cat_id = $pi_details_info->first()->mr_cat_item_mcat_id ?? null;
+        $pi_item_id = $pi_details_info->first()->mr_cat_item_id ?? null;
         $reportType = "Others";
 
         switch (true) {
@@ -2363,10 +2391,10 @@ class ProformaInvoiceController extends Controller
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
-        $garment_exfactory_date = $piDetails->first()->order_delivery_date;
+        $garment_exfactory_date = $piDetails->first()->order_delivery_date ?? null;
 
-        $styleId = $piDetails->first()->stl_id;
-        $orderId = $piDetails->first()->order_id;
+        $styleId = $piDetails->first()->stl_id ?? null;
+        $orderId = $piDetails->first()->order_id ?? null;
 
         $poNo = DB::table("mr_purchase_order as a")
             ->select(["a.po_no"])
@@ -2393,8 +2421,8 @@ class ProformaInvoiceController extends Controller
         } else {
             $supplier_id = $pIMaster->first()->mr_supplier_sup_id;
         }
-        $delivery_date =
-            date("d-M-y", strtotime($piDetails->first()->delivery_date)) ?? "";
+        $delivery_date = isset($piDetails->first()->delivery_date)?
+            date("d-M-y", strtotime($piDetails->first()->delivery_date)) : "";
 
         $supplier_data = Supplier::findOrFail($supplier_id);
         $supplier_bank = DB::table("supplier_bank_accounts as sb")
@@ -2468,7 +2496,7 @@ class ProformaInvoiceController extends Controller
         $data["garment_exfactory_date"] = $garment_exfactory_date;
         // $data['totalBooking'] = $totalBooking;
         // $data['totalPrice'] = $totalPrice;
-        $data["depends_on"] = $pi_details_info->first()->depends_on;
+        $data["depends_on"] = $pi_details_info->first()->depends_on ?? null;
         $data["pi_details_info"] = in_array($reportType, ["Zipper", "Hidden Zipper", 'Thread', 'D-CORE']) ? $pi_details_info : $pi_details_info->first();
 
         $data["uniqueBooking"] = $uniquePi;

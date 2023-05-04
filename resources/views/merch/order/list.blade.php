@@ -198,15 +198,17 @@ $(document).on('click', '.add-new', function() {
               $('.filter').select2({
                   dropdownParent: $('#right_modal_item')
               });
+            
             }else{
               $('#right_modal_item #content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
             }
-            if(type === 'Order Edit'){
+            if(type === 'Order Edit') {
               if($('#ord-type').val()=='2'){
                 $("#size_section").show();
               }else{
                 $("#size_section").hide();
               }
+              setTimeout(setPCDDate, 1000);
             }
           },
           error: function (reject) {
@@ -248,6 +250,35 @@ $(document).on('change', '#delivery-date', function(){
 function subtractMonths(date, months) {
     date.setMonth(date.getMonth() - months);
     return date;
+}
+
+function setPCDDate() {
+   let date = $("#delivery-date").val();
+    let cd = new Date(date);
+    let day = cd.getDate();
+    let exMaxDate = new Date(date);
+    exMaxDate.setDate(exMaxDate.getDate() - 21);
+    let maxPcd = moment(exMaxDate).format("YYYY-MM-DD");
+    let exMinDate = new Date(date);
+    exMinDate.setDate(exMinDate.getDate() - 75);
+    let minPcd = moment(exMinDate).format("YYYY-MM-DD");
+    let cMy = moment(new Date(date)).format("YYYY-MM");
+    let pd = subtractMonths(new Date(date), 1);
+    let pMy = moment(pd).format("YYYY-MM");
+    
+    let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
+    if(date !== ''){
+      if(day > 10){
+        $('#year-month').val(cMy);
+      }else{
+        $('#year-month').val(pMy);
+      }
+      $("#pcd").attr('max', maxPcd);
+      $("#pcd").attr('min', minPcd);
+      $("#pcd-nb").html(mes)
+    }else{
+      console.log('clear')
+    }
 }
 
 $(document).on('change','#unit-name, #year-month, #reference-no,#order_qty, #delivery-date,#pcd,#ord-type,#product-no', function(){

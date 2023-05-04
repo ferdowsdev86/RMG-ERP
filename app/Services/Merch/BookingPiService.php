@@ -286,10 +286,16 @@ class BookingPiService
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "booking_master_id" => $input->booking_master->id,
+                "block_pi_id" => $input->block_pi_id ?? null,
                 "pi_status" => "Active",
                 'created_by' => auth()->id()])->all();
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            if(isset($input->block_pi_id)){
+                DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
+                    'block_remaining_value' => $input->block_remaining_value
+                ]);
+            }
             // file upload
             if ($request->hasFile("files")) {
                 $filePath = $this->fileProcess($request->file('files'));
@@ -626,12 +632,18 @@ class BookingPiService
                 "mr_buyer_b_id" => $input->booking_master->mr_buyer_b_id,
                 "booking_sup_id" => $input->booking_master->booking_supplier_id,
                 "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
+                "block_pi_id" => $input->block_pi_id ?? null,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
 
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            if(isset($input->block_pi_id)){
+                DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
+                    'block_remaining_value' => $input->block_remaining_value
+                ]);
+            }
             // $pi_master_id = 1;
             // file upload
             if ($request->hasFile("files")) {

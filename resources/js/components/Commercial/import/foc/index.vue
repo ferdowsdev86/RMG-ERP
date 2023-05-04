@@ -190,7 +190,7 @@
                             <v-card-text class="card-padding">
                                 <v-container>
                                     <div class="form-group file-zone">
-                                        <label>Packing Upload</label>
+                                        <label>FOC Upload</label>
                                         <input @change="onFileChange($event)" type="file" id="files" ref="files"
                                             multiple="multiple" />
                                     </div>

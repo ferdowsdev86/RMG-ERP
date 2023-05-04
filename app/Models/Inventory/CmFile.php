@@ -2,7 +2,7 @@
 
 namespace App\Models\Inventory;
 
-use App\Models\Inventory\CmPiMaster;
+use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
 
 class CmFile extends Model

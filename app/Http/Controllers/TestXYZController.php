@@ -60,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        return $this->jobcardupdate();
+        return $this->ceilBill();
         return "";
     }
 
@@ -698,8 +698,8 @@ class TestXYZController extends Controller
     {
         $aunit = 8;
         $date = '2023-04-';
-        $start = '08';
-        $end = '19';
+        $start = '20';
+        $end = '21';
 
         $startDate = $date.$start;
         $endDate = $date.$end;
@@ -982,17 +982,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2023-03-';
+        $date = '2023-04-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-03-24', '2023-03-31'])
-            ->where('bill_type', 1)
+            ->whereBetween('bill_date', ['2023-04-01', '2023-04-30'])
+            ->where('bill_type', 2)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=24; $i <= 31; $i++) { 
+        for ($i=24; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_att_temp AS m')

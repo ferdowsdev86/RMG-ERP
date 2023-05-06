@@ -483,8 +483,11 @@
             this.getdata.unit_id = parseInt(this.getdata.unit_id);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
-            axios
-                .get("/merch/get_block_pi/")
+            axios.get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.getdata.mr_buyer_b_id
+                    }   
+                })
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.block_pi = Object.values(response.data.block_pi);

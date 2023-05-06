@@ -366,7 +366,7 @@ class BlockPiController extends Controller
     public function get_block_pi()
     {
         try {
-            $data['block_pi'] = DB::table('cm_pi_master')->where('block_status', 1)->get();
+            $data['block_pi'] = DB::table('cm_pi_master')->where('block_status', 1)->where('approval', 1)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

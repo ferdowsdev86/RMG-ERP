@@ -478,8 +478,11 @@
             this.singleBom.total_pi_value = this.fields.total_pi_value;
             this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
             this.singleBom.zipper_uom = this.fields.zipper_uom;
-            axios
-                .get("/merch/get_block_pi/")
+            axios.get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.fields.buyer_id
+                    }   
+                })
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.block_pi = Object.values(response.data.block_pi);

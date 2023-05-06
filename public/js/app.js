@@ -58148,7 +58148,11 @@ __webpack_require__.r(__webpack_exports__);
     // setTimeout(() => this.summaryChangeData(), 500);
     // this.onLoadSummary();
     this.summaryCalChange();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -58693,7 +58697,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.getdata.unit_id = parseInt(this.getdata.unit_id);
     // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     // this.fields.shipment_date = this.booking_master.delivery_date;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.getdata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -59131,7 +59139,11 @@ __webpack_require__.r(__webpack_exports__);
       return _this.summaryChangeData();
     }, 500);
     this.summaryCalChange();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -61050,7 +61062,11 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     // this.totalGarmentsQty();
     this.onLoadTotalCalculation();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -61709,7 +61725,11 @@ __webpack_require__.r(__webpack_exports__);
     var total_pi_value = this.pidata.total_pi_value;
     this.onLoadTotalCalculation();
     this.pidata.total_pi_value = total_pi_value;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.pidata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -62156,7 +62176,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
     this.totalGarmentsQty();
     this.onLoadTotalCalculation();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -62630,7 +62654,11 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.calculateAllData();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -62916,7 +62944,11 @@ __webpack_require__.r(__webpack_exports__);
     }, 300);
     var total_pi_value = this.pidata.total_pi_value;
     this.pidata.total_pi_value = total_pi_value;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.pidata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -63225,7 +63257,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     this.singleBom.total_pi_value = this.fields.total_pi_value;
     this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
     this.singleBom.zipper_uom = this.fields.zipper_uom;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {

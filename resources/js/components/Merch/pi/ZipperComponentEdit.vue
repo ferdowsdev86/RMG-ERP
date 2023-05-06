@@ -400,8 +400,11 @@ export default {
         }, 300);
         let total_pi_value = this.pidata.total_pi_value
         this.pidata.total_pi_value = total_pi_value;
-        axios
-            .get("/merch/get_block_pi/")
+        axios.get("/merch/get_block_pi/", {
+                params: {
+                  buyer_id: this.pidata.mr_buyer_b_id
+                }   
+            })
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);

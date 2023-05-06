@@ -467,7 +467,11 @@ export default {
         select_block_pi() {
             if (this.inputs.block_pi_id) {
                 const select_block_data = this.block_pi.find(({ id }) => id === this.inputs.block_pi_id);
-                this.inputs.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                if(select_block_data){
+                    this.inputs.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                }else{
+                    this.inputs.block_remaining_value = 0;
+                }
             }
         },
         fileChange(e) {

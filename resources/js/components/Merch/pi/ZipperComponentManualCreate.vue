@@ -492,11 +492,15 @@
             select_block_pi() {
                 if (this.fields.block_pi_id) {
                     const select_block_data = this.block_pi.find(({ id }) => id === this.fields.block_pi_id);
-                    let total_pi_value =0;
-                    Object.entries(this.singleBom.orderDetails).forEach(([key, orderDeta]) => {
-                        total_pi_value+= parseFloat(isNaN(orderDeta.orderBom.total_booking_value) ? 0 : orderDeta.orderBom.total_booking_value);
-                    });
-                    this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(total_pi_value);
+                    if(select_block_data){
+                        let total_pi_value =0;
+                        Object.entries(this.singleBom.orderDetails).forEach(([key, orderDeta]) => {
+                            total_pi_value+= parseFloat(isNaN(orderDeta.orderBom.total_booking_value) ? 0 : orderDeta.orderBom.total_booking_value);
+                        });
+                        this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(total_pi_value);
+                    }else{
+                        this.fields.block_remaining_value = 0;
+                    }
                 }
             },
             fileChange(e){

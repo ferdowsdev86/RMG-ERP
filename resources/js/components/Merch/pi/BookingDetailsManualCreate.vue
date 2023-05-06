@@ -462,7 +462,11 @@
             select_block_pi() {
                 if (this.fields.block_pi_id) {
                     const select_block_data = this.block_pi.find(({ id }) => id === this.fields.block_pi_id);
-                    this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    if(select_block_data){
+                        this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    }else{
+                        this.fields.block_remaining_value = 0;
+                    }
                 }
             },
             fileChange(e){

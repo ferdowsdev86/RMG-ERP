@@ -10,12 +10,12 @@
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.pi_no" class="form-control " id="pi_no"
-                                        placeholder="PI NO." />
+                                        placeholder="PI NO." autocomplete="off" />
                                     <label for="pi_no">PI NO :</label>
                                 </div>
                                 <div class="form-group has-float-label has-required">
                                     <v-select class="select-data" v-model="inputField.contract_id" @input="contract_select"
-                                        :options="Object.values(data.sales_contract)" label="lc_contract_no"
+                                        :options="Object.values(sales_contract)" label="lc_contract_no"
                                         :reduce="(sales_contract) => sales_contract.id"
                                         placeholder="Choose Sales Contract..."></v-select>
 
@@ -106,6 +106,7 @@ export default {
     data() {
         return {
             order: [],
+            sales_contract: [],
             inputField: {
                 unit_id: null,
                 buyer_id: null,
@@ -125,7 +126,16 @@ export default {
     },
     methods: {
         buyerChange(){
-            console.log(this.inputField.buyer_id)
+            if (this.inputField.buyer_id) {
+                axios.get("/merch/get_buyer_wise_contract/" + this.inputField.buyer_id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.sales_contract = Object.values(response.data.sales_contract);
+                        } else {
+                            this.sales_contract = [];
+                        }
+                    });
+            }
         },
         contract_select() {
             if (this.inputField.contract_id) {

@@ -2,6 +2,7 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\ApprovalProcess;
 use App\Models\Commercial\CmPiBom;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Hr\Unit;

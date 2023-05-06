@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Merch\ProformaInvoice;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrCommonApproval;
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
+use App\User;
 use Illuminate\Http\Request;
-use Validator, DB;
+use Validator, DB, Cache;
 
 
 class BlockPiController extends Controller
@@ -81,8 +84,7 @@ class BlockPiController extends Controller
             $data['type'] = 'error';
             return $data;
         }
-        $d = $this->processForApproval($inputField);
-        dd($d);
+
         DB::beginTransaction();
         try {
             $inputField = (object) $inputField;
@@ -119,14 +121,13 @@ class BlockPiController extends Controller
 
             foreach ($request->files as $files) {
                 foreach ($files as $file) {
-
                     $filePath = $this->bookingPiService->fileProcess($file);
                     $this->bookingPiRepository->piFileSore($cm_pi_master_id, $filePath, 'PI');
                 }
             }
 
             // approval process
-            $this->processForApproval($inputField);
+            $this->processForApproval($cm_pi_master_id);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Block PI insert';
@@ -139,46 +140,55 @@ class BlockPiController extends Controller
         }
     }
 
-    public function processForApproval($inputField)
+    public function processForApproval($cm_pi_master_id)
     {
         $getProcess = CmPiMaster::getBlockPiProcess();
-        dd($getProcess);
+        $getBuyer = buyer_by_id();
         if($getProcess != null && count($getProcess->active_process) > 0){
-            $order->update(['approval' => 0]);
+            $pi = CmPiMaster::findOrFail($cm_pi_master_id);
+            $pi->update(['approval' => 0]);
             $firstStage = $getProcess->active_process[0];
             $approval = [
                 'process_id' => $firstStage->id,
-                'approval_name' => 'order_costing',
-                'description' => 'Order Costing Approval',
-                'subject_type' => 'App\Models\Merch\OrderEntry',
-                'subject_id' => $order->order_id,
+                'approval_name' => 'block_pi',
+                'description' => 'Block PI Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi->id,
                 'causer_type' => 'App\User',
-                // 'causer_id' => auth()->user()->id,
                 'position' => 1,
                 'stage_status' => $firstStage->serial,
                 'permission' => $firstStage->permission,
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s')
             ];
-            $buyer = (isset($getBuyer[$order->mr_buyer_b_id]) ? $getBuyer[$order->mr_buyer_b_id]->b_name : '');
+            // dd(auth()->user()->buyer_permissions(), $approval);
+            $buyer = $getBuyer[$pi->mr_buyer_b_id]->b_name??'';
             $mail_notification_data = $approval;
-            $mail_notification_data['notifiable_type'] = 'order_costing';
-            $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$order->order_code;
-            $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$order->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
-             pending for approval process. Please kindly click the below button to complete the approval process.';
+            $mail_notification_data['notifiable_type'] = 'block_pi';
+            $mail_notification_data['subject'] = 'Buyer '.$buyer.' Block PI Approval Notification - '.$pi->pi_no;
+            $mail_notification_data['body'] = 'This is to inform you that PI No.: <b>"'.$pi->pi_no.'"</b> of the buyer <b>'.$buyer.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
 
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
-                $q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
-            })->get();
+
+            $users = User::permission($firstStage->permission)->get();
+            $getUser = [];
+            foreach ($users as $user) {
+                $byrPer = explode(',', $user->buyer_permissions);
+                if(array_intersect(auth()->user()->buyer_permissions(), $byrPer)){
+                    $getUser[] = $user;
+                }
+            }
+            if(count($getUser) == 0){
+                $users = User::whereIn('email', ['ferdows.alam@mbm.group'])->get();
+            }
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {
                     array_push($notified_users,$user->id);
-                    $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
-                    $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                    $mail_notification_data['btn_link'] = url('merch/approval-section/block_pi');
+                    $user->notify((new NotifyWithEmail($mail_notification_data))->delay(now()->addSeconds(2)));
                 }
             }
             $approval['notified_id'] = implode(",",$notified_users);
@@ -186,9 +196,8 @@ class BlockPiController extends Controller
 
             Cache::forget('typewise_approval_count');
         }else{
-            $order->update(['approval' => 1]);
+            $pi->update(['approval' => 1]);
         }
-        $this->orderRepository->tnaCostingStore($order->order_id);
 
     }
 
@@ -329,10 +338,23 @@ class BlockPiController extends Controller
     {
         //
     }
+    public function getByrContract($id)
+    {
+        try {
+            $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $id)->get();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+
     public function get_contract_wise_order($id)
     {
         try {
-            $data['order'] = DB::table('mr_order_entry')->where('sales_contract_id', $id)->get();
+            $data['order'] = DB::table('mr_order_entry')->select('order_id', 'order_code')->where('sales_contract_id', $id)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

@@ -85,6 +85,7 @@ class ProformaInvoiceController extends Controller
                 "a.btb_status",
                 'a.created_by',
                 'a.block_status',
+                'a.approval',
                 'a.block_remaining_value',
                 DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
@@ -213,6 +214,13 @@ class ProformaInvoiceController extends Controller
                 return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="' . $msg . '"><i class="las ' . $icon . ' f-25"></i></a>';
             })
             ->addColumn("status", function ($data) {
+                if($data->block_status==1){
+                    if($data->approval == 0){
+                        return '<span class="label bg-info">Pending for Approval</span>';
+                    }elseif($data->approval == 2){
+                        return '<span class="label bg-danger">Rejected</span>';
+                    }
+                }
                 if ($data->status == '1') {
                     return '<span class="label bg-success">Sent Commercial</span>';
                 } elseif ($data->status == '2') {
@@ -269,16 +277,17 @@ class ProformaInvoiceController extends Controller
 
 							</a>";
                 }
-                if ($edit_block_pi && $data->block_status == 1) {
+                if ($edit_block_pi && $data->block_status == 1 && $data->approval == 2) {
                     $action_buttons .=
                         "<a href=\"/merch/block_pi/" . $data->id . "/edit\" class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Block PI\" data-id=" .
                         $data->id .
                         " data-pi-no=" .
                         $data->pi_no .
                         ">
-							<center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
+                            <center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
 
-							</a>";
+                            </a>";
+                    
                 }
                 if ($view_pi) {
                     $action_buttons .= "<a href=" .
@@ -297,9 +306,17 @@ class ProformaInvoiceController extends Controller
 
                 if ($sc_id != "" && $send_to_commercial_or_store) {
                     if ($data->status != '1' && $data->status != '3' && $data->status != '5' && $data->status != '6') {
-                        $action_buttons .= "<a onClick='sendToCommercialOrStore($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial or Store\">
-	                            <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
-	                        </a></div></div></center>";
+                        $sentFlag = 0;
+                        if($data->block_status == 1){
+                            if($data->approval != 1){
+                                $sentFlag = 1;
+                            }
+                        }
+                        if($sentFlag == 0){
+                            $action_buttons .= "<a onClick='sendToCommercialOrStore($data->id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial or Store\">
+                                <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
+                            </a></div></div></center>";
+                        }
                     }
                 }
 
@@ -340,13 +357,25 @@ class ProformaInvoiceController extends Controller
                 $piEClass = "disabled-color";
                 $piEDisble = "disabled";
                 if ($data->status != 1) {
-                    $piEClass = "";
-                    $piEDisble = "";
+                    $piEditFlag = 0;
+                    if($data->block_status == 1){
+                        if($data->approval != 2){
+                            $piEditFlag = 1;
+                        }
+                    }
+                    if($piEditFlag == 0){
+                        $piEClass = "";
+                        $piEDisble = "";
+                    }
+                    
                 }
                 if ($edit_pi) {
+                    $urlPi = url("merch/pi-edit/$data->id");
+                    if($data->block_status == 1){
+                        $urlPi = url("merch/block_pi/$data->id/edit");
+                    }
                     $return .=
-                        '<a href="' .
-                        url("merch/pi-edit/$data->id") .
+                        '<a href="' . $urlPi .
                         '" class="dropdown-item btn btn-md iq-header popover-text ' .
                         $piEClass .
                         '"' .

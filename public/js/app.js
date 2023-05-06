@@ -58032,6 +58032,7 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       order: [],
+      sales_contract: [],
       inputField: {
         unit_id: null,
         buyer_id: null,
@@ -58047,16 +58048,25 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {},
   methods: {
     buyerChange: function buyerChange() {
-      console.log(this.inputField.buyer_id);
+      var _this = this;
+      if (this.inputField.buyer_id) {
+        axios.get("/merch/get_buyer_wise_contract/" + this.inputField.buyer_id).then(function (response) {
+          if (response.data.type === "success") {
+            _this.sales_contract = Object.values(response.data.sales_contract);
+          } else {
+            _this.sales_contract = [];
+          }
+        });
+      }
     },
     contract_select: function contract_select() {
-      var _this = this;
+      var _this2 = this;
       if (this.inputField.contract_id) {
         axios.get("/merch/get_contract_wise_order/" + this.inputField.contract_id).then(function (response) {
           if (response.data.type === "success") {
-            _this.order = Object.values(response.data.order);
+            _this2.order = Object.values(response.data.order);
           } else {
-            _this.order = [];
+            _this2.order = [];
           }
         });
       }
@@ -245028,7 +245038,8 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "pi_no",
-      placeholder: "PI NO."
+      placeholder: "PI NO.",
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.inputField.pi_no
@@ -245048,7 +245059,7 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      options: Object.values(_vm.data.sales_contract),
+      options: Object.values(_vm.sales_contract),
       label: "lc_contract_no",
       reduce: function reduce(sales_contract) {
         return sales_contract.id;

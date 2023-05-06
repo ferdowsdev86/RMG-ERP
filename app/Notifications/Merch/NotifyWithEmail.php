@@ -41,11 +41,21 @@ class NotifyWithEmail extends Notification implements ShouldQueue
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-        ->subject($this->data['subject'])
-        ->greeting('Dear Sir or Madam')
-        ->line($this->data['body'])
-        ->line('NB: This is an automated email from MBM ERP.');
+        if(isset($this->data['btn_link']) && $this->data['btn_link'] != null){
+            return (new MailMessage)
+            ->subject($this->data['subject'])
+            ->greeting('Dear Sir or Madam')
+            ->line($this->data['body'])
+            ->action('Click Here', $this->data['btn_link'])
+            ->line('NB: This is an automated email from MBM ERP.');
+        }else{
+            return (new MailMessage)
+            ->subject($this->data['subject'])
+            ->greeting('Dear Sir or Madam')
+            ->line($this->data['body'])
+            ->line('NB: This is an automated email from MBM ERP.');
+        }
+        
 
     }
 

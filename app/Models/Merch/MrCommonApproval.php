@@ -5,6 +5,7 @@ namespace App\Models\Merch;
 use App\User;
 use App\Models\ApprovalProcessDetails;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class MrCommonApproval extends Model
 {
@@ -31,6 +32,14 @@ class MrCommonApproval extends Model
     public function approver()
     {
         return $this->belongsTo(User::class,'causer_id','id');
+    }
+
+    /**
+     * Get the model that the child belongs to.
+     */
+    public function subject(): MorphTo
+    {
+        return $this->morphTo(__FUNCTION__, 'subject_type', 'subject_id');
     }
 
 }

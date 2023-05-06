@@ -502,6 +502,7 @@ class BookingPiService
                 "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
+                "block_pi_id" => $input->block_pi_id ?? null,
                 'updated_by' => auth()->id()])->all());;
             // process pi master
             $pi_master_id = $input->id;
@@ -591,6 +592,15 @@ class BookingPiService
 
                 }
 
+            }
+            if(isset($input->block_pi_id)){
+                $block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $input->block_pi_id)->sum('total_pi_value') ?? 0;
+                $total_block_value = DB::table('cm_pi_master')->where('id', $input->block_pi_id)->pluck('total_pi_value')->first() ?? 0;
+                
+                // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
+                DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
+                    'block_remaining_value' => $total_block_value - $block_use_value
+                ]);
             }
 
             DB::commit();
@@ -944,8 +954,20 @@ class BookingPiService
                 "pi_category" => $input['pi_category'],
                 "ship_mode" => $input['ship_mode'],
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
+                "block_pi_id" => $input['block_pi_id'] ?? null,
                 'updated_by' => auth()->user()->id
             ]);
+
+            if(isset($input['block_pi_id'])){
+                $block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $input['block_pi_id'])->sum('total_pi_value') ?? 0;
+                $total_block_value = DB::table('cm_pi_master')->where('id', $input['block_pi_id'])->pluck('total_pi_value')->first() ?? 0;
+                
+                // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
+                DB::table('cm_pi_master')->where('id', $input['block_pi_id'])->update([
+                    'block_remaining_value' => $total_block_value - $block_use_value
+                ]);
+            }
+
             // pi history
             DB::table('cm_pi_history')->insertOrIgnore($piHistory);
 

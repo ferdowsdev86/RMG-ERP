@@ -158,7 +158,7 @@
                                     <th scope="col">Po NO</th>
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
-                                    <th scope="col">Shift Qty</th>
+                                    <th scope="col">Shipped Qty</th>
                                     <th scope="col">UOM</th>
                                     <th scope="col">Carton Qty</th>
                                     <th scope="col">UOM</th>
@@ -234,7 +234,7 @@
                                     <th scope="col">Po NO</th>
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
-                                    <th scope="col">Shift Qty</th>
+                                    <th scope="col">Shipped Qty</th>
                                     <th scope="col">UOM</th>
                                     <th scope="col">Carton Qty</th>
                                     <th scope="col">UOM</th>

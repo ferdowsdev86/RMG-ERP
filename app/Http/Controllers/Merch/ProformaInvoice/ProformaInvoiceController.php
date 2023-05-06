@@ -1815,7 +1815,7 @@ class ProformaInvoiceController extends Controller
             ->pluck("order_code", "order_id")
             ->unique();
 
-        $pi_ref_no = implode(",", $order_codes->all());
+        $pi_ref_no = implode(", ", $order_codes->all());
 
         $order_ids = $order_codes->keys();
 
@@ -2150,6 +2150,11 @@ class ProformaInvoiceController extends Controller
         if (isset($pIMaster->first()->block_pi_id)) {
             $block_pi_info = DB::table('cm_pi_master')->where('id', $pIMaster->first()->block_pi_id)->first() ?? null;
         }
+
+        $block_child_pi = null;
+        if (isset($pIMaster->first()->block_status) && $pIMaster->first()->block_status == 1) {
+            $block_child_pi = DB::table('cm_pi_master')->where('block_pi_id', $pIMaster->first()->id)->get() ?? null;
+        }
         $pIMasterInformation = view(
             "merch.pi.get_other_pi_master_information",
             compact(
@@ -2293,7 +2298,8 @@ class ProformaInvoiceController extends Controller
                 "pi_id",
                 "view_type",
                 "supplierTerms",
-                'carton_type'
+                'carton_type',
+                'block_child_pi'
             )
         );
     }

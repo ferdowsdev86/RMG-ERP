@@ -88272,6 +88272,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _RollEntryModal__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./RollEntryModal */ "./resources/js/components/Store-Inventory/InitialInventory/RollEntryModal.vue");
 /* harmony import */ var _AccEntryModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./AccEntryModal */ "./resources/js/components/Store-Inventory/InitialInventory/AccEntryModal.vue");
+/* harmony import */ var _SlipPrint_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./SlipPrint.vue */ "./resources/js/components/Store-Inventory/InitialInventory/SlipPrint.vue");
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
 
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return generator._invoke = function (innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; }(innerFn, self, context), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; this._invoke = function (method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); }; } function maybeInvokeDelegate(delegate, context) { var method = delegate.iterator[context.method]; if (undefined === method) { if (context.delegate = null, "throw" === context.method) { if (delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method)) return ContinueSentinel; context.method = "throw", context.arg = new TypeError("The iterator does not provide a 'throw' method"); } return ContinueSentinel; } var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) { if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; } return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, define(Gp, "constructor", GeneratorFunctionPrototype), define(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (object) { var keys = []; for (var key in object) { keys.push(key); } return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) { "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); } }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
@@ -88280,27 +88281,33 @@ function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try
 
 function _asyncToGenerator(fn) { return function () { var self = this, args = arguments; return new Promise(function (resolve, reject) { var gen = fn.apply(self, args); function _next(value) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "next", value); } function _throw(err) { asyncGeneratorStep(gen, resolve, reject, _next, _throw, "throw", err); } _next(undefined); }); }; }
 
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Initial_inventory_List",
   components: {
     RollEntryModal: _RollEntryModal__WEBPACK_IMPORTED_MODULE_0__["default"],
-    AccEntryModal: _AccEntryModal__WEBPACK_IMPORTED_MODULE_1__["default"]
+    AccEntryModal: _AccEntryModal__WEBPACK_IMPORTED_MODULE_1__["default"],
+    slip_print: _SlipPrint_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
   },
   data: function data() {
-    return {
+    return _defineProperty({
       url: window.location.origin,
       loading: true,
       totalDesserts: 0,
       dialog: false,
       fab_dialog: false,
       rollEntryModal: false,
+      package_color: false,
       rollEntryData: {},
       rollEntrySelectedItem: null,
       accEntryModal: false,
       accEntryData: {},
       accEntrySelectedItem: null,
+      btnLoader: false,
       tableData: [],
       inputField: {
         gate_in_id: null,
@@ -88314,6 +88321,14 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         width: null
       },
       fields: {},
+      color_index: 0,
+      colors: [{
+        clr_id: '',
+        clr_name: '',
+        width: '',
+        total_roll: 0,
+        rolls: []
+      }],
       errors: {},
       options: {
         loader: false,
@@ -88417,9 +88432,30 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         },
         filter: {}
       }
-    };
+    }, "tableData", [{
+      column: 0,
+      input_id_prefix: null
+    }, {
+      column: 1,
+      input_id_prefix: 'cut-width'
+    }, {
+      column: 2,
+      input_id_prefix: 'inv-width'
+    }, {
+      column: 3,
+      input_id_prefix: 'act-width'
+    }, {
+      column: 4,
+      input_id_prefix: 'sup-roll-no'
+    }, {
+      column: 5,
+      input_id_prefix: 'inv-yds'
+    }, {
+      column: 6,
+      input_id_prefix: 'lot-no'
+    }]);
   },
-  props: [],
+  props: ['data'],
   created: function created() {//this.tableData = this.data;
   },
   watch: {
@@ -88508,41 +88544,269 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 console.log(error);
             });
     },*/
-    color_wise_insertion: function color_wise_insertion(item) {
+    addMoreColor: function addMoreColor() {
+      this.color_index = this.colors.length;
+      this.colors.push({
+        clr_id: '',
+        clr_name: '',
+        width: '',
+        total_roll: 0,
+        rolls: []
+      });
+    },
+    removeColor: function removeColor(index) {
+      this.colors.splice(index, 1);
+      this.color_index = 0;
+    },
+    addMoreRollColor: function addMoreRollColor(color) {
+      color.colors.push({
+        act_qty: '',
+        article_id: '',
+        article_name: '',
+        clr_id: '',
+        clr_name: '',
+        cutable_witdh: '',
+        item_name: '',
+        mr_cat_item_id: '',
+        mr_cat_item_mcat_id: '',
+        pi_uom: '',
+        pi_uom_id: '',
+        qty: '',
+        price: '',
+        receive_qty: '',
+        itcp: ''
+      });
+    },
+    removeRollColor: function removeRollColor(color, index) {
+      color.colors.splice(index, 1);
+    },
+    setRollColorData: function setRollColorData(color, index) {
+      var color_data = this.fields.item_color_article_data.filter(function (clr) {
+        return clr.itcp === color.colors[index].itcp;
+      })[0];
+      color.colors[index].article_id = color_data.article_id;
+      color.colors[index].article_name = color_data.article_name;
+      color.colors[index].clr_id = color_data.clr_id;
+      color.colors[index].clr_name = color_data.clr_name;
+      color.colors[index].cutable_width = color.width;
+      color.colors[index].item_name = color_data.item_name;
+      color.colors[index].mr_cat_item_id = color_data.mr_cat_item_id;
+      color.colors[index].mr_cat_item_mcat_id = color_data.mr_cat_item_mcat_id;
+      color.colors[index].pi_uom = color_data.pi_uom;
+      color.colors[index].pi_uom_id = color_data.pi_uom_id;
+      color.colors[index].qty = color_data.qty;
+      color.colors[index].price = color_data.pi_price;
+      color.colors[index].receive_qty = color_data.receive_qty;
+    },
+    setColorName: function setColorName() {
       var _this2 = this;
 
+      this.colors[this.color_index].clr_name = this.data.colors.filter(function (clr) {
+        return parseInt(clr.clr_id) == parseInt(_this2.colors[_this2.color_index].clr_id);
+      })[0].clr_name;
+    },
+    setWidth: function setWidth() {
+      var _this3 = this;
+
+      Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
+        roll.cutable_width = _this3.colors[_this3.color_index].width;
+        roll.inv_width = _this3.colors[_this3.color_index].width;
+        roll.act_width = _this3.colors[_this3.color_index].width;
+      });
+    },
+    addTotalRoll: function addTotalRoll() {
+      if (parseInt(this.colors[this.color_index].total_roll) > 0) {
+        if (this.colors[this.color_index].rolls.length > 0) {
+          var total_roll = 0;
+
+          if (parseInt(this.colors[this.color_index].total_roll) > parseInt(this.colors[this.color_index].rolls.length)) {
+            total_roll = parseInt(this.colors[this.color_index].total_roll) - parseInt(this.colors[this.color_index].rolls.length);
+
+            for (var i = 1; i <= total_roll; i++) {
+              this.colors[this.color_index].rolls.push({
+                roll_no: '',
+                cutable_width: '',
+                inv_width: '',
+                act_width: '',
+                sup_roll_no: '',
+                inv_yds: '',
+                lot_no: ''
+              });
+            }
+          }
+        } else {
+          for (var _i = 1; _i <= parseInt(this.colors[this.color_index].total_roll); _i++) {
+            this.colors[this.color_index].rolls.push({
+              roll_no: '',
+              cutable_width: '',
+              inv_width: '',
+              act_width: '',
+              sup_roll_no: '',
+              inv_yds: '',
+              lot_no: ''
+            });
+          }
+        }
+      } else {
+        $.notify('Total Roll Qty Must Be Greater Than 0', 'error');
+      }
+    },
+    removeRoll: function removeRoll(index) {
+      this.colors[this.color_index].rolls.splice(index, 1);
+      this.colors[this.color_index].total_roll = parseInt(this.colors[this.color_index].total_roll) - 1;
+    },
+    focusPrevious: function focusPrevious(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+
+      if (index < inputs.length) {
+        var current_input = event.target.name;
+        var current_input_prefix = current_input.split('_')[0];
+        var current_input_sl = current_input.split('_')[1];
+        var new_input_sl = parseInt(current_input_sl) - 1;
+        var new_input = current_input_prefix + '_' + new_input_sl;
+        var focusInput = document.getElementsByName(new_input)[0];
+
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more row are exist !', 'error');
+        }
+      }
+    },
+    focusNext: function focusNext(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+
+      if (column == '4') {
+        if (roll.roll_no && this.wantAllPrint === false) {
+          this.printSlip(roll.roll_no);
+        }
+      }
+      /*if (index < inputs.length) {
+          if (column == '3') {
+              inputs[index + 1].focus();
+           } else if (column == '4') {
+              inputs[index + 3].focus();
+          }
+      }*/
+
+
+      if (index < inputs.length) {
+        if (column == '4') {
+          inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+        } else {
+          var current_input = event.target.name;
+          var current_input_prefix = current_input.split('_')[0];
+          var current_input_sl = current_input.split('_')[1];
+          var new_input_sl = parseInt(current_input_sl) + 1;
+          var new_input = current_input_prefix + '_' + new_input_sl;
+          var focusInput = document.getElementsByName(new_input)[0];
+
+          if (focusInput) {
+            focusInput.focus();
+          } else {
+            $.notify('No more roll are exist !', 'error');
+          }
+        }
+      }
+    },
+    focusRight: function focusRight(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      console.log(inputs);
+      var index = inputs.indexOf(event.target);
+
+      if (index < inputs.length) {
+        var current_input = event.target.id;
+        var current_input_prefix = current_input.split('_')[0];
+        var new_input = '';
+        this.tableData.forEach(function (val) {
+          if (val.column == column + 1) {
+            new_input = val.input_id_prefix;
+          }
+        });
+        var current_input_sl = current_input.split('_')[1];
+        new_input += '_' + current_input_sl;
+        var focusInput = document.getElementById(new_input);
+
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more column are exist !', 'error');
+        }
+      }
+    },
+    focusLeft: function focusLeft(event, roll, column) {
+      var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
+      var index = inputs.indexOf(event.target);
+
+      if (index < inputs.length) {
+        var current_input = event.target.id;
+        var current_input_prefix = current_input.split('_')[0];
+        var new_input = '';
+        this.tableData.forEach(function (val) {
+          if (val.column == column - 1) {
+            new_input = val.input_id_prefix;
+          }
+        });
+        var current_input_sl = current_input.split('_')[1];
+        new_input += '_' + current_input_sl;
+        var focusInput = document.getElementById(new_input);
+
+        if (focusInput) {
+          focusInput.focus();
+        } else {
+          $.notify('No more column are exist !', 'error');
+        }
+      }
+    },
+    color_wise_insertion: function color_wise_insertion(item) {
+      var _this4 = this;
+
+      this.btnLoader = false;
       this.fields = {};
       axios.get(this.url + "/store_inventory/initial_inventory/get_pi_info/" + item.id + "/" + item.gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this2.fields = response.data.item_data;
-          _this2.inputField.selected_index = _this2.options.responseData.indexOf(item);
+          _this4.fields = response.data.item_data;
+          _this4.inputField.selected_index = _this4.options.responseData.indexOf(item);
 
           if (item.mr_cat_id.split(',').includes('1')) {
-            _this2.fields.pi_or_color_wise = 'color_wise';
-            _this2.fab_dialog = true;
+            // if(parseInt(this.fields.gi_type) === 0)
+            // {
+            _this4.fields.pi_or_color_wise = 'color_wise'; // }else if(parseInt(this.fields.gi_type) === 2)
+            // {
+            //     this.fields.pi_or_color_wise = 'package';
+            //     this.package_color = false;
+            // }else{
+            //     this.fields.pi_or_color_wise = 'pi_wise';
+            // }
+
+            _this4.fab_dialog = true;
           } else {
-            _this2.fields.pi_or_color_wise = null;
-            _this2.dialog = true;
+            _this4.fields.pi_or_color_wise = null;
+            _this4.dialog = true;
           }
+
+          _this4.package_rolls(_this4.fields.id);
         }
       });
     },
     save: function save() {
-      var _this3 = this;
+      var _this5 = this;
 
       axios.post("/store_inventory/initial_inventory", this.fields).then(function (response) {
         if (response.data.type === "success") {
           $.notify(response.data.message, response.data.type);
-          _this3.options.responseData[_this3.inputField.selected_index].gate_in_status = 2;
-          _this3.options.responseData[_this3.inputField.selected_index].width = _this3.inputField.width;
-          _this3.dialog = false;
-          _this3.fab_dialog = false;
+          _this5.options.responseData[_this5.inputField.selected_index].gate_in_status = 2;
+          _this5.options.responseData[_this5.inputField.selected_index].width = _this5.inputField.width;
+          _this5.dialog = false;
+          _this5.fab_dialog = false;
 
-          if (_this3.fields.id) {
-            if (parseInt(_this3.fields.mr_cat_id) === 1) {
-              _this3.roll_entry_modal(_this3.fields.id);
+          if (_this5.fields.id) {
+            if (parseInt(_this5.fields.mr_cat_id) === 1) {
+              _this5.roll_entry_modal(_this5.fields.id);
             } else {
-              _this3.acc_entry_modal(_this3.fields.id);
+              _this5.acc_entry_modal(_this5.fields.id);
             }
           }
         }
@@ -88550,25 +88814,104 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         console.log(err);
       });
     },
+    saveRoll: function saveRoll(type) {
+      var _this6 = this;
+
+      var formData = new FormData();
+      this.fields.type = type;
+      formData.append("inputs", JSON.stringify(this.fields));
+      formData.append("colors", JSON.stringify(this.colors));
+
+      if (type === 2) {
+        axios.post("/store_inventory/initial_inventory/package_roll_draft", formData).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            _this6.package_rolls(_this6.fields.id);
+
+            _this6.package_color = false;
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      } else {
+        axios.post("/store_inventory/initial_inventory/package_roll_store", formData).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            _this6.fields.inspection_id = response.data.inspection_id;
+
+            _this6.package_rolls(_this6.fields.id);
+
+            _this6.package_color = true;
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      }
+    },
+    savePkgBtn: function savePkgBtn() {
+      var _this7 = this;
+
+      this.btnLoader = true;
+      var formData = new FormData();
+      formData.append("inputs", JSON.stringify(this.fields));
+      formData.append("colors", JSON.stringify(this.colors));
+      axios.post("/store_inventory/initial_inventory/package_store", formData).then(function (response) {
+        _this7.btnLoader = false;
+        $.notify(response.data.message, response.data.type);
+
+        if (response.data.type === "success") {
+          _this7.fab_dialog = false;
+
+          _this7.roll_entry_modal(_this7.fields.id);
+        }
+      })["catch"](function (err) {
+        console.log(err);
+      });
+    },
+    package_rolls: function package_rolls(gi_id) {
+      var _this8 = this;
+
+      axios.get(this.url + "/store_inventory/initial_inventory/package_roll_list/" + gi_id).then(function (response) {
+        if (response.data.length > 0) {
+          _this8.colors = [];
+          _this8.colors = response.data;
+          _this8.color_index = 0;
+
+          if (parseInt(_this8.fields.gi_type) === 2) {
+            _this8.package_color = true;
+          }
+        } else {
+          _this8.colors = [{
+            clr_id: '',
+            clr_name: '',
+            width: '',
+            total_roll: 0,
+            rolls: []
+          }];
+        }
+      });
+    },
     roll_entry_modal: function roll_entry_modal(gate_in_id) {
-      var _this4 = this;
+      var _this9 = this;
 
       this.rollEntryData = {};
       this.fields.id = gate_in_id;
       axios.get(this.url + "/store_inventory/initial_inventory/get_roll_info/" + gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this4.rollEntryModal = true;
-          _this4.rollEntryData = response.data.roll_data; // this.rollEntrySelectedItem = item;
+          _this9.rollEntryModal = true;
+          _this9.rollEntryData = response.data.roll_data; // this.rollEntrySelectedItem = item;
         }
       });
     },
     acc_entry_modal: function acc_entry_modal(gate_in_id) {
-      var _this5 = this;
+      var _this10 = this;
 
       axios.get(this.url + "/store_inventory/initial_inventory/get_acc_info/" + gate_in_id).then(function (response) {
         if (response.data.type == "success") {
-          _this5.accEntryModal = true;
-          _this5.accEntryData = response.data.items; // this.accEntrySelectedItem = item;
+          _this10.accEntryModal = true;
+          _this10.accEntryData = response.data.items; // this.accEntrySelectedItem = item;
         }
       });
     } // filterName(item) {
@@ -324636,13 +324979,13 @@ var render = function render() {
         }
       }
     })]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
-      "class": item.cutable_witdh ? "table-warning" : "table-danger"
+      "class": item.cutable_width ? "table-warning" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: item.cutable_witdh,
-        expression: "item.cutable_witdh"
+        value: item.cutable_width,
+        expression: "item.cutable_width"
       }],
       staticClass: "form-control text-center bg-white",
       staticStyle: {
@@ -324653,13 +324996,13 @@ var render = function render() {
         id: "width"
       },
       domProps: {
-        value: item.cutable_witdh
+        value: item.cutable_width
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(item, "cutable_witdh", $event.target.value);
+          _vm.$set(item, "cutable_width", $event.target.value);
         }
       }
     })]) : _vm._e(), _vm._v(" "), _c("td", {
@@ -324733,7 +325076,7 @@ var render = function render() {
   }, [_vm._v("\n                                Save\n                            ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
     attrs: {
       persistent: "",
-      "max-width": "800px"
+      "max-width": "80%"
     },
     model: {
       value: _vm.fab_dialog,
@@ -324761,12 +325104,12 @@ var render = function render() {
       "font-weight": "bold",
       "font-family": "'Times New Roman', serif"
     }
-  }, [_vm._v("\n                                    Initial Inventory\n                                ")])])]), _vm._v(" "), _c("v-card-text", {
+  }, [_vm._v("\n                                    Initial Inventory\n                                ")])])]), _vm._v(" "), _c("form", [_c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"
   }, [_c("div", {
-    staticClass: "row border"
+    staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
   }, [_c("table", {
@@ -324779,35 +325122,35 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Invoice No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.inv_no) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Invoice No\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.inv_no) + "\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Gate In No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.gate_in_code) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Gate In No\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.gate_in_code) + "\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Challan No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.challan_no) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("\n                                                            Challan No\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.challan_no) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        PKG Qty\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields["package"]) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            PKG Qty\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields["package"]) + "\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        PKG Uom\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_uom) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            PKG Uom\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.pkg_uom) + "\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Value\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.pkg_value) + "\n                                                    ")])]), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_vm._v("\n                                                            Value\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.pkg_value) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        Ship Mode\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.shipping_mode_name) + "\n                                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                            Ship Mode\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.shipping_mode_name) + "\n                                                        ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                        BL No\n                                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                        " + _vm._s(_vm.fields.transp_doc_no1) + "\n                                                    ")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                            BL No\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.fields.transp_doc_no1) + "\n                                                        ")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("ul", {
     staticClass: "nav nav-pills mb-3 pl-0",
@@ -324857,7 +325200,28 @@ var render = function render() {
         _vm.fields.pi_or_color_wise = "pi_wise";
       }
     }
-  }, [_vm._v("PI Wise")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("PI Wise")])]), _vm._v(" "), _c("li", {
+    staticClass: "nav-item",
+    attrs: {
+      role: "presentation"
+    }
+  }, [_c("button", {
+    staticClass: "nav-link",
+    attrs: {
+      id: "pills-package-tab",
+      "data-toggle": "pill",
+      "data-target": "#pills-package",
+      type: "button",
+      role: "tab",
+      "aria-controls": "pills-pi",
+      "aria-selected": "true"
+    },
+    on: {
+      click: function click($event) {
+        _vm.fields.pi_or_color_wise = "package";
+      }
+    }
+  }, [_vm._v("Package")])])]), _vm._v(" "), _c("div", {
     staticClass: "tab-content",
     attrs: {
       id: "pills-tabContent"
@@ -324890,22 +325254,27 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Item\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Item\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Color\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Color\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Article\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Article\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Challan Qty\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+  }, [_vm._v("\n                                                                        Price\n                                                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                        Challan Qty\n                                                                    ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "120px"
@@ -324913,7 +325282,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Receive Qty\n                                                                ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+  }, [_vm._v("\n                                                                        Receive Qty\n                                                                    ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "105px"
@@ -324921,20 +325290,12 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Width\n                                                                ")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Width\n                                                                    ")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    UOM\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "105px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Roll Qty\n                                                                ")]) : _c("th", {
+  }, [_vm._v("\n                                                                        UOM\n                                                                    ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "105px"
@@ -324942,16 +325303,26 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Qty\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.item_color_article_data, function (item, j) {
+  }, [_vm._v("\n                                                                        Roll Qty\n                                                                    ")]) : _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "105px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                        Qty\n                                                                    ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.item_color_article_data, function (item, j) {
     return _c("tr", {
       key: j
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.clr_name))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(" " + _vm._s(item.clr_name) + " (" + _vm._s(item.reference_clr_name) + ")")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v(" " + _vm._s(item.pi_price))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(" " + _vm._s(item.qty))]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("td", {
       "class": item.act_qty ? "table-warning" : "table-danger"
@@ -324969,6 +325340,7 @@ var render = function render() {
       },
       attrs: {
         type: "text",
+        disabled: parseInt(_vm.fields.gi_type) === 2 && item.act_qty ? true : false,
         autocomplete: "off"
       },
       domProps: {
@@ -325025,6 +325397,7 @@ var render = function render() {
       },
       attrs: {
         type: "text",
+        disabled: parseInt(_vm.fields.gi_type) === 2 && item.receive_qty ? true : false,
         autocomplete: "off"
       },
       domProps: {
@@ -325066,27 +325439,27 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    PI NO\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        PI NO\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Item\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Item\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Color\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Color\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Article\n                                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Article\n                                                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Challan Qty\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+  }, [_vm._v("\n                                                                        Challan Qty\n                                                                    ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "120px"
@@ -325094,7 +325467,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Receive Qty\n                                                                ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
+  }, [_vm._v("\n                                                                        Receive Qty\n                                                                    ")]) : _vm._e(), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "105px"
@@ -325102,20 +325475,12 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Width\n                                                                ")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                                        Width\n                                                                    ")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    UOM\n                                                                ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
-    staticClass: "text-center",
-    staticStyle: {
-      width: "105px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                    Roll Qty\n                                                                ")]) : _c("th", {
+  }, [_vm._v("\n                                                                        UOM\n                                                                    ")]), _vm._v(" "), parseInt(_vm.fields.mr_cat_id) === 1 ? _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "105px"
@@ -325123,7 +325488,15 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                                    Qty\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.pi_data, function (item, j) {
+  }, [_vm._v("\n                                                                        Roll Qty\n                                                                    ")]) : _c("th", {
+    staticClass: "text-center",
+    staticStyle: {
+      width: "105px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                        Qty\n                                                                    ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.pi_data, function (item, j) {
     return _c("tr", {
       key: j
     }, [_c("td", {
@@ -325152,6 +325525,7 @@ var render = function render() {
       },
       attrs: {
         type: "text",
+        disabled: parseInt(_vm.fields.gi_type) === 2 && item.act_qty ? true : false,
         autocomplete: "off"
       },
       domProps: {
@@ -325208,6 +325582,7 @@ var render = function render() {
       },
       attrs: {
         type: "text",
+        disabled: parseInt(_vm.fields.gi_type) === 2 && item.receive_qty ? true : false,
         autocomplete: "off"
       },
       domProps: {
@@ -325221,7 +325596,728 @@ var render = function render() {
         }
       }
     })])]);
-  }), 0)])])])])])]), _vm._v(" "), _c("div", {
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "tab-pane fade",
+    attrs: {
+      id: "pills-package",
+      role: "tabpanel",
+      "aria-labelledby": "pills-package-tab"
+    }
+  }, [!_vm.package_color ? _c("div", {
+    staticClass: "row mt-2"
+  }, [_c("div", {
+    staticClass: "col-md-11 px-0"
+  }, [_c("ul", {
+    staticClass: "nav nav-pills mb-2 mt-2 px-0",
+    attrs: {
+      id: "pills-tab",
+      role: "tablist"
+    }
+  }, _vm._l(_vm.colors, function (color, k) {
+    return _c("li", {
+      key: k,
+      staticClass: "nav-item",
+      staticStyle: {
+        position: "relative",
+        "margin-right": "20px"
+      }
+    }, [_c("a", {
+      staticClass: "color-active-tav nav-link",
+      "class": k === _vm.color_index ? "active" : "",
+      attrs: {
+        "data-toggle": "tab",
+        role: "tab",
+        "aria-controls": "home",
+        "aria-selected": "true",
+        href: "#tab_" + k
+      },
+      on: {
+        click: function click($event) {
+          _vm.color_index = k;
+        }
+      }
+    }, [_c("i", {
+      staticClass: "green ace-icon fa fa-list bigger-120"
+    }), _vm._v("\n                                                                        Color:\n                                                                        "), _c("span", {
+      staticStyle: {
+        "font-weight": "600"
+      }
+    }, [_vm._v(_vm._s(color.clr_name ? color.clr_name : k))])]), _vm._v(" "), k !== 0 && k === _vm.colors.length - 1 ? _c("button", {
+      staticClass: "btn btn-danger btn-sm",
+      staticStyle: {
+        position: "absolute",
+        top: "-10px",
+        right: "-10px",
+        "border-radius": "50%",
+        padding: "0px",
+        width: "25px",
+        height: "25px"
+      },
+      attrs: {
+        type: "button",
+        title: "Remove Color: ".concat(k)
+      },
+      on: {
+        click: function click($event) {
+          return _vm.removeColor(k);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-close"
+    })]) : _vm._e()]);
+  }), 0)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-1 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-success btn-sm mt-3",
+    attrs: {
+      type: "button",
+      title: "Add More Amend"
+    },
+    on: {
+      click: _vm.addMoreColor
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-plus-circle"
+  })])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("div", {
+    staticClass: "tabbable"
+  }, [_c("div", {
+    staticClass: "tab-content no-border"
+  }, _vm._l(_vm.colors, function (color, k) {
+    return _c("div", {
+      key: k,
+      staticClass: "tab-pane",
+      "class": k === _vm.color_index ? " in active" : "",
+      attrs: {
+        id: "tab_" + k
+      }
+    }, [_c("div", {
+      staticClass: "panel-body p-0"
+    }, [_c("div", {
+      staticClass: "row"
+    }, [_c("div", {
+      staticClass: "col-md-4 col-sm-4 px-1 py-0 pb-3"
+    }, [_c("div", {
+      staticClass: "form-group has-required has-float-label"
+    }, [_c("v-select", {
+      attrs: {
+        id: "clr_id_".concat(k),
+        options: _vm.data.colors,
+        label: "clr_name",
+        reduce: function reduce(color) {
+          return color.clr_id;
+        },
+        placeholder: "Select Color"
+      },
+      on: {
+        input: _vm.setColorName
+      },
+      model: {
+        value: color.clr_id,
+        callback: function callback($$v) {
+          _vm.$set(color, "clr_id", $$v);
+        },
+        expression: "color.clr_id"
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "clr_id_".concat(k)
+      }
+    }, [_vm._v("Color")])], 1)]), _vm._v(" "), _c("div", {
+      staticClass: "col-md-4 col-sm-4 px-1 py-0 pb-3"
+    }, [_c("div", {
+      staticClass: "form-group has-required has-float-label"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: color.total_roll,
+        expression: "color.total_roll"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        id: "clr_id_".concat(k),
+        placeholder: "Enter Total Roll"
+      },
+      domProps: {
+        value: color.total_roll
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(color, "total_roll", $event.target.value);
+        }, _vm.addTotalRoll]
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "clr_id_".concat(k)
+      }
+    }, [_vm._v("Total Roll")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col-md-4 col-sm-4 px-1 py-0 pb-3"
+    }, [_c("div", {
+      staticClass: "form-group has-required has-float-label"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: color.width,
+        expression: "color.width"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        id: "clr_id_".concat(k),
+        placeholder: "Enter Width"
+      },
+      domProps: {
+        value: color.width
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(color, "width", $event.target.value);
+        }, _vm.setWidth]
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "width_".concat(k)
+      }
+    }, [_vm._v("Width")])])])]), _vm._v(" "), _c("div", {
+      staticClass: "row"
+    }, [_c("table", {
+      staticClass: "table table-bordered table-sm table-hovered"
+    }, [_c("thead", [_c("tr", {
+      staticClass: "sticky-top"
+    }, [_c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "20px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Sl NO\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Factory Roll No.\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Cutable Witdh\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Supplier Width\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Actual Width\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Supplier Roll No.\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Supplier Length (Yds./Mtr.)\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Lot No.\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                                                                                Barcode\n                                                                                            ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      attrs: {
+        scope: "col"
+      }
+    })])]), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
+      var _roll$roll_no;
+
+      return _c("tr", {
+        key: color.clr_name + "_" + i
+      }, [_c("td", {
+        staticClass: "text-center"
+      }, [_vm._v("\n                                                                                                " + _vm._s(i + 1) + "\n                                                                                            ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v("\n                                                                                                " + _vm._s((_roll$roll_no = roll.roll_no) !== null && _roll$roll_no !== void 0 ? _roll$roll_no : "") + "\n                                                                                            ")]), _vm._v(" "), _c("td", {
+        "class": roll.cutable_width ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.cutable_width,
+          expression: "roll.cutable_width"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "cut-width_".concat(i),
+          name: "cutWidth".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.cutable_width
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "1");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "1");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "1");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 1);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 1);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "cutable_width", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.inv_width ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.inv_width,
+          expression: "roll.inv_width"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "inv-width_".concat(i),
+          name: "invWidth".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.inv_width
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "2");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "2");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "2");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 2);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 2);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "inv_width", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.act_width ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.act_width,
+          expression: "roll.act_width"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "act-width_".concat(i),
+          name: "actWidth".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.act_width
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "3");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "3");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "3");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 3);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 3);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "act_width", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.sup_roll_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.sup_roll_no,
+          expression: "roll.sup_roll_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "sup-roll-no_".concat(i),
+          name: "supRollNo".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.sup_roll_no
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "4");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "4");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "4");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 4);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 4);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "sup_roll_no", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.inv_yds ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.inv_yds,
+          expression: "roll.inv_yds"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "inv-yds_".concat(i),
+          name: "invYds".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.inv_yds
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "inv_yds", $event.target.value);
+          }, function ($event) {
+            return _vm.setActYds(roll);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.lot_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.lot_no,
+          expression: "roll.lot_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "lot-no_".concat(i),
+          name: "lotNo".concat(color.clr_id, "_").concat(i)
+        },
+        domProps: {
+          value: roll.lot_no
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll, "lot_no", $event.target.value);
+          }, function ($event) {
+            return _vm.setActYds(roll);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "6");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "6");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "6");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 6);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 6);
+          }]
+        }
+      })]), _vm._v(" "), roll.roll_no ? _c("td", {
+        staticClass: "text-center",
+        on: {
+          click: function click($event) {
+            return _vm.printSlip(roll.roll_no);
+          }
+        }
+      }, [_c("barcode", {
+        attrs: {
+          value: roll.roll_no,
+          tag: "svg",
+          options: {
+            height: 25,
+            width: 0.8,
+            displayValue: false
+          }
+        }
+      })], 1) : _c("td"), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "text-align": "center"
+        }
+      }, [_c("a", {
+        staticClass: "btn btn-xs btn-outline-danger",
+        attrs: {
+          type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.removeRoll(i);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "ace-icon fa fa-trash"
+      })])])]);
+    }), 0)])])])]);
+  }), 0)])])]) : _c("div", {
+    staticClass: "row mt-2"
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered"
+  }, [_c("thead", [_c("tr", {
+    staticClass: "sticky-top"
+  }, [_c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color Group")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Roll")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Supplier Length "), _c("br"), _vm._v(" (Yds./Mtr.)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Color")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Challan Qty")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Width")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")])])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.colors, function (color, i) {
+    return _vm._l(color.colors, function (roll_color, j) {
+      return _c("tr", {
+        key: i + "_" + j
+      }, [j === 0 ? _c("td", {
+        attrs: {
+          rowspan: color.colors.length
+        }
+      }, [_vm._v(_vm._s(i + 1))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        attrs: {
+          rowspan: color.colors.length
+        }
+      }, [_vm._v(_vm._s(color.clr_name))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        attrs: {
+          rowspan: color.colors.length
+        }
+      }, [_vm._v(_vm._s(color.total_roll))]) : _vm._e(), _vm._v(" "), j === 0 ? _c("td", {
+        attrs: {
+          rowspan: color.colors.length
+        }
+      }, [_vm._v(_vm._s(color.total_roll_qty))]) : _vm._e(), _vm._v(" "), _c("td", {
+        staticStyle: {
+          position: "relative",
+          "padding-left": "25px"
+        }
+      }, [j === 0 ? _c("a", {
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Add More Color"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.addMoreRollColor(color);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-plus-circle text-success add-more-icon"
+      })]) : _vm._e(), _vm._v(" "), j !== 0 ? _c("a", {
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Remove"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.removeRollColor(color, j);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-minus-circle text-danger add-more-icon"
+      })]) : _vm._e(), _vm._v(" "), _c("v-select", {
+        staticStyle: {
+          width: "280px",
+          background: "white"
+        },
+        attrs: {
+          options: _vm.fields.item_color_article_data,
+          label: "item_color_price",
+          reduce: function reduce(clr) {
+            return clr.itcp;
+          },
+          placeholder: "Choose Color...",
+          id: "item-color-".concat(i, "-").concat(j)
+        },
+        on: {
+          input: function input($event) {
+            return _vm.setRollColorData(color, j);
+          }
+        },
+        model: {
+          value: roll_color.itcp,
+          callback: function callback($$v) {
+            _vm.$set(roll_color, "itcp", $$v);
+          },
+          expression: "roll_color.itcp"
+        }
+      })], 1), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.article_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.qty))]), _vm._v(" "), _c("td", [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll_color.cutable_width,
+          expression: "roll_color.cutable_width"
+        }],
+        staticClass: "form-control",
+        staticStyle: {
+          width: "70px"
+        },
+        attrs: {
+          type: "text",
+          name: "",
+          id: "cutable_width_".concat(i, "_").concat(j)
+        },
+        domProps: {
+          value: roll_color.cutable_width
+        },
+        on: {
+          input: function input($event) {
+            if ($event.target.composing) return;
+
+            _vm.$set(roll_color, "cutable_width", $event.target.value);
+          }
+        }
+      })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(roll_color.pi_uom))])]);
+    });
+  })], 2)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       "justify-content": "space-around"
@@ -325239,7 +326335,9 @@ var render = function render() {
         alt: "Image Not Found"
       }
     })]);
-  }), 0)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }), 0)])], 1), _vm._v(" "), _c("v-card-actions", {
+    staticClass: "border"
+  }, [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -325249,7 +326347,19 @@ var render = function render() {
         _vm.fab_dialog = false;
       }
     }
-  }, [_vm._v("\n                                Close\n                            ")]), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("\n                                    Close\n                                ")]), _vm._v(" "), !_vm.package_color ? [_vm.fields.pi_or_color_wise === "package" ? _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "green darken-1"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.saveRoll(2);
+      }
+    }
+  }, [_vm._v("\n                                        Save As Draft\n                                    ")]) : _vm._e(), _vm._v(" "), _c("v-btn", {
     staticStyle: {
       color: "white"
     },
@@ -325257,9 +326367,25 @@ var render = function render() {
       color: "blue darken-1"
     },
     on: {
-      click: _vm.save
+      click: function click($event) {
+        _vm.fields.pi_or_color_wise === "package" ? _vm.saveRoll(1) : _vm.save;
+      }
     }
-  }, [_vm._v("\n                                Save\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.rollEntryModal ? _c("RollEntryModal", {
+  }, [_vm._v("\n                                        Save\n                                    ")])] : [_c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "blue darken-1"
+    },
+    on: {
+      click: function click($event) {
+        _vm.fields.pi_or_color_wise === "package" ? _vm.savePkgBtn() : _vm.save;
+      }
+    }
+  }, [_vm.fields.pi_or_color_wise === "package" && _vm.btnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _vm._e(), _vm._v(" Save\n                                    ")])]], 2)], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.rollEntryModal ? _c("RollEntryModal", {
     attrs: {
       data: _vm.rollEntryData,
       fields: _vm.fields
@@ -374901,7 +376027,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.add-more-icon {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n", ""]);
 
 // exports
 

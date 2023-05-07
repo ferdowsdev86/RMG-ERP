@@ -1021,7 +1021,11 @@ Route::get('merch/sales_contract/sales_contract_delete/{id}', 'Merch\Salescontra
 Route::get('merch/sales_contract/amendment/{id}', 'Merch\Salescontract\SalesContractController@amendmentForm');
 Route::get('merch/sales_contract/lock-last-amendment/{id}', 'Merch\Salescontract\SalesContractController@lockLastAmendment');
 Route::post('merch/sales_contract/amendment', 'Merch\Salescontract\SalesContractController@amendmentStore');
-Route::get('merch/sales_contract/apporval_list', 'Merch\Salescontract\SalesContractApprovalController@list');
+Route::get('merch/sales_contract/apporval_list', 'Merch\Salescontract\SalesContractApprovalController@index');
+// Route::post('merch/sales_contract/process-data', 'Merch\Salescontract\SalesContractApprovalController@process_data');
+Route::post('merch/sales_contract/process-data', 'Merch\Salescontract\SalesContractApprovalController@process_data');
+Route::post('merch/sales_contract/change-sales-approve-status', 'Merch\Salescontract\SalesContractApprovalController@changeApproveStatus');
+Route::post('merch/sales_contract/sales-bulk-process-approval', 'Merch\Salescontract\SalesContractApprovalController@processBulkApproval');
 
 
 //pi to file

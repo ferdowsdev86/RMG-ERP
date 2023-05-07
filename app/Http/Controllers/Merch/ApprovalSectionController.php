@@ -27,7 +27,6 @@ class ApprovalSectionController extends Controller
                 return $q->count();
             });
         return view('merch/approval_section.index', compact('getData'));
-        dd($getData);
     }
 
     public function typeWise($type)

@@ -2870,7 +2870,6 @@ class SalesContractController extends Controller
                  foreach($p as $pm)
                 { 
                 $poData[] =  $pm;
-              
                 }
 
                 if(!isset(array_values($p)[0])){
@@ -2899,7 +2898,6 @@ class SalesContractController extends Controller
                  {
                  $s = $r;
                  $q->po_ids = collect($s)->pluck("po_id")->toArray();
-                 
                  return $q;
                  }
             

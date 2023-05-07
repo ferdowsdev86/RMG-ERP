@@ -53,6 +53,7 @@
                                 <th scope="col">Vehicle&nbsp;#</th>
                                 <th scope="col">LOCK&nbsp;#</th>
                                 <th scope="col">Buyer</th>
+                                <th scope="col">Unit</th>
                                 <th scope="col">Mode Of Shipment</th>
                                 <th scope="col">Invoice&nbsp;#</th>
                                 <th scope="col">Style&nbsp;#</th>
@@ -75,7 +76,7 @@
                         <tbody>
                             <tr v-if="Object.values(challan_data).length == 0">
 
-                                <td colspan="23">No Data Found!</td>
+                                <td colspan="24">No Data Found!</td>
 
                             </tr>
 
@@ -90,6 +91,7 @@
                                         <td>{{ cd.vehicle_no }}</td>
                                         <td>{{ cd.lock_no }}</td>
                                         <td>{{ cd.b_shortname }}</td>
+                                        <td>{{ cd.unit_name }}</td>
                                         <td>{{ cd.shipping_mode_name }}</td>
                                         <td></td>
                                         <td></td>
@@ -122,6 +124,7 @@
                                             <td :rowspan="cd.no_of_data"> {{ cd.vehicle_no }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.b_shortname }} </td>
+                                            <td :rowspan="cd.no_of_data"> {{ cd.unit_name }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.shipping_mode_name }} </td>
 
                                             <td> {{ ch_d.invoice }} </td>
@@ -194,6 +197,7 @@
                                 <th scope="col">Vehicle&nbsp;#</th>
                                 <th scope="col">LOCK&nbsp;#</th>
                                 <th scope="col">Buyer</th>
+                                <th scope="col">Unit</th>
                                 <th scope="col">Mode Of Shipment</th>
                                 <th scope="col">Invoice&nbsp;#</th>
                                 <th scope="col">Style&nbsp;#</th>
@@ -216,7 +220,7 @@
                         <tbody>
                             <tr v-if="Object.values(challan_data).length == 0">
 
-                                <td colspan="23">No Data Found!</td>
+                                <td colspan="24">No Data Found!</td>
 
                             </tr>
 
@@ -231,6 +235,7 @@
                                     <td> {{ cdd.vehicle_no }} </td>
                                     <td> {{ cdd.lock_no }} </td>
                                     <td> {{ cdd.b_shortname }} </td>
+                                    <td> {{ cdd.unit_name }} </td>
                                     <td> {{ cdd.shipping_mode_name }} </td>
 
                                     <td></td>
@@ -261,6 +266,7 @@
                                         <td> {{ cdd.vehicle_no }} </td>
                                         <td> {{ cdd.lock_no }} </td>
                                         <td> {{ cdd.b_shortname }} </td>
+                                        <td> {{ cdd.unit_name }} </td>
                                         <td> {{ cdd.shipping_mode_name }} </td>
                                         <td> {{ ch_dd.invoice }} </td>
                                         <td> {{ ch_dd.stl_no }} </td>

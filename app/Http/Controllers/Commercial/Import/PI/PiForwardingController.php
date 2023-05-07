@@ -297,7 +297,7 @@ class PiForwardingController extends Controller
           'a.status',
           'b.sup_name as supplier'
         ])
-        ->whereIn('a.status', [1,5])
+        ->whereIn('a.status', [1,6])
         ->orderBy('a.id', 'DESC')
         ->get();
 
@@ -881,8 +881,8 @@ class PiForwardingController extends Controller
         'returned_by' => $user->id,
       ]);
       $status = 2;
-      if ($request->status == '5') {
-        $status = 6;
+      if ($request->status == '6') {
+        $status = 7;
       }
       DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->update(['status' => $status]);
 

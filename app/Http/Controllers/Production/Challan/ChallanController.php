@@ -575,6 +575,7 @@ class ChallanController extends Controller
     public function report(Request $request)
     {
         $data['buyer'] = buyer_by_id();
+        $data['unit'] = unit_by_id();
         return view('production.challan.report', compact('data'));
     }
 
@@ -599,6 +600,9 @@ class ChallanController extends Controller
                 })
                 ->when(!empty($input->buyer_id), function ($q) use ($input) {
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
+                })
+                ->when(!empty($input->unit_id), function ($q) use ($input) {
+                    $q->whereIn('a.unit_id',  $input->unit_id);
                 })
                 ->when(isset($input->challan_type), function ($q) use ($input) {
                     $q->where('a.challan_type',  $input->challan_type);
@@ -636,7 +640,9 @@ class ChallanController extends Controller
                 ->whereIn('a.pr_challan_master_id', $general_challan_master_ids)
                 ->select('a.*', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
                 ->get();
-            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general) {
+            $unit = unit_by_id();
+            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general, $unit) {
+                $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
                 if ($q->challan_type == "0") {
                     $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();

@@ -156,7 +156,7 @@
                                                     <span class="text-black">Download</span>
                                                 </a>
 
-                                                <a @click="
+                                                <!-- <a @click="
                                                     returnModal(
                                                         item.id,
                                                         tableData.indexOf(
@@ -193,7 +193,7 @@
 "></i>
                                                     <span class="text-black">Send To
                                                         Commercial</span>
-                                                </a>
+                                                </a> -->
                                             </div>
                                         </div>
                                     </template>

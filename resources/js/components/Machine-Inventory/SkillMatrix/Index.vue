@@ -109,13 +109,13 @@
             <div class="panel panel-info px-1">
                 <div class="row">
                     <div class="col-md-2 pb-0 pl-4" v-if="!loader">
-                        <div class="form-group m-0 has-float-label select-search-group">
+                        <!-- <div class="form-group m-0 has-float-label select-search-group">
                             <v-select
                                 v-model="limit"
                                 :options="per_page_data" @input="getData()"
                             ></v-select>
                             <label for="po_id">Show</label>
-                        </div>
+                        </div> -->
                     </div>
                     <div class="col-md-6 pb-0" v-if="!loader">
                         <!-- <button
@@ -753,6 +753,31 @@ methods: {
     },
     setEmployeeData()
     {
+        // if(this.fields.employee_type){
+        //     console.log(this.employees,'new');
+
+        //     let employee_data = this.employees.filter((employee) => {
+        //                 return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
+        //             })[0];
+        // this.fields.designation = employee_data.hr_designation_name;
+        
+        // this.fields.doj = employee_data.as_doj;
+        // this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+        // this.fields.present_salary = employee_data.ben_current_salary;
+        // this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+        // this.fields.hr_section_name = employee_data.hr_section_name;
+        // this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+        // this.fields.line_no = employee_data.hr_line_name;
+
+        // this.fields.unit_id = employee_data.as_unit_id;
+        // this.fields.name = employee_data.as_name;
+        // this.fields.designation_id = employee_data.as_designation_id;
+        // this.fields.contract_no = employee_data.as_contact;
+
+        // }
+        // else{
+        //     console.log(this.employees,'old');
+
         let employee_data = this.employees.filter((employee) => {
                         return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
                     })[0];
@@ -765,6 +790,13 @@ methods: {
         this.fields.hr_section_name = employee_data.hr_section_name;
         this.fields.hr_subsec_name = employee_data.hr_subsec_name;
         this.fields.line_no = employee_data.hr_line_name;
+
+        this.fields.unit_id = employee_data.as_unit_id;
+        this.fields.name = employee_data.as_name;
+        this.fields.designation_id = employee_data.as_designation_id;
+        this.fields.contract_no = employee_data.as_contact;
+    // }
+
     },
     addItem()
     {
@@ -792,6 +824,10 @@ methods: {
             proposed_gross_salary:'',
             average_efficiency:'',
             total_earn_point:'',
+            unit_id:'',
+            name:'',
+            designation_id:'',
+            contract_no:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',

@@ -276,5 +276,9 @@ class UserDashboardController extends Controller
             return 'error';
         }
     }
-   
+    
+    public function notifyRead(Request $request)
+    {
+        DB::table('notifications')->where('id', $request->id)->update(['read_at'=>date('Y-m-d H:i:s')]);
+    }
 }

@@ -1,191 +1,116 @@
-@extends('hr.layout')
-@section('title', 'Approval Process')
-@push('css')
-<style type="text/css">
-     <style type="text/css">
-        input[type=date]{
-            position: relative;
-        }
-        input[type="date"]::-webkit-inner-spin-button,
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            position: absolute;
-            right:0;
-            -webkit-appearance: none;
-        }
-        .table td {
-            padding: 3px 5px;
-        }
-        table.table-head th{
-            top: -1px;
-            z-index: 10;
-            vertical-align: middle !important;
-        }
-        .table th {
-            padding: .5rem;
-            vertical-align: middle !important;
-        }
-        .btn-primary.disabled, .btn-primary:disabled {
-            color: #fff;
-            background-color: #595f65;
-            border-color: #53595f;
-            background: #6c757d;
-        }
-      .iq-accordion-block{: ;
-        padding: 10px 0;
-      }
-      .eligible-data .disburse-button{
-        display: none;
-
-      }
-      .notifyjs-wrapper {
-        z-index: 10000!important;
-      }
-    .iq-card-header, .color-bar{
-        display: none !important;
-    }
-    .requesting-section p{
-        font-size: 12px;
-    }
-    #html-2-pdfwrapper .table-head {
-        height: 450px;
-        overflow: auto;
-    }
-    </style>
-@endpush
+@extends('merch.layout')
+@section('title', 'Approval')
 @section('main-content')
-<div class="main-content">
-    <div class="main-content-inner">
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
+@push('css')
+  
+  <style>
+    .avatar-130 {
+      border-radius: 10% !important;
+      object-fit: contain !important;
+    }
+    .future-services { margin-bottom: 45px; }
+    .iq-fancy-box { box-shadow: 0 0px 90px 0 rgba(0, 0, 0, .04); position: relative; top: 0; -webkit-transition: all 0.5s ease-out 0s; -moz-transition: all 0.5s ease-out 0s; -ms-transition: all 0.5s ease-out 0s; -o-transition: all 0.5s ease-out 0s; transition: all 0.5s ease-out 0s; padding: 50px 30px; overflow: hidden; position: relative; margin-bottom: 30px; -webkit-border-radius: 0; -moz-border-radius: 0; border-radius: 0; }
+    .iq-fancy-box .iq-icon { font-size: 36px; border-radius: 90px; display: inline-block; height: 86px; width: 86px; margin-bottom: 15px; line-height: 86px; text-align: center; color: #ffffff; background: #089bab; -webkit-transition: all .5s ease-out 0s; -moz-transition: all .5s ease-out 0s; -ms-transition: all .5s ease-out 0s; -o-transition: all .5s ease-out 0s; transition: all .5s ease-out 0s; }
+    .iq-fancy-box:hover { box-shadow: 0 44px 98px 0 rgba(0, 0, 0, .12); top: -8px; }
+    .iq-fancy-box .fancy-content h4 { z-index: 9; position: relative; padding-bottom: 5px }
+    .iq-fancy-box .fancy-content p { margin-bottom: 0 }
+    .iq-fancy-box .future-img i { font-size: 45px; color: #089bab; }
+    .feature-effect-box { box-shadow: 0px 7px 22px 0px rgba(0, 0, 0, 0.06); background: #fff; padding: 10px 15px; margin-bottom: 30px; position: relative; top: 0; -webkit-transition: all 0.3s ease-in-out; -o-transition: all 0.3s ease-in-out; -ms-transition: all 0.3s ease-in-out; -webkit-transition: all 0.3s ease-in-out; }
+    .feature-effect-box:hover { top: -10px }
+    .feature-effect-box .feature-i { margin-right: 10px; width: 60px; padding: 18px 18px; padding-bottom: 12px;border-radius: 50%;  display: inline-block;}
+    .feature-effect-box .feature-i i{ font-size: 25px;}
+    .feature-effect-box .feature-icon { display: inline-block; }
+    .title-box { margin-bottom: 30px;}
+  </style>
+@endpush
+  @php 
+    $user = auth()->user(); 
+    $flag = 0;
+  @endphp
+  <div class="row">
+      
+      <div class="col-12">
+        <div id="breadcrumbs" class="breadcrumbs ace-save-state">
             <ul class="breadcrumb">
                 <li>
-                    <i class="ace-icon fa fa-home home-icon"></i>
-                    <a href="{{ url('/merchandising') }}"> Merchandising </a>
-                </li> 
-                <li>
-                    <a href="#"> Approval </a>
+                    <a href="/"><i class="ace-icon fa fa-home home-icon"></i>Merchandising</a>
                 </li>
-                <li class="active">{{ $type }}</li>
-                <li class="top-nav-btn">
-                    <div id="unit-summery" class="inline"></div>
-                    <button type="button" class="btn btn-sm btn-primary hidden-print print-hidden eligible-print" onclick="printDiv('print-section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="display:none"><i class="las la-print"></i> </button>
-                    
-                </li>
-            </ul><!-- /.breadcrumb --> 
+                
+                <li class="active">Approval</li>
+            </ul>
         </div>
-        
-        <div class="row">
-            <div class="col">
-              <div class="iq-card">
-                    <div class="iq-card-body">
-                        <div class="approval-result" id="result-data">
-                            <form id="process-action" action='{{url("merch/approval-section/process/$type")}}' method="get"> 
-                                @csrf
-                                <div id="print-section">
-                                    <div id="print-section">
-                                        <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
-                                            <thead>
-                                                <tr>
-                                                    <th>SL</th>
-                                                    @if($type == 'block_pi')
-                                                    <th>PI No</th>
-                                                    <th>Buyer</th>
-                                                    <th>Supplier</th>
-                                                    <th>PI Qty</th>
-                                                    <th>PI Value</th>
-                                                    <th>Created By</th>
-                                                    @endif
-                                                    <th>&nbsp;</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @php $i = 0; $checkerConut = 0; @endphp
-                                                @foreach($getData as $value)
-                                                <tr id="row-{{ $value->id }}">
-                                                    <td>{{ ++$i }}</td>
-                                                    @if($type == 'block_pi')
-                                                    @php 
-                                                        $id = $value->subject->id;
-                                                        $name = $value->subject->pi_no;
-                                                        $info = "Are you sure you want to reject this PI - $name";
-                                                    @endphp
-                                                    <td><a target="_blank" href='{{ url("merch/proforma_invoice/pi_report/$id") }}' class="select-group process-action">{{ $value->subject->pi_no }}</a> </td>
-                                                    
-                                                    <td> {{ $getBuyer[$value->subject->mr_buyer_b_id]->b_name }} </td>
-                                                    <td> {{ $getSupplier[$value->subject->mr_supplier_sup_id]->sup_name }} </td>
-                                                    <td>{{ $value->subject->total_pi_qty }}</td>
-                                                    <td>{{ $value->subject->total_pi_value }}</td>
-                                                    <td>{{ $users[$value->subject->created_by]??'' }}</td>
-                                                    @endif
-                                                    <td>
-                                                        <div class="action-section" style="position: relative">
-                                                            <button type="button" class="btn btn-primary btn-sm audit-pass" data-status="1" data-id="{{ $value->id}}" data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
-                                                            &nbsp; &nbsp; 
-                                                            <button type="button" class="btn btn-danger btn-sm audit-fail" data-status="1" data-id="{{ $value->id}}" data-type="reject" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
-                                                        </div> 
-                                                    </td>
-                                                </tr>
-                                                @endforeach
-                                                @if($i == 0)
-                                                <tr><td colspan="8" class="text-center">No Data found!</td></tr>
-                                                @endif
-                                            </tbody>
-                                        </table>
-                                    </div> 
+        <div class="iq-card1 iq-card-block iq-card-stretch iq-card-height">
+            <div class="iq-card1-body pb-0">
+               <div class="row"> 
+                    
+                    <div class="col-lg-12">
+                     <div class="iq-card1">
+                        
+                        <div class="iq-card-body p-0">
+                          <div class="hr-section">
+                            <section id="features">
+                              <div class="container-fluid p-0">
+                                  <div class="row">
+                                      @foreach($getData as $k=> $data)
+                                      <div class="col-md-3">
+                                        <a class="approval" href='{{ url("merch/approval-section/$k") }}' data-count="{{ $data??0 }}">
+                                          <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
+                                              <div class="feature-i iq-bg-success">
+                                                <i class="las la-external-link-alt"></i>
+                                              </div>
+                                              <div class="feature-icon">
+                                                  @php
+                                                    $name = str_replace('_', ' ', $k);
+                                                  @endphp
+                                                  <h5>{{ ucwords($name) }}</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $data??0 }}</span>
+                                              </div>
+                                          </div>
+                                        </a>
+                                      </div>
+                                      @endforeach
+                                  </div>
+                                  @if(count($getData) == 0)
+                                  <div class="row">
+                                    <div class="col-sm-12">
+                                      <div class="iq-card">
+                                          <div class="iq-card-body pt-2 pb-2 pr-2">
+                                            <div class="row justify-content-center">
+                                              <div class="col-sm-8 text-center">
+                                                <div class="iq-comingsoon-info">
+                                                  <a class="btn filter" style="font-size: 50px; color: rgb(2, 117, 129);"><i class="fa fa-exclamation-circle"></i></a> 
+                                                  <h2 class="mb-4">No Approval Process Found!</h2>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                      </div>
+                                    </div>
+                                  </div>  
+                                  @endif  
                                 </div>
-                            </form>
+                            </section>
+                          </div>
                         </div>
+                     </div>
                     </div>
-                </div>
+               </div>
             </div>
-        </div>
-        
-    </div>
-</div>
+         </div>
+      </div>
+   </div>
 @push('js')
-<script type="text/javascript"> 
-    $(document).on('click','.audit-pass, .audit-fail', function(e) {
-        e.preventDefault();
-        var type = $(this).data('type');
-        var flag = 0;
-        if(type == 'reject'){
-            var isOk = confirm("Are you sure you want to reject this data?");
-            if (!isOk) {
-                flag = 1;
-            }
-        }
-        if(flag == 0){
-            $('.app-loader').show();
-            var id = $(this).data('id');
-            var url = $("#process-action").attr("action");
-            $.ajax({
-                type: "POST",
-                url: url,
-                data : {
-                    id: id,
-                    type: type,
-                    comment: ''
-                },
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                },
-                success: function(res)
-                {
-                    $.notify(res.message,res.type);
-                    if(res.type === 'success'){
-                        window.location.reload();
-                    }
-                    $('.app-loader').hide();
-                    
-                },
-                error: function (reject) {
-                    console.log(reject)
-                }
-            });
-        }
-
-
+  <script>
+    $(document).on('click', '.approval', function(event) {
+      event.preventDefault();
+      var count = $(this).data('count');
+      window.location.href = $(this).attr('href');
+      if(count > 0){
+        //
+      }else{
+        $.notify('No Pending Data Found!');
+      }
     });
-</script>
+  </script>
 @endpush
-
 @endsection

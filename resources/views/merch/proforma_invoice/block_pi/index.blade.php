@@ -42,7 +42,7 @@
       </div>
       <div class="modal-body">
         <div class="modal-content-result" id="content-result">
-            <iframe src="{{ asset('assets/files/manual/block-pi.pdf')}}" width="100%" height="100%" style="height: calc(98vh);"></iframe>
+            <iframe src="{{ asset('assets/files/manual/block-pi-and-approval.pdf')}}" width="100%" height="100%" style="height: calc(98vh);"></iframe>
         </div>
 
       </div>

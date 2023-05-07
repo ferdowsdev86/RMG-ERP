@@ -49627,6 +49627,31 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     },
     setEmployeeData: function setEmployeeData() {
       var _this3 = this;
+      // if(this.fields.employee_type){
+      //     console.log(this.employees,'new');
+
+      //     let employee_data = this.employees.filter((employee) => {
+      //                 return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
+      //             })[0];
+      // this.fields.designation = employee_data.hr_designation_name;
+
+      // this.fields.doj = employee_data.as_doj;
+      // this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+      // this.fields.present_salary = employee_data.ben_current_salary;
+      // this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+      // this.fields.hr_section_name = employee_data.hr_section_name;
+      // this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+      // this.fields.line_no = employee_data.hr_line_name;
+
+      // this.fields.unit_id = employee_data.as_unit_id;
+      // this.fields.name = employee_data.as_name;
+      // this.fields.designation_id = employee_data.as_designation_id;
+      // this.fields.contract_no = employee_data.as_contact;
+
+      // }
+      // else{
+      //     console.log(this.employees,'old');
+
       var employee_data = this.employees.filter(function (employee) {
         return parseInt(employee.associate_id) == parseInt(_this3.fields.employee_id);
       })[0];
@@ -49638,6 +49663,11 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.hr_section_name = employee_data.hr_section_name;
       this.fields.hr_subsec_name = employee_data.hr_subsec_name;
       this.fields.line_no = employee_data.hr_line_name;
+      this.fields.unit_id = employee_data.as_unit_id;
+      this.fields.name = employee_data.as_name;
+      this.fields.designation_id = employee_data.as_designation_id;
+      this.fields.contract_no = employee_data.as_contact;
+      // }
     },
     addItem: function addItem() {
       this.employees = [];
@@ -49664,6 +49694,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_gross_salary: '',
         average_efficiency: '',
         total_earn_point: '',
+        unit_id: '',
+        name: '',
+        designation_id: '',
+        contract_no: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -225511,29 +225545,7 @@ var render = function render() {
     staticClass: "row"
   }, [!_vm.loader ? _c("div", {
     staticClass: "col-md-2 pb-0 pl-4"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.per_page_data
-    },
-    on: {
-      input: function input($event) {
-        return _vm.getData();
-      }
-    },
-    model: {
-      value: _vm.limit,
-      callback: function callback($$v) {
-        _vm.limit = $$v;
-      },
-      expression: "limit"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "po_id"
-    }
-  }, [_vm._v("Show")])], 1)]) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
+  }) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
     staticClass: "col-md-6 pb-0"
   }) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
     staticClass: "col-md-4 pb-0 pr-4 text-right"

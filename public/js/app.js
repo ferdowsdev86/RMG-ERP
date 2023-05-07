@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -49627,6 +49627,31 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     },
     setEmployeeData: function setEmployeeData() {
       var _this3 = this;
+      // if(this.fields.employee_type){
+      //     console.log(this.employees,'new');
+
+      //     let employee_data = this.employees.filter((employee) => {
+      //                 return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
+      //             })[0];
+      // this.fields.designation = employee_data.hr_designation_name;
+
+      // this.fields.doj = employee_data.as_doj;
+      // this.fields.total_experience = employee_data.emp_adv_info_work_exp;
+      // this.fields.present_salary = employee_data.ben_current_salary;
+      // this.fields.hr_unit_short_name = employee_data.hr_unit_short_name;
+      // this.fields.hr_section_name = employee_data.hr_section_name;
+      // this.fields.hr_subsec_name = employee_data.hr_subsec_name;
+      // this.fields.line_no = employee_data.hr_line_name;
+
+      // this.fields.unit_id = employee_data.as_unit_id;
+      // this.fields.name = employee_data.as_name;
+      // this.fields.designation_id = employee_data.as_designation_id;
+      // this.fields.contract_no = employee_data.as_contact;
+
+      // }
+      // else{
+      //     console.log(this.employees,'old');
+
       var employee_data = this.employees.filter(function (employee) {
         return parseInt(employee.associate_id) == parseInt(_this3.fields.employee_id);
       })[0];
@@ -49638,6 +49663,11 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.hr_section_name = employee_data.hr_section_name;
       this.fields.hr_subsec_name = employee_data.hr_subsec_name;
       this.fields.line_no = employee_data.hr_line_name;
+      this.fields.unit_id = employee_data.as_unit_id;
+      this.fields.name = employee_data.as_name;
+      this.fields.designation_id = employee_data.as_designation_id;
+      this.fields.contract_no = employee_data.as_contact;
+      // }
     },
     addItem: function addItem() {
       this.employees = [];
@@ -49664,6 +49694,10 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_gross_salary: '',
         average_efficiency: '',
         total_earn_point: '',
+        unit_id: '',
+        name: '',
+        designation_id: '',
+        contract_no: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -58148,7 +58182,11 @@ __webpack_require__.r(__webpack_exports__);
     // setTimeout(() => this.summaryChangeData(), 500);
     // this.onLoadSummary();
     this.summaryCalChange();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -58693,7 +58731,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.getdata.unit_id = parseInt(this.getdata.unit_id);
     // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
     // this.fields.shipment_date = this.booking_master.delivery_date;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.getdata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -59131,7 +59173,11 @@ __webpack_require__.r(__webpack_exports__);
       return _this.summaryChangeData();
     }, 500);
     this.summaryCalChange();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -61050,7 +61096,11 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     // this.totalGarmentsQty();
     this.onLoadTotalCalculation();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -61709,7 +61759,11 @@ __webpack_require__.r(__webpack_exports__);
     var total_pi_value = this.pidata.total_pi_value;
     this.onLoadTotalCalculation();
     this.pidata.total_pi_value = total_pi_value;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.pidata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -62156,7 +62210,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
     this.totalGarmentsQty();
     this.onLoadTotalCalculation();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -62630,7 +62688,11 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.calculateAllData();
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.booking_master.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -62916,7 +62978,11 @@ __webpack_require__.r(__webpack_exports__);
     }, 300);
     var total_pi_value = this.pidata.total_pi_value;
     this.pidata.total_pi_value = total_pi_value;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.pidata.mr_buyer_b_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
         _this.on_load_select_block_pi();
@@ -63225,7 +63291,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     this.singleBom.total_pi_value = this.fields.total_pi_value;
     this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
     this.singleBom.zipper_uom = this.fields.zipper_uom;
-    axios.get("/merch/get_block_pi/").then(function (response) {
+    axios.get("/merch/get_block_pi/", {
+      params: {
+        buyer_id: this.fields.buyer_id
+      }
+    }).then(function (response) {
       if (response.data.type === "success") {
         _this.block_pi = Object.values(response.data.block_pi);
       } else {
@@ -225475,29 +225545,7 @@ var render = function render() {
     staticClass: "row"
   }, [!_vm.loader ? _c("div", {
     staticClass: "col-md-2 pb-0 pl-4"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.per_page_data
-    },
-    on: {
-      input: function input($event) {
-        return _vm.getData();
-      }
-    },
-    model: {
-      value: _vm.limit,
-      callback: function callback($$v) {
-        _vm.limit = $$v;
-      },
-      expression: "limit"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "po_id"
-    }
-  }, [_vm._v("Show")])], 1)]) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
+  }) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
     staticClass: "col-md-6 pb-0"
   }) : _vm._e(), _vm._v(" "), !_vm.loader ? _c("div", {
     staticClass: "col-md-4 pb-0 pr-4 text-right"
@@ -365862,7 +365910,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -368161,7 +368209,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 
@@ -368180,7 +368228,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
 
 // exports
 
@@ -569670,8 +569718,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

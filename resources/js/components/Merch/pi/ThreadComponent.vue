@@ -450,8 +450,11 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
-        axios
-            .get("/merch/get_block_pi/")
+        axios.get("/merch/get_block_pi/", {
+                params: {
+                  buyer_id: this.booking_master.mr_buyer_b_id
+                }   
+            })
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);

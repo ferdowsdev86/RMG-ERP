@@ -180,7 +180,7 @@
 
                         @foreach (Auth::user()->unreadNotifications as $key => $notification)
                         @if(isset($notification->data['sample']))
-                        <a href="{{ url('merch/sample/sample_requisition_list')}}" class="iq-sub-card" >
+                        <a href="{{ url('merch/sample/sample_requisition_list')}}" class="iq-sub-card notification-select" data-id="{{ $notification->id }}">
                             <div class="media align-items-center">
                                 <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
                                     {{ $key+1 }}
@@ -198,7 +198,7 @@
                             </div>
                         </a>
                         @else  
-                        <a href="{{ $notification->data['url'] }}" class="iq-sub-card" >
+                        <a href="{{ $notification->data['url'] }}" class="iq-sub-card notification-select" data-id="{{ $notification->id }}">
                             <div class="media align-items-center">
                                 <div class="bg-primary" style="width: 35px; height: 35px;border-radius: 50%;color:white;font-size:14px;display: flex;justify-content: center;align-items: center;">
                                     {{ $key+1 }}
@@ -227,3 +227,28 @@
 
 </ul>
 @endif
+
+@push('js')
+    <script>
+        $(document).on('click', '.notification-select', function(){
+            let id = $(this).data('id');
+            if(id != null){
+                $.ajax({
+                    type: "GET",
+                    url: '{{ url("/notification-readable") }}',
+                    data: {
+                        id: id
+                    },
+                    success: function(response)
+                    {
+                      console.log(response)
+                    },
+                    error: function (reject) {
+                      $.notify(reject, 'error')
+                    }
+                });
+            }
+            console.log(id)
+        });
+    </script>
+@endpush

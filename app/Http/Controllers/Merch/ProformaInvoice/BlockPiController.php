@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrCommonApproval;
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
-use App\Http\Controllers\Controller;
+use App\User;
 use Illuminate\Http\Request;
-use Validator, DB;
+use Validator, DB, Cache;
 
 
 class BlockPiController extends Controller
@@ -26,10 +30,11 @@ class BlockPiController extends Controller
     public function index()
     {
         $data['buyer'] = buyer_by_id();
-        $data['unit'] = unit_by_id();
-        $data['supplier'] = supplier_by_id();
+        $data['unit'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5]);
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1);
         $data['item'] = item_by_id();
-        $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+        // $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+        $data['sales_contract'] = [];
         return view('merch.proforma_invoice.block_pi.index', compact('data'));
     }
 
@@ -116,12 +121,13 @@ class BlockPiController extends Controller
 
             foreach ($request->files as $files) {
                 foreach ($files as $file) {
-
                     $filePath = $this->bookingPiService->fileProcess($file);
                     $this->bookingPiRepository->piFileSore($cm_pi_master_id, $filePath, 'PI');
                 }
             }
 
+            // approval process
+            $this->processForApproval($cm_pi_master_id);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Block PI insert';
@@ -132,6 +138,67 @@ class BlockPiController extends Controller
             $data['message'] = $e->getMessage();
             return $data;
         }
+    }
+
+    public function processForApproval($cm_pi_master_id)
+    {
+        $getProcess = CmPiMaster::getBlockPiProcess();
+        $getBuyer = buyer_by_id();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $pi = CmPiMaster::findOrFail($cm_pi_master_id);
+            $pi->update(['approval' => 0]);
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'block_pi',
+                'description' => 'Block PI Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi->id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            // dd(auth()->user()->buyer_permissions(), $approval);
+            $buyer = $getBuyer[$pi->mr_buyer_b_id]->b_name??'';
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'block_pi';
+            $mail_notification_data['subject'] = 'Buyer '.$buyer.' Block PI Approval Notification - '.$pi->pi_no;
+            $mail_notification_data['body'] = 'This is to inform you that PI No.: <b>"'.$pi->pi_no.'"</b> of the buyer <b>'.$buyer.'</b> is pending for approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            // dd($mail_notification_data);
+
+            $users = User::permission($firstStage->permission)->get();
+            $getUser = [];
+            foreach ($users as $user) {
+                $byrPer = explode(',', $user->buyer_permissions);
+                if(array_intersect(auth()->user()->buyer_permissions(), $byrPer)){
+                    $getUser[] = $user;
+                }
+            }
+            if(count($getUser) == 0){
+                $users = User::whereIn('email', ['ferdows.alam@mbm.group'])->get();
+            }
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('merch/approval-section/block_pi');
+                    $user->notify((new NotifyWithEmail($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+
+            Cache::forget('typewise_approval_count');
+        }else{
+            $pi->update(['approval' => 1]);
+        }
+
     }
 
     /**
@@ -271,10 +338,10 @@ class BlockPiController extends Controller
     {
         //
     }
-    public function get_contract_wise_order($id)
+    public function getByrContract($id)
     {
         try {
-            $data['order'] = DB::table('mr_order_entry')->where('sales_contract_id', $id)->get();
+            $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $id)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -283,10 +350,30 @@ class BlockPiController extends Controller
             return $data;
         }
     }
-    public function get_block_pi()
+
+    public function get_contract_wise_order($id)
     {
         try {
-            $data['block_pi'] = DB::table('cm_pi_master')->where('block_status', 1)->get();
+            $data['order'] = DB::table('mr_order_entry')->select('order_id', 'order_code')->where('sales_contract_id', $id)->get();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function get_block_pi(Request $request)
+    {
+        try {
+            $query = DB::table('cm_pi_master')
+                ->where('block_status', 1)
+                ->where('approval', 1)
+                ->where('block_remaining_value', '>', 0);
+            if(isset($request->buyer_id) && $request->buyer_id != null){
+                $query->where('mr_buyer_b_id', $request->buyer_id);
+            }
+            $data['block_pi'] = $query->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

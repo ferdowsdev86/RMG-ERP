@@ -408,8 +408,11 @@ export default {
         this.booking_master.unit_id = parseInt(this.booking_master.unit_id);
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.calculateAllData();
-        axios
-            .get("/merch/get_block_pi/")
+        axios.get("/merch/get_block_pi/", {
+                params: {
+                  buyer_id: this.booking_master.mr_buyer_b_id
+                }   
+            })
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);
@@ -422,7 +425,11 @@ export default {
         select_block_pi() {
             if (this.inputs.block_pi_id) {
                 const select_block_data = this.block_pi.find(({ id }) => id === this.inputs.block_pi_id);
-                this.inputs.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                if(select_block_data){
+                    this.inputs.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                }else{
+                    this.inputs.block_remaining_value = 0;
+                }
             }
         },
         fileChange(e) {

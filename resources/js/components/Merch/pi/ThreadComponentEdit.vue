@@ -76,6 +76,15 @@
                     <label for="order-no">Supplier</label>
                 </div>
             </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label">
+                    <v-select class="select-data" v-model="pidata.block_pi_id" :options="block_pi"
+                        label="pi_no" :reduce="(pi) => pi.id" @input="select_block_pi"
+                        placeholder="Choose Block PI..."></v-select>
+
+                    <label for="block_pi"> Block PI </label>
+                </div>
+            </div>
         </div>
         <hr>
         <div class="mb-5" v-for="(orderDeta,index) in pidata.piDetails">
@@ -362,6 +371,13 @@
                     <label for="finalTotalBookingValue"> Total PI Value</label>
                 </div>
             </div>
+            <div class='col-sm-2 pr-0' v-if="pidata.block_pi_id">
+                <div class="form-group has-float-label mb-0">
+                    <input type="number" step="any" class="form-control" :class="pidata.block_remaining_value<0?'bg-danger':''" id="total-value"
+                            placeholder="Total Value" v-model="pidata.block_remaining_value" readonly>
+                    <label for="total-value"> Block Remaining Value</label>
+                </div>
+            </div>
 <!--            <div class="col-xs-12 col-sm-2">-->
 <!--                <div class="form-group has-float-label has-required mb-0">-->
 <!--                    <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date"-->
@@ -369,7 +385,7 @@
 <!--                    <label for="piDate"> Shipment Date</label>-->
 <!--                </div>-->
 <!--            </div>-->
-            <div class="col-xs-12 col-sm-4 pr0">
+            <div class="col-xs-12 col-sm-12 pr0">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Update
@@ -396,7 +412,8 @@ export default {
             po: {},
             attachments: "",
             final_total_pi_value: null,
-            oldTaxValue: {}
+            oldTaxValue: {},
+            block_pi:[]
         }
     },
     created() {
@@ -405,13 +422,47 @@ export default {
         // this.onLoadTotalCalculation();
         let total_pi_value = this.pidata.total_pi_value
         this.onLoadTotalCalculation();
-        this.pidata.total_pi_value = total_pi_value
+        this.pidata.total_pi_value = total_pi_value;
+        axios.get("/merch/get_block_pi/", {
+                params: {
+                  buyer_id: this.pidata.mr_buyer_b_id
+                }   
+            })
+            .then((response) => {
+                if (response.data.type === "success") {
+                    this.block_pi = Object.values(response.data.block_pi);
+                    this.on_load_select_block_pi();
+                } else {
+                    this.block_pi = [];
+                }
+            });
 
     },
     mounted() {
         // console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
     },
     methods: {
+        on_load_select_block_pi() {
+            if (this.pidata.block_pi_id) {
+
+                this.block_pi.forEach((val) => {
+                    if (val.id == this.pidata.block_pi_id) {
+                        val.block_remaining_value = parseFloat(val.block_remaining_value ?? 0) + parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                        this.select_block_pi();
+                    }
+                });
+            }
+        },
+        select_block_pi() {
+            if (this.pidata.block_pi_id) {
+                const select_block_data = this.block_pi.find(({ id }) => id === this.pidata.block_pi_id);
+                if(select_block_data){
+                    this.pidata.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                }else{
+                    this.pidata.block_remaining_value = 0;
+                }
+            }
+        },
         fileChange(e) {
             this.attachments = e.target.files[0];
         },
@@ -431,6 +482,10 @@ export default {
             }
             if (!this.pidata.ship_mode) {
                 $.notify("The pi ship mode is required!", 'error');
+                flag = 1;
+            }
+            if (this.pidata.block_pi_id && this.pidata.block_remaining_value<0) {
+                $.notify("The Block Remaining Value can't less than Zero!", 'error');
                 flag = 1;
             }
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {
@@ -744,7 +799,8 @@ export default {
                 piDetail.pi_qty = parseInt(Math.round(total_booking_qty));
                 piDetail.pi_value = parseFloat(total_booking_value).toFixed(2);
             })
-            this.pidata.total_pi_value = 0
+            this.pidata.total_pi_value = 0;
+            this.select_block_pi();
         },
 
 
@@ -763,6 +819,7 @@ export default {
             set(newValue) {
                 const new_value = parseFloat(newValue);
                 const totalPiValue = parseFloat(this.totalPiValue);
+                this.select_block_pi();
                 if ((new_value <= (totalPiValue + 1.00)) && (new_value >= (Math.abs(totalPiValue - 1.00)))) {
                     return this.final_total_pi_value = newValue;
                 } else {

@@ -10,12 +10,12 @@
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
                                     <input type="text" v-model="inputField.pi_no" class="form-control " id="pi_no"
-                                        placeholder="PI NO." />
+                                        placeholder="PI NO." autocomplete="off" />
                                     <label for="pi_no">PI NO :</label>
                                 </div>
                                 <div class="form-group has-float-label has-required">
                                     <v-select class="select-data" v-model="inputField.contract_id" @input="contract_select"
-                                        :options="Object.values(data.sales_contract)" label="lc_contract_no"
+                                        :options="Object.values(sales_contract)" label="lc_contract_no"
                                         :reduce="(sales_contract) => sales_contract.id"
                                         placeholder="Choose Sales Contract..."></v-select>
 
@@ -38,22 +38,18 @@
 
                                     <label for="unit"> Unit </label>
                                 </div>
-                                <div class="form-group has-float-label">
+                                <div class="form-group has-float-label has-required">
                                     <v-select class="select-data" v-model="inputField.item_ids" multiple
                                         :options="Object.values(data.item)" label="item_name" :reduce="(item) => item.id"
                                         placeholder="Choose Item..."></v-select>
 
                                     <label for="item"> Item </label>
                                 </div>
-                                <div class="form-group file-zone">
-                                    <label>PI Upload</label>
-                                    <input @change="onFileChange($event)" type="file" id="files" ref="files"
-                                        multiple="multiple" />
-                                </div>
+                                
                             </div>
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
-                                    <v-select class="select-data" v-model="inputField.buyer_id"
+                                    <v-select class="select-data" @input="buyerChange" v-model="inputField.buyer_id"
                                         :options="Object.values(data.buyer)" label="b_name" :reduce="(buyer) => buyer.b_id"
                                         placeholder="Choose Buyer..."></v-select>
 
@@ -64,7 +60,11 @@
                                         placeholder="Total Qty" />
                                     <label for="total_qty">Total Qty :</label>
                                 </div>
-
+                                <div class="form-group file-zone">
+                                    <label>PI Upload</label>
+                                    <input @change="onFileChange($event)" type="file" id="files" ref="files"
+                                        multiple="multiple" />
+                                </div>
                             </div>
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required">
@@ -80,12 +80,13 @@
                                     <label for="total_value">Total Value :</label>
                                 </div>
                             </div>
+
                         </div>
                         <div class="row my-0">
                             <div class="col-sm-12 py-0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
                                     <button type="button" class="btn btn-outline-success" @click="save">
-                                        <i class="fa fa-save"></i> Save
+                                        <i class="fa fa-save"></i> Save for Approval
                                     </button>
                                 </div>
                             </div>
@@ -105,6 +106,7 @@ export default {
     data() {
         return {
             order: [],
+            sales_contract: [],
             inputField: {
                 unit_id: null,
                 buyer_id: null,
@@ -123,6 +125,18 @@ export default {
 
     },
     methods: {
+        buyerChange(){
+            if (this.inputField.buyer_id) {
+                axios.get("/merch/get_buyer_wise_contract/" + this.inputField.buyer_id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.sales_contract = Object.values(response.data.sales_contract);
+                        } else {
+                            this.sales_contract = [];
+                        }
+                    });
+            }
+        },
         contract_select() {
             if (this.inputField.contract_id) {
                 axios

@@ -449,7 +449,11 @@
             setTimeout(() => this.summaryChangeData(), 500);
             this.summaryCalChange();
             axios
-                .get("/merch/get_block_pi/")
+                .get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.fields.buyer_id
+                    }   
+                })
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.block_pi = Object.values(response.data.block_pi);
@@ -462,7 +466,11 @@
             select_block_pi() {
                 if (this.fields.block_pi_id) {
                     const select_block_data = this.block_pi.find(({ id }) => id === this.fields.block_pi_id);
-                    this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    if(select_block_data){
+                        this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    }else{
+                        this.fields.block_remaining_value = 0;
+                    }
                 }
             },
             fileChange(e){

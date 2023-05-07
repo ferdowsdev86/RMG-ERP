@@ -136,7 +136,8 @@ class ProcessAttendanceOuttime implements ShouldQueue
                         'break_minute' => $break_minute,
                         'shift_start' => $shift_start,
                         'shift_end' => $shift_end,
-                        'late_status' => $late
+                        'late_status' => $late,
+                        'night_flag' => $nightFlag
                     ]);
 
                     // bill announce 

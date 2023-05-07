@@ -66,6 +66,7 @@ class JobCardController extends Controller
             if($shift['hr_shift_night_flag'] == "1"){
                 $value['shift_end'] = date("Y-m-d H:i:s", strtotime("+1 day", strtotime($value['shift_end'])));
             }
+            $value['night_flag'] = $shift['hr_shift_night_flag'];
             $value['line_id'] = $activity['lineId'];
             $value['ot_hour'] = 0;
             // set in, out time

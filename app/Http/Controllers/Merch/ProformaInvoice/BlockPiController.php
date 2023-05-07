@@ -315,7 +315,8 @@ class BlockPiController extends Controller
                     $this->bookingPiRepository->piFileSore($cm_pi_master_id, $filePath, 'PI');
                 }
             }
-
+            // re approval process
+            $this->processForApproval($cm_pi_master_id);
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully Block PI Update';

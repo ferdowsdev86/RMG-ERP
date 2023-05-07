@@ -473,7 +473,7 @@ class ReportBuilderController extends Controller
         return true;
     }
 
-    public function sentThisChallanToCommercial(Request $request)
+    public function store_receive_pi_goods(Request $request)
     {
         DB::beginTransaction();
         try {
@@ -490,10 +490,9 @@ class ReportBuilderController extends Controller
             ->get();
             if ($direct_gate_in_child->count() == 0) {
                 $data['type'] = 'error';
-                $data['message'] = 'Already Sent';
+                $data['message'] = 'Already Received';
                 return $data;
             }
-
 
             DB::table('cm_pi_master')->whereIn('id', $direct_gate_in_child->pluck('pi_id'))->update([
                 "status" => '5',
@@ -502,7 +501,7 @@ class ReportBuilderController extends Controller
             ]);
 
             if (!auth()->user()->hasRole('Data Entry')) {
-                $data["btn_link"] = url("commercial/import/pi/pi_forwarding_list");
+                $data["btn_link"] = url("merch/proforma_invoice");
 
                 // if ($send == "3") {
                 //     $data["btn_link"] = url("store_inventory/pi/view/" . $id . "?view_type=store_view");
@@ -516,9 +515,9 @@ class ReportBuilderController extends Controller
                         $pi_nos .= ", ";
                     }
                 }
-                $data["subject"] = "New Proforma Invoice No. $pi_nos";
-                $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_nos . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
-                $users = User::permission("PI Created Notification")->get();
+                $data["subject"] = "Received Proforma Invoice No. $pi_nos";
+                $data['body'] = 'This is to inform you that Proforma Invoice No. <b>"' . $pi_nos . '"</b> has been Received by <b>' . auth()->user()->name . '</b> (Store).';
+                $users = User::permission("PI Store Receive Notification")->get();
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
@@ -533,7 +532,7 @@ class ReportBuilderController extends Controller
 
             DB::commit();
             $data["type"] = "success";
-            $data["message"] = "PI No. $pi_nos Successfully sent to commercial";
+            $data["message"] = "PI No. $pi_nos Successfully Store Received";
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

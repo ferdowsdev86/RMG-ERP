@@ -49514,6 +49514,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         noom: '',
         noop: '',
         line_no: '',
+        associate_id: '',
         present_salary: '',
         new_employee_salary: '',
         proposed_increment: '',
@@ -49521,6 +49522,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         proposed_gross_salary: '',
         average_efficiency: '',
         total_earn_point: '',
+        grade: '',
+        old_grade: '',
         skills: [{
           machine_id: '',
           operation_id: '',
@@ -49539,6 +49542,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       getPointData: {
         skills: '',
         employee_type: ''
+      },
+      gradeWiseDesgination: {
+        "3": "369",
+        "4": "363",
+        "5": "423",
+        "6": "299"
       },
       errors: {}
     };
@@ -49667,6 +49676,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.name = employee_data.as_name;
       this.fields.designation_id = employee_data.as_designation_id;
       this.fields.contract_no = employee_data.as_contact;
+      this.fields.old_grade = employee_data.hr_designation_grade;
       // }
     },
     addItem: function addItem() {
@@ -49788,11 +49798,16 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             _this4.proposedDesignations = res.data.designation;
             if (_this4.fields.employee_type == false) {
               _this4.fields.proposed_grade_id = null;
+              _this4.fields.proposed_increment = parseInt(_this4.fields.proposed_gross_salary) - parseInt(_this4.fields.present_salary);
               _this4.fields.proposed_gross_salary = res.data.salary;
+              _this4.fields.proposed_grade_id = _this4.gradeWiseDesgination[res.data.grade];
+              _this4.fields.grade = res.data.grade;
             }
             if (_this4.fields.employee_type == true) {
               _this4.fields.proposed_grade_id = null;
               _this4.fields.new_employee_salary = res.data.salary;
+              _this4.fields.new_emp_designation_id = _this4.gradeWiseDesgination[res.data.grade];
+              _this4.fields.grade = res.data.grade;
             }
           }
         })["catch"](function (err) {
@@ -49829,7 +49844,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.calculateEfficiencyLevel(data);
     },
     calculateGrossSalary: function calculateGrossSalary() {
-      var gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
+      //let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
+      var gross_salary = this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0;
       this.fields.proposed_gross_salary = parseFloat(gross_salary);
     },
     save: function save() {
@@ -49902,6 +49918,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             var master = response.data.master;
             var details = response.data.details;
             _this6.fields.id = master.id;
+            _this6.fields.hr_unit_short_name = master.hr_unit_short_name;
             _this6.fields.as_name = master.as_name;
             _this6.fields.contact = master.contact;
             _this6.fields.employee_id = master.employee_id;
@@ -49913,6 +49930,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             _this6.fields.noom = master.noom;
             _this6.fields.noop = master.noop;
             _this6.fields.line_no = master.line_no;
+            _this6.fields.associate_id = master.associate_id;
             _this6.fields.average_efficiency = master.average_efficiency;
             _this6.fields.total_earn_point = master.total_earn_point;
             if (_this6.fields.employee_id) {
@@ -49921,10 +49939,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
               _this6.fields.proposed_increment = master.proposed_increment;
               _this6.fields.proposed_grade_id = master.proposed_grade_id;
               _this6.fields.proposed_gross_salary = master.proposed_gross_salary;
+              _this6.fields.old_grade = master.hr_designation_grade;
+              _this6.designationWiseGradeOld();
             } else {
               _this6.fields.employee_type = true;
               _this6.fields.hr_section_name = master.hr_section_name;
               _this6.fields.hr_subsec_name = master.hr_subsec_name;
+              _this6.designationWiseGradeNew();
             }
             _this6.fields.skills = details;
             //this.calculateTotalAvgCycle();
@@ -49988,6 +50009,28 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     closeModal: function closeModal() {
       this.entryModal = false;
       this.employees = [];
+    },
+    designationWiseGradeNew: function designationWiseGradeNew() {
+      if (this.fields.new_emp_designation_id == '369') {
+        this.fields.grade = 3;
+      } else if (this.fields.new_emp_designation_id == '363') {
+        this.fields.grade = 4;
+      } else if (this.fields.new_emp_designation_id == '423') {
+        this.fields.grade = 5;
+      } else if (this.fields.new_emp_designation_id == '299') {
+        this.fields.grade = 6;
+      } else {}
+    },
+    designationWiseGradeOld: function designationWiseGradeOld() {
+      if (this.fields.proposed_grade_id == '369') {
+        this.fields.grade = 3;
+      } else if (this.fields.proposed_grade_id == '363') {
+        this.fields.grade = 4;
+      } else if (this.fields.proposed_grade_id == '423') {
+        this.fields.grade = 5;
+      } else if (this.fields.proposed_grade_id == '299') {
+        this.fields.grade = 6;
+      } else {}
     }
   }
 });
@@ -225728,7 +225771,7 @@ var render = function render() {
   })]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_vm.modalType == "Add" ? _c("div", {
-    staticClass: "col-md-4 p-1"
+    staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -225953,6 +225996,70 @@ var render = function render() {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.grade,
+      expression: "fields.grade"
+    }],
+    staticClass: "form-control bg-white",
+    attrs: {
+      type: "text",
+      id: "hr_subsec_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.grade
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "grade", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grade"
+    }
+  }, [_vm._v("Grade")]), _vm._v(" "), _vm.errors.grade ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.grade[0]))]) : _vm._e()])]) : _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.old_grade,
+      expression: "fields.old_grade"
+    }],
+    staticClass: "form-control bg-white",
+    attrs: {
+      type: "text",
+      id: "hr_subsec_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.old_grade
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "old_grade", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grade"
+    }
+  }, [_vm._v("Present Grade")]), _vm._v(" "), _vm.errors.grade ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.grade[0]))]) : _vm._e()])]), _vm._v(" "), this.fields.employee_type ? _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.proposedDesignations,
@@ -225962,6 +226069,9 @@ var render = function render() {
       },
       id: "new_emp_designation_id",
       placeholder: "Type to search grade ..."
+    },
+    on: {
+      input: _vm.designationWiseGradeNew
     },
     model: {
       value: _vm.fields.new_emp_designation_id,
@@ -225976,7 +226086,7 @@ var render = function render() {
     attrs: {
       "for": "new_emp_designation_id"
     }
-  }, [_vm._v("Designation")]), _vm._v(" "), _vm.errors.new_emp_designation_id ? _c("small", {
+  }, [_vm._v("Proposed Designation")]), _vm._v(" "), _vm.errors.new_emp_designation_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.new_emp_designation_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
     staticClass: "col-md-2 p-1"
@@ -226008,7 +226118,7 @@ var render = function render() {
     attrs: {
       "for": "designation"
     }
-  }, [_vm._v("Designation")]), _vm._v(" "), _vm.errors.designation ? _c("small", {
+  }, [_vm._v("Present Designation")]), _vm._v(" "), _vm.errors.designation ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.designation[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 p-1"
@@ -226300,6 +226410,38 @@ var render = function render() {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.grade,
+      expression: "fields.grade"
+    }],
+    staticClass: "form-control bg-white",
+    attrs: {
+      type: "text",
+      id: "hr_subsec_name",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.grade
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "grade", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "grade"
+    }
+  }, [_vm._v("Proposed Grade")]), _vm._v(" "), _vm.errors.grade ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.grade[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
+    staticClass: "col-md-2 p-1"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.proposedDesignations,
@@ -226309,6 +226451,9 @@ var render = function render() {
       },
       id: "hr_designation_id",
       placeholder: "Type to search grade ..."
+    },
+    on: {
+      input: _vm.designationWiseGradeOld
     },
     model: {
       value: _vm.fields.proposed_grade_id,
@@ -226323,7 +226468,7 @@ var render = function render() {
     attrs: {
       "for": "hr_designation_id"
     }
-  }, [_vm._v("Proposed Grade")]), _vm._v(" "), _vm.errors.hr_designation_id ? _c("small", {
+  }, [_vm._v("Proposed Designation")]), _vm._v(" "), _vm.errors.hr_designation_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.hr_designation_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), !this.fields.employee_type ? _c("div", {
     staticClass: "col-md-2 p-1"

@@ -884,7 +884,8 @@ class AttendacneSynRepository
                         'ot_hour' => $otHour,
                         'break_minute' => $break_minute,
                         'shift_start' => $shift_start,
-                        'shift_end' => $shift_end
+                        'shift_end' => $shift_end,
+                        'night_flag' => $shift_night_flag
                     ]); 
                 }
 

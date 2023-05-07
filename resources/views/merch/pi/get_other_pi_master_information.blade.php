@@ -55,7 +55,30 @@
                     <td>{{ date('d-M-y',strtotime($pIMaster->first()->pi_date??'')) }}</td>
                     
                 </tr>
-                
+                @if(isset($pIMaster->first()->block_pi_id))
+                    <tr>
+                        <td><b>BlocK PI NO</b></td>
+                        <td>{{ $block_pi_info->pi_no }}</td>
+                        <td><b>BlocK PI VALUE</b></td>
+                        <td>{{ $block_pi_info->total_pi_value }}</td>
+                    </tr>
+                @endif
+                @if(isset($pIMaster->first()->block_status) && $pIMaster->first()->block_status==1)
+                    <tr>
+                        <td><b>BlocK VALUE</b></td>
+                        <td>{{ $pIMaster->first()->total_pi_value }}</td>
+                        <td><b>BlocK REMAINING VALUE</b></td>
+                        <td>{{ $pIMaster->first()->block_remaining_value }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Orders</b></td>
+                        <td colspan="3">{{ $pi_ref_no }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Items</b></td>
+                        <td colspan="3">{{ $item_name }}</td>
+                    </tr>
+                @endif
         </table>
     </div>
 </div>

@@ -114,6 +114,15 @@
                     <label for="increase_price">Measurement UOM</label>
                 </div>
             </div>
+            <div class="col-sm-2" style="z-index: 999999;">
+                <div  class="form-group has-float-label">
+                    <v-select class="select-data" v-model="fields.block_pi_id" :options="block_pi"
+                        label="pi_no" :reduce="(pi) => pi.id" @input="select_block_pi"
+                        placeholder="Choose Block PI..."></v-select>
+
+                    <label for="block_pi"> Block PI </label>
+                </div>
+            </div>
         </div>
         <div class="row" style="height: 55vh; overflow: scroll;">
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
@@ -414,13 +423,22 @@
                     <label for="description">Description</label>
                 </div>
             </div>
+            <div class='col-sm-2 pr-0' v-if="fields.block_pi_id">
+                <div class="form-group has-float-label mb-0">
+                    <input type="number" step="any" class="form-control" :class="fields.block_remaining_value<0?'bg-danger':''" id="total-value"
+                            placeholder="Total Value" v-model="fields.block_remaining_value" readonly>
+                    <label for="total-value"> Block Remaining Value</label>
+                </div>
+            </div>
             <!-- <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label has-required mb-0">
                     <input type="date" class="form-control" id="piDate" placeholder=" Shipment Date" v-model="singleBom.shipment_date" required />
                     <label for="piDate"> Shipment Date</label>
                 </div>
             </div> -->
-            <div class="col-xs-12 col-sm-4 pr0">
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 pr0">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i class="fa fa-save"></i> Save</button>
                 </div>
@@ -442,7 +460,8 @@
                 priceFlag: false,
                 qtyFlag: false,
                 bookingValueFlag:false,
-                attachments:""
+                attachments:"",
+                block_pi:[],
             };
         },
         created() {
@@ -459,8 +478,34 @@
             this.singleBom.total_pi_value = this.fields.total_pi_value;
             this.singleBom.pi_per_unit_price = this.fields.pi_per_unit_price;
             this.singleBom.zipper_uom = this.fields.zipper_uom;
+            axios.get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.fields.buyer_id
+                    }   
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.block_pi = Object.values(response.data.block_pi);
+                    } else {
+                        this.block_pi = [];
+                    }
+                });
         },
         methods: {
+            select_block_pi() {
+                if (this.fields.block_pi_id) {
+                    const select_block_data = this.block_pi.find(({ id }) => id === this.fields.block_pi_id);
+                    if(select_block_data){
+                        let total_pi_value =0;
+                        Object.entries(this.singleBom.orderDetails).forEach(([key, orderDeta]) => {
+                            total_pi_value+= parseFloat(isNaN(orderDeta.orderBom.total_booking_value) ? 0 : orderDeta.orderBom.total_booking_value);
+                        });
+                        this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(total_pi_value);
+                    }else{
+                        this.fields.block_remaining_value = 0;
+                    }
+                }
+            },
             fileChange(e){
                 this.attachments = e.target.files[0];
             },
@@ -472,6 +517,10 @@
                 }
                 if (this.priceFlag) {
                     $.notify("The booking price can't exceed the unit price!", "error");
+                    flag = 1;
+                }
+                if (this.fields.block_pi_id && this.fields.block_remaining_value<0) {
+                    $.notify("The Block Remaining Value can't less than Zero!", 'error');
                     flag = 1;
                 }
                 // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {
@@ -694,6 +743,7 @@
                 }else{
                     this.comsumptionFlag = false;
                 }
+                this.select_block_pi();
             }
         },
     };

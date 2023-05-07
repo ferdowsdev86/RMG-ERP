@@ -78,6 +78,15 @@
                                 <label for="last_shipment_date">Last Shipment Date</label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label">
+                                <v-select class="select-data" v-model="getdata.block_pi_id" :options="block_pi"
+                                    label="pi_no" :reduce="(pi) => pi.id" @input="select_block_pi"
+                                    placeholder="Choose Block PI..."></v-select>
+
+                                <label for="block_pi"> Block PI </label>
+                            </div>
+                        </div>
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata.piDetails" :key="f">
@@ -421,8 +430,14 @@
                                         <label for="total-value"> Total Value</label>
                                     </div>
                                 </div>
-                                <div class='col-xs-12 col-sm-2 pr0'>
-
+                                <div class='col-sm-2 pr-0' v-if="getdata.block_pi_id">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="number" step="any" class="form-control" :class="getdata.block_remaining_value<0?'bg-danger':''" id="total-value"
+                                               placeholder="Total Value" v-model="getdata.block_remaining_value" readonly>
+                                        <label for="total-value"> Block Remaining Value</label>
+                                    </div>
+                                </div>
+                                <div class='col-xs-12 col-sm-12 pr0'>    
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
                                     </div>
@@ -453,8 +468,8 @@
                     qty: 0,
                     value: 0,
                     garment_qty: 0
-                }
-
+                },
+                block_pi:[]
             }
         },
         props:['getdata', 'ship_modes', 'pi_categories','inputs', 'suppliers', 'cartontypes', 'units'],
@@ -468,12 +483,46 @@
             this.getdata.unit_id = parseInt(this.getdata.unit_id);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;
+            axios.get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.getdata.mr_buyer_b_id
+                    }   
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.block_pi = Object.values(response.data.block_pi);
+                        this.on_load_select_block_pi();
+                    } else {
+                        this.block_pi = [];
+                    }
+                });
             this.onLoadSummary();
         },
         mounted() {
 
         },
         methods:{
+            on_load_select_block_pi() {
+                if (this.getdata.block_pi_id) {
+
+                   this.block_pi.forEach((val) => {
+                        if (val.id == this.getdata.block_pi_id) {
+                            val.block_remaining_value = parseFloat(val.block_remaining_value ?? 0) + parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                            this.select_block_pi();
+                        }
+                    });
+                }
+            },
+            select_block_pi() {
+                if (this.getdata.block_pi_id) {
+                    const select_block_data = this.block_pi.find(({ id }) => id === this.getdata.block_pi_id);
+                    if(select_block_data){
+                        this.getdata.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    }else{
+                        this.getdata.block_remaining_value = 0;
+                    }
+                }
+            },
             fileChange(e){
                 this.attachments = e.target.files[0];
             },
@@ -502,6 +551,7 @@
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
                 this.req_value = this.cal_summary.value;
+                this.select_block_pi();
             },
             changeGarmentQty(key, items, details){
                 let garmentQty = 0;
@@ -796,6 +846,7 @@
                     this.cal_summary.value = this.req_value;
                     $.notify("The pi value can't difference <> 1", 'error');
                 }
+                this.select_block_pi();
             },
             formSubmit(){
                 let flag = 0;
@@ -813,6 +864,10 @@
                 }
                 if(!this.qtyFlag){
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
+                    flag = 1;
+                }
+                if (this.getdata.block_pi_id && this.getdata.block_remaining_value<0) {
+                    $.notify("The Block Remaining Value can't less than Zero!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){

@@ -290,6 +290,7 @@ class PoService
 
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "LEVIS"));
                 $summery['po_no'] = preg_replace('/([\r\n\t\s])/', '', $poNo);
+                $summery['po_no'] = '3280'.$summery['po_no'];
                 // additional info vendor, season code
                 $additionExp = explode('LEVIS', $getPoExplode[1]);
                 $additionIndex = array_values(array_filter(preg_split('/\r\n|\r|\n/', $additionExp[1])));
@@ -1576,6 +1577,7 @@ class PoService
                                 }
 
                                 $color = $value[$colorKey];
+                                $color = $color.'-'.$value[$colorTexKey];
                                 $colorId = $getColor[$color] ?? '';
                                 if ($colorId == '') {
                                     $colorId = $this->po->insertColor($color);

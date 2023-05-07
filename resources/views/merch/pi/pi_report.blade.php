@@ -234,7 +234,44 @@
 
 						 <div class="row" >
                         <div class="col-12">{!! $pIMasterInformation !!}</div>
-                        <div class="col-12">{!! $reportDetails !!}</div>
+                        @if($pIMaster->first()->block_status==0)
+                            <div class="col-12">{!! $reportDetails !!}</div>
+                        @else
+                        <div class="col-12">
+                            <b>CHILD PI INFORMATION :</b>
+                            <table class="table table-bordered table-sm" style="text-align: center">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">SL</th>
+                                        <th scope="col">PI NO</th>
+                                        <th scope="col">PI QTY</th>
+                                        <th scope="col">PI Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if ($block_child_pi->count()==0)
+                                    <tr>
+                                        <th colspan="4" scope="row">No Data Found</th>
+                                        
+                                    </tr>
+                                    @else
+                                    @php
+                                        $sl_no = 0;
+                                    @endphp
+                                    @foreach ($block_child_pi as $block_pi)
+                                        <tr>
+                                            <th scope="row">{{ ++$sl_no }}</th>
+                                            <td>{{ $block_pi->pi_no }}</td>
+                                            <td>{{ $block_pi->total_pi_qty }}</td>
+                                            <td>{{ $block_pi->total_pi_value }}</td>
+                                        </tr>
+                                    @endforeach
+                                    @endif
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                        @endif
                         </div>
 
                         @if ($pIMaster->first()->remarks != '')

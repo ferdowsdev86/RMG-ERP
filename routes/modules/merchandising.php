@@ -765,7 +765,11 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('manual-pi-store', 'ManualPIController@store');
     Route::post('manual-pi-common-store', 'ManualPIController@commonStore');
 });
-
+Route::resource('merch/block_pi', 'Merch\ProformaInvoice\BlockPiController');
+Route::post('merch/block_pi_update/{id}', 'Merch\ProformaInvoice\BlockPiController@update');
+Route::get('merch/get_buyer_wise_contract/{id}', 'Merch\ProformaInvoice\BlockPiController@getByrContract');
+Route::get('merch/get_contract_wise_order/{id}', 'Merch\ProformaInvoice\BlockPiController@get_contract_wise_order');
+Route::get('merch/get_block_pi', 'Merch\ProformaInvoice\BlockPiController@get_block_pi');
 //Costing History
 Route::get('merch/costing-compare/', 'Merch\Costing\CostingController@showList');
 Route::get('merch/costing-compare/{id}', 'Merch\Costing\CostingController@orderWiseCosting');
@@ -1094,3 +1098,11 @@ Route::get('merch/test-check', 'Merch\TestController@check');
 // Route::get("merch/orders/po_costing/{po_id}/{order_id}/create", "Merch\POOrderBOM\POOrderCostingController@");
 // Route::get("merch/orders/po_costing/{po_id}/{order_id}/{clr_id}/edit", "Merch\POOrderBOM\POOrderCostingController@editForm");
 // Route::post("merch/orders/po_costing/store", "Merch\POOrderBOM\POOrderCostingController@updatePOCosting");
+
+// approval
+
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/approval-section', 'ApprovalSectionController@index');
+    Route::get('/approval-section/{type}', 'ApprovalSectionController@typeWise');
+    Route::post('/approval-section/process/{type}', 'ApprovalSectionController@process');
+});

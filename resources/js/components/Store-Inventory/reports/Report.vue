@@ -109,14 +109,14 @@
                                                         v-if="resultData.direct_status=='1' && resultData.inspection_result =='1'"
                                                         type="button"
                                                         class="btn btn-sm btn-warning hidden-print"
-                                                        @click="sentThisChallanToCommercial"
+                                                        @click="store_receive_pi_goods"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title=""
-                                                        data-original-title="Sent To Commercial"
+                                                        data-original-title="Store Received"
                                                         style="font-size: 14px"
                                                     >
-                                                        <i class="ace-icon fa fa-share-square-o text-success"></i> Sent To Commercial
+                                                        <i class="ace-icon las la-boxes text-success"></i> Store Received
                                                     </button>
                                                 </td>
                                             </tr>
@@ -862,10 +862,10 @@ export default {
             
         },
 
-        async sentThisChallanToCommercial() {
-            if (confirm("Want to Sent this Challan to Commercial?")) {
+        async store_receive_pi_goods() {
+            if (confirm("Are you sure you received all the products?")) {
 
-                let url = window.location.origin + '/store_inventory/reports/four-point-inspection/sent-this-challan-to-commercial'
+                let url = window.location.origin + '/store_inventory/reports/store_receive_pi_goods'
                 await axios.post(url, this.fields)
                     .then(res => {
                         if (res.data.type === 'success') {

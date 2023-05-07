@@ -2,7 +2,7 @@
     <div class="load-costing">
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel panel-info border-panel">
-                <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name }}</b></div>
+                <div class="panel-heading">Order Booking Foraaa - <b>{{ summary.supplier_name }}</b></div>
                 <div class="panel-body">
                     <div class="row">
                         <div class="col-xs-12 col-sm-2">
@@ -48,6 +48,15 @@
                                 <input type="file" class="form-control" id="pi-file" placeholder="PI file"
                                     @change="fileChange" />
                                 <label for="pi-file">PI Upload</label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label">
+                                <v-select class="select-data" v-model="fields.block_pi_id" :options="block_pi"
+                                    label="pi_no" :reduce="(pi) => pi.id" @input="select_block_pi"
+                                    placeholder="Choose Block PI..."></v-select>
+
+                                <label for="block_pi"> Block PI </label>
                             </div>
                         </div>
                     </div>
@@ -383,8 +392,16 @@
                                         <label for="total-value"> Total Value</label>
                                     </div>
                                 </div>
-                                <div class='col-xs-12 col-sm-2 pr0'>
-
+                                <div class='col-sm-2 pr-0' v-if="fields.block_pi_id">
+                                    <div class="form-group has-float-label mb-0">
+                                        <input type="number" step="any" class="form-control" :class="fields.block_remaining_value<0?'bg-danger':''" id="total-value"
+                                               placeholder="Total Value" v-model="fields.block_remaining_value" readonly>
+                                        <label for="total-value"> Block Remaining Value</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class='col-xs-12 col-sm-12 pr0'>
                                     <div class="submit-invoice invoice-save-btn pull-right">
                                         <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                                     </div>
@@ -416,7 +433,8 @@
                     qty: 0,
                     value: 0,
                     garment_qty: 0
-                }
+                },
+                block_pi:[]
             }
         },
         props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],
@@ -430,8 +448,31 @@
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             setTimeout(() => this.summaryChangeData(), 500);
             this.summaryCalChange();
+            axios
+                .get("/merch/get_block_pi/", {
+                    params: {
+                      buyer_id: this.fields.buyer_id
+                    }   
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.block_pi = Object.values(response.data.block_pi);
+                    } else {
+                        this.block_pi = [];
+                    }
+                });
         },
         methods:{
+            select_block_pi() {
+                if (this.fields.block_pi_id) {
+                    const select_block_data = this.block_pi.find(({ id }) => id === this.fields.block_pi_id);
+                    if(select_block_data){
+                        this.fields.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.cal_summary.value) ? 0 : this.cal_summary.value);
+                    }else{
+                        this.fields.block_remaining_value = 0;
+                    }
+                }
+            },
             fileChange(e){
                 this.attachments = e.target.files[0];
             },
@@ -461,6 +502,7 @@
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.select_block_pi();
             },
             changeGarmentQty(key, items, req, itemSum){
                 let garmentQty = 0;
@@ -834,6 +876,10 @@
                 }
                 if(!this.qtyFlag){
                     $.notify("The pi qty can't exceed the booking required qty!", 'error');
+                    flag = 1;
+                }
+                if (this.fields.block_pi_id && this.fields.block_remaining_value<0) {
+                    $.notify("The Block Remaining Value can't less than Zero!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){

@@ -76,6 +76,15 @@
                     <label for="order-no">Supplier</label>
                 </div>
             </div>
+            <div class="col-sm-2">
+                <div  class="form-group has-float-label">
+                    <v-select class="select-data" v-model="inputs.block_pi_id" :options="block_pi"
+                        label="pi_no" :reduce="(pi) => pi.id" @input="select_block_pi"
+                        placeholder="Choose Block PI..."></v-select>
+
+                    <label for="block_pi"> Block PI </label>
+                </div>
+            </div>
         </div>
         <hr>
         <div class="mb-5" v-for="(singleBom,bomIndex) in singleBoms">
@@ -396,7 +405,16 @@
                     <label for="finalTotalBookingValue"> Total PI Value</label>
                 </div>
             </div>
-            <div class="col-xs-12 col-sm-4 pr0">
+            <div class='col-sm-2 pr-0' v-if="inputs.block_pi_id">
+                <div class="form-group has-float-label mb-0">
+                    <input type="number" step="any" class="form-control" :class="inputs.block_remaining_value<0?'bg-danger':''" id="total-value"
+                            placeholder="Total Value" v-model="inputs.block_remaining_value" readonly>
+                    <label for="total-value"> Block Remaining Value</label>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 pr0">
                 <div class="submit-invoice invoice-save-btn pull-right">
                     <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
                         class="fa fa-save"></i> Save
@@ -424,23 +442,50 @@ export default {
             attachments: "",
             totalGarmentQty: 0,
             final_total_pi_value: null,
-            oldTaxValue: {}
+            oldTaxValue: {},
+            block_pi:[]
         }
     },
     created() {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         // this.totalGarmentsQty();
         this.onLoadTotalCalculation();
+        axios.get("/merch/get_block_pi/", {
+                params: {
+                  buyer_id: this.booking_master.mr_buyer_b_id
+                }   
+            })
+            .then((response) => {
+                if (response.data.type === "success") {
+                    this.block_pi = Object.values(response.data.block_pi);
+                } else {
+                    this.block_pi = [];
+                }
+            });
     },
     mounted() {
         // console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
     },
     methods: {
+        select_block_pi() {
+            if (this.inputs.block_pi_id) {
+                const select_block_data = this.block_pi.find(({ id }) => id === this.inputs.block_pi_id);
+                if(select_block_data){
+                    this.inputs.block_remaining_value = parseFloat(select_block_data.block_remaining_value ?? 0) - parseFloat(isNaN(this.totalPiValue) ? 0 : this.totalPiValue);
+                }else{
+                    this.inputs.block_remaining_value = 0;
+                }
+            }
+        },
         fileChange(e) {
             this.attachments = e.target.files[0];
         },
         submitForm() {
             let flag = 0;
+            if (this.inputs.block_pi_id && this.inputs.block_remaining_value<0) {
+                $.notify("The Block Remaining Value can't less than Zero!", 'error');
+                flag = 1;
+            }
             if (!this.inputs.pi_no) {
                 $.notify("The pi number is required!", 'error');
                 flag = 1;
@@ -920,6 +965,7 @@ export default {
                 //     this.priceFlag = false;
                 // }
             })
+            this.select_block_pi();
         },
         setSameTexValue(t, d, orderDeta) {
             let first_po_shade_tex = {};

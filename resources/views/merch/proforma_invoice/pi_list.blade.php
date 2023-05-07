@@ -78,6 +78,7 @@
                                 <th width="10%">BTB</th>
                                 <th width="10%">Cons.</th>
                                 <th width="10%">Status</th>
+                                <th width="10%">PI Type</th>
                                 <th width="10%">Action</th>
                         </thead>
 
@@ -152,8 +153,8 @@
             <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
                 <input type="hidden" value="" id="send_pi_id">
                 <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
-                    <div><button type="button" class="btn btn-outline-success" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
+                    <div><button type="button" class="btn btn-outline-primary" id="pi_sent_store_btn" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-success" id="pi_sent_com_btn" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
                 </div>
             </div>
         </div>
@@ -166,7 +167,10 @@
     var dt;
     $(document).ready(function() {
         var searchable = [1,2,3,4];
-        var selectable = [];
+        var selectable = [13];
+        var dropdownList = {
+			'13':['Block PI','Regular PI']
+		};
         var exportCol = [0,1,2,3,4,5,6,7,8,9];
         var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date'];
         dt = $('#example').DataTable({
@@ -275,6 +279,7 @@
                 { data: 'btb_status', name: 'btb_status',orderable: false, searchable: false },
                 { data: 'consignment_status', name: 'consignment_status',orderable: false, searchable: false },
                 { data: 'status', name: 'status' ,orderable: false, searchable: false},
+                { data: 'block_status', name: 'block_status' ,orderable: true, searchable: true},
                 { data: 'action', name: 'action', orderable: false, searchable: false }
             ],
             initComplete: function () {   
@@ -323,8 +328,14 @@
         });
     });
 
-    function sendToCommercialOrStore(id)
+    function sendToCommercialOrStore(id, status, block_status)
     {
+        if(status>=5 || block_status==1){
+            $("#pi_sent_store_btn").prop("disabled",true);
+        }else{
+            $("#pi_sent_store_btn").prop("disabled",false);
+        }
+
         $('#pi_send_select').select2({
             dropdownParent: $('#piSendModal')
         });

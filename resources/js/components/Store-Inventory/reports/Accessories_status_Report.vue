@@ -67,10 +67,10 @@
                                                         type="button" class="btn btn-sm hidden-print"
                                                         :class="item.direct_status == '1' && item.total_receive_qty == item.total_final_qty ? 'btn-warning' : 'btn-secondary'"
                                                         data-toggle="tooltip" data-placement="top" title=""
-                                                        @click="sentThisChallanToCommercial"
-                                                        data-original-title="Sent To Commercial" style="font-size: 14px">
+                                                        @click="store_receive_pi_goods"
+                                                        data-original-title="Store Received" style="font-size: 14px">
                                                         <i class="ace-icon fa fa-share-square-o text-success"></i>
-                                                        Sent To Commercial
+                                                        Store Received
                                                     </button>
 
                                                 </td>
@@ -326,10 +326,10 @@ export default {
 
             print.render(document.getElementById("printArea"));
         },
-        async sentThisChallanToCommercial() {
-            if (confirm("Want to Sent this Challan to Commercial?")) {
+        async store_receive_pi_goods() {
+            if (confirm("Are you sure you received all the products?")) {
 
-                let url = window.location.origin + '/store_inventory/reports/four-point-inspection/sent-this-challan-to-commercial'
+                let url = window.location.origin + '/store_inventory/reports/store_receive_pi_goods'
                 await axios.post(url, this.fields)
                     .then(res => {
                         if (res.data.type === 'success') {

@@ -262,6 +262,22 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Total Shipped Qty",
+                    value: "total_shift_qty",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Total Carton Qty",
+                    value: "total_carton_qty",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "100px",

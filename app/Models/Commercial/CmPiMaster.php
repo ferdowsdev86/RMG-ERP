@@ -2,8 +2,11 @@
 
 namespace App\Models\Commercial;
 
-use App\Models\Hr\Unit;
+use App\Models\ApprovalProcess;
 use App\Models\Commercial\CmPiBom;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Hr\Unit;
+use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -13,6 +16,8 @@ class CmPiMaster extends Model
 	// public $with = ['pi_master_bom'];
     protected $table= "cm_pi_master";
     public $timestamps= false;
+
+    protected static $block_process = ['module'=>'Merchandising', 'name'=>'Block PI Approval'];
 
     /**
      * The attributes that aren't mass assignable.
@@ -33,5 +38,15 @@ class CmPiMaster extends Model
         return $this->belongsTo(Unit::class,'unit_id','hr_unit_id');
     }
 
-    
+    public static function getBlockPiProcess()
+    {
+        $module = CmPiMaster::$block_process;
+        return ApprovalProcess::getApprovalProcessByNameModule($module);
+
+    }
+
+    public function block_process()
+    {
+        return $this->hasMany(MrCommonApproval::class, 'subject_id', 'id')->where('approval_name','block_pi');
+    }
 }

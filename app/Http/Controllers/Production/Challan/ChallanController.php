@@ -17,18 +17,24 @@ class ChallanController extends Controller
     public function index()
     {
         $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id', 'DESC')->get();
+        $pr_challan_child = DB::table('mbm_production.pr_challan_child')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
+        $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
 
-        collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
+        collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode, $pr_challan_child, $pr_challan_child_general) {
             $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
             $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
             $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
             $q->challan_type_name = null;
             if ($q->challan_type == "0") {
+                $q->total_shift_qty = $pr_challan_child[$q->id]->total_shift_qty ?? null;
+                $q->total_carton_qty = $pr_challan_child[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'Export';
             } elseif ($q->challan_type == "1") {
+                $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
+                $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
                 $q->challan_type_name = 'General';
             }
             return $q;
@@ -569,6 +575,7 @@ class ChallanController extends Controller
     public function report(Request $request)
     {
         $data['buyer'] = buyer_by_id();
+        $data['unit'] = unit_by_id();
         return view('production.challan.report', compact('data'));
     }
 
@@ -593,6 +600,9 @@ class ChallanController extends Controller
                 })
                 ->when(!empty($input->buyer_id), function ($q) use ($input) {
                     $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
+                })
+                ->when(!empty($input->unit_id), function ($q) use ($input) {
+                    $q->whereIn('a.unit_id',  $input->unit_id);
                 })
                 ->when(isset($input->challan_type), function ($q) use ($input) {
                     $q->where('a.challan_type',  $input->challan_type);
@@ -630,7 +640,9 @@ class ChallanController extends Controller
                 ->whereIn('a.pr_challan_master_id', $general_challan_master_ids)
                 ->select('a.*', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'))
                 ->get();
-            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general) {
+            $unit = unit_by_id();
+            collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general, $unit) {
+                $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
                 if ($q->challan_type == "0") {
                     $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();

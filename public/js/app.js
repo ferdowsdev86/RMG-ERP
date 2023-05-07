@@ -79676,6 +79676,7 @@ __webpack_require__.r(__webpack_exports__);
         vehicle_no: "",
         lock_no: "",
         buyer_id: [],
+        unit_id: [],
         challan_type: null
       }
     };
@@ -296293,7 +296294,32 @@ var render = function render() {
       "for": "challan_type"
     }
   }, [_vm._v("Challan Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-10 py-0 my-0"
+    staticClass: "col-2 py-0 my-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: Object.values(_vm.data.unit),
+      label: "hr_unit_short_name",
+      reduce: function reduce(unit) {
+        return unit.hr_unit_id;
+      },
+      placeholder: "Choose Unit..."
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-8 py-0 my-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"
   }, [_c("button", {
@@ -296423,7 +296449,7 @@ var render = function render() {
     staticClass: "table table-bordered table-hover table-sm"
   }, [_vm._m(1), _vm._v(" "), _c("tbody", [Object.values(_vm.challan_data).length == 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "23"
+      colspan: "24"
     }
   }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.challan_data, function (cd, ck) {
     return [cd.no_of_data == 0 ? [_c("tr", [_c("th", {
@@ -296434,7 +296460,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                        " + _vm._s(cd.challan_date) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.challan_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.vehicle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.lock_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.shipping_mode_name))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])] : [_vm._l(cd.child_data, function (ch_d, ch_k) {
+    }, [_vm._v("\n                                        " + _vm._s(cd.challan_date) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.challan_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.vehicle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.lock_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.unit_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(cd.shipping_mode_name))]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])] : [_vm._l(cd.child_data, function (ch_d, ch_k) {
       return [ch_k == 0 ? _c("tr", [_c("th", {
         attrs: {
           rowspan: cd.no_of_data,
@@ -296467,6 +296493,10 @@ var render = function render() {
         attrs: {
           rowspan: cd.no_of_data
         }
+      }, [_vm._v(" " + _vm._s(cd.unit_name) + " ")]), _vm._v(" "), _c("td", {
+        attrs: {
+          rowspan: cd.no_of_data
+        }
       }, [_vm._v(" " + _vm._s(cd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_description) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty - ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(ch_d.country_fob == null ? "" : (ch_d.country_fob * ch_d.shift_qty).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])]) : _c("tr", [_c("td", [_vm._v(" " + _vm._s(ch_d.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.stl_description) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.po_qty - ch_d.shift_qty))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(ch_d.country_fob == null ? "" : (ch_d.country_fob * ch_d.shift_qty).toFixed(2)) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_d.remarks) + " ")])])];
     })]];
   })], 2)])])])]), _vm._v(" "), _c("div", {
@@ -296488,7 +296518,7 @@ var render = function render() {
     staticClass: "table table-bordered table-hover table-sm"
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [Object.values(_vm.challan_data).length == 0 ? _c("tr", [_c("td", {
     attrs: {
-      colspan: "23"
+      colspan: "24"
     }
   }, [_vm._v("No Data Found!")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.challan_data, function (cdd, ckk) {
     return [Object.values(cdd.child_data).length == 0 ? _c("tr", [_c("th", {
@@ -296499,7 +296529,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                    " + _vm._s(cdd.challan_date) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.challan_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.vehicle_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.lock_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.b_shortname) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")]) : _vm._l(cdd.child_data, function (ch_dd, ch_kk) {
+    }, [_vm._v("\n                                    " + _vm._s(cdd.challan_date) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.challan_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.vehicle_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.lock_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.b_shortname) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.unit_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")]) : _vm._l(cdd.child_data, function (ch_dd, ch_kk) {
       return _c("tr", [_c("th", {
         attrs: {
           scope: "row"
@@ -296508,7 +296538,7 @@ var render = function render() {
         staticStyle: {
           "white-space": "nowrap"
         }
-      }, [_vm._v("\n                                        " + _vm._s(cdd.challan_date) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.challan_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.vehicle_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.lock_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.b_shortname) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.stl_description) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_qty - ch_dd.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(ch_dd.country_fob == null ? "" : (ch_dd.country_fob * ch_dd.shift_qty).toFixed(2)) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.remarks) + " ")])]);
+      }, [_vm._v("\n                                        " + _vm._s(cdd.challan_date) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.challan_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.vehicle_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.lock_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.b_shortname) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.unit_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(cdd.shipping_mode_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.invoice) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.stl_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.stl_description) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.order_code) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.cnt_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.clr_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_no) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.po_qty - ch_dd.shift_qty) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.carton_qty) + " ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.country_fob) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(ch_dd.country_fob == null ? "" : (ch_dd.country_fob * ch_dd.shift_qty).toFixed(2)) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(ch_dd.remarks) + " ")])]);
     })];
   })], 2)])])])])]);
 };
@@ -296587,6 +296617,10 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -296688,6 +296722,10 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

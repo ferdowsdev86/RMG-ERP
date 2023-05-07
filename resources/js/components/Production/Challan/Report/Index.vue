@@ -66,7 +66,15 @@
                             <label for="challan_type">Challan Type</label>
                         </div>
                     </div>
-                    <div class="col-10 py-0 my-0">
+                    <div class="col-2 py-0 my-0">
+                        <div class="form-group has-float-label select-search-group">
+                            <v-select v-model="fields.unit_id" multiple :options="Object.values(data.unit)"
+                                label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose Unit...">
+                            </v-select>
+                            <label for="unit">Unit</label>
+                        </div>
+                    </div>
+                    <div class="col-8 py-0 my-0">
                         <div class="form-group text-center pull-right">
                             <button type="button" class="btn btn-success" @click="filter()">
                                 <i class="fa fa-search"></i> Generate
@@ -108,6 +116,7 @@ export default {
                 vehicle_no: "",
                 lock_no: "",
                 buyer_id: [],
+                unit_id: [],
                 challan_type: null,
             }
 

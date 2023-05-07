@@ -7,13 +7,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('builder', 'ReportBuilderController@index');
         Route::get('builder/data', 'ReportBuilderController@report_data');
         Route::post('four-point-inspection/pass-this-challan', 'ReportBuilderController@passThisChallan');
-        Route::post('four-point-inspection/sent-this-challan-to-commercial', 'ReportBuilderController@sentThisChallanToCommercial');
+        Route::post('store_receive_pi_goods', 'ReportBuilderController@store_receive_pi_goods');
 
     });
 
     // search
     Route::get('get-roll/{id}', 'Inspection\FabricInspectionController@getRoll');
-    
+
     Route::group(['prefix' => 'pi_forwarding_list'], function () {
         Route::resource('/', PiForwardingController::class);
         Route::post('/return_to_merch', 'PiForwardingController@returnToMerch');
@@ -59,7 +59,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/get_pi_info/{id}/{gate_id}', 'InitialInventoryController@get_pi_info');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
+        Route::post('/package_store', 'InitialInventoryController@package_store');
         Route::post('/roll_store', 'InitialInventoryController@roll_store');
+        Route::post('/package_roll_draft', 'InitialInventoryController@package_roll_draft');
+        Route::post('/package_roll_store', 'InitialInventoryController@package_roll_store');
+        Route::get('/package_roll_list/{gi_id}', 'InitialInventoryController@package_roll_list');
         Route::post('/acc_store', 'InitialInventoryController@acc_store');
         Route::delete('/roll_delete/{id}', 'InitialInventoryController@roll_delete');
     });

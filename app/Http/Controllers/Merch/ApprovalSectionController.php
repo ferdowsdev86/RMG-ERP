@@ -11,7 +11,25 @@ use Illuminate\Http\Request;
 
 class ApprovalSectionController extends Controller
 {
-    public function index($type)
+    public function index()
+    {
+        $query = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
+            ->where('status', 0)
+            ->get();
+        $getData = collect($query)->map(function($q){
+            $notiEx = explode(',', $q->notified_id);
+            if(auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)){
+                return $q;
+            }
+        })->filter();
+        $getData = collect($getData)->groupBy('approval_name', true)
+            ->map(function($q){
+                return $q->count();
+            });
+        return view('merch/approval_section.index', compact('getData'));
+    }
+
+    public function typeWise($type)
     {
         $query = MrCommonApproval::with('subject')
             ->where('approval_name', $type)
@@ -26,7 +44,7 @@ class ApprovalSectionController extends Controller
         $getSupplier = supplier_by_id();
         $getBuyer = buyer_by_id();
         $users = User::pluck('name', 'id');
-        return view('merch/approval_section.index', compact('getData', 'type', 'getSupplier', 'users', 'getBuyer'));
+        return view('merch/approval_section.type_wise', compact('getData', 'type', 'getSupplier', 'users', 'getBuyer'));
     }
 
     public function process(Request $request, $type)

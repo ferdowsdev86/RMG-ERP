@@ -153,8 +153,8 @@
             <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
                 <input type="hidden" value="" id="send_pi_id">
                 <div class="d-flex justify-content-between" style="height: 100%; align-items: center;">
-                    <div><button type="button" class="btn btn-outline-primary" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
-                    <div><button type="button" class="btn btn-outline-success" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
+                    <div><button type="button" class="btn btn-outline-primary" id="pi_sent_store_btn" onClick="sendPI(3)"><i class="ace-icon fa fa-share-square-o"></i> &nbsp; &nbsp; Store  &nbsp; &nbsp;</button></div>
+                    <div><button type="button" class="btn btn-outline-success" id="pi_sent_com_btn" onClick="sendPI(1)"><i class="ace-icon fa fa-share-square-o"></i> Commercial</button></div>
                 </div>
             </div>
         </div>
@@ -328,8 +328,14 @@
         });
     });
 
-    function sendToCommercialOrStore(id)
+    function sendToCommercialOrStore(id, status, block_status)
     {
+        if(status>=5 || block_status==1){
+            $("#pi_sent_store_btn").prop("disabled",true);
+        }else{
+            $("#pi_sent_store_btn").prop("disabled",false);
+        }
+
         $('#pi_send_select').select2({
             dropdownParent: $('#piSendModal')
         });

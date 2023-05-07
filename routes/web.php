@@ -70,6 +70,9 @@ Route::group(['middleware' => 'auth'], function(){
 	Route::resource('country_dc_code','CountryDCCodeController');
 
 	Route::get('country_dc_code_list', 'CountryDCCodeController@list');
+
+	// notification
+	Route::get('notification-readable', 'UserDashboardController@notifyRead');
 });
 
 

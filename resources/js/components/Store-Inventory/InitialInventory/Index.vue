@@ -337,7 +337,7 @@
                                                                     <tr v-for="(item, j) in fields.item_color_article_data"
                                                                         :key="j">
                                                                         <td class="text-center">{{ item.item_name }}</td>
-                                                                        <td class="text-center"> {{ item.clr_name }} ({{ item.reference_clr_name }})</td>
+                                                                        <td class="text-center"> {{ item.clr_name }} <span v-if="item.reference_clr_name">({{ item.reference_clr_name }})</span></td>
                                                                         <td class="text-center"> {{ item.article_name }}</td>
                                                                         <td class="text-right"> {{ item.pi_price }}</td>
                                                                         <td class="text-center"> {{ item.qty }}</td>

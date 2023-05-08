@@ -484,6 +484,7 @@ class AttendanceFileProcessController extends Controller
                         'hr_shift_code' => $shift_code,
                         'break_minute' => $shift_break_time??null,
                         'shift_start' => $shift_start??null,
+                        'night_flag' => $shift_night_flag??null,
                         'shift_end' => $shift_time_end??null,
                         'in_unit' => $unit,
                         'remarks' => ''
@@ -564,6 +565,7 @@ class AttendanceFileProcessController extends Controller
                         'hr_shift_code' => $shift_code,
                         'break_minute' => $shift_break_time??null,
                         'shift_start' => $shift_start??null,
+                        'night_flag' => $shift_night_flag??null,
                         'shift_end' => $shift_time_end??null,
                         'remarks'       => "DSI",
                         'in_unit' => $unit,
@@ -794,6 +796,7 @@ class AttendanceFileProcessController extends Controller
                                 'hr_shift_code' => $shift_code_new,
                                 'break_minute' => $shift_break_time??null,
                                 'shift_start' => $shift_start??null,
+                                'night_flag' => $shift_night_flag??null,
                                 'shift_end' => $shift_time_end??null,
                                 'remarks'       => "DSI",
                                 'in_unit' => $unit,
@@ -857,6 +860,7 @@ class AttendanceFileProcessController extends Controller
                         'ot_hour' => $otHour,
                         'break_minute' => $break_minute,
                         'shift_start' => $shift_start,
+                        'night_flag' => $shift_night_flag,
                         'shift_end' => $shift_end
                     ]);
                 }

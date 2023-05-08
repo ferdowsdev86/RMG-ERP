@@ -327329,7 +327329,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(" " + _vm._s(item.clr_name) + " (" + _vm._s(item.reference_clr_name) + ")")]), _vm._v(" "), _c("td", {
+    }, [_vm._v(" " + _vm._s(item.clr_name) + " "), item.reference_clr_name ? _c("span", [_vm._v("(" + _vm._s(item.reference_clr_name) + ")")]) : _vm._e()]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-right"

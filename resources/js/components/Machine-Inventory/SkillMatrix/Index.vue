@@ -265,7 +265,7 @@
                                         <b class="mr-2">Employee Type:</b> <span v-html="this.fields.employee_type ? 'NEW' : 'OLD'"></span>
                                     </div>
                                     <div class="row">
-                                        <div class="col-md-4 p-1" v-if="modalType == 'Add'">
+                                        <div class="col-md-2 p-1" v-if="modalType == 'Add'">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
                                                     :reduce="employee=>employee.associate_id" @search="onSearch" id="employee_id" placeholder="Type to search employee ...">
@@ -321,20 +321,35 @@
                                         </div>
                                         <div class="col-md-2 p-1" v-if="this.fields.employee_type">
                                             <div class="form-group has-float-label">
-                                                <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" label="hr_designation_name"
+                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                                <label for="grade" >Grade</label>
+                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 p-1" v-else>
+                                            <div class="form-group has-float-label">
+                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.old_grade" readonly>
+                                                <label for="grade" >Present Grade</label>
+                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 p-1" v-if="this.fields.employee_type">
+                                            <div class="form-group has-float-label">
+                                                <v-select v-model="fields.new_emp_designation_id" :options="proposedDesignations" @input="designationWiseGradeNew" label="hr_designation_name"
                                                     :reduce="designation=>designation.hr_designation_id" id="new_emp_designation_id" placeholder="Type to search grade ...">
                                                 <template slot="no-options">
                                                 Type to search grade ...
                                                 </template>
                                                 </v-select>
-                                                <label for="new_emp_designation_id" >Designation</label>
+                                                <label for="new_emp_designation_id" >Proposed Designation</label>
                                                 <small v-if="errors.new_emp_designation_id" class="text-danger">{{ errors.new_emp_designation_id[0] }}</small>
                                             </div>
                                         </div>
+                                        
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                             <div class="form-group has-required has-float-label">
                                                 <input type="text" class="form-control bg-white" id="designation" v-model="fields.designation" readonly>
-                                                <label for="designation">Designation</label>
+                                                <label for="designation">Present Designation</label>
                                                 <small v-if="errors.designation" class="text-danger">{{ errors.designation[0] }}</small>
                                             </div>
                                         </div>
@@ -403,14 +418,21 @@
                                             </div>
                                         </div>
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" class="form-control bg-white" id="hr_subsec_name" v-model="fields.grade" readonly>
+                                                <label for="grade" >Proposed Grade</label>
+                                                <small v-if="errors.grade" class="text-danger">{{ errors.grade[0] }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                              <div class="form-group has-float-label">
-                                                <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"
+                                                <v-select v-model="fields.proposed_grade_id" :options="proposedDesignations" label="hr_designation_name"  @input="designationWiseGradeOld"
                                                     :reduce="designation=>designation.hr_designation_id" id="hr_designation_id" placeholder="Type to search grade ...">
                                                 <template slot="no-options">
                                                 Type to search grade ...
                                                 </template>
                                                 </v-select>
-                                                <label for="hr_designation_id" >Proposed Grade</label>
+                                                <label for="hr_designation_id" >Proposed Designation</label>
                                                 <small v-if="errors.hr_designation_id" class="text-danger">{{ errors.hr_designation_id[0] }}</small>
                                             </div>
                                         </div>
@@ -620,6 +642,7 @@ data() {
             noom:'',
             noop:'',
             line_no:'',
+            associate_id:'',
             present_salary:'',
             new_employee_salary:'',
             proposed_increment:'',
@@ -627,6 +650,8 @@ data() {
             proposed_gross_salary:'',
             average_efficiency:'',
             total_earn_point:'',
+            grade:'',
+            old_grade:'',
             skills:[{
                 machine_id:'',
                 operation_id:'',
@@ -646,6 +671,13 @@ data() {
             skills:'',
             employee_type:'',
             },
+
+            gradeWiseDesgination :{
+                "3": "369",
+                "4": "363",
+                "5": "423",
+                "6": "299"
+               },
 
         errors:{}
     };
@@ -795,6 +827,7 @@ methods: {
         this.fields.name = employee_data.as_name;
         this.fields.designation_id = employee_data.as_designation_id;
         this.fields.contract_no = employee_data.as_contact;
+        this.fields.old_grade = employee_data.hr_designation_grade;
     // }
 
     },
@@ -926,24 +959,39 @@ methods: {
         this.fields.average_efficiency = parseInt(average_efficiency/parseInt(this.fields.skills.length));
         this.fields.total_earn_point = parseInt(total_earn_point);
 
+
+
      if(total_earn_point > 50)
      {
             axios.post("/skill-matrix/get-final-result", this.fields)
             .then((res) => {
                 if (res.data.type === 'success') 
                 {
-               
                 this.proposedDesignations = res.data.designation;
+                
                 if(this.fields.employee_type==false)
                 {
                 this.fields.proposed_grade_id = null;
+                this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
+
                 this.fields.proposed_gross_salary =  res.data.salary;
+
+                this.fields.proposed_grade_id = this.gradeWiseDesgination[res.data.grade];
+                this.fields.grade = res.data.grade;
+
+        
                 } 
                 if(this.fields.employee_type==true)
                 {
                     this.fields.proposed_grade_id = null;
                     this.fields.new_employee_salary = res.data.salary;
+
+                    this.fields.new_emp_designation_id = this.gradeWiseDesgination[res.data.grade];
+                    this.fields.grade = res.data.grade;
+
                 }
+
+                
             }
 
             })
@@ -988,7 +1036,8 @@ methods: {
     },
     calculateGrossSalary()
     {
-        let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
+        //let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0) + (this.fields.proposed_increment ? parseFloat(this.fields.proposed_increment) : 0);
+        let gross_salary = (this.fields.present_salary ? parseFloat(this.fields.present_salary) : 0);
         this.fields.proposed_gross_salary = parseFloat(gross_salary);
     },
     save() {
@@ -1077,6 +1126,7 @@ methods: {
                         let master = response.data.master;
                         let details = response.data.details;
                         this.fields.id=master.id;
+                        this.fields.hr_unit_short_name = master.hr_unit_short_name;
                         this.fields.as_name=master.as_name;
                         this.fields.contact=master.contact;
                         this.fields.employee_id=master.employee_id;
@@ -1088,6 +1138,8 @@ methods: {
                         this.fields.noom=master.noom;
                         this.fields.noop=master.noop;
                         this.fields.line_no=master.line_no;
+                        this.fields.associate_id = master.associate_id;
+                     
                        
                         this.fields.average_efficiency = master.average_efficiency;
                         this.fields.total_earn_point = master.total_earn_point;
@@ -1098,10 +1150,13 @@ methods: {
                             this.fields.proposed_increment=master.proposed_increment;
                             this.fields.proposed_grade_id= master.proposed_grade_id;
                             this.fields.proposed_gross_salary=master.proposed_gross_salary;
+                            this.fields.old_grade = master.hr_designation_grade;
+                            this.designationWiseGradeOld();
                         }else{
                             this.fields.employee_type = true;
                             this.fields.hr_section_name = master.hr_section_name;
                             this.fields.hr_subsec_name = master.hr_subsec_name;
+                            this.designationWiseGradeNew();
                         }
                       
                         this.fields.skills=details;
@@ -1187,7 +1242,54 @@ methods: {
     closeModal(){
         this.entryModal = false;
         this.employees = [];
-    }
+    },
+    designationWiseGradeNew()
+    {
+               if(this.fields.new_emp_designation_id == '369')
+                {
+                 this.fields.grade = 3;
+                }
+                else if (this.fields.new_emp_designation_id == '363') 
+                {
+                 this.fields.grade = 4;
+                }
+                else if (this.fields.new_emp_designation_id == '423') 
+                {
+                 this.fields.grade = 5;
+                }
+                else if (this.fields.new_emp_designation_id == '299') 
+                {
+                 this.fields.grade = 6;
+                }
+               else 
+               {}
+
+    },
+    designationWiseGradeOld()
+    {
+
+            if(this.fields.proposed_grade_id == '369')
+            {
+            this.fields.grade = 3;
+            }
+            else if (this.fields.proposed_grade_id == '363') 
+            {
+            this.fields.grade = 4;
+            }
+            else if (this.fields.proposed_grade_id == '423') 
+            {
+            this.fields.grade = 5;
+            }
+            else if (this.fields.proposed_grade_id == '299') 
+            {
+            this.fields.grade = 6;
+            }
+            else 
+            {}
+
+}
+
+
 
 }
 };

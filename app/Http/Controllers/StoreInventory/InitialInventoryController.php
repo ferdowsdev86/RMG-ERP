@@ -384,7 +384,6 @@ class InitialInventoryController extends Controller
     {
         DB::beginTransaction();
         try {
-
             $pi_data = [];
             foreach ($request->pi_data as $item_data) {
                 $pi_data[] = (object) $item_data;
@@ -625,7 +624,7 @@ class InitialInventoryController extends Controller
             $import_pi_article = DB::table("mbmcomm.import_child_pi as a")
                 ->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')
                 ->leftJoin('mr_article as c', 'b.art_id', 'c.id')
-                ->select('a.*', 'b.art_id', 'c.art_name','b.pi_unit_price')
+                ->select('a.*', 'b.art_id', 'c.art_name')
                 ->whereIn('a.import_child_item_details_id', $consignment_pi_info->pluck('id'))->get();
 
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($gate_in_data, $gate_in_details, $color_by_id, $import_pi_article, $gate_in_details_fabric_summary) {
@@ -643,7 +642,7 @@ class InitialInventoryController extends Controller
                     $q->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
                     $q->receive_qty = $receive_qty_roll;
                     $q->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
-                    $q->unit_price = collect($import_pi_article_info)->first()->pi_unit_price;
+                    $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
                 } else {
                     $q->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
                     $q->act_qty = '';

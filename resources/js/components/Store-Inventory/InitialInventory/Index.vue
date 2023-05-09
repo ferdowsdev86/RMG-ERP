@@ -337,7 +337,7 @@
                                                                     <tr v-for="(item, j) in fields.item_color_article_data"
                                                                         :key="j">
                                                                         <td class="text-center">{{ item.item_name }}</td>
-                                                                        <td class="text-center"> {{ item.clr_name }} ({{ item.reference_clr_name }})</td>
+                                                                        <td class="text-center"> {{ item.clr_name }} <span v-if="item.reference_clr_name">({{ item.reference_clr_name }})</span></td>
                                                                         <td class="text-center"> {{ item.article_name }}</td>
                                                                         <td class="text-right"> {{ item.pi_price }}</td>
                                                                         <td class="text-center"> {{ item.qty }}</td>
@@ -588,8 +588,8 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`sup-roll-no_${i}`"
-                                                                                                        :name="`supRollNo${color.clr_id}_${i}`"
+                                                                                                    <input type="text" :id="`sup-roll_${i}`"
+                                                                                                        :name="`supRoll${color.clr_id}_${i}`"
                                                                                                         class="form-control text-center bg-white"
                                                                                                         v-model="roll.sup_roll_no"
                                                                                                         @keydown.enter="focusNext($event, roll, '4')"
@@ -725,12 +725,12 @@
                                         <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;" @click="saveRoll(2)">
                                             Save As Draft
                                         </v-btn>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRoll(1) : save">
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRoll(1) : save()">
                                             Save
                                         </v-btn>
                                     </template>
                                     <template v-else>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgBtn() : save">
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgBtn() : save()">
                                            <i v-if="fields.pi_or_color_wise === 'package' && btnLoader === true" class="fa fa-spinner fa-spin"></i> Save
                                         </v-btn>
                                     </template>
@@ -925,7 +925,7 @@ export default {
                 },
                 {
                     column: 4,
-                    input_id_prefix: 'sup-roll-no',
+                    input_id_prefix: 'sup-roll',
                 },
                 {
                     column: 5,
@@ -1073,7 +1073,7 @@ export default {
                 Object.values(this.colors[this.color_index].rolls).forEach((roll) => {
                     roll.cutable_width = this.colors[this.color_index].width;
                     roll.inv_width = this.colors[this.color_index].width;
-                    roll.act_width = this.colors[this.color_index].width;
+                    // roll.act_width = this.colors[this.color_index].width;
                 });
         },
         addTotalRoll()
@@ -1143,8 +1143,8 @@ export default {
             }*/
 
             if (index < inputs.length) {
-                if (column == '4') {
-                    inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+                if (column == '6') {
+                    inputs[index + 6] ? inputs[index + 6].focus() : $.notify('No more roll are exist !', 'error');
                 } else {
                     const current_input = event.target.name
                     const current_input_prefix = current_input.split('_')[0]
@@ -1166,12 +1166,8 @@ export default {
             const index = inputs.indexOf(event.target);
 
             if (index < inputs.length) {
-
                 const current_input = event.target.id
-
-
                 const current_input_prefix = current_input.split('_')[0];
-
                 let new_input = ''
                 this.tableData.forEach((val) => {
                     if (val.column == column + 1) {

@@ -725,12 +725,12 @@
                                         <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;" @click="saveRoll(2)">
                                             Save As Draft
                                         </v-btn>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRoll(1) : save">
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRoll(1) : save()">
                                             Save
                                         </v-btn>
                                     </template>
                                     <template v-else>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgBtn() : save">
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgBtn() : save()">
                                            <i v-if="fields.pi_or_color_wise === 'package' && btnLoader === true" class="fa fa-spinner fa-spin"></i> Save
                                         </v-btn>
                                     </template>

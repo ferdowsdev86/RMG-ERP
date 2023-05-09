@@ -328529,7 +328529,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.fields.pi_or_color_wise === "package" ? _vm.saveRoll(1) : _vm.save;
+        _vm.fields.pi_or_color_wise === "package" ? _vm.saveRoll(1) : _vm.save();
       }
     }
   }, [_vm._v("\n                                        Save\n                                    ")])] : [_c("v-btn", {
@@ -328541,7 +328541,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.fields.pi_or_color_wise === "package" ? _vm.savePkgBtn() : _vm.save;
+        _vm.fields.pi_or_color_wise === "package" ? _vm.savePkgBtn() : _vm.save();
       }
     }
   }, [_vm.fields.pi_or_color_wise === "package" && _vm.btnLoader === true ? _c("i", {

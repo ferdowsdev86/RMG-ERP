@@ -384,7 +384,6 @@ class InitialInventoryController extends Controller
     {
         DB::beginTransaction();
         try {
-
             $pi_data = [];
             foreach ($request->pi_data as $item_data) {
                 $pi_data[] = (object) $item_data;

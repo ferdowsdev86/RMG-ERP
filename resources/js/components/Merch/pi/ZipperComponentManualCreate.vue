@@ -123,6 +123,14 @@
                     <label for="block_pi"> Block PI </label>
                 </div>
             </div>
+            <div class="col-xs-12 col-sm-2" style="z-index: 999999;">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
+                        label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                    <label for="sales_contract"> Sales Contract </label>
+                </div>
+            </div>
         </div>
         <div class="row" style="height: 55vh; overflow: scroll;">
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
@@ -462,6 +470,8 @@
                 bookingValueFlag:false,
                 attachments:"",
                 block_pi:[],
+                sales_contract:[],
+                contract_id: null,
             };
         },
         created() {
@@ -486,8 +496,10 @@
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.block_pi = Object.values(response.data.block_pi);
+                        this.sales_contract = Object.values(response.data.sales_contract);
                     } else {
                         this.block_pi = [];
+                        this.sales_contract = [];
                     }
                 });
         },
@@ -511,6 +523,7 @@
             },
             submitForm() {
                 let flag = 0;
+                this.fields.contract_id = this.contract_id;
                 if (this.comsumptionFlag) {
                     $.notify("The booking consumption can't exceed the unit consumption!", "error");
                     flag = 1;
@@ -521,6 +534,10 @@
                 }
                 if (this.fields.block_pi_id && this.fields.block_remaining_value<0) {
                     $.notify("The Block Remaining Value can't less than Zero!", 'error');
+                    flag = 1;
+                }
+                if (this.fields.contract_id ==null) {
+                    $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
                 // if (this.qtyFlag || (parseInt(Math.round( this.singleBom.orderDetails[0].orderBom.total_booking_actual_qty)) > parseInt(Math.round(this.singleBom.precost_req_qty)))) {

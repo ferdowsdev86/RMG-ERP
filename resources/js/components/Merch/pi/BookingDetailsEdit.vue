@@ -87,6 +87,14 @@
                                 <label for="block_pi"> Block PI </label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label has-required">
+                                <v-select id="sales_contract" class="select-data" v-model="getdata.contract_id" :options="sales_contract"
+                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                                <label for="sales_contract"> Sales Contract </label>
+                            </div>
+                        </div>
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata.piDetails" :key="f">
@@ -469,7 +477,8 @@
                     value: 0,
                     garment_qty: 0
                 },
-                block_pi:[]
+                block_pi:[],
+                sales_contract:[],
             }
         },
         props:['getdata', 'ship_modes', 'pi_categories','inputs', 'suppliers', 'cartontypes', 'units'],
@@ -485,15 +494,17 @@
             // this.fields.shipment_date = this.booking_master.delivery_date;
             axios.get("/merch/get_block_pi/", {
                     params: {
-                      buyer_id: this.getdata.mr_buyer_b_id
+                      buyer_id: this.getdata.mr_buyer_b_id,
                     }   
                 })
                 .then((response) => {
                     if (response.data.type === "success") {
                         this.block_pi = Object.values(response.data.block_pi);
+                        this.sales_contract = Object.values(response.data.sales_contract);
                         this.on_load_select_block_pi();
                     } else {
                         this.block_pi = [];
+                        this.sales_contract = [];
                     }
                 });
             this.onLoadSummary();
@@ -868,6 +879,10 @@
                 }
                 if (this.getdata.block_pi_id && this.getdata.block_remaining_value<0) {
                     $.notify("The Block Remaining Value can't less than Zero!", 'error');
+                    flag = 1;
+                }
+                if (this.getdata.contract_id ==null) {
+                    $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){

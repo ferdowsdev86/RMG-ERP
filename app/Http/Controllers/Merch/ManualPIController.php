@@ -683,6 +683,7 @@ class ManualPIController extends Controller
                     "booking_master_id" => $booking_master->id,
                     "pi_status" => "Active",
                     "block_pi_id" => $request->block_pi_id ?? null,
+                    "contract_id" => $request->contract_id ?? null,
                     'created_by'=>auth()->user()->id])->all();
                 // process pi master
                 $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
@@ -1019,6 +1020,7 @@ class ManualPIController extends Controller
                     "mr_buyer_b_id" => $input->buyer_id,
                     "mr_supplier_sup_id" => $costingSupplier,
                     "block_pi_id" => $input->block_pi_id ?? null,
+                    "contract_id" => $input->contract_id ?? null,
                     "pi_status" => "Active",
                     'created_by'=>auth()->user()->id])->all();
                 $getUom = uom_by_id();

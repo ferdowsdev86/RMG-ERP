@@ -361,7 +361,7 @@ export default {
     computed:{
         orderList()
         {
-            // let resultArray = this.chooseItem;//a
+            // let resultArray = this.chooseItem;//aa
             let resultArray = $.map(
                 this.chooseItem,
                 function (value, index) {

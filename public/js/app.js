@@ -60518,7 +60518,7 @@ __webpack_require__.r(__webpack_exports__);
   computed: {
     orderList: function orderList() {
       var _this = this;
-      // let resultArray = this.chooseItem;//a
+      // let resultArray = this.chooseItem;//aa
       var resultArray = $.map(this.chooseItem, function (value, index) {
         return [value];
       });

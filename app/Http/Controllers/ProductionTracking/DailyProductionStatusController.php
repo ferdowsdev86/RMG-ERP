@@ -41,8 +41,9 @@ class DailyProductionStatusController extends Controller
                 'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
             ];
         
-        return view('production_tracking.production-report.index', compact('data'));
-        } catch (\Exception $exception) {
+      // return view('production_tracking.production-report.index', compact('data'));
+         return view('production.production-report.index', compact('data'));
+    } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());
             return redirect()->back();

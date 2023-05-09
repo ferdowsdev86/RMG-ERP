@@ -30,7 +30,8 @@ class DailyProductionController extends Controller
             'current_date' => now()->format('Y-m-d'),
             'floors' => collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id')
         ];
-        return view('production_tracking.daily-production.index', compact('data'));
+        //return view('production_tracking.daily-production.index', compact('data'));
+        return view('production.daily-production.index', compact('data'));
     }
 
     /**

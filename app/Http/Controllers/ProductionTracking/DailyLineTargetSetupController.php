@@ -57,9 +57,9 @@ class DailyLineTargetSetupController extends Controller
                     'current_date' => now()->format('Y-m-d')
                 ]
             ];
-            // dd( $data['operationtypes'],$data['operation_types']);
-            return view('production_tracking.daily-line-target-setup.index', compact('data'));
-
+          
+          //  return view('production_tracking.daily-line-target-setup.index', compact('data'));
+           return view('production.daily-line-target-setup.index', compact('data'));
         } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());

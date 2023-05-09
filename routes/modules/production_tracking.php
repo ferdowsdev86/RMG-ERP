@@ -33,6 +33,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
    $router->post('daily-production-status', 'DailyProductionStatusController@getDailyProductionData');
    $router->get('daily-production-status/report-data-excel', 'DailyProductionStatusController@dailyProductionStatusExcel');
    
+    // sewing wip report
+    $router->get('sewing_wip_report', 'SewingWIPReportController@index');
+    $router->post('sewing_wip_report', 'SewingWIPReportController@getDailyProductionData');
+    $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@dailyProductionStatusExcel');
+    
 
 
 

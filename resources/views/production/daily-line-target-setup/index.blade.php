@@ -1,4 +1,4 @@
-@extends('production_tracking.layout')
+@extends('production.layout')
 @section('title', 'Daily Line Target Setup')
 @section('main-content')
     <div class="main-content">

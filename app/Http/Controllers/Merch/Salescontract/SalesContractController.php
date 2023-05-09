@@ -1427,10 +1427,26 @@ class SalesContractController extends Controller
                 return date('d-m-Y', strtotime($data->contract_issue_date));
 
             })
-            ->addColumn("buyer_status", function ($data) {
-                return $data->buyer_status == 1
-                    ? '<span class="label custom-label-success">Approved</span>'
-                    : '<span class="label custom-label-warning">Pending</span>';
+            ->addColumn("buyer_status", function ($data) use($getSales) {
+                
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    $lock_status = collect($getSales[$data->id])
+                    ->sortByDesc('id')
+                    ->pluck('lock_status')->first()??0;
+                }
+                if($lock_status == 0){
+                    return '<span class="label bg-primary">Pending</span>';
+                }else if($lock_status == 1){
+                    return '<span class="label bg-success">Approved</span>';
+                }else if($lock_status == 2){
+                    return '<span class="label bg-info">Return</span>';
+                }else if($lock_status == 3){
+                    return '<span class="label bg-danger">Rejected</span>';
+                }else if($lock_status == 4){
+                    return '<span class="label custom-label-warning">Approval Process</span>';
+                }
+                
             })
             ->addColumn("action", function ($data) use(
             $approve_and_Send_to_commercial,

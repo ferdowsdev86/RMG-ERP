@@ -546,7 +546,8 @@ class AttDataProcessRepository
                                 'hr_shift_code' => $hr_shift_code,
                                 'break_minute' => $break_minute,
                                 'shift_start' => $shift_start,
-                                'shift_end' => $shift_end
+                                'shift_end' => $shift_end,
+                                'night_flag' => $shift->hr_shift_night_flag
                             ]);
 
                             // 

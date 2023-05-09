@@ -85288,7 +85288,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var _this3 = this;
       Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
         roll.cutable_width = _this3.colors[_this3.color_index].width;
-        roll.inv_width = _this3.colors[_this3.color_index].width; // roll.act_width = this.colors[this.color_index].width;
+        roll.inv_width = _this3.colors[_this3.color_index].width;
+        // roll.act_width = this.colors[this.color_index].width;
       });
     },
     addTotalRoll: function addTotalRoll() {

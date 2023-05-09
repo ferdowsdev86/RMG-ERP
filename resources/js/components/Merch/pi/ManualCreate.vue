@@ -156,7 +156,7 @@
                                     <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
                                         <thead>
                                             <tr class="text-center sticky-top active">
-                                                <th style= " width:2% !important"> 
+                                                <th style= " width:2% !important" class="text-center" > 
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked($event)">
                                                             <label class="custom-control-label" :for="'itemAll'" ></label>
@@ -186,20 +186,20 @@
 
                                         <tbody class="xyz-body">
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
-                                                <td class="text-center">
+                                                <td class="text-center" :class="item.lc_contract_no ==''?'bg-warning':''">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'">
                                                         <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input :disabled="parseInt(item.depends_on) === 0 || item.lc_contract_no==''" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3 || item.lc_contract_no==''" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
+                                                            <input type="checkbox" :disabled="item.lc_contract_no==''" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked">
                                                             <label class="custom-control-label" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -361,7 +361,7 @@ export default {
     computed:{
         orderList()
         {
-            // let resultArray = this.chooseItem;
+            // let resultArray = this.chooseItem;//aa
             let resultArray = $.map(
                 this.chooseItem,
                 function (value, index) {

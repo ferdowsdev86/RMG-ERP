@@ -1183,7 +1183,7 @@
                                             </td>
                                             <td style="vertical-align: top !important;" class="pt-6" v-if="i === 0 && parseInt(item.mr_buyer_b_id) === 134" :rowspan="Object.values(item.po_info).length">
 
-                                                <p>OKAIDI S.A.</p>
+                                                <p>ENTREPOT CONTINENTAL LOGLEERS</p>
                                                 <p>LOG GRIMONPRE</p>
                                                 <p>FRANCE</p>
                                             </td>

@@ -88,3 +88,7 @@ Vue.component('export-elc', require('./../components/Commercial/export/elc/Index
 Vue.component('commercial-tracking-list', require('./../components/Commercial/import/tracking/index.vue').default);
 Vue.component('foc-entry-list', require('./../components/Commercial/import/foc_entry/index.vue').default);
 
+Vue.component('oracle-cash-incentive-entry', require('./../components/Commercial/CashIncentive/OracleCashIncentiveEntry.vue').default);
+Vue.component('oracle-cash-incentive', require('./../components/Commercial/CashIncentive/OracleCashIncentive.vue').default);
+Vue.component('oracle-cash-incentive-edit', require('./../components/Commercial/CashIncentive/OracleCashIncentiveEdit.vue').default);
+

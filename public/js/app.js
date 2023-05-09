@@ -24876,7 +24876,8 @@ __webpack_require__.r(__webpack_exports__);
       this.po_data[this.selected_po_index].net_weight = total_net_weight.toFixed(2);
       this.po_data[this.selected_po_index].net_net_weight = total_net_net_weight.toFixed(2);
     },
-    update: function update() {
+    update: function update(e) {
+      e.preventDefault();
       axios.put("/production/packing/entry/" + this.packing_no, {
         po_data: this.po_data
       }).then(function (response) {
@@ -24930,7 +24931,8 @@ __webpack_require__.r(__webpack_exports__);
       selected_po_index: null,
       previous_packing_qty_column: false,
       Po_Total_Qty: null,
-      Po_Packing_Qty: null
+      Po_Packing_Qty: null,
+      btn_disable: false
     };
   },
   props: ["data"],
@@ -25180,8 +25182,10 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.po_carton_info[this.selected_po_id].net_weight = total_net_weight.toFixed(2);
       this.inputField.po_carton_info[this.selected_po_id].net_net_weight = total_net_net_weight.toFixed(2);
     },
-    store: function store() {
+    store: function store(e) {
       try {
+        e.preventDefault();
+        this.btn_disable = true;
         axios.post("/production/packing/entry", {
           field: this.inputField.final_size_qty_and_carton_info
         }).then(function (response) {
@@ -147648,7 +147652,8 @@ var render = function render() {
   }, [_c("button", {
     staticClass: "btn btn-success",
     attrs: {
-      type: "button"
+      type: "button",
+      disabled: _vm.btn_disable
     },
     on: {
       click: _vm.store

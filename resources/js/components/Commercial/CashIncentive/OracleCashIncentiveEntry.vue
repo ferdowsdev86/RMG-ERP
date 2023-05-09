@@ -104,9 +104,8 @@
                                         <td class="text-center sticky-head">Buyer</td>
                                         <td class="text-center sticky-head">Bank</td>
                                         <td class="text-center sticky-head">Country</td>
-                                        <td class="text-center sticky-head">Port</td>
                                         <td class="text-center sticky-head">Rim Value</td>
-                                        <td class="text-center sticky-head">Freight Charge</td>
+                                        <td class="text-center sticky-head">Fread Charge</td>
                                         <td class="text-center sticky-head">Insurance Amount</td>
                                         <td class="text-center sticky-head">Net FOB Value</td>
                                         <td class="text-center sticky-head">Incentive Value</td>
@@ -125,22 +124,31 @@
                                             {{ i+1 }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.invoice_no }}
+                                            {{ invoice.invno }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.buyer_name }}
+                                            {{ invoice.byr }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.bank_name }}
+                                            {{ invoice.bnk }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.cnt_name }}
+                                            {{ invoice.dest }}
                                         </td>
-                                        <td class="text-center">
-                                            {{ invoice.port_name }}
+                                        <td class="text-right">
+                                            {{ invoice.rim_value }}
                                         </td>
-                                        <td class="text-right table-warning">
-                                            <input type="text" style="width:150px;" class="form-control text-right bg-white" :id="`rim_value_${i}`" v-model="invoice.rim_value" @keyup="calculate_incentive_value()">
+                                        <td class="text-right">
+                                            {{ invoice.actual_fread_amo }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.insurance_charge }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.net_fob_value }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.incentive_value }}
                                         </td>
 
                                         <td class="text-center">
@@ -165,12 +173,11 @@
                                                 <i class="fa fa-list"></i>
                                             </button>
                                         </td>
-                                        <td class="text-right font-weight-bold">Total Rim Value</td>
+                                        <td class="text-right font-weight-bold">Total</td>
                                         <td class="text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr  v-show="invoiceList.length > 0">
-                                        <td class="text-right font-weight-bold">Total Incentive Value</td>
+                                        <td class="text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
+                                        <td class="text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
+                                        <td class="text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
                                         <td class="text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
                                         <td></td>
                                     </tr>
@@ -344,6 +351,7 @@ export default {
                 total_rim_value:0,
                 total_fread_value:0,
                 total_insurance_value:0,
+                total_net_fob_value:0,
                 total_incentive_value:0,
                 invoices:[]
             },
@@ -431,6 +439,9 @@ export default {
                 this.fields.res_person = '';//Responsible Person
                 this.invoiceListDataModal = true;
                 this.fields.total_rim_value = 0;
+                this.fields.total_fread_value = 0;
+                this.fields.total_insurance_value = 0;
+                this.fields.total_net_fob_value = 0;
                 this.fields.total_incentive_value = 0;
                 try {
                     axios
@@ -514,16 +525,22 @@ export default {
             let total_rim_value = 0;
             let total_fread_value = 0;
             let total_insurance_value = 0;
+            let total_net_fob_value = 0;
             let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
                 total_rim_value += parseFloat(item.rim_value);
                 total_fread_value += parseFloat(item.actual_fread_amo);
                 total_insurance_value += parseFloat(item.insurance_charge);
-                let net_fob_value = parseFloat(item.rim_value - (item.actual_fread_amo + item.insurance_charge));
-                total_incentive_value += parseFloat(incentive_value);
+                item.net_fob_value = parseFloat(item.rim_value - (item.actual_fread_amo + item.insurance_charge));
+                item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                total_net_fob_value += parseFloat(item.net_fob_value);
+                total_incentive_value += parseFloat(item.incentive_value);
             });
             this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-            this.fields.total_incentive_value = parseFloat((total_rim_value) * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+            this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+            this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+            this.fields.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+            this.fields.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
         },
         save()
         {

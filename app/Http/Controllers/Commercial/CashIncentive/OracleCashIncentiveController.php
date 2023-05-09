@@ -38,21 +38,23 @@ class OracleCashIncentiveController extends Controller
             $data['invoices'] = [];
             $oracleDB = oracle_db();
             $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
-            ->select('a.*',DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
-            DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
-            DB::raw("null as incentive_value"))
+            ->select('a.*','a.ram as rim_value',DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+           DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+            DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
             ->where('a.fno',$file_id)
             ->whereNotNull('a.ram')
             ->when($incentive_type == 4,function($q){
                 $q->where('a.pct',4);
             })
+            ->orderBy('a.rdt','asc')
             ->get();
+            // dd($invoices);
             $first_invoice = collect($invoices)->sortBy('rdt')->first();
-            $from_date = new DateTime(date('Y-m-d',strtotime($first_invoice->rdt)));
+            $from_date = new DateTime($first_invoice->rdt);
             $to_date = new DateTime(date('Y-m-d'));
 
             $data['tenor_days'] = $from_date->diff($to_date)->days;
-
+// dd($first_invoice,$from_date,$to_date,$data['tenor_days']);
             if(!$invoices->isEmpty())
             {
                 $data['invoices'] = $invoices;

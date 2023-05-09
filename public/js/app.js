@@ -13144,6 +13144,7 @@ __webpack_require__.r(__webpack_exports__);
         total_rim_value: 0,
         total_fread_value: 0,
         total_insurance_value: 0,
+        total_net_fob_value: 0,
         total_incentive_value: 0,
         invoices: []
       },
@@ -13228,6 +13229,9 @@ __webpack_require__.r(__webpack_exports__);
 
         this.invoiceListDataModal = true;
         this.fields.total_rim_value = 0;
+        this.fields.total_fread_value = 0;
+        this.fields.total_insurance_value = 0;
+        this.fields.total_net_fob_value = 0;
         this.fields.total_incentive_value = 0;
 
         try {
@@ -13312,19 +13316,27 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     calculate_incentive_value: function calculate_incentive_value() {
+      var _this6 = this;
+
       var total_rim_value = 0;
       var total_fread_value = 0;
       var total_insurance_value = 0;
+      var total_net_fob_value = 0;
       var total_incentive_value = 0;
       Object.values(this.fields.invoices).forEach(function (item) {
         total_rim_value += parseFloat(item.rim_value);
         total_fread_value += parseFloat(item.actual_fread_amo);
         total_insurance_value += parseFloat(item.insurance_charge);
-        var net_fob_value = parseFloat(item.rim_value - (item.actual_fread_amo + item.insurance_charge));
-        total_incentive_value += parseFloat(incentive_value);
+        item.net_fob_value = parseFloat(item.rim_value - (item.actual_fread_amo + item.insurance_charge));
+        item.incentive_value = parseFloat(item.net_fob_value * (parseInt(_this6.fields.incentive_type) / 100)).toFixed(2);
+        total_net_fob_value += parseFloat(item.net_fob_value);
+        total_incentive_value += parseFloat(item.incentive_value);
       });
       this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-      this.fields.total_incentive_value = parseFloat(total_rim_value * (parseInt(this.fields.incentive_type) / 100)).toFixed(2);
+      this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+      this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+      this.fields.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+      this.fields.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
     },
     save: function save() {
       if (!this.fields.invoices.length) {
@@ -121297,45 +121309,23 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                        " + _vm._s(i + 1) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(invoice.invoice_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.invno) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(invoice.buyer_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.byr) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(invoice.bank_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.bnk) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(invoice.cnt_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(invoice.port_name) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-right table-warning"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: invoice.rim_value,
-        expression: "invoice.rim_value"
-      }],
-      staticClass: "form-control text-right bg-white",
-      staticStyle: {
-        width: "150px"
-      },
-      attrs: {
-        type: "text",
-        id: "rim_value_".concat(i)
-      },
-      domProps: {
-        value: invoice.rim_value
-      },
-      on: {
-        keyup: function keyup($event) {
-          return _vm.calculate_incentive_value();
-        },
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(invoice, "rim_value", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.dest) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.rim_value) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.actual_fread_amo) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.insurance_charge) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.net_fob_value) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_vm._v("\n                                        " + _vm._s(invoice.incentive_value) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("button", {
       staticClass: "btn btn-xs btn-danger",
@@ -121381,18 +121371,15 @@ var render = function render() {
     staticClass: "fa fa-list"
   })])]), _vm._v(" "), _c("td", {
     staticClass: "text-right font-weight-bold"
-  }, [_vm._v("Total Rim Value")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
     staticClass: "text-right font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.fields.total_rim_value > 0 ? _vm.fields.total_rim_value : ""))]), _vm._v(" "), _c("td")]), _vm._v(" "), _c("tr", {
-    directives: [{
-      name: "show",
-      rawName: "v-show",
-      value: _vm.invoiceList.length > 0,
-      expression: "invoiceList.length > 0"
-    }]
-  }, [_c("td", {
+  }, [_vm._v(_vm._s(_vm.fields.total_rim_value > 0 ? _vm.fields.total_rim_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "text-right font-weight-bold"
-  }, [_vm._v("Total Incentive Value")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.fields.total_fread_value > 0 ? _vm.fields.total_fread_value : ""))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_insurance_value > 0 ? _vm.fields.total_insurance_value : ""))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right font-weight-bold"
+  }, [_vm._v(_vm._s(_vm.fields.total_net_fob_value > 0 ? _vm.fields.total_net_fob_value : ""))]), _vm._v(" "), _c("td", {
     staticClass: "text-right font-weight-bold"
   }, [_vm._v(_vm._s(_vm.fields.total_incentive_value > 0 ? _vm.fields.total_incentive_value : ""))]), _vm._v(" "), _c("td")])], 2)])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12 text-right"
@@ -121712,11 +121699,9 @@ var staticRenderFns = [function () {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Country")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
-  }, [_vm._v("Port")]), _vm._v(" "), _c("td", {
-    staticClass: "text-center sticky-head"
   }, [_vm._v("Rim Value")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
-  }, [_vm._v("Freight Charge")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Fread Charge")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Insurance Amount")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"

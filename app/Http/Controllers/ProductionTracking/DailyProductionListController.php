@@ -34,7 +34,8 @@ class DailyProductionListController extends Controller
     {
         try {
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->get();
-            return view('production_tracking.daily-production-list.index', compact('data'));
+           // return view('production_tracking.daily-production-list.index', compact('data'));
+            return view('production.daily-production-list.index', compact('data'));
         } catch (\Exception $exception) {
 
             toastr()->error($exception->getMessage());
@@ -82,7 +83,7 @@ class DailyProductionListController extends Controller
         try {
             $dailyProductionExcelData = $this->services->getDailyProductionExcelData();
             $filterHeader = collect(json_decode(request()->filterHeader))->groupBy('text');
-//            return view('production_tracking.report.daily-production-report', compact('dailyProductionExcelData', 'filterHeader'));
+           //return view('production_tracking.report.daily-production-report', compact('dailyProductionExcelData', 'filterHeader'));
 
             if ($request->type == 'excel') {
                 return Excel::download(

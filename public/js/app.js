@@ -63904,7 +63904,7 @@ __webpack_require__.r(__webpack_exports__);
     orderList: function orderList() {
       var _this = this;
 
-      // let resultArray = this.chooseItem;
+      // let resultArray = this.chooseItem;//aa
       var resultArray = $.map(this.chooseItem, function (value, index) {
         return [value];
       });
@@ -245734,7 +245734,8 @@ var render = function render() {
     return _c("tr", {
       key: f
     }, [_c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      "class": item.lc_contract_no == "" ? "bg-warning" : ""
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" || item.item_name === "Drawcord" || item.item_name === "D-CORE" ? [item.item_name === "Thread" || item.item_name === "D-CORE" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
@@ -245746,7 +245747,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 0,
+        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -245794,7 +245795,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3 ? false : true,
+        disabled: (parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3) && item.lc_contract_no != "" ? false : true,
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -245842,6 +245843,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
+        disabled: item.lc_contract_no == "",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -262421,6 +262423,7 @@ var render = function render() {
   }, [_c("thead", [_c("tr", {
     staticClass: "text-center sticky-top active"
   }, [_c("th", {
+    staticClass: "text-center",
     staticStyle: {
       width: "2% !important"
     }
@@ -262550,7 +262553,8 @@ var render = function render() {
     return _c("tr", {
       key: f
     }, [_c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      "class": item.lc_contract_no == "" ? "bg-warning" : ""
     }, [item.item_name === "Thread" || item.item_name === "Zipper" || item.item_name === "Hidden Zipper" ? [item.item_name === "Thread" ? _c("div", {
       staticClass: "custom-control custom-checkbox custom-control-inline move-checkbox"
     }, [_c("input", {
@@ -262562,7 +262566,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) === 0,
+        disabled: parseInt(item.depends_on) === 0 || item.lc_contract_no == "",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -262608,7 +262612,7 @@ var render = function render() {
       }],
       staticClass: "custom-control-input",
       attrs: {
-        disabled: parseInt(item.depends_on) !== 3,
+        disabled: parseInt(item.depends_on) !== 3 || item.lc_contract_no == "",
         type: "checkbox",
         id: "item-" + item.id
       },
@@ -262655,6 +262659,7 @@ var render = function render() {
       staticClass: "custom-control-input",
       attrs: {
         type: "checkbox",
+        disabled: item.lc_contract_no == "",
         id: "item-" + item.id
       },
       domProps: {

@@ -178,6 +178,7 @@ class PackingController extends Controller
                         'total_net_weight' => $size_info['total_net_weight'] ?? null,
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
+                        'created_by' => auth()->user()->id,
                     ];
                 }
                 if (count($pr_po_packing) != 0) {
@@ -443,6 +444,7 @@ class PackingController extends Controller
                                 'net_net_weight' => $packing['net_net_weight'] ?? null,
                                 'total_weight' => $packing['total_weight'] ?? null,
                                 'total_net_weight' => $packing['total_net_weight'] ?? null,
+                                'updated_by' => auth()->user()->id,
                                 // 'export_child_po_info_id' => $export_child_po_info_id,
                                 // 'lock_status' => $lock_status,
                             ]

@@ -484,7 +484,14 @@ class PoService
                     $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "EA"));
                     $getCodeExp = array_filter(explode(' ', $getCodePregExp));
                     array_pop($getCodeExp);
-                    $getCodeSplic[0] = end($getCodeExp);
+                    // $getCodeSplic[0] = end($getCodeExp);
+                    $cntNaLa = end($getCodeExp);
+                    $cntNaLaExCo = explode(',', $cntNaLa);
+                    if(count($cntNaLaExCo) > 0){
+                        $getCodeSplic[0] = end($cntNaLaExCo);
+                    }else{
+                        $getCodeSplic[0] = $cntNaLa;
+                    }
                     array_pop($getCodeExp);
                 }
             }

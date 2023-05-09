@@ -89165,7 +89165,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       input_id_prefix: 'act-width'
     }, {
       column: 4,
-      input_id_prefix: 'sup-roll-no'
+      input_id_prefix: 'sup-roll'
     }, {
       column: 5,
       input_id_prefix: 'inv-yds'
@@ -89329,8 +89329,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       Object.values(this.colors[this.color_index].rolls).forEach(function (roll) {
         roll.cutable_width = _this3.colors[_this3.color_index].width;
-        roll.inv_width = _this3.colors[_this3.color_index].width;
-        roll.act_width = _this3.colors[_this3.color_index].width;
+        roll.inv_width = _this3.colors[_this3.color_index].width; // roll.act_width = this.colors[this.color_index].width;
       });
     },
     addTotalRoll: function addTotalRoll() {
@@ -89412,8 +89411,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 
       if (index < inputs.length) {
-        if (column == '4') {
-          inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+        if (column == '6') {
+          inputs[index + 6] ? inputs[index + 6].focus() : $.notify('No more roll are exist !', 'error');
         } else {
           var current_input = event.target.name;
           var current_input_prefix = current_input.split('_')[0];
@@ -328154,8 +328153,8 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "sup-roll-no_".concat(i),
-          name: "supRollNo".concat(color.clr_id, "_").concat(i)
+          id: "sup-roll_".concat(i),
+          name: "supRoll".concat(color.clr_id, "_").concat(i)
         },
         domProps: {
           value: roll.sup_roll_no

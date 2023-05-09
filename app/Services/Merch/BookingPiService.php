@@ -287,6 +287,7 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input->booking_master->booking_supplier_id,
                 "booking_master_id" => $input->booking_master->id,
                 "block_pi_id" => $input->block_pi_id ?? null,
+                "contract_id" => $input->contract_id ?? null,
                 "pi_status" => "Active",
                 'created_by' => auth()->id()])->all();
             // process pi master
@@ -503,6 +504,7 @@ class BookingPiService
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "block_pi_id" => $input->block_pi_id ?? null,
+                "contract_id" => $input->contract_id ?? null,
                 'updated_by' => auth()->id()])->all());;
             // process pi master
             $pi_master_id = $input->id;
@@ -652,6 +654,7 @@ class BookingPiService
                 "booking_sup_id" => $input->booking_master->booking_supplier_id,
                 "mr_supplier_sup_id" => $input->booking_master->mr_supplier_sup_id??$input->booking_master->booking_supplier_id,
                 "block_pi_id" => $input->block_pi_id ?? null,
+                "contract_id" => $input->contract_id ?? null,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
             $getUom = uom_by_id();
@@ -964,6 +967,7 @@ class BookingPiService
                 "ship_mode" => $input['ship_mode'],
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
                 "block_pi_id" => $input['block_pi_id'] ?? null,
+                "contract_id" => $input['contract_id'] ?? null,
                 'updated_by' => auth()->user()->id
             ]);
 

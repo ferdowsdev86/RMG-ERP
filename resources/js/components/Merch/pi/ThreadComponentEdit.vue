@@ -85,6 +85,14 @@
                     <label for="block_pi"> Block PI </label>
                 </div>
             </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="pidata.contract_id" :options="sales_contract"
+                        label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                    <label for="sales_contract"> Sales Contract </label>
+                </div>
+            </div>
         </div>
         <hr>
         <div class="mb-5" v-for="(orderDeta,index) in pidata.piDetails">
@@ -413,7 +421,8 @@ export default {
             attachments: "",
             final_total_pi_value: null,
             oldTaxValue: {},
-            block_pi:[]
+            block_pi:[],
+            sales_contract:[],
         }
     },
     created() {
@@ -431,9 +440,11 @@ export default {
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);
+                    this.sales_contract = Object.values(response.data.sales_contract);
                     this.on_load_select_block_pi();
                 } else {
                     this.block_pi = [];
+                    this.sales_contract = [];
                 }
             });
 
@@ -486,6 +497,10 @@ export default {
             }
             if (this.pidata.block_pi_id && this.pidata.block_remaining_value<0) {
                 $.notify("The Block Remaining Value can't less than Zero!", 'error');
+                flag = 1;
+            }
+            if (this.pidata.contract_id ==null) {
+                $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {

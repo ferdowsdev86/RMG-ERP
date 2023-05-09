@@ -256,6 +256,17 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/cash-incentive/percentage-list') }}"><i class="las la-folder-plus"></i>Cash Incentive List</a>
                 </li>
                 @endif
+
+                @if (auth()->user()->canany(['Cash Incentive Entry']))
+                <li class="{{ $segment3 == 'entry' ? 'active' : '' }}">
+                    <a href="{{ url('commercial/oracle-cash-incentive/entry') }}"><i class="las la-folder-plus"></i>Oracle Cash Incentive Entry</a>
+                </li>
+                @endif
+				@if (auth()->user()->canany(['Cash Incentive List']))
+                <li class="{{ $segment3 == 'percentage-list' ? 'active' : '' }}">
+                    <a href="{{ url('commercial/oracle-cash-incentive/percentage-list') }}"><i class="las la-folder-plus"></i>Oracle Cash Incentive List</a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif

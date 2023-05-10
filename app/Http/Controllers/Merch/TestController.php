@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Merch;
 
+use App\Http\Controllers\Controller;
+use App\Models\Merch\Reservation;
+use App\Packages\QueryExtra\QueryExtra;
 use DB;
 use Illuminate\Http\Request;
-use App\Models\Merch\Reservation;
-use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class TestController extends Controller
 {
     public function check()
     {
-        return $this->orderWiseItem();
+        return '';
+        // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
@@ -788,5 +790,86 @@ class TestController extends Controller
         // dd($data);
         return (new FastExcel(collect($data)))->download('Order month mismatch.xlsx');
         dd($getOrder);
+    }
+
+    public function piSalesContractUpdate($value='')
+    {
+        $data = DB::table("cm_pi_master as a")
+            ->select([
+                "a.id",
+                "a.pi_no",
+                "a.mr_supplier_sup_id",
+                "a.total_pi_qty",
+                "a.total_pi_value",
+                "a.pi_category",
+                "a.pi_date",
+                "a.status",
+                "a.btb_status",
+                'a.created_by',
+                'a.block_status',
+                'a.approval',
+                'a.block_remaining_value',
+                'a.contract_id'
+            ]);
+        $data = $data->whereNull('contract_id')->orderBy("a.id", "DESC")->take(1000)->get();
+        
+        $order_ids = DB::table("cm_pi_details")
+            ->select("order_id", "pi_id")
+            ->get();
+        $order_ids = collect($order_ids)
+            ->groupBy("pi_id", true)
+            ->map(function ($q) {
+                return collect($q)->first()->order_id;
+            });
+
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function ($q) {
+                return $q->pluck('id')->first();
+            });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id', 'c.id as contract_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+        $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function ($q) use ($file_info) {
+                $p = $q->first();
+                $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+        $update = [];
+        foreach ($data as $key => $value) {
+            $order_id = $order_ids[$value->id] ?? "";
+            $contract_id = isset($sales_contract[$order_id]->contract_id) ? $sales_contract[$order_id]->contract_id : '';
+            $p = [
+                'contract_id' => $contract_id,
+            ];
+            $update[] =
+            [
+                'data' => $p,
+                'keyval' => $value->id
+            ];
+        }
+        $chunked = array_chunk($update, 100);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('cm_pi_master')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+        dd($update, $data, $sales_contract);
+
     }
 }

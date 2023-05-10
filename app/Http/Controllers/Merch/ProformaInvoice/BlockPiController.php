@@ -385,8 +385,9 @@ class BlockPiController extends Controller
 
             $data['contract_id'] = null;
             if(isset($first_order_id) && $first_order_id != null){
-                $sales_contract_order = DB::table('cm_sales_contract_order')->whereIn('cm_sales_contract_id', $data['sales_contract']->pluck('id'))->where('mr_order_entry_order_id', $first_order_id)->get();
-                $data['contract_id'] = $sales_contract_order->last()->cm_sales_contract_id ?? null;
+                $sales_contract_order = DB::table('mr_order_entry')->where('order_id', $first_order_id)->first();
+                // $sales_contract_order = DB::table('cm_sales_contract_order')->whereIn('cm_sales_contract_id', $data['sales_contract']->pluck('id'))->where('mr_order_entry_order_id', $first_order_id)->get();
+                $data['contract_id'] = $sales_contract_order->sales_contract_id ?? null;
             }
             $data['type'] = 'success';
             return $data;

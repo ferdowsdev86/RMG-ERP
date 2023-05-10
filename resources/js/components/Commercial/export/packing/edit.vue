@@ -795,7 +795,8 @@ export default {
             this.po_data[this.selected_po_index].net_net_weight =
                 total_net_net_weight.toFixed(2);
         },
-        update() {
+        update(e) {
+            e.preventDefault();
             axios
                 .put("/production/packing/entry/" + this.packing_no, {
                     po_data: this.po_data,

@@ -182,6 +182,21 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('form_gha1/{id}', 'CashIncentiveController@form_gha1');
     Route::get('form_one_percent_kha/{id}', 'CashIncentiveController@form_one_percent_kha');
 });
+
+Route::group(['prefix' => 'commercial/oracle-cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {
+    Route::get('entry', 'OracleCashIncentiveController@create');
+    Route::post('store', 'OracleCashIncentiveController@store');
+    Route::get('show/{id}', 'OracleCashIncentiveController@show');
+    Route::get('edit/{id}', 'OracleCashIncentiveController@edit');
+    Route::post('update', 'OracleCashIncentiveController@update');
+    Route::get('invoice-list/{file_id}/{incentive_type}', 'OracleCashIncentiveController@invoice_list');
+    Route::get('percentage-list', 'OracleCashIncentiveController@incentive_percentage_list');
+    Route::get('percentage-list-data', 'OracleCashIncentiveController@incentive_percentage_list_data');
+    Route::get('form_kha/{id}', 'OracleCashIncentiveController@form_kha');
+    Route::get('form_gha/{id}', 'OracleCashIncentiveController@form_gha');
+    Route::get('form_gha1/{id}', 'OracleCashIncentiveController@form_gha1');
+    Route::get('form_one_percent_kha/{id}', 'OracleCashIncentiveController@form_one_percent_kha');
+});
 /*-------shipment status--------*/
 
 /*----------- Asset Data Entry Routes -------------------*/

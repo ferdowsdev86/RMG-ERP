@@ -207,7 +207,7 @@
                 ">
                     <div class="col p-0">
                         <div class="form-group text-center pull-right">
-                            <button type="button" class="btn btn-success" @click="store">
+                            <button type="button" :disabled="btn_disable" class="btn btn-success" @click="store">
                                 Save
                             </button>
                         </div>
@@ -671,6 +671,7 @@ export default {
             previous_packing_qty_column: false,
             Po_Total_Qty: null,
             Po_Packing_Qty: null,
+            btn_disable: false,
         };
     },
 
@@ -997,8 +998,10 @@ export default {
             this.inputField.po_carton_info[this.selected_po_id].net_net_weight =
                 total_net_net_weight.toFixed(2);
         },
-        store() {
+        store(e) {
             try {
+                e.preventDefault();
+                this.btn_disable = true;
                 axios
                     .post("/production/packing/entry", {
                         field: this.inputField.final_size_qty_and_carton_info,

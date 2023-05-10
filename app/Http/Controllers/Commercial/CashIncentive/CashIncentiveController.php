@@ -66,7 +66,7 @@ class CashIncentiveController extends Controller
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
         }
-        
+
 
         return response()->json($data);
     }
@@ -120,7 +120,7 @@ class CashIncentiveController extends Controller
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
     }
 
@@ -261,7 +261,7 @@ class CashIncentiveController extends Controller
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
-        
+
         return response()->json($data);
     }
 
@@ -462,7 +462,7 @@ class CashIncentiveController extends Controller
         $ci_master->pi_value = collect($pi_child_list)->sum('pi_value');
         $ci_master->total_foreign_lc = count($ci_master->pi_group) > 0 ?  collect($ci_master->pi_group['Foreign'])->count() : 0;
         $ci_master->total_local_lc = count($ci_master->pi_group) > 0 ?  collect($ci_master->pi_group['Local'])->count() : 0;
-        
+
         return response()->json($ci_master);
     }
 
@@ -479,7 +479,7 @@ class CashIncentiveController extends Controller
         return response()->json($ci_master);
     }
 
-    
+
     //1% Form Kha
     public function form_one_percent_kha(int $id)
     {

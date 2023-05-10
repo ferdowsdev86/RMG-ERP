@@ -63,19 +63,54 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Variation</th>
                 </tr>
             </thead>
-            @php $totalInSummary = 0; $totalOutSummary = 0; $totalShortQtySummary = 0; $totalTillTodayInSummary = 0; $totalTillTodayOutSummary = 0; $totalVariationSummary = 0; @endphp @foreach ($dailyProductionStatusData as $key1 =>
-            $floorData)
+            @php
+             $totalInSummary = 0;
+             $totalOutSummary = 0;
+             $totalShortQtySummary = 0;
+             $totalTillTodayInSummary = 0;
+             $totalTillTodayOutSummary = 0; 
+             $totalVariationSummary = 0;
+            @endphp 
+            @foreach ($dailyProductionStatusData as $key1 =>$floorData)
             <tbody>
-                @php $additonalColumn = count($floorData); $sum_row = 0; $in_qty = 0; $out_qty = 0; $variation= 0; $short_qty = 0; $total_in_qty = 0; $total_out_qty= 0; foreach($floorData as $key=>$value) { $sum_row += $value->row_count;
-                $in_qty += $value->in_qty; $out_qty += $value->out_qty; $variation += $value->variation; $short_qty += $value->short_qty; $total_in_qty += $value->total_in_qty; $total_out_qty += $value->total_out_qty; } $floor_row_count =
-                $sum_row+$additonalColumn; $totalInSummary += $in_qty; $totalOutSummary += $out_qty; $totalShortQtySummary += $short_qty; $totalTillTodayInSummary +=$total_in_qty; $totalTillTodayOutSummary += $total_out_qty;
-                $totalVariationSummary += $variation; @endphp @foreach($floorData as $key2 => $lineData) @php $firstLoopForFloor = $loop->first; @endphp 
+                @php
+                 $additonalColumn = count($floorData); 
+                 $sum_row = 0; 
+                 $in_qty = 0; 
+                 $out_qty = 0;
+                 $variation= 0;
+                 $short_qty = 0;
+                 $total_in_qty = 0; 
+                 $total_out_qty= 0; 
+                 foreach($floorData as $key=>$value) 
+                 { 
+                    $sum_row += $value->row_count;
+                    $in_qty += $value->in_qty;
+                    $out_qty += $value->out_qty;
+                    $variation += $value->variation; 
+                    $short_qty += $value->short_qty; 
+                    $total_in_qty += $value->total_in_qty; 
+                    $total_out_qty += $value->total_out_qty; 
+                 } 
+                 $floor_row_count =$sum_row+$additonalColumn;
+                 $totalInSummary += $in_qty; 
+                 $totalOutSummary += $out_qty;
+                 $totalShortQtySummary += $short_qty;
+                 $totalTillTodayInSummary +=$total_in_qty; 
+                 $totalTillTodayOutSummary += $total_out_qty;
+                 $totalVariationSummary += $variation; 
+                 @endphp
+                 @foreach($floorData as $key2 => $lineData) 
+                 @php 
+                 $firstLoopForFloor = $loop->first;
+                 @endphp 
               
                 @foreach($lineData->value as $key3 => $styleData)
                 <tr>
                     @if($firstLoopForFloor && $key3==0)
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" rowspan="{{$floor_row_count}}">{{$lineData->floor_name}}</td>
-                    @endif @if($key3==0)
+                    @endif 
+                    @if($key3==0)
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{$lineData->row_count+1}}">{{$lineData->line_name}}</td>
                     @endif @if($key3==0)
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{$lineData->row_count}}">Running</td>

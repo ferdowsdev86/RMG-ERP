@@ -1,0 +1,301 @@
+<template>
+    <div>
+        <div class="iq-card iq-accordion-block accordion-active">
+            <div class="active-mat clearfix">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col pb-0">
+                            <span class="header-title">Sewing WIP Report</span>
+                        </div>
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select
+                                    v-model="fields.unit_id"
+                                    label="hr_unit_short_name"
+                                    :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_id"
+                                    @input="getFloors"
+                                    :filterable="false"
+                                    :options="attributes.units"
+                                    id="unit"
+                                    placeholder="Type to search unit ..."
+                                >
+                                </v-select>
+                                <label for="unit"> Unit</label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select required v-model="fields.floor_id" :options="floors" label="hr_floor_name" :reduce="floor=>floor.hr_floor_id" id="unit_floor" placeholder="Type to search unit floor ...">
+                                    <template slot="no-options">
+                                        Type to search unit floor ...
+                                    </template>
+                                </v-select>
+                                <label for="unit_floor">Unit Floors <span class="text-danger">*</span></label>
+                            </div>
+                        </div>
+
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                                <label for="incentive-date">Production Date</label>
+                            </div>
+                        </div>
+                        <div class="col pb-0">
+                            <div class="form-group text-center pull-right">
+                                <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="accordion-details">
+                <div class="panel">
+                    <div class="panel-body">
+                        <div v-if="fields.unit_id === null || fields.floor_id === null">
+                            <h4 v-if="fields.unit_id === null" class="text-center text-red">Please Select Unit</h4>
+                            <h4 v-if="fields.floor_id === null" class="text-center text-red">Please Select Floor</h4>
+                        </div>
+                        <div v-else>
+                            <div v-if="loading" class="animationLoading" id="report">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                                <div id="seven"></div>
+                            </div>
+                            <div v-else class="">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div class="col-sm-3" style="width: 25%; float: left;">
+                                            <a :href="urldata" target="_blank" class="btn btn-xs btn-success hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-6" style="width: 50%; float: left;">
+                                            <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} ({{ headerData.floor_name}}) <br/></h4>
+                                            <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
+                                                Daily Sewing Line Input Output Status <br />
+                                                Date : {{ headerData.production_date }}
+                                            </h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br />
+                                <div class="cost_making">
+                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                                        <thead>
+                                            <tr>
+                                                <th style="vertical-align: middle;" width="6%">Line</th>
+                                                <th style="vertical-align: middle;" width="6%">Buyer</th>
+                                                <th style="vertical-align: middle;" width="6%">Style</th>
+                                                <th style="vertical-align: middle;" width="6%">PO NO</th>
+                                                <th style="vertical-align: middle;" width="6%">Color</th>
+                                                <th style="vertical-align: middle;" width="6%">OR/Qty</th>
+                                                <th style="vertical-align: middle;" width="6%">D/INPUT</th>
+                                                <th style="vertical-align: middle;" width="6%">T/INPUT</th>
+                                                <th style="vertical-align: middle;" width="6%">D/OUTPUT</th>
+                                                <th style="vertical-align: middle;" width="6%">T/OUTPUT</th>
+                                                <th style="vertical-align: middle;" width="6%">WIP</th>
+                                            </tr>
+                                        </thead>
+                                        <template v-for="(floorData, key) in tableData">
+                                            <tbody>
+                                                <template v-for="(lineData, key2) in floorData">
+                                                    <template v-for="(styleData, key3) in lineData.value">
+                                                        <tr>
+                                                            <td v-if=" key3==0" :rowspan="parseInt(lineData.row_count)" style="vertical-align: middle;">{{lineData.line_name}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.b_shortname }}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.stl_no}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.po_no }}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.clr_name}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.clr_qty}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.in_qty }}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.totalInQty}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.out_qty }}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.totalOutQty}}</td>
+                                                            <td style="vertical-align: middle;">{{styleData.variation}}</td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;" :colspan="6"><b>Total</b></td>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"> <b>{{lineData.in_qty}}</b></td>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_in_qty}}</b></td>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.out_qty}}</b></td>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_out_qty}}</b></td>
+                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.variation}}</b></td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td style="vertical-align: middle; background-color: #ffffff;" :colspan="11"></td>
+                                                 
+                                                </tr>
+                                                <tr>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color:blue;" :colspan="6"><b>{{ headerData.floor_name}} GRAND TOTAL</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"> <b>{{totalInSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayInSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalOutSummary }}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayOutSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalVariationSummary}}</b></td>
+                                                </tr>
+                                            </tbody>
+                                        </template>
+                                       
+                                    </table>
+                                </div>
+                                <hr />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    export default {
+        name: "SewingWIPReport",
+        props: ["attributes"],
+        data() {
+            return {
+                url: window.location.origin,
+                loading: false,
+                po_loading: false,
+                fields: {
+                    unit_id: null,
+                    production_date: "",
+                    floor_id: null,
+                },
+                tableData: [],
+                headerData: [],
+                floors: [],
+                urldata: "",
+                floorWiseTotalVariationSum: 0,
+                totalVariationSummary: 0,
+                totalInSummary: 0,
+                totalOutSummary: 0,
+                totalTillTodayInSummary: 0,
+                totalTillTodayOutSummary: 0,
+                totalShortQtySummary: 0,
+            };
+        },
+        computed: {},
+        created() {
+            this.fields.production_date = this.attributes.current_date;
+        },
+        methods: {
+            filter() {
+                const query = $.param(this.fields);
+                if (this.fields.unit_id === null) {
+                    $.notify("Please Select Unit", "error");
+                }
+                else if (this.fields.floor_id === null) 
+                {
+                    $.notify("Please Select Floor", "error");
+                } 
+                 else {
+                    this.loading = true;
+
+                    axios
+                        .post(this.url + "/production-tracking/sewing_wip_report", this.fields)
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.tableData = response.data.value;
+                                this.headerData = response.data.heading;
+                                (this.totalVariationSummary = 0),
+                                    (this.totalInSummary = 0),
+                                    (this.totalOutSummary = 0),
+                                    (this.totalTillTodayInSummary = 0),
+                                    (this.totalTillTodayOutSummary = 0),
+                                    (this.totalShortQtySummary = 0),
+                                    console.log(this.tableData);
+                                this.floorWiseTotalDataCalculation(this.tableData)
+                                this.loading = false;
+                                this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
+                            } else {
+                                $.notify(response.data.message, response.data.type);
+                            }
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        });
+                }
+            },
+            getFloors() {
+                let unit_id = this.fields.unit_id;
+                this.floors = [];
+                if (unit_id !== null) {
+                    axios
+                        .get(this.url + "/production-tracking/floors?unit_id=" + unit_id)
+                        .then((response) => {
+                            this.floors = response.data;
+                        })
+                        .catch((err) => {
+                            console.error(err);
+                        });
+                }
+            },
+
+            floorWiseTotalDataCalculation(tableData)
+            {
+                Object.values(tableData[this.fields.floor_id]).forEach((item) => 
+                {
+                      this.totalInSummary = this.totalInSummary + item.in_qty;
+                      this.totalOutSummary = this.totalOutSummary + item.out_qty;
+                      this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
+                      this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
+                      this.totalVariationSummary = this.totalVariationSummary + item.variation;
+                });
+
+            },
+        },
+    };
+</script>
+<style scoped>
+    .add-new-line {
+        padding-top: 4px !important;
+    }
+    .prod-relative {
+        position: relative;
+    }
+    .prod-relative button {
+        position: absolute;
+        left: -8px;
+        top: 7px;
+        color: #089bab;
+        cursor: pointer;
+    }
+
+    .table-quick thead tr th {
+        position: sticky;
+        top: 0;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+    }
+    .auto_fixed_sec {
+        position: sticky;
+        top: 45px;
+        box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+        color: #000;
+        background: #f9f9f9;
+        z-index: 1;
+        border-bottom: 1px solid #ccc;
+    }
+    .cost_making {
+        height: calc(100vh - 305px);
+        overflow: auto;
+    }
+    th {
+        white-space: nowrap !important;
+    }
+    td {
+        white-space: nowrap !important;
+    }
+</style>

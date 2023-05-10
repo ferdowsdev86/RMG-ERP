@@ -1,7 +1,89 @@
 @php
+    $color_wise_item =1;
+    $item_clr_art_price_wise_pi = $piDetails;
+    collect($item_clr_art_price_wise_pi)->map(function($q) use($color, $buyer_id){
+        $q->price = $q->price != '' ? $q->price :$q->greige_unit_price;
+        $q->qty = $q->qty != '' ? $q->qty :$q->pi_qty;
+        $q->pi_value = $q->pi_value != '' ? $q->pi_value :$q->greige_pi_value;
+        if ($buyer_id == 47){
+            $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
+        }else{
+            $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
+            if(isset($color[$q->clr_id])){
+                $q->pi_clr_name = isset($color[$q->clr_id]->clr_addt_name) && $color[$q->clr_id]->clr_addt_name != '' ? $color[$q->clr_id]->clr_addt_name : $color[$q->clr_id]->clr_name;
+            }
+        }
+
+        return $q;
+    });
+    $item_clr_art_price_wise_pi = $item_clr_art_price_wise_pi->groupBy(['mr_cat_item_id', 'pi_clr_name', 'art_id', 'price']);
+@endphp
+<div class="row fs-10">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
+            <tr class="text-center">
+                <th width="2%">SL</th>
+                <th width="4%">Item</th>
+                <th width="6%">Article</th>
+                <th width="6%">Description</th>
+                <th width="4%">Color Code</th>
+                <th width="4%">Pi Price</th>
+                <th width="4%">PI qty @if (isset($uom[$pi_uom_id]->measurement_name))
+                    <br>(in {{$uom[$pi_uom_id]->measurement_name}})
+                    @endif
+                </th>
+                <th width="4%">Pi Value</th>
+
+            </tr>
+            @foreach ($item_clr_art_price_wise_pi as $clr_art_price_wise_pi )
+                @foreach ($clr_art_price_wise_pi as $art_price_wise_pi )
+                    @foreach ($art_price_wise_pi as $price_wise_pi )
+                        @foreach ($price_wise_pi as $final_parse_pi )
+                            <tr class="text-center">
+                                <td>{{ $color_wise_item++ }}</td>
+                                <td>{{ $final_parse_pi->first()->item_name ?? '' }}</td>
+                                <td>
+                                    @if (isset($article[$final_parse_pi->first()->art_id]->art_name))
+                                        {{ $article[$final_parse_pi->first()->art_id]->art_name }}
+                                        {{ $article[$final_parse_pi->first()->art_id]->composition }} <br>
+                                        {{ $article[$final_parse_pi->first()->art_id]->construction }} <br>
+                                    @endif
+                                </td>
+                                <td>{{ $final_parse_pi->first()->desc ?? '' }}</td>
+                                <td>{{ $final_parse_pi->first()->pi_clr_name ?? '' }}</td>
+                                <td>{{ $final_parse_pi->first()->price ?? '' }}</td>
+                                <td>{{ $final_parse_pi->sum('qty') ?? '' }}</td>
+                                <td>{{ $final_parse_pi->sum('pi_value') ?? '' }}</td>
+                                
+                            </tr>
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endforeach
+
+            <tr class="font-bold text-center">
+                <td colspan="6" class="text-right">Total
+                </td>
+
+                <td>{{$pIMaster->first()->total_pi_qty??''}}</td>
+                <td>{{isset($pIMaster->first()->total_pi_value)? number_format($pIMaster->first()->total_pi_value
+                    ,2):''}}</td>
+
+            </tr>
+
+        </table>
+    </div>
+</div>
+
+@php
 $i =1;
 @endphp
 <div class="row fs-10">
+    <div class="col-sm-12 table-responsive">
+        <table class="table my-0 py-0" style="width: 100%;">
+            <tr><td style="border: none;"><b>(ORDER DETAILS) : </b></td></tr>
+        </table>
+    </div>
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
@@ -13,7 +95,7 @@ $i =1;
                 
                 <th width="4%">Item</th>
                 <th width="6%">Article</th>
-                
+                <th width="6%">Description</th>                
                 <th width="4%">Width</th>
                 <th width="4%">Color Code</th>
                 <th width="4%">PI qty @if (isset($uom[$pi_uom_id]->measurement_name))
@@ -37,9 +119,15 @@ $i =1;
                             
                             
                             <td>{{ $pi->item_name??''}}</td>
-                            <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
+                            <td>
+                                @if (isset($article[$pi->art_id]->art_name))
+                                    {{ $article[$pi->art_id]->art_name }}
+                                    {{ $article[$pi->art_id]->composition }} <br>
+                                    {{ $article[$pi->art_id]->construction }} <br>
+                                @endif
+                            </td>
                             
-                            
+                            <td>{{ $pi->desc ?? ''}}</td>                            
                             
                             
                             <td>@if ($pi->greige_size != '')
@@ -104,7 +192,7 @@ $i =1;
         @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="6" class="text-right">Total
+                <td colspan="7" class="text-right">Total
                 </td>
                
                     <td>{{$pIMaster->first()->total_pi_qty??''}}</td>

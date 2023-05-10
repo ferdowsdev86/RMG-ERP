@@ -85,6 +85,14 @@
                     <label for="block_pi"> Block PI </label>
                 </div>
             </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
+                        label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                    <label for="sales_contract"> Sales Contract </label>
+                </div>
+            </div>
         </div>
         <hr>
         <div class="mb-5" v-for="(singleBom,bomIndex) in singleBoms">
@@ -443,7 +451,9 @@ export default {
             totalGarmentQty: 0,
             final_total_pi_value: null,
             oldTaxValue: {},
-            block_pi:[]
+            block_pi:[],
+            sales_contract:[],
+            contract_id: null,
         }
     },
     created() {
@@ -452,14 +462,18 @@ export default {
         this.onLoadTotalCalculation();
         axios.get("/merch/get_block_pi/", {
                 params: {
-                  buyer_id: this.booking_master.mr_buyer_b_id
+                  buyer_id: this.booking_master.mr_buyer_b_id,
+                  booking_id: this.booking_master.mr_booking_id
                 }   
             })
             .then((response) => {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);
+                    this.sales_contract = Object.values(response.data.sales_contract);
+                    this.contract_id = response.data.contract_id;
                 } else {
                     this.block_pi = [];
+                    this.sales_contract = [];
                 }
             });
     },
@@ -482,6 +496,7 @@ export default {
         },
         submitForm() {
             let flag = 0;
+            this.inputs.contract_id = this.contract_id;
             if (this.inputs.block_pi_id && this.inputs.block_remaining_value<0) {
                 $.notify("The Block Remaining Value can't less than Zero!", 'error');
                 flag = 1;
@@ -500,6 +515,10 @@ export default {
             }
             if (!this.inputs.ship_mode) {
                 $.notify("The pi ship mode is required!", 'error');
+                flag = 1;
+            }
+            if (this.inputs.contract_id ==null) {
+                $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {

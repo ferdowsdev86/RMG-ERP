@@ -2429,17 +2429,18 @@ class InitialInventoryController extends Controller
             $chunk = collect($rolls)->chunk(20);
             foreach ($chunk as $key => $n) {
                 foreach (collect($n)->toArray() as $rollInfo) {
-                    $rollInfo = collect($rollInfo)->merge(['cutable_witdh' => $rollInfo['cutable_width'],'reference_clr_id'=>$rollInfo['clr_id']])->except(['cutable_width','gi_id','clr_id'])->all();
+                    $rollInfo = collect($rollInfo)->merge(['cutable_witdh' => $rollInfo['cutable_width'],'reference_clr_id'=>$rollInfo['clr_id']])->except(['cutable_width','gi_id','clr_id','id'])->all();
                     $rollMonthYear = date('ym');
                     $maxUniqueNumber = (int)(InspectionFabric::query()
                         ->where('roll_no_year_month', $rollMonthYear)
                         ->max('roll_no_unique')) + 1;
+
                     $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
                     $rollInfo['roll_no'] = $newRollNo;
                     $rollInfo['roll_no_year_month'] = $rollMonthYear;
                     $rollInfo['roll_no_unique'] = $maxUniqueNumber;
                     $rollInfo['inspection_id'] = $inspection_master->id;
-                    $result = InspectionFabric::query()->create($rollInfo);
+                    $result = InspectionFabric::create($rollInfo);
                     if($result)
                     {
                         $counter++;

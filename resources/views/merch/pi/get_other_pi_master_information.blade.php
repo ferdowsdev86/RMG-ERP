@@ -79,6 +79,13 @@
                         <td colspan="3">{{ $item_name }}</td>
                     </tr>
                 @endif
+                <tr>
+                    <td><b></b></td>
+                    <td></td>
+                    <td><b>HS CODE</b></td>
+                    <td>{{ $pIMaster->first()->hs_code }}</td>
+                    
+                </tr>
         </table>
     </div>
 </div>

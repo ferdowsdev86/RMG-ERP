@@ -2354,6 +2354,7 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
             ->where("a.pi_id", $pi_id);
+            
 
         // if ($booking_type == 'order_costing') {
         //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')

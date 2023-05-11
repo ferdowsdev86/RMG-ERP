@@ -356,7 +356,7 @@ class OrderPoBookingController extends Controller
                         ) .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-eye icon-action"></i> Booking View</a>';
                 }
-                if ($data->status == 0 && ($userId == $data->created_by || $superAdmin)) {
+                if ($data->status == 0 && ($userId == $data->created_by || $superAdmin || $delete_booking)) {
                     $return .= '<a class="dropdown-item btn btn-md popover-text btn-dropdown-icon data-toggle="tooltip" id="delete_booking_$data->mr_booking_id" title="Delete Booking" data-booking_no="$data->mr_booking_id" onClick="rollBackBooking('.$data->mr_booking_id.')"><i class="ace-icon fa fa-trash-o icon-color-delete bigger-120"></i>  Booking Delete</a>';
                 }else{
                     $return .= '<a class="dropdown-item btn btn-md popover-text btn-dropdown-icon disabled-color" disabled data-toggle="tooltip" id="delete_booking_$data->mr_booking_id" title="Delete Booking" data-booking_no="$data->mr_booking_id"><i class="ace-icon fa fa-trash-o icon-color-delete bigger-120"></i>  Booking Delete</a>';

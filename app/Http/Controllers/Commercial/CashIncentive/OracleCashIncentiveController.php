@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Commercial\CashIncentive;
 
-use DateTime;
+use DateTime,Excel;
 use Illuminate\Http\Request;
 use App\Models\Commercial\CmFile;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
 use App\Models\Commercial\ExportMaster;
+use App\Exports\Commercial\IncentiveExport;
 use App\Models\Commercial\CashIncentiveChild;
 use App\Models\Commercial\CashIncentiveMaster;
+use App\Models\Commercial\OracleCashIncentiveChild;
+use App\Models\Commercial\OracleCashIncentiveMaster;
 
 class OracleCashIncentiveController extends Controller
 {
@@ -36,10 +39,15 @@ class OracleCashIncentiveController extends Controller
         $data['type'] = 'error';
         try {
             $data['invoices'] = [];
+            // $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child ')
+            // ->where('cash_incentive_master_id',$data->id)
+            // ->orderBy('id','asc')
+            // ->get();
+
             $oracleDB = oracle_db();
             $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
-            ->select('a.*','a.ram as rim_value',DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
-           DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+            ->select('a.*','a.ram as rim_value',DB::raw("CONCAT(SUBSTR(a.fno,3),'a.invno') as invno"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+            DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
             DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
             ->where('a.fno',$file_id)
             ->whereNotNull('a.ram')
@@ -48,13 +56,13 @@ class OracleCashIncentiveController extends Controller
             })
             ->orderBy('a.rdt','asc')
             ->get();
-            // dd($invoices);
-            $first_invoice = collect($invoices)->sortBy('rdt')->first();
+            $first_invoice = $oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno',$file_id)
+            ->whereNotNull('ram')->orderBy('rdt','asc')->first();
             $from_date = new DateTime($first_invoice->rdt);
             $to_date = new DateTime(date('Y-m-d'));
 
             $data['tenor_days'] = $from_date->diff($to_date)->days;
-// dd($first_invoice,$from_date,$to_date,$data['tenor_days']);
+
             if(!$invoices->isEmpty())
             {
                 $data['invoices'] = $invoices;
@@ -76,11 +84,31 @@ class OracleCashIncentiveController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $ci_master = CashIncentiveMaster::create([
+            $buyers = ['LVI'=>'LEVIS',
+            'HNM' => 'H&M',
+            'GST' => 'G-STAR',
+            'TEN' => 'TOPTEN',
+            'SMR' => 'SANMAR',
+            'JGO' => 'JAAGO',
+            'NXT' => 'Next'];
+            $buyer_code = isset($buyers[$request->invoices[0]['byr']]) ? $buyers[$request->invoices[0]['byr']] : $request->invoices[0]['byr'];
+            $buyer_id = DB::table('mr_buyer')->where('b_shortname',$buyer_code)->value('b_id');
+
+            $salesContracts = collect($request->invoices)->pluck('elcno')->unique()->all();
+            $sales_contracts = [];
+            foreach ($salesContracts as $key => $value) {
+                $sales_contracts[] = DB::table('cm_sales_contract')->where('lc_contract_no',$value)->value('id');
+            }
+
+
+            $ci_master = OracleCashIncentiveMaster::create([
                 "code" => $request->code,
                 "incentive_type" => $request->incentive_type,
-                "file_id" => $request->file_id,
+                "file_id" => DB::table('cm_file')->where('file_no',$request->file_no)->value('id'),
                 "unit_id" => $request->unit_id,
+                "buyer_id" => $buyer_id,
+                "bank" => $request->invoices[0]['bnk'],
+                "sales_contracts" => implode(',',collect($sales_contracts)->filter()->values()->all()),
                 "bs_dt" => $request->bs_dt,
                 "rcv_amount_bdt" => $request->rcv_amount_bdt,
                 "bcr_dt" => $request->bcr_dt,
@@ -89,25 +117,24 @@ class OracleCashIncentiveController extends Controller
                 "ac_dt" => $request->ac_dt,
                 "res_person" => $request->res_person,
                 "total_rim_value" => $request->total_rim_value,
+                "total_rim_value" => $request->total_rim_value,
+                "total_rim_value" => $request->total_rim_value,
+                "total_rim_value" => $request->total_rim_value,
                 "total_incentive_value" => $request->total_incentive_value,
+                "total_fread_amount" => $request->total_fread_value,
+                "total_insurance_amount" => $request->total_insurance_value,
+                "total_net_fob_amount" => $request->total_net_fob_value,
                 "created_by" => auth()->user()->id
             ]);
-
             if($ci_master)
             {
                 $invoices = [];
                 foreach ($request->invoices as $key => $value) {
-                    $invoices[] = collect($value)->only(['rim_value'])->merge(['cash_incentive_master_id'=>$ci_master->id,'export_master_id'=>$value['invoice_id']])->all();
+                    $invoices[] = collect($value)->only(['rim_value'])->merge(['cash_incentive_master_id'=>$ci_master->id,'invoice_no'=>$value['invno']])->all();
                 }
                 if(count($invoices) > 0)
                 {
-                    CashIncentiveChild::insert($invoices);
-                    if($request->incentive_type == 1)
-                    {
-                        ExportMaster::whereIn('id',collect($invoices)->pluck('export_master_id')->all())->update(['incentive_1' => 1]);
-                    }elseif ($request->incentive_type == 4) {
-                        ExportMaster::whereIn('id',collect($invoices)->pluck('export_master_id')->all())->update(['incentive_4' => 1]);
-                    }
+                    OracleCashIncentiveChild::insert($invoices);
                 }
 
                 $data['type'] = 'success';
@@ -130,10 +157,11 @@ class OracleCashIncentiveController extends Controller
     }
     public function incentive_percentage_list_data(Request $request)
     {
-        $query = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        $query = DB::table('mbmcomm.oracle_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('hr_unit as u','cim.unit_id','u.hr_unit_id')
-        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name');
+        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name','b.b_shortname');
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -291,64 +319,40 @@ class OracleCashIncentiveController extends Controller
     }
 
     //4% Form Kha
-    public function form_kha(int $id)
+    public function report_data(int $id)
     {
-        $ci_master = CashIncentiveMaster::ci_master($id);
-        $ci_master->rim_value_total = number_format($ci_master->total_rim_value,2,'.',',');
-        $ci_master->incentive_value_total = number_format($ci_master->total_incentive_value,2,'.',',');
-        $invoices = CashIncentiveMaster::invoice_list($id);
-        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',collect($invoices)->first()->mr_buyer_b_id)->orderBy('id','asc')->first();
-        $ci_master->buyer_code = collect($invoices)->first()->b_shortname;
-        $ci_master->buyer_name = collect($invoices)->first()->buyer_name;
-        $ci_master->buyer_address = $buyer_address ? str_replace('<br>',' ',$buyer_address->address) : '';
-        $ci_master->bank_name = collect($invoices)->first()->bank_name;
-        $ci_master->bank_short_code = collect($invoices)->first()->bank_short_code;
-        $ci_master->bank_address = collect($invoices)->first()->bank_address;
+        $ci_master = OracleCashIncentiveMaster::ci_master($id);
 
-        $sales_contracts = collect($invoices)->groupBy('cm_sales_contract_id')->map(function($lc,$key){
-            $sc = (object)[];
-            $sc->sc_id = $key;
-            $sc->contract_no = collect($lc)->first()->lc_contract_no;
-            $sc->contract_date = collect($lc)->first()->lc_contract_date;
-            $sc->currency_symbol = collect($lc)->first()->currency_symbol;
-            $sc->value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->sc_id)->sum('contract_value');
-            $sc->text = $sc->contract_no.' DATED '.$sc->contract_date.' FOR '.($sc->currency_symbol ? $sc->currency_symbol : '$').number_format($sc->value,2,'.',',');
-            return $sc;
-        })->filter()->values()->all();
-        $ci_master->currency_symbol = collect($sales_contracts)->first()->currency_symbol;
-        $ci_master->sales_contracts = count($sales_contracts) > 2 ? rtrim(implode(', ',collect($sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($sales_contracts)->pluck('text')->all()),'&');
-        $ci_master->code = $ci_master->file_no.'/'.$ci_master->buyer_code.'/'.$ci_master->bank_short_code;
-        $ci_master->invoice_qty = collect($invoices)->sum('total_invoice_qty');
-        $ci_master->total_invoice_value = collect($invoices)->sum('total_invoice_value');
-        $ci_master->total_rim_value = collect($invoices)->sum('rim_value');
+        $invoices = OracleCashIncentiveMaster::invoice_list($ci_master);
+
         $ci_master->invoices = $invoices;
 
-        $po_list = DB::table('mbmcomm.export_child_po_info')
-                    ->select('id','mr_purchase_order_id','mr_order_entry_order_id','fabric_description')
-                    ->whereIn('export_master_id',collect($invoices)->pluck('export_id')->all())
-                    ->orderBy('export_master_id','asc')
-                    ->get();
-        $ci_master->fabric_description = rtrim(implode(', ',collect($po_list)->pluck('fabric_description')->unique()->all()),',');
         $pi_child_list = DB::table('cm_pi_details as pid')
         ->leftJoin('cm_pi_master as pim','pid.pi_id','pim.id')
-        ->leftJoin('mbmcomm.btb_child_pi as impi','pim.id','impi.cm_pi_master_id')
-        ->leftJoin('mbmcomm.btb_master as e','impi.btb_master_id','e.id')
-        ->leftJoin('mr_supplier as s','pid.mr_supplier_sup_id','s.sup_id')
+        ->join('mbmcomm.btb_child_pi as impi','pim.id','impi.cm_pi_master_id')
+        ->join('mbmcomm.btb_master as e','impi.btb_master_id','e.id')
+        ->leftJoin('mr_supplier as s','e.mr_supplier_id','s.sup_id')
         ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
         ->leftJoin('mr_cat_item_uom as iu','i.id','iu.mr_cat_item_id')
         ->leftJoin('uom','iu.uom_id','uom.id')
-        ->whereIn('pid.order_id',collect($po_list)->pluck('mr_order_entry_order_id')->unique()->all())
-        ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'i.item_name','uom.measurement_short_name as uom','s.sup_name','e.lc_status','e.lc_currency')
+        ->where('e.file_id',$ci_master->file_id)
+        ->whereIn('pim.contract_id',$ci_master->sales_contract_ids)
+        ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
+        'i.item_name','uom.measurement_name as uom','s.sup_id','s.sup_name','e.lc_status','e.lc_currency',
+        DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
         ->orderBy('e.lc_status','desc')
-        ->orderBy('pid.id','asc')
+        ->orderBy('e.id','asc')
         ->get();
 
-        $supplier_ids = collect($pi_child_list)->pluck('mr_supplier_sup_id')->unique()->all();
+
+        $supplier_ids = collect($pi_child_list)->pluck('sup_id')->unique()->all();
 
         $supplier_addresses = DB::table('mr_supplier_address as sa')
         ->select('sa.*','c.cnt_name')
         ->leftJoin('mr_country as c','sa.country_id','c.cnt_id')
         ->whereIn('mr_supplier_id',$supplier_ids)
+        ->orderBy('id','asc')
         ->get();
 
         $ci_master->btb_group = collect($pi_child_list)->groupBy('lc_status')->map(function($pim) use ($supplier_addresses){
@@ -356,217 +360,94 @@ class OracleCashIncentiveController extends Controller
             $pi_master = collect($pim)->groupBy('lc_number')->map(function($pic) use ($supplier_addresses){
                 $pi_child = (object)[];
                 $pi_child_array = [];
-                foreach ($pic as $key => $value) {
-                    $pi_child_array[] = $value->item_name.' : '.$value->pi_qty.' '.$value->uom;
+
+                $items = collect($pic)->groupBy('mr_cat_item_mcat_id')->map(function($q,$key){
+                    if($key == 1)
+                    {
+                            return (object)[
+                                'name' => 'Fab',
+                                'qty'  => collect($q)->sum('pi_qty'),
+                                'uom' => 'Y/M'
+                            ];
+                    }else{
+                        return collect($q)->groupBy('item_name')->map(function($u){
+                            return (object)[
+                                'name' => collect($u)->first()->item_name,
+                                'qty'  => collect($u)->sum('pi_qty'),
+                                'uom' => collect($u)->first()->uom
+                            ];
+                        })->values();
+                    }
+                })->values();
+
+                foreach ($items as $key => $value) {
+
+                    if(collect($pic)->first()->mr_cat_item_mcat_id == 1)
+                    {
+                        $pi_child_array[] = $value->name.' : '.$value->qty.' '.$value->uom;
+                    }else{
+                        foreach ($value as $item) {
+                            $pi_child_array[] = $item->name.' : '.$item->qty.' '.$item->uom;
+                        }
+                    }
+                    // dd($value);
+
                 }
-                $pi_child->items = rtrim(implode(', ',$pi_child_array),',');
-                $pi_child->supplier_id = collect($pic)->first()->mr_supplier_sup_id;
+
+                $pi_child->items = implode(', ',$pi_child_array);
+                $pi_child->item_type = collect($pic)->first()->item;
+                $pi_child->supplier_id = collect($pic)->first()->sup_id;
                 $pi_child->supplier_name = collect($pic)->first()->sup_name;
                 $pi_child->lc_number = collect($pic)->first()->lc_number;
                 $pi_child->lc_date = collect($pic)->first()->lc_date;
-                $pi_child->lc_value = number_format(collect($pic)->sum('pi_value'),2,'.',',');
+                $pi_child->lc_value = number_format(collect($pic)->first()->total_amend_amount,2,'.','');
                 $address = collect($supplier_addresses)->where('mr_supplier_id',$pi_child->supplier_id);
-                $pi_child->supplier_address = count($address) > 0 ? $address->first()->address : '';
+                $supplier_address = count($address) > 0 ? $address->first()->address : '';
+                $pi_child->supplier_address = in_array($supplier_address,['N/A','NA','n/a','tba']) ? '' : $supplier_address;
                 return $pi_child;
             })->values();
             return $pi_master;
         });
 
-        $ci_master->pi_child_list = $pi_child_list;
-        $ci_master->pi_value = collect($pi_child_list)->sum('pi_value');
-        $ci_master->total_foreign_lc = count($ci_master->btb_group) > 0 ?  collect($ci_master->btb_group['Foreign'])->count() : 0;
-        $ci_master->total_local_lc = count($ci_master->btb_group) > 0 ?  collect($ci_master->btb_group['Local'])->count() : 0;
+
+        $ci_master->local_import_qty = number_format(collect($pi_child_list)->where('lc_status','Local')->sum('pi_qty'),2,'.',',');
+        $ci_master->foreign_import_qty = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('pi_qty'),2,'.',',');
+        $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status','Local')->sum('total_amend_amount'),2,'.',',');
+        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('total_amend_amount'),2,'.',',');
+
+        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('total_amend_amount'),2,'.',',');
+
+        $ci_master->export_qty = collect($invoices)->sum('qty_pcs');
+        $ci_master->total_invoice_value = number_format(collect($invoices)->sum('value'),2,'.',',');
+        $ci_master->total_rim_value = number_format(collect($invoices)->sum('ram'),2,'.',',');
+        $ci_master->total_fread_value = number_format(collect($invoices)->sum('actual_fread_amo'),2,'.',',');
+        $ci_master->total_insurance_value = number_format(collect($invoices)->sum('insurance_charge'),2,'.',',');
+        $ci_master->total_net_fob_value = number_format(collect($invoices)->sum('net_fob'),2,'.',',');
+        $ci_master->total_incentive_value = number_format(collect($invoices)->sum('incentive_value'),2,'.',',');
+
+        $ci_master->garment_description = rtrim(implode(', ',collect($invoices)->pluck('gdes')->unique()->all()),', ');
+        // $ci_master->total_foreign_lc = count($pi_child_list) > 0 ?  collect($pi_child_list)->where('lc_status','Foreign')->count() : 0;
+        // $ci_master->total_local_lc = count($pi_child_list) > 0 ?  collect($pi_child_list)->where('lc_status','Local')->count() : 0;
         // dd($ci_master);
         return response()->json($ci_master);
     }
 
-    //4% form Gha
-    public function form_gha(int $id)
+    public function download_excel(Request $request)
     {
-        $ci_master = CashIncentiveMaster::ci_master($id);
-
-        $invoices = CashIncentiveMaster::invoice_list($id);
-        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',collect($invoices)->first()->mr_buyer_b_id)->orderBy('id','asc')->first();
-        $ci_master->buyer_code = collect($invoices)->first()->b_shortname;
-        $ci_master->buyer_name = collect($invoices)->first()->buyer_name;
-        $ci_master->buyer_address = $buyer_address ? str_replace('<br>',' ',$buyer_address->address) : '';
-        $ci_master->bank_name = collect($invoices)->first()->bank_name;
-        $ci_master->bank_short_code = collect($invoices)->first()->bank_short_code;
-        $ci_master->bank_address = collect($invoices)->first()->bank_address;
-
-        $sales_contracts = collect($invoices)->groupBy('cm_sales_contract_id')->map(function($lc,$key){
-            $sc = (object)[];
-            $sc->sc_id = $key;
-            $sc->contract_no = collect($lc)->first()->lc_contract_no;
-            $sc->contract_date = collect($lc)->first()->lc_contract_date;
-            $sc->currency_symbol = collect($lc)->first()->currency_symbol;
-            $sc->value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->sc_id)->sum('contract_value');
-            $sc->text = $sc->contract_no.' DATED '.$sc->contract_date.' FOR '.($sc->currency_symbol ? $sc->currency_symbol : '$').number_format($sc->value,2,'.',',');
-            return $sc;
-        })->filter()->values()->all();
-        $ci_master->currency_symbol = collect($sales_contracts)->first()->currency_symbol;
-        $ci_master->sales_contracts = count($sales_contracts) > 2 ? rtrim(implode(', ',collect($sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($sales_contracts)->pluck('text')->all()),'&');
-        $ci_master->code = $ci_master->file_no.'/'.$ci_master->buyer_code.'/'.$ci_master->bank_short_code;
-        $ci_master->invoice_qty = collect($invoices)->sum('total_invoice_qty');
-        $ci_master->total_invoice_value = collect($invoices)->sum('total_invoice_value');
-        $ci_master->total_rim_value = collect($invoices)->sum('rim_value');
-        $ci_master->invoices = $invoices;
-
-        $po_list = DB::table('mbmcomm.export_child_po_info')
-                    ->select('id','mr_purchase_order_id','mr_order_entry_order_id','fabric_description')
-                    ->whereIn('export_master_id',collect($invoices)->pluck('export_id')->all())
-                    ->orderBy('export_master_id','asc')
-                    ->get();
-        $ci_master->fabric_description = rtrim(implode(', ',collect($po_list)->pluck('fabric_description')->unique()->all()),',');
-        $pi_child_list = DB::table('cm_pi_details as pid')
-        ->leftJoin('cm_pi_master as pim','pid.pi_id','pim.id')
-        ->leftJoin('mbmcomm.btb_child_pi as impi','pim.id','impi.cm_pi_master_id')
-        ->leftJoin('mbmcomm.btb_master as e','impi.btb_master_id','e.id')
-        ->leftJoin('mr_supplier as s','pid.mr_supplier_sup_id','s.sup_id')
-        ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
-        ->leftJoin('mr_cat_item_uom as iu','i.id','iu.mr_cat_item_id')
-        ->leftJoin('uom','iu.uom_id','uom.id')
-        ->whereIn('pid.order_id',collect($po_list)->pluck('mr_order_entry_order_id')->unique()->all())
-        ->select('pid.*','i.item_name','uom.measurement_short_name as uom','s.sup_name','e.lc_status')
-        ->orderBy('e.lc_status','desc')
-        ->orderBy('pid.id','asc')
-        ->get();
-
-        $supplier_ids = collect($pi_child_list)->pluck('mr_supplier_sup_id')->unique()->all();
-
-        $supplier_addresses = DB::table('mr_supplier_address as sa')
-        ->select('sa.*','c.cnt_name')
-        ->leftJoin('mr_country as c','sa.country_id','c.cnt_id')
-        ->whereIn('mr_supplier_id',$supplier_ids)
-        ->get();
-
-        $ci_master->pi_group = collect($pi_child_list)->groupBy('lc_status')->map(function($pim) use ($supplier_addresses){
-            $pi_master = (object)[];
-            $pi_master = collect($pim)->groupBy('pi_id')->map(function($pic) use ($supplier_addresses){
-                $pi_child = (object)[];
-                $pi_child_array = [];
-                foreach ($pic as $key => $value) {
-                    $pi_child_array[] = $value->item_name.' : '.$value->pi_qty.' '.$value->uom;
-                }
-                $pi_child->items = $pi_child_array;
-                $pi_child->supplier_id = collect($pic)->first()->mr_supplier_sup_id;
-                $pi_child->supplier_name = collect($pic)->first()->sup_name;
-                $address = collect($supplier_addresses)->where('mr_supplier_id',$pi_child->supplier_id);
-                $pi_child->supplier_address = count($address) > 0 ? $address->first()->address : '';
-                return $pi_child;
-            })->values();
-            return $pi_master;
-        });
-        // dd($ci_master->pi_group);
-        $ci_master->pi_child_list = $pi_child_list;
-        $ci_master->pi_value = collect($pi_child_list)->sum('pi_value');
-        $ci_master->total_foreign_lc = count($ci_master->pi_group) > 0 ?  collect($ci_master->pi_group['Foreign'])->count() : 0;
-        $ci_master->total_local_lc = count($ci_master->pi_group) > 0 ?  collect($ci_master->pi_group['Local'])->count() : 0;
-
-        return response()->json($ci_master);
-    }
-
-    //4% Gha1
-    public function form_gha1(int $id)
-    {
-        $ci_master = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        $data = DB::table('mbmcomm.oracle_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('hr_unit as u','cim.unit_id','u.hr_unit_id')
-        ->select('cim.*','f.file_no','u.hr_unit_name as unit_name','u.hr_unit_address as unit_address')
-        ->where('cim.id',$id)
+        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+        ->select('cim.*','f.file_no','u.hr_unit_name as unit_name','u.hr_unit_address as unit_address','b.b_shortname')
+        ->where('cim.id',$request->id)
         ->first();
-        $ci_master->total_rim_value = number_format($ci_master->total_rim_value,2,'.',',');
-        return response()->json($ci_master);
-    }
 
+        $invoices = OracleCashIncentiveMaster::invoice_list($data);
 
-    //1% Form Kha
-    public function form_one_percent_kha(int $id)
-    {
-        $ci_master = CashIncentiveMaster::ci_master($id);
-        $ci_master->rim_value_total = number_format($ci_master->total_rim_value,2,'.',',');
-        $ci_master->incentive_value_total = number_format($ci_master->total_incentive_value,2,'.',',');
-        $invoices = CashIncentiveMaster::invoice_list($id);
-        $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',collect($invoices)->first()->mr_buyer_b_id)->orderBy('id','asc')->first();
-        $ci_master->buyer_code = collect($invoices)->first()->b_shortname;
-        $ci_master->buyer_name = collect($invoices)->first()->buyer_name;
-        $ci_master->buyer_address = $buyer_address ? str_replace('<br>',' ',$buyer_address->address) : '';
-        $ci_master->bank_name = collect($invoices)->first()->bank_name;
-        $ci_master->bank_short_code = collect($invoices)->first()->bank_short_code;
-        $ci_master->bank_address = collect($invoices)->first()->bank_address;
+        $result['invoices'] = $invoices;
+        $result['type'] = $request->type;
 
-        $sales_contracts = collect($invoices)->groupBy('cm_sales_contract_id')->map(function($lc,$key){
-            $sc = (object)[];
-            $sc->sc_id = $key;
-            $sc->contract_no = collect($lc)->first()->lc_contract_no;
-            $sc->contract_date = collect($lc)->first()->lc_contract_date;
-            $sc->currency_symbol = collect($lc)->first()->currency_symbol;
-            $sc->value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$sc->sc_id)->sum('contract_value');
-            $sc->text = $sc->contract_no.' DATED '.$sc->contract_date.' FOR '.($sc->currency_symbol ? $sc->currency_symbol : '$').number_format($sc->value,2,'.',',');
-            return $sc;
-        })->filter()->values()->all();
-        $ci_master->currency_symbol = collect($sales_contracts)->first()->currency_symbol;
-        $ci_master->sales_contracts = count($sales_contracts) > 2 ? rtrim(implode(', ',collect($sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($sales_contracts)->pluck('text')->all()),'&');
-        $ci_master->code = $ci_master->file_no.'/'.$ci_master->buyer_code.'/'.$ci_master->bank_short_code;
-        $ci_master->invoice_qty = collect($invoices)->sum('total_invoice_qty');
-        $ci_master->total_invoice_value = collect($invoices)->sum('total_invoice_value');
-        $ci_master->total_rim_value = collect($invoices)->sum('rim_value');
-        $ci_master->invoices = $invoices;
-
-        $po_list = DB::table('mbmcomm.export_child_po_info')
-                    ->select('id','mr_purchase_order_id','mr_order_entry_order_id','fabric_description')
-                    ->whereIn('export_master_id',collect($invoices)->pluck('export_id')->all())
-                    ->orderBy('export_master_id','asc')
-                    ->get();
-        $ci_master->fabric_description = rtrim(implode(', ',collect($po_list)->pluck('fabric_description')->unique()->all()),',');
-        $pi_child_list = DB::table('cm_pi_details as pid')
-        ->leftJoin('cm_pi_master as pim','pid.pi_id','pim.id')
-        ->leftJoin('mbmcomm.btb_child_pi as impi','pim.id','impi.cm_pi_master_id')
-        ->leftJoin('mbmcomm.btb_master as e','impi.btb_master_id','e.id')
-        ->leftJoin('mr_supplier as s','pid.mr_supplier_sup_id','s.sup_id')
-        ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
-        ->leftJoin('mr_cat_item_uom as iu','i.id','iu.mr_cat_item_id')
-        ->leftJoin('uom','iu.uom_id','uom.id')
-        ->whereIn('pid.order_id',collect($po_list)->pluck('mr_order_entry_order_id')->unique()->all())
-        ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'i.item_name','uom.measurement_short_name as uom','s.sup_name','e.lc_status','e.lc_currency')
-        ->orderBy('e.lc_status','desc')
-        ->orderBy('pid.id','asc')
-        ->get();
-
-        $supplier_ids = collect($pi_child_list)->pluck('mr_supplier_sup_id')->unique()->all();
-
-        $supplier_addresses = DB::table('mr_supplier_address as sa')
-        ->select('sa.*','c.cnt_name')
-        ->leftJoin('mr_country as c','sa.country_id','c.cnt_id')
-        ->whereIn('mr_supplier_id',$supplier_ids)
-        ->get();
-
-        $ci_master->btb_group = collect($pi_child_list)->groupBy('lc_status')->map(function($pim) use ($supplier_addresses){
-            $pi_master = (object)[];
-            $pi_master = collect($pim)->groupBy('lc_number')->map(function($pic) use ($supplier_addresses){
-                $pi_child = (object)[];
-                $pi_child_array = [];
-                foreach ($pic as $key => $value) {
-                    $pi_child_array[] = $value->item_name.' : '.$value->pi_qty.' '.$value->uom;
-                }
-                $pi_child->items = rtrim(implode(', ',$pi_child_array),',');
-                $pi_child->supplier_id = collect($pic)->first()->mr_supplier_sup_id;
-                $pi_child->supplier_name = collect($pic)->first()->sup_name;
-                $pi_child->lc_number = collect($pic)->first()->lc_number;
-                $pi_child->lc_date = collect($pic)->first()->lc_date;
-                $pi_child->lc_value = number_format(collect($pic)->sum('pi_value'),2,'.',',');
-                $address = collect($supplier_addresses)->where('mr_supplier_id',$pi_child->supplier_id);
-                $pi_child->supplier_address = count($address) > 0 ? $address->first()->address : '';
-                return $pi_child;
-            })->values();
-            return $pi_master;
-        });
-
-        $ci_master->pi_child_list = $pi_child_list;
-        $ci_master->pi_value = collect($pi_child_list)->sum('pi_value');
-        $ci_master->total_foreign_lc = count($ci_master->btb_group) > 0 ?  collect($ci_master->btb_group['Foreign'])->count() : 0;
-        $ci_master->total_local_lc = count($ci_master->btb_group) > 0 ?  collect($ci_master->btb_group['Local'])->count() : 0;
-        // dd($ci_master);
-        return response()->json($ci_master);
+        $filename = $data->file_no.'-'.($request->type == 1 ? 'destinations' : 'invoices').'.xlsx';
+        return Excel::download(new IncentiveExport($result), $filename);
     }
 }

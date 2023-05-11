@@ -270,7 +270,7 @@ class ProformaInvoiceController extends Controller
                             <center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
 
                             </a>";
-                    
+
                 }
                 if ($view_pi) {
                     $action_buttons .= "<a href=" .
@@ -350,7 +350,7 @@ class ProformaInvoiceController extends Controller
                         $piEClass = "";
                         $piEDisble = "";
                     }
-                    
+
                 }
                 if ($edit_pi) {
                     $urlPi = url("merch/pi-edit/$data->id");
@@ -1762,9 +1762,13 @@ class ProformaInvoiceController extends Controller
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
+        // $greige_order_qty = collect($piDetails)
+        //     ->unique("order_code")
+        //     ->sum("greige_order_qty");
+
         $greige_order_qty = collect($piDetails)
             ->unique("order_code")
-            ->sum("greige_order_qty");
+            ->sum("garments_qty");
 
         $reportType = $data["reportType"];
         // dd($reportType);
@@ -2386,7 +2390,7 @@ class ProformaInvoiceController extends Controller
             "c.stl_no",
             "c.stl_year",
             "c.mr_brand_br_id",
-            "f.item_name",
+            "f.item_name","a.garments_qty"
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {

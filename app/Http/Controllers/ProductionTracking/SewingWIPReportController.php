@@ -248,7 +248,7 @@ class SewingWIPReportController extends Controller
                $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
              
                $p->totalAllocatedTarget = $target->target_qty;
-               $p->variation = $p->totalOutQty-$p->totalInQty;
+               $p->variation = $p->totalInQty-$p->totalOutQty;
                
                 return $p;
             });
@@ -413,7 +413,7 @@ class SewingWIPReportController extends Controller
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
                $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
                $p->totalAllocatedTarget = $target->target_qty;
-               $p->variation = $p->totalOutQty-$p->totalInQty;
+               $p->variation = $p->totalInQty-$p->totalOutQty;
                
                 return $p;
             });

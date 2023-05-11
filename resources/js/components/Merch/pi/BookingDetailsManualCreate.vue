@@ -457,9 +457,8 @@
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             setTimeout(() => this.summaryChangeData(), 500);
-            this.summaryCalChange();
-            axios
-                .get("/merch/get_block_pi/", {
+            
+            axios.get("/merch/get_block_pi/", {
                     params: {
                       buyer_id: this.fields.buyer_id
                     }   
@@ -473,6 +472,7 @@
                         this.sales_contract = [];
                     }
                 });
+            this.summaryCalChange();
         },
         methods:{
             select_block_pi() {
@@ -498,7 +498,9 @@
                 let totalVa = 0;
                 let totalQty = 0;
                 let garmentQty = 0;
+                let contract_id = '';
                 $.each(this.getdata, function(index, details){
+                    contract_id = details.sales_contract_id;
                     $.each(details.orderDetails, function(index1, orderDeta) {
                         if(parseInt(orderDeta.orderBom.depends_on) > 0){
                             totalVa += parseFloat(orderDeta.total_book_value);
@@ -514,6 +516,7 @@
                 this.cal_summary.qty = parseFloat(totalQty);
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
+                this.contract_id = contract_id;
                 this.select_block_pi();
             },
             changeGarmentQty(key, items, req, itemSum){

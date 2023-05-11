@@ -75,13 +75,21 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
-                        <div class="col-md-7 d-flex">
+                        <div class="col-md-4 d-flex">
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="allCheckedReset">
                             <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
                         </div>
-                        <div class="col-md-5 d-flex justify-content-end">
+                        <div class="col-4 p-0 text-center">
+                            <ul class="color-bar1 m-0 p-0">
+                                <li><span class="color-label bg-warning"></span><span class="lib-label"> Sales Contract Missing </span></li>
+                                <li><span class="color-label bg-dark"></span><span class="lib-label"> Depends On Issue </span></li>
+                                
+                            </ul>
+                             
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
                             <div class="icon-input">
                                 <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
                                 <i class="fa fa-search"></i>
@@ -181,12 +189,12 @@
                                                 <th class="vertical-align" style= " width:6% !important">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Depends On</th>
-                                                <th class="vertical-align" style= " width:6% !important">Unit Consumption</th>
+                                                <th class="vertical-align" style= " width:6% !important">Unit Cons.</th>
                                                 <th class="vertical-align" style= " width:6% !important">UOM</th>
                                                 <th class="vertical-align" style= " width:6% !important">Garment Qty</th>
                                                 <th class="vertical-align" style= " width:6% !important">Required Qty</th>
-                                                <th class="vertical-align" style= " width:6% !important">Order Type</th>
                                                 <th class="vertical-align" style= " width:6% !important">Sales Contract</th>
+                                                <th class="vertical-align" style= " width:6% !important">Order Type</th>
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Unit Price</th>
 
@@ -240,8 +248,8 @@
                                                 <td> {{ item.uom }}</td>
                                                 <td> {{ item.garments_qty }} </td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                                <td> {{ item.order_type_data}}</td>
                                                 <td> {{ item.lc_contract_no}}</td>
+                                                <td> {{ item.order_type_data}}</td>
                                                 <td> {{ item.precost_unit_price }}</td>
 
                                             </tr>
@@ -1311,6 +1319,16 @@
     }
 </script>
 <style scoped>
+    .color-bar1 li {
+        display: inline-block;
+        vertical-align: middle;
+        width: auto;
+        height: 20px;
+        font-size: 14px;
+    }
+    .badge-dark, .bg-dark {
+        background: linear-gradient(to right,#aaa 0,#aaa 100%);
+    }
     .has-float-text p {
         top: 10px;
     }

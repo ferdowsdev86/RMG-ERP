@@ -783,6 +783,7 @@ class ManualPIController extends Controller
                                 'bk_value'=> $bookingdetail['total_booking_value'],
                                 'pi_value'=> $bookingdetail['total_booking_value'],
                                 'garments_qty'=>$bookingdetail['garments_qty'],
+                                'description' => $request->description,
                             ]);
 
                             if($bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper'){
@@ -1110,7 +1111,8 @@ class ManualPIController extends Controller
                                 'bk_unit_price'=> $bookingdetail->booking_unit_price,
                                 'bk_value'=> $bookingdetail->total_booking_value,
                                 'pi_value'=> $bookingdetail->total_booking_value,
-                                'garments_qty' => $bookingdetail->garments_qty
+                                'garments_qty' => $bookingdetail->garments_qty,
+                                'description' => $item_description
                             ]);
                             
                             if($bookingdetail->booking_type == 'po_costing')

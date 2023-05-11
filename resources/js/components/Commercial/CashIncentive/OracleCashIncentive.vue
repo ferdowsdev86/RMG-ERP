@@ -4,7 +4,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <a href="/commercial/cash-incentive/entry" class="btn btn-primary btn-sm"><i class="las la-plus-circle"></i> Apply New</a>
+                    <a href="/commercial/oracle-cash-incentive/entry" class="btn btn-primary btn-sm"><i class="las la-plus-circle"></i> Apply New</a>
                 </div>
                 <v-app>
                         <v-main>
@@ -134,42 +134,46 @@
                                                             </a>
                                                             <div class="dropdown-menu">
 
-                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     :href="`/commercial/cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a>
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                                </a>
-                                                                <template v-if="parseInt(item.incentive_type) == 4">
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Kha</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormKha1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Kha1</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormGha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Gha</span>
-                                                                    </a>
-                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewFormGha1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Form Gha1</span>
-                                                                    </a>
-                                                                </template>
+                                                                </a> -->
                                                                 <template v-if="parseInt(item.incentive_type) == 1">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewAdditional1(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1%</span>
+                                                                        @click="viewFormKaaOnePrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 1%</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewAdditional1SecondPart(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Second Part</span>
+                                                                        @click="viewFormKaaOnePrcnt2p(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 1% 2P</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewAdditional1Kha(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Kha</span>
+                                                                        @click="viewFormKhaOnePrcnt(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha 1%</span>
                                                                     </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                        @click="viewAdditional1Kha2p(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">Additional 1% Kha 2p</span>
+                                                                        @click="viewFormKhaOnePrcnt2p(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Kha 1% 2P</span>
                                                                     </a>
-
                                                                 </template>
-
+                                                                <template v-if="parseInt(item.incentive_type) == 4">
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaFourPrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 4%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormKaaFourPrcnt2p(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 4% 2P</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGhaFourPrcnt(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha 4%</span>
+                                                                    </a>
+                                                                    <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewFormGhaFourPrcnt2p(item)"><i class="text-warning fa fa-file-o bigger-120"></i> <span class="text-black">Form Gha 4% 2P</span>
+                                                                    </a>
+                                                                </template>
+                                                                <a :href="`/commercial/oracle-cash-incentive/download-excel?id=${item.id}&&type=1`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Destination</span>
+                                                                </a>
+                                                                <a :href="`/commercial/oracle-cash-incentive/download-excel?id=${item.id}&&type=2`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Invoices</span>
+                                                                </a>
 
                                                             </div>
                                                         </div>
@@ -296,34 +300,58 @@
             </div>
         </div>
 
-         <FormKhaModal v-if="viewFormKhaModal" :item="viewData" @hideModal="viewFormKhaModal = false" />
-         <FormKha1Modal v-if="viewFormKha1Modal" :item="viewData" @hideModal="viewFormKha1Modal = false" />
-         <FormGhaModal v-if="viewFormGhaModal" :item="viewData" @hideModal="viewFormGhaModal = false" />
-         <FormGha1Modal v-if="viewFormGha1Modal" :item="viewData" @hideModal="viewFormGha1Modal = false" />
+         <OracleFormKaaFourPercentModal v-if="viewOracleFormKaaFourPercentModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercentModal = false" />
+         <OracleFormKaaFourPercent2pModal v-if="viewOracleFormKaaFourPercent2pModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercent2pModal = false" />
+         <OracleFormGhaFourPercentModal v-if="viewOracleFormGhaFourPercentModal" :item="viewData" @hideModal="viewOracleFormGhaFourPercentModal = false" />
+         <OracleFormGhaFourPercent2pModal v-if="viewOracleFormGhaFourPercent2pModal" :item="viewData" @hideModal="viewOracleFormGhaFourPercent2pModal = false" />
 
-         <FormOnePercentKhaModal v-if="viewFormOnePercentKhaModal" :item="viewData" @hideModal="viewFormOnePercentKhaModal = false" />
+         <OracleFormKaaOnePercentModal v-if="viewOracleFormKaaOnePercentModal" :item="viewData" @hideModal="viewOracleFormKaaOnePercentModal = false" />
+         <OracleFormKaaOnePercent2pModal v-if="viewOracleFormKaaOnePercent2pModal" :item="viewData" @hideModal="viewOracleFormKaaOnePercent2pModal = false" />
+         <OracleFormKhaOnePercentModal v-if="viewOracleFormKhaOnePercentModal" :item="viewData" @hideModal="viewOracleFormKhaOnePercentModal = false" />
+         <OracleFormKhaOnePercent2pModal v-if="viewOracleFormKhaOnePercent2pModal" :item="viewData" @hideModal="viewOracleFormKhaOnePercent2pModal = false" />
+
     </div><!-- /.page-content -->
 </template>
 
 <script>
-import FormKhaModal from './FormKhaModal.vue';
-import FormKha1Modal from './FormKha1Modal.vue';
-import FormGhaModal from './FormGhaModal.vue';
-import FormGha1Modal from './FormGha1Modal.vue';
-import FormOnePercentKhaModal from './FormOnePercentKhaModal.vue';
+import OracleFormKaaFourPercentModal from './OracleFormKaaFourPercentModal.vue';
+import OracleFormKaaFourPercent2pModal from './OracleFormKaaFourPercent2pModal.vue';
+import OracleFormGhaFourPercentModal from './OracleFormGhaFourPercentModal.vue';
+import OracleFormGhaFourPercent2pModal from './OracleFormGhaFourPercent2pModal.vue';
+
+import OracleFormKaaOnePercentModal from './OracleFormKaaOnePercentModal.vue';
+import OracleFormKaaOnePercent2pModal from './OracleFormKaaOnePercent2pModal.vue';
+import OracleFormKhaOnePercentModal from './OracleFormKhaOnePercentModal.vue';
+import OracleFormKhaOnePercent2pModal from './OracleFormKhaOnePercent2pModal.vue';
+
 export default {
 name: "OracleCashIncentive",
-components:{FormKhaModal,FormKha1Modal,FormGhaModal,FormGha1Modal,FormOnePercentKhaModal},
+components:{
+    OracleFormKaaFourPercentModal,
+    OracleFormKaaFourPercent2pModal,
+    OracleFormGhaFourPercentModal,
+    OracleFormGhaFourPercent2pModal,
+
+    OracleFormKaaOnePercentModal,
+    OracleFormKaaOnePercent2pModal,
+    OracleFormKhaOnePercentModal,
+    OracleFormKhaOnePercent2pModal,
+
+},
 data() {
     return {
         url: window.location.origin,
         loading: true,
         viewModal: false,
-        viewFormKhaModal:false,//4%
-        viewFormKha1Modal:false,//4%
-        viewFormGhaModal:false,//4%
-        viewFormGha1Modal:false,//4%
-        viewFormOnePercentKhaModal:false,//1%
+        viewOracleFormKaaFourPercentModal:false,//4%
+        viewOracleFormKaaFourPercent2pModal:false,//4%
+        viewOracleFormGhaFourPercentModal:false,//4%
+        viewOracleFormGhaFourPercent2pModal:false,//4%
+
+        viewOracleFormKaaOnePercentModal:false,//1%
+        viewOracleFormKaaOnePercent2pModal:false,//1%
+        viewOracleFormKhaOnePercentModal:false,//1%
+        viewOracleFormKhaOnePercent2pModal:false,//1%
         totalDesserts: 0,
         options: {},
         filterFileInput: '',
@@ -335,6 +363,7 @@ data() {
             { text: 'Code', value: 'code', align: 'center', filterable: false ,divider: true},
             { text: 'File No', value: 'file_no', align: 'center', filterable: true ,divider: true},
             { text: 'Unit',  value: 'unit_name', align: 'center',filterable: true ,divider: true, },
+            { text: 'Buyer',  value: 'b_shortname', align: 'center',filterable: true ,divider: true, },
             { text: 'Bank Sub Dt', value: 'bs_dt', align: 'center', filterable: true ,divider: true, },
             { text: 'Bank Cert Rcv Dt', value: 'bcr_dt', align: 'center', filterable: true ,divider: true, },
             { text: 'Bgmea Cert Rcv Dt', value: 'bgcr_dt', align: 'center', filterable: true ,divider: true, },
@@ -450,16 +479,16 @@ methods: {
             console.log(e);
         }
     },
-    viewFormKha(item)
+    viewFormKaaFourPrcnt(item)
     {
         this.loader = true;
         this.viewData = {};
         try {
             axios
-                .get(`/commercial/oracle-cash-incentive/form_kha/${item.id}`)
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
-                    this.viewFormKhaModal = true;
+                    this.viewOracleFormKaaFourPercentModal = true;
                     setTimeout(() => {
                         this.loader = false;
                     }, 500);
@@ -468,20 +497,21 @@ methods: {
             console.log(e);
         }
     },
-    viewFormKha1(item)
+    viewFormKaaFourPrcnt2p(item)
     {
-         this.viewFormKha1Modal = true;
+         this.viewOracleFormKaaFourPercent2pModal = true;
+         this.viewData = item;
     },
-    viewFormGha(item)
+    viewFormGhaFourPrcnt(item)
     {
         this.loader = true;
         this.viewData = {};
         try {
             axios
-                .get(`/commercial/oracle-cash-incentive/form_gha/${item.id}`)
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
-                    this.viewFormGhaModal = true;
+                    this.viewOracleFormGhaFourPercentModal = true;
                     setTimeout(() => {
                         this.loader = false;
                     }, 500);
@@ -490,16 +520,16 @@ methods: {
             console.log(e);
         }
     },
-    viewFormGha1(item)
+    viewFormGhaFourPrcnt2p(item)
     {
         this.loader = true;
         this.viewData = {};
         try {
             axios
-                .get(`/commercial/oracle-cash-incentive/form_gha1/${item.id}`)
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
-                    this.viewFormGha1Modal = true;
+                    this.viewOracleFormGhaFourPercent2pModal = true;
                     setTimeout(() => {
                         this.loader = false;
                     }, 500);
@@ -508,24 +538,16 @@ methods: {
             console.log(e);
         }
     },
-    viewAdditional1(item)
-    {
-
-    },
-    viewAdditional1SecondPart(item)
-    {
-
-    },
-    viewAdditional1Kha(item)
+    viewFormKaaOnePrcnt(item)
     {
         this.loader = true;
         this.viewData = {};
         try {
             axios
-                .get(`/commercial/oracle-cash-incentive/form_one_percent_kha/${item.id}`)
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
-                    this.viewFormOnePercentKhaModal = true;
+                    this.viewOracleFormKaaOnePercentModal = true;
                     setTimeout(() => {
                         this.loader = false;
                     }, 500);
@@ -534,9 +556,46 @@ methods: {
             console.log(e);
         }
     },
-    viewAdditional1Kha2p(item)
+    viewFormKaaOnePrcnt2p(item)
     {
-
+        this.viewOracleFormKaaOnePercent2pModal = true;
+        this.viewData = item;
+    },
+    viewFormKhaOnePrcnt(item)
+    {
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewOracleFormKhaOnePercentModal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
+    },
+    viewFormKhaOnePrcnt2p(item)
+    {
+        this.loader = true;
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/oracle-cash-incentive/report-data/${item.id}`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.viewOracleFormKhaOnePercent2pModal = true;
+                    setTimeout(() => {
+                        this.loader = false;
+                    }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
     },
 
 }

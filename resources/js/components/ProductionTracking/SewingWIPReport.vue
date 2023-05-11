@@ -7,6 +7,7 @@
                         <div class="col pb-0">
                             <span class="header-title">Sewing WIP Report</span>
                         </div>
+                       
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
@@ -41,6 +42,8 @@
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
+
+                        
                         <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
@@ -56,6 +59,9 @@
                         <div v-if="fields.unit_id === null || fields.floor_id === null">
                             <h4 v-if="fields.unit_id === null" class="text-center text-red">Please Select Unit</h4>
                             <h4 v-if="fields.floor_id === null" class="text-center text-red">Please Select Floor</h4>
+                        </div>
+                        <div v-else-if="po_loading">
+                            <h4  class="text-center text-red">No Data Found</h4>
                         </div>
                         <div v-else>
                             <div v-if="loading" class="animationLoading" id="report">
@@ -201,6 +207,7 @@
                 } 
                  else {
                     this.loading = true;
+                    this.po_loading = false;
 
                     axios
                         .post(this.url + "/production-tracking/sewing_wip_report", this.fields)
@@ -208,14 +215,23 @@
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
-                                (this.totalVariationSummary = 0),
-                                    (this.totalInSummary = 0),
-                                    (this.totalOutSummary = 0),
-                                    (this.totalTillTodayInSummary = 0),
-                                    (this.totalTillTodayOutSummary = 0),
-                                    (this.totalShortQtySummary = 0),
-                                    console.log(this.tableData);
-                                this.floorWiseTotalDataCalculation(this.tableData)
+                                this.totalVariationSummary = 0;
+                                this.totalInSummary = 0;
+                                this.totalOutSummary = 0;
+                                this.totalTillTodayInSummary = 0;
+                                this.totalTillTodayOutSummary = 0;
+                                this.totalShortQtySummary = 0;
+                               
+                                
+                                if(Object.values(this.tableData).length > 0){
+                                    this.floorWiseTotalDataCalculation(this.tableData);
+                                }
+                                else
+                                {
+                                    $.notify("No Data Found", "error");
+                                    this.po_loading = true;
+                                }
+                              
                                 this.loading = false;
                                 this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
                             } else {
@@ -230,10 +246,11 @@
             },
             getFloors() {
                 let unit_id = this.fields.unit_id;
+                let production_date = this.fields.production_date;
                 this.floors = [];
                 if (unit_id !== null) {
                     axios
-                        .get(this.url + "/production-tracking/floors?unit_id=" + unit_id)
+                        .get(this.url + "/production-tracking/floors?unit_id=" +unit_id+"&production_date="+production_date)
                         .then((response) => {
                             this.floors = response.data;
                         })

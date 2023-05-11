@@ -386,8 +386,8 @@ class BTBController extends Controller
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$file_id],['pim.status',1],['pim.btb_status','<>',1]])
-
+        ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
+        ->whereIn('pim.status',[1,6])
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
@@ -464,8 +464,8 @@ class BTBController extends Controller
         ->join('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.status',1],['pim.btb_status','<>',1]])
-
+        ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
+        ->whereIn('pim.status',[1,6])
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',

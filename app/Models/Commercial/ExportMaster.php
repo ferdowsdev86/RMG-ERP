@@ -72,6 +72,8 @@ class ExportMaster extends Model
                 DB::raw("COALESCE(bbb.address,buyerbb.address) as buyer_bank_branch_address"),
                 DB::raw("COALESCE(lbb.branch_name,leanbb.branch_name) as lc_bank_branch_name"),
                 DB::raw("COALESCE(lbb.address,leanbb.address) as lc_bank_branch_address"),
+                DB::raw("COALESCE(lbb.swift_code,leanbb.swift_code) as lc_bank_branch_swift_code"),
+                DB::raw("COALESCE(lbb.account_no,leanbb.account_no) as lc_bank_branch_acc_no"),
                 DB::raw("COALESCE(b.btb_bank_id,elc.buyer_bank_id) as btb_bank_id"),
                 DB::raw("COALESCE(b.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
                 DB::raw("COALESCE(btb_bnk.bank_name,buyerb.bank_name) as lc_issue_bank"),

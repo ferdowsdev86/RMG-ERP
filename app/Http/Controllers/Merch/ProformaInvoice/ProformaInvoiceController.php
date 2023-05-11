@@ -2381,6 +2381,7 @@ class ProformaInvoiceController extends Controller
             "a.clr_id as material_clr_id",
             "a.uom as pi_uom",
             "a.description as desc",
+            "a.garments_qty",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",

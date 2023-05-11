@@ -83004,12 +83004,23 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Please Select Floor", "error");
       } else {
         this.loading = true;
+        this.po_loading = false;
         axios.post(this.url + "/production-tracking/sewing_wip_report", this.fields).then(function (response) {
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0, console.log(_this.tableData);
-            _this.floorWiseTotalDataCalculation(_this.tableData);
+            _this.totalVariationSummary = 0;
+            _this.totalInSummary = 0;
+            _this.totalOutSummary = 0;
+            _this.totalTillTodayInSummary = 0;
+            _this.totalTillTodayOutSummary = 0;
+            _this.totalShortQtySummary = 0;
+            if (Object.values(_this.tableData).length > 0) {
+              _this.floorWiseTotalDataCalculation(_this.tableData);
+            } else {
+              $.notify("No Data Found", "error");
+              _this.po_loading = true;
+            }
             _this.loading = false;
             _this.urldata = _this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
           } else {
@@ -83024,9 +83035,10 @@ __webpack_require__.r(__webpack_exports__);
     getFloors: function getFloors() {
       var _this2 = this;
       var unit_id = this.fields.unit_id;
+      var production_date = this.fields.production_date;
       this.floors = [];
       if (unit_id !== null) {
-        axios.get(this.url + "/production-tracking/floors?unit_id=" + unit_id).then(function (response) {
+        axios.get(this.url + "/production-tracking/floors?unit_id=" + unit_id + "&production_date=" + production_date).then(function (response) {
           _this2.floors = response.data;
         })["catch"](function (err) {
           console.error(err);
@@ -307708,7 +307720,9 @@ var render = function render() {
     staticClass: "text-center text-red"
   }, [_vm._v("Please Select Unit")]) : _vm._e(), _vm._v(" "), _vm.fields.floor_id === null ? _c("h4", {
     staticClass: "text-center text-red"
-  }, [_vm._v("Please Select Floor")]) : _vm._e()]) : _c("div", [_vm.loading ? _c("div", {
+  }, [_vm._v("Please Select Floor")]) : _vm._e()]) : _vm.po_loading ? _c("div", [_c("h4", {
+    staticClass: "text-center text-red"
+  }, [_vm._v("No Data Found")])]) : _c("div", [_vm.loading ? _c("div", {
     staticClass: "animationLoading",
     attrs: {
       id: "report"

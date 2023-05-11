@@ -1783,7 +1783,7 @@ class ProformaInvoiceController extends Controller
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
         $greige_order_qty = collect($piDetails)
             ->unique("order_code")
-            ->sum("greige_order_qty");
+            ->sum("garments_qty");
 
         $reportType = $data["reportType"];
         // dd($reportType);
@@ -2395,6 +2395,7 @@ class ProformaInvoiceController extends Controller
             "a.booking_id",
             "a.clr_id as material_clr_id",
             "a.uom as pi_uom",
+            "a.garments_qty",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",

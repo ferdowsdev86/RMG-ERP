@@ -95,7 +95,7 @@
                     </h5>
                     <div class="row py-0">
 
-                        <div class="col-md-12 py-0" style="height: 200px;overflow: scroll;">
+                        <div class="col-md-12 py-0" style="height: 300px;overflow: scroll;">
                             <table class="table table-bordered">
                                 <tbody>
                                    <tr>
@@ -165,20 +165,20 @@
                                                     </button>
                                         </td>
                                     </tr>
-                                    <tr v-show="invoiceList.length > 0">
-                                        <td colspan="5" rowspan="2">
+                                    <tr class="sticky-footer" v-show="invoiceList.length > 0">
+                                        <td class="sticky-footer">
                                             <button  type="button"
                                                 class="btn btn-sm btn-success"
                                                 title="Show Invoice List" @click="invoiceListDataModal = true">
                                                 <i class="fa fa-list"></i>
                                             </button>
                                         </td>
-                                        <td class="text-right font-weight-bold">Total</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold" colspan="4">Total</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
                                         <td></td>
                                     </tr>
                                 </tbody>
@@ -241,9 +241,6 @@
                                     </div>
                                 </div>
                                 <div class="row" v-else>
-                                    <div class="col-md-12 py-0" v-if="parseInt(fields.incentive_type) == 4">
-                                        <div style="width:80px;height:25px;background:#ef605e;float: right;text-align: center;color: white;display: flex;align-items: center;justify-content:center;">Not Eligible</div>
-                                    </div>
 
                                     <div class="col-md-12">
                                         <table class="table table-bordered m-0 invoice_list">
@@ -274,7 +271,7 @@
                                                         {{ invoice.invno }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.indt }}
+                                                        {{ invoice.invdt }}
                                                     </td>
                                                     <td class="text-center">
                                                         {{ invoice.elcno }}
@@ -496,8 +493,8 @@ export default {
                 });
                 this.invoiceListDataModal = false;
                 this.calculate_incentive_value();
-                if (this.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0]) {
-                    let file_data = this.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0];
+                if (this.files.filter((file) => file.file_no == this.fields.file_id)[0]) {
+                    let file_data = this.files.filter((file) => file.file_no == this.fields.file_id)[0];
                     this.fields.file_no = file_data.file_no;
                     this.fields.unit_id = file_data.unit_id;
                     this.fields.unit_name = file_data.unit_name;
@@ -529,10 +526,12 @@ export default {
             let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
                 total_rim_value += parseFloat(item.rim_value);
-                total_fread_value += parseFloat(item.actual_fread_amo);
-                total_insurance_value += parseFloat(item.insurance_charge);
-                item.net_fob_value = parseFloat(item.rim_value - (item.actual_fread_amo + item.insurance_charge));
+                let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
+                let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+                item.net_fob_value = parseFloat(item.rim_value) - parseFloat(actual_fread_amo + insurance_charge);
                 item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                total_fread_value += parseFloat(actual_fread_amo);
+                total_insurance_value += parseFloat(insurance_charge);
                 total_net_fob_value += parseFloat(item.net_fob_value);
                 total_incentive_value += parseFloat(item.incentive_value);
             });
@@ -550,12 +549,12 @@ export default {
             }else{
                  try {
                     axios
-                        .post(`/commercial/cash-incentive/store`,this.fields)
+                        .post(`/commercial/oracle-cash-incentive/store`,this.fields)
                         .then((response) => {
                             $.notify(response.data.message,response.data.type);
                             if(response.data.type == 'success')
                             {
-                                window.location.replace(window.location.origin + '/commercial/cash-incentive/percentage-list');
+                                window.location.replace(window.location.origin + '/commercial/oracle-cash-incentive/percentage-list');
                             }
 
                         });
@@ -599,6 +598,13 @@ export default {
 .sticky-head{
     position: sticky;
     top: 0;
+    background: #0796a5;
+    color: white;
+    z-index: 1055;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
     background: #0796a5;
     color: white;
     z-index: 1055;

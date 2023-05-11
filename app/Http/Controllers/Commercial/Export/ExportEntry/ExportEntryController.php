@@ -298,7 +298,7 @@ class ExportEntryController extends Controller
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
         epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,epo.material_group")
+        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,epo.material_group,epo.inr")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -714,16 +714,20 @@ class ExportEntryController extends Controller
                 'a.hs_code_id',
                 'a.fabric_description',
                 'a.garment_description',
-                'm.clr_name as pc9',
+                DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),
                 'd.buyer_contract',
                 'a.sl_no',
                 'a.lot_no',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
-                'a.mr_order_entry_order_id','a.delivery_id','a.material_group'
+                'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
             )
             ->where('a.export_master_id', $id)
             ->orderBy('a.id', 'asc')
             ->get();
+        if($export->country_id == 99)
+        {
+            $export->inr_total = number_format(collect($exp_po)->sum('inr_total'),2,'.',',');
+        }
 
         if ($export->mr_buyer_b_id == 56) {
             $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code')->get();
@@ -1923,8 +1927,8 @@ class ExportEntryController extends Controller
                 ->select(
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name','m.clr_code',
-                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type','po.remarks'
+                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.stl_id','st.stl_no','m.clr_name',
+                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
                 )
                 ->orderBy('po.po_id')
                 ->get();
@@ -1942,8 +1946,8 @@ class ExportEntryController extends Controller
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','m.clr_code',
-                'o.cm_sales_contract_amend_id','po.material_group','po.po_type','po.remarks'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
+                'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code")
             )
             ->orderBy('po.po_id')
             ->orderByDesc('o.cm_sales_contract_amend_id')
@@ -2067,7 +2071,7 @@ class ExportEntryController extends Controller
                 $po->gs_upx = '';
                 $po->gs_value = '';
                 $po->type = '';
-                $po->clr_code = $export_po_details ? $export_po_details->clr_code : ($p->po_type == 'regular' ? $p->clr_code : $p->remarks);
+                $po->clr_code = $export_po_details ? $export_po_details->clr_code :  $p->clr_code;
                 $po->clr_name = $p->clr_name;
                 $po->size = $export_po_details ? $export_po_details->size : $p->carton_size;
                 $po->hs_code_id = [];
@@ -2083,6 +2087,7 @@ class ExportEntryController extends Controller
                 $po->qty_changed = false;
                 $po->price_status = false;
                 $po->old_price = 0;
+                $po->inr = 0;
                 $po->material_group = $export_po_details ? $export_po_details->material_group : $p->material_group;
                 $po->size_group[] = [
                     'group_name' => "",

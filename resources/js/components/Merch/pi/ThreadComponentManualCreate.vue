@@ -361,6 +361,7 @@ export default {
                 if (response.data.type === "success") {
                     this.block_pi = Object.values(response.data.block_pi);
                     this.sales_contract = Object.values(response.data.sales_contract);
+                    this.contract_id = this.singleBom.sales_contract_id;
                 } else {
                     this.block_pi = [];
                     this.sales_contract = [];

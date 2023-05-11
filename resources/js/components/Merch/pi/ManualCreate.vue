@@ -66,13 +66,20 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
-                        <div class="col-md-7 d-flex">
+                        <div class="col-md-4 d-flex">
                             <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
                             <i class="las la-chevron-left"></i>
                             </a>
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
                         </div>
-                        <div class="col-md-5 d-flex justify-content-end">
+                        <div class="col-4 p-0 text-center">
+                            <ul class="color-bar1 m-0 p-0">
+                                <li><span class="color-label bg-warning"></span><span class="lib-label"> Sales Contract Missing </span></li>
+                                <li><span class="color-label bg-dark"></span><span class="lib-label"> Depends On Issue </span></li>
+                            </ul>
+                             
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
                             <div class="icon-input">
                                 <input class="form-control float-right" style="width: 250px" type="text" v-model="searchValue" placeholder="Search..." @input="allItemChecked"/>
                                 <i class="fa fa-search"></i>
@@ -167,7 +174,7 @@
                                                 <th class="vertical-align" style= " width:6% !important">Style</th>
                                                 <th class="vertical-align" style= " width:6% !important">Season </th>
                                                 <th class="vertical-align" style= " width:6% !important">Item </th>
-                                                <th class="vertical-align" style= " width:6% !important">Item Description </th>
+                                                <!-- <th class="vertical-align" style= " width:6% !important">Item Description </th> -->
                                                 <th class="vertical-align" style= " width:6% !important">Supplier</th>
                                                 <th class="vertical-align" style= " width:6% !important">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
@@ -210,11 +217,11 @@
                                                 <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
-                                                <td>
+                                                <!-- <td>
                                                     {{ item .item_description }}
                                                     <br>
                                                     {{ item.composition }}, {{ item.construction }}
-                                                </td>
+                                                </td> -->
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
                                                 <td class="text-center">
@@ -921,6 +928,16 @@ export default {
 }
 </script>
 <style scoped>
+.color-bar1 li {
+        display: inline-block;
+        vertical-align: middle;
+        width: auto;
+        height: 20px;
+        font-size: 14px;
+    }
+.badge-dark, .bg-dark {
+    background: linear-gradient(to right,#aaa 0,#aaa 100%);
+}
 .form-control { line-height: 20px;}
 .fixed_making{
     height: calc(45vh);

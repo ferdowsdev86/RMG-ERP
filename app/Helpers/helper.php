@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Resources\EloquentBaseDataTableCollection;
 use App\User;
 use Carbon\Carbon;
 use App\Models\Hr\Area;
@@ -29,13 +28,15 @@ use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\OrderEntry;
 use App\Models\Hr\MaternityLeave;
 use App\Models\Hr\HrMonthlySalary;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\EarnLeaveProcess;
 use App\Models\Hr\WorkerRecruitment;
 use App\Models\Hr\HrAllGivenBenefits;
 use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Commercial\SalesContractAmend;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Http\Resources\EloquentBaseDataTableCollection;
 
 
 if(!function_exists('check_permission')){
@@ -1582,6 +1583,7 @@ if(!function_exists('merchandise_approval_notification')){
         $notification->style_costing_approval = [];
         $notification->order_costing_approval = [];
         $notification->order_unit_approval    = [];
+        $notification->sales_contract_amendment_approval    = [];
         $getBuyer = buyer_by_id();
         $styleData = Style::with('process')
         ->whereHas('process')
@@ -1661,6 +1663,31 @@ if(!function_exists('merchandise_approval_notification')){
         if(!$orderUnitData->isEmpty())
         {
             $notification->order_unit_approval = collect($orderUnitData)->map(function($q) use($getBuyer){
+                $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
+                if(count($q->process) > 0){
+                    foreach($q->process as $pp){
+                        if(auth()->user()->canany([$pp->permission])){
+                            return json_decode(json_encode((object) process_details($pp,$q)), FALSE);
+                        }
+                    }
+                }
+                return null;
+            })->sortByDesc('notification_date')->filter()->all();
+        }
+
+        
+        $salesContractAmendmentData = SalesContractAmend::with(['process','getContract'])
+        ->whereHas('process')
+        ->whereHas('getContract', function ($query) {
+            return $query->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        });
+        // ->select('stl_id', 'costing_status','stl_no','mr_buyer_b_id')
+        $salesContractAmendmentData = $salesContractAmendmentData->where('lock_status', 4)->get();
+
+
+        if(!$salesContractAmendmentData->isEmpty())
+        {
+            $notification->sales_contract_amendment_approval = collect($salesContractAmendmentData)->map(function($q) use($getBuyer){
                 $q->buyer = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
                 if(count($q->process) > 0){
                     foreach($q->process as $pp){

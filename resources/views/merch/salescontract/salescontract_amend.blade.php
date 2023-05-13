@@ -76,16 +76,20 @@
                 <li class="active">Sales Contract Amend</li>
                 <li class="top-nav-btn">
                   {{-- <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Active Amendment PDF Report" onClick="download_report()"><i class="las la-file-pdf"></i></a> --}}
-                  @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
-                  <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
-                  @endif
-                  @if($sales->mr_buyer_b_id == 44)
-                  <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
-                  @endif
-                  @if($last_amend_lock_status == 0 || $last_amend_lock_status == 2)
+                  @if($last_amend_lock_status == 0 || $last_amend_lock_status == 2 || $last_amend_lock_status == 3)
                   <a class="btn btn-sm btn-warning mr-3" data-toggle="tooltip" data-placement="top" title="Send last amendment to commercial"  onClick="sendToCommercial()"><i class="fa fa-paper-plane"></i></a>
                   @endif
-                  <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
+                  @if ($last_amend_lock_status == 1)
+                    @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
+                    @endif
+                    @if($sales->mr_buyer_b_id == 44)
+                    <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Download GSL Contract Report" target="_blank" href="{{ url('/merch/sales_contract/report_pdf_download/'.$sales->id.'?type=comm_sales_contract') }}"><i class="las la-file-medical"></i></a>
+                    @endif
+                    
+                    <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
+                  @endif
+                  
                   <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
               </li>
             </ul><!-- /.breadcrumb -->

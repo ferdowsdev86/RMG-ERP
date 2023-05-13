@@ -283,13 +283,22 @@
 	                    		</div> -->
 	                    		<hr>
 	                    		<div class="action_but_section">
-	                    			
-	                    			<div v-if="data.order.costing_status === '0'" class="submit-invoice invoice-save-btn">
-	                                    <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
-	                                    <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
+	                    			<div v-if="data.order.costing_status === '0' || re_approval === '1'" class="submit-invoice invoice-save-btn">
+	                                    <div v-if="data.order.costing_status === '0'">
+	                                    	<button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
+	                                    	<button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting('approval')"> <i class="fa fa-save"></i> Save For Approval</button> 
+	                                    </div>
+	                                    <div v-if="re_approval === '1'">
+	                                    	<h5 class="text-red">Since the authorized FOB and the current FOB do not match, the current FOB must be re-authorized</h5>
+	                                    	<button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting('re-approval')"> <i class="fa fa-save"></i> Save For Re-Approval</button>
+
+	                                    </div>
 	                                </div>
-	                                <div v-else>
-	                                	<button type="button" class="btn btn-outline-primary" @click="saveAppCosting"> <i class="fa fa-save"></i> Save for Change</button> 
+	                                <div v-else-if="data.order.costing_status === '1'">
+	                                	<button type="button" class="btn btn-outline-primary" @click="saveAppCosting('approval')"> <i class="fa fa-save"></i> Save for Change</button> 
+	                                </div>
+	                                <div v-else-if="data.order.costing_status === '2'">
+	                                	<h5 class="text-yellow">Pending approval of this order costing, please contact your supervisor.</h5>
 	                                </div>
 	                    		</div>
 	                    	</div>
@@ -874,7 +883,9 @@
             },
             loader:true,
             lock_status:false,
-            input_status: ''
+            input_status: '',
+            old_fob: 0,
+            re_approval:0
           }
         },
         props:['data'],
@@ -924,6 +935,7 @@
                   		
                   		this.fields.spOper = response.data.value.operation;
                   		// this.caculateTotalFob();
+                  		this.old_fob = this.fields.to_summary.total_fob;
                   		this.summaryChange();
                   	}
                   	setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
@@ -1232,6 +1244,13 @@
 	        	fields.to_summary.agent_per_price = parseFloat((fields.to_summary.buyer_fob * agentPercent)/100).toFixed(4);
 	        	fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(2);
 	        	fields.to_summary.total_fob = fields.to_summary.agent_fob;
+	        	if(this.data.order.costing_status === '1'){
+	        		if(parseFloat(this.old_fob) !== parseFloat(fields.to_summary.total_fob)){
+	        			this.re_approval = '1';
+		        	}else{
+		        		this.re_approval = '0';
+		        	}
+	        	}
 	        },
 
 	        subTotalCost() {
@@ -1266,7 +1285,7 @@
 	        	
 	        },
 
-	        saveAppCosting() {
+	        saveAppCosting(type) {
 	        	var flag = 0;
         		if(parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === ''){
         			flag = 1;
@@ -1280,7 +1299,7 @@
         		});
 
             	if(flag === 0){
-		        	this.fields.type = 'approval';
+		        	this.fields.type = type;
 		        	this.saveCosting();
 		        }
 	        },

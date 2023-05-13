@@ -29,6 +29,83 @@ class ExportEntryController extends Controller
     use FileUpload;
     public function index()
     {
+        $btb = collect(DB::table('mbmcomm.btb_master as btb')
+        ->leftJoin('cm_file as f','btb.file_id','f.id')
+        ->leftJoin('bank as b','btb.bank_id','b.id')
+        ->select('btb.id','btb.file_id','btb.bank_id','f.file_no as file_no','btb.lc_number as ilc_nbr',
+        DB::raw("(SELECT b.b_shortname FROM mbmcomm.btb_child_pi as pi JOIN cm_pi_master as pim ON pi.cm_pi_master_id = pim.id
+         JOIN cm_sales_contract as s ON pim.contract_id = s.id JOIN mr_buyer as b ON s.mr_buyer_b_id = b.b_id WHERE pi.btb_master_id = btb.id ORDER BY pi.id ASC LIMIT 1) as buyer"),
+        DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC' THEN 'HBC' ELSE b.short_code END) as bank"),
+        DB::raw("REPLACE(FORMAT(btb.total_amend_amount,2),',','') as btb_value"),
+        DB::raw("(SELECT REPLACE(FORMAT(IFNULL(SUM(ba.value),0),2),',','') FROM mbmcomm.cm_bank_acceptance_imp as ba WHERE ba.btb_master_id = btb.id AND ba.dad_date IS NULL) as btb_due"),
+        DB::raw("(SELECT REPLACE(FORMAT(IFNULL(SUM(ba.value),0),2),',','') FROM mbmcomm.cm_bank_acceptance_imp as ba WHERE ba.btb_master_id = btb.id AND ba.dad_date IS NOT NULL) as btb_paid"),
+        )
+        ->orderBy('btb.bank_id','asc')
+        ->orderBy('btb.file_id','asc')
+        ->orderBy('btb.id','asc')
+        ->get())->groupBy('bank')->map(function($bnk){
+            return collect($bnk)->groupBy('buyer')->map(function($b){
+                return collect($b)->groupBy('file_no')->map(function($f){
+                    return $f;
+                    // return (object)[
+                    //     "btb_value" => collect($f)->sum('btb_value'),
+                    //     "btb_due" => collect($f)->sum('btb_due'),
+                    //     "btb_paid" => collect($f)->sum('btb_paid'),
+                    // ];
+                });
+            });
+        });
+        // dd($btb);
+        // $table = "<table><tbody>";
+        // $table .= "<tr>
+        // <td>Bank</td>
+        // <td>Buyer</td>
+        // <td>File</td>
+        // <td>LC NUMBER</td>
+        // <td>BTB OPEN</td>
+        // <td>BILL PAID</td>
+        // <td>BILL DUE</td>
+        // </tr>";
+        // foreach ($btb as $bnkey => $buyer) {
+        //     foreach ($buyer as $bkey => $file) {
+        //         foreach ($file as $fkey => $btb) {
+        //             foreach ($btb as $value) {
+        //                 $table .= "<tr>
+        //                 <td>$bnkey</td>
+        //                 <td>$bkey</td>
+        //                 <td>$fkey</td>
+        //                 <td>$value->ilc_nbr</td>
+        //                 <td>$value->btb_value</td>
+        //                 <td>$value->btb_paid</td>
+        //                 <td>$value->btb_due</td>
+        //                 </tr>";
+        //             }
+        //         }
+        //     }
+        // }
+        // $table .="</tbody></table>";
+        // echo "<pre>";
+        // print_r($table);
+        // echo "</pre>";
+        // exit;
+        // $sc_list = DB::table('cm_sales_contract as s')
+        // ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
+        // ->join('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        // ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        // ->select('f.id as file_id','f.file_no as file','b.id as bank_id','b.short_code as bank','byr.b_id as buyer_id','byr.b_shortname as buyer')
+        // ->orderBy('s.mr_buyer_b_id','asc')
+        // ->get();
+
+        // $b_b_f = collect($sc_list)->groupBy(['bank','buyer','file']);
+        // foreach ($b_b_f as $bank_key => $bank) {
+        //     foreach ($bank as $buyer_key => $buyer) {
+        //         foreach ($buyer as $file_key => $data) {
+        //             # code...
+        //         }
+        //     }
+        // }
+
+        /**********************************/
         $data['invoice_add'] = auth()->user()->canany(['Export Invoice Add']) ? true : false;
         $data['invoice_edit'] = auth()->user()->canany(['Export Invoice Edit']) ? true : false;
         $data['invoice_view'] = auth()->user()->canany(['Export Invoice View']) ? true : false;

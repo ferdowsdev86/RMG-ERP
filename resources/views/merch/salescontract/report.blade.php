@@ -25,23 +25,26 @@
 
                     <li class="active">Sales Contract</li>
                     <li class="top-nav-btn">
-                        <div class="btn-group mr-3">
-                            <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
-                              <i class="fa fa-envelope"></i>
-                            </button>
-                            <div class="dropdown-menu">
-                              <a class="dropdown-item" onClick="send_email({{ $sales->id }},1)">Send To Team Lead & Management</a>
-                              <a class="dropdown-item" onClick="send_email({{ $sales->id }},2)">Send To Buyer</a>
+                        @if ($last_amend_lock_status == 1)
+                            <div class="btn-group mr-3">
+                                <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
+                                <i class="fa fa-envelope"></i>
+                                </button>
+                                <div class="dropdown-menu">
+                                <a class="dropdown-item" onClick="send_email({{ $sales->id }},1)">Send To Team Lead & Management</a>
+                                <a class="dropdown-item" onClick="send_email({{ $sales->id }},2)">Send To Buyer</a>
+                                </div>
                             </div>
-                          </div>
-                        @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
-                        <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
+                            @if($sales->mr_buyer->b_name == 'H&M' && $sales->last_amend_no != 0)
+                            <a class="btn btn-sm btn-success mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Amendment PDF" target="_blank" href="{{ url('merch/sales_contract/report_amend_pdf_download',$sales->id) }}"><i class="las la-file-medical"></i></a>
+                            @endif
+                            <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
+
+                            <a class="btn btn-sm btn-info mr-3" data-toggle="tooltip" data-placement="top" id="sales-excel" title="Click To Download Contract Excel Report" target="_blank"><i class="las la-file-excel" onclick="excelDownload()"></i></a>
+
+                            <button type="button" class="btn btn-primary btn-sm mr-3" data-toggle="tooltip" data-placement="top" title="Click To Print Report" onclick="printReport()"> <i class="fa fa-print"></i></button>  
                         @endif
-                        <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
-
-                        <a class="btn btn-sm btn-info mr-3" data-toggle="tooltip" data-placement="top" id="sales-excel" title="Click To Download Contract Excel Report" target="_blank"><i class="las la-file-excel" onclick="excelDownload()"></i></a>
-
-                        <button type="button" class="btn btn-primary btn-sm mr-3" data-toggle="tooltip" data-placement="top" title="Click To Print Report" onclick="printReport()"> <i class="fa fa-print"></i></button>
+                        
                         <a class="btn btn-sm btn-primary" href="{{ url('merch/sales_contract/sales_contract_list') }}"><i class="las la-list"></i></a>
                         
                     </li>

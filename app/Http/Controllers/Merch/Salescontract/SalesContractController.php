@@ -17,6 +17,7 @@ use App\Models\Merch\MrTnaAction;
 use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\MrCommonApproval;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Models\Commercial\SalesContract;
 use App\Jobs\SendEmailToBuyerWithAttachment;
@@ -25,6 +26,8 @@ use App\Models\Commercial\SalesContractOrder;
 use App\Notifications\SendEmailWithAttachment;
 use App\Models\Commercial\SalesContractHistory;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
+use App\Notifications\Merch\SalesContractApprovalNotification;
+use Illuminate\Support\Facades\Cache;
 
 
 class SalesContractController extends Controller
@@ -1424,10 +1427,26 @@ class SalesContractController extends Controller
                 return date('d-m-Y', strtotime($data->contract_issue_date));
 
             })
-            ->addColumn("buyer_status", function ($data) {
-                return $data->buyer_status == 1
-                    ? '<span class="label custom-label-success">Approved</span>'
-                    : '<span class="label custom-label-warning">Pending</span>';
+            ->addColumn("buyer_status", function ($data) use($getSales) {
+                
+                $salesCont = $getSales[$data->id]??'';
+                if($salesCont != ''){
+                    $lock_status = collect($getSales[$data->id])
+                    ->sortByDesc('id')
+                    ->pluck('lock_status')->first()??0;
+                }
+                if($lock_status == 0){
+                    return '<span class="label bg-primary">Pending</span>';
+                }else if($lock_status == 1){
+                    return '<span class="label bg-success">Approved</span>';
+                }else if($lock_status == 2){
+                    return '<span class="label bg-info">Return</span>';
+                }else if($lock_status == 3){
+                    return '<span class="label bg-danger">Rejected</span>';
+                }else if($lock_status == 4){
+                    return '<span class="label custom-label-warning">Approval Process</span>';
+                }
+                
             })
             ->addColumn("action", function ($data) use(
             $approve_and_Send_to_commercial,
@@ -1578,6 +1597,7 @@ class SalesContractController extends Controller
                 : "";
         $total_qty = collect($amend)->sum("contract_qty");
         $total_value = collect($amend)->sum("contract_value");
+        $last_amend_lock_status = collect($amend)->last()->lock_status;
 
         $sales_order = DB::table("cm_sales_contract_order AS co")
             ->select([
@@ -1622,7 +1642,8 @@ class SalesContractController extends Controller
                 "sales_order",
                 "amendData",
                 "total_qty",
-                "total_value"
+                "total_value",
+                'last_amend_lock_status'
             )
         );
     }
@@ -2295,6 +2316,7 @@ class SalesContractController extends Controller
         $first_amend_id = collect($amend)->first()->id;
         $sales->total_qty = collect($amend)->last()->contract_qty;
         $sales->total_value = collect($amend)->last()->contract_value;
+        $last_amend_lock_status = collect($amend)->last()->lock_status;
 
         $sales->buyer_address = $sales
             ? ($sales->mr_buyer_b_id
@@ -2513,7 +2535,7 @@ class SalesContractController extends Controller
 
         return view(
             "merch.salescontract.report",
-            compact("sales", "sales_order")
+            compact("sales", "sales_order",'last_amend_lock_status')
         );
     }
 
@@ -4772,49 +4794,131 @@ class SalesContractController extends Controller
     }
 
 
+    // public function lockLastAmendment($last_amend_id)
+    // {
+    //     $data["type"] = "error";
+    //     DB::beginTransaction();
+    //     try {
+            
+    //         $amend = SalesContractAmend::find($last_amend_id);
+    //         $sales_id = $amend['cm_sales_contract_id'];
+    //         $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
+    //         $amend->update([
+    //             "lock_status" => 1,
+    //             "sent_by" => Auth::user()->id
+    //         ]);
+
+    //         if($amend['amend_no'] ==0){
+    //             $sales->update([
+    //                 "buyer_status" => 1
+    //             ]);
+    //         }
+            
+    //         DB::commit();
+    //         $data["btn_link"] = url("merch/sales_contract/amendment/" .$sales_id);
+    //         $data["subject"] =
+    //             $sales->mr_buyer->b_name .
+    //             " has a new amendment of contract " .
+    //             $sales->lc_contract_no;
+    //         $data["body"] =
+    //             "This is to inform you that <b>new amendment no: ".$amend["amend_no"] ." of contract no:". $sales->lc_contract_no . "</b> has been created.";
+
+    //         $users = User::permission(
+    //             "Sales Contract Amendment Notification"
+    //         )->get();
+    //         if (!$users->isEmpty()) {
+    //             foreach ($users as $user) {
+    //                 $user->notify(
+    //                     (new NotifyEmailWithAttachment($data))->delay(
+    //                         now()->addSeconds(2)
+    //                     )
+    //                 );
+    //             }
+    //         }
+    //         $data["type"] = "success";
+    //         $data["message"] = "Amendment Sent to Commercial Successfully";
+                
+            
+    //     } catch (\Throwable $th) {
+    //         DB::rollBack();
+    //         $data["message"] = $th->getMessage();
+    //     }
+    //     return response()->json($data);
+    // }
     public function lockLastAmendment($last_amend_id)
     {
+
         $data["type"] = "error";
         DB::beginTransaction();
         try {
             
+            $buyer_permission = auth()->user()->buyer_permissions();
+            $getProcess = SalesContractAmend::getProcess();
             $amend = SalesContractAmend::find($last_amend_id);
             $sales_id = $amend['cm_sales_contract_id'];
             $sales = SalesContract::with("mr_buyer", "mr_unit")->find($sales_id);
-            $amend->update([
-                "lock_status" => 1,
-                "sent_by" => Auth::user()->id
-            ]);
-
-            if($amend['amend_no'] ==0){
-                $sales->update([
-                    "buyer_status" => 1
+            // dd($sales);
+            if($getProcess != null && count($getProcess->active_process) > 0){
+                $amend->update([
+                    "lock_status" => 4,
                 ]);
-            }
-            
-            DB::commit();
-            $data["btn_link"] = url("merch/sales_contract/amendment/" .$sales_id);
-            $data["subject"] =
-                $sales->mr_buyer->b_name .
-                " has a new amendment of contract " .
-                $sales->lc_contract_no;
-            $data["body"] =
-                "This is to inform you that <b>new amendment no: ".$amend["amend_no"] ." of contract no:". $sales->lc_contract_no . "</b> has been created.";
+                $firstStage = $getProcess->active_process[0];
+                $approval = [
+                    'process_id' => $firstStage->id,
+                    'approval_name' => 'sales_contract_amend',
+                    'description' => 'Sales Contract Amendment Approval',
+                    'subject_type' => 'App\Models\Commercial\SalesContractAmend',
+                    'subject_id' => $amend['id'],
+                    'causer_type' => 'App\User',
+                    'position' => 1,
+                    'stage_status' => $firstStage->serial,
+                    'permission' => $firstStage->permission,
+                    'created_by' => auth()->user()->id,
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+                
+                $data = $approval;
+                $data['notifiable_type'] = 'sales_contract_amend';
+                $data['mail_subject'] = 'Sales contract '.$sales->lc_contract_no.' Approval Notification - Amendment No '.$amend['amend_no'];
+                $data['mail_body'] = 'This is to inform you that Sales Contract No.: <b>"'.$sales->lc_contract_no.'"</b> Amendment No <b>'.$amend['amend_no'].'</b> is
+                pending for approval process. Please kindly click the below button to complete the approval process.';
 
-            $users = User::permission(
-                "Sales Contract Amendment Notification"
-            )->get();
-            if (!$users->isEmpty()) {
-                foreach ($users as $user) {
-                    $user->notify(
-                        (new NotifyEmailWithAttachment($data))->delay(
-                            now()->addSeconds(2)
-                        )
-                    );
+                $notified_users = [];
+
+                $users = User::permission($firstStage->permission)->get();
+
+                if(!$users->isEmpty())
+                {
+                    foreach ($users as $user) {
+                        $buyer = explode(",", $user->buyer_permissions); 
+                        if(in_array($sales['mr_buyer_b_id'], $buyer)){
+                            array_push($notified_users,$user->id);
+                            $data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('sales_contract_amendment'));
+                            $user->notify((new SalesContractApprovalNotification($data))->delay(now()->addSeconds(2)));
+                        }
+                    }
                 }
+                $approval['notified_id'] = implode(",",$notified_users);
+                // dd($approval);
+                MrCommonApproval::insertOrIgnore($approval);
+
+            }else{
+                $amend->update([
+                    "lock_status" => 1,
+                    "sent_by" => Auth::user()->id
+                ]);
+                
+                if($amend['amend_no'] ==0){
+                    $sales->update([
+                        "buyer_status" => 1
+                    ]);
+                }
+
             }
+            Cache::forget('typewise_approval_count');
+            DB::commit();
             $data["type"] = "success";
-            $data["message"] = "Amendment Sent to Commercial Successfully";
+            $data["message"] = "Sent Approval";
                 
             
         } catch (\Throwable $th) {
@@ -4822,5 +4926,6 @@ class SalesContractController extends Controller
             $data["message"] = $th->getMessage();
         }
         return response()->json($data);
+        
     }
 }

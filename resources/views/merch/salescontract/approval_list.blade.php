@@ -1,5 +1,5 @@
 @extends('merch.layout')
-@section('title', 'Order Costing Approval Process')
+@section('title', 'Sales Contract Approval Process')
 @push('css')
 <style type="text/css">
 input[type=date]{
@@ -52,7 +52,7 @@ table.table-head th{
                 <li>
                     <a href="{{ url('merch/orders') }}"> Order </a>
                 </li>
-                <li class="active">Costing Approval Process</li>
+                <li class="active">Sales Contract Approval Process</li>
 
                 <li class="top-nav-btn">
                     <div id="unit-summery" class="inline"></div>
@@ -125,7 +125,7 @@ function advFilter()
 {
     var data = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
     $.ajax({
-        url: "{{ url('merch/order/costing-approval-process-data') }}",
+        url: "{{ url('merch/sales_contract/process-data') }}",
         type: "POST",
         data: data,
         success: function(response){
@@ -168,7 +168,7 @@ function changeApproveStatus(status,mca_id,type)
     {
         $(".cancleAuditPopover").hide();
         $.ajax({
-            url: "{{url('merch/order/change-costing-approve-status')}}",
+            url: "{{url('merch/sales_contract/change-sales-approve-status')}}",
             type: "POST",
             data:{status:status,mca_id:mca_id,approval_process: @json($layer),
                 process_name:$(`#process_name_${mca_id}`).val(),
@@ -197,7 +197,7 @@ function rejectStyleApprove(type,mca_id)
 {
     let comment = $(`#cancle_${mca_id}`).val();
     $.ajax({
-        url: "{{url('merch/order/change-costing-approve-status')}}",
+        url: "{{url('merch/sales_contract/change-sales-approve-status')}}",
         type: "POST",
         data:{status:2,mca_id:mca_id,approval_process: @json($layer),process_name:$(`#process_name_${mca_id}`).val(),comment:comment,_token:"{{ csrf_token() }}"},
         dataType:"JSON",
@@ -230,7 +230,7 @@ function bulkStatusChange(status)
     if(data.length > 0){
         let comment = $('#comment').val();
         $.ajax({
-            url: "{{url('merch/order/costing-bulk-process-approval')}}",
+            url: "{{url('merch/sales_contract/sales-bulk-process-approval')}}",
             type: "POST",
             data:{status:status,data:data,
                 approval_process: @json($layer),
@@ -248,71 +248,8 @@ function bulkStatusChange(status)
     }
 }
 
-$(document).on("click", ".costing_card", function(e) {
-    var id = $(this).data('id');
-    $("#right-modal-title").html('Order Details');
-    $('#right_modal_item').modal('show');
-    $("#content-result").html(loaderContent);
-    $.ajax({
-        url: "{{ url('merch/order/order-details') }}/"+id,
-        type: "GET",
-        success: function(response)
-        {
-          // console.log(response);
-          if(response !== 'error'){
-            $('#content-result').html(response);
-            $('#approval-btn').html(`
-            <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,${id})" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
-            <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,${id},2)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title=''><i class="las la-check"></i> Approve</button>
-            `);
-            $('.filter').select2({
-                dropdownParent: $('#right_modal_item')
-            });
-          }else{
-            $('#content-result').html('<h4 class="text-center">Something wrong, please close and try again!</h4>');
-          }
-        },
-        error: function (reject) {
-          console.log(reject);
-        }
-    });
-});
 
-$(document).on("click", ".associate-right", function(e) {
-    $(".auditpopover").hide();
-    $(this).parent().find('.auditpopover').toggle(100);
-});
 
-$(document).on("contextmenu", ".associate-right", function(e) {
-    // Show contextmenu
-    $(".context-menu").hide();
-    $(this).parent().find('.context-menu').toggle(100).css({
-        display:"block",
-        left: "70px"
-    });
-
-    // disable default context menu
-    return false;
-});
-
-// Hide context menu
-$(document).bind('contextmenu click',function(){
-    $(".context-menu").hide();
-});
-
-$(document).mouseup(function(e)
-{
-    var auditpopover = $(".auditpopover");
-    var cancleAuditPopover = $(".cancleAuditPopover");
-    if (!auditpopover.is(e.target) && auditpopover.has(e.target).length === 0)
-    {
-        auditpopover.hide();
-    }
-    if (!cancleAuditPopover.is(e.target) && cancleAuditPopover.has(e.target).length === 0)
-    {
-        cancleAuditPopover.hide();
-    }
-});
 </script>
 @endpush
 

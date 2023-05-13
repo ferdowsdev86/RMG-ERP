@@ -2355,15 +2355,6 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
             ->where("a.pi_id", $pi_id);
 
-        // if ($booking_type == 'order_costing') {
-        //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
-
-        // if ($booking_type == 'po_costing') {
-        //     $query->leftJoin('mr_po_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
 
         $query->select([
             "a.id",
@@ -2381,6 +2372,7 @@ class ProformaInvoiceController extends Controller
             "a.clr_id as material_clr_id",
             "a.uom as pi_uom",
             "a.description as desc",
+            "a.garments_qty",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",

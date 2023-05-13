@@ -610,8 +610,17 @@ class InitialInventoryController extends Controller
                 ->where('gi.id', $gate_id)
                 ->first();
             $gate_in_details = DB::table('mbm_store_inventory.gate_in_details')->where('gate_in_id', $gate_id)->get();
-            $gate_in_details_fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->where('gate_in_id', $gate_id)->get();
+            $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
+            $gate_in_details_fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->where('gate_in_id', $gate_id)->orderBy('id','asc')->get();
             $color_by_id = material_color_by_id();
+            $data['package_data'] = collect($gate_in_details_fabric_summary)->groupBy('reference_clr_name')->map(function($q,$key) use ($color_by_id){
+                return (object)[
+                    "clr_name" => $key,
+                    "total_qty" => number_format(collect($q)->sum('act_qty'),2,'.',''),
+                    "total_roll" => collect($q)->sum('roll_qty'),
+                ];
+            })->values();
+
             $consignment_pi_info = DB::table('mbmcomm.import_child_item_details as icd')
                 ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
                 // ->leftJoin('mr_material_color as c', 'icd.clr_id', 'c.clr_id')
@@ -2355,7 +2364,7 @@ class InitialInventoryController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // dd(json_decode($request->colors));
+
             $inputs = json_decode($request->inputs);
 
             $rolls = [];
@@ -2364,6 +2373,10 @@ class InitialInventoryController extends Controller
                     $rolls[] = collect($roll)->merge(['gi_id'=>$inputs->id,'clr_id'=>$colors->clr_id,'clr_name'=>$colors->clr_name])->all();
                 }
             }
+            $prevoius_rolls = InspectionFabricDraft::where('gi_id',$inputs->id)->pluck('id');
+            $new_rolls = collect($rolls)->pluck('id')->all();
+            $remove_rolls = array_diff($prevoius_rolls->toArray(),$new_rolls);
+
             $counter = 0;
             $chunk = collect($rolls)->chunk(20);
             foreach ($chunk as $key => $n) {
@@ -2371,12 +2384,16 @@ class InitialInventoryController extends Controller
 
                     $result = InspectionFabricDraft::updateOrCreate([
                         'id' => isset($rollInfo['id']) ? $rollInfo['id'] : null
-                    ],$rollInfo);
+                    ],collect($rollInfo)->except(['id'])->all());
                     if($result)
                     {
                         $counter++;
                     }
                 }
+            }
+            if(count($remove_rolls) > 0)
+            {
+                InspectionFabricDraft::whereIn('id',$remove_rolls)->delete();
             }
             if($counter > 0)
             {
@@ -2407,7 +2424,7 @@ class InitialInventoryController extends Controller
             }
 
             $total_rolls = collect($rolls)->count();
-            $inspection_master = InspectionMaster::create([
+            $inspection_master = InspectionMaster::updateOrCreate(['gi_id' => $inputs->id],[
                 'gi_id' => $inputs->id,
                 'act_qty' => collect($rolls)->sum('inv_yds'),
                 'inspection_date' => date('Y-m-d'),
@@ -2418,42 +2435,47 @@ class InitialInventoryController extends Controller
                 'gi_type' => 2,
             ]);
             $data['inspection_id'] = $inspection_master->id;
-            DB::table('mbm_store_inventory.gate_in')->where('id', $inputs->id)
-                ->update([
-                    'total_roll_qty' => $total_rolls,
-                    'total_receive_qty' => $total_rolls,
-                    'status' => 2,
-                    'gi_type' => 2,
-                ]);
-            $counter = 0;
-            $chunk = collect($rolls)->chunk(20);
-            foreach ($chunk as $key => $n) {
-                foreach (collect($n)->toArray() as $rollInfo) {
-                    $rollInfo = collect($rollInfo)->merge(['cutable_witdh' => $rollInfo['cutable_width'],'reference_clr_id'=>$rollInfo['clr_id']])->except(['cutable_width','gi_id','clr_id','id'])->all();
-                    $rollMonthYear = date('ym');
-                    $maxUniqueNumber = (int)(InspectionFabric::query()
-                        ->where('roll_no_year_month', $rollMonthYear)
-                        ->max('roll_no_unique')) + 1;
+            if($inspection_master)
+            {
+                DB::table('mbm_store_inventory.gate_in')->where('id', $inputs->id)
+                    ->update([
+                        'total_roll_qty' => $total_rolls,
+                        'total_receive_qty' => $total_rolls,
+                        'status' => 2,
+                        'gi_type' => 2,
+                    ]);
+                $counter = 0;
+                $chunk = collect($rolls)->chunk(20);
 
-                    $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
-                    $rollInfo['roll_no'] = $newRollNo;
-                    $rollInfo['roll_no_year_month'] = $rollMonthYear;
-                    $rollInfo['roll_no_unique'] = $maxUniqueNumber;
-                    $rollInfo['inspection_id'] = $inspection_master->id;
-                    $result = InspectionFabric::create($rollInfo);
-                    if($result)
-                    {
-                        $counter++;
+                foreach ($chunk as $key => $n) {
+                    foreach (collect($n)->toArray() as $rollInfo) {
+                        $rollInfo = collect($rollInfo)->merge(['cutable_witdh' => $rollInfo['cutable_width'],'reference_clr_id'=>$rollInfo['clr_id']])->except(['cutable_width','gi_id','clr_id','id'])->all();
+                        $rollMonthYear = date('ym');
+                        $maxUniqueNumber = (int)(InspectionFabric::query()
+                            ->where('roll_no_year_month', $rollMonthYear)
+                            ->max('roll_no_unique')) + 1;
+
+                        $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+                        $rollInfo['roll_no'] = $newRollNo;
+                        $rollInfo['roll_no_year_month'] = $rollMonthYear;
+                        $rollInfo['roll_no_unique'] = $maxUniqueNumber;
+                        $rollInfo['inspection_id'] = $inspection_master->id;
+                        $result = InspectionFabric::create($rollInfo);
+                        if($result)
+                        {
+                            $counter++;
+                        }
                     }
                 }
+                if($counter > 0)
+                {
+                    $data['type'] = 'success';
+                    $data['message'] = 'Date has been drafted successfully';
+                    InspectionFabricDraft::where('gi_id',$inputs->id)->delete();
+                }
+            }else{
+                $data['message'] = 'Failed to save data!';
             }
-            if($counter > 0)
-            {
-                $data['type'] = 'success';
-                $data['message'] = 'Date has been drafted successfully';
-                InspectionFabricDraft::where('gi_id',$inputs->id)->delete();
-            }
-
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -2481,7 +2503,7 @@ class InitialInventoryController extends Controller
                 $color->clr_name = $clr_data->clr_name;
                 $color->width = collect($q)->first()->cutable_witdh;
                 $color->total_roll = collect($q)->count();
-                $color->total_roll_qty = collect($q)->sum('inv_yds');
+                $color->total_roll_qty = number_format(collect($q)->sum('inv_yds'),2,'.','');
                 $color->rolls = collect($q)->map(function($r){
                     $roll = (object)[];
                     $roll->id = $r->id;
@@ -2494,6 +2516,7 @@ class InitialInventoryController extends Controller
                     $roll->lot_no =  $r->lot_no;
                     return $roll;
                 })->values();
+                $color->total_inv_qty = 0;
                 $color->colors[] = (object)[
                     'act_qty'=> '',
                     'article_id' => '',
@@ -2644,6 +2667,7 @@ class InitialInventoryController extends Controller
                             'gate_in_id' => $inputs->id,
                             'import_master_id' => $inputs->import_master_id,
                             'clr_id' => $pi->clr_id,
+                            'cm_pi_details_id' => $pi->cm_pi_details_id,
                             'import_child_details_id' => $pi->id,
                             'import_child_pi_qty' => $pi->pi_qty,
                             'receive_qty' => $pi->inv_qty ?? 0,

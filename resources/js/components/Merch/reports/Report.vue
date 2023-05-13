@@ -2824,6 +2824,38 @@
             </div>
         </div>
         <!-- End :: TNA Report -->
+        <!-- Start :: BOM Monitoring Report (Fuad)-->
+        <div v-else-if="fields.report_type === 'bom_monitoring'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <OrderMonitoringReport
+                        v-if="getData.input.monitoring_type = 'ORDER'"
+                        :resultData="resultData"
+                    />
+                </div>
+            </div>
+        </div>
+        <!-- End :: BOM Monitoring Report -->
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>
@@ -3553,6 +3585,7 @@ import TrafficLightModal from "./TrafficLightModal.vue";
 import TnaFormModal from "./TnaFormModal.vue";
 import OrderDetailsModal from "./OrderDetailsModal.vue";
 import ReservationModal from "./ReservationModal.vue";
+import OrderMonitoringReport from "./OrderMonitoringReport.vue";
 // import ContextMenu from '../../ContextMenu/ContextMenu.vue';
 // import ContextMenuItem from '../../ContextMenu/ContextMenuItem';
 export default {
@@ -3562,6 +3595,7 @@ export default {
         TnaFormModal,
         OrderDetailsModal,
         ReservationModal,
+        OrderMonitoringReport,
         // ContextMenu,
         // ContextMenuItem,
     },
@@ -3601,6 +3635,7 @@ export default {
                 "order_po_details",
                 "tna",
                 "sample",
+                "bom_monitoring",
             ],
             order_details_search_params: {},
             reservation_search_params: {},

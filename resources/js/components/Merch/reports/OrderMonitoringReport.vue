@@ -75,7 +75,7 @@
                                         <td>{{ bm_data.precost_req_qty }}</td>
                                         <td>{{ bm_data.precost_unit_price }}</td>
                                         <td>{{ bm_data.precost_value }}</td>
-                                        <td>{{ bm_data.pi_consumption }}</td>
+                                        <td>{{ bm_data.pi_consumption ? parseFloat(bm_data.pi_consumption).toFixed(2) : null }}</td>
                                         <td>{{ bm_data.pi_qty }}</td>
                                         <td>{{ bm_data.received_qty }}</td>
                                         <td>{{ bm_data.remaining_qty }}</td>

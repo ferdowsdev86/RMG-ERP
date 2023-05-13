@@ -62,6 +62,7 @@ class SalaryReportController extends Controller
                     $q->cash_payable = $q->total_payable;
                     $q->bank_payable = 0;
                     $q->food_deduct = 0;
+                    $q->others_deduct = 0;
                     $q->attendance_bonus = 0;
                     $q->pay_type = '';
                     return $q;
@@ -69,7 +70,7 @@ class SalaryReportController extends Controller
             })->filter();
         }
     	$result = $this->salary->getSalaryReport($request, $getSalary);
-        // dd($result);
+
         if(isset($request->export)){
             $result['salaryAdjust'] = DB::table('hr_salary_adjust_master AS m')
             ->select(DB::raw("concat(IFNULL(d.date, ''),' ',IFNULL(d.comment, '')) as data"),'m.associate_id','d.*')
@@ -380,6 +381,7 @@ class SalaryReportController extends Controller
                 $p->partial_amount = 0;
                 $p->attendance_bonus = 0;
                 $p->food_deduct = 0;
+                $p->others_deduct = 0;
                 $p->ot_hour = 0;
                 $p->ot_rate = 0;
                 $p->total_payable = $q->benefits->ben_current_salary??0;

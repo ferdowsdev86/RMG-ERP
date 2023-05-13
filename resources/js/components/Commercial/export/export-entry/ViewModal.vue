@@ -1045,7 +1045,7 @@
                                 </table>
                                 <table class="table table-bordered custom-table" width="100%" v-if="parseInt(item.mr_buyer_b_id) !== 56">
                                     <tbody>
-                                        <tr>
+                                        <tr v-if="parseInt(item.country_id) === 99">
                                             <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>PAYMENT TERM: TT ADVANCE </b></td>
                                         </tr>
                                         <tr>

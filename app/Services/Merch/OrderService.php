@@ -309,6 +309,9 @@ class OrderService
             foreach ($mr_order_bom_costing_booking as $ord_bom_costing) {
                 $po_bom_costing = $mr_po_bom_costing_booking->where('ord_bom_id', $ord_bom_costing->id)->first();
                 if (isset($po_bom_costing->booking_status) && $po_bom_costing->booking_status != 0) {
+                    if(isset($po_bom_costing->id)){
+                        $new_mr_po_bom_costing_booking_ids[] = $po_bom_costing->id ?? null;
+                    }
                     continue;
                 }
                 $po_bom_costing_id = $po_bom_costing->id ?? null;

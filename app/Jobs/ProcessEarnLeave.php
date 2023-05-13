@@ -115,10 +115,10 @@ class ProcessEarnLeave implements ShouldQueue
 
                 if($earn != '' && $emp != ''){
 
-                    $carried = $earn->carried;
+                    $carried = $earn->carried - $earn->paid;
                     $earnL = $earn->earned;
                     $curEnjoy = $currentEnjoy[$v['associate']]??0;
-                    $enjoy = ($earn->enjoyed - $earn->paid) + $curEnjoy;
+                    $enjoy = ($earn->enjoyed + $curEnjoy);
 
                     if($v['status'] == 1){
                         $tableName = get_att_table($v['as_unit_id']);

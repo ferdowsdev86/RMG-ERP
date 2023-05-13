@@ -38,6 +38,9 @@
     #example th:nth-child(5) select{
       width: 150px !important;
     }
+    #example th:nth-child(14) select{
+      width: 90px !important;
+    }
 </style>
 @endpush
 
@@ -177,6 +180,9 @@
             order: [], //reset auto order
             lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
             processing: true,
+            language: {
+              processing: '<i class="fa fa-spinner fa-spin orange bigger-500" style="font-size:60px;margin-top:150px;z-index:100;"></i>'
+            },
             responsive: true,
             serverSide: true,
             pagingType: "full_numbers",

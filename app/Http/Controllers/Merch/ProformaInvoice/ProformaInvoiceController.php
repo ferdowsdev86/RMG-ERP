@@ -66,50 +66,31 @@ class ProformaInvoiceController extends Controller
         $userId = auth()->user()->id;
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
-            ->leftJoin(
-                "mbmcomm.setup_shipping_mode as sm",
-                "a.ship_mode",
-                "=",
-                "sm.id"
-            )
-            ->select([
-                "a.id",
-                "a.pi_no",
-                "a.mr_supplier_sup_id",
-                "a.total_pi_qty",
-                "a.total_pi_value",
-                "a.pi_category",
+            ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
+            ->select(["a.id", "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id',
                 "sm.shipping_mode_name as ship_mode",
-                "a.pi_date",
-                "a.status",
-                "a.btb_status",
-                'a.created_by',
-                'a.block_status',
-                'a.approval',
-                'a.block_remaining_value',
-                DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
-                     WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),
-                DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
-                     WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi"),
+                DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),
+                /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
+                     WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
+                /*DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
+                     WHERE mbmcomm.btb_child_pi.cm_pi_master_id = a.id ORDER BY mbmcomm.btb_child_pi.id ASC LIMIT 1) AS btb_child_pi"),*/
             ]);
 
         if (!auth()->user()->hasRole("Super Admin")) {
-
             $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions());
         }
 
-
         $data = $data->orderBy("a.id", "DESC")->get();
-        $order_ids = DB::table("cm_pi_details")
+        /*$order_ids = DB::table("cm_pi_details")
             ->select("order_id", "pi_id")
             ->get();
         $order_ids = collect($order_ids)
             ->groupBy("pi_id", true)
             ->map(function ($q) {
                 return collect($q)->first()->order_id;
-            });
+            });*/
 
-        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        /*$sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
             ->orderBy('a.amend_no', 'desc')
             ->get();
@@ -132,7 +113,10 @@ class ProformaInvoiceController extends Controller
                 $p = $q->first();
                 $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
                 return $p;
-            });
+            });*/
+        $salesContract = DB::table('cm_sales_contract')
+            ->select('id', 'lc_contract_no')
+            ->pluck('lc_contract_no', 'id');
 
         /*$import_child_info = DB::table("mbmcomm.import_child_pi as i")
             ->leftJoin(
@@ -149,11 +133,8 @@ class ProformaInvoiceController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn("pi_no", function ($data) {
-                return "<a href=" .
-                    url("merch/proforma_invoice/pi_report/" . $data->id) .
-                    ">" .
-                    $data->pi_no .
-                    "</a>";
+                $piNo = Str::of($data->pi_no)->limit(20);
+                return "<a data-toggle='tooltip' data-placement='top' title='' data-original-title='".$data->pi_no."' href=" .url("merch/proforma_invoice/pi_report/" . $data->id) .">" .$piNo ."</a>";
             })
             ->editColumn("booking_no", function ($data) {
                 return "<a href=" .
@@ -176,10 +157,10 @@ class ProformaInvoiceController extends Controller
                 }
                 return $pi_val;
             })
-            ->addColumn("sales_contract_no", function ($data) use ($order_ids, $sales_contract) {
-                $order_id = $order_ids[$data->id] ?? "";
-                $sales_contract_no = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
-
+            ->addColumn("sales_contract_no", function ($data) use ($salesContract) {
+                /*$order_id = $order_ids[$data->id] ?? "";
+                $sales_contract_no = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';*/
+                $sales_contract_no = $salesContract[$data->contract_id]??'';
                 return $sales_contract_no;
             })
             ->addColumn("btb_status", function ($data) {
@@ -249,8 +230,8 @@ class ProformaInvoiceController extends Controller
                 }
             })
             ->addColumn("action", function ($data) use (
-                $order_ids,
-                $sales_contract,
+                // $order_ids,
+                $salesContract,
                 $edit_pi,
                 $edit_block_pi,
                 $view_pi,
@@ -289,7 +270,7 @@ class ProformaInvoiceController extends Controller
                             <center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
 
                             </a>";
-                    
+
                 }
                 if ($view_pi) {
                     $action_buttons .= "<a href=" .
@@ -300,11 +281,11 @@ class ProformaInvoiceController extends Controller
 
 							</a>";
                 }
-                $order_id = $order_ids[$data->id] ?? [];
-                $sc_id = "";
-                if ($order_id) {
+                // $order_id = $order_ids[$data->id] ?? [];
+                $sc_id = $salesContract[$data->contract_id]??'';
+                /*if ($order_id) {
                     $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
-                }
+                }*/
 
                 if ($sc_id != "" && $send_to_commercial_or_store) {
                     if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
@@ -325,8 +306,8 @@ class ProformaInvoiceController extends Controller
                 return $action_buttons;
             })
             ->addColumn("hidden_action", function ($data) use (
-                $order_ids,
-                $sales_contract,
+                // $order_ids,
+                $salesContract,
                 $edit_pi,
                 $view_pi,
                 $send_to_commercial_or_store,
@@ -339,11 +320,11 @@ class ProformaInvoiceController extends Controller
                 $superAdmin
             ) {
                 $return = '';
-                $order_id = $order_ids[$data->id] ?? [];
-                $sc_id = "";
-                if ($order_id) {
+                // $order_id = $order_ids[$data->id] ?? [];
+                $sc_id = $salesContract[$data->contract_id]??'';
+                /*if ($order_id) {
                     $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
-                }
+                }*/
                 if ($new_pi) {
                     $return =
                         '<a href="' .
@@ -369,7 +350,7 @@ class ProformaInvoiceController extends Controller
                         $piEClass = "";
                         $piEDisble = "";
                     }
-                    
+
                 }
                 if ($edit_pi) {
                     $urlPi = url("merch/pi-edit/$data->id");
@@ -1781,9 +1762,13 @@ class ProformaInvoiceController extends Controller
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
+        // $greige_order_qty = collect($piDetails)
+        //     ->unique("order_code")
+        //     ->sum("greige_order_qty");
+
         $greige_order_qty = collect($piDetails)
             ->unique("order_code")
-            ->sum("greige_order_qty");
+            ->sum("garments_qty");
 
         $reportType = $data["reportType"];
         // dd($reportType);
@@ -2370,15 +2355,6 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
             ->where("a.pi_id", $pi_id);
 
-        // if ($booking_type == 'order_costing') {
-        //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
-
-        // if ($booking_type == 'po_costing') {
-        //     $query->leftJoin('mr_po_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
 
         $query->select([
             "a.id",
@@ -2396,6 +2372,7 @@ class ProformaInvoiceController extends Controller
             "a.clr_id as material_clr_id",
             "a.uom as pi_uom",
             "a.description as desc",
+            "a.garments_qty",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",
@@ -2405,7 +2382,7 @@ class ProformaInvoiceController extends Controller
             "c.stl_no",
             "c.stl_year",
             "c.mr_brand_br_id",
-            "f.item_name",
+            "f.item_name","a.garments_qty"
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {

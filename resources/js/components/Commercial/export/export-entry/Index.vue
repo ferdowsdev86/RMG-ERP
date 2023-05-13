@@ -1341,7 +1341,7 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="gs_upx" class="form-control text-right"
-                                                v-model="editRowData.gs_upx" autocomplete="off" />
+                                                v-model="editRowData.gs_upx" @input="calculateGsValue(editRowData)" autocomplete="off" />
                                             <label for="gs_upx">GS UPX $</label>
                                         </div>
                                     </div>
@@ -1466,6 +1466,20 @@
                                             <input type="text" id="material_group" class="form-control"
                                                 v-model="editRowData.material_group" autocomplete="off" />
                                             <label for="material_group">Material Group</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="parseInt(fields.country_id) === 99">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="material_group" class="form-control"
+                                                v-model="editRowData.inr" autocomplete="off" />
+                                            <label for="material_group">MRP-Rs/PCS</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" v-if="parseInt(fields.country_id) === 99">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="material_group" class="form-control"
+                                                :value="parseFloat((editRowData.inr ? editRowData.inr : 0) * (editRowData.invoice_qty ? editRowData.invoice_qty : 0)).toFixed(2)" autocomplete="off" />
+                                            <label for="material_group">Total Value (Rs.)</label>
                                         </div>
                                     </div>
                                 </div>
@@ -3192,6 +3206,10 @@ export default {
                 this.fields.po_list[index].unit_id = this.editRowData.unit_id;
                 this.fields.po_list[index].fabric_description = this.editRowData.fabric_description;
                 this.fields.po_list[index].garment_description = this.editRowData.garment_description;
+                this.fields.po_list[index].lot_no = this.editRowData.lot_no;
+                this.fields.po_list[index].sl_no = this.editRowData.sl_no;
+                this.fields.po_list[index].delivery_id = this.editRowData.delivery_id;
+                this.fields.po_list[index].material_group = this.editRowData.material_group;
                 this.calculateTotalValue();
                 this.editRowDataModal = false;
             }else{
@@ -3799,6 +3817,10 @@ export default {
                 console.log(e);
             }
         },
+        calculateGsValue(data)
+        {
+            data.gs_value = parseFloat((data.gs_upx ? data.gs_upx : 0) * (data.invoice_qty ? data.invoice_qty : 0)).toFixed(2);
+        }
 
     },
 };

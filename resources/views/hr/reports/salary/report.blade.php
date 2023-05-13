@@ -466,7 +466,7 @@
 								@else
 									<th rowspan="2">Payable Salary</th>
 								@endif
-								<th colspan="5">Salary segmentation (BDT)</th>
+								<th colspan="6">Salary segmentation (BDT)</th>
 								<th rowspan="2">Net Pay Amount</th>
 								<th colspan="3">Cash & Bank (BDT)</th>
 							</tr>
@@ -483,6 +483,7 @@
 								<th>Wages</th>
 								<th>OT Amount</th>
 								<th>Food Deduct</th>
+								<th>Other Deduct</th>
 								<th>stamp</th>
 								<th>Cash</th>
 								<th>Bank</th>
@@ -550,7 +551,7 @@
 								</td>
 								@if($summary->totalAdvanceAmount > 0)
 									<td class="text-right">
-										{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount + $groupSal->advanceAmount)) }}
+										{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount+$groupSal->deductAmount + $groupSal->advanceAmount)) }}
 									</td>
 									<td class="text-right">
 										{{ bn_money(round($groupSal->advBankPayable)) }}
@@ -563,7 +564,7 @@
 									</td>
 								@endif
 								<td class="text-right">
-									{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount)) }}
+									{{ bn_money(round($groupSal->totalPayable+$groupSal->stamp+$groupSal->foodAmount+$groupSal->deductAmount)) }}
 								</td>
 								<td class="text-right">
 									{{ bn_money(round($groupSal->nonotAmount)) }}
@@ -576,6 +577,7 @@
 								</td>
 								
 								<td class="text-right">{{ bn_money(round($groupSal->foodAmount))}}</td>
+								<td class="text-right">{{ bn_money(round($groupSal->deductAmount))}}</td>
 								
 								<td class="text-right">
 									{{ bn_money(round($groupSal->stamp)) }}
@@ -605,17 +607,18 @@
 								<td class="text-center fwb">{{ $summary->totalEmployees }}</td>
 								<td class="text-right fwb">{{ numberToTimeClockFormat(round($summary->totalOtHour,2)) }}</td>
 								@if($summary->totalAdvanceAmount > 0)
-									<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood + $summary->totalAdvanceAmount)) }}</td>
+									<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood + $summary->totalAdvanceAmount + $summary->totalDeduct)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvBankSalary)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvCashSalary)) }}</td>
 									<td class="text-right fwb">{{ bn_money(round($summary->totalAdvanceAmount)) }}</td>
 								@endif
-								<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood)) }}</td>
+								<td class="text-right fwb">{{ bn_money(round($summary->totalSalary + $summary->totalStamp + $summary->totalFood + $summary->totalDeduct)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalNonotAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOtAmount)) }}</td>
 								<td class="text-right fwb">{{ bn_money(round($summary->totalOTHourAmount)) }}</td>
 								
 								<td class="text-right fwb">{{ bn_money(round($summary->totalFood)) }}</td>
+								<td class="text-right fwb">{{ bn_money(round($summary->totalDeduct)) }}</td>
 								
 								<td class="text-right fwb">{{ bn_money(round($summary->totalStamp)) }}</td>
 								
@@ -628,7 +631,7 @@
 							 
 							@else
 							<tr>
-				            	<td colspan="16" class="text-center">No Data Found!</td>
+				            	<td colspan="17" class="text-center">No Data Found!</td>
 				            </tr>
 							@endif
 						</tbody>

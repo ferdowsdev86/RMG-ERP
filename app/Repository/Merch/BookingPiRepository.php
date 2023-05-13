@@ -275,7 +275,7 @@ class BookingPiRepository
     public function getOrderPoCostingList($input)
     {
         $queryOrders = DB::table('mr_order_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type', 'o.sales_contract_id', DB::raw("'order_costing' as booking_type"), DB::raw('(CASE
             WHEN o.order_type = "1" THEN "Bulk"
             WHEN o.order_type = "2" THEN "Sample"
             ELSE ""
@@ -302,7 +302,7 @@ class BookingPiRepository
        // dd($orders->toArray());
 
         $queryPo = DB::table('mr_po_bom_costing_booking AS c')
-            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', DB::raw("'po_costing' as booking_type"), 's.stl_no', 's.stl_product_name')
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.sales_contract_id', DB::raw("'po_costing' as booking_type"), 's.stl_no', 's.stl_product_name')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             //->where('o.unit_id', $input['unit_id'])
@@ -323,8 +323,7 @@ class BookingPiRepository
             ->orderBy('c.mr_material_category_mcat_id', 'asc')->get();
 
         $items = collect($orders)->merge($po_wise_orders)->sortBy('mr_material_category_mcat_id');
-
-        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+        /*$sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
             ->orderBy('a.amend_no', 'desc')
             ->get();
@@ -348,10 +347,18 @@ class BookingPiRepository
                 $p = $q->first();
                 return $p;
             });
-
-
         $items = collect($items)->map(function ($q, $key) use ($sales_contact_info) {
             $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
+            return $q;
+        });*/
+
+        $salesContract = DB::table('cm_sales_contract')
+            ->select('id', 'lc_contract_no')
+            ->pluck('lc_contract_no', 'id');
+
+
+        $items = collect($items)->map(function ($q, $key) use ($salesContract) {
+            $q->lc_contract_no = $salesContract[$q->sales_contract_id]??'';
             return $q;
         });
 

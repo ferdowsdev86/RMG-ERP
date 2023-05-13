@@ -61,6 +61,7 @@ class SalaryRepository implements SalaryInterface
                 $sum->grossPayable = $q->sum('gross');
                 $sum->totalPayable  = $q->sum('total_payable');
                 $sum->foodAmount    = $q->sum('food_deduct');
+                $sum->deductAmount  = $q->sum('others_deduct')??0;
                 return $sum;
             })->all();
         }
@@ -84,13 +85,14 @@ class SalaryRepository implements SalaryInterface
     {
         
         $subSection = subSection_by_id();
-        $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
+        // $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
+        $getDeduct = $this->getDeductList($input['year_month']);
         $getPartialSal = $this->getPartialSalaryList($input['year_month']);
 
         $getGrade = designation_grade_by_id();
         $getDesignation = designation_by_id();
 
-        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getFoodDeduct, $getGrade, $getDesignation, $getPartialSal) {
+        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getDeduct, $getGrade, $getDesignation, $getPartialSal) {
             $designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
 
             if($designationGrade == ''){
@@ -116,7 +118,8 @@ class SalaryRepository implements SalaryInterface
             $q->as_doj = $employee[$q->as_id]->as_doj??'';
             $q->as_subsection_id = $q->sub_section_id;
             $q->as_designation_id = $q->designation_id;
-            $q->food_deduct = $getFoodDeduct[$q->as_id]??0;
+            $q->food_deduct = $getDeduct[$q->as_id]->food_deduct??0;
+            $q->others_deduct = $getDeduct[$q->as_id]->other_deduct??0;
             $q->serial = $q->temp_id;
             $q->as_doj = date('Y-m-d', strtotime($q->as_doj));
             $q->service_length = Carbon::createFromFormat('Y-m-d', $q->as_doj)->diff(Carbon::now())->format('%y')??'';
@@ -152,6 +155,17 @@ class SalaryRepository implements SalaryInterface
             ->where('month', $yearMonthExp[1])
             ->get()
             ->keyBy('as_id');
+    }
+
+    protected function getDeductList($yearMonth)
+    {
+        $yearMonthExp = explode('-', $yearMonth);
+        return DB::table('hr_salary_add_deduct')
+        ->select('associate_id', 'month', 'year', 'food_deduct', DB::raw('(advp_deduct+cg_deduct+others_deduct) as other_deduct'))
+        ->where('year', $yearMonthExp[0])
+        ->where('month', $yearMonthExp[1])
+        ->get()
+        ->keyBy('associate_id');
     }
 
     protected function getFoodDeductList($yearMonth)
@@ -234,6 +248,7 @@ class SalaryRepository implements SalaryInterface
         $sum->totalAdvBankSalary  = $data->sum('partial_bank');
         $sum->totalEmployees   = $data->count();
         $sum->totalFood        = $data->sum('food_deduct');
+        $sum->totalDeduct      = $data->sum('others_deduct')??0;
         $sum->totalOTHourAmount   = $data->sum(function ($s) {
                                     return ($s->ot_hour * $s->ot_rate);
                                 });

@@ -153,9 +153,9 @@
 		          			<p style="text-align: center; font-size: 14px;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </p>
 				            <p style="text-align: center; font-size: 14px;">Total Employee : {{ $summary->totalEmployees }} </p>
 				            @if($summary->totalAdvanceAmount == 0)
-					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary,2)) }} </p>
+					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round($summary->totalSalary+$summary->totalDeduct,2)) }} </p>
 					          @else
-					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round(($summary->totalSalary + $summary->totalAdvanceAmount),2)) }} </p>
+					            <p style="text-align: center; font-size: 14px;">Total Payable : {{ bn_money(round(($summary->totalSalary + $summary->totalAdvanceAmount+$summary->totalDeduct),2)) }} </p>
 					            <p style="text-align: center; font-size: 14px;">Advance Paid : {{ bn_money(round($summary->totalAdvanceAmount,2)) }} </p>
 	                		<p style="text-align: center; font-size: 14px;">Remaining Payable : {{ bn_money(round(($summary->totalSalary),2)) }} </p>
 					          @endif

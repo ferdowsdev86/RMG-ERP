@@ -295,6 +295,9 @@ class FocTrackingController extends Controller
     {
         try {
             $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->where('hr_unit_id', $request->unit_id)->get();
+            if ($data['sales_contract']->count() == 0) {
+                $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+            }
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

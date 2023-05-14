@@ -103,12 +103,20 @@ class ExportEntryController extends Controller
         DB::beginTransaction();
         try {
 
+            $invoice = explode('-',$request->invoice_no);
+            $invoice_data = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f','e.file_id','f.id')
+            ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
+            ->where('c.hr_unit_short_name',$invoice[0])
+            ->where('e.invoice_no','like', "%{$invoice[2]}%")->first();
             $invoice_no = $request->invoice_no;
-            $invoice_exist = DB::table('mbmcomm.export_master')->where('invoice_no', $invoice_no)->exists();
-            if($invoice_exist)
+            if($invoice_data)
             {
-                $invoice = explode('-',$invoice_no);
-                $invoice_no = $invoice[0].'-'.$invoice[1].'-'.($invoice[2]+1);
+                $invData = explode('-',$invoice_data->invoice_no);
+                if($invoice[0] == $invData[0] && $invoice[2] == $invData[2])
+                {
+                    $invoice_no = $invoice[0].'-'.$invoice[1].'-'.($invoice[2]+1);
+                }
             }
 
             $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();
@@ -121,12 +129,13 @@ class ExportEntryController extends Controller
             }
 
             $collection = collect($request->all())->only([
-                "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
+                 "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
                 "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id"
             ])->merge([
+                'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type == 1 ? $request->elc_id : '',
                 'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
                 'buyer_address_id' => $buyer_address_id,

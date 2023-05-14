@@ -103,12 +103,20 @@ class ExportEntryController extends Controller
         DB::beginTransaction();
         try {
 
+            $invoice = explode('-',$request->invoice_no);
+            $invoice_data = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f','e.file_id','f.id')
+            ->leftJoin('hr_unit as c', 'f.hr_unit', '=', 'c.hr_unit_id')
+            ->where('c.hr_unit_short_name',$invoice[0])
+            ->where('e.invoice_no','like', "%{$invoice[2]}%")->first();
             $invoice_no = $request->invoice_no;
-            $invoice_exist = DB::table('mbmcomm.export_master')->where('invoice_no', $invoice_no)->exists();
-            if($invoice_exist)
+            if($invoice_data)
             {
-                $invoice = explode('-',$invoice_no);
-                $invoice_no = $invoice[0].'-'.$invoice[1].'-'.($invoice[2]+1);
+                $invData = explode('-',$invoice_data->invoice_no);
+                if($invoice[0] == $invData[0] && $invoice[2] == $invData[2])
+                {
+                    $invoice_no = $invoice[0].'-'.$invoice[1].'-'.($invoice[2]+1);
+                }
             }
 
             $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();

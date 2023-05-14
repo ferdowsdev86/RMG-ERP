@@ -121,12 +121,13 @@ class ExportEntryController extends Controller
             }
 
             $collection = collect($request->all())->only([
-                "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
+                 "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
                 "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id"
             ])->merge([
+                'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type == 1 ? $request->elc_id : '',
                 'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
                 'buyer_address_id' => $buyer_address_id,

@@ -178,9 +178,9 @@ class ExportEntryController extends Controller
                         if ($purchase_order) {
 
                             $export_qty = ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0);
-                            if ($export_qty >= ($purchase_order->po_qty * (5/100))) {
+                            if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 1;
-                            } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty * (5/100))) {
+                            } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 2;
                             } else {
                                 $export_status = 3;
@@ -489,9 +489,9 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($export_qty >= ($purchase_order->po_qty * (5/100))) {
+                                    if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
-                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty * (5/100))) {
+                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 2;
                                     } else {
                                         $export_status = 3;
@@ -535,9 +535,9 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($export_qty >= ($purchase_order->po_qty * (5/100))) {
+                                    if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
-                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty * (5/100))) {
+                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 2;
                                     } else {
                                         $export_status = 3;

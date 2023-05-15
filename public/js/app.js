@@ -61009,7 +61009,9 @@ __webpack_require__.r(__webpack_exports__);
       },
       loader: true,
       lock_status: false,
-      input_status: ''
+      input_status: '',
+      old_fob: 0,
+      re_approval: 0
     };
   },
   props: ['data'],
@@ -61057,6 +61059,8 @@ __webpack_require__.r(__webpack_exports__);
           _this.fields.to_summary = response.data.to_summary;
           _this.fields.commission = response.data.commission;
           _this.fields.spOper = response.data.value.operation; // this.caculateTotalFob();
+
+          _this.old_fob = _this.fields.to_summary.total_fob;
 
           _this.summaryChange();
         }
@@ -61393,6 +61397,14 @@ __webpack_require__.r(__webpack_exports__);
       fields.to_summary.agent_per_price = parseFloat(fields.to_summary.buyer_fob * agentPercent / 100).toFixed(4);
       fields.to_summary.agent_fob = parseFloat(parseFloat(fields.to_summary.buyer_fob) + parseFloat(fields.to_summary.agent_per_price)).toFixed(2);
       fields.to_summary.total_fob = fields.to_summary.agent_fob;
+
+      if (this.data.order.costing_status === '1') {
+        if (parseFloat(this.old_fob) !== parseFloat(fields.to_summary.total_fob)) {
+          this.re_approval = '1';
+        } else {
+          this.re_approval = '0';
+        }
+      }
     },
     subTotalCost: function subTotalCost() {
       if (this.categtoryType.name == 'fabric') {
@@ -61421,7 +61433,7 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    saveAppCosting: function saveAppCosting() {
+    saveAppCosting: function saveAppCosting(type) {
       var flag = 0;
 
       if (parseFloat(this.fields.summary.cm) === 0 || this.fields.summary.cm === '') {
@@ -61437,7 +61449,7 @@ __webpack_require__.r(__webpack_exports__);
       });
 
       if (flag === 0) {
-        this.fields.type = 'approval';
+        this.fields.type = type;
         this.saveCosting();
       }
     },
@@ -258626,9 +258638,9 @@ var render = function render() {
     staticClass: "fwb"
   }, [_vm._v(_vm._s(_vm.fields.to_summary.total_fob))])])])], 2)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "action_but_section"
-  }, [_vm.data.order.costing_status === "0" ? _c("div", {
+  }, [_vm.data.order.costing_status === "0" || _vm.re_approval === "1" ? _c("div", {
     staticClass: "submit-invoice invoice-save-btn"
-  }, [_c("button", {
+  }, [_vm.data.order.costing_status === "0" ? _c("div", [_c("button", {
     staticClass: "btn btn-outline-primary",
     attrs: {
       type: "button"
@@ -258644,21 +258656,41 @@ var render = function render() {
       type: "button"
     },
     on: {
-      click: _vm.saveAppCosting
+      click: function click($event) {
+        return _vm.saveAppCosting("approval");
+      }
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save For Approval")])]) : _c("div", [_c("button", {
+  }), _vm._v(" Save For Approval")])]) : _vm._e(), _vm._v(" "), _vm.re_approval === "1" ? _c("div", [_c("h5", {
+    staticClass: "text-red"
+  }, [_vm._v("Since the authorized FOB and the current FOB do not match, the current FOB must be re-authorized")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-outline-success pull-right",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.saveAppCosting("re-approval");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Save For Re-Approval")])]) : _vm._e()]) : _vm.data.order.costing_status === "1" ? _c("div", [_c("button", {
     staticClass: "btn btn-outline-primary",
     attrs: {
       type: "button"
     },
     on: {
-      click: _vm.saveAppCosting
+      click: function click($event) {
+        return _vm.saveAppCosting("approval");
+      }
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save for Change")])])])])])])])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Save for Change")])]) : _vm.data.order.costing_status === "2" ? _c("div", [_c("h5", {
+    staticClass: "text-yellow"
+  }, [_vm._v("Pending approval of this order costing, please contact your supervisor.")])]) : _vm._e()])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal apps-data-modal",
     attrs: {
       id: "addNewItemModal",

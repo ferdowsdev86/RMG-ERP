@@ -4,6 +4,7 @@ namespace App\Services\Merch;
 
 use App\Models\Merch\MrCommonApproval;
 use App\Models\Merch\MrPoBomCostingBooking;
+use App\Models\Merch\MrPoOperationNCost;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderEntry;
@@ -233,7 +234,7 @@ class OrderService
             $order->update(['bom_status' => 1]);
             $this->orderRepository->tnaBomStore($order->order_id);
         }
-        if($type == 'approval' && $order->costing_status == 0){
+        if(($type == 'approval' && $order->costing_status == 0) || $type == 're-approval'){
             $this->orderProcessForApproval($order);
         }
     }
@@ -298,25 +299,34 @@ class OrderService
     }
     protected function poUpdateProcess($order, $type)
     {
-        $po = DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->get()->last();
+        $po = DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->get()->keyBy('po_id');
 
-        if ($po) {
-            $mr_po_bom_costing_booking = DB::table('mr_po_bom_costing_booking')->where('order_id', $order->order_id)->get();
-            $mr_po_bom_costing_booking_ids = $mr_po_bom_costing_booking->where('booking_status', 0)->pluck('id')->toArray();
-            $new_mr_po_bom_costing_booking_ids = [];
+        $mr_po_bom_costing_booking = DB::table('mr_po_bom_costing_booking')->where('order_id', $order->order_id)->get();
+        $po_bom_cost_bk = $mr_po_bom_costing_booking->groupBy('po_id');
 
-            $mr_order_bom_costing_booking = DB::table('mr_order_bom_costing_booking')->where('order_id', $order->order_id)->get();
+        $mr_po_bom_costing_booking_ids = $mr_po_bom_costing_booking->where('booking_status', 0)->pluck('id')->toArray();
+        $new_mr_po_bom_costing_booking_ids = [];
+
+        $mr_order_bom_costing_booking = DB::table('mr_order_bom_costing_booking')->where('order_id', $order->order_id)->get();
+
+
+        $mr_order_operation_n_cost_data = DB::table('mr_order_operation_n_cost')->where('mr_order_entry_order_id', $order->order_id)->get();
+
+        $mr_po_operation_n_cost_ids = DB::table('mr_po_operation_n_cost')->where('mr_order_entry_order_id', $order->order_id)->pluck('id')->toArray();
+        $new_mr_po_operation_n_cost_ids = [];
+
+        $mr_order_bom_other_costing = DB::table('mr_order_bom_other_costing')->where('mr_order_entry_order_id', $order->order_id)->first();
+
+        foreach ($po as $po_id => $po_data) {
+            $po_bom_costing_data = isset($po_bom_cost_bk[$po_id])?$po_bom_cost_bk[$po_id]->keyBy("ord_bom_id") : null;
             foreach ($mr_order_bom_costing_booking as $ord_bom_costing) {
-                $po_bom_costing = $mr_po_bom_costing_booking->where('ord_bom_id', $ord_bom_costing->id)->first();
+                $po_bom_costing = $po_bom_costing_data[$ord_bom_costing->id] ?? null;
                 if (isset($po_bom_costing->booking_status) && $po_bom_costing->booking_status != 0) {
-                    if(isset($po_bom_costing->id)){
-                        $new_mr_po_bom_costing_booking_ids[] = $po_bom_costing->id ?? null;
-                    }
                     continue;
                 }
                 $po_bom_costing_id = $po_bom_costing->id ?? null;
                 $MrPoBomCostingBooking = MrPoBomCostingBooking::updateOrCreate(
-                    ['id' => $po_bom_costing_id],
+                    ['id' => $po_bom_costing_id, "po_id" => $po_data->po_id ?? null, "ord_bom_id" => $ord_bom_costing->id ?? null],
                     [
                         "mr_style_stl_id" => $ord_bom_costing->mr_style_stl_id ?? null,
                         "mr_material_category_mcat_id" => $ord_bom_costing->mr_material_category_mcat_id ?? null,
@@ -343,9 +353,7 @@ class OrderService
                         "delivery_date" => $ord_bom_costing->delivery_date ?? null,
                         "depends_on" => $ord_bom_costing->depends_on ?? null,
                         "po_no" => $ord_bom_costing->po_no ?? null,
-                        "po_id" => $po->po_id ?? null,
                         "sl" => $ord_bom_costing->sl ?? null,
-                        "ord_bom_id" => $ord_bom_costing->id ?? null,
                         "updated_by" => auth()->user()->id ?? null,
                         "gmt_qty" => $ord_bom_costing->garments_qty ?? null,
                         "thread_brand" => $ord_bom_costing->thread_brand ?? null,
@@ -361,30 +369,28 @@ class OrderService
                 $new_mr_po_bom_costing_booking_ids[] = $MrPoBomCostingBooking->id;
             }
 
-            $removed_mr_po_bom_costing_booking_ids = array_diff($mr_po_bom_costing_booking_ids, $new_mr_po_bom_costing_booking_ids);
-            DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();
 
-            $mr_order_operation_n_cost = DB::table('mr_order_operation_n_cost')->where('mr_order_entry_order_id', $order->order_id)->first();
-            if($mr_order_operation_n_cost != null){
-                DB::table('mr_po_operation_n_cost')
-                ->updateOrInsert(
-                    ['mr_order_entry_order_id' => $order->order_id,],
-                    [
-                        'mr_style_stl_id' => $mr_order_operation_n_cost->mr_style_stl_id ?? null,
-                        'mr_operation_opr_id' => $mr_order_operation_n_cost->mr_operation_opr_id ?? null,
-                        'opr_type' => $mr_order_operation_n_cost->opr_type ?? null,
-                        'uom' => $mr_order_operation_n_cost->uom ?? null,
-                        'unit_price' => $mr_order_operation_n_cost->unit_price ?? null,
-                        'po_id' => $po->po_id ?? null,
-                        'updated_by' => auth()->user()->id ?? null,
-                    ]
-                );
+
+            if ($mr_order_operation_n_cost_data != null) {
+                foreach ($mr_order_operation_n_cost_data as $mr_order_operation_n_cost) {
+                    $MrPoOperationNCost = MrPoOperationNCost::updateOrCreate(
+                        ['mr_order_entry_order_id' => $order->order_id, 'mr_operation_opr_id' => $mr_order_operation_n_cost->mr_operation_opr_id ?? null, 'po_id' => $po_id ?? null],
+                        [
+                            'mr_style_stl_id' => $mr_order_operation_n_cost->mr_style_stl_id ?? null,
+                            'opr_type' => $mr_order_operation_n_cost->opr_type ?? null,
+                            'uom' => $mr_order_operation_n_cost->uom ?? null,
+                            'unit_price' => $mr_order_operation_n_cost->unit_price ?? null,
+                            'updated_by' => auth()->user()->id ?? null,
+                        ]
+                    );
+                    $new_mr_po_operation_n_cost_ids[] = $MrPoOperationNCost->id;
+                }
             }
 
-            $mr_order_bom_other_costing = DB::table('mr_order_bom_other_costing')->where('mr_order_entry_order_id', $order->order_id)->first();
+
             DB::table('mr_po_bom_other_costing')
             ->updateOrInsert(
-                ['mr_order_entry_order_id' => $order->order_id,],
+                ['mr_order_entry_order_id' => $order->order_id, 'po_id' => $po_id ?? null,],
                 [
                     'mr_style_stl_id' => $mr_order_bom_other_costing->mr_style_stl_id ?? null,
                     'testing_cost' => $mr_order_bom_other_costing->testing_cost ?? null,
@@ -395,7 +401,7 @@ class OrderService
                     'buyer_fob' => $mr_order_bom_other_costing->buyer_fob ?? null,
                     'agent_comission_percent' => $mr_order_bom_other_costing->agent_comission_percent ?? null,
                     'agent_fob' => $mr_order_bom_other_costing->agent_fob ?? null,
-                    'po_id' => $po->po_id ?? null,
+
                     'updated_by' => auth()->user()->id ?? null,
                     'tc_cost' => $mr_order_bom_other_costing->tc_cost ?? null,
                     'inspection_cost' => $mr_order_bom_other_costing->inspection_cost ?? null,
@@ -405,12 +411,11 @@ class OrderService
                     'common_ho_cost' => $mr_order_bom_other_costing->common_ho_cost ?? null,
                 ]
             );
-
-            DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
+            DB::table('mr_purchase_order')->where('po_id', $po_id)->update([
                 'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
             ]);
 
-            
+
             /*if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id != 68){
                 DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
@@ -421,9 +426,141 @@ class OrderService
                     'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
                 ]);
             }*/
-            
         }
+        $removed_mr_po_bom_costing_booking_ids = array_diff($mr_po_bom_costing_booking_ids, $new_mr_po_bom_costing_booking_ids);
+        DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();
+
+        $removed_mr_po_operation_n_cost_ids = array_diff($mr_po_operation_n_cost_ids, $new_mr_po_operation_n_cost_ids);
+        DB::table('mr_po_operation_n_cost')->whereIn('id', $removed_mr_po_operation_n_cost_ids)->delete();
     }
+    // protected function poUpdateProcess($order, $type)
+    // {
+    //     $po = DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->get()->last();
+
+    //     if ($po) {
+    //         $mr_po_bom_costing_booking = DB::table('mr_po_bom_costing_booking')->where('order_id', $order->order_id)->get();
+    //         $mr_po_bom_costing_booking_ids = $mr_po_bom_costing_booking->where('booking_status', 0)->pluck('id')->toArray();
+    //         $new_mr_po_bom_costing_booking_ids = [];
+
+    //         $mr_order_bom_costing_booking = DB::table('mr_order_bom_costing_booking')->where('order_id', $order->order_id)->get();
+    //         foreach ($mr_order_bom_costing_booking as $ord_bom_costing) {
+    //             $po_bom_costing = $mr_po_bom_costing_booking->where('ord_bom_id', $ord_bom_costing->id)->first();
+    //             if (isset($po_bom_costing->booking_status) && $po_bom_costing->booking_status != 0) {
+    //                 if(isset($po_bom_costing->id)){
+    //                     $new_mr_po_bom_costing_booking_ids[] = $po_bom_costing->id ?? null;
+    //                 }
+    //                 continue;
+    //             }
+    //             $po_bom_costing_id = $po_bom_costing->id ?? null;
+    //             $MrPoBomCostingBooking = MrPoBomCostingBooking::updateOrCreate(
+    //                 ['id' => $po_bom_costing_id],
+    //                 [
+    //                     "mr_style_stl_id" => $ord_bom_costing->mr_style_stl_id ?? null,
+    //                     "mr_material_category_mcat_id" => $ord_bom_costing->mr_material_category_mcat_id ?? null,
+    //                     "mr_cat_item_id" => $ord_bom_costing->mr_cat_item_id ?? null,
+    //                     "item_description" => $ord_bom_costing->item_description ?? null,
+    //                     "clr_id" => $ord_bom_costing->clr_id ?? null,
+    //                     "size" => $ord_bom_costing->size ?? null,
+    //                     "mr_supplier_sup_id" => $ord_bom_costing->mr_supplier_sup_id ?? null,
+    //                     "mr_article_id" => $ord_bom_costing->mr_article_id ?? null,
+    //                     "mr_composition_id" => $ord_bom_costing->mr_composition_id ?? null,
+    //                     "mr_construction_id" => $ord_bom_costing->mr_construction_id ?? null,
+    //                     "uom" => $ord_bom_costing->uom ?? null,
+    //                     "consumption" => $ord_bom_costing->consumption ?? null,
+    //                     "extra_percent" => $ord_bom_costing->extra_percent ?? null,
+    //                     "bom_term" => $ord_bom_costing->bom_term ?? null,
+    //                     "precost_fob" => $ord_bom_costing->precost_fob ?? null,
+    //                     "precost_lc" => $ord_bom_costing->precost_lc ?? null,
+    //                     "precost_freight" => $ord_bom_costing->precost_freight ?? null,
+    //                     "precost_req_qty" => $ord_bom_costing->precost_req_qty ?? null,
+    //                     "precost_unit_price" => $ord_bom_costing->precost_unit_price ?? null,
+    //                     "precost_value" => $ord_bom_costing->precost_value ?? null,
+    //                     "order_id" => $ord_bom_costing->order_id ?? null,
+    //                     "booking_qty" => $ord_bom_costing->booking_qty ?? null,
+    //                     "delivery_date" => $ord_bom_costing->delivery_date ?? null,
+    //                     "depends_on" => $ord_bom_costing->depends_on ?? null,
+    //                     "po_no" => $ord_bom_costing->po_no ?? null,
+    //                     "po_id" => $po->po_id ?? null,
+    //                     "sl" => $ord_bom_costing->sl ?? null,
+    //                     "ord_bom_id" => $ord_bom_costing->id ?? null,
+    //                     "updated_by" => auth()->user()->id ?? null,
+    //                     "gmt_qty" => $ord_bom_costing->garments_qty ?? null,
+    //                     "thread_brand" => $ord_bom_costing->thread_brand ?? null,
+    //                     "garments_qty" => $ord_bom_costing->garments_qty ?? null,
+    //                     "pertotal" => $ord_bom_costing->pertotal ?? null,
+    //                     "garment_size" => $ord_bom_costing->garment_size ?? null,
+    //                     "tex_count" => $ord_bom_costing->tex_count ?? null,
+    //                     "booking_status" => 0,
+    //                     "greige_booking_status" => 0,
+    //                     "booking_ref_id" =>  null,
+    //                 ]
+    //             );
+    //             $new_mr_po_bom_costing_booking_ids[] = $MrPoBomCostingBooking->id;
+    //         }
+
+    //         $removed_mr_po_bom_costing_booking_ids = array_diff($mr_po_bom_costing_booking_ids, $new_mr_po_bom_costing_booking_ids);
+    //         DB::table('mr_po_bom_costing_booking')->whereIn('id', $removed_mr_po_bom_costing_booking_ids)->delete();
+
+    //         $mr_order_operation_n_cost = DB::table('mr_order_operation_n_cost')->where('mr_order_entry_order_id', $order->order_id)->first();
+    //         if($mr_order_operation_n_cost != null){
+    //             DB::table('mr_po_operation_n_cost')
+    //             ->updateOrInsert(
+    //                 ['mr_order_entry_order_id' => $order->order_id,],
+    //                 [
+    //                     'mr_style_stl_id' => $mr_order_operation_n_cost->mr_style_stl_id ?? null,
+    //                     'mr_operation_opr_id' => $mr_order_operation_n_cost->mr_operation_opr_id ?? null,
+    //                     'opr_type' => $mr_order_operation_n_cost->opr_type ?? null,
+    //                     'uom' => $mr_order_operation_n_cost->uom ?? null,
+    //                     'unit_price' => $mr_order_operation_n_cost->unit_price ?? null,
+    //                     'po_id' => $po->po_id ?? null,
+    //                     'updated_by' => auth()->user()->id ?? null,
+    //                 ]
+    //             );
+    //         }
+
+    //         $mr_order_bom_other_costing = DB::table('mr_order_bom_other_costing')->where('mr_order_entry_order_id', $order->order_id)->first();
+    //         DB::table('mr_po_bom_other_costing')
+    //         ->updateOrInsert(
+    //             ['mr_order_entry_order_id' => $order->order_id,],
+    //             [
+    //                 'mr_style_stl_id' => $mr_order_bom_other_costing->mr_style_stl_id ?? null,
+    //                 'testing_cost' => $mr_order_bom_other_costing->testing_cost ?? null,
+    //                 'cm' => $mr_order_bom_other_costing->cm ?? null,
+    //                 'commercial_cost' => $mr_order_bom_other_costing->commercial_cost ?? null,
+    //                 'net_fob' => $mr_order_bom_other_costing->net_fob ?? null,
+    //                 'buyer_comission_percent' => $mr_order_bom_other_costing->buyer_comission_percent ?? null,
+    //                 'buyer_fob' => $mr_order_bom_other_costing->buyer_fob ?? null,
+    //                 'agent_comission_percent' => $mr_order_bom_other_costing->agent_comission_percent ?? null,
+    //                 'agent_fob' => $mr_order_bom_other_costing->agent_fob ?? null,
+    //                 'po_id' => $po->po_id ?? null,
+    //                 'updated_by' => auth()->user()->id ?? null,
+    //                 'tc_cost' => $mr_order_bom_other_costing->tc_cost ?? null,
+    //                 'inspection_cost' => $mr_order_bom_other_costing->inspection_cost ?? null,
+    //                 'freight_cost' => $mr_order_bom_other_costing->freight_cost ?? null,
+    //                 'courier_cost' => $mr_order_bom_other_costing->courier_cost ?? null,
+    //                 'certificate_cost' => $mr_order_bom_other_costing->certificate_cost ?? null,
+    //                 'common_ho_cost' => $mr_order_bom_other_costing->common_ho_cost ?? null,
+    //             ]
+    //         );
+
+    //         DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
+    //             'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+    //         ]);
+
+            
+    //         /*if(isset($order->mr_buyer_b_id) && (int)$order->mr_buyer_b_id != 68){
+    //             DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
+    //                 'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+    //                 'selling_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+    //             ]);
+    //         }else{
+    //             DB::table('mr_purchase_order')->where('mr_order_entry_order_id', $order->order_id)->update([
+    //                 'country_fob' => $mr_order_bom_other_costing->agent_fob ?? 0,
+    //             ]);
+    //         }*/
+            
+    //     }
+    // }
 
     public function bomGenerate($ordId)
     {

@@ -60,7 +60,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        // return $this->earnLeaveProcessByYear();
         return "";
     }
 
@@ -5467,6 +5467,70 @@ class TestXYZController extends Controller
             }
         }
         return count($update);
+    }
+
+    public function earnLeaveUpdate($value='')
+    {
+        $aunit = 8;
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+
+        $getEarn = DB::table('hr_earned_leave as el')
+            ->select('el.*', 'b.as_id')
+            ->leftJoin('hr_as_basic_info as b', 'el.associate_id', 'b.associate_id')
+            ->where('el.leave_year', 2022)
+            ->whereIn('b.as_unit_id', $uniti)
+            ->where('carried', '<', 40)
+            ->whereIn('b.as_status', [1,6])
+            ->get()
+            ->keyBy('as_id');
+
+        $att = DB::table($tb)
+            ->select('as_id', DB::raw('count(*) as total_att'))
+            ->whereYear('in_date', 2022)
+            ->groupBy('as_id')
+            ->get();
+
+        $update = [];
+        foreach ($att as $key => $value) {
+            $el = $getEarn[$value->as_id]??'';
+            if($el != ''){
+                $elBal = $el->earned - number_format($value->total_att/18, 2, '.', '');
+                if($elBal <> 0){
+                    $p = [
+                        'earned' => number_format($value->total_att/18, 2, '.', '')
+                    ];
+                    $update[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $el->id
+                    ];
+                }
+            }
+        }
+        $chunked = array_chunk($update, 100);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('hr_earned_leave')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+        dd($update[0]);
+
     }
 } 
 

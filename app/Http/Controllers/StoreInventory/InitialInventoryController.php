@@ -613,13 +613,7 @@ class InitialInventoryController extends Controller
             $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
             $gate_in_details_fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->where('gate_in_id', $gate_id)->orderBy('id','asc')->get();
             $color_by_id = material_color_by_id();
-            $data['package_data'] = collect($gate_in_details_fabric_summary)->groupBy('reference_clr_name')->map(function($q,$key) use ($color_by_id){
-                return (object)[
-                    "clr_name" => $key,
-                    "total_qty" => number_format(collect($q)->sum('act_qty'),2,'.',''),
-                    "total_roll" => collect($q)->sum('roll_qty'),
-                ];
-            })->values();
+            $data['package_data'] = $gate_in_details_fabric_summary;
 
             $consignment_pi_info = DB::table('mbmcomm.import_child_item_details as icd')
                 ->leftJoin('mr_cat_item as i', 'icd.mr_cat_item_id', 'i.id')
@@ -2634,6 +2628,7 @@ class InitialInventoryController extends Controller
                         'roll_qty' => count($clr->clr_roll_ids),
                         'reference_clr_id' => $color->clr_id,
                         'reference_clr_name' => $color->clr_name,
+                        'price'=>$clr->price
                     ];
                     $pi_roll_id = [];
                     foreach ($clr_pi_data as $pkey => $pi) {

@@ -655,17 +655,19 @@
                                                                         <tr class="sticky-top">
                                                                             <th scope="col" class="text-center bg-primary">SL</th>
                                                                             <th scope="col" class="text-center bg-primary">Color</th>
-                                                                            <th scope="col" class="text-center bg-primary">Total Qty</th>
-                                                                            <th scope="col" class="text-center bg-primary">Total Roll</th>
+                                                                            <th scope="col" class="text-center bg-primary">Price</th>
+                                                                            <th scope="col" class="text-center bg-primary">Qty</th>
+                                                                            <th scope="col" class="text-center bg-primary">Roll</th>
 
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr v-for="(color,i) in package_data" :key="i">
                                                                             <td class="text-center">{{ i+1 }}</td>
-                                                                            <td>{{ color.clr_name }}</td>
-                                                                            <td class="text-right">{{ color.total_qty }}</td>
-                                                                            <td class="text-center">{{ color.total_roll }}</td>
+                                                                            <td>{{ color.reference_clr_name }}</td>
+                                                                            <td class="text-right">{{ color.price }}</td>
+                                                                            <td class="text-center">{{ color.act_qty }}</td>
+                                                                            <td class="text-center">{{ color.roll_qty }}</td>
                                                                         </tr>
                                                                     </tbody>
                                                                 </table>

@@ -42,7 +42,7 @@ class OracleCashIncentiveController extends Controller
             $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
             ->leftJoin('oracle_cash_incentive as om','oc.cash_incentive_master_id','om.id')
             ->leftJoin('cm_file as f','om.file_id','f.id')
-            ->select('')
+            ->select('oc.*')
             ->where('om.file_id',$file_id)
             ->orderBy('oc.id','asc')
             ->get();

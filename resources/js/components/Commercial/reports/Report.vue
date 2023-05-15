@@ -180,7 +180,7 @@
                     </div>
                 </div>
                 <div v-else class="row pt-5">
-                    <div class="col-sm-12" id="printExportMonitoringArea">
+                    <div class="col-sm-12" id="printImportMonitoringArea">
                         <div class="panel">
                             <div class="panel-body" id="report-section">
                                 <div class="report-section-fixed">
@@ -191,7 +191,7 @@
                                                     <button
                                                         type="button"
                                                         class="btn btn-sm btn-warning hidden-print"
-                                                        @click="printMonitoringReport()"
+                                                        @click="printImportMonitoringReport()"
                                                         data-toggle="tooltip"
                                                         data-placement="top"
                                                         title=""
@@ -200,7 +200,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
-                                                    <button @click="excelMonitoringReport" target="_blank"
+                                                    <button @click="excelImportMonitoringReport" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         data-toggle="tooltip"
@@ -212,7 +212,7 @@
                                                         <i class="fa fa-file-excel-o"></i>
                                                     </button>
                                                 </td>
-                                                <td colspan="4" style="text-align:center;">
+                                                <td colspan="3" style="text-align:center;" class="report-head">
                                                     <h5
                                                     style="
                                                         margin: 0;
@@ -240,12 +240,12 @@
                                     <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td class="bg-primary" style="text-align:center;">SL.</td>
-                                                <td class="bg-primary" style="text-align:center;">SC NO.</td>
-                                                <td class="bg-primary" style="text-align:center;">BANK</td>
-                                                <td class="bg-primary" style="text-align:center;">BANK ADDRESS</td>
-                                                <td class="bg-primary" style="text-align:center;">SC DATE</td>
-                                                <td class="bg-primary" style="text-align:center;">VALUE</td>
+                                                <td class="bg-primary" style="text-align:center;"><b>SL.</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>SC NO.</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>BANK</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>BANK ADDRESS</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>SC DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;"><b>VALUE</b></td>
                                             </tr>
                                             <tr v-for="(data, k) in Object.values(resultData.sales_contracts)" :key="k">
                                                 <td style="text-align:center;vertical-align:top !important;">{{ k+1 }}</td>
@@ -262,30 +262,29 @@
                                     <table class="table table-bordereless table-sm" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td style="text-align:center;border:0 !important;"><b>BTB</b></td>
+                                                <td style="text-align:center;border:0 !important;" class="sub-head"><b>BTB</b></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                    <table class="table table-bordered table-sm table-data" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>S/L</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>BENIFICIARY</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>IMPORT L/C</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ILC DATE</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ILC AMOUNT</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ITEM</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>L.S.D</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SHIPPING AMOUNT</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>% SHIPED</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>F.SHORT</b></th>
+                                        </thead>
                                         <tbody>
-                                            <tr>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>S/L</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>BENIFICIARY</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>IMPORT L/C</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ILC DATE</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ILC AMOUNT</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ITEM</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>L.S.D</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SHIPPING AMOUNT</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>% SHIPED</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>F.SHORT</b></td>
-                                            </tr>
+
                                             <tr v-if="Object.values(resultData.btb_list).length === 0">
-                                                <td colspan="11" style="border:1px solid #dee2e6;white-space:nowrap;">
-                                                    <p class="text-center">
+                                                <td colspan="11" style="border:1px solid #dee2e6;white-space:nowrap;text-align:center;">
                                                         No Data Found!
-                                                    </p>
                                                 </td>
                                             </tr>
                                             <template v-else>
@@ -318,33 +317,33 @@
                                     <table class="table table-bordereless table-sm" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td style="text-align:center;white-space:nowrap;border:0 !important;"><b>IMPORT</b></td>
+                                                <td style="text-align:center;white-space:nowrap;border:0 !important;" class="sub-head"><b>IMPORT</b></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                    <table class="table table-bordered table-sm table-data" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>S/L</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>IMPORT L/C</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>BL NO.</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>VALUE</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SUPPLIER</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ITEM</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>PKG</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SHIP. DATE</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>F. ARRIVED</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>DUE DATE</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>AMOUNT PAID</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>INT. PAID</b></th>
+                                            <th class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>PAYMENT DATE</b></th>
+
+                                        </thead>
                                         <tbody>
-                                            <tr>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>S/L</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>IMPORT L/C</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>BL NO.</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>VALUE</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SUPPLIER</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>ITEM</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>PKG</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>SHIP. DATE</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>F. ARRIVED</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>DUE DATE</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>AMOUNT PAID</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>INT. PAID</b></td>
-                                                <td class="bg-primary sticky-top" style="text-align:center;white-space:nowrap;"><b>PAYMENT DATE</b></td>
-                                            </tr>
+
                                             <tr v-if="Object.values(resultData.import_list).length === 0">
-                                                <td colspan="14" style="white-space:nowrap;">
-                                                    <p class="text-center">
+                                                <td colspan="14" style="white-space:nowrap;text-align:center;">
                                                         No Data Found!
-                                                    </p>
                                                 </td>
                                             </tr>
                                             <template v-else>
@@ -381,30 +380,29 @@
                                     <table class="table table-bordereless table-sm" style="width:100%;margin:0 !important;">
                                         <tbody>
                                             <tr>
-                                                <td style="text-align:center;border:0 !important;"><b>FOC</b></td>
+                                                <td style="text-align:center;border:0 !important;" class="sub-head"><b>FOC</b></td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                    <table class="table table-bordered table-sm table-data" style="width:100%;margin:0 !important;">
+                                        <thead>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>S/L</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>DOCUMENT</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>SUPPLIER</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>VALUE</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>PKG</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ITEM</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HAWB</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HAWB DATE</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>MAWB</b></th>
+                                            <th class="bg-primary" style="text-align:center;white-space:nowrap;"><b>IN HOUSE</b></th>
+                                        </thead>
                                         <tbody>
-                                            <tr>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>S/L</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>DOCUMENT</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>SUPPLIER</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>VALUE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>PKG</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>ITEM</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>FAB QTY</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HAWB</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>HAWB DATE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>MAWB</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space:nowrap;"><b>IN HOUSE</b></td>
-                                            </tr>
+
                                             <tr v-if="Object.values(resultData.foc_list).length === 0">
-                                                <td colspan="11" style="border:1px solid #dee2e6;">
-                                                    <p class="text-center">
+                                                <td colspan="11" style="border:1px solid #dee2e6;text-align:center;">
                                                         No Data Found!
-                                                    </p>
                                                 </td>
                                             </tr>
                                             <template v-else>
@@ -4051,6 +4049,28 @@ export default {
             });
 
             print.render(document.getElementById("printarea"));
+        },
+        printImportMonitoringReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/import-monitoring.css",
+                ],
+            });
+
+            print.render(document.getElementById("printImportMonitoringArea"));
+        },
+        excelImportMonitoringReport() {
+            var myBlob =  new Blob( [$("#printImportMonitoringArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "Bank-Advise-Stage-Details-Report.xls";
+            a.click();
+            //adding some delay in removing the dynamically created link solved the problem in FireFox
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
         },
         printMonitoringReport() {
             var base_url = window.location.origin;

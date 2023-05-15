@@ -40516,7 +40516,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "File Wise Import Monitoring",
         value: "file_wise_import_monitoring"
-      }, // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
+      },
+      // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
       // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
       // { key: "Export Bill Receive", value: "export_bill_receive" },
       {
@@ -40534,7 +40535,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "PO Wise Ex-BD",
         value: "po_wise_ex_bd"
-      }, // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
+      },
+      // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
       {
         key: "Bank Advise Monitoring",
         value: "bank_advise_monitoring"
@@ -42776,7 +42778,8 @@ __webpack_require__.r(__webpack_exports__);
     printImportMonitoringReport: function printImportMonitoringReport() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        styles: [
+        // base_url + "/assets/css/bootstrap-5-2-0.css",
         base_url + "/assets/css/print/commercial/import-monitoring.css"]
       });
       print.render(document.getElementById("printImportMonitoringArea"));
@@ -42790,8 +42793,8 @@ __webpack_require__.r(__webpack_exports__);
       document.body.appendChild(a);
       a.href = url;
       a.download = "Bank-Advise-Stage-Details-Report.xls";
-      a.click(); //adding some delay in removing the dynamically created link solved the problem in FireFox
-
+      a.click();
+      //adding some delay in removing the dynamically created link solved the problem in FireFox
       setTimeout(function () {
         window.URL.revokeObjectURL(url);
       }, 0);

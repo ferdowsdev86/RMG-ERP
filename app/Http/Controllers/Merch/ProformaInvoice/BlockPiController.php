@@ -144,8 +144,9 @@ class BlockPiController extends Controller
     {
         $getProcess = CmPiMaster::getBlockPiProcess();
         $getBuyer = buyer_by_id();
+        $pi = CmPiMaster::findOrFail($cm_pi_master_id);
         if($getProcess != null && count($getProcess->active_process) > 0){
-            $pi = CmPiMaster::findOrFail($cm_pi_master_id);
+            
             $pi->update(['approval' => 0]);
             $firstStage = $getProcess->active_process[0];
             $approval = [

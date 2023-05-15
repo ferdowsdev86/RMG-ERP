@@ -1562,13 +1562,13 @@ class ReportBuilderController extends Controller
 
 
         $imports = collect($imports)->map(function($q) use ($btb_fab_quantities,$consignments){
-            $q->fab_qty = collect($btb_fab_quantities)->where('btb_master_id',$q->id)->sum('pi_qty');
-            $q->ship_qty = collect($consignments)->where('lc_number',$q->lc_number)->sum('fab_qty');
+            $q->fab_qty = number_format(collect($btb_fab_quantities)->where('btb_master_id',$q->id)->sum('pi_qty'),2,'.','');
+            $q->ship_qty = number_format(collect($consignments)->where('lc_number',$q->lc_number)->sum('fab_qty'),2,'.','');
             // dd($q->fab_qty,$q->ship_qty);
-            $q->ship_amount = collect($consignments)->where('lc_number',$q->lc_number)->sum('pkg_value');
+            $q->ship_amount = number_format(collect($consignments)->where('lc_number',$q->lc_number)->sum('pkg_value'),2,'.','');
             $q->total_ship = collect($consignments)->where('lc_number',$q->lc_number)->count();
             $q->ship_percentage = $q->ship_qty > 0 ? ($q->fab_qty > 0 ? round(($q->ship_qty/$q->fab_qty) * 100) : 0) : ($q->item == 'ACC' ? 100 : 0);
-            $q->fab_short =  ($q->fab_qty ?? 0) -  ($q->ship_qty ?? 0);
+            $q->fab_short =  number_format(($q->fab_qty ?? 0) -  ($q->ship_qty ?? 0),2,'.','');
             return $q;
         })->values();
 

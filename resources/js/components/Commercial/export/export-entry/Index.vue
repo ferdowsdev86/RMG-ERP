@@ -3278,7 +3278,6 @@ export default {
                     })[0];
                     this.fields.po_list.push(po_data);
                 });
-                console.log(this.fields.po_list);
                 if (this.fields.po_list.length > 0) {
                     this.fields.item = this.fields.po_list[0].item;
                     this.fields.fabric_description = this.fields.po_list[0].fabric_description;

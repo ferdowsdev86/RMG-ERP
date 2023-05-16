@@ -60,6 +60,7 @@
                                                     <th width="8%">Food Deduct</th>
                                                     <th width="8%">Other Deduct</th>
                                                     <th width="8%">Salary Add</th>
+                                                    <th width="8%">Reason</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -96,6 +97,9 @@
                                                     </td>
                                                     <td>
                                                         <input type="number" step="any" min="0" value="0" name="salaryadd[]" id="salaryadd_1" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()">
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" name="reason[]" id="reason_1" class="form-control" autocomplete="off">
                                                     </td>
                                                 </tr>
                                             </tbody>

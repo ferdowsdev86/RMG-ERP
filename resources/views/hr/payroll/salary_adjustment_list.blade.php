@@ -88,9 +88,9 @@
                      </div>
                   </div>
                   </div>
-                  <div class="table d-table">
+                  <div class="table">
                       <div class="iq-card">
-                        <div class="iq-card-body">
+                        <div class="iq-card-body table-responsive">
                           <table id="dataTables" class="table table-striped table-bordered table-head w-100" >
                              <thead>
                                 <tr>
@@ -107,7 +107,7 @@
                                   <th>Food Deduct</th>
                                   <th>Other Deduct</th>
                                   <th>Salary Add</th>
-                                  <th>&nbsp;</th>
+                                  <th>Reason</th>
                                 </tr>
                              </thead>
                           </table>
@@ -246,7 +246,7 @@
         { data: 'food_deduct', name: 'food_deduct' },
         { data: 'others_deduct', name: 'others_deduct' },
         { data: 'salary_add', name: 'salary_add' },
-        { data: 'action', name: 'action' },
+        { data: 'reason', name: 'reason' },
         
       ],
       initComplete: function () {

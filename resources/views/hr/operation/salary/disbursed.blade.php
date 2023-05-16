@@ -375,6 +375,15 @@
                                             @if(isset($salaryAdjust[$emp->as_id][2]))
                                                 ( {!! eng_to_bn($salaryAdjust[$emp->as_id][2]->days??'') !!})
                                             @endif
+                                            @php
+                                                if(array_key_exists($emp->as_id, $salaryAddDeduct)){
+                                                    
+                                                    $salaryExAdd = $salaryAddDeduct[$emp->as_id]->salary_add??0;
+                                                    if($salaryExAdd > 0){
+                                                        echo '( '.$salaryAddDeduct[$emp->as_id]->reason.' )';
+                                                    }
+                                                }
+                                            @endphp
                                         </span>
                                         <span style="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>

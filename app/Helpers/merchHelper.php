@@ -584,5 +584,22 @@ if(!function_exists('RemoveSpecialChar')){
     }
 }
 
+if(!function_exists('ovs_heading')){
+    function ovs_heading($head)
+    {
+        $set = [
+            'ovs-it'=>'italy',
+            'ovs-w'=>'warm',
+            'ovs-c'=>'cold',
+            'ovs-me'=>'middle east',
+            'ovs-sa'=>'south east asia',
+            'ovs-ez'=>'zalando',
+            'ovs-upim'=>'upim',
+            'ovs-usa'=>'usa'
+        ];
+        return $set[$head]??$head;
+    }
+}
+
 define('TNA_TEMPLATE_TYPE',['1'=>'Style','2'=>'Order','3'=>'Style & Order']);
 define('TNA_ACTION_STATUS',['0' => 'PENDING','1'=>'DONE','2'=>'DATE CHANGED','3'=>'LATE','4' => 'DONE BUT LATE']);

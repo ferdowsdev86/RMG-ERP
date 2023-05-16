@@ -95,13 +95,15 @@ class FileUploadController extends Controller
     {
         $dataFormat['type'] = 'error';
         $getColor = material_color_by_id();
+        $getCountry = country_by_id();
         $getPo = DB::table('mr_purchase_order')
-            ->select('po_id', 'mr_order_entry_order_id as order_id', 'po_no', 'clr_id as clr_name')
+            ->select('po_id', 'mr_order_entry_order_id as order_id', 'po_no', 'clr_id as clr_name', 'po_delivery_country as cnt_id')
             ->where('mr_order_entry_order_id', $request->order_id)
             ->where('po_no', $request->po_no)
             ->get();
-        $getPo = collect($getPo)->map(function($q)use($getColor){
+        $getPo = collect($getPo)->map(function($q)use($getColor, $getCountry){
             $q->clr_name = Str::lower($getColor[$q->clr_name]->clr_name);
+            $q->cnt_name = Str::lower($getCountry[$q->cnt_id]->cnt_name);
             return $q;
         });
         // dd($getPo);
@@ -259,11 +261,19 @@ class FileUploadController extends Controller
                     }
                 }
             }
-
+            $headCnt = ovs_heading(Str::lower($headline));
+            // dd($headline, $headCnt, $getPo, $dataResult);
             // color wise po details
-            $dataResult = collect($dataResult)->map(function($q)use($getPo){
+            $dataResult = collect($dataResult)->map(function($q)use($getPo, $headCnt){
                 $color = Str::lower($q['color']);
-                $q['po_id'] = collect($getPo)->where('clr_name', $color)->pluck('po_id')->first();
+                $getPur = collect($getPo)->filter(function ($item) use ($color) {
+                    return false !== stripos($item->clr_name, $color);
+                });
+                $getPur = collect($getPur)->filter(function ($item) use ($headCnt) {
+                    return false !== stripos($item->cnt_name, $headCnt);
+                })->pluck('po_id')->first();
+                $q['po_id'] = $getPur??null;
+                // $q['po_id'] = collect($getPo)->where('clr_name', $color)->pluck('po_id')->first();
                 if($q['po_id'] != null){
                     return $q;
                 }

@@ -37,7 +37,7 @@ class PIForwardingResources extends QueryBuilderBaseDataTableCollection
                 'download' => [
                     'name' => 'Download',
                     'type' => 'url',
-                    'url' => $item->file_exists ? '/commercial/import/pi/pi_download/'.$item->id : '#'
+                    'url' => $item->total_file > 0 ? '/commercial/import/pi/pi_download/'.$item->id : 'javascript::void();'
                 ],
                 'return' => [
                     'name' => 'Return',

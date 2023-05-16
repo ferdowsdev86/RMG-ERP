@@ -241,7 +241,21 @@ class FocTrackingController extends Controller
      */
     public function edit($id)
     {
-        //
+        try {
+            $data['buyer'] = buyer_by_id();
+            $data['unit'] = unit_by_id();
+            $data['supplier'] = supplier_by_id();
+            $data['items'] = item_by_id();
+            $data['uom'] = uom_by_id();
+            $data['color'] = material_color_by_id();
+            $data['foc_items'] = DB::table('mr_foc_item')->where('mr_foc_id', $id)->get();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            $data['type'] = 'success';
+            return $data;
+        }
     }
 
     /**
@@ -253,7 +267,92 @@ class FocTrackingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        DB::beginTransaction();
+        try {
+            $style = Style::where('stl_no', $request->stl_no)->where('mr_buyer_b_id', $request->buyer)->first();
+            if (!isset($style)) {
+                $item = DB::table('mr_cat_item')->whereIn('id', collect($request->items)->pluck('item_id'))->distinct()->get();
+                $style = new Style();
+                $style->stl_no = $request->stl_no;
+                $style->mr_buyer_b_id = $request->buyer;
+                $style->created_by = auth()->user()->id;
+                $style->save();
+                DB::table('mr_stl_bom_other_costing')->insert([
+                    'mr_style_stl_id' => $style->stl_id,
+                ]);
+                foreach ($request->items as $item_value) {
+                    DB::table('mr_stl_bom_n_costing')->insert([
+                        'mr_style_stl_id' => $style->stl_id,
+                        'mr_material_category_mcat_id' => $item->where('id', $item_value['item_id'])->first()->mcat_id ?? null,
+                        'mr_cat_item_id' => $item_value['item_id'] ?? null,
+                        'mr_supplier_sup_id' => $request->supplier ?? null,
+                    ]);
+                }
+            }
+        
+            $mr_foc = DB::table('mr_foc')->where('id', $id)->first();
+            DB::table('mr_foc')->where('id', $id)->update([
+                'courier_no' => $request->courier_no ?? null,
+                'buyer_id' => $request->buyer,
+                'supplier_id' => $request->supplier,
+                'unit_id' => $request->unit,
+                'style_id' => $style->stl_id,
+                'cm_sales_contract_id' => $request->contract_id,
+                'updated_by' => auth()->user()->id,
+            ]);
+
+            $mr_foc_item_ids = DB::table('mr_foc_item')->where('mr_foc_id', $id)->pluck('id');
+            $new_mr_foc_item_ids = [];
+
+            foreach ($request->items as $item_value) {
+                DB::table('mr_foc_item')->updateOrInsert(
+                    ['id' => $item_value['id'] ?? null, 'mr_foc_id' => $id],
+                    [
+                        'mr_foc_id' => $id,
+                        'item_id' => $item_value['item_id'],
+                        'article_id' => $item_value['article_id'],
+                        'color_id' => $item_value['color_id'],
+                        'description' => $item_value['description'],
+                        'unit_price' => $item_value['unit_price'],
+                        'qty' => $item_value['qty'],
+                        'uom_id' => $item_value['uom_id'],
+                        'value' => $item_value['value'],
+                    ]
+                );
+                if (isset($item_value['id'])) {
+                    $new_mr_foc_item_ids[] = $item_value['id'];
+                }
+            }
+            $removed_mr_foc_item_ids = array_diff($mr_foc_item_ids->toArray(), $new_mr_foc_item_ids);
+            DB::table('mr_foc_item')->whereIn('id', $removed_mr_foc_item_ids)->delete();
+
+
+            $data["btn_link"] = url("commercial/import/foc_entry_list");
+
+            $data["subject"] = "FOC No. $mr_foc->foc_no Update";
+            $data['body'] = 'This is to inform you that a new FOC No. <b>"' . $mr_foc->foc_no . '"</b> has been updated by <b>' . auth()->user()->name . '</b>.';
+            $users = User::permission("FOC Created Notification")->get();
+
+            if (!$users->isEmpty()) {
+                foreach ($users as $user) {
+                    $user->notify(
+                        (new NotifyWithEmail($data))->delay(
+                            now()->addSeconds(2)
+                        )
+                    );
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully Foc Tracking Updated';
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**
@@ -295,6 +394,9 @@ class FocTrackingController extends Controller
     {
         try {
             $data['sales_contract'] = DB::table('cm_sales_contract')->where('mr_buyer_b_id', $request->buyer_id)->where('hr_unit_id', $request->unit_id)->get();
+            if ($data['sales_contract']->count() == 0) {
+                $data['sales_contract'] = DB::table('cm_sales_contract')->get();
+            }
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

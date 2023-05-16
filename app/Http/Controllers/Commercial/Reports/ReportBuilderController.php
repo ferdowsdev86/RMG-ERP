@@ -1508,6 +1508,9 @@ class ReportBuilderController extends Controller
                     'unit' => $q->mr_unit->hr_unit_short_name,
                     'buyer' => $q->mr_buyer->b_shortname,
                     'sc_no' => $q->lc_contract_no,
+                    'bank' => $q->bank_info->bank_name,
+                    'bank_address' => $q->branch_info->address,
+                    'contract_date' => date('d-M-Y',strtotime($q->contract_issue_date)),
                     'sc_value' => number_format($q->latest_amend->contract_value,2,'.',''),
                 ];
             });
@@ -1535,8 +1538,8 @@ class ReportBuilderController extends Controller
         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"),
         DB::raw("REPLACE(FORMAT(i.pkg_value,2),',','') as pkg_value"),'i.fab_qty','i.package as pkg_qty',DB::raw("DATE_FORMAT(i.transp_doc_date,'%d-%b-%y') as ship_date"),
         DB::raw("DATE_FORMAT(i.delivery,'%d-%b-%y') as factory_arrived"),DB::raw("DATE_FORMAT(b.supplier_due_date,'%d-%b-%y') as due_date"),
-        DB::raw("REPLACE(FORMAT(b.value,2),',','') as amount_paid"),DB::raw("REPLACE(FORMAT(b.interest_amount,2),',','') as interest_paid"),
-        DB::raw("DATE_FORMAT(b.dad_date,'%d-%b-%y') as payment_date"))
+        DB::raw("(CASE WHEN b.dad_date IS NOT NULL THEN REPLACE(FORMAT(b.value,2),',','') ELSE NULL END) as amount_paid"),DB::raw("REPLACE(FORMAT(b.interest_amount,2),',','') as interest_paid"),
+        DB::raw("DATE_FORMAT(b.dad_date,'%d-%b-%y') as payment_date"),'i.transp_doc_no1 as bl_no')
         ->orderBy('btb.id','asc')
         ->whereIn('i.btb_master_id',$import_ids)
         ->get();
@@ -1559,22 +1562,23 @@ class ReportBuilderController extends Controller
 
 
         $imports = collect($imports)->map(function($q) use ($btb_fab_quantities,$consignments){
-            $q->fab_qty = collect($btb_fab_quantities)->where('btb_master_id',$q->id)->sum('pi_qty');
-            $q->ship_qty = collect($consignments)->where('lc_number',$q->lc_number)->sum('fab_qty');
-            $q->ship_amount = collect($consignments)->where('lc_number',$q->lc_number)->sum('pkg_value');
+            $q->fab_qty = number_format(collect($btb_fab_quantities)->where('btb_master_id',$q->id)->sum('pi_qty'),2,'.','');
+            $q->ship_qty = number_format(collect($consignments)->where('lc_number',$q->lc_number)->sum('fab_qty'),2,'.','');
+            // dd($q->fab_qty,$q->ship_qty);
+            $q->ship_amount = number_format(collect($consignments)->where('lc_number',$q->lc_number)->sum('pkg_value'),2,'.','');
             $q->total_ship = collect($consignments)->where('lc_number',$q->lc_number)->count();
-            $q->ship_percentage = $q->ship_qty > 0 ? round(($q->ship_qty/$q->fab_qty) * 100) : ($q->item == 'ACC' ? 100 : 0);
-            $q->fab_short =  ($q->fab_qty ?? 0) -  ($q->ship_qty ?? 0);
+            $q->ship_percentage = $q->ship_qty > 0 ? ($q->fab_qty > 0 ? round(($q->ship_qty/$q->fab_qty) * 100) : 0) : ($q->item == 'ACC' ? 100 : 0);
+            $q->fab_short =  number_format(($q->fab_qty ?? 0) -  ($q->ship_qty ?? 0),2,'.','');
             return $q;
         })->values();
 
-        $data['imports'] = $imports;
+        $data['btb_list'] = $imports;
         $data['total_lc_value'] = number_format(collect($imports)->sum('lc_value'),2,'.',',');
         $data['total_fab_qty'] = number_format(collect($imports)->sum('fab_qty'),2,'.',',');
         $data['total_ship_value'] = number_format(collect($imports)->sum('ship_amount'),2,'.',',');
         $data['avg_percentage'] = round(collect($imports)->avg('ship_percentage'));
         $data['total_fab_short'] = number_format(collect($imports)->sum('fab_short'),2,'.',',');
-        $data['consignments'] = $consignments;
+        $data['import_list'] = $consignments;
         $data['total_consignment_value'] = number_format(collect($consignments)->sum('pkg_value'),2,'.',',');
         $data['total_consignment_qty'] = number_format(collect($consignments)->sum('fab_qty'),2,'.',',');
         $data['total_consignment_paid_value'] = number_format(collect($consignments)->sum('amount_paid'),2,'.',',');
@@ -1582,6 +1586,9 @@ class ReportBuilderController extends Controller
         $data['total_consignment_dad_amount'] = number_format((collect($consignments)->sum('amount_paid') - collect($consignments)->sum('interest_paid')),2,'.',',');
         $data['foc_list'] = $foc_list;
         $data['total_foc_qty'] = number_format(collect($foc_list)->sum('quantity'),2,'.',',');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        $data['username'] = auth()->user()->name;
+        // dd($data);
         return $data;
     }
 

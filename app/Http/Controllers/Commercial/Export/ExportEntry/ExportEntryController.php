@@ -178,16 +178,16 @@ class ExportEntryController extends Controller
                         if ($purchase_order) {
 
                             $export_qty = ($purchase_order->export_qty ?? 0) + ($po['invoice_qty'] ?? 0);
-                            if ($export_qty >= $purchase_order->po_qty) {
+                            if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 1;
-                            } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
+                            } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                 $export_status = 2;
                             } else {
                                 $export_status = 3;
                             }
                             $purchase_order->update([
                                 'export_qty' => $export_qty,
-                                'export_status' => $export_status,
+                                'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                             ]);
                         }
 
@@ -307,7 +307,7 @@ class ExportEntryController extends Controller
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
         epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,epo.material_group,epo.inr")
+        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,epo.material_group,epo.inr,epo.sl_no")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -444,8 +444,6 @@ class ExportEntryController extends Controller
                     $buyer_address_id = $export->buyer_address_id;
                 }
 
-
-
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
@@ -491,16 +489,16 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($export_qty >= $purchase_order->po_qty) {
+                                    if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
-                                    } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
+                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 2;
                                     } else {
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
                                         'export_qty' => $export_qty,
-                                        'export_status' => $export_status,
+                                        'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
                                 }
                             } else {
@@ -537,16 +535,16 @@ class ExportEntryController extends Controller
                                 if ($purchase_order) {
                                     $export_qty = ($purchase_order->export_qty ?? 0) - ($old_qty ?? 0);
                                     $export_qty += $po['invoice_qty'] ?? 0;
-                                    if ($export_qty >= $purchase_order->po_qty) {
+                                    if ($export_qty >= ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 1;
-                                    } elseif ($export_qty > 0 && $export_qty < $purchase_order->po_qty) {
+                                    } elseif ($export_qty > 0 && $export_qty < ($purchase_order->po_qty + ($purchase_order->po_qty * (5/100)))) {
                                         $export_status = 2;
                                     } else {
                                         $export_status = 3;
                                     }
                                     $purchase_order->update([
                                         'export_qty' => $export_qty,
-                                        'export_status' => $export_status,
+                                        'export_status' => $request->buyer_id == 51 ? 1 : $export_status,
                                     ]);
                                 }
                             }
@@ -1924,7 +1922,6 @@ class ExportEntryController extends Controller
         $data = new stdClass;
         if($type == 2)
         {
-
             $file_data = DB::table('mr_purchase_order as po')
                 ->leftJoin('contract_pi_orders as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
                 ->leftJoin('contract_pi as cp', 'o.contract_pi_id', '=', 'cp.id')
@@ -1969,23 +1966,21 @@ class ExportEntryController extends Controller
             }
         }
 
-
-
         if(collect($file_data)->count() > 0)
         {
 
             $buyer_id = collect($file_data)->first()->mr_buyer_b_id;
 
-            if($buyer_id == 56)
-            {
+            // if($buyer_id == 56)
+            // {
                 $file_data = collect($file_data)->map(function($q){
                     $q->po_qty = ($q->po_qty - $q->export_qty) > 0 ? ($q->po_qty - $q->export_qty) : 0;
                     return $q;
                 });
 
-            }else{
-                $file_data = collect($file_data)->where('export_status',3);
-            }
+            // }else{
+            //     $file_data = collect($file_data)->where('export_status',3);
+            // }
 
             $po_ids = collect($file_data)->pluck('po_id')->all();
             if($buyer_id == 51)

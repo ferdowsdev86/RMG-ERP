@@ -4,7 +4,7 @@
             <div class="panel-body pb-0">
                 <div class="row">
                     <!-- Left Side Start:: Search Input Fileds -->
-                    <div class="col-sm-8 report-top-section">
+                    <div class="col-sm-8 report-top-section" style="z-index:9999999;">
                         <!-- Start :: File No. Select Box -->
                         <div
                             class="row"
@@ -1083,15 +1083,15 @@ export default {
                 { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
-                { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
-                { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
-                { key: "Export Bill Receive", value: "export_bill_receive" },
+                // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
+                // { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
+                // { key: "Export Bill Receive", value: "export_bill_receive" },
                 { key: "Export Monitoring", value: "export_monitoring" },
                 { key: "Export History", value: "export_history" },
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
-                { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
+                // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
                 { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
                 { key: "Fund Position Summary", value: "fund_position_summary" },
                 { key: "DAD Transaction", value: "dad_transaction" },

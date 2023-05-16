@@ -24,6 +24,8 @@ use App\Models\Commercial\Import\ImportChild;
 use App\Models\Commercial\Import\ImportChildItemDetail;
 use App\Models\Commercial\BillOfEntry;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
 use Validator;
 
 class ChalanController extends Controller
@@ -390,6 +392,24 @@ class ChalanController extends Controller
                     ];
                 }
                 DB::table('mbmcomm.import_child_container')->insert($import_child_container);
+            }
+            if (isset($inputField->status) && $inputField->status == '1') {
+                $data["btn_link"] = url("commercial/import/local_chalan/list");
+                $data["subject"] = "A new Consignment BL No. $inputField->transport_doc_no Create";
+                $data['body'] = 'This is to inform you that a new Consignment BL NO. <b>"' . $inputField->transport_doc_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("Consignment Created Notification")->get();
+
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+                $data["type"] = "success";
+                $data["message"] = "BL No. $inputField->transport_doc_no Successfully Updated";
             }
             DB::commit();
             $data['type'] = 'success';
@@ -1758,6 +1778,26 @@ class ChalanController extends Controller
 
             DB::table('mbmcomm.import_child_container')->whereIn('id', $removed_import_child_item_details_ids)->delete();
 
+
+
+            if (isset($inputField->status) && $inputField->status == '1') {
+                $data["btn_link"] = url("commercial/import/local_chalan/list");
+                $data["subject"] = "BL No. $inputField->transport_doc_no Consignment Updated";
+                $data['body'] = 'This is to inform you that a BL NO. <b>"' . $inputField->transport_doc_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("Consignment Created Notification")->get();
+
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+                $data["type"] = "success";
+                $data["message"] = "BL No. $inputField->transport_doc_no Successfully Updated";
+            }
 
             DB::commit();
             $data['type'] = 'success';

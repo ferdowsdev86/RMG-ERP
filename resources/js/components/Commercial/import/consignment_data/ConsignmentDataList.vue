@@ -2,12 +2,13 @@
     <div>
         <div class="panel panel-info">
             <div class="panel-body">
-<!--                <app-datatable :options="options" :dialog="dialog" :selectedItemForSubmission="selectedItemForSubmission"/>-->
+                <!--                <app-datatable :options="options" :dialog="dialog" :selectedItemForSubmission="selectedItemForSubmission"/>-->
 
                 <div>
                     <div class="row">
                         <div class="col-md-12 px-1">
-                            <a class="btn btn-primary btn-sm float-right" :href="`entry`" style="position: absolute; right: 10px; top: -60px;" >
+                            <a class="btn btn-primary btn-sm float-right" :href="`entry`"
+                                style="position: absolute; right: 10px; top: -60px;">
                                 <i class="las la-plus-circle"></i> Add New
                             </a>
                         </div>
@@ -17,7 +18,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to File No..."
-                                       v-model.lazy="options.filter.file_no" />
+                                    v-model.lazy="options.filter.file_no" />
                                 <label for="buyer">File No</label>
                             </div>
                         </div>
@@ -25,7 +26,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to Ilc No..."
-                                       v-model.lazy="options.filter.ilc_no" />
+                                    v-model.lazy="options.filter.ilc_no" />
                                 <label for="buyer">Ilc No</label>
                             </div>
                         </div>
@@ -33,32 +34,33 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to Type..."
-                                       v-model.lazy="options.filter.type" />
+                                    v-model.lazy="options.filter.type" />
                                 <label for="buyer">Type</label>
                             </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
-<!--                            <div class="form-group m-0 has-float-label select-search-group">-->
-<!--                                <input class="form-control float-right" type="text" placeholder="Type to Ship Mode..."-->
-<!--                                       v-model.lazy="options.filter.ship_mode" />-->
-<!--                                <label for="buyer">Ship Mode</label>-->
-<!--                            </div>-->
+                            <!--                            <div class="form-group m-0 has-float-label select-search-group">-->
+                            <!--                                <input class="form-control float-right" type="text" placeholder="Type to Ship Mode..."-->
+                            <!--                                       v-model.lazy="options.filter.ship_mode" />-->
+                            <!--                                <label for="buyer">Ship Mode</label>-->
+                            <!--                            </div>-->
                             <div class="form-group m-0 has-float-label select-search-group">
-                            <v-select v-model="options.filter.ship_mode" :options="ship_modes" label="shipping_mode_name"
-                                      :reduce="ship_mode=>ship_mode.id" id="ship_mode" placeholder="Type to ship mode ...">
-                                <template slot="no-options">
-                                    Type to search ship mode ...
-                                </template>
-                            </v-select>
-                            <label for="ship_mode">Ship Mode</label>
-                        </div>
+                                <v-select v-model="options.filter.ship_mode" :options="ship_modes"
+                                    label="shipping_mode_name" :reduce="ship_mode => ship_mode.id" id="ship_mode"
+                                    placeholder="Type to ship mode ...">
+                                    <template slot="no-options">
+                                        Type to search ship mode ...
+                                    </template>
+                                </v-select>
+                                <label for="ship_mode">Ship Mode</label>
+                            </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to S.G Invoice No..."
-                                       v-model.lazy="options.filter.sg_invoice_no" />
+                                    v-model.lazy="options.filter.sg_invoice_no" />
                                 <label for="buyer">S.G Invoice No</label>
                             </div>
                         </div>
@@ -66,7 +68,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to Invoice No..."
-                                       v-model.lazy="options.filter.invoice_no" />
+                                    v-model.lazy="options.filter.invoice_no" />
                                 <label for="buyer">Invoice No</label>
                             </div>
                         </div>
@@ -74,7 +76,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to BL No..."
-                                       v-model.lazy="options.filter.bl_no" />
+                                    v-model.lazy="options.filter.bl_no" />
                                 <label for="buyer">BL No</label>
                             </div>
                         </div>
@@ -82,7 +84,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="text" placeholder="Type to House BL No..."
-                                       v-model.lazy="options.filter.house_bl" />
+                                    v-model.lazy="options.filter.house_bl" />
                                 <label for="buyer">House BL No</label>
                             </div>
                         </div>
@@ -91,7 +93,7 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="date" placeholder="Type to BL Date..."
-                                       v-model.lazy="options.filter.bl_date" />
+                                    v-model.lazy="options.filter.bl_date" />
                                 <label for="buyer">BL Date</label>
                             </div>
                         </div>
@@ -99,23 +101,24 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="number" placeholder="Type to Pkg..."
-                                       v-model.lazy="options.filter.pkg" />
+                                    v-model.lazy="options.filter.pkg" />
                                 <label for="buyer">Pkg</label>
                             </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control float-right" step="0.01" type="number" placeholder="Type to Value..."
-                                       v-model.lazy="options.filter.value" />
+                                <input class="form-control float-right" step="0.01" type="number"
+                                    placeholder="Type to Value..." v-model.lazy="options.filter.value" />
                                 <label for="buyer">Value</label>
                             </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
-                                <input class="form-control float-right" type="date" placeholder="Type to Bill Of Entry Sub Date..."
-                                       v-model.lazy="options.filter.bill_of_entry_sub_date" />
+                                <input class="form-control float-right" type="date"
+                                    placeholder="Type to Bill Of Entry Sub Date..."
+                                    v-model.lazy="options.filter.bill_of_entry_sub_date" />
                                 <label for="buyer">Bill Of Entry Sub Date</label>
                             </div>
                         </div>
@@ -123,20 +126,21 @@
                         <div class="col-sm-4 col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <input class="form-control float-right" type="date" placeholder="Type to Delivery Date..."
-                                       v-model.lazy="options.filter.delivery_date" />
+                                    v-model.lazy="options.filter.delivery_date" />
                                 <label for="buyer">Delivery Date</label>
                             </div>
                         </div>
 
                         <div class="col-sm-4 col-md-2 px-1">
-<!--                            <div class="form-group m-0 has-float-label select-search-group">-->
-<!--                                <input class="form-control float-right" type="text" placeholder="Type to Supplier..."-->
-<!--                                       v-model.lazy="options.filter.supplier" />-->
-<!--                                <label for="buyer">Supplier</label>-->
-<!--                            </div>-->
+                            <!--                            <div class="form-group m-0 has-float-label select-search-group">-->
+                            <!--                                <input class="form-control float-right" type="text" placeholder="Type to Supplier..."-->
+                            <!--                                       v-model.lazy="options.filter.supplier" />-->
+                            <!--                                <label for="buyer">Supplier</label>-->
+                            <!--                            </div>-->
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select v-model="options.filter.supplier" :options="suppliers" label="sup_name"
-                                          :reduce="supplier=>supplier.sup_id" id="supplier_id" placeholder="Type to supplier ...">
+                                    :reduce="supplier => supplier.sup_id" id="supplier_id"
+                                    placeholder="Type to supplier ...">
                                     <template slot="no-options">
                                         Type to search supplier ...
                                     </template>
@@ -150,28 +154,26 @@
                         <div class="col-sm-12 col-md-10">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button"
-                                        class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     {{
                                         checkPerPage !== '' ? checkPerPage : options.request.per_page
                                     }}
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
-                                    <a
-                                        v-for="(show_per_page, show_per_page_index) in showPerPage"
-                                        :key="show_per_page_index"
-                                        class="dropdown-item"
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                        :key="show_per_page_index" class="dropdown-item"
                                         @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                 </div>
                             </div>
                             <div class="btn-group column-hide-show" role="group">
                                 <button id="per-page-dropdown" type="button"
-                                        class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     <i class="lar la-eye-slash"></i>
                                 </button>
                                 <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
-                                     style="padding: 25px">
+                                    style="padding: 25px">
                                     <div class="dropdown-item">
                                         <h6 class="bold">
                                             You can show or hide your specific column
@@ -181,18 +183,17 @@
                                     <div class="dropdown-item scroll">
                                         <div class="row pt-2">
                                             <div class="col-12 d-flex justify-content-between"
-                                                 v-for="(column, column_index) in options.columns"
-                                                 :key="column_index"
-                                                 style="padding-bottom: 0px; padding-top: 3px">
+                                                v-for="(column, column_index) in options.columns" :key="column_index"
+                                                style="padding-bottom: 0px; padding-top: 3px">
                                                 <h6>{{ column.title }}</h6>
                                                 <div
                                                     class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
                                                     <input type="checkbox"
-                                                           class="custom-control-input bg-primary float-right"
-                                                           @change="column.isVisible = !column.isVisible"
-                                                           :id="column_index" :checked="column.isVisible">
+                                                        class="custom-control-input bg-primary float-right"
+                                                        @change="column.isVisible = !column.isVisible" :id="column_index"
+                                                        :checked="column.isVisible">
                                                     <label class="custom-control-label" style="min-width: 0px;"
-                                                           :for="column_index"></label>
+                                                        :for="column_index"></label>
                                                 </div>
                                             </div>
                                         </div>
@@ -200,48 +201,43 @@
                                     <hr>
                                     <div class="dropdown-item">
                                         <button class="btn btn-sm btn-default float-right" type="button"
-                                                @click="resetColumnHide">Clear
+                                            @click="resetColumnHide">Clear
                                         </button>
                                     </div>
                                 </div>
                             </div>
                             <template v-for="(export_info, export_index) in Object.keys(options.exports)">
-                                <a href="javascript:void(0)"
-                                   v-if="export_info === 'csv'"
-                                   @click="exportData(options.exports[export_info], export_info)"
-                                   class="btn btn-outline-success btn-sm rounded-pill mr-1">{{
+                                <a href="javascript:void(0)" v-if="export_info === 'csv'"
+                                    @click="exportData(options.exports[export_info], export_info)"
+                                    class="btn btn-outline-success btn-sm rounded-pill mr-1">{{
                                         export_info.toUpperCase()
                                     }}</a>
 
-                                <a href="javascript:void(0)"
-                                   v-else-if="export_info === 'excel'"
-                                   @click="exportData(options.exports[export_info], export_info)"
-                                   class="btn btn-outline-warning btn-sm rounded-pill mr-1">{{
+                                <a href="javascript:void(0)" v-else-if="export_info === 'excel'"
+                                    @click="exportData(options.exports[export_info], export_info)"
+                                    class="btn btn-outline-warning btn-sm rounded-pill mr-1">{{
                                         export_info.toUpperCase()
                                     }}</a>
 
-                                <a href="javascript:void(0)"
-                                   v-else-if="export_info === 'pdf'"
-                                   @click="exportData(options.exports[export_info], export_info)"
-                                   class="btn btn-outline-primary btn-sm rounded-pill mr-1">{{
+                                <a href="javascript:void(0)" v-else-if="export_info === 'pdf'"
+                                    @click="exportData(options.exports[export_info], export_info)"
+                                    class="btn btn-outline-primary btn-sm rounded-pill mr-1">{{
                                         export_info.toUpperCase()
                                     }}</a>
 
-                                <a href="javascript:void(0)"
-                                   v-else-if="export_info === 'print'"
-                                   @click="exportData(options.exports[export_info], export_info)"
-                                   class="btn btn-outline-secondary btn-sm rounded-pill mr-1">{{
+                                <a href="javascript:void(0)" v-else-if="export_info === 'print'"
+                                    @click="exportData(options.exports[export_info], export_info)"
+                                    class="btn btn-outline-secondary btn-sm rounded-pill mr-1">{{
                                         export_info.toUpperCase()
                                     }}</a>
 
-                                <a href="javascript:void(0)"
-                                   v-else
-                                   @click="exportData(options.exports[export_info], export_info)"
-                                   class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase() }}</a>
+                                <a href="javascript:void(0)" v-else
+                                    @click="exportData(options.exports[export_info], export_info)"
+                                    class="btn btn-outline-dark btn-sm rounded-pill mr-1">{{ export_info.toUpperCase()
+                                    }}</a>
                             </template>
-                            <a href="javascript:void(0)"
-                               @click.prevent="refreshTable"
-                               class="btn btn-primary btn-sm rounded-pill mr-1">
+                            <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                class="btn btn-primary btn-sm rounded-pill mr-1">
                                 <i class="la la-refresh"></i> Refresh
                             </a>
                         </div>
@@ -249,9 +245,7 @@
                             <div class="form-group has-search">
                                 <span class="fa fa-search form-control-feedback"></span>
                                 <input type="search" class="form-control border-primary search-input clearable"
-                                       v-model.lazy="options.request.search"
-                                       autofocus
-                                       placeholder="Type here to search...">
+                                    v-model.lazy="options.request.search" autofocus placeholder="Type here to search...">
                                 <!--<span class="fa fa-times form-control-clear"></span>-->
                             </div>
                         </div>
@@ -262,47 +256,45 @@
                                 <div class="table-container">
                                     <table class="table table-striped table-hover table-bordered">
                                         <thead>
-                                        <tr>
-                                            <th class="text-center table-title"
-                                                v-for="(column, index) in options.columns"
-                                                v-if="column.isVisible"
-                                                :class="column.type !== 'sl' && column.type !== 'action' && column.key !== 'control_bank_sub_date'
-                                                ? 'col_width_170'
-                                                : (column.key === 'control_bank_sub_date' ? 'col_width_210' : '')"
-                                                :key="index">
-                                                {{ column.title }}
+                                            <tr>
+                                                <th class="text-center table-title"
+                                                    v-for="(column, index) in options.columns" v-if="column.isVisible"
+                                                    :class="column.type !== 'sl' && column.type !== 'action' && column.key !== 'control_bank_sub_date'
+                                                        ? 'col_width_170'
+                                                        : (column.key === 'control_bank_sub_date' ? 'col_width_210' : '')"
+                                                    :key="index">
+                                                    {{ column.title }}
 
-                                                <template v-if="column.orderable">
-                                            <span class="pull-right cursor-pointer"
-                                                  v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
-                                                  @click.prevent="orderable(column)">
-                                                &#8595;
-                                            </span>
-                                                    <span class="pull-right cursor-pointer"
-                                                          v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
-                                                          @click.prevent="orderable(column)">
-                                                &#8593;
-                                            </span>
-                                                    <span class="pull-right cursor-pointer"
-                                                          v-else
-                                                          @click.prevent="orderable(column)">
-                                                &#8593;
-                                                &#8595;
-                                            </span>
-                                                </template>
-                                            </th>
-                                        </tr>
+                                                    <template v-if="column.orderable">
+                                                        <span class="pull-right cursor-pointer"
+                                                            v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                            @click.prevent="orderable(column)">
+                                                            &#8595;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer"
+                                                            v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                            @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                        </span>
+                                                        <span class="pull-right cursor-pointer" v-else
+                                                            @click.prevent="orderable(column)">
+                                                            &#8593;
+                                                            &#8595;
+                                                        </span>
+                                                    </template>
+                                                </th>
+                                            </tr>
                                         </thead>
                                         <tbody>
-                                            <loader v-if="options.loader" :columns="options.columns"/>
-                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :class="row.delivery ? 'consignment-delivery-date' : ''" @dblclick="goEdit(row)">
+                                            <loader v-if="options.loader" :columns="options.columns" />
+                                            <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
+                                                :class="row.delivery ? 'consignment-delivery-date' : ''"
+                                                @dblclick="goEdit(row)">
 
                                                 <template v-for="(column, column_index) in options.columns">
                                                     <template v-if="column.type === 'action'">
 
-                                                        <td class="text-center"
-                                                            v-if="column.isVisible"
-                                                            :key="column_index">
+                                                        <td class="text-center" v-if="column.isVisible" :key="column_index">
 
                                                             <template v-if="column.type === 'sl'">
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
@@ -317,151 +309,196 @@
                                                                 {{ column.modifier(row[column.key], row) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'component'">
-                                                                <component
-                                                                    :is="column.componentName"
-                                                                    :value="row[column.key]"
-                                                                />
+                                                                <component :is="column.componentName"
+                                                                    :value="row[column.key]" />
                                                             </template>
                                                             <template v-else-if="column.type === 'action'">
 
                                                                 <center>
                                                                     <div class="btn-group">
-                                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
-                                                                            <i class="las la-cog icon-action action-icon-group"></i>
+                                                                        <a type="button" data-toggle="dropdown"
+                                                                            aria-haspopup="true" aria-expanded="true"
+                                                                            title="Action" @click.prevent="closeAction">
+                                                                            <i
+                                                                                class="las la-cog icon-action action-icon-group"></i>
                                                                         </a>
                                                                         <div class="dropdown-menu dropdown-button-menu">
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                                               :href="row[column.key].view.url" ><i
-                                                                                class="ace-icon fa fa-eye bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].view.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment View"
+                                                                                :href="row[column.key].view.url"><i
+                                                                                    class="ace-icon fa fa-eye bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].view.name }}</span>
+                                                                            </a>
+                                                                            <a type="button"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment Edit"
+                                                                                @click="goEdit(row)"><i
+                                                                                    class="ace-icon fa fa-pencil bigger-12"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].edit.name }}</span>
                                                                             </a>
 
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                                               :href="row[column.key].edit.url" ><i
-                                                                                class="ace-icon fa fa-pencil bigger-12"></i>
-                                                                                <span class="text-black">{{ row[column.key].edit.name }}</span>
-                                                                            </a>
-
-                                                                            <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Consignment on High Seas"
-                                                                               :href="row[column.key].consignment_on_high_seas.url"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment on High Seas"
+                                                                                :href="row[column.key].consignment_on_high_seas.url">
                                                                                 <i
                                                                                     class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].consignment_on_high_seas.name }}</span>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].consignment_on_high_seas.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                                               :href="row.vsl_berth ? row[column.key].consignment_on_port.url: '#'"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                                                                :href="row.vsl_berth ? row[column.key].consignment_on_port.url : '#'">
                                                                                 <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
-                                                                                   :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
-                                                                                <span class="text-black">{{ row[column.key].consignment_on_port.name }}</span>
+                                                                                    :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].consignment_on_port.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="High Seas/Port View"
-                                                                               :href="row[column.key].high_seas_port_view.url"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="High Seas/Port View"
+                                                                                :href="row[column.key].high_seas_port_view.url">
                                                                                 <i
                                                                                     class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].high_seas_port_view.name }}</span>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].high_seas_port_view.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Original Document Latter"
-                                                                               @click="viewOriginalDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].original_document.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Original Document Latter"
+                                                                                @click="viewOriginalDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].original_document.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="LTR"
-                                                                               @click="viewLtrDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].ltr.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="LTR" @click="viewLtrDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].ltr.name }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
-                                                                               @click="viewCFForwardingDocument(row)"><i
-                                                                                class="fa fa-file bigger-120"
-                                                                                :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
-                                                                                <span class="text-black">{{ row[column.key].c_and_f_forwarding_document.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
+                                                                                @click="viewCFForwardingDocument(row)"><i
+                                                                                    class="fa fa-file bigger-120"
+                                                                                    :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].c_and_f_forwarding_document.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Original Document Latter"
-                                                                               @click="viewFreightCertificateDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].freight_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Original Document Latter"
+                                                                                @click="viewFreightCertificateDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].freight_certificate.name
+                                                                                }}</span>
                                                                             </a>
 
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Shipping Guarantee Latter"
-                                                                               @click="viewShippingGuarantee(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].shipping_grantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Shipping Guarantee Latter"
+                                                                                @click="viewShippingGuarantee(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].shipping_grantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Indemnity Bonds Latter" @click="viewIndemnityBonds(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].indemnity_bonds.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Indemnity Bonds Latter"
+                                                                                @click="viewIndemnityBonds(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].indemnity_bonds.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Submission of Bank Guarantee"
-                                                                               @click="dialog = true; selectedItemForSubmission = row">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].submission_of_bank_guarantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Submission of Bank Guarantee"
+                                                                                @click="dialog = true; selectedItemForSubmission = row">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].submission_of_bank_guarantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Indemnity for Shipping Guarantee"
-                                                                               @click="viewIndemnityForShippingGuarantee(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].indemnity_for_shipping_guarantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Indemnity for Shipping Guarantee"
+                                                                                @click="viewIndemnityForShippingGuarantee(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].indemnity_for_shipping_guarantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Inspection Certificate"
-                                                                               @click="viewInspectionCertificate(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].inspection_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Inspection Certificate"
+                                                                                @click="viewInspectionCertificate(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].inspection_certificate.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Freight Charges Certificate"
-                                                                               @click="viewFreightchargesCertificate(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].freight_charges_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Freight Charges Certificate"
+                                                                                @click="viewFreightchargesCertificate(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].freight_charges_certificate.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Assessment
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Assessment
                                                             Purpose Latter" @click="viewAssessmentPurpose(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].assesment_purpose.name }}</span>
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].assesment_purpose.name
+                                                                                }}</span>
+                                                                            </a>
+                                                                            <a type="button" v-if="row.status == '1'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment Edit Unlock"
+                                                                                @click="editOptionUnlock(row)"><i
+                                                                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                                                                <span class="text-black">Unlock</span>
                                                                             </a>
 
                                                                         </div>
@@ -478,11 +515,9 @@
                                                     </template>
                                                     <template v-else>
 
-                                                        <td class="text-center"
-                                                            v-if="column.isVisible"
+                                                        <td class="text-center" v-if="column.isVisible"
                                                             @contextmenu.prevent="openDropDown(row_index)"
-                                                            @click.prevent="closeAction"
-                                                            :key="column_index">
+                                                            @click.prevent="closeAction" :key="column_index">
 
                                                             <template v-if="column.type === 'sl'">
                                                                 {{ (parseInt(row_index) + parseInt(1)) }}
@@ -497,151 +532,197 @@
                                                                 {{ column.modifier(row[column.key], row) }}
                                                             </template>
                                                             <template v-else-if="column.type === 'component'">
-                                                                <component
-                                                                    :is="column.componentName"
-                                                                    :value="row[column.key]"
-                                                                />
+                                                                <component :is="column.componentName"
+                                                                    :value="row[column.key]" />
                                                             </template>
                                                             <template v-else-if="column.type === 'action'">
 
                                                                 <center>
                                                                     <div class="btn-group">
-                                                                        <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
-                                                                            <i class="las la-cog icon-action action-icon-group"></i>
+                                                                        <a type="button" data-toggle="dropdown"
+                                                                            aria-haspopup="true" aria-expanded="true"
+                                                                            title="Action" @click.prevent="closeAction">
+                                                                            <i
+                                                                                class="las la-cog icon-action action-icon-group"></i>
                                                                         </a>
                                                                         <div class="dropdown-menu dropdown-button-menu">
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Consignment View"
-                                                                               :href="row[column.key].view.url" ><i
-                                                                                class="ace-icon fa fa-eye bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].view.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment View"
+                                                                                :href="row[column.key].view.url"><i
+                                                                                    class="ace-icon fa fa-eye bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].view.name }}</span>
                                                                             </a>
 
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                                                                               :href="row[column.key].edit.url" ><i
-                                                                                class="ace-icon fa fa-pencil bigger-12"></i>
-                                                                                <span class="text-black">{{ row[column.key].edit.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment Edit"
+                                                                                @click="goEdit(row)"><i
+                                                                                    class="ace-icon fa fa-pencil bigger-12"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].edit.name }}</span>
                                                                             </a>
 
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Consignment on High Seas"
-                                                                               :href="row[column.key].consignment_on_high_seas.url"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment on High Seas"
+                                                                                :href="row[column.key].consignment_on_high_seas.url">
                                                                                 <i
                                                                                     class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].consignment_on_high_seas.name }}</span>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].consignment_on_high_seas.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                                                                               :href="row.vsl_berth ? row[column.key].consignment_on_port.url: '#'"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                                                                :href="row.vsl_berth ? row[column.key].consignment_on_port.url : '#'">
                                                                                 <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
-                                                                                   :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
-                                                                                <span class="text-black">{{ row[column.key].consignment_on_port.name }}</span>
+                                                                                    :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].consignment_on_port.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="High Seas/Port View"
-                                                                               :href="row[column.key].high_seas_port_view.url"
-                                                                            >
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="High Seas/Port View"
+                                                                                :href="row[column.key].high_seas_port_view.url">
                                                                                 <i
                                                                                     class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].high_seas_port_view.name }}</span>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].high_seas_port_view.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Original Document Latter"
-                                                                               @click="viewOriginalDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].original_document.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Original Document Latter"
+                                                                                @click="viewOriginalDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].original_document.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="LTR"
-                                                                               @click="viewLtrDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].ltr.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="LTR" @click="viewLtrDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].ltr.name }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
-                                                                               @click="viewCFForwardingDocument(row)"><i
-                                                                                class="fa fa-file bigger-120"
-                                                                                :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
-                                                                                <span class="text-black">{{ row[column.key].c_and_f_forwarding_document.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
+                                                                                @click="viewCFForwardingDocument(row)"><i
+                                                                                    class="fa fa-file bigger-120"
+                                                                                    :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].c_and_f_forwarding_document.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Original Document Latter"
-                                                                               @click="viewFreightCertificateDocument(row)"><i
-                                                                                class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].freight_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Original Document Latter"
+                                                                                @click="viewFreightCertificateDocument(row)"><i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].freight_certificate.name
+                                                                                }}</span>
                                                                             </a>
 
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Shipping Guarantee Latter"
-                                                                               @click="viewShippingGuarantee(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].shipping_grantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Shipping Guarantee Latter"
+                                                                                @click="viewShippingGuarantee(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].shipping_grantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Indemnity Bonds Latter" @click="viewIndemnityBonds(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].indemnity_bonds.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Indemnity Bonds Latter"
+                                                                                @click="viewIndemnityBonds(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].indemnity_bonds.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Submission of Bank Guarantee"
-                                                                               @click="dialog = true; selectedItemForSubmission = row">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].submission_of_bank_guarantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Submission of Bank Guarantee"
+                                                                                @click="dialog = true; selectedItemForSubmission = row">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].submission_of_bank_guarantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Indemnity for Shipping Guarantee"
-                                                                               @click="viewIndemnityForShippingGuarantee(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].indemnity_for_shipping_guarantee.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Indemnity for Shipping Guarantee"
+                                                                                @click="viewIndemnityForShippingGuarantee(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].indemnity_for_shipping_guarantee.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Inspection Certificate"
-                                                                               @click="viewInspectionCertificate(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].inspection_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Inspection Certificate"
+                                                                                @click="viewInspectionCertificate(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].inspection_certificate.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top"
-                                                                               title="Freight Charges Certificate"
-                                                                               @click="viewFreightchargesCertificate(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].freight_charges_certificate.name }}</span>
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Freight Charges Certificate"
+                                                                                @click="viewFreightchargesCertificate(row)">
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].freight_charges_certificate.name
+                                                                                }}</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                               data-toggle="tooltip" data-placement="top" title="Assessment
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Assessment
                                                             Purpose Latter" @click="viewAssessmentPurpose(row)">
-                                                                                <i class="text-warning fa fa-file bigger-120"></i>
-                                                                                <span class="text-black">{{ row[column.key].assesment_purpose.name }}</span>
+                                                                                <i
+                                                                                    class="text-warning fa fa-file bigger-120"></i>
+                                                                                <span class="text-black">{{
+                                                                                    row[column.key].assesment_purpose.name
+                                                                                }}</span>
+                                                                            </a>
+                                                                            <a type="button" v-if="row.status == '1'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Consignment Edit Unlock"
+                                                                                @click="editOptionUnlock(row)"><i
+                                                                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                                                                <span class="text-black">Unlock</span>
                                                                             </a>
 
                                                                         </div>
@@ -650,8 +731,8 @@
 
                                                             </template>
                                                             <template v-else-if="column.type === 'custom-html'">
-                                            <span :class="column.className"
-                                                  v-html="column.modifier(row[column.key], row)"></span>
+                                                                <span :class="column.className"
+                                                                    v-html="column.modifier(row[column.key], row)"></span>
                                                             </template>
                                                         </td>
 
@@ -670,22 +751,19 @@
                             <div class="col-sm-12 col-md-12">
                                 <nav aria-label="Page navigation example">
                                     <ul class="pagination justify-content-end">
-                                        <li class="page-item"
-                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
                                             <a class="page-link" @click.prevent="getListData(options.links.first)">
                                                 <i class="las la-angle-double-left"></i> First
                                             </a>
                                         </li>
-                                        <li class="page-item"
-                                            :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
                                             <a class="page-link" @click.prevent="getListData(options.links.prev)"
-                                               title="Previous">
+                                                title="Previous">
                                                 <i class="las la-angle-left"></i>
                                             </a>
                                         </li>
 
-                                        <template
-                                            v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                        <template v-for="(pagination, pagination_index) in options.links.pagination_links">
                                             <li class="page-item"
                                                 :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
                                                 <a class="page-link" @click.prevent="getListData(pagination.url)">
@@ -698,7 +776,7 @@
                                         <li class="page-item"
                                             :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
                                             <a class="page-link" title="Next"
-                                               @click.prevent="getListData(options.links.next)">
+                                                @click.prevent="getListData(options.links.next)">
                                                 <i class="las la-angle-right"></i>
                                             </a>
                                         </li>
@@ -714,211 +792,184 @@
                         </div>
                     </template>
 
-                    <template  v-for="(row, row_index) in options.responseData">
-                        <div class="dropdown-menu dropdown-menu-right" :id="'open-dropdown-'+row_index" style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;" x-placement="bottom-start">
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top" title="Consignment View"
-                               :href="row.actions.view.url" ><i
-                                class="ace-icon fa fa-eye bigger-120"></i>
+                    <template v-for="(row, row_index) in options.responseData">
+                        <div class="dropdown-menu dropdown-menu-right" :id="'open-dropdown-' + row_index"
+                            style="position:absolute; transform: translate3d(-24px, 25px, 0px); top: 0px; left: 0px; will-change: transform;"
+                            x-placement="bottom-start">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Consignment View"
+                                :href="row.actions.view.url"><i class="ace-icon fa fa-eye bigger-120"></i>
                                 <span class="text-black">{{ row.actions.view.name }}</span>
                             </a>
 
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top" title="Consignment Edit"
-                               :href="row.actions.edit.url" ><i
-                                class="ace-icon fa fa-pencil bigger-12"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Consignment Edit" @click="goEdit(row)"><i
+                                    class="ace-icon fa fa-pencil bigger-12"></i>
                                 <span class="text-black">{{ row.actions.edit.name }}</span>
                             </a>
 
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Consignment on High Seas"
-                               :href="row.actions.consignment_on_high_seas.url"
-                            >
-                                <i
-                                    class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Consignment on High Seas"
+                                :href="row.actions.consignment_on_high_seas.url">
+                                <i class="btn btn-xs btn-success text-white ace-icon fa fa-pencil bigger-120"></i>
                                 <span class="text-black">{{ row.actions.consignment_on_high_seas.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
-                               :href="row.vsl_berth ? row.actions.consignment_on_port.url: '#'"
-                            >
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top"
+                                :title="row.vsl_berth ? 'Consignment on Port' : 'Insert vsl berth first'"
+                                :href="row.vsl_berth ? row.actions.consignment_on_port.url : '#'">
                                 <i class="btn btn-xs  text-white ace-icon fa fa-pencil bigger-120"
-                                   :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
+                                    :class="row.vsl_berth ? 'btn-primary' : 'btn-secondary'"></i>
                                 <span class="text-black">{{ row.actions.consignment_on_port.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="High Seas/Port View"
-                               :href="row.actions.high_seas_port_view.url"
-                            >
-                                <i
-                                    class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="High Seas/Port View"
+                                :href="row.actions.high_seas_port_view.url">
+                                <i class="btn btn-xs btn-warning text-white ace-icon fa fa-eye bigger-120"></i>
                                 <span class="text-black">{{ row.actions.high_seas_port_view.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Original Document Latter"
-                               @click="viewOriginalDocument(row)"><i
-                                class="text-warning fa fa-file bigger-120"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Original Document Latter"
+                                @click="viewOriginalDocument(row)"><i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.original_document.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top" title="LTR"
-                               @click="viewLtrDocument(row)"><i
-                                class="text-warning fa fa-file bigger-120"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="LTR" @click="viewLtrDocument(row)"><i
+                                    class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.ltr.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
-                               @click="viewCFForwardingDocument(row)"><i
-                                class="fa fa-file bigger-120"
-                                :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top"
+                                :title="row.cnf_agent_child_id && row.document_dsp ? 'C&F Forwarding Latter' : 'Insert C&F agent and dispatch DT first'"
+                                @click="viewCFForwardingDocument(row)"><i class="fa fa-file bigger-120"
+                                    :class="row.cnf_agent_child_id && row.document_dsp ? 'text-warning' : 'text-muted'"></i>
                                 <span class="text-black">{{ row.actions.c_and_f_forwarding_document.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Original Document Latter"
-                               @click="viewFreightCertificateDocument(row)"><i
-                                class="text-warning fa fa-file bigger-120"></i>
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Original Document Latter"
+                                @click="viewFreightCertificateDocument(row)"><i
+                                    class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.freight_certificate.name }}</span>
                             </a>
 
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Shipping Guarantee Latter"
-                               @click="viewShippingGuarantee(row)">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Shipping Guarantee Latter"
+                                @click="viewShippingGuarantee(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.shipping_grantee.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Indemnity Bonds Latter" @click="viewIndemnityBonds(row)">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Indemnity Bonds Latter"
+                                @click="viewIndemnityBonds(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.indemnity_bonds.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Submission of Bank Guarantee"
-                               @click="dialog = true; selectedItemForSubmission = row">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Submission of Bank Guarantee"
+                                @click="dialog = true; selectedItemForSubmission = row">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.submission_of_bank_guarantee.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Indemnity for Shipping Guarantee"
-                               @click="viewIndemnityForShippingGuarantee(row)">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Indemnity for Shipping Guarantee"
+                                @click="viewIndemnityForShippingGuarantee(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.indemnity_for_shipping_guarantee.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Inspection Certificate"
-                               @click="viewInspectionCertificate(row)">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Inspection Certificate"
+                                @click="viewInspectionCertificate(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.inspection_certificate.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top"
-                               title="Freight Charges Certificate"
-                               @click="viewFreightchargesCertificate(row)">
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Freight Charges Certificate"
+                                @click="viewFreightchargesCertificate(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.freight_charges_certificate.name }}</span>
                             </a>
-                            <a type="button"
-                               class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                               data-toggle="tooltip" data-placement="top" title="Assessment
+                            <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                data-toggle="tooltip" data-placement="top" title="Assessment
                                                             Purpose Latter" @click="viewAssessmentPurpose(row)">
                                 <i class="text-warning fa fa-file bigger-120"></i>
                                 <span class="text-black">{{ row.actions.assesment_purpose.name }}</span>
+                            </a>
+                            <a type="button" v-if="row.status == '1'"
+                                class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip"
+                                data-placement="top" title="Consignment Edit Unlock" @click="editOptionUnlock(row)"><i
+                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                <span class="text-black">Unlock</span>
                             </a>
                         </div>
                     </template>
                 </div>
                 <v-app>
-                <!-- Submission of bank Guarantee modal -->
-                <v-dialog v-model="dialog" persistent max-width="500px">
-                    <v-card>
-                        <v-card-title class="modal-card-title">
-                            <h6 class="font-weight-bold modal-h4 text-center">
-                                Submission of bank Guarantee
-                            </h6>
-                        </v-card-title>
+                    <!-- Submission of bank Guarantee modal -->
+                    <v-dialog v-model="dialog" persistent max-width="500px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <h6 class="font-weight-bold modal-h4 text-center">
+                                    Submission of bank Guarantee
+                                </h6>
+                            </v-card-title>
 
-                        <v-card-text class="card-padding">
-                            <v-container>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="attn" v-model="submissionOfBankGuaranteeInput.attn"
-                                                   class="form-control" autocomplete="off" />
-                                            <label for="attn">ATTN</label>
+                            <v-card-text class="card-padding">
+                                <v-container>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label">
+                                                <input type="text" id="attn" v-model="submissionOfBankGuaranteeInput.attn"
+                                                    class="form-control" autocomplete="off" />
+                                                <label for="attn">ATTN</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" v-model="submissionOfBankGuaranteeInput.type"
+                                                    :options="['RELEASED', 'CANCELED',]" placeholder="Choose Type...">
+                                                </v-select>
+
+                                                <label for="type"> Type </label>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-6">
-                                        <div class="form-group has-required has-float-label">
-                                            <v-select class="select-data" v-model="submissionOfBankGuaranteeInput.type"
-                                                      :options="['RELEASED', 'CANCELED',]" placeholder="Choose Type...">
-                                            </v-select>
-
-                                            <label for="type"> Type </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </v-container>
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer></v-spacer>
-                            <v-btn color="blue darken-1" text @click="dialog = false">
-                                Close
-                            </v-btn>
-                            <v-btn color="blue darken-1" style="color: white" @click="viewSubmissionOfBankGuarantee()">
-                                Done
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- Submission of bank Guarantee modal -->
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <v-btn color="blue darken-1" text @click="dialog = false">
+                                    Close
+                                </v-btn>
+                                <v-btn color="blue darken-1" style="color: white" @click="viewSubmissionOfBankGuarantee()">
+                                    Done
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- Submission of bank Guarantee modal -->
                 </v-app>
             </div>
             <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData"
-                                    @hideModal="ShippingGuaranteeModal = false" />
+                @hideModal="ShippingGuaranteeModal = false" />
             <IndemnityBondsModal v-if="IndemnityBondsModal" :item="viewIndemnityBondsData"
-                                 @hideModal="IndemnityBondsModal = false" />
+                @hideModal="IndemnityBondsModal = false" />
             <SubmissionOfBankGuaranteeModal v-if="SubmissionOfBankGuaranteeModal" :item="viewSubmissionOfBankGuaranteeData"
-                                            :inputData="submissionOfBankGuaranteeInput" @hideModal="SubmissionOfBankGuaranteeModal = false" />
+                :inputData="submissionOfBankGuaranteeInput" @hideModal="SubmissionOfBankGuaranteeModal = false" />
             <IndemnityForShippingGuaranteeModal v-if="IndemnityForShippingGuaranteeModal"
-                                                :item="viewIndemnityForShippingGuaranteeData" @hideModal="IndemnityForShippingGuaranteeModal = false" />
+                :item="viewIndemnityForShippingGuaranteeData" @hideModal="IndemnityForShippingGuaranteeModal = false" />
             <InspectionCertificateModal v-if="InspectionCertificateModal" :item="viewInspectionCertificateData"
-                                        @hideModal="InspectionCertificateModal = false" />
+                @hideModal="InspectionCertificateModal = false" />
             <freightchargesCertificateModal v-if="freightchargesCertificateModal" :item="viewFreightchargesCertificateData"
-                                            @hideModal="freightchargesCertificateModal = false" />
+                @hideModal="freightchargesCertificateModal = false" />
             <FreightCertificate v-if="freightCertificateModal" :item="freightCertificateData"
-                                @hideModal="freightCertificateModal = false" />
+                @hideModal="freightCertificateModal = false" />
             <CFForwardingDocument v-if="cfForwardingModal" :item="cfForwardingData"
-                                  @hideModal="cfForwardingModal = false" />
+                @hideModal="cfForwardingModal = false" />
             <OriginalDocumentModal v-if="originalDocumentModal" :item="viewOriginalDocumentData"
-                                   @hideModal="originalDocumentModal = false" />
+                @hideModal="originalDocumentModal = false" />
             <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
             <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
-                                    @hideModal="assessmentPurposeModal = false" />
+                @hideModal="assessmentPurposeModal = false" />
         </div>
     </div>
 </template>
@@ -938,7 +989,7 @@ import freightchargesCertificateModal from "./freightchargesCertificateModal";
 
 export default {
     name: "Consignment_Data_List",
-    props:["ship_modes", "suppliers"],
+    props: ["ship_modes", "suppliers"],
     components: {
         ShippingGuaranteeModal,
         OriginalDocumentModal,
@@ -1004,91 +1055,91 @@ export default {
                         title: 'SL',
                         type: 'sl',
                         isVisible: true,
-                        orderable:false
+                        orderable: false
                     },
                     {
                         title: 'File No',
                         type: 'text',
                         key: 'file_no',
                         isVisible: true,
-                        orderable:true
+                        orderable: true
                     },
                     {
                         title: 'LC No',
                         type: 'text',
                         key: 'lc_number',
                         isVisible: true,
-                        orderable:true
+                        orderable: true
                     },
                     {
                         title: 'Supplier',
                         type: 'text',
                         key: 'sup_name',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'pkg',
                         type: 'text',
                         key: 'package',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'BL No',
                         type: 'text',
                         key: 'transp_doc_no1',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'BL Date',
                         type: 'text',
                         key: 'transp_doc_date',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Freight',
                         type: 'text',
                         key: 'freight',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'House BL',
                         type: 'text',
                         key: 'transp_doc_no2',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Invoice No',
                         type: 'text',
                         key: 'inv_no',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Ship Mode',
                         type: 'text',
                         key: 'shipping_mode_name',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Type',
                         type: 'text',
                         key: 'lc_status',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'S. G. Invoice No',
                         type: 'text',
                         key: 'imp_code',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
 
                     {
@@ -1096,28 +1147,28 @@ export default {
                         type: 'text',
                         key: 'pkg_value',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Bill Of Entry Bank Sub Date',
                         type: 'text',
                         key: 'control_bank_sub_date',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Delivery Date',
                         type: 'text',
                         key: 'delivery',
                         isVisible: true,
-                        orderable:true,
+                        orderable: true,
                     },
                     {
                         title: 'Action',
                         type: 'action',
                         key: 'actions',
                         isVisible: true,
-                        orderable:false,
+                        orderable: false,
                         componentName: 'consignment-action'
                     }
                 ],
@@ -1135,14 +1186,14 @@ export default {
                     pdf: '/commercial/import/local_chalan/export-consignment-list-print',
                     print: '/commercial/import/local_chalan/export-consignment-list-pdf',
                 },
-                filter:{
-                    file_no:'',
-                    ilc_no:'',
-                    type:'',
-                    ship_mode:'',
-                    sg_invoice_no:'',
-                    invoice_no:'',
-                    bl_no:'',
+                filter: {
+                    file_no: '',
+                    ilc_no: '',
+                    type: '',
+                    ship_mode: '',
+                    sg_invoice_no: '',
+                    invoice_no: '',
+                    bl_no: '',
                     house_bl: '',
                     bl_date: '',
                     pkg: '',
@@ -1165,7 +1216,7 @@ export default {
             );
         })
     },
-    watch:{
+    watch: {
         'options.request.per_page': function () {
             this.getListData()
         },
@@ -1225,7 +1276,7 @@ export default {
             this.options.responseData = [];
             this.options.meta = {};
             this.options.links = {};
-            await axios.get(url ?? this.dataUrl, {params: Object.assign(this.options.request, this.options.filter)})
+            await axios.get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
                 .then(res => {
                     this.options.responseData = res.data.data
                     this.options.links = res.data.links
@@ -1431,9 +1482,12 @@ export default {
             }
         },
 
-        goEdit(row){
-            console.log('dlb click', row)
-            window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
+        goEdit(row) {
+            if (row.status == '0') {
+                window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
+            } else {
+                $.notify('Unlock First then edit!', 'error');
+            }
         },
 
         //Datatable
@@ -1487,14 +1541,14 @@ export default {
         },
 
 
-        openDropDown(row_index){
+        openDropDown(row_index) {
             this.closeAction()
-            this.$nextTick(function (){
+            this.$nextTick(function () {
                 let e = event;
-                $("#open-dropdown-"+row_index).css({"left":e.pageX-220, 'top':e.pageY-100, 'overflow':e.scroll});
+                $("#open-dropdown-" + row_index).css({ "left": e.pageX - 220, 'top': e.pageY - 100, 'overflow': e.scroll });
             })
 
-            document.getElementById('open-dropdown-'+row_index).classList.toggle('show')
+            document.getElementById('open-dropdown-' + row_index).classList.toggle('show')
         },
         closeAction() {
             let dropdownCollection = document.getElementsByClassName('dropdown-menu-right');
@@ -1504,13 +1558,34 @@ export default {
             }
             // document.getElementsByClassName('dropdown-menu-right').classList.remove('show');
         },
+        editOptionUnlock(row) {
+            if (confirm("Are you sure you want to Unlock?")) {
+                axios
+                    .post(
+                        "/commercial/import/local_chalan/unlock/" +
+                        row.id
+
+                    )
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href =
+                                    window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
+                            }, 500);
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+            }
+        }
     },
 };
 </script>
 <style scoped>
 .consignment-delivery-date {
-    background-color: #ceebee!important;
+    background-color: #ceebee !important;
 }
+
 .table-title {
     background-color: #089bab;
     color: #ffffff
@@ -1583,7 +1658,7 @@ export default {
     margin-top: 0px
 }
 
-.dropdown-button-menu{
+.dropdown-button-menu {
     left: -60px !important;
 }
 
@@ -1600,7 +1675,7 @@ table td {
     white-space: nowrap;
 }
 
-table tr th:last-child{
+table tr th:last-child {
     position: sticky;
     width: 10px !important;
     right: 0;
@@ -1622,10 +1697,12 @@ table tr th {
     z-index: 10;
     background: #089bab;
 }
-.col_width_170{
+
+.col_width_170 {
     min-width: 170px !important;
 }
-.col_width_210{
+
+.col_width_210 {
     min-width: 210px !important;
 }
 </style>

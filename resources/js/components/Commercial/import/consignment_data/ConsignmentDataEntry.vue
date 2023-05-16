@@ -352,6 +352,18 @@
                                     id="doc_recv_date" autocomplete="off" />
                                 <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
+                            <div class="form-group has-float-label">
+                                <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..."
+                                    style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            " autocomplete="off" rows="1"></textarea>
+                                <label for="comments">Comments</label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -596,8 +608,13 @@
                     <div class="row my-0">
                         <div class="col-sm-12 py-0">
                             <div class="submit-invoice invoice-save-btn pull-right">
-                                <button type="button" class="btn btn-outline-success" @click="save">
-                                    <i class="fa fa-save"></i> Save
+                                <button type="button" class="btn btn-outline-success" @click="save(1)">
+                                    <i class="fa fa-save"></i> Save & Confirm
+                                </button>
+                            </div>
+                            <div class="submit-invoice invoice-save-btn pull-right mr-1">
+                                <button type="button" class="btn btn-outline-success" @click="save(0)">
+                                    <i class="fa fa-save"></i> Save As Draft
                                 </button>
                             </div>
                         </div>
@@ -974,6 +991,7 @@ export default {
                 mushokfile: null,
                 pi_type: 0,
                 manual_pi: [],
+                comments: "",
             },
             pi_input: {
 
@@ -1571,7 +1589,7 @@ export default {
             }
         },
 
-        save(e) {
+        save(status) {
             try {
                 if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
                     $.notify(
@@ -1587,7 +1605,7 @@ export default {
                         "error"
                     );
                 } else {
-                    e.preventDefault();
+                    this.inputField.status = status;
                     let formData = new FormData();
                     formData.append("btmafile", this.inputField.btmafile);
                     formData.append("mushokfile", this.inputField.mushokfile);

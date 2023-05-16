@@ -128,6 +128,17 @@
                             autocomplete="off" />
                         <label for="goods_unstaff_date">Goods Unstaff Date</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            " autocomplete="off" rows="1"></textarea>
+                        <label for="comments">Comments</label>
+                    </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group has-float-label">
@@ -294,6 +305,8 @@ export default {
         this.inputField.inv_no = this.resultData.import_master.inv_no;
         this.inputField.transp_doc_no1 = this.resultData.import_master.transp_doc_no1;
         this.inputField.orig_doc_recv_date = this.resultData.import_master.orig_doc_recv_date;
+        this.inputField.comments =
+            this.resultData.import_master.comments;
         this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id : "";
     },
     computed: {},

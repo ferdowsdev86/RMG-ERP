@@ -257,6 +257,7 @@ class ImportDataUpdateController extends Controller
                 'epz_id' => $request->epz_id ?? null,
                 'orig_doc_recv_date' => $request->orig_doc_recv_date ?? null,
                 'doc_recv_date' => $request->doc_recv_date ?? null,
+                'comments' => $request->comments ?? null,
 
             ]);
 
@@ -281,7 +282,7 @@ class ImportDataUpdateController extends Controller
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully Consignment on High Seas Saved';
+            $data['message'] = 'Successfully Consignment on High Seas Saved';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
@@ -472,12 +473,13 @@ class ImportDataUpdateController extends Controller
                 'orig_doc_recv_date' => $request->orig_doc_recv_date,
                 'cnf_agent_child_id' => $request->cnf_agent_child_id ?? null,
                 'transp_doc_no2' => $request->house_bL ?? null,
+                'comments' => $request->comments ?? null,
             ]);
 
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully Consignment on Port Saved';
+            $data['message'] = 'Successfully Consignment on Port Saved';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

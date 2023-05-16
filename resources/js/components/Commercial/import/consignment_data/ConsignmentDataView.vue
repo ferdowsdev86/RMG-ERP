@@ -4,7 +4,7 @@
             <div class="col-10"></div>
 
             <div class="col-2 text-center">
-                <a type="button" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title="Consignment Edit" :href="url+'/commercial/import/local_chalan/edit/'+resultData.id">
+                <a type="button" class="btn btn-sm  hidden-print" :class="resultData.import_master.status=='0' ?'btn-info':'btn-secondary'" data-toggle="tooltip" data-placement="top" title="Consignment Edit" :href="resultData.import_master.status=='0' ? url+'/commercial/import/local_chalan/edit/' + resultData.id :'#'">
                     <i class="ace-icon fa fa-pencil"></i>
                 </a>
                 <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printFunction()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px;">

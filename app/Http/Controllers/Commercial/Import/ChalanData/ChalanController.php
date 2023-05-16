@@ -235,6 +235,8 @@ class ChalanController extends Controller
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
+                'comments' => $inputField->comments ??  null,
+                'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
             if ($import_master_id) {
@@ -1540,6 +1542,8 @@ class ChalanController extends Controller
                 'mushok_date' => $inputField->mushok_date ??  null,
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
+                'comments' => $inputField->comments ??  null,
+                'status' => $inputField->status ??  null,
             ]);
 
             if ($inputField->lc_status == "Local" && $inputField->item == "Fab" && isset($inputField->btma_no)) {
@@ -2778,5 +2782,20 @@ class ChalanController extends Controller
         }
         toastr()->error('File not Found');
         return back();
+    }
+    public function unlock($id)
+    {
+        try {
+            DB::table('mbmcomm.import_master')
+                ->where('id', $id)->update(['status' => 0]);
+            $data['type'] = 'success';
+            $data['message'] = 'unlock successfully!';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            $data['message'] = 'Try again!';
+            return $data;
+        }
     }
 }

@@ -58,7 +58,7 @@ class StyleController extends Controller
             $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? "";
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? "";
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? "";
-            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name . "-" . $q->stl_year ?? "";
+            $q->se_name = isset($getSeason[$q->mr_season_se_id]) ? $getSeason[$q->mr_season_se_id]->se_name : '' . "-" . $q->stl_year ?? "";
             $q->agent_fob = $styleFOB[$q->stl_id] ?? 0;
             $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? "";
 

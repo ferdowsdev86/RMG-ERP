@@ -17,34 +17,65 @@ class OracleCashIncentiveMaster extends Model
 
     public static function ci_master(int $id)
     {
-        return DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        $data = DB::table('mbmcomm.oracle_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('hr_unit as u','cim.unit_id','u.hr_unit_id')
-        ->select('cim.*','f.file_no','u.hr_unit_name as unit_name','u.hr_unit_address as unit_address')
+        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+        ->select('cim.*','f.file_no','u.hr_unit_name as unit_name','u.hr_unit_address as unit_address','b.b_shortname')
         ->where('cim.id',$id)
         ->first();
+
+        $data->buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$data->buyer_id)->value('address');
+
+        $sales_contract_ids = explode(',',$data->sales_contracts);
+        $data->sales_contract_ids = $sales_contract_ids;
+
+        $sales_contracts = DB::table('cm_sales_contract as sc')
+        ->leftJoin('bank as btb_bnk', 'sc.btb_bank_id', '=', 'btb_bnk.id')
+        ->leftJoin('bank_branch as bbb', 'sc.buyer_bank_branch_id', '=', 'bbb.id')
+        ->select('sc.*','btb_bnk.bank_name','bbb.address as bank_address')
+        ->whereIn('sc.id',$sales_contract_ids)
+        ->get();
+
+        $data->sales_contracts = collect($sales_contracts)->map(function($lc){
+            $value = DB::table('cm_sales_contract_amend')->where('cm_sales_contract_id',$lc->id)->orderByDesc('id')->first()->contract_value;
+            $lc->contract_value = $value;
+            $lc->contract_date = date('d-M-Y',strtotime($lc->contract_issue_date));
+            $lc->lc_contract_date = date('d-m-Y',strtotime($lc->contract_issue_date));
+            $lc->text = $lc->lc_contract_no.' DT '.$lc->lc_contract_date.' FOR US$'.number_format($value,2,'.',',');
+            return $lc;
+        });
+        $data->buyer_bank = isset($data->sales_contracts[0]) ? $data->sales_contracts[0]->bank_name : '';
+        $data->buyer_bank_address = isset($data->sales_contracts[0]) ? $data->sales_contracts[0]->bank_address : '';
+        $data->sales_contract_text = count($data->sales_contracts) > 2 ? rtrim(implode(', ',collect($data->sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($data->sales_contracts)->pluck('text')->all()),'&');
+        $data->sc_code = $data->file_no.'/'.$data->b_shortname.'/'.$data->bank;
+        return $data;
     }
 
-    public static function invoice_list(int $id)
+    public static function invoice_list(object $data)
     {
-        return DB::table('mbmcomm.cm_cash_incentive_child as cic')
-        ->select('e.id as export_id','e.invoice_no',DB::raw('DATE_FORMAT(e.invoice_date,"%d-%b-%y") as invoice_date'),'e.exp_no',
-        DB::raw('DATE_FORMAT(e.exp_date,"%d-%b-%y") as exp_date'),
-        DB::raw('DATE_FORMAT(e.vessel_sail,"%d-%b-%y") as vessel_sail'),'s.mr_buyer_b_id','e.total_invoice_qty','e.total_invoice_value',
-        'cic.rim_value','b.b_name as buyer_name','b.b_shortname','bn.bank_name','bn.short_code as bank_short_code','c.cnt_name',
-        'p.port_name','bb.address as bank_address','cr.currency_symbol',
-        DB::raw('DATE_FORMAT(e.bank_sub_date,"%d-%m-%Y") as bank_sub_date'),'e.cm_sales_contract_id','s.lc_contract_no',
-        DB::raw('DATE_FORMAT(s.contract_issue_date,"%d-%b-%y") as lc_contract_date'),'e.fabric_description')
-        ->leftJoin('mbmcomm.export_master as e','cic.export_master_id','e.id')
-        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
-        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
-        ->leftJoin('bank as bn','s.btb_bank_id','bn.id')
-        ->leftJoin('bank_branch as bb','s.buyer_bank_branch_id','bb.id')
-        ->leftJoin('mr_country as c','e.country_id','c.cnt_id')
-        ->leftJoin('mr_port as p','e.mr_port_id','p.id')
-        ->leftJoin('currencies as cr','s.currency_id','cr.id')
-        ->where('cic.cash_incentive_master_id',$id)
-        ->orderBy('cic.id','asc')
+        $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child')
+        ->where('cash_incentive_master_id',$data->id)
+        ->orderBy('id','asc')
         ->get();
+
+        $oracleDB = oracle_db();
+
+        return collect($oracleDB->table('EXPORT_CASH_INCENTIVE as a')
+        ->select('a.*','a.ram as rim_value',DB::raw("to_char(a.invdt,'dd-MON-yyyy') AS invdt"),DB::raw("to_char(a.invdt,'mm/dd/yyyy') AS inv_dt"),
+        DB::raw("to_char(a.expdt,'dd-MON-yyyy') AS expdt"),DB::raw("to_char(a.expdt,'mm/dd/yyyy') AS exp_dt"),
+        DB::raw("to_char(a.rdt,'dd-MON-yyyy') AS rdt"),
+        DB::raw("to_char(a.vsl_sail,'dd-MON-yyyy') AS vsl_sail"),DB::raw("to_char(a.vsl_sail,'mm/dd/yyyy') AS vsl_sail_dt"),
+        DB::raw("to_char(a.ex_fty,'dd-MON-yyyy') AS ex_fty"),DB::raw("to_char(a.ex_fty,'mm/dd/yyyy') AS ex_fty_dt"))
+        ->where('a.fno',$data->file_no)
+        ->whereIn('a.invno',collect($invoice_list)->pluck('invoice_no')->all())
+        ->orderBy('a.expno','asc')
+        ->get())->map(function($q) use ($data){
+            $q->actual_fread_amo = $q->actual_fread_amo ?? 0;
+            $q->insurance_charge = $q->insurance_charge ?? 0;
+            $q->net_fob = $q->ram - ($q->actual_fread_amo + $q->insurance_charge);
+            $q->incentive_value = number_format($q->net_fob * ((int) $data->incentive_type/100),2,'.','');
+            return $q;
+        });
     }
 }

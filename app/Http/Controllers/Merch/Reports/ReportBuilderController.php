@@ -240,6 +240,11 @@ class ReportBuilderController extends Controller
                 $result['data'] = $data;
                 $result['view'] = view('merch.reports.sample_table', compact('data'))->render();
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'bom_monitoring') {
+                $data = $this->bomMonitoringReport($input);
+                $result['input'] = $input;
+                $result['data'] = $data;
+                return response()->json($result);
             }
             if ($input['report_type'] == 'production_status') {
                 if (isset($input['buyer'])) {
@@ -3096,6 +3101,69 @@ class ReportBuilderController extends Controller
             return $q;
         });
         $data = $getSample;
+        return $data;
+    }
+    public function bomMonitoringReport($input)
+    {
+
+        $data = [];
+        if ($input['monitoring_type'] == "ORDER") {
+
+            $buyer = buyer_by_id();
+            $item = item_by_id();
+
+            $order_query = DB::table('mr_order_entry as a')
+            ->leftJoin('mr_style as b', 'a.mr_style_stl_id', 'b.stl_id')
+            ->select('a.order_id', 'a.order_code', 'a.order_qty', 'a.mr_buyer_b_id', 'b.stl_no');
+            if (isset($input['orders'])) {
+                $order_query->whereIn('a.order_id', $input['orders']);
+            }
+            if (isset($input['date_type']) && $input['date_type'] == "year" && isset($input['year'])) {
+                $order_query->where('a.order_year', $input['year']);
+            }
+            if (isset($input['date_type']) && $input['date_type'] == "month" && isset($input['year_month'])) {
+                $year_month = explode('-', $input['year_month']);
+                $year = $year_month[0];
+                $month = $year_month[1];
+                $order_query->where('a.order_month', $month)->where('a.order_year', $year);
+            }
+            if (isset($input['date_type']) && $input['date_type'] == "range" && isset($input['from_date']) && isset($input['to_date'])) {
+                $from_date = date('Y-m-d', strtotime($input['from_date']));
+                $to_date = date('Y-m-d', strtotime($input['to_date']));
+                $order_query->whereBetween('a.order_delivery_date', [$from_date, $to_date]);
+            }
+            $order = $order_query->get();
+            $ord_bom_cost_bk = DB::table('mr_order_bom_costing_booking')->select('mr_cat_item_id', 'order_id', 'uom', 'id as bom_cost_bk_id', 'consumption', 'extra_percent', 'garments_qty', 'precost_req_qty', 'precost_unit_price', 'precost_value')->whereIn('order_id', $order->pluck('order_id'))->orderBy('mr_material_category_mcat_id', 'asc')->get()->groupBy('order_id');
+
+            $pi_details = DB::table('cm_pi_details')->select('mr_order_bom_costing_booking_id as bom_cost_bk_id', 'consumption as pi_consumption', 'pi_qty')->whereIn('order_id', $order->pluck('order_id'))->get()->groupBy('bom_cost_bk_id');
+
+            $st_inventory = DB::table('mbm_store_inventory.st_inventory')->select('gate_in_details_id', 'qty')->whereIn('order_id', $order->pluck('order_id'))->get();
+            $gate_in_details = DB::table('mbm_store_inventory.gate_in_details as a')->leftJoin('cm_pi_details as b', 'a.cm_pi_details_id', 'b.id')->select('a.id as gate_in_details_id', 'b.mr_order_bom_costing_booking_id as bom_cost_bk_id')->whereIn('a.id', $st_inventory->pluck('gate_in_details_id')->unique())->get()->keyBy('gate_in_details_id');
+            collect($st_inventory)->map(function ($q) use($gate_in_details){
+                $q->bom_cost_bk_id = $gate_in_details[$q->gate_in_details_id]->bom_cost_bk_id ?? null;
+                return $q;
+            });
+            $st_inventory = $st_inventory->groupBy('bom_cost_bk_id');
+
+            collect($order)->map(function ($q) use ($buyer, $item, $ord_bom_cost_bk, $pi_details, $st_inventory) {
+                $q->buyer = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
+                $q->ord_bom_cost_bk = $ord_bom_cost_bk[$q->order_id] ?? null;
+
+                collect($q->ord_bom_cost_bk)->map(function ($p) use ($item, $pi_details, $st_inventory) {
+                    $p->item_name = $item[$p->mr_cat_item_id]->item_name ?? null;
+                    $p->pi_consumption = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->avg('pi_consumption') : null;
+                    $p->pi_qty = isset($pi_details[$p->bom_cost_bk_id]) ? $pi_details[$p->bom_cost_bk_id]->sum('pi_qty') : null;
+                    $p->received_qty = isset($st_inventory[$p->bom_cost_bk_id])? $st_inventory[$p->bom_cost_bk_id]->sum('qty'): null;
+                    $p->remaining_qty = $p->pi_qty - $p->received_qty;
+                    return $p;
+                });
+
+                return $q;
+            });
+
+            $data = $order;
+        }
+
         return $data;
     }
 

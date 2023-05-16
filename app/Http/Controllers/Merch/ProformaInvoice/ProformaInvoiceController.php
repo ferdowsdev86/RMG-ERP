@@ -270,7 +270,7 @@ class ProformaInvoiceController extends Controller
                             <center><i class=\"ace-icon fa fa-edit icon-color-edit\"></i></center>
 
                             </a>";
-                    
+
                 }
                 if ($view_pi) {
                     $action_buttons .= "<a href=" .
@@ -350,7 +350,7 @@ class ProformaInvoiceController extends Controller
                         $piEClass = "";
                         $piEDisble = "";
                     }
-                    
+
                 }
                 if ($edit_pi) {
                     $urlPi = url("merch/pi-edit/$data->id");
@@ -1762,9 +1762,13 @@ class ProformaInvoiceController extends Controller
         $pi_no = $pIMaster->first()->pi_no;
         $piDetails = $data["piDetails"];
         $buyer_id = $pIMaster->first()->mr_buyer_b_id;
+        // $greige_order_qty = collect($piDetails)
+        //     ->unique("order_code")
+        //     ->sum("greige_order_qty");
+
         $greige_order_qty = collect($piDetails)
             ->unique("order_code")
-            ->sum("greige_order_qty");
+            ->sum("garments_qty");
 
         $reportType = $data["reportType"];
         // dd($reportType);
@@ -2351,15 +2355,6 @@ class ProformaInvoiceController extends Controller
             ->leftJoin("mr_cat_item as f", "a.mr_cat_item_id", "f.id")
             ->where("a.pi_id", $pi_id);
 
-        // if ($booking_type == 'order_costing') {
-        //     $query->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
-
-        // if ($booking_type == 'po_costing') {
-        //     $query->leftJoin('mr_po_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-        //     ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id');
-        // }
 
         $query->select([
             "a.id",
@@ -2377,6 +2372,7 @@ class ProformaInvoiceController extends Controller
             "a.clr_id as material_clr_id",
             "a.uom as pi_uom",
             "a.description as desc",
+            "a.garments_qty",
             "b.order_code",
             "b.order_qty as greige_order_qty",
             "b.mr_season_se_id",
@@ -2386,7 +2382,7 @@ class ProformaInvoiceController extends Controller
             "c.stl_no",
             "c.stl_year",
             "c.mr_brand_br_id",
-            "f.item_name",
+            "f.item_name","a.garments_qty"
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {

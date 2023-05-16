@@ -39,10 +39,16 @@
                                             </a>
                                             <div class="dropdown-menu"
                                                 style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
-                                                        class="ace-icon fa fa-eye bigger-120"></i>
-                                                    <span class="text-black">View</span>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" :style="item.status ? 'color: gray;' : 'color: green;'"
+                                                    data-toggle="tooltip" data-placement="top" title="Consignment Edit"
+                                                    @click="
+                                                        edit(
+                                                            item, tableData.indexOf(
+                                                                item
+                                                            )
+                                                        )
+                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                    <span class="text-black" :style="item.status ? 'color: gray;' : 'color: green;'">Edit</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -55,21 +61,26 @@
             </v-app>
         </div>
         <CreateModal v-if="createModal" @hideModal="createModal = false" />
+        <EditModal v-if="editModal" :data="editData" @hideModal="editModal = false" />
     </div>
 </template>
 
 <script>
 import CreateModal from "./create";
+import EditModal from "./edit";
 
 
 export default {
     name: "Foc_Tracking_List",
     components: {
-        CreateModal
+        CreateModal,
+        EditModal
     },
     data() {
         return {
             createModal: false,
+            editModal: false,
+            editData: null,
             search: null,
             headers: [
                 {
@@ -169,14 +180,14 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                // {
-                //     text: "Actions",
-                //     value: "actions",
-                //     // width: "100px",
-                //     align: "center",
-                //     sortable: false,
-                //     divider: true,
-                // },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
             ],
         };
     },
@@ -216,7 +227,15 @@ export default {
         },
     },
     methods: {
-
+        edit(item){
+            if (item.status) {
+                $.notify("Already Foc Created on the commercial end!", "error");
+            } else {
+                this.editModal = true;
+                this.editData = item;
+                // let index = this.tableData.indexOf(item);
+            }
+        }
     },
 };
 </script>

@@ -56,7 +56,7 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="2" style="padding-left: 5px;">
+                <td colspan="2" style="padding-left: 5px; position: relative;">
                     <strong style="display:block;font-size:12px">
                         @php
                             $strId = (!empty($associate->associate_id)?
@@ -66,6 +66,15 @@
                         {!!$strId!!}
                     </strong>
                     <strong style="display:block;font-size: 10px;">Blood Group: {{$associate->med_blood_group}}</strong>
+                    @php
+                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$associate->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
+                    @endphp
+                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; top: -7px; right: 11px; height: 45px;">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    
                 </td>
             </tr>
             <tr>

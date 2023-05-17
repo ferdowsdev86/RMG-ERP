@@ -1867,5 +1867,12 @@ class PIController extends Controller
             return response($data);
         }
     }
-
+    /*
+        copy
+    */
+    public function copy($id)
+    {
+        $data = $this->bookingPiService->piInfoById($id);
+        dd($data);
+    }
 }

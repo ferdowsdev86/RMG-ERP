@@ -1749,6 +1749,8 @@
         $('#stl_no').blur(function() {
             //
             var stl = $('#stl_no').val();
+            var season = $("#se_id").val();
+            var year = $("#year").val();
             var _token = $('input[name="_token"]').val();
 
             if (stl != '' && stl != null) {
@@ -1757,6 +1759,9 @@
                     method: "POST",
                     data: {
                         stl_no: stl,
+                        season: season,
+                        year: year,
+                        type:'create',
                         _token: _token
                     },
                     success: function(result) {
@@ -1800,6 +1805,46 @@
                     $('#style-form').addClass('has-success');
                 }
             }
+
+        });
+
+            $('#se_id,#year').on("change", function() {
+                var stl = $('#stl_no').val();
+                var season = $("#se_id").val();
+                var year = $("#year").val();
+                var _token = $('input[name="_token"]').val();
+
+                if (stl != '' && stl != null) {
+                    $.ajax({
+                        url: "{{ URL::to('/merch/style/check-style-no') }}",
+                        method: "POST",
+                        data: {
+                            stl_no: stl,
+                            season: season,
+                            year: year,
+                            type:'create',
+                            _token: _token
+                        },
+                        success: function(result) {
+                            if (result === 'no') {
+                                $('#error_stl_no').html(
+                                    '<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>'
+                                );
+                                $('#style-form').removeClass('has-error');
+                                $('#style-form').addClass('has-success');
+                                $(':input[type="submit"]').prop('disabled', false)
+                            } else {
+                                $('#error_stl_no').html(
+                                    '<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>'
+                                );
+                                $('#style-form').removeClass('has-success');
+                                $(':input[type="submit"]').prop('disabled', true)
+                                $('#style-form').addClass('has-error');
+                            }
+
+                        }
+                    });
+                }
 
         });
 

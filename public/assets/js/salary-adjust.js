@@ -19,6 +19,7 @@ $(".addmore").on('click',function(){
 		html += '<td><input type="number" step="any" min="0" value="0" name="fooddeduct[]" id="fooddeduct_'+i+'" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
 		html += '<td><input type="number" step="any" min="0" value="0" name="otherdeduct[]" id="otherdeduct_'+i+'" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
 		html += '<td><input type="number" step="any" min="0" value="0" name="salaryadd[]" id="salaryadd_'+i+'" class="form-control changesNo" autocomplete="off" onkeypress="return IsNumeric(event);" ondrop="return false;" onpaste="return false;" onClick="this.select()"></td>';
+		html += '<td><input type="text" name="reason[]" id="reason_'+i+'" class="form-control" autocomplete="off"></td>';
 		html += '</tr>';
 		$('table').append(html);
 		$('#associate_'+i).focus();
@@ -87,6 +88,7 @@ $(document).on('focus keyup','.autocomplete_txt',function(){
 			$('#fooddeduct_'+id[1]).val(item.fooddeduct);
 			$('#otherdeduct_'+id[1]).val(item.otherdeduct);
 			$('#salaryadd_'+id[1]).val(item.salaryadd);
+			$('#reason_'+id[1]).val(item.reason);
 			
 			setTimeout(function() { $('#advdeduct_'+id[1]).focus().select(); }, 200);
 			$(".addmore").click();

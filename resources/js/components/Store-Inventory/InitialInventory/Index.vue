@@ -198,7 +198,7 @@
                                     </h3>
                                 </div>
                             </v-card-title>
-                            <form>
+                            <form style="position: relative;">
                                 <v-card-text class="card-padding">
                                     <v-container class="px-0">
                                         <div class="row">
@@ -451,10 +451,10 @@
                                                         aria-labelledby="pills-package-tab">
 
                                                         <div class="row mt-2" v-if="!package_color">
-                                                            <div class="col-md-11 px-0">
+                                                            <div class="col-md-11 px-0 sticky-top1">
                                                                 <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
-                                                                    <li v-for="(color, k) in colors" :key="k" class="nav-item" style="position:relative;margin-right: 20px;">
-                                                                        <a @click="color_index = k" data-toggle="tab" class="color-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
+                                                                    <li v-for="(color, k) in colors" :key="k" class="nav-item" style="position:relative;margin-right: 20px;margin-bottom:10px;">
+                                                                        <a @click="color_index = k;calculateTotalYds()" data-toggle="tab" class="color-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true"
                                                                             :href="'#tab_' + k" :class="k === color_index ? 'active' : ''">
                                                                             <i class="green ace-icon fa fa-list bigger-120"></i>
                                                                             Color:
@@ -464,16 +464,16 @@
                                                                     </li>
                                                                 </ul>
                                                             </div>
-                                                            <div class="col-md-1 text-right">
+                                                            <div class="col-md-1 text-right sticky-top1">
                                                                 <button type="button" class="btn btn-success btn-sm mt-3" @click="addMoreColor" title="Add More Amend"><i class="fa fa-plus-circle"></i></button>
                                                             </div>
                                                             <hr />
-                                                            <div class="col-md-12">
+                                                            <div class="col-md-12 pt-5">
                                                                 <div class="tabbable">
                                                                     <div class="tab-content no-border">
                                                                         <div v-for="(color, k) in colors" :key="k" :id="'tab_' + k" class="tab-pane" :class="k === color_index ? ' in active' : ''">
                                                                             <div class="panel-body p-0">
-                                                                                <div class="row">
+                                                                                <div class="row sticky-top2 pt-5">
                                                                                     <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                                                                         <div class="form-group has-required has-float-label">
                                                                                             <v-select v-model="color.clr_id" @input="setColorName" :id="`clr_id_${k}`" :options="data.colors" label="clr_name" :reduce="color=>color.clr_id" placeholder="Select Color">
@@ -484,7 +484,7 @@
                                                                                     </div>
                                                                                     <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                                                                         <div class="form-group has-required has-float-label">
-                                                                                            <input v-model="color.total_roll" @input="addTotalRoll" :id="`clr_id_${k}`" class="form-control" placeholder="Enter Total Roll">
+                                                                                            <input v-model="color.total_roll" :disabled="color.clr_id ? false : true" @input="addTotalRoll" :id="`clr_id_${k}`" class="form-control" placeholder="Enter Total Roll">
                                                                                             <label :for="`clr_id_${k}`">Total Roll</label>
                                                                                         </div>
                                                                                     </div>
@@ -498,7 +498,7 @@
                                                                                 <div class="row">
                                                                                     <table class="table table-bordered table-sm table-hovered">
                                                                                         <thead>
-                                                                                            <tr class="sticky-top">
+                                                                                            <tr class="sticky-top3">
                                                                                                 <th scope="col" class="text-center bg-primary"
                                                                                                     style="width:20px;">
                                                                                                     Sl&nbsp;NO
@@ -537,7 +537,7 @@
                                                                                                     >
                                                                                                     Barcode
                                                                                                 </th>
-                                                                                                <th scope="col" class="text-center bg-primary"></th>
+                                                                                                <th scope="col" class="text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
                                                                                             </tr>
                                                                                         </thead>
                                                                                         <tbody>
@@ -551,10 +551,10 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`cut-width_${i}`"
-                                                                                                        :name="`cutWidth${color.clr_id}_${i}`"
+                                                                                                    <input type="text" :id="`cut-width_${k+1}${i}`"
+                                                                                                        :name="`cutWidth${color.clr_id}_${k+1}${i}`"
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.cutable_width"
+                                                                                                        v-model.trim="roll.cutable_width"
                                                                                                         @keydown.enter="focusNext($event, roll, '1')"
                                                                                                         @keydown.down="focusNext($event, roll, '1')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '1')"
@@ -563,10 +563,10 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`inv-width_${i}`"
-                                                                                                        :name="`invWidth${color.clr_id}_${i}`"
+                                                                                                    <input type="text" :id="`inv-width_${k+1}${i}`"
+                                                                                                        :name="`invWidth${color.clr_id}_${k+1}${i}`"
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.inv_width"
+                                                                                                        v-model.trim="roll.inv_width"
                                                                                                         @keydown.enter="focusNext($event, roll, '2')"
                                                                                                         @keydown.down="focusNext($event, roll, '2')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '2')"
@@ -576,10 +576,10 @@
 
                                                                                                 <td
                                                                                                     :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`act-width_${i}`"
-                                                                                                        :name="`actWidth${color.clr_id}_${i}`"
+                                                                                                    <input type="text" :id="`act-width_${k+1}${i}`"
+                                                                                                        :name="`actWidth${color.clr_id}_${k+1}${i}`"
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.act_width"
+                                                                                                        v-model.trim="roll.act_width"
                                                                                                         @keydown.enter="focusNext($event, roll, '3')"
                                                                                                         @keydown.down="focusNext($event, roll, '3')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '3')"
@@ -588,10 +588,10 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`sup-roll_${i}`"
-                                                                                                        :name="`supRoll${color.clr_id}_${i}`"
+                                                                                                    <input type="text" :id="`sup-roll_${k+1}${i}`"
+                                                                                                        :name="`supRoll${color.clr_id}_${k+1}${i}`"
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.sup_roll_no"
+                                                                                                        v-model.trim="roll.sup_roll_no"
                                                                                                         @keydown.enter="focusNext($event, roll, '4')"
                                                                                                         @keydown.down="focusNext($event, roll, '4')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '4')"
@@ -600,11 +600,10 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`inv-yds_${i}`"
-                                                                                                        :name="`invYds${color.clr_id}_${i}`"
-                                                                                                        @input="setActYds(roll)"
+                                                                                                    <input type="text" :id="`inv-yds_${k+1}${i}`"
+                                                                                                        :name="`invYds${color.clr_id}_${k+1}${i}`"
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.inv_yds"
+                                                                                                        v-model.trim="roll.inv_yds" @input="calculateTotalYds"
                                                                                                         @keydown.enter="focusNext($event, roll, '5')"
                                                                                                         @keydown.down="focusNext($event, roll, '5')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '5')"
@@ -613,11 +612,11 @@
                                                                                                 </td>
                                                                                                 <td
                                                                                                     :class="roll.lot_no ? 'table-warning' : 'table-danger'">
-                                                                                                    <input type="text" :id="`lot-no_${i}`"
-                                                                                                        :name="`lotNo${color.clr_id}_${i}`"
-                                                                                                        @input="setActYds(roll)"
+                                                                                                    <input type="text" :id="`lot-no_${k+1}${i}`"
+                                                                                                        :name="`lotNo${color.clr_id}_${k+1}${i}`"
+
                                                                                                         class="form-control text-center bg-white"
-                                                                                                        v-model="roll.lot_no"
+                                                                                                        v-model.trim="roll.lot_no"
                                                                                                         @keydown.enter="focusNext($event, roll, '6')"
                                                                                                         @keydown.down="focusNext($event, roll, '6')"
                                                                                                         @keydown.up="focusPrevious($event, roll, '6')"
@@ -650,58 +649,85 @@
                                                         </div>
 
                                                         <div class="row mt-2" v-else>
-                                                            <table class="table table-sm table-bordered">
-                                                                <thead>
-                                                                    <tr class="sticky-top">
-                                                                        <th scope="col" class="text-center bg-primary">SL</th>
-                                                                        <th scope="col" class="text-center bg-primary">Color Group</th>
-                                                                        <th scope="col" class="text-center bg-primary">Total Roll</th>
-                                                                        <th scope="col" class="text-center bg-primary">Supplier Length <br> (Yds./Mtr.)</th>
-                                                                        <th scope="col" class="text-center bg-primary">Color</th>
-                                                                        <th scope="col" class="text-center bg-primary">Item</th>
-                                                                        <th scope="col" class="text-center bg-primary">Article</th>
-                                                                        <th scope="col" class="text-center bg-primary">Price</th>
-                                                                        <th scope="col" class="text-center bg-primary">Challan Qty</th>
-                                                                        <th scope="col" class="text-center bg-primary">Width</th>
-                                                                        <th scope="col" class="text-center bg-primary">UOM</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <template v-for="(color,i) in colors">
-                                                                        <tr v-for="(roll_color,j) in color.colors" :key="i+'_'+j">
-                                                                            <td v-if="j === 0" :rowspan="color.colors.length">{{ i+1 }}</td>
-                                                                            <td v-if="j === 0" :rowspan="color.colors.length">{{ color.clr_name }}</td>
-                                                                            <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll }}</td>
-                                                                            <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
-                                                                            <td style="position:relative;padding-left:25px;">
-                                                                                <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
-                                                                                title="" data-original-title="Add More Color"
-                                                                                @click="addMoreRollColor(color)">
-                                                                                    <i class="fa fa-plus-circle text-success add-more-icon"></i>
-                                                                                </a>
-                                                                                <a v-if="j !== 0" data-toggle="tooltip" data-placement="top"
-                                                                                title="" data-original-title="Remove" @click="removeRollColor(color,j)">
-                                                                                    <i class="fa fa-minus-circle text-danger add-more-icon"></i>
-                                                                                </a>
-                                                                                <v-select v-model="roll_color.itcp" :options="fields.item_color_article_data"
-                                                                                        @input="setRollColorData(color,j)"
-                                                                                        label="item_color_price" :reduce="clr => clr.itcp"
-                                                                                        placeholder="Choose Color..." :id="`item-color-${i}-${j}`"
-                                                                                        style="width:280px;background:white;">
-                                                                                </v-select>
-                                                                            </td>
-                                                                            <td>{{ roll_color.item_name }}</td>
-                                                                            <td>{{ roll_color.article_name }}</td>
-                                                                            <td>{{ roll_color.price }}</td>
-                                                                            <td>{{ roll_color.qty }}</td>
-                                                                            <td>
-                                                                                <input type="text" style="width:70px;" class="form-control" v-model="roll_color.cutable_width" name="" :id="`cutable_width_${i}_${j}`">
-                                                                            </td>
-                                                                            <td>{{ roll_color.pi_uom }}</td>
+                                                            <template v-if="packageTabDisabled">
+                                                                <table class="table table-sm table-bordered">
+                                                                    <thead>
+                                                                        <tr class="sticky-top">
+                                                                            <th scope="col" class="text-center bg-primary">SL</th>
+                                                                            <th scope="col" class="text-center bg-primary">Color</th>
+                                                                            <th scope="col" class="text-center bg-primary">Price</th>
+                                                                            <th scope="col" class="text-center bg-primary">Qty</th>
+                                                                            <th scope="col" class="text-center bg-primary">Roll</th>
+
                                                                         </tr>
-                                                                    </template>
-                                                                </tbody>
-                                                            </table>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr v-for="(color,i) in package_data" :key="i">
+                                                                            <td class="text-center">{{ i+1 }}</td>
+                                                                            <td>{{ color.reference_clr_name }}</td>
+                                                                            <td class="text-right">{{ color.price }}</td>
+                                                                            <td class="text-center">{{ color.act_qty }}</td>
+                                                                            <td class="text-center">{{ color.roll_qty }}</td>
+                                                                        </tr>
+                                                                    </tbody>g
+                                                                </table>
+                                                            </template>
+                                                            <template v-else>
+                                                                <table class="table table-sm table-bordered">
+                                                                    <thead>
+                                                                        <tr class="sticky-top">
+                                                                            <th scope="col" class="text-center bg-primary">SL</th>
+                                                                            <th scope="col" class="text-center bg-primary">Color Group</th>
+                                                                            <th scope="col" class="text-center bg-primary">Total Roll</th>
+                                                                            <th scope="col" class="text-center bg-primary">Supplier Length <br> (Yds./Mtr.)</th>
+                                                                            <th scope="col" class="text-center bg-primary">Total Color Qty</th>
+                                                                            <th scope="col" class="text-center bg-primary">Color</th>
+                                                                            <th scope="col" class="text-center bg-primary">Item</th>
+                                                                            <th scope="col" class="text-center bg-primary">Article</th>
+                                                                            <th scope="col" class="text-center bg-primary">Price</th>
+                                                                            <th scope="col" class="text-center bg-primary">Challan Qty</th>
+                                                                            <th scope="col" class="text-center bg-primary">Width</th>
+                                                                            <th scope="col" class="text-center bg-primary">UOM</th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <template v-for="(color,i) in colors">
+                                                                            <tr v-for="(roll_color,j) in color.colors" :key="i+'_'+j">
+                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ i+1 }}</td>
+                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.clr_name }}</td>
+                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll }}</td>
+                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_roll_qty }}</td>
+                                                                                <td v-if="j === 0" :rowspan="color.colors.length">{{ color.total_inv_qty }}</td>
+                                                                                <td style="position:relative;padding-left:25px;">
+                                                                                    <a v-if="j === 0" data-toggle="tooltip" data-placement="top"
+                                                                                    title="" data-original-title="Add More Color"
+                                                                                    @click="addMoreRollColor(color)">
+                                                                                        <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                                                                    </a>
+                                                                                    <a v-if="j !== 0" data-toggle="tooltip" data-placement="top"
+                                                                                    title="" data-original-title="Remove" @click="removeRollColor(color,j)">
+                                                                                        <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                                                                    </a>
+                                                                                    <v-select v-model="roll_color.itcp" :options="colorsList"
+                                                                                            @input="setRollColorData(color,j)"
+                                                                                            label="item_color_price" :reduce="clr => clr.itcp"
+                                                                                            placeholder="Choose Color..." :id="`item-color-${i}-${j}`"
+                                                                                            style="width:280px;background:white;">
+                                                                                    </v-select>
+                                                                                </td>
+                                                                                <td>{{ roll_color.item_name }}</td>
+                                                                                <td>{{ roll_color.article_name }}</td>
+                                                                                <td>{{ roll_color.price }}</td>
+                                                                                <td>{{ roll_color.qty }}</td>
+                                                                                <td>
+                                                                                    <input type="text" style="width:70px;" class="form-control" v-model="roll_color.cutable_width" name="" :id="`cutable_width_${i}_${j}`">
+                                                                                </td>
+                                                                                <td>{{ roll_color.pi_uom }}</td>
+                                                                            </tr>
+                                                                        </template>
+                                                                    </tbody>
+                                                                </table>
+                                                            </template>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -716,22 +742,32 @@
                                     </v-container>
 
                                 </v-card-text>
-                                <v-card-actions class="border">
+                                <v-card-actions class="border px-5 sticky-top4">
                                     <v-spacer></v-spacer>
-                                    <v-btn color="blue darken-1" text @click="fab_dialog = false">
-                                        Close
+                                    <div class="col-md-1 col-sm-4 px-1 py-0 mr-5" v-if="!package_color && fields.pi_or_color_wise === 'package'">
+                                        <div class="form-group has-required has-float-label mb-0">
+                                            <input type="text" v-model="total_qty" id="total_inv_yds" style="width:100px;" class="form-control text-center" readonly placeholder="0.00">
+                                            <label for="total_inv_yds">Total Qty</label>
+                                        </div>
+                                    </div>
+                                    <v-btn color="red darken-1" style="color: white;margin-right:10px;" @click="fab_dialog = false">
+                                        <i class="fa fa-times-circle-o" aria-hidden="true"></i> Close
                                     </v-btn>
-                                    <template v-if="!package_color">
-                                        <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;" @click="saveRoll(2)">
-                                            Save As Draft
+                                    <template v-if="package_color === false">
+                                        <v-btn color="green darken-1" v-if="fields.pi_or_color_wise === 'package'" style="color: white;margin-right:10px;" @click="saveRoll(2)">
+                                            <i v-if="draftBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save As Draft
                                         </v-btn>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRoll(1) : save()">
-                                            Save
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? saveRollModal = true : save()">
+
+                                                <i v-if="fields.pi_or_color_wise === 'package'" class="fa fa-arrow-circle-right" aria-hidden="true"></i>
+                                                <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>
+
+                                             {{ fields.pi_or_color_wise === 'package' ? 'Next' : 'Save' }}
                                         </v-btn>
                                     </template>
                                     <template v-else>
-                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgBtn() : save()">
-                                           <i v-if="fields.pi_or_color_wise === 'package' && btnLoader === true" class="fa fa-spinner fa-spin"></i> Save
+                                        <v-btn color="blue darken-1" style="color: white;" @click="fields.pi_or_color_wise === 'package' ? savePkgModal = true : save()">
+                                           <i class="fa fa-floppy-o" aria-hidden="true"></i> Save
                                         </v-btn>
                                     </template>
 
@@ -740,6 +776,41 @@
                         </v-card>
                     </v-dialog>
                     <!-- end item, color and article modal -->
+
+                    <v-dialog v-model="saveRollModal" max-width="500px">
+                        <v-card>
+                            <v-card-title class="font-weight-bold text-center">
+                                <h6 class="delete_title">Are you sure to save roll information and go to next screen?</h6>
+                            </v-card-title>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <button text @click="saveRoll(1)" class="btn btn-success btn-sm text-white mr-5">
+                                    <i v-if="nextBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Proceed
+                                </button>
+                                <button text @click="saveRollModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                                    <i class="fa fa-times-circle"></i> Close
+                                </button>
+                                <v-spacer></v-spacer>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <v-dialog v-model="savePkgModal" max-width="500px">
+                        <v-card>
+                            <v-card-title class="font-weight-bold text-center">
+                                <h6 class="delete_title">Are you sure to submit data?</h6>
+                            </v-card-title>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+                                <button text @click="savePkgBtn()" class="btn btn-success btn-sm text-white mr-5">
+                                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-check-circle"></i> Yes, Submit
+                                </button>
+                                <button text @click="savePkgModal = false" class="btn btn-danger btn-sm text-white mr-5">
+                                    <i class="fa fa-times-circle"></i> Close
+                                </button>
+                                <v-spacer></v-spacer>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
                 </v-app>
             </div>
         </div>
@@ -775,7 +846,13 @@ export default {
             accEntryData: {},
             accEntrySelectedItem: null,
             btnLoader:false,
+            draftBtnLoader:false,
+            nextBtnLoader:false,
+            saveRollModal:false,
+            savePkgModal:false,
+            packageTabDisabled:false,
             tableData: [],
+            package_data:[],
             inputField: {
                 gate_in_id: null,
                 pi_data: [],
@@ -790,6 +867,7 @@ export default {
             fields: {},
             color_index:0,
             colors:[{clr_id:'',clr_name:'',width:'',total_roll:0,rolls:[]}],
+            total_qty:0,
             errors: {},
             options: {
                 loader: false,
@@ -960,6 +1038,23 @@ export default {
         })
         this.getListData()
     },
+    computed:{
+        colorsList()
+        {
+            let item_colors = this.fields.item_color_article_data;
+            let select_colors = [];
+            Object.values(this.colors).forEach((color) => {
+                Object.values(color.colors).forEach((roll_color) => {
+                    if(roll_color.itcp)
+                    {
+                        select_colors.push(roll_color.itcp);
+                    }
+                });
+            });
+
+            return Object.values(item_colors).length > 0 ? item_colors.filter(item => !select_colors.includes(item.itcp)) : [];
+        }
+    },
     methods: {
         setOrderable(orderBy, orderDir) {
             this.options.request.orderBy = orderBy;
@@ -1060,6 +1155,16 @@ export default {
             color.colors[index].qty = color_data.qty;
             color.colors[index].price = color_data.pi_price;
             color.colors[index].receive_qty = color_data.receive_qty;
+
+            let total_inv_qty = 0;
+            if(color.colors.length > 0)
+            {
+                Object.values(color.colors).forEach((item) => {
+                    total_inv_qty += item.qty ? parseFloat(item.qty) : 0;
+                });
+                color.total_inv_qty = parseFloat(total_inv_qty).toFixed(2);
+            }
+
         },
         setColorName(){
             this.colors[this.color_index].clr_name = this.data.colors.filter((clr) => {
@@ -1104,6 +1209,15 @@ export default {
         removeRoll(index){
             this.colors[this.color_index].rolls.splice(index, 1);
             this.colors[this.color_index].total_roll = parseInt(this.colors[this.color_index].total_roll) - 1;
+            this.calculateTotalYds();
+        },
+        calculateTotalYds()
+        {
+            let total_yds = 0;
+            Object.values(this.colors[this.color_index].rolls).forEach((roll) => {
+                total_yds += roll.inv_yds ? parseFloat(roll.inv_yds) : 0;
+            });
+            this.total_qty = parseFloat(total_yds).toFixed(2);
         },
         focusPrevious(event, roll, column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -1162,7 +1276,7 @@ export default {
         },
         focusRight(event, roll, column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
-            console.log(inputs);
+
             const index = inputs.indexOf(event.target);
 
             if (index < inputs.length) {
@@ -1216,6 +1330,7 @@ export default {
         color_wise_insertion(item) {
             this.btnLoader = false;
             this.fields = {};
+            this.packageTabDisabled = false;
             axios
                 .get(
                     this.url +
@@ -1227,11 +1342,17 @@ export default {
                 .then((response) => {
                     if (response.data.type == "success") {
                         this.fields = response.data.item_data;
+                        if(response.data.gate_in_detail_found)
+                        {
+                            this.packageTabDisabled = true;
+                            this.package_data = response.data.package_data;
+                        }
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
                         if (item.mr_cat_id.split(',').includes('1')) {
+                            this.fields.pi_or_color_wise = 'color_wise';
                             // if(parseInt(this.fields.gi_type) === 0)
                             // {
-                                this.fields.pi_or_color_wise = 'color_wise';
+
                             // }else if(parseInt(this.fields.gi_type) === 2)
                             // {
                             //     this.fields.pi_or_color_wise = 'package';
@@ -1245,6 +1366,7 @@ export default {
                             this.fields.pi_or_color_wise = null;
                             this.dialog = true;
                         }
+
                         this.package_rolls(this.fields.id);
                     }
                 });
@@ -1286,9 +1408,11 @@ export default {
             formData.append("colors", JSON.stringify(this.colors));
             if(type === 2)
             {
+                this.draftBtnLoader = true;
                 axios
                 .post("/store_inventory/initial_inventory/package_roll_draft", formData)
                 .then((response) => {
+                    this.draftBtnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
                         this.package_rolls(this.fields.id);
@@ -1299,11 +1423,14 @@ export default {
                     console.log(err);
                 });
             }else{
+                this.nextBtnLoader = true;
                 axios
                 .post("/store_inventory/initial_inventory/package_roll_store", formData)
                 .then((response) => {
+                    this.nextBtnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
+                        this.saveRollModal = false;
                         this.fields.inspection_id = response.data.inspection_id;
                         this.package_rolls(this.fields.id);
                         this.package_color = true;
@@ -1316,6 +1443,8 @@ export default {
 
         },
         savePkgBtn(){
+            this.draftBtnLoader = false;
+            this.nextBtnLoader = false;
             this.btnLoader = true;
             let formData = new FormData();
             formData.append("inputs", JSON.stringify(this.fields));
@@ -1326,6 +1455,7 @@ export default {
                     this.btnLoader = false;
                     $.notify(response.data.message, response.data.type);
                     if (response.data.type === "success") {
+                        this.savePkgModal = false;
                         this.fab_dialog = false;
                         this.roll_entry_modal(this.fields.id);
                     }
@@ -1348,6 +1478,8 @@ export default {
                         if(parseInt(this.fields.gi_type) === 2){
                             this.package_color = true;
                         }
+                        this.calculateTotalYds();
+
                     }else{
                         this.colors = [{clr_id:'',clr_name:'',width:'',total_roll:0,rolls:[]}];
 
@@ -1439,5 +1571,33 @@ export default {
     top: 35%;
     left: 3px;
     font-size: 20px;
+}
+.sticky-top1 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: white;
+}
+.sticky-top2 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 75px;
+    z-index: 3;
+    background: white;
+}
+.sticky-top3 {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 150px;
+    z-index: 1;
+}
+.sticky-top4{
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    background: white;
+    width: 100%;
+    z-index: 2;
 }
 </style>

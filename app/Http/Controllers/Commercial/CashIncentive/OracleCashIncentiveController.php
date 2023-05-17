@@ -39,14 +39,17 @@ class OracleCashIncentiveController extends Controller
         $data['type'] = 'error';
         try {
             $data['invoices'] = [];
-            // $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child ')
-            // ->where('cash_incentive_master_id',$data->id)
-            // ->orderBy('id','asc')
-            // ->get();
+            $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+            ->leftJoin('oracle_cash_incentive as om','oc.cash_incentive_master_id','om.id')
+            ->leftJoin('cm_file as f','om.file_id','f.id')
+            ->select('oc.*')
+            ->where('om.file_id',$file_id)
+            ->orderBy('oc.id','asc')
+            ->get();
 
             $oracleDB = oracle_db();
             $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
-            ->select('a.*','a.ram as rim_value',DB::raw("CONCAT(SUBSTR(a.fno,3),'a.invno') as invno"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+            ->select('a.*','a.ram as rim_value','a.invno',DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
             DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
             DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
             ->where('a.fno',$file_id)

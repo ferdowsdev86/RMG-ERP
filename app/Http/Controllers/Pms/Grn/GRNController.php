@@ -398,7 +398,7 @@ class GRNController extends Controller
 
             $title = "Gate-In Recieve";
             $prefix = 'GATE-IN-'.date('y', strtotime(date('Y-m-d'))).'-'.$purchaseOrder->Unit->hr_unit_short_name.'-';
-            $refNo = uniqueCode(20,$prefix,'goods_received_notes','id');
+            $refNo = uniqueCode(20,$prefix,'pms.goods_received_notes','id');
             return view('pms.backend.pages.grn.create',compact('title','purchaseOrder','refNo', 'gateOuts'));
 
         }catch(Throwable $th){
@@ -425,7 +425,7 @@ class GRNController extends Controller
     {
         $this->validate($request, [
             'received_date' => 'required|date',
-            'reference_no'  => "required|unique:goods_received_notes|max:100",
+            'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
             'challan'  => "required|max:100",
             'delivery_by'  => "nullable|max:200",
             'note'  => "nullable|max:500",
@@ -453,7 +453,7 @@ class GRNController extends Controller
             }
 
             $prefix='GRN-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $grnReferenceNo=uniqueCode(16,$prefix,'goods_received_notes','id');
+            $grnReferenceNo=uniqueCode(16,$prefix,'pms.goods_received_notes','id');
             $goodsReceivedNote=GoodsReceivedNote::create(
                 [
                     'purchase_order_id'=>$request->purchase_order_id,

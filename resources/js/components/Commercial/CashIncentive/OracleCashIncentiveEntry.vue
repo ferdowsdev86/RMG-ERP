@@ -268,7 +268,7 @@
                                                 </tr>
                                                 <tr v-show="invoice_list.length" v-for="(invoice, i) in invoice_list" :key="i" >
                                                     <td class="text-center">
-                                                        {{ invoice.invno }}
+                                                        {{ invoice.inv_no }}
                                                     </td>
                                                     <td class="text-center">
                                                         {{ invoice.invdt }}

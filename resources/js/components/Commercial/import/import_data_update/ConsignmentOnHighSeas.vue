@@ -158,6 +158,17 @@
                             style="background: darkorange; border-color: navy;" />
                         <label for="value">Vessel Berth</label>
                     </div>
+                    <div class="form-group has-float-label">
+                        <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            " autocomplete="off" rows="1"></textarea>
+                        <label for="comments">Comments</label>
+                    </div>
                 </div>
 
                 <div class="col-sm-3">
@@ -194,9 +205,8 @@
                         <div class="col-6 py-0 pl-1">
                             <div class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputField.pkg_currency_id"
-                                    :options="resultData.currencyList" label="currency_name" :reduce="
-                                        (currency_name) => currency_name.id
-                                    " placeholder="Currency"></v-select>
+                                    :options="resultData.currencyList" label="currency_name" :reduce="(currency_name) => currency_name.id
+                                        " placeholder="Currency"></v-select>
 
                                 <label for="c_currency">Currency</label>
                             </div>
@@ -214,10 +224,9 @@
                             <div class="col-6 py-0 pl-1">
                                 <div class="form-group has-float-label">
                                     <v-select class="select-data" v-model="inputField.f_uom" :options="resultData.uomList"
-                                        label="measurement_short_name" :reduce="
-                                            (measurement_short_name) =>
-                                                measurement_short_name.id
-                                        " placeholder="UOM"></v-select>
+                                        label="measurement_short_name" :reduce="(measurement_short_name) =>
+                                            measurement_short_name.id
+                                            " placeholder="UOM"></v-select>
 
                                     <label for="f_uom">UOM</label>
                                 </div>
@@ -322,21 +331,19 @@
                                                     removeContainerRow(
                                                         index
                                                     )
-                                                ">
+                                                    ">
                                                     <i class="ace-icon fa fa-trash">
                                                     </i>
                                                 </button>
                                             </td>
 
                                             <td>
-                                                <input type="text" v-model="
-                                                    container_data.container_name
-                                                " class="form-control" autocomplete="off" />
+                                                <input type="text" v-model="container_data.container_name
+                                                    " class="form-control" autocomplete="off" />
                                             </td>
                                             <td>
-                                                <input type="text" v-model="
-                                                    container_data.container_size
-                                                " class="form-control" autocomplete="off" />
+                                                <input type="text" v-model="container_data.container_size
+                                                    " class="form-control" autocomplete="off" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -451,6 +458,8 @@ export default {
             this.resultData.import_master.doc_recv_date;
         this.inputField.orig_doc_recv_date =
             this.resultData.import_master.orig_doc_recv_date;
+        this.inputField.comments =
+            this.resultData.import_master.comments;
         this.inputField.cnf_agent_child_id = this.resultData.import_master.cnf_agent_child_id ? this.resultData.import_master.cnf_agent_child_id
             : "";
         if (this.resultData.import_master.shipping_mode_name.toLowerCase().trim() == "epz") {

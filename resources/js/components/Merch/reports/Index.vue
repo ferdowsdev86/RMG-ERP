@@ -12,7 +12,8 @@
                                 fields.report_type !== 'style_details' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
-                                fields.report_type !== 'sample'">
+                                fields.report_type !== 'sample' &&
+                                fields.report_type !== 'bom_monitoring'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -85,7 +86,8 @@
                             v-if="
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
-                                fields.report_type !== 'sample'
+                                fields.report_type !== 'sample' &&
+                                fields.report_type !== 'bom_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -203,7 +205,17 @@
                                 ></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
-
+                            <div
+                                class="form-group has-float-label has-required select-search-group"
+                                v-if="fields.report_type === 'bom_monitoring'"
+                            >
+                                <v-select
+                                    v-model="fields.monitoring_type" @input="select_monitoring_type"
+                                    :options="['ORDER', 'PO']"
+                                    placeholder="Choose Monitoring Type..."
+                                ></v-select>
+                                <label for="monitoring_type"> Monitoring Type </label>
+                            </div>
                             <!-- Start :: TNA Buyer Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group capitalize required"
@@ -364,7 +376,21 @@
                                 <label for="style">Style</label>
                             </div>
                             <!-- End :: Style Select Box -->
-
+                            <!-- Start :: Multiple Order Select Box -->
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="multipleOrderSection"
+                            >
+                                <v-select
+                                    v-model="fields.orders"
+                                    :options="orders"
+                                    label="order_code"
+                                    :reduce="(order) => order.order_id" multiple
+                                    placeholder="Choose Order..."
+                                ></v-select>
+                                <label for="order">Order</label>
+                            </div>
+                            <!-- End :: Order Select Box -->
                             <!-- Start :: Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
@@ -578,12 +604,11 @@
                                                     placeholder="Y-m-d"
                                                     autocomplete="off"
                                                 />
-                                                <label for="from_date">{{
-                                                    fields.report_type ===
-                                                    "shipment_schedule"
-                                                        ? "From Delivery Date"
-                                                        : "From Date"
-                                                }}</label>
+                                                <label for="from_date" v-if="fields.report_type ===
+                                                    'shipment_schedule'">From Delivery Date</label>
+                                                <label for="from_date" v-else-if="fields.report_type ===
+                                                    'bom_monitoring' && fields.monitoring_type==='ORDER'">From Order Delivery Date</label>
+                                                <label for="from_date" v-else>From Date</label>
                                             </div>
                                         </div>
                                         <div class="col">
@@ -597,12 +622,11 @@
                                                     placeholder="Y-m-d"
                                                     autocomplete="off"
                                                 />
-                                                <label for="to_date">{{
-                                                    fields.report_type ===
-                                                    "shipment_schedule"
-                                                        ? "To Delivery Date"
-                                                        : "To Date"
-                                                }}</label>
+                                                <label for="to_date" v-if="fields.report_type ===
+                                                    'shipment_schedule'">To Delivery Date</label>
+                                                <label for="to_date" v-else-if="fields.report_type ===
+                                                    'bom_monitoring' && fields.monitoring_type==='ORDER'">To Order Delivery Date</label>
+                                                <label for="to_date" v-else>To Date</label>
                                             </div>
                                         </div>
                                     </div>
@@ -699,7 +723,8 @@
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
                                     fields.report_type !== 'pi_details' &&
-                                    fields.report_type !== 'sample'
+                                    fields.report_type !== 'sample' &&
+                                    fields.report_type !== 'bom_monitoring'
                                 "
                             >
                                 <hr class="mt-2" />
@@ -797,6 +822,7 @@ export default {
             buyerSection: false,
             styleSection: false,
             orderSection: false,
+            multipleOrderSection: false,
             brandSection: false,
             productTypeSection: false,
             garmentTypeSection: false,
@@ -822,6 +848,7 @@ export default {
                 brand: [],
                 style: [],
                 order: "",
+                orders: [],
                 product_type: [],
                 garment_type: [],
                 year: "",
@@ -845,6 +872,7 @@ export default {
                 tna_template: "",
                 tna_template: "",
                 range_type: 'po',
+                monitoring_type: null,
                 columns: [
                     { sl: 1, name: "buyer" },
                     { sl: 2, name: "style" },
@@ -882,6 +910,7 @@ export default {
                 // { key: "Load Vs Capacity", value: "load_vs_capacity" },
                 { key: "Sample Status", value: "sample" },
                 { key: "TNA", value: "tna" },
+                { key: "BOM Monitoring", value: "bom_monitoring" },
             ],
         };
     },
@@ -1113,6 +1142,75 @@ export default {
                         $.notify("Provide PO NO or Delivery field", "error");
                     }
                 }
+            }  else if (this.fields.report_type === "bom_monitoring") {
+                let bom_monitoring_submit = true;
+                if (!this.fields.monitoring_type) {
+                    bom_monitoring_submit = false;
+                    $.notify(
+                        "Monitoring Type is Required!",
+                        "error"
+                    );
+                } else if (this.fields.monitoring_type == 'ORDER') {
+                    if (this.fields.orders.length == 0) {
+                        if (this.fields.date_type == '') {
+                            bom_monitoring_submit = false;
+                            $.notify(
+                                "You must select either Orders or Year or Month or Range!",
+                                "error"
+                            );
+                        } else {
+                            if (this.fields.date_type === 'range') {
+                                if (this.fields.from_date == '') {
+                                    bom_monitoring_submit = false;
+                                    $.notify(
+                                        "from Date is required!",
+                                        "error"
+                                    );
+                                } else if (this.fields.to_date == '') {
+                                    bom_monitoring_submit = false;
+                                    $.notify(
+                                        "To Date is required!",
+                                        "error"
+                                    );
+                                } else if (
+                                    Date.parse(this.fields.to_date) <
+                                    Date.parse(this.fields.from_date)
+                                ) {
+                                    bom_monitoring_submit = false;
+                                    $.notify(
+                                        "To date must be greater than or equal from date",
+                                        "error"
+                                    );
+                                }
+                            } else if (this.fields.date_type === 'month') {
+                                if (this.fields.year_month == '') {
+                                    bom_monitoring_submit = false;
+                                    $.notify(
+                                        "Month is Required!",
+                                        "error"
+                                    );
+                                }
+                            } else if (this.fields.date_type === 'year') {
+                                if (this.fields.year == '') {
+                                    bom_monitoring_submit = false;
+                                    $.notify(
+                                        "Year is Required!",
+                                        "error"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (bom_monitoring_submit) {
+                    this.reportShow = true;
+                    this.$router.push({
+                        name: "filterReport",
+                        params: { report_type: data },
+                    });
+                }
+
             } else {
                 this.reportShow = true;
                 this.$router.push({
@@ -1137,6 +1235,7 @@ export default {
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
             this.poSection = false;
+            this.multipleOrderSection = false;
 
             this.fields.unit = [];
             this.fields.buyer = [];
@@ -1425,6 +1524,8 @@ export default {
                 this.fields.columns = [];
             } else if (this.fields.report_type === "sample") {
                 this.styleSection = true;
+            } else if (this.fields.report_type === "bom_monitoring") {
+                this.fields.monitoring_type = null;
             }
             if (this.fields.report_type !== "shipment_schedule") {
                 this.availableColumn = this.fields.columns;
@@ -1453,6 +1554,15 @@ export default {
         dateChange(from, to){
             let self = this;
             self.fields[to] = self.fields[from];
+        },
+        select_monitoring_type(){
+            this.monthSection = false;
+            this.multipleOrderSection = false;
+            if(this.fields.monitoring_type=='ORDER'){
+                this.monthSection = true;
+                this.multipleOrderSection = true;
+            }
+            
         }
     },
     mounted() {

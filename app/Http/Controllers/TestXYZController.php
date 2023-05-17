@@ -25,6 +25,7 @@ use App\Repository\Hr\RecruitmentRepository;
 use App\Repository\Hr\SalaryRepository;
 use App\Repository\Hr\ShiftRepository;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use DB, Response;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -60,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        return $this->punchMissing();
         return "";
     }
 
@@ -5467,6 +5468,187 @@ class TestXYZController extends Controller
             }
         }
         return count($update);
+    }
+
+    public function earnLeaveUpdate($value='')
+    {
+        $aunit = 8;
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+
+        $getEarn = DB::table('hr_earned_leave as el')
+            ->select('el.*', 'b.as_id')
+            ->leftJoin('hr_as_basic_info as b', 'el.associate_id', 'b.associate_id')
+            ->where('el.leave_year', 2022)
+            ->whereIn('b.as_unit_id', $uniti)
+            ->where('carried', '<', 40)
+            ->whereIn('b.as_status', [1,6])
+            ->get()
+            ->keyBy('as_id');
+
+        $att = DB::table($tb)
+            ->select('as_id', DB::raw('count(*) as total_att'))
+            ->whereYear('in_date', 2022)
+            ->groupBy('as_id')
+            ->get();
+
+        $update = [];
+        foreach ($att as $key => $value) {
+            $el = $getEarn[$value->as_id]??'';
+            if($el != ''){
+                $elBal = $el->earned - number_format($value->total_att/18, 2, '.', '');
+                if($elBal <> 0){
+                    $p = [
+                        'earned' => number_format($value->total_att/18, 2, '.', '')
+                    ];
+                    $update[] =
+                    [
+                        'data' => $p,
+                        'keyval' => $el->id
+                    ];
+                }
+            }
+        }
+        $chunked = array_chunk($update, 100);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('hr_earned_leave')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+        dd($update[0]);
+
+    }
+
+    public function punchMissing($value='')
+    {
+        $aunit = 3;
+        $startDate = date('Y-m-d', strtotime('2023-04-01'));
+        $yrMon = date('Y-m', strtotime($startDate));
+        $endDate = date('Y-m-t', strtotime($startDate));
+        
+        if($aunit == 1){
+            $uniti = [1,4,5];
+        }elseif($aunit == 2){
+            $uniti = [2];
+        }elseif($aunit == 3){
+            $uniti = [3];
+        }elseif($aunit == 8){
+            $uniti = [8];
+        }
+        
+        $tb = get_att_table($aunit);
+        $tbm =  $tb.' AS m';
+
+        $getOutSide = DB::table('hr_outside as o')
+            ->select('b.as_id', 'o.as_id as associate_id', 'o.start_date', 'o.end_date', 'o.requested_location')
+            ->leftJoin('hr_as_basic_info as b', 'o.as_id', 'b.associate_id')
+            ->where('o.start_date', '>=', $startDate)
+            ->where('o.end_date', '<=', $endDate)
+            ->whereIn('b.as_unit_id', $uniti)
+            ->where('requested_location', '!=', 'Outside')
+            ->get()
+            ->groupBy('as_id', true);
+        
+        $get_dates = [];
+        foreach ($getOutSide as $key => $outs) {
+            foreach ($outs as $key1 => $outside) {
+                $period = CarbonPeriod::create($outside->start_date, $outside->end_date);
+                foreach ($period as $date) {
+                    $get_dates[$key][$date->format('Y-m-d')] = $outside->requested_location;
+                }
+            }
+        }
+        $asIds = array_keys($get_dates);
+        $getOutAtt = DB::table($tbm)
+            ->whereBetween('in_date', [$startDate, $endDate])
+            ->whereIn('as_id', $asIds)
+            ->get();
+        $getOutAtt = collect($getOutAtt)->groupBy('as_id', true)
+            ->map(function($q){
+                return $q->pluck('in_date');
+            });
+        $dates = collect($get_dates)->map(function($q, $k)use($getOutAtt){
+            $userAtt = $getOutAtt[$k]??'';
+            if($userAtt != ''){
+                $empAtt = collect($q)->map(function($p, $uk)use($userAtt){
+                    if(in_array($uk, $userAtt->toArray())){
+                        return $uk;
+                    }
+                })->filter();
+                return count($empAtt)*2;
+            }
+        })->filter();
+        // dd($dates);
+        $getData = DB::table($tbm)
+            ->whereBetween('in_date', [$startDate, $endDate])
+            ->where(function ($query) {
+                $query->whereNull('in_time')
+                ->orWhereNull('out_time')
+                ->orWhere('remarks', 'DSI');
+            })
+            ->get()
+            ->groupBy('as_id', true);
+        $outKey = array_keys($dates->toArray());
+        $getKey = array_keys($getData->toArray());
+        $outDiff = collect($dates)->map(function($q, $k)use($getData){
+            if(!isset($getData[$k])){
+                return $q;
+            }
+        })->filter()->toArray();
+        $getData = collect($getData)->map(function($q, $k)use($dates, $get_dates){
+            $eAtt = $get_dates[$k]??'';
+            $countAl = $dates[$k]??0;
+            if($eAtt != ''){
+                return collect($q)->whereNotIn('in_date', array_keys($eAtt))->count() + $countAl;
+            }else{
+                return collect($q)->count() + $countAl;
+            }
+        })->toArray();
+        $totalEmp = $getData + $outDiff;
+        $totalEmpId = array_keys($totalEmp);
+        $unit = unit_by_id();
+        $location = location_by_id();
+        $department = department_by_id();
+        $designation = designation_by_id();
+        $section = section_by_id();
+        $getEmp = DB::table('hr_as_basic_info as b')
+            ->select('b.as_id', 'b.associate_id', 'b.as_name', 'b.as_unit_id', 'b.as_location', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id')
+            ->whereIn('as_id', $totalEmpId)
+            ->get();
+        $data = [];
+        foreach ($getEmp as $key => $value) {
+            $checkCount = $totalEmp[$value->as_id]??0;
+            if($checkCount > 10){
+                $data[] = [
+                    'Associate Id' => $value->associate_id,
+                    'Name' => $value->as_name,
+                    'Unit' => $unit[$value->as_unit_id]['hr_unit_short_name'],
+                    'Location' => $location[$value->as_location]['hr_location_short_name'],
+                    'Designation' => $designation[$value->as_designation_id]['hr_designation_name'],
+                    'Department' => $department[$value->as_department_id]['hr_department_name'],
+                    'Section' => $section[$value->as_section_id]['hr_section_name'],
+                    'Count' => $totalEmp[$value->as_id]??0,
+                ];
+            }
+            
+        }
+        $unitName = $unit[$aunit]['hr_unit_short_name'];
+        return (new FastExcel(collect($data)))->download($unitName.'-'.$yrMon.'-punch mismatch.xlsx');
     }
 } 
 

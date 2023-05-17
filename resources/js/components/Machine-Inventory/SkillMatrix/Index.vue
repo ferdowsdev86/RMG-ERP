@@ -611,20 +611,20 @@
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
                                     <thead>
                                         <tr class="text-center active">
-                                            <th width="100" class="vertical-align bg-primary">Name</th>
-                                            <th width="100" class="vertical-align bg-primary">Unit</th>
-                                            <th width="100" class="vertical-align bg-primary">Designation</th>
-                                            <th width="100" class="vertical-align bg-primary">Section</th>
-                                            <th width="100" class="vertical-align bg-primary">Sub Section</th>
-                                            <th width="100" class="vertical-align bg-primary">DOJ</th>
-                                            <th width="100" class="vertical-align bg-primary">Contract No</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Name</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Unit</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Designation</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Section</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Sub Section</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">DOJ</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Contract No</th>
                                             <th style="width:2% !important" class="vertical-align bg-primary">
                                           </th>
                                         </tr>
                                     </thead>
                                     
                                     <tbody class="xyz-body">
-                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'bg-success':''">
+                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'table-success':''">
                                             <td>{{employee.as_name}}</td>
                                             <td>{{employee.hr_unit_short_name}}</td>
                                             <td>{{employee.hr_designation_name}}</td>
@@ -1342,6 +1342,7 @@ methods: {
             this.fields.proposed_gross_salary= '';
             this.fields.average_efficiency= '';
             this.fields.total_earn_point= '';
+            this.total_experience= '';
             this.fields.grade= '';
             this.fields.old_grade= '';
             this.fields.skills = [{

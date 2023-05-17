@@ -153,7 +153,7 @@
                         @csrf
                         <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
                             data-validation="required" readonly>
-                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}">
+                        <input type="hidden" name="style_id" value="{{ $style->stl_id }}" id="style_id">
                         <div class="row">
                             <div class="col-sm-6">
                                 {{-- <input type="hidden" name="stl_order_type" id="inlineRadio1" value="Development"
@@ -1737,12 +1737,13 @@
                 output.src = URL.createObjectURL(event.target.files[0]);
             };
 
-            (document).ready(function() {
+            $(document).ready(function() {
         $('#stl_no').blur(function() {
             //
             var stl = $('#stl_no').val();
             var season = $("#se_id").val();
             var year = $("#year").val();
+            var stl_id = $("#style_id").val();
             var _token = $('input[name="_token"]').val();
 
             if (stl != '' && stl != null) {
@@ -1753,6 +1754,8 @@
                         stl_no: stl,
                         season: season,
                         year: year,
+                        type:'edit',
+                        style_id:stl_id,
                         _token: _token
                     },
                     success: function(result) {
@@ -1800,9 +1803,11 @@
         });
 
             $('#se_id,#year').on("change", function() {
+                
                 var stl = $('#stl_no').val();
                 var season = $("#se_id").val();
                 var year = $("#year").val();
+                var stl_id = $("#style_id").val();
                 var _token = $('input[name="_token"]').val();
 
                 if (stl != '' && stl != null) {
@@ -1813,6 +1818,8 @@
                             stl_no: stl,
                             season: season,
                             year: year,
+                            type:'edit',
+                            style_id:stl_id,
                             _token: _token
                         },
                         success: function(result) {

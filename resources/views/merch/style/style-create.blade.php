@@ -1761,6 +1761,7 @@
                         stl_no: stl,
                         season: season,
                         year: year,
+                        type:'create',
                         _token: _token
                     },
                     success: function(result) {
@@ -1821,6 +1822,7 @@
                             stl_no: stl,
                             season: season,
                             year: year,
+                            type:'create',
                             _token: _token
                         },
                         success: function(result) {

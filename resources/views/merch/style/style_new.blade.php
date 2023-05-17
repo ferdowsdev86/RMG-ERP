@@ -1802,7 +1802,7 @@ $(document).ready(function()
     output.src = URL.createObjectURL(event.target.files[0]);
   };
 
-  (document).ready(function() {
+  $(document).ready(function() {
         $('#stl_no').blur(function() {
             //
             var stl = $('#stl_no').val();
@@ -1818,6 +1818,7 @@ $(document).ready(function()
                         stl_no: stl,
                         season: season,
                         year: year,
+                        type:'create',
                         _token: _token
                     },
                     success: function(result) {
@@ -1878,6 +1879,7 @@ $(document).ready(function()
                             stl_no: stl,
                             season: season,
                             year: year,
+                            type:'create',
                             _token: _token
                         },
                         success: function(result) {

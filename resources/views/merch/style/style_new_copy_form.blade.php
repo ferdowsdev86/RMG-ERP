@@ -1624,7 +1624,7 @@ var loadFile = function(event) {
     output.src = URL.createObjectURL(event.target.files[0]);
 };
 
-(document).ready(function() {
+$(document).ready(function() {
         $('#stl_no').blur(function() {
             //
             var stl = $('#stl_no').val();
@@ -1640,6 +1640,7 @@ var loadFile = function(event) {
                         stl_no: stl,
                         season: season,
                         year: year,
+                        type:'create',
                         _token: _token
                     },
                     success: function(result) {
@@ -1700,6 +1701,7 @@ var loadFile = function(event) {
                             stl_no: stl,
                             season: season,
                             year: year,
+                            type:'create',
                             _token: _token
                         },
                         success: function(result) {

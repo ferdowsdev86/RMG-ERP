@@ -33,10 +33,18 @@ class Style extends Model
     protected static $logName = 'style';
     protected static $logOnlyDirty = true;
 
-    public static function checkStyleNoTextWise($stl_no)
+    public static function checkStyleNoTextWise($data)
     {
-    	return Style::select('stl_no')->where('stl_no', $stl_no)->first();
+    	return Style::select('stl_no','mr_season_se_id','stl_year')
+        ->where('stl_no', $data['stl_no'])
+        ->where('mr_season_se_id', $data['season'])
+        ->where('stl_year', $data['year'])
+        ->first();
     }
+    // public static function checkStyleNoTextWise($stl_no)
+    // {
+    // 	return Style::select('stl_no')->where('stl_no', $stl_no)->first();
+    // }
 
     public function style_image()
     {

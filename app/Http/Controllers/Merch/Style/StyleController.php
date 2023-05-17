@@ -3530,7 +3530,7 @@ class StyleController extends Controller
         $status = "no";
         $input = $request->all();
         try {
-            $getStyle = Style::checkStyleNoTextWise($input["stl_no"]);
+            $getStyle = Style::checkStyleNoTextWise($input);
             if (!empty($getStyle)) {
                 $status = "yes";
             }

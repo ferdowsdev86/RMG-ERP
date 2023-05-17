@@ -51253,6 +51253,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.proposed_gross_salary = '';
       this.fields.average_efficiency = '';
       this.fields.total_earn_point = '';
+      this.total_experience = '';
       this.fields.grade = '';
       this.fields.old_grade = '';
       this.fields.skills = [{
@@ -235808,7 +235809,7 @@ var render = function render() {
   }, _vm._l(_vm.employees, function (employee) {
     return _c("tr", {
       staticClass: "text-center",
-      "class": employee.revision_status == "1" ? "bg-success" : ""
+      "class": employee.revision_status == "1" ? "table-success" : ""
     }, [_c("td", [_vm._v(_vm._s(employee.as_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_unit_short_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_designation_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_section_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_subsec_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_doj))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_contact))]), _vm._v(" "), _c("td", [employee.revision_status != "1" ? _c("div", {
       staticClass: "custom-control custom-radio custom-control-inline move-radio"
     }, [_c("input", {
@@ -236145,37 +236146,37 @@ var staticRenderFns = [function () {
   return _c("thead", [_c("tr", {
     staticClass: "text-center active"
   }, [_c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Name")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Designation")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Section")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Sub Section")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }
   }, [_vm._v("DOJ")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align bg-primary",
+    staticClass: "vertical-align bg-primary text-white",
     attrs: {
       width: "100"
     }

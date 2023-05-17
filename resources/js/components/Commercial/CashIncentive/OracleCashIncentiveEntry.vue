@@ -42,7 +42,7 @@
                     </div>
                 </div>
                 <div class="col-md-2">
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
                         <input type="text" id="code" v-model="fields.rcv_amount_bdt" class="form-control" />
                         <label for="code">Receive Amount BDT</label>
                     </div>
@@ -96,7 +96,7 @@
                     <div class="row py-0">
 
                         <div class="col-md-12 py-0" style="height: 300px;overflow: scroll;">
-                            <table class="table table-bordered">
+                            <table class="table table-bordered table-sm">
                                 <tbody>
                                    <tr>
                                         <td class="text-center sticky-head">SL</td>
@@ -104,19 +104,21 @@
                                         <td class="text-center sticky-head">Buyer</td>
                                         <td class="text-center sticky-head">Bank</td>
                                         <td class="text-center sticky-head">Country</td>
+                                        <td class="text-center sticky-head">Ex. Fty</td>
+                                        <td class="text-center sticky-head">Vsl Sail</td>
+                                        <td class="text-center sticky-head">RDT</td>
                                         <td class="text-center sticky-head">Rim Value</td>
                                         <td class="text-center sticky-head">Fread Charge</td>
                                         <td class="text-center sticky-head">Insurance Amount</td>
                                         <td class="text-center sticky-head">Net FOB Value</td>
                                         <td class="text-center sticky-head">Incentive Value</td>
-                                        <!-- <td class="text-center sticky-head">Incentive Value</td> -->
                                         <td class="text-center sticky-head">
                                             <i class="ace-icon fa fa-trash text-white"></i>
                                         </td>
                                     </tr>
                                     <tr v-show="!fields.invoices.length">
-                                        <td colspan="8" class="text-center text-danger" style="height:30px;">
-
+                                        <td colspan="14" class="text-center text-danger" style="height:30px;">
+                                            No Invoice Selected
                                         </td>
                                     </tr>
                                     <tr v-show="fields.invoices.length" v-for="(invoice, i) in fields.invoices" :key="i">
@@ -135,8 +137,17 @@
                                         <td class="text-center">
                                             {{ invoice.dest }}
                                         </td>
-                                        <td class="text-right">
-                                            {{ invoice.rim_value }}
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.ex_fty" />
+                                        </td>
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.vsl_sail" />
+                                        </td>
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
+                                        </td>
+                                        <td>
+                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model="invoice.rim_value" />
                                         </td>
                                         <td class="text-right">
                                             {{ invoice.actual_fread_amo }}
@@ -168,12 +179,12 @@
                                     <tr class="sticky-footer" v-show="invoiceList.length > 0">
                                         <td class="sticky-footer">
                                             <button  type="button"
-                                                class="btn btn-sm btn-success"
+                                                class="btn btn-sm btn-info"
                                                 title="Show Invoice List" @click="invoiceListDataModal = true">
                                                 <i class="fa fa-list"></i>
                                             </button>
                                         </td>
-                                        <td class="sticky-footer text-right font-weight-bold" colspan="4">Total</td>
+                                        <td class="sticky-footer text-right font-weight-bold" colspan="7">Total</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
                                         <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
@@ -191,7 +202,7 @@
             <div class="col-md-12 text-right">
                 <button v-if="fields.invoices.length" type="button" class="btn btn-primary btn-md text-white"
                     @click="save()">
-                    Save
+                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>Save
                 </button>
             </div>
         </div>
@@ -243,15 +254,15 @@
                                 <div class="row" v-else>
 
                                     <div class="col-md-12">
-                                        <table class="table table-bordered m-0 invoice_list">
+                                        <table class="table table-bordered m-0 invoice_list table-sm">
                                             <tbody>
                                                 <tr>
                                                     <td class="text-center sticky-head">Invoice No.</td>
                                                     <td class="text-center sticky-head">Invoice Date</td>
+                                                    <td class="text-center sticky-head">Exp No.</td>
                                                     <td class="text-center sticky-head">SC/ELC No.</td>
                                                     <td class="text-center sticky-head">Buyer</td>
                                                     <td class="text-center sticky-head">Bank</td>
-                                                    <td class="text-center sticky-head">BL No.</td>
                                                     <td class="text-center sticky-head">Realise Amount</td>
                                                     <td class="text-center sticky-head">Realise Date</td>
                                                     <td class="text-center sticky-head">Tenor</td>
@@ -267,13 +278,16 @@
                                                     </td>
                                                 </tr>
                                                 <tr v-show="invoice_list.length" v-for="(invoice, i) in invoice_list" :key="i" >
-                                                    <td class="text-center">
+                                                    <td class="text-left">
                                                         {{ invoice.inv_no }}
                                                     </td>
                                                     <td class="text-center">
                                                         {{ invoice.invdt }}
                                                     </td>
-                                                    <td class="text-center">
+                                                    <td class="text-left">
+                                                        {{ invoice.expno }}
+                                                    </td>
+                                                    <td class="text-left">
                                                         {{ invoice.elcno }}
                                                     </td>
                                                     <td class="text-center">
@@ -282,13 +296,10 @@
                                                     <td class="text-center">
                                                         {{ invoice.bnk }}
                                                     </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.billno }}
-                                                    </td>
-                                                    <td class="text-center">
+                                                    <td class="text-right">
                                                         {{ parseFloat(invoice.ram).toFixed(2) }}
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-center">
                                                         {{ invoice.rdt }}
                                                     </td>
                                                     <td class="text-center">
@@ -330,6 +341,7 @@ export default {
     data() {
         return {
             invoiceListDataModal:false,
+            btnLoader:false,
             incentive_types:[1,4],
             fields:{
                 code:'',
@@ -379,7 +391,16 @@ export default {
                         item.invno
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.inv_no
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.expno
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
                         item.bnk
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.dest
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
                         item.byr
@@ -525,10 +546,10 @@ export default {
             let total_net_fob_value = 0;
             let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
-                total_rim_value += parseFloat(item.rim_value);
+                total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
                 let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
                 let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
-                item.net_fob_value = parseFloat(item.rim_value) - parseFloat(actual_fread_amo + insurance_charge);
+                item.net_fob_value = ( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(actual_fread_amo + insurance_charge);
                 item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
                 total_fread_value += parseFloat(actual_fread_amo);
                 total_insurance_value += parseFloat(insurance_charge);
@@ -547,20 +568,35 @@ export default {
             {
                 $.notify('Please select invoice','error');
             }else{
-                 try {
-                    axios
-                        .post(`/commercial/oracle-cash-incentive/store`,this.fields)
-                        .then((response) => {
-                            $.notify(response.data.message,response.data.type);
-                            if(response.data.type == 'success')
-                            {
-                                window.location.replace(window.location.origin + '/commercial/oracle-cash-incentive/percentage-list');
-                            }
+                let rim_value_null = 0;
+                Object.values(this.fields.invoices).forEach((item) => {
+                    if(!item.rim_value || item.rim_value <= 0)
+                    {
+                        rim_value_null++;
+                    }
+                });
+                if(rim_value_null === 0)
+                {
+                    this.btnLoader = true;
+                    try {
+                        axios
+                            .post(`/commercial/oracle-cash-incentive/store`,this.fields)
+                            .then((response) => {
+                                this.btnLoader = false;
+                                $.notify(response.data.message,response.data.type);
+                                if(response.data.type == 'success')
+                                {
+                                    window.location.replace(window.location.origin + '/commercial/oracle-cash-incentive/percentage-list');
+                                }
 
-                        });
-                } catch (e) {
-                    console.log(e);
+                            });
+                    } catch (e) {
+                        console.log(e);
+                    }
+                }else{
+                    $.notify('Rim value must be greater than 0!','error');
                 }
+
             }
 
         }

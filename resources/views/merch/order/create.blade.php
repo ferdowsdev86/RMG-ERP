@@ -216,8 +216,8 @@
 													<label for="delivery-date"> Order Ex-factory </label>
 												</div>
 												<div class="form-group has-required has-float-label">
-													<input type="month" class="form-control" id="month" name="order_year_month" placeholder="Month-Year" required="required" value="" autocomplete="off" readonly />
-													<label for="month">Production Month </label>
+													<input type="month" class="form-control" id="month" name="order_year_month" placeholder="Month-Year" required="required" autocomplete="off" readonly />
+													<label for="month">Production Month</label>
 												</div>
 												<div class="form-group has-required has-float-label">
 													<input type="date" class="form-control loader-fields" id="pcd-date" name="pcd"
@@ -587,19 +587,40 @@
 		let cMy = moment(new Date(date)).format("YYYY-MM");
 		let pd = subtractMonths(new Date(date), 1);
 		let pMy = moment(pd).format("YYYY-MM");
+
+		let minDay = exMinDate.getDate();
+
+	          let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
+		let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
+	          		
 		
 		let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
 		if(date !== ''){
 			if(day > 10){
 				$('#month').val(cMy);
 				$('#res_month').val(cMy);
+				 maxPcdForMonth = cMy;
 			}else{
 				$('#month').val(pMy);
 				$('#res_month').val(pMy);
+				 maxPcdForMonth = pMy;
 			}
+
+
+			if(exMinDate.getDate() >= 25) 
+			{
+			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
+			   console.log(minPcdForMonth,);
+			}
+
 			// $("#pcd-date").val(maxPcd);
 			$("#pcd-date").attr('max', maxPcd);
 			$("#pcd-date").attr('min', minPcd);
+
+                              $("#month").attr('readonly',false);
+			$("#month").attr('max', maxPcdForMonth);
+			$("#month").attr('min', minPcdForMonth);
+			
 			$("#pcd-nb").html(mes)
 		}else{
 			console.log('clear')
@@ -608,6 +629,10 @@
 	});
 	function subtractMonths(date, months) {
 	  date.setMonth(date.getMonth() - months);
+	  return date;
+	}
+	function addMonths(date, months) {
+	  date.setMonth(date.getMonth() + months);
 	  return date;
 	}
 	function checkResearvation(){

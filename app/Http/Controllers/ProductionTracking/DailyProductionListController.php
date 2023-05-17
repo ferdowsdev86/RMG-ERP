@@ -6,6 +6,7 @@ use App\Exports\DailyProduction\DailyProductionReportExcel;
 use App\Exports\DailyProduction\DailyProductionTableExcel;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Operation;
+use App\Models\Merch\Buyer;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
 use App\Services\ProductionTracking\DailyProductionListService;
@@ -34,6 +35,7 @@ class DailyProductionListController extends Controller
     {
         try {
             $data['operation_types'] = Operation::query()->select('opr_id', 'opr_name')->get();
+            $data['units'] = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())->sortByDesc('hr_unit_name')->values();
            // return view('production_tracking.daily-production-list.index', compact('data'));
             return view('production.daily-production-list.index', compact('data'));
         } catch (\Exception $exception) {
@@ -59,9 +61,11 @@ class DailyProductionListController extends Controller
         try {
             $dailyProductionReportData = $this->services->getDailyProductionReportData();
 
+            $buyer = Buyer::pluck('b_shortname','b_id');
+
             if ($request->filled('export_excel')) {
                 return Excel::download(
-                    new DailyProductionReportExcel($dailyProductionReportData),
+                    new DailyProductionReportExcel($dailyProductionReportData,$buyer),
                     'daily-production-report.xlsx'
                 );
             } elseif ($request->filled('table_excel_export')) {
@@ -70,8 +74,8 @@ class DailyProductionListController extends Controller
                     'daily-production-table-report.xlsx'
                 );
             }
-            $dailyProductionReportContentView = view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData'))->render();
-            return view('production_tracking.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
+            $dailyProductionReportContentView = view('production.report.daily-production-report-content', compact('dailyProductionReportData','buyer'))->render();
+            return view('production.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
         } catch (\Exception $exception) {
 
             return response($exception->getMessage());

@@ -38,7 +38,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->post('sewing_wip_report', 'SewingWIPReportController@getDailyProductionData');
     $router->get('sewing_wip_report/report-data-excel', 'SewingWIPReportController@sewingWIPReportExcel');
     
-
+   //color wise report
+   $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
 
 
 });

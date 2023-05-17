@@ -168,10 +168,10 @@
                 </td>
             </tr>
         </table>
-        <table border="0" style="float:left;margin: 20px 10px;width: 200px;height: 290px;background:white;border:1px solid #333;margin-right: 0;">
+        <table border="0" style="float:left;margin: 20px 10px; width: 200px;height: 290px;background:white;border:1px solid #333;margin-right: 0;">
             
             <tr>
-                <td style="padding-left:5px;">
+                <td style="padding-left:5px; position:relative;">
                     
                     <strong style="display:block;font-size: 10px;padding-bottom:5px;">রক্তের গ্রুপঃ &nbsp;{{($associate->med_blood_group?$associate->med_blood_group:null)}}</strong>
                     <strong style="display:block;font-size: 10px;padding-bottom:10px;">স্থায়ী ঠিকানাঃ &nbsp;{{($associate->hr_bn_permanent_village?$associate->hr_bn_permanent_village.", ":null)}} {{($associate->hr_bn_permanent_po?$associate->hr_bn_permanent_po.", ":null)}}
@@ -197,10 +197,14 @@
                             {{str_replace($position, $bnValue, $associate->emp_adv_info_nid)}}
                         @endif
                     </strong>
+                    @php
+                        $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$associate->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
+                    @endphp
+                    <img src="{{ $url }}" rel="nofollow" alt="qr code" style="position: absolute; bottom: -30px; height: 50px; left: 35%;">
                 </td>
             </tr>
             <tr>
-                <td style="padding-left:5px;">
+                <td style="padding-left:5px; padding-top:10px;">
                     
                     <strong style="display:block;font-size: 11px; text-align: center;">
                         কারখানা/প্রতিষ্ঠানের ঠিকানাঃ <br>  

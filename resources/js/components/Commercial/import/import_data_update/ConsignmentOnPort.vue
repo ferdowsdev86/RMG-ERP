@@ -129,8 +129,7 @@
                         <label for="goods_unstaff_date">Goods Unstaff Date</label>
                     </div>
                     <div class="form-group has-float-label">
-                        <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style="
-                                                border-radius: 6px;
+                        <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style=" border-radius: 6px;
                                                 border: 1px solid #d7dbda;
                                                 height: 35px;
                                                 border-color: #d7dbda;

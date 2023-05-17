@@ -1924,4 +1924,13 @@ class BookingPiService
                 return $ps;
             })->sortBy('size_name')->values();
     }
+
+    /*
+        --Booking PI Service New One
+    */
+    public function piInfoById($id)
+    {
+        $getPi = $this->bookingPiRepository->getPiMasterById($id);
+        dd($getPi);
+    }
 }

@@ -79,11 +79,11 @@ class SalaryAdjustmentController extends Controller
             ->addColumn('hr_designation_name', function($data) use ($getDesignation){
             	return $getDesignation[$data->as_designation_id]['hr_designation_name']??'';
             })
-            ->addColumn('action', function($data) use ($input){
+            /*->addColumn('action', function($data) use ($input){
             	return '';
-            })
+            })*/
             ->rawColumns([
-                'pic', 'associate_id', 'hr_unit_name', 'as_name', 'advp_deduct', 'hr_department_name', 'hr_designation_name', 'action'
+                'pic', 'associate_id', 'hr_unit_name', 'as_name', 'advp_deduct', 'hr_department_name', 'hr_designation_name', 'reason'
             ])
             ->make(true);
     }
@@ -140,12 +140,14 @@ class SalaryAdjustmentController extends Controller
                     $empAdjust->fooddeduct = $adjust->food_deduct;
                     $empAdjust->otherdeduct = $adjust->others_deduct;
                     $empAdjust->salaryadd = $adjust->salary_add;
+                    $empAdjust->reason = $adjust->reason;
                 }else{
                     $empAdjust->advdeduct = 0;
                     $empAdjust->cgdeduct = 0;
                     $empAdjust->fooddeduct = 0;
                     $empAdjust->otherdeduct = 0;
                     $empAdjust->salaryadd = 0;
+                    $empAdjust->reason = '';
                 }
                 $data[] = $empAdjust;
             }
@@ -190,6 +192,7 @@ class SalaryAdjustmentController extends Controller
                             'food_deduct' => $input['fooddeduct'][$i],
                             'others_deduct' => $input['otherdeduct'][$i],
                             'salary_add' => $input['salaryadd'][$i],
+                            'reason' => $input['reason'][$i],
                             'updated_by' => auth()->user()->id
                         ]);
                     }else{
@@ -203,6 +206,7 @@ class SalaryAdjustmentController extends Controller
                             'food_deduct' => $input['fooddeduct'][$i],
                             'others_deduct' => $input['otherdeduct'][$i],
                             'salary_add' => $input['salaryadd'][$i],
+                            'reason' => $input['reason'][$i],
                             'created_by' => auth()->user()->id
                         ]);
                     }

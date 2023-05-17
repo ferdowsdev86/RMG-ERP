@@ -260,7 +260,7 @@ class ProformaInvoiceController extends Controller
 
 							</a>";
                 }
-                if ($edit_block_pi && $data->block_status == 1 && $data->approval == 2) {
+                if ($edit_block_pi && $data->block_status == 1 && ($data->approval == 2 || $data->status == 2)) {
                     $action_buttons .=
                         "<a href=\"/merch/block_pi/" . $data->id . "/edit\" class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Block PI\" data-id=" .
                         $data->id .

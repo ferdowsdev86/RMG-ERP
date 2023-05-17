@@ -72,7 +72,6 @@ class BookingPiRepository
 
     public function bookingMultiIdsWiseDetailsInfo($ids)
     {
-
         $mr_bookings = DB::table('mr_booking AS b')
             ->whereIn('b.mr_booking_id', $ids)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
@@ -118,7 +117,6 @@ class BookingPiRepository
         //     ->whereIn('b.mr_booking_id', $ids)
         //     ->orderBy('b.mr_cat_item_mcat_id', 'asc')
         //     ->get();
-
 
     }
 
@@ -179,7 +177,6 @@ class BookingPiRepository
 
     public function getOrderCostingList($input)
     {
-
         $query = DB::table('mr_order_bom_costing_booking AS c')
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id', 'o.order_delivery_date', 'o.order_type',
             DB::raw("'order_costing' as booking_type"), 's.stl_no', 's.stl_product_name', DB::raw('(CASE
@@ -233,8 +230,6 @@ class BookingPiRepository
         });
 
         return $items;
-
-
     }
 
     public function getOrderList($input)
@@ -367,7 +362,6 @@ class BookingPiRepository
 
     public function getPoWiseOrderList($input) //Arman
     {
-
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
             ->select('c.*', 'o.order_code', 'o.mr_season_se_id', DB::raw("'po_costing' as booking_type"), 's.stl_no')
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
@@ -382,5 +376,15 @@ class BookingPiRepository
             ->get();
         // dd($po_wise_orders);
         return $po_wise_orders;
+    }
+
+    public function getPiMasterById($id, $selectedField='')
+    {
+        $query = DB::table('cm_pi_master')
+        ->where('id', $id);
+        if($selectedField != ''){
+            $query->select($selectedField);
+        }
+        return $query->first();
     }
 }

@@ -1802,34 +1802,110 @@ $(document).ready(function()
     output.src = URL.createObjectURL(event.target.files[0]);
   };
 
-$(document).ready(function(){
-    $('#stl_no').blur(function(){
-        //
-        var stl = $('#stl_no').val();
-        var _token = $('input[name="_token"]').val();
+  $(document).ready(function() {
+        $('#stl_no').blur(function() {
+            //
+            var stl = $('#stl_no').val();
+            var season = $("#se_id").val();
+            var year = $("#year").val();
+            var _token = $('input[name="_token"]').val();
 
-        if(stl != '' && stl != null){
-            $.ajax({
-                url:"{{URL::to('/merch/style/check-style-no')}}",
-                method:"POST",
-                data:{stl_no:stl, _token:_token},
-                success:function(result)
-                {
-                    if(result === 'no'){
-                       $('#error_stl_no').html('<label class="control-label status-label" for="inputSuccess">Style number available</label>');
-                        $('#style-form').removeClass('has-error');
-                        $('#style-form').addClass('has-success');
-                    }else{
-                        $('#error_stl_no').html('<label class="control-label status-label" for="inputError">Style number not available</label>');
-                        $('#style-form').removeClass('has-success');
-                        $('#style-form').addClass('has-error');
+            if (stl != '' && stl != null) {
+                $.ajax({
+                    url: "{{ URL::to('/merch/style/check-style-no') }}",
+                    method: "POST",
+                    data: {
+                        stl_no: stl,
+                        season: season,
+                        year: year,
+                        type:'create',
+                        _token: _token
+                    },
+                    success: function(result) {
+                        console.log(result);
+                        if (result === 'no') {
+                            $('#error_stl_no').html(
+                                '<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>'
+                            );
+                            $('#style-form').removeClass('has-error');
+                            $('#style-form').addClass('has-success');
+                            $(':input[type="submit"]').prop('disabled', false)
+                        } else {
+                            $('#error_stl_no').html(
+                                '<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>'
+                            );
+                            $('#style-form').removeClass('has-success');
+                            $(':input[type="submit"]').prop('disabled', true)
+                            $('#style-form').addClass('has-error');
+                        }
+
                     }
+                });
+            }
+        });
 
+        $('#stl_no').keyup(function() {
+            //
+            var Max_Length = 30;
+            var length = $("#stl_no").val().length;
+            if (length != '' && length != null) {
+
+                if (length > Max_Length) {
+                    $('#error_stl_max_character').html(
+                        '<label style="color:red;" class="control-label status-label" for="inputError">The max length of <b>' +
+                        Max_Length + '</b> characters is reached</label>');
+                    $('#style-form').removeClass('has-success');
+                    $('#style-form').addClass('has-error');
+                } else {
+                    $('#error_stl_max_character').html('');
+                    $('#style-form').removeClass('has-error');
+                    $('#style-form').addClass('has-success');
                 }
-            });
-        }
+            }
+
+        });
+
+            $('#se_id,#year').on("change", function() {
+                var stl = $('#stl_no').val();
+                var season = $("#se_id").val();
+                var year = $("#year").val();
+                var _token = $('input[name="_token"]').val();
+
+                if (stl != '' && stl != null) {
+                    $.ajax({
+                        url: "{{ URL::to('/merch/style/check-style-no') }}",
+                        method: "POST",
+                        data: {
+                            stl_no: stl,
+                            season: season,
+                            year: year,
+                            type:'create',
+                            _token: _token
+                        },
+                        success: function(result) {
+                            if (result === 'no') {
+                                $('#error_stl_no').html(
+                                    '<label class="control-label status-label" for="inputSuccess" style="color:green;">Style number available</label>'
+                                );
+                                $('#style-form').removeClass('has-error');
+                                $('#style-form').addClass('has-success');
+                                $(':input[type="submit"]').prop('disabled', false)
+                            } else {
+                                $('#error_stl_no').html(
+                                    '<label class="control-label status-label" for="inputError" style="color:red;">Style number not available</label>'
+                                );
+                                $('#style-form').removeClass('has-success');
+                                $(':input[type="submit"]').prop('disabled', true)
+                                $('#style-form').addClass('has-error');
+                            }
+
+                        }
+                    });
+                }
+
+        });
+
     });
-});
 </script>
 
 <script type="text/javascript">

@@ -71,6 +71,7 @@
                         <th>NID/Birth</th>
                         <th>Medical</th>
                         <th>IE</th>
+                        <th>Salary</th>
                         <th width="10%">Action</th>
                      </tr>
                   </thead>
@@ -185,6 +186,7 @@
                {data: 'worker_nid', contact: 'worker_nid'},
                {data: 'medical_info', contact: 'medical_info'},
                {data: 'ie_info', contact: 'ie_info'},
+               {data: 'worker_salary', contact: 'worker_salary'},
                {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
 

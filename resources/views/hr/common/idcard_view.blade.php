@@ -197,6 +197,7 @@
                             {{str_replace($position, $bnValue, $associate->emp_adv_info_nid)}}
                         @endif
                     </strong>
+                    <strong style="display:block;font-size: 10px;"> &nbsp; </strong>
                     @php
                         $url = "https://chart.googleapis.com/chart?cht=qr&chl=".$associate->associate_id."&chs=50x50&choe=UTF-8&chld=L|2";
                     @endphp
@@ -205,7 +206,7 @@
             </tr>
             <tr>
                 <td style="padding-left:5px; padding-top:10px;">
-                    
+                    <strong style="display:block;font-size: 10px;"> &nbsp; </strong>
                     <strong style="display:block;font-size: 11px; text-align: center;">
                         কারখানা/প্রতিষ্ঠানের ঠিকানাঃ <br>  
                         @if($associate->hr_unit_address_bn)

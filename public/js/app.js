@@ -50738,7 +50738,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         associate_id: '',
         present_salary: '',
         new_employee_salary: '',
-        proposed_increment: '',
+        proposed_increment: 0,
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
@@ -50921,7 +50921,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         line_no: '',
         present_salary: '',
         new_employee_salary: '',
-        proposed_increment: '',
+        proposed_increment: 0,
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
@@ -51022,8 +51022,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
             _this4.proposedDesignations = res.data.designation;
             if (_this4.fields.employee_type == false) {
               _this4.fields.proposed_grade_id = null;
-              _this4.fields.proposed_increment = parseInt(_this4.fields.proposed_gross_salary) - parseInt(_this4.fields.present_salary);
               _this4.fields.proposed_gross_salary = res.data.salary;
+              _this4.fields.proposed_increment = parseInt(_this4.fields.proposed_gross_salary) - parseInt(_this4.fields.present_salary);
               _this4.fields.proposed_grade_id = _this4.gradeWiseDesgination[res.data.grade];
               _this4.fields.grade = res.data.grade;
             }
@@ -51094,6 +51094,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
               _this5.entryModal = false;
               _this5.employees = [];
               _this5.fields.employee_type = false;
+              window.location.reload();
               _this5.getData();
             } else {
               _this5.errors = res.data.errors;
@@ -51128,7 +51129,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         line_no: '',
         present_salary: '',
         new_employee_salary: '',
-        proposed_increment: '',
+        proposed_increment: 0,
         proposed_grade_id: '',
         proposed_gross_salary: '',
         average_efficiency: '',
@@ -51241,14 +51242,13 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.hr_section_name = '';
       this.fields.hr_subsec_name = '';
       this.fields.doj = '';
-      this.fields.total_experience = '';
       this.fields.noom = '';
       this.fields.noop = '';
       this.fields.line_no = '';
       this.fields.associate_id = '';
       this.fields.present_salary = '';
       this.fields.new_employee_salary = '';
-      this.fields.proposed_increment = '';
+      this.fields.proposed_increment = 0;
       this.fields.proposed_grade_id = '';
       this.fields.proposed_gross_salary = '';
       this.fields.average_efficiency = '';
@@ -235258,7 +235258,7 @@ var render = function render() {
       value: _vm.fields.proposed_increment,
       expression: "fields.proposed_increment"
     }],
-    staticClass: "form-control",
+    "class": _vm.fields.proposed_increment < 0 ? "form-control bg-warning" : "form-control",
     attrs: {
       type: "text",
       id: "proposed_increment"
@@ -235808,8 +235808,8 @@ var render = function render() {
   }, _vm._l(_vm.employees, function (employee) {
     return _c("tr", {
       staticClass: "text-center",
-      "class": employee.revision_status == "1" ? "bg-primary" : ""
-    }, [_c("td", [_vm._v(_vm._s(employee.as_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_unit_short_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_designation_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_section_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_subsec_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_doj))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_contact))]), _vm._v(" "), _c("td", [_c("div", {
+      "class": employee.revision_status == "1" ? "bg-success" : ""
+    }, [_c("td", [_vm._v(_vm._s(employee.as_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_unit_short_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_designation_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_section_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_subsec_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_doj))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_contact))]), _vm._v(" "), _c("td", [employee.revision_status != "1" ? _c("div", {
       staticClass: "custom-control custom-radio custom-control-inline move-radio"
     }, [_c("input", {
       directives: [{
@@ -235839,7 +235839,7 @@ var render = function render() {
       attrs: {
         "for": "item-" + employee.associate_id
       }
-    })])])]);
+    })]) : _vm._e()])]);
   }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
@@ -236145,41 +236145,42 @@ var staticRenderFns = [function () {
   return _c("thead", [_c("tr", {
     staticClass: "text-center active"
   }, [_c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Name")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Designation")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Section")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Sub Section")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("DOJ")]), _vm._v(" "), _c("th", {
-    staticClass: "vertical-align",
+    staticClass: "vertical-align bg-primary",
     attrs: {
       width: "100"
     }
   }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary",
     staticStyle: {
       width: "2% !important"
     }
@@ -376137,7 +376138,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
 
 // exports
 
@@ -378455,7 +378456,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -378474,7 +378475,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -581606,8 +581607,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

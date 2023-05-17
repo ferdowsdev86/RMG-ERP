@@ -82,7 +82,9 @@
                     @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
                         @php $orderWiseColSpan = 0  @endphp
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
+                        @foreach ($poWiseData as $poWiseKey2 => $poWiseData2)
                             @php
+
                                 $buyerWiseColSpan++;
                                 $styleWiseColSpan++;
                                 $orderWiseColSpan++;
@@ -92,9 +94,14 @@
                                 $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] = count($poWiseData);
                             @endphp
                         @endforeach
+                        @endforeach
                     @endforeach
                 @endforeach
             @endforeach
+
+            {{-- @php
+            dd($dailyProductionReportData);
+            @endphp --}}
 
             @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
                 @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
@@ -172,18 +179,21 @@
                                 @endphp
                                 <tr class="text-center">
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan'] }}">{{ $buyerWiseKey }}</td>
+                                        <td rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyer[$buyerWiseKey]}}</td>
                                     @endif
+                                    {{-- <td >{{ $styleWiseKey }}</td> --}}
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
                                         <td rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->parent->index == 0 && $loop->index == 0)
                                         <td rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
                                     @endif
+                                    {{-- <td >{{ $orderWiseDataKey }}</td> --}}
                                     @if($loop->index == 0)
                                         <td rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
                                     @endif
-                                    <td>{{ $colorWiseKey }}</td>
+                                    {{-- <td>{{ $poWiseKey }}</td> --}}
+                                    <td>{{ $colorWiseKey ?? '' }}</td>
                                     <td>{{ $orderQty }}</td>
                                     <td>{{ $planQty  }}</td>
                                     <td>{{ $planPercent }}%</td>

@@ -84,6 +84,7 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('search/btb_list', 'ChalanController@searchBtb');
     Route::post('store', 'ChalanController@storeForm');
     Route::get('edit/{id}', 'ChalanController@editForm');
+    Route::post('unlock/{id}', 'ChalanController@unlock');
     Route::get('view/{id}', 'ChalanController@viewForm');
     Route::post('edit/{id}', 'ChalanController@updateData');
     Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');

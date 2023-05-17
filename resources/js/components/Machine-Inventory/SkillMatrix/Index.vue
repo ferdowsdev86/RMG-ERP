@@ -263,8 +263,11 @@
                                             <div class="slider round"></div>
                                         </label>
                                         <b class="mr-2">Employee Type:</b> <span v-html="this.fields.employee_type ? 'NEW' : 'OLD'"></span>
+                                        &nbsp;&nbsp;&nbsp;<button type="button" v-if="this.fields.employee_type" class="btn btn-sm btn-outline-success" @click="recruitmentList()"><i class="fa fa-list"></i> Recruitment List</button> 
                                     </div>
-                                    <div class="row">
+                                   
+                                    <div class="row mt-4">
+                                      
                                         <div class="col-md-2 p-1" v-if="modalType == 'Add'">
                                             <div class="form-group has-required has-float-label">
                                                 <v-select v-model="fields.employee_id" :filterable="false" @input="setEmployeeData" :options="employees" label="employee_name"
@@ -584,6 +587,80 @@
             </div>
         </div>
 
+         <!-- show po modal -->
+         <div class="modal fade apps-modal" id="poModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto; width: 75%; left: 8%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area p-4">
+                        <h4 class="font-weight-bold text-center">New Employess List</h4>
+                        <hr>
+                       <div class="item_section quick-bom-table">
+                            <div v-if="po_loading" class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
+                                </div>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
+                                <div id="seven"></div>
+                            </div>
+                            <div v-else>
+                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
+                                    <thead>
+                                        <tr class="text-center active">
+                                            <th width="100" class="vertical-align">Name</th>
+                                            <th width="100" class="vertical-align">Unit</th>
+                                            <th width="100" class="vertical-align">Designation</th>
+                                            <th width="100" class="vertical-align">Section</th>
+                                            <th width="100" class="vertical-align">Sub Section</th>
+                                            <th width="100" class="vertical-align">DOJ</th>
+                                            <th width="100" class="vertical-align">Contract No</th>
+                                            <th style="width:2% !important">
+                                          </th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody class="xyz-body">
+                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'bg-primary':''">
+                                            <td>{{employee.as_name}}</td>
+                                            <td>{{employee.hr_unit_short_name}}</td>
+                                            <td>{{employee.hr_designation_name}}</td>
+                                            <td>{{employee.hr_section_name}}</td>
+                                            <td>{{employee.hr_subsec_name}}</td>
+                                            <td>{{employee.as_doj}}</td>
+                                            <td>{{employee.as_contact}}</td>
+                                            <td>
+                                                <div class="custom-control custom-radio custom-control-inline move-radio">
+                                                    <input type="radio" class="custom-control-input" :id="'item-'+employee.associate_id" :value="employee" v-model="select_employee" @change="itemOnChange(employee, $event)">
+                                                    <label class="custom-control-label control-labelbox" :for="'item-'+employee.associate_id"></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                              
+                            </div>
+                        </div> 
+                         
+                        <div class="row" style="margin-top: 20px !important;">
+                            <div class="col-sm-8"></div>
+                            <div class="col-sm-2">
+                                
+                            </div>
+                            <div class="col-sm-2" >
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="setEmployeeData()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div><!-- /.page-content -->
 </template>
@@ -601,9 +678,11 @@ data() {
         loading: true,
         viewModal: false,
         entryModal: false,
+        po_loading: false,
         modalType:'Add',
         modalTitle:'',
         tableData:[],
+        select_employee:[],
         urldata:"",
         query: {
             employee_id: "",
@@ -624,6 +703,7 @@ data() {
         designations:[],
         proposedDesignations:[],
         employees:[],
+        new_employees:[],
         hr_units:[],
         viewData:{},
         loader:false,
@@ -810,6 +890,8 @@ methods: {
         // else{
         //     console.log(this.employees,'old');
 
+
+
         let employee_data = this.employees.filter((employee) => {
                         return parseInt(employee.associate_id) == parseInt(this.fields.employee_id);
                     })[0];
@@ -828,6 +910,7 @@ methods: {
         this.fields.designation_id = employee_data.as_designation_id;
         this.fields.contract_no = employee_data.as_contact;
         this.fields.old_grade = employee_data.hr_designation_grade;
+        $("#poModal").modal('hide');
     // }
 
     },
@@ -907,6 +990,7 @@ methods: {
         if (this.fields.skills.length > 1) {
             this.fields.skills.splice(index, 1);
             this.calculateTotalAvgCycle();
+            this. total_machine();
         }
     },
     calculateAvgCycleTime(skill)
@@ -938,7 +1022,8 @@ methods: {
             });
 
             if(this.fields.employee_type == false){
-            skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+            // skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+            skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
             }
             if(this.fields.employee_type == true)
             {
@@ -973,25 +1058,17 @@ methods: {
                 {
                 this.fields.proposed_grade_id = null;
                 this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
-
                 this.fields.proposed_gross_salary =  res.data.salary;
-
                 this.fields.proposed_grade_id = this.gradeWiseDesgination[res.data.grade];
                 this.fields.grade = res.data.grade;
-
-        
                 } 
                 if(this.fields.employee_type==true)
                 {
                     this.fields.proposed_grade_id = null;
                     this.fields.new_employee_salary = res.data.salary;
-
                     this.fields.new_emp_designation_id = this.gradeWiseDesgination[res.data.grade];
                     this.fields.grade = res.data.grade;
-
                 }
-
-                
             }
 
             })
@@ -1235,7 +1312,53 @@ methods: {
     toggleCheckbox() {
         this.fields.employee_type = !this.fields.employee_type;
         this.proposedDesignations = this.attributes.hr_designation;
-        this.calculateTotalAvgCycle();
+
+        if(this.fields.employee_type===true)
+        {
+            this.employees = this.attributes.employees;
+        }
+        if(this.fields.employee_type===false)
+        {
+            this.employees = [];
+        }
+
+            this.fields.employee_id= '';
+            this.fields.hr_unit_short_name= '';
+            this.fields.designation= '';
+            this.fields.new_emp_designation_id= '';
+            this.fields.hr_section_name= '';
+            this.fields.hr_subsec_name= '';
+            this.fields.doj= '';
+            this.fields.total_experience= '';
+            this.fields.noom= '';
+            this.fields.noop= '';
+            this.fields.line_no= '';
+            this.fields.associate_id= '';
+            this.fields.present_salary= '';
+            this.fields.new_employee_salary= '';
+            this.fields.proposed_increment= '';
+            this.fields.proposed_grade_id= '';
+            this.fields.proposed_gross_salary= '';
+            this.fields.average_efficiency= '';
+            this.fields.total_earn_point= '';
+            this.fields.grade= '';
+            this.fields.old_grade= '';
+            this.fields.skills = [{
+                machine_id:'',
+                operation_id:'',
+                assemble:'',
+                cycle1:'',
+                cycle2:'',
+                cycle3:'',
+                cycle4:'',
+                cycle5:'',
+                average_cycle:'',
+                efficiency_level:'',
+                earn_point:'',
+                remarks:'',
+            }];
+
+            this.calculateTotalAvgCycle();
         
     },
   
@@ -1287,7 +1410,22 @@ methods: {
             else 
             {}
 
-}
+},
+      itemOnChange(item,event){
+
+        if(event.target.checked==true)
+        {
+            this.fields.employee_id =  item.associate_id;
+        }
+        else
+        {
+            this.fields.employee_id = "";
+        }
+
+        },
+        recruitmentList(){
+            $("#poModal").modal('show');
+         },
 
 
 

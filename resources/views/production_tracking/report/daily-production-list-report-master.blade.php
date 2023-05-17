@@ -140,6 +140,10 @@
             width: 20px;
             border: 1px solid #2d2c2c;
         }
+         td
+          {
+        white-space: nowrap !important;
+         }
     </style>
     <style type="text/css" media="print">
         @page {
@@ -177,10 +181,10 @@
                                 class="inline btn btn-success btn-sm" title="Daily Production List">
                             <i class="fa fa-list"></i>
                         </a>
-                        <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
+                        {{-- <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                                 title="Print">
                             <i class="fa fa-print"></i>
-                        </button>
+                        </button> --}}
                          <button type="button" onclick="excelDownload()"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                        </button>
                     </li>

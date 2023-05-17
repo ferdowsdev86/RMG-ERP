@@ -37,8 +37,12 @@ class DailyProductionListService extends BaseService
         $query = DailyProduction::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->with([
             'unit:hr_unit_id,hr_unit_short_name',
             'dailyLineTarget.floor:hr_floor_id,hr_floor_name',
-            'dailyLineTarget.line:hr_line_id,hr_line_name', 'operationType:opr_id,opr_name',
-            'style:stl_id,stl_no', 'order:order_id,order_code', 'purchaseOrder:po_id,po_no,po_qty', 'materialColor:clr_id,clr_name'
+            'dailyLineTarget.line:hr_line_id,hr_line_name',
+            'operationType:opr_id,opr_name',
+            'style:stl_id,stl_no', 
+            'order:order_id,order_code,mr_buyer_b_id', 
+            'purchaseOrder:po_id,po_no,po_qty', 
+            'materialColor:clr_id,clr_name'
         ]);
 
         if (request()->filled('search') && request()->get('search') != "" || !empty(array_filter((array)$filter))) {
@@ -82,6 +86,8 @@ class DailyProductionListService extends BaseService
             if ($filter->status) $query = $query->where('status', 'LIKE', "%{$filter->status}%");
             if ($filter->prod_qty) $query = $query->where('prod_qty', $filter->prod_qty);
         }
+
+      
 
         return $query;
     }
@@ -138,25 +144,28 @@ class DailyProductionListService extends BaseService
     public function getDailyProductionReportData()
     {
         $dailyProductionReport = $this->parentQuery();
+        $operation = Operation::pluck('opr_name','opr_id');
+       $dailyProductionAllData = DB::table('daily_productions')->get();
 
-        return $dailyProductionReport->get()->map(function ($dailyProduction) {
-            $operation = Operation::query()->where('opr_id', $dailyProduction->mr_operation_type_id)->first();
-            $dailyProductionQty = $this->dailyProduction->newQuery()->where([
-                'hr_unit_id' => $dailyProduction->hr_unit_id,
-                'stl_id' => $dailyProduction->stl_id,
-                'order_id' => $dailyProduction->order_id,
-                'po_id' => $dailyProduction->po_id,
-                'clr_id' => $dailyProduction->clr_id,
-                'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
-                'status' => $dailyProduction->status,
-                'washing_status' => $operation->opr_name == 'Wash' ? $dailyProduction->washing_status : null,
-            ]);
+            return $dailyProductionReport->get()->map(function ($dailyProduction) use ($operation, $dailyProductionAllData) {
+            $operation = $operation[$dailyProduction->mr_operation_type_id];
+            $dailyProductionQty = collect($dailyProductionAllData)->where([
+                    'hr_unit_id' => $dailyProduction->hr_unit_id,
+                    'stl_id' => $dailyProduction->stl_id,
+                    'order_id' => $dailyProduction->order_id,
+                    'po_id' => $dailyProduction->po_id,
+                    'clr_id' => $dailyProduction->clr_id,
+                    'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
+                    'status' => $dailyProduction->status,
+                    'washing_status' => $operation == 'Wash' ? $dailyProduction->washing_status : null,
+                ]);
+
             $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
             $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
             $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
             return $dailyProduction;
         })
-            ->groupBy('unit.hr_unit_short_name')
+            ->groupBy('order.mr_buyer_b_id')
             ->map(function ($style) {
                 return $style->groupBy('style.stl_no')
                     ->map(function ($order) {
@@ -172,6 +181,8 @@ class DailyProductionListService extends BaseService
                             });
                     });
             });
+
+          
     }
 
     public function getDailyProductionExcelData()

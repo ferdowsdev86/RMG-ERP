@@ -266,7 +266,8 @@ class SkillMatrixController extends Controller
                  ->update([
                 'worker_salary' => $request->new_employee_salary,
                 'worker_designation_id' => $request->new_emp_designation_id,
-                'revision_status' => 1
+                'revision_status' => 1,
+                'ie_status' => 1
                 ]); 
            
                 }
@@ -376,7 +377,8 @@ class SkillMatrixController extends Controller
                 DB::table('hr_worker_recruitment')->where('worker_id',$request->associate_id)->update([
                     'worker_salary' => $request->new_employee_salary,
                     'worker_designation_id' => $request->new_emp_designation_id,
-                    'revision_status' => 1
+                    'revision_status' => 1,
+                    'ie_status' => 1
                    ]); 
             }
 

@@ -193,6 +193,8 @@ class DailyProductionListService extends BaseService
 
     public function storeProcess($request)
     {
+       
+        
         $data['type'] = 'success';
         DB::beginTransaction();
         try {
@@ -213,6 +215,7 @@ class DailyProductionListService extends BaseService
             foreach ($request['data'] as $key => $floorWise) {
                 foreach ($floorWise as $key => $lineWise) {
                     $targetId = $lineWise['id'];
+                   
                     foreach ($lineWise['value'] as $key => $value) {
                         $valueData[] = [
                             'pt_daily_line_target_id' => $targetId,
@@ -224,9 +227,11 @@ class DailyProductionListService extends BaseService
                             'clr_id' => $value['clr_id'],
                             'clr_qty' => $value['clr_qty'],
                             'po_status' => $value['po_status'],
+                            'po_status' => $value['po_status'],
                             'prod_qty' => $value[$qtyColum],
                             'status' => $request['input']['status'],
                             'washing_status' => $value['washing_status'],
+                            'prod_date' => $lineWise['production_date'],
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size'])? $value['po_size']:null,
                         ];
@@ -297,6 +302,7 @@ class DailyProductionListService extends BaseService
                             'clr_qty' => $value['clr_qty'],
                             'prod_qty' => $value['prod_qty'],
                             'status' => $value['status'],
+                            'prod_date' => $value['prod_date'],
                             'po_status' => (int) $value['po_status'],
                             'washing_status' => $value['washing_status'],
                             'created_by' => auth()->user()->id

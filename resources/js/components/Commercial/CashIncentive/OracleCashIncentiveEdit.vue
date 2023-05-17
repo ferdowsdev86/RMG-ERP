@@ -30,7 +30,7 @@
                     </div>
                 </div>
                 <div class="col-md-2">
-                    <div class="form-group has-required has-float-label">
+                    <div class="form-group has-float-label">
                         <input type="text" id="code" v-model="fields.rcv_amount_bdt" class="form-control" />
                         <label for="code">Receive Amount BDT</label>
                     </div>
@@ -83,8 +83,8 @@
                     </h5>
                     <div class="row py-0">
 
-                        <div class="col-md-12 py-0" style="height: 200px;overflow: scroll;">
-                            <table class="table table-bordered">
+                        <div class="col-md-12 py-0" style="height: 300px;overflow: scroll;">
+                            <table class="table table-bordered table-sm">
                                 <tbody>
                                    <tr>
                                         <td class="text-center sticky-head">SL</td>
@@ -92,15 +92,20 @@
                                         <td class="text-center sticky-head">Buyer</td>
                                         <td class="text-center sticky-head">Bank</td>
                                         <td class="text-center sticky-head">Country</td>
-                                        <td class="text-center sticky-head">Port</td>
-                                        <td class="text-center sticky-head" style="width:150px;">Rim Value</td>
-                                        <!-- <td class="text-center sticky-head">Incentive Value</td> -->
+                                        <td class="text-center sticky-head">Ex. Fty</td>
+                                        <td class="text-center sticky-head">Vsl Sail</td>
+                                        <td class="text-center sticky-head">RDT</td>
+                                        <td class="text-center sticky-head">Rim Value</td>
+                                        <td class="text-center sticky-head">Fread Charge</td>
+                                        <td class="text-center sticky-head">Insurance Amount</td>
+                                        <td class="text-center sticky-head">Net FOB Value</td>
+                                        <td class="text-center sticky-head">Incentive Value</td>
                                         <td class="text-center sticky-head">
                                             <i class="ace-icon fa fa-trash text-white"></i>
                                         </td>
                                     </tr>
                                     <tr v-show="!fields.invoices.length">
-                                        <td colspan="8" class="text-center text-danger" style="height:30px;">
+                                        <td colspan="14" class="text-center text-danger" style="height:30px;">
 
                                         </td>
                                     </tr>
@@ -109,22 +114,40 @@
                                             {{ i+1 }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.invoice_no }}
+                                            {{ invoice.invno }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.buyer_name }}
+                                            {{ invoice.byr }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.bank_name }}
+                                            {{ invoice.bnk }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.cnt_name }}
+                                            {{ invoice.dest }}
                                         </td>
-                                        <td class="text-center">
-                                            {{ invoice.port_name }}
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.ex_fty" />
                                         </td>
-                                        <td class="text-right table-warning">
-                                            <input type="text" style="width:150px;" class="form-control text-right bg-white" :id="`rim_value_${i}`" v-model="invoice.rim_value" @keyup="calculate_incentive_value()">
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.vsl_sail" />
+                                        </td>
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
+                                        </td>
+                                        <td>
+                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model="invoice.rim_value" />
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.actual_fread_amo }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.insurance_charge }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.net_fob_value }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.incentive_value }}
                                         </td>
 
                                         <td class="text-center">
@@ -141,21 +164,20 @@
                                                     </button>
                                         </td>
                                     </tr>
-                                    <tr v-show="invoiceList.length > 0">
-                                        <td colspan="5" rowspan="2">
+                                    <tr class="sticky-footer" v-show="invoiceList.length > 0">
+                                        <td class="sticky-footer">
                                             <button  type="button"
-                                                class="btn btn-sm btn-success"
+                                                class="btn btn-sm btn-info"
                                                 title="Show Invoice List" @click="invoiceListDataModal = true">
                                                 <i class="fa fa-list"></i>
                                             </button>
                                         </td>
-                                        <td class="text-right font-weight-bold">Total Rim Value</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr  v-show="invoiceList.length > 0">
-                                        <td class="text-right font-weight-bold">Total Incentive Value</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold" colspan="7">Total</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
                                         <td></td>
                                     </tr>
                                 </tbody>
@@ -168,7 +190,7 @@
             <div class="col-md-12 text-right">
                 <button v-if="fields.invoices.length" type="button" class="btn btn-primary btn-md text-white"
                     @click="update()">
-                    Update
+                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Update
                 </button>
             </div>
         </div>
@@ -223,23 +245,20 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <table class="table table-bordered m-0 invoice_list">
+                                        <table class="table table-bordered m-0 invoice_list table-sm">
                                             <tbody>
                                                 <tr>
                                                     <td class="text-center sticky-head">Invoice No.</td>
                                                     <td class="text-center sticky-head">Invoice Date</td>
-                                                    <td class="text-center sticky-head">ELC No.</td>
+                                                    <td class="text-center sticky-head">Exp No.</td>
+                                                    <td class="text-center sticky-head">SC/ELC No.</td>
                                                     <td class="text-center sticky-head">Buyer</td>
                                                     <td class="text-center sticky-head">Bank</td>
-                                                    <td class="text-center sticky-head">BL No.</td>
-                                                    <td class="text-center sticky-head">BL Date</td>
-                                                    <td class="text-center sticky-head">Value</td>
                                                     <td class="text-center sticky-head">Realise Amount</td>
                                                     <td class="text-center sticky-head">Realise Date</td>
                                                     <td class="text-center sticky-head">Tenor</td>
                                                     <td class="text-center sticky-head">Ex Fty Date</td>
                                                     <td class="text-center sticky-head">Country</td>
-                                                    <td class="text-center sticky-head">Port</td>
                                                     <td class="text-center sticky-head">
                                                         <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
                                                     </td>
@@ -250,52 +269,42 @@
                                                     </td>
                                                 </tr>
                                                 <tr v-show="invoice_list.length" v-for="(invoice, i) in invoice_list" :key="i" :class="parseInt(fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? 'bg-danger text-white' : ''">
-                                                    <td class="text-center">
-                                                        {{ invoice.invoice_no }}
+                                                    <td class="text-left">
+                                                        {{ invoice.inv_no }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.invoice_date }}
+                                                        {{ invoice.invdt }}
+                                                    </td>
+                                                    <td class="text-left">
+                                                        {{ invoice.expno }}
+                                                    </td>
+                                                    <td class="text-left">
+                                                        {{ invoice.elcno }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.lc_contract_no }}
+                                                        {{ invoice.byr }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.buyer_name }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.bank_name }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.bank_bill_no }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.bank_sub_date }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ parseFloat(invoice.invoice_value).toFixed(2) }}
-                                                    </td>
-
-                                                    <td class="text-right">
-                                                        {{ parseFloat(invoice.rim_value).toFixed(2) }}
+                                                        {{ invoice.bnk }}
                                                     </td>
                                                     <td class="text-right">
-                                                        {{ invoice.realise_date }}
+                                                        {{ parseFloat(invoice.ram).toFixed(2) }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.tenor_days }}
+                                                        {{ invoice.rdt }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.ex_factory_date }}
+                                                        {{ tenor_days }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.cnt_name }}
+                                                        {{ invoice.ex_fty }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.port_name }}
+                                                        {{ invoice.dest }}
                                                     </td>
                                                     <td class="text-center">
-                                                        <input type="checkbox" v-model="checkedInvoice" :value="invoice.invoice_id"
-                                                        name="invoice_no" :id="`invoice_no_${invoice.invoice_id}`" @change="updateCheckAll()" :disabled="parseInt(fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? true : false" />
+                                                        <input type="checkbox" v-model="checkedInvoice" :value="invoice.invno"
+                                                        name="invoice_no" :id="`invoice_no_${invoice.invno}`" @change="updateCheckAll()" />
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -323,6 +332,7 @@ export default {
     data() {
         return {
             invoiceListDataModal:false,
+            btnLoader:false,
             incentive_types:[1,4],
             fields:{
                 id:'',
@@ -340,9 +350,13 @@ export default {
                 ac_dt:'',//Audit Credit Date
                 res_person:'',//Responsible Person
                 total_rim_value:0,
+                total_fread_value:0,
+                total_insurance_value:0,
+                total_net_fob_value:0,
                 total_incentive_value:0,
                 invoices:[]
             },
+            tenor_days:0,
             invoiceList:[],
             checkedInvoice:[],
             isCheckAll:false,
@@ -370,12 +384,14 @@ export default {
         this.fields.apc_dt = this.attributes.incentive_master.apc_dt;//Audit Party Certificate Date
         this.fields.ac_dt = this.attributes.incentive_master.ac_dt;//Audit Credit Date
         this.fields.res_person = this.attributes.incentive_master.res_person;//Responsible Person
-        this.fields.total_rim_value = parseFloat(this.attributes.incentive_master.total_rim_value).toFixed(2);
-        this.fields.total_incentive_value = parseFloat(this.attributes.incentive_master.total_incentive_value).toFixed(2);
+        // this.fields.total_rim_value = parseFloat(this.attributes.incentive_master.total_rim_value).toFixed(2);
+        // this.fields.total_incentive_value = parseFloat(this.attributes.incentive_master.total_incentive_value).toFixed(2);
         this.invoiceList = this.attributes.invoices;
-        this.checkedInvoice = this.attributes.invoice_id;
+        this.checkedInvoice = this.attributes.invoice_no;
+        this.tenor_days = parseInt(this.attributes.tenor_days);
         this.confirmSelectedInvoice();
-        this. updateCheckAll();
+        this.updateCheckAll();
+        this.calculate_incentive_value();
     },
     computed: {
         invoice_list()
@@ -384,13 +400,22 @@ export default {
             if (this.invoiceSearchValue != "" && this.invoiceSearchValue) {
                 resultArray = resultArray.filter((item) => {
                     return (
-                        item.invoice_no
+                        item.invno
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
-                        item.bank_name
+                        item.inv_no
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
-                        item.buyer_name
+                        item.expno
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.bnk
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.dest
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.byr
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim())
                     );
@@ -400,95 +425,17 @@ export default {
         }
     },
     methods: {
-        // setType(type)
-        // {
-        //     this.fields.incentive_type=type;
-        // },
-        // onSearch(search, loading){
-        //     if(search.length) {
-        //         loading(true);
-        //         axios.get(`/commercial/import/foc/file-list/${search}`)
-        //         .then(response => {
-        //             this.files = response.data;
-        //         })
-        //         .catch(error => {
-        //             console.log(error)
-        //             this.errors = true
-        //         })
-        //         .finally(() => {
-        //             loading(false);
-        //         })
-        //     }
-        // },
-
-        // getFileInvoiceList()
-        // {
-        //     if(!this.fields.file_id)
-        //     {
-        //         $.notify('Please select file!','error');
-        //     }else{
-        //         this.loader = true;
-        //         this.invoiceList = [];
-        //         this.fields.invoices = [];
-        //         this.checkedInvoice = [];
-        //         this.isCheckAll = false;
-        //         this.fields.file_no = '';
-        //         this.fields.unit_id = '';
-        //         this.fields.unit_name = '';
-        //         this.fields.rcv_amount_bdt = '';
-        //         this.fields.bs_dt = '';//Bank Submit Date
-        //         this.fields.bcr_dt = '';//Bank Certificate Receive Date
-        //         this.fields.bgcr_dt = '';//Bgmea Certificate Receive Date
-        //         this.fields.apc_dt = '';//Audit Party Certificate Date
-        //         this.fields.ac_dt = '';//Audit Credit Date
-        //         this.fields.res_person = '';//Responsible Person
-        //         this.invoiceListDataModal = true;
-        //         this.fields.total_rim_value = 0;
-        //         this.fields.total_incentive_value = 0;
-        //         try {
-        //             axios
-        //                 .get(`/commercial/cash-incentive/invoice-list/${this.fields.file_id}/${this.fields.incentive_type}`)
-        //                 .then((response) => {
-
-        //                     if(response.data.invoices.length && response.data.type == 'success')
-        //                     {
-        //                         this.invoiceList = response.data.invoices;
-        //                         setTimeout(() => {
-        //                             this.loader = false;
-        //                         }, 500);
-        //                     }else{
-        //                         $.notify(response.data.message,response.data.type);
-        //                         this.invoiceListDataModal = false;
-        //                         this.loader = false;
-        //                     }
-
-        //                 });
-        //         } catch (e) {
-        //             console.log(e);
-        //         }
-        //     }
-
-        // },
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.checkedInvoice = [];
-            if(this.isCheckAll && this.invoiceList.length > 0){ // Check all
-                Object.values(this.invoiceList).forEach((item) => {
-                    if(parseInt(this.fields.incentive_type) !== 4)
-                    {
-                        this.checkedInvoice.push(item.invoice_id);
-                    }else{
-                        if(parseInt(item.incentive_status) !== 0)
-                        {
-                            this.checkedInvoice.push(item.invoice_id);
-                        }
-                    }
-
+            if(this.isCheckAll && this.invoice_list.length > 0){ // Check all
+                Object.values(this.invoice_list).forEach((item) => {
+                    this.checkedInvoice.push(item.invno);
                 });
             }
         },
         updateCheckAll(){
-            if(this.checkedInvoice.length == this.invoiceList.length){
+            if(this.checkedInvoice.length == this.invoice_list.length){
 
                 this.isCheckAll = true;
             }else{
@@ -499,8 +446,8 @@ export default {
             if (this.checkedInvoice.length > 0) {
                 this.fields.invoices = [];
                 Object.values(this.checkedInvoice).forEach((item) => {
-                    let invoice_data = this.invoiceList.filter((invoice) => {
-                        return parseInt(invoice.invoice_id) == parseInt(item);
+                    let invoice_data = this.invoice_list.filter((invoice) => {
+                        return parseInt(invoice.invno) == parseInt(item);
                     })[0];
                     this.fields.invoices.push(invoice_data);
                 });
@@ -514,7 +461,7 @@ export default {
         },
         removeInvoice(index) {
             const checked_invoice_array_index = this.checkedInvoice.indexOf(
-                this.fields.invoices[index].invoice_id
+                this.fields.invoices[index].invno
             );
             if (checked_invoice_array_index > -1) {
                 // only splice array when item is found
@@ -527,11 +474,26 @@ export default {
         calculate_incentive_value()
         {
             let total_rim_value = 0;
+            let total_fread_value = 0;
+            let total_insurance_value = 0;
+            let total_net_fob_value = 0;
+            let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
-                total_rim_value += parseFloat(item.rim_value);
+                total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
+                let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
+                let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+                item.net_fob_value = ( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(actual_fread_amo + insurance_charge);
+                item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                total_fread_value += parseFloat(actual_fread_amo);
+                total_insurance_value += parseFloat(insurance_charge);
+                total_net_fob_value += parseFloat(item.net_fob_value);
+                total_incentive_value += parseFloat(item.incentive_value);
             });
             this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-            this.fields.total_incentive_value = parseFloat((total_rim_value) * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+            this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+            this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+            this.fields.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+            this.fields.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
         },
         update()
         {
@@ -539,19 +501,33 @@ export default {
             {
                 $.notify('Please select invoice','error');
             }else{
-                 try {
-                    axios
-                        .post(`/commercial/cash-incentive/update`,this.fields)
-                        .then((response) => {
-                            $.notify(response.data.message,response.data.type);
-                            if(response.data.type == 'success')
-                            {
-                                window.location.replace(window.location.origin + '/commercial/cash-incentive/percentage-list');
-                            }
+                let rim_value_null = 0;
+                Object.values(this.fields.invoices).forEach((item) => {
+                    if(!item.rim_value || item.rim_value <= 0)
+                    {
+                        rim_value_null++;
+                    }
+                });
+                if(rim_value_null === 0)
+                {
+                    this.btnLoader = true;
+                    try {
+                        axios
+                            .post(`/commercial/oracle-cash-incentive/update`,this.fields)
+                            .then((response) => {
+                                this.btnLoader = false;
+                                $.notify(response.data.message,response.data.type);
+                                if(response.data.type == 'success')
+                                {
+                                    window.location.replace(window.location.origin + '/commercial/oracle-cash-incentive/percentage-list');
+                                }
 
-                        });
-                } catch (e) {
-                    console.log(e);
+                            });
+                    } catch (e) {
+                        console.log(e);
+                    }
+                }else{
+                    $.notify('Rim value must be greater than 0!','error');
                 }
             }
 
@@ -590,6 +566,13 @@ export default {
 .sticky-head{
     position: sticky;
     top: 0;
+    background: #0796a5;
+    color: white;
+    z-index: 1055;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
     background: #0796a5;
     color: white;
     z-index: 1055;

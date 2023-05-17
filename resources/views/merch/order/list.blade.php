@@ -230,17 +230,33 @@ $(document).on('change', '#delivery-date', function(){
     let cMy = moment(new Date(date)).format("YYYY-MM");
     let pd = subtractMonths(new Date(date), 1);
     let pMy = moment(pd).format("YYYY-MM");
+
+    let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
+	  let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
     
     let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
     if(date !== ''){
       if(day > 10){
         $('#year-month').val(cMy);
+             maxPcdForMonth = cMy;
       }else{
         $('#year-month').val(pMy);
+             maxPcdForMonth = pMy;
       }
       $("#pcd").val('');
       $("#pcd").attr('max', maxPcd);
       $("#pcd").attr('min', minPcd);
+
+     if(exMinDate.getDate() >= 25) 
+			{
+			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
+			}
+      $("#year-month").attr('readonly',false);
+			$("#year-month").attr('max', maxPcdForMonth);
+			$("#year-month").attr('min', minPcdForMonth);
+
+
+
       $("#pcd-nb").html(mes)
     }else{
       console.log('clear')
@@ -250,6 +266,10 @@ $(document).on('change', '#delivery-date', function(){
 function subtractMonths(date, months) {
     date.setMonth(date.getMonth() - months);
     return date;
+}
+function addMonths(date, months) {
+	  date.setMonth(date.getMonth() + months);
+	  return date;
 }
 
 function setPCDDate() {
@@ -265,14 +285,30 @@ function setPCDDate() {
     let cMy = moment(new Date(date)).format("YYYY-MM");
     let pd = subtractMonths(new Date(date), 1);
     let pMy = moment(pd).format("YYYY-MM");
+
+    let maxPcdForMonth = moment(exMaxDate).format("YYYY-MM");
+	  let minPcdForMonth = moment(exMinDate).format("YYYY-MM");
     
     let mes = '[N.B. : Your PCD date should be the minimum '+minPcd+' and maximum '+maxPcd+', based on the order ex-factory date.]';
     if(date !== ''){
       if(day > 10){
         $('#year-month').val(cMy);
+           maxPcdForMonth = cMy;
       }else{
         $('#year-month').val(pMy);
+           maxPcdForMonth = pMy;
       }
+         
+     if(exMinDate.getDate() >= 25) 
+			{
+			   minPcdForMonth = moment(addMonths(new Date(exMinDate), 1)).format("YYYY-MM");
+			   console.log(minPcdForMonth,);
+			}
+
+      $("#year-month").attr('readonly',false);
+			$("#year-month").attr('max', maxPcdForMonth);
+			$("#year-month").attr('min', minPcdForMonth);
+
       $("#pcd").attr('max', maxPcd);
       $("#pcd").attr('min', minPcd);
       $("#pcd-nb").html(mes)

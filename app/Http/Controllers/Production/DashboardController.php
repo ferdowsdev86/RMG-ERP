@@ -105,6 +105,32 @@ class DashboardController extends Controller
                 ->whereBetween('production_date', [$startDate, $endDate])
                 ->get()
                 ->groupBy('unit_id', true);
+            $dailyProd = DB::table('daily_productions')
+                ->select('hr_unit_id', 'prod_qty', 'status', 'prod_date')
+                ->whereBetween('prod_date', [$startDate, $endDate])
+                ->where('mr_operation_type_id', 2)
+                ->get()
+                ->groupBy('hr_unit_id', true);
+
+            $dailyProdSt = collect($dailyProd)->map(function($q){
+                return collect($q)->groupBy('status', true);
+            });
+
+            $dailyProdUnit = collect($dailyProdSt)->map(function($q){
+                return collect($q)->map(function($p){
+                    return collect($p)->sum('prod_qty')??0;
+                });
+            });
+            // dd($dailyProdUnit);
+            $dailyProdDate = collect($dailyProdSt)->map(function($q){
+                return collect($q)->map(function($p){
+                        return collect($p)->groupBy('prod_date', true)
+                            ->map(function($r){
+                                return collect($r)->sum('prod_qty')??0;
+                            });
+                    });
+            });
+            // dd($dailyProdSt, $dailyProdDate);
             $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_id', 'hr_unit_short_name');
             
             // get shipment archive
@@ -144,20 +170,20 @@ class DashboardController extends Controller
             //     return $q->first();
             // });
 
-            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks, $shipData){
+            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks, $shipData, $dailyProdDate, $dailyProdSt, $dailyProdUnit){
                 $p = (object)[];
                 $prod = null;
                 if(isset($production[$q])){
                     $prod = collect($production[$q])->where('production_date', $date)->first()??null;
                     if($prod != null){
                         $prod = (array)$prod;
-                        $prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
+                        /*$prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
                         $prod['prod_divi_per'] = 0;
                         if($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0){
                             $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
                         }elseif($prod['prod_plan'] == 0){
                             $prod['prod_divi_per'] = 100.00;
-                        }
+                        }*/
                         $prod['cm_divi'] = round($prod['cm_achive'] - $prod['cm_plan']);
                         $prod['cm_divi_per'] = 0;
                         if($prod['cm_divi'] != 0 && $prod['cm_plan'] != 0){
@@ -203,6 +229,19 @@ class DashboardController extends Controller
                         'hour_plan' => 0,
                     ];
                 }
+                if(isset($dailyProdDate[$q])){
+                    $prod['prod_plan'] = isset($dailyProdDate[$q]['In'])?$dailyProdDate[$q]['In'][$date]??0:0;
+                    $prod['prod_achive'] = isset($dailyProdDate[$q]['Out'])?$dailyProdDate[$q]['Out'][$date]??0:0;
+                    $prod['prod_divi'] = $prod['prod_achive'] - $prod['prod_plan'];
+                    $prod['prod_divi_per'] = 0;
+                    if($prod['prod_divi'] != 0 && $prod['prod_plan'] != 0){
+                        $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
+                    }elseif($prod['prod_plan'] == 0){
+                        $prod['prod_divi_per'] = 100.00;
+                    }
+                }
+                
+
                 $prod['hour_achive'] = $value[$k]['ot_hour']??0;
                 $prod['hour_divi'] = number_format((float)$prod['hour_plan'] - $prod['hour_achive'], 2, '.', '');
                 $prod['hour_divi_per'] = 0;
@@ -211,7 +250,7 @@ class DashboardController extends Controller
                 }elseif($prod['hour_plan'] !=0){
                     $prod['hour_divi_per'] = -100.00;
                 }
-                
+                // dd($prod);
                 // $p->daily = $prod;
                 $p = (object)$prod;
                 // requirement
@@ -243,8 +282,10 @@ class DashboardController extends Controller
 
                 $totalDay = isset($production[$q])?collect($production[$q])->count():0;
                 // production section 
-                $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
-                $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
+                // $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
+                // $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
+                $p->cumulative_prod_plan = isset($dailyProdUnit[$q])?$dailyProdUnit[$q]['In']??0:0;
+                $p->cumulative_prod_achive = isset($dailyProdUnit[$q])?$dailyProdUnit[$q]['Out']??0:0;
                 $p->cumulative_prod_divi = ($p->cumulative_prod_achive - $p->cumulative_prod_plan)??0;
                 $p->cumulative_prod_divi_per = 0;
                 if($p->cumulative_prod_divi != 0 && $p->cumulative_prod_plan != 0){
@@ -295,9 +336,14 @@ class DashboardController extends Controller
                 // dd($getWeeks);
                 foreach ($getWeeks as $wkey => $wvalue) {
                     // weekly production
-                    $proPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_plan'):0;
+                    // $proPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_plan'):0;
+                    // $p->productionWeek[$wkey]['plan'] = $proPlan;
+                    // $p->productionWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
+
+                    $proPlan = isset($dailyProdSt[$q]['In'])?collect($dailyProdSt[$q]['In'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
                     $p->productionWeek[$wkey]['plan'] = $proPlan;
-                    $p->productionWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
+                    $p->productionWeek[$wkey]['achive'] = isset($dailyProdSt[$q]['Out'])?collect($dailyProdSt[$q]['Out'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
+
                     $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan)??0;
                     $p->productionWeek[$wkey]['divi'] = $proDivi;
                     if($proDivi != 0){

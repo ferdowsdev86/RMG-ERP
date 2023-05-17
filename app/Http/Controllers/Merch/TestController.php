@@ -13,15 +13,17 @@ class TestController extends Controller
 {
     public function check()
     {
-        return '';
+        // return $this->dailyProductionUpdate();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
         // $this->check_mismatched_res_id_with_order();
-        $data = $this->check_res_id_and_update();
+        // $data = $this->check_res_id_and_update();
+
+        // $data = $this->update_sales_id_in_order_table();
         //  $this->garment_qty_update();
         // dd($data);
-        return view("merch.test", compact("data"));
+        // return view("merch.test", compact("data"));
     }
 
     public function update_bom_id_booking(){
@@ -871,5 +873,107 @@ class TestController extends Controller
         return count($update);
         dd($update, $data, $sales_contract);
 
+    }
+
+    public function update_sales_id_in_order_table()
+    {
+        
+        $data = DB::table('mr_order_entry as a');
+      
+        $data = $data->whereNull('sales_contract_id')->get();
+
+        
+        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
+            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
+            ->orderBy('a.amend_no', 'desc')
+            ->get();
+        $sales_contact_amend = collect($sales_contact_amend)
+            ->groupBy('cm_sales_contract_id', true)
+            ->map(function ($q) {
+                return $q->pluck('id')->first();
+            });
+
+        $file_info = DB::table('cm_file')->get()->pluck('file_no', 'id');
+
+        $sales_contact_info = DB::table('cm_sales_contract_order as a')
+            ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
+            ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id', 'c.id as contract_id')
+            ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
+            ->get();
+        $sales_contract = collect($sales_contact_info)
+            ->groupBy('mr_order_entry_order_id', true)
+            ->map(function ($q) use ($file_info) {
+                $p = $q->first();
+                $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
+                return $p;
+            });
+
+        $update = [];
+        foreach ($data as $key => $value) {
+
+            $contract_id = isset($sales_contract[$value->order_id]->contract_id) ? $sales_contract[$value->order_id]->contract_id : '';
+            $p = [
+                'sales_contract_id' => $contract_id,
+            ];
+            $update[] =
+            [
+                'data' => $p,
+                'keyval' => $value->order_id
+            ];
+        }
+
+
+
+        $chunked = array_chunk($update, 100);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('mr_order_entry')
+                ->whereKey('order_id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+        
+
+    }
+
+    public function dailyProductionUpdate()
+    {
+        $getProduction = DB::table('daily_productions')
+            ->whereNull('prod_date')
+            ->get();
+        $prdDate = DB::table('pt_sewing_daily_line_targets')
+            ->pluck('production_date', 'id');
+
+        $update = [];
+        foreach ($getProduction as $key => $value) {
+
+            $date = $prdDate[$value->pt_daily_line_target_id]??'';
+            if($date != ''){
+                $p = [
+                    'prod_date' => $date,
+                ];
+                $update[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }
+            
+        }
+        // dd($update);
+        $chunked = array_chunk($update, 500);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+
+        dd($prdDate, $getProduction);
     }
 }

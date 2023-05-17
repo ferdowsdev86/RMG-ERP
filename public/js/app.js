@@ -50671,9 +50671,11 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       loading: true,
       viewModal: false,
       entryModal: false,
+      po_loading: false,
       modalType: 'Add',
       modalTitle: '',
       tableData: [],
+      select_employee: [],
       urldata: "",
       query: {
         employee_id: "",
@@ -50694,6 +50696,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       designations: [],
       proposedDesignations: [],
       employees: [],
+      new_employees: [],
       hr_units: [],
       viewData: {},
       loader: false,
@@ -50875,6 +50878,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       this.fields.designation_id = employee_data.as_designation_id;
       this.fields.contract_no = employee_data.as_contact;
       this.fields.old_grade = employee_data.hr_designation_grade;
+      $("#poModal").modal('hide');
       // }
     },
     addItem: function addItem() {
@@ -51204,12 +51208,47 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     toggleCheckbox: function toggleCheckbox() {
       this.fields.employee_type = !this.fields.employee_type;
       this.proposedDesignations = this.attributes.hr_designation;
-      if (this.fields.employee_type == true) {
+      if (this.fields.employee_type === true) {
         this.employees = this.attributes.employees;
       }
-      if (this.fields.employee_type == false) {
+      if (this.fields.employee_type === false) {
         this.employees = [];
       }
+      this.fields.employee_id = '';
+      this.fields.hr_unit_short_name = '';
+      this.fields.designation = '';
+      this.fields.new_emp_designation_id = '';
+      this.fields.hr_section_name = '';
+      this.fields.hr_subsec_name = '';
+      this.fields.doj = '';
+      this.fields.total_experience = '';
+      this.fields.noom = '';
+      this.fields.noop = '';
+      this.fields.line_no = '';
+      this.fields.associate_id = '';
+      this.fields.present_salary = '';
+      this.fields.new_employee_salary = '';
+      this.fields.proposed_increment = '';
+      this.fields.proposed_grade_id = '';
+      this.fields.proposed_gross_salary = '';
+      this.fields.average_efficiency = '';
+      this.fields.total_earn_point = '';
+      this.fields.grade = '';
+      this.fields.old_grade = '';
+      this.fields.skills = [{
+        machine_id: '',
+        operation_id: '',
+        assemble: '',
+        cycle1: '',
+        cycle2: '',
+        cycle3: '',
+        cycle4: '',
+        cycle5: '',
+        average_cycle: '',
+        efficiency_level: '',
+        earn_point: '',
+        remarks: ''
+      }];
       this.calculateTotalAvgCycle();
     },
     closeModal: function closeModal() {
@@ -51237,6 +51276,16 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       } else if (this.fields.proposed_grade_id == '299') {
         this.fields.grade = 6;
       } else {}
+    },
+    itemOnChange: function itemOnChange(item, event) {
+      if (event.target.checked == true) {
+        this.fields.employee_id = item.associate_id;
+      } else {
+        this.fields.employee_id = "";
+      }
+    },
+    recruitmentList: function recruitmentList() {
+      $("#poModal").modal('show');
     }
   }
 });
@@ -234320,8 +234369,20 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s(this.fields.employee_type ? "NEW" : "OLD")
     }
-  })]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "row"
+  }), _vm._v("\n                                       "), this.fields.employee_type ? _c("button", {
+    staticClass: "btn btn-sm btn-outline-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.recruitmentList();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-list"
+  }), _vm._v(" Recruitment List")]) : _vm._e()]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "row mt-4"
   }, [_vm.modalType == "Add" ? _c("div", {
     staticClass: "col-md-2 p-1"
   }, [_c("div", {
@@ -235423,7 +235484,128 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "poModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "75%",
+      left: "8%",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px",
+      "min-height": "400px"
+    }
+  }, [_vm._m(8), _vm._v(" "), _c("div", {
+    staticClass: "content-area p-4"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("New Employess List")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "item_section quick-bom-table"
+  }, [_vm.po_loading ? _c("div", {
+    staticClass: "animationLoading"
+  }, [_vm._m(9), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("div", [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "itemList"
+    }
+  }, [_vm._m(10), _vm._v(" "), _c("tbody", {
+    staticClass: "xyz-body"
+  }, _vm._l(_vm.employees, function (employee) {
+    return _c("tr", {
+      staticClass: "text-center",
+      "class": employee.revision_status == "1" ? "bg-primary" : ""
+    }, [_c("td", [_vm._v(_vm._s(employee.as_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_unit_short_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_designation_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_section_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.hr_subsec_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_doj))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(employee.as_contact))]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "custom-control custom-radio custom-control-inline move-radio"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.select_employee,
+        expression: "select_employee"
+      }],
+      staticClass: "custom-control-input",
+      attrs: {
+        type: "radio",
+        id: "item-" + employee.associate_id
+      },
+      domProps: {
+        value: employee,
+        checked: _vm._q(_vm.select_employee, employee)
+      },
+      on: {
+        change: [function ($event) {
+          _vm.select_employee = employee;
+        }, function ($event) {
+          return _vm.itemOnChange(employee, $event);
+        }]
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label control-labelbox",
+      attrs: {
+        "for": "item-" + employee.associate_id
+      }
+    })])])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "20px !important"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-8"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "submit-invoice invoice-save-btn pull-right"
+  }, [_c("button", {
+    staticClass: "btn btn-outline-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.setEmployeeData();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-check"
+  }), _vm._v(" OK   ")])])])])])])])]), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.viewData
     },
@@ -235664,6 +235846,84 @@ var staticRenderFns = [function () {
   }, [_vm._v("4")]), _vm._v(" "), _c("td", {
     staticClass: "text-center font-weight-bold"
   }, [_vm._v("5")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "text-center active"
+  }, [_c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Name")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Designation")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Section")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Sub Section")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("DOJ")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "2% !important"
+    }
+  })])]);
 }];
 render._withStripped = true;
 

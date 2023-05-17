@@ -415,7 +415,7 @@
                                         
                                         <div class="col-md-2 p-1" v-if="!this.fields.employee_type">
                                             <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary">
+                                                <input type="text" id="proposed_increment" v-model="fields.proposed_increment" @keyup="calculateGrossSalary" :class="fields.proposed_increment < 0?'form-control bg-warning':'form-control'">
                                                 <label for="proposed_increment">Proposed Increment</label>
                                                 <small v-if="errors.proposed_increment" class="text-danger">{{ errors.proposed_increment[0] }}</small>
                                             </div>
@@ -611,20 +611,20 @@
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList" style= "width:100%;">
                                     <thead>
                                         <tr class="text-center active">
-                                            <th width="100" class="vertical-align">Name</th>
-                                            <th width="100" class="vertical-align">Unit</th>
-                                            <th width="100" class="vertical-align">Designation</th>
-                                            <th width="100" class="vertical-align">Section</th>
-                                            <th width="100" class="vertical-align">Sub Section</th>
-                                            <th width="100" class="vertical-align">DOJ</th>
-                                            <th width="100" class="vertical-align">Contract No</th>
-                                            <th style="width:2% !important">
+                                            <th width="100" class="vertical-align bg-primary text-white">Name</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Unit</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Designation</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Section</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Sub Section</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">DOJ</th>
+                                            <th width="100" class="vertical-align bg-primary text-white">Contract No</th>
+                                            <th style="width:2% !important" class="vertical-align bg-primary">
                                           </th>
                                         </tr>
                                     </thead>
                                     
                                     <tbody class="xyz-body">
-                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'bg-primary':''">
+                                        <tr class="text-center" v-for="employee in employees" :class="employee.revision_status == '1'?'table-success':''">
                                             <td>{{employee.as_name}}</td>
                                             <td>{{employee.hr_unit_short_name}}</td>
                                             <td>{{employee.hr_designation_name}}</td>
@@ -633,7 +633,7 @@
                                             <td>{{employee.as_doj}}</td>
                                             <td>{{employee.as_contact}}</td>
                                             <td>
-                                                <div class="custom-control custom-radio custom-control-inline move-radio">
+                                                <div class="custom-control custom-radio custom-control-inline move-radio" v-if="employee.revision_status != '1'">
                                                     <input type="radio" class="custom-control-input" :id="'item-'+employee.associate_id" :value="employee" v-model="select_employee" @change="itemOnChange(employee, $event)">
                                                     <label class="custom-control-label control-labelbox" :for="'item-'+employee.associate_id"></label>
                                                 </div>
@@ -725,7 +725,7 @@ data() {
             associate_id:'',
             present_salary:'',
             new_employee_salary:'',
-            proposed_increment:'',
+            proposed_increment:0,
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
@@ -935,7 +935,7 @@ methods: {
             line_no:'',
             present_salary:'',
             new_employee_salary:'',
-            proposed_increment:'',
+            proposed_increment:0,
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
@@ -1057,8 +1057,9 @@ methods: {
                 if(this.fields.employee_type==false)
                 {
                 this.fields.proposed_grade_id = null;
-                this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
                 this.fields.proposed_gross_salary =  res.data.salary;
+                this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
+               
                 this.fields.proposed_grade_id = this.gradeWiseDesgination[res.data.grade];
                 this.fields.grade = res.data.grade;
                 } 
@@ -1148,6 +1149,7 @@ methods: {
                         this.entryModal = false;
                         this.employees = [];
                         this.fields.employee_type = false;
+                        window.location.reload();
                         this.getData();
                         
                     } else {
@@ -1186,7 +1188,7 @@ methods: {
             line_no:'',
             present_salary:'',
             new_employee_salary:'',
-            proposed_increment:'',
+            proposed_increment:0,
             proposed_grade_id:'',
             proposed_gross_salary:'',
             average_efficiency:'',
@@ -1329,18 +1331,18 @@ methods: {
             this.fields.hr_section_name= '';
             this.fields.hr_subsec_name= '';
             this.fields.doj= '';
-            this.fields.total_experience= '';
             this.fields.noom= '';
             this.fields.noop= '';
             this.fields.line_no= '';
             this.fields.associate_id= '';
             this.fields.present_salary= '';
             this.fields.new_employee_salary= '';
-            this.fields.proposed_increment= '';
+            this.fields.proposed_increment= 0;
             this.fields.proposed_grade_id= '';
             this.fields.proposed_gross_salary= '';
             this.fields.average_efficiency= '';
             this.fields.total_earn_point= '';
+            this.total_experience= '';
             this.fields.grade= '';
             this.fields.old_grade= '';
             this.fields.skills = [{

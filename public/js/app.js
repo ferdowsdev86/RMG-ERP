@@ -50950,6 +50950,7 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
       if (this.fields.skills.length > 1) {
         this.fields.skills.splice(index, 1);
         this.calculateTotalAvgCycle();
+        this.total_machine();
       }
     },
     calculateAvgCycleTime: function calculateAvgCycleTime(skill) {
@@ -50973,7 +50974,8 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
         }
       });
       if (this.fields.employee_type == false) {
-        skill.earn_point = resultArray[0] ? resultArray[0].existing_operator_score : 0;
+        // skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+        skill.earn_point = resultArray[0] ? resultArray[0].new_operator_score : 0;
       }
       if (this.fields.employee_type == true) {
         skill.earn_point = resultArray[0] ? resultArray[0].new_operator_score : 0;
@@ -51202,6 +51204,12 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
     toggleCheckbox: function toggleCheckbox() {
       this.fields.employee_type = !this.fields.employee_type;
       this.proposedDesignations = this.attributes.hr_designation;
+      if (this.fields.employee_type == true) {
+        this.employees = this.attributes.employees;
+      }
+      if (this.fields.employee_type == false) {
+        this.employees = [];
+      }
       this.calculateTotalAvgCycle();
     },
     closeModal: function closeModal() {
@@ -83263,7 +83271,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         to_production_date: "",
         mr_operation_type_id: ""
       },
-      operation_types: this.attributes.operation_types
+      operation_types: this.attributes.operation_types,
+      units: this.attributes.units
     };
   },
   watch: {
@@ -83354,7 +83363,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     goToReportPage: function goToReportPage() {
-      window.location = "".concat(window.location.origin, "/production-tracking/daily-production-list-report?search=").concat(this.search, "&filter=").concat(JSON.stringify(this.filter));
+      if (this.filter.unit_name === "") {
+        $.notify("Please Select Unit!", "error");
+      } else if (this.filter.from_production_date === "") {
+        $.notify("Please Select From Date!", "error");
+      } else if (this.filter.to_production_date === "") {
+        $.notify("Please Select To Date!", "error");
+      } else {
+        window.location = "".concat(window.location.origin, "/production-tracking/daily-production-list-report?search=").concat(this.search, "&filter=").concat(JSON.stringify(this.filter));
+      }
     },
     exportExcelDailyReport: function exportExcelDailyReport() {
       var type = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'excel';
@@ -310849,32 +310866,6 @@ var render = function render() {
   }, [_vm._v("Daily Production List")]), _vm._v(" "), _c("li", {
     staticClass: "top-nav-btn"
   }, [_vm._m(1), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-secondary",
-    attrs: {
-      href: "javascript:void(0)",
-      title: "Get table wise PDF"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.exportExcelDailyReport("pdf");
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-pdf-o mr-2"
-  }), _vm._v("PDF\n                ")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-warning",
-    attrs: {
-      href: "javascript:void(0)",
-      title: "Get table wise excel"
-    },
-    on: {
-      click: function click($event) {
-        return _vm.exportExcelDailyReport("excel");
-      }
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-file-excel-o mr-2"
-  }), _vm._v("Excel\n                ")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-success",
     attrs: {
       href: "javascript:void(0)",
@@ -310899,7 +310890,13 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                            Daily Production List\n                                            "), _c("div", {
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-2"
+  }, [_c("h6", [_vm._v("Daily Production List")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
     staticClass: "ml-3 dropdown"
   }, [_c("button", {
     staticClass: "btn btn-sm btn-outline-success dropdown-toggle",
@@ -310952,40 +310949,39 @@ var render = function render() {
         "for": "column-checkbox-".concat(index)
       }
     }, [_vm._v("\n                                                            " + _vm._s(header.text) + "\n                                                        ")])]);
-  }), 0)]), _vm._v(" "), _c("div", {
-    staticClass: "mx-2",
-    staticStyle: {
-      "max-width": "10%"
-    }
+  }), 0)])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
   }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.filter.unit_name,
-      expression: "filter.unit_name"
-    }],
-    staticClass: "report_date form-control font-weight-bolder",
+    staticClass: "form-group m-0 has-float-label select-search-group"
+  }, [_c("v-select", {
     attrs: {
-      placeholder: "Unit",
-      autocomplete: "off",
-      id: "unit-filter"
-    },
-    domProps: {
-      value: _vm.filter.unit_name
+      options: _vm.units,
+      label: "hr_unit_short_name",
+      reduce: function reduce(hr_unit_short_name) {
+        return hr_unit_short_name.hr_unit_short_name;
+      },
+      id: "unit_id",
+      placeholder: "Search Unit.."
     },
     on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.filter, "unit_name", $event.target.value);
-      }, _vm.getDataLoad]
+      input: _vm.getDataLoad
+    },
+    model: {
+      value: _vm.filter.unit_name,
+      callback: function callback($$v) {
+        _vm.$set(_vm.filter, "unit_name", $$v);
+      },
+      expression: "filter.unit_name"
     }
-  }), _vm._v(" "), _c("label", {
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                                            Search Unit ...\n                                                        ")])], 2), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "unit-filter"
+      "for": "unit_id"
     }
-  }, [_vm._v("Unit")])])]), _vm._v(" "), _c("div", [_c("div", {
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"
   }, [_c("input", {
     directives: [{
@@ -310995,10 +310991,6 @@ var render = function render() {
       expression: "filter.from_production_date"
     }],
     staticClass: "form-control font-weight-bolder",
-    staticStyle: {
-      "min-width": "150px",
-      "max-width": "150px"
-    },
     attrs: {
       type: "text",
       placeholder: "From Production Date",
@@ -311023,7 +311015,7 @@ var render = function render() {
       "for": "from-production-date"
     }
   }, [_vm._v("From Production Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "mx-2"
+    staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"
   }, [_c("input", {
@@ -311034,10 +311026,6 @@ var render = function render() {
       expression: "filter.to_production_date"
     }],
     staticClass: "form-control font-weight-bolder",
-    staticStyle: {
-      "min-width": "150px",
-      "max-width": "150px"
-    },
     attrs: {
       type: "text",
       placeholder: "To Production Date",
@@ -311062,82 +311050,9 @@ var render = function render() {
       "for": "to-production-date"
     }
   }, [_vm._v("To Production Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "mr-2",
-    staticStyle: {
-      "min-width": "12%"
-    }
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.operation_types,
-      label: "opr_name",
-      reduce: function reduce(operation_type) {
-        return operation_type.opr_id;
-      },
-      id: "mr_operation_type_id",
-      placeholder: "Search operation type..."
-    },
-    on: {
-      input: _vm.getDataLoad
-    },
-    model: {
-      value: _vm.filter.mr_operation_type_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.filter, "mr_operation_type_id", $$v);
-      },
-      expression: "filter.mr_operation_type_id"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                                            Search type ...\n                                                        ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "mr_operation_type_id"
-    }
-  }, [_vm._v("Operation Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticStyle: {
-      "min-width": "12%"
-    }
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
-    attrs: {
-      options: ["In", "Out"],
-      label: "status",
-      reduce: function reduce(status) {
-        return status;
-      },
-      placeholder: "Search status ...",
-      id: "filter-status"
-    },
-    on: {
-      input: _vm.getDataLoad
-    },
-    model: {
-      value: _vm.filter.status,
-      callback: function callback($$v) {
-        _vm.$set(_vm.filter, "status", $$v);
-      },
-      expression: "filter.status"
-    }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                                            Search status ...\n                                                        ")])], 2), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "filter-status"
-    }
-  }, [_vm._v("Status")])], 1)]), _vm._v(" "), _c("button", {
-    staticClass: "btn btn-sm btn-outline-success ml-md-4",
-    on: {
-      click: _vm.resetFilter
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-refresh"
-  })]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+    staticClass: "col-2"
+  }, [_c("v-text-field", {
     staticClass: "search-modify",
-    staticStyle: {
-      "max-width": "20%"
-    },
     attrs: {
       "append-icon": "mdi-magnify",
       label: "Search",
@@ -311151,7 +311066,7 @@ var render = function render() {
       },
       expression: "search"
     }
-  })], 1)], 1), _vm._v(" "), _c("div", {
+  })], 1)])])], 1), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("v-data-table", {
     staticClass: "elevation-2",

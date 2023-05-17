@@ -12,14 +12,14 @@
                        title="Add New Daily Production">
                         <i class="fa fa-plus"></i>
                     </a>
-                    <a href="javascript:void(0)" @click="exportExcelDailyReport('pdf')" class="btn btn-sm btn-secondary"
+                    <!-- <a href="javascript:void(0)" @click="exportExcelDailyReport('pdf')" class="btn btn-sm btn-secondary"
                        title="Get table wise PDF">
                         <i class="fa fa-file-pdf-o mr-2"></i>PDF
                     </a>
                     <a href="javascript:void(0)" @click="exportExcelDailyReport('excel')" class="btn btn-sm btn-warning"
                        title="Get table wise excel">
                         <i class="fa fa-file-excel-o mr-2"></i>Excel
-                    </a>
+                    </a> -->
                     <a href="javascript:void(0)" @click="goToReportPage()" class="btn btn-sm btn-success"
                        title="To get full Report">
                         <i class="fa fa-file mr-2"></i>Report
@@ -40,7 +40,85 @@
                                         <!-- <v-card> -->
                                         <div class="panel-heading">
                                             <v-card-title class="custom-header">
-                                                Daily Production List
+                                                <div class="row">
+                                                    <div class="col-2"><h6>Daily Production List</h6></div>
+                                                    <div class="col-2">
+                                                        <div class="ml-3 dropdown">
+                                                    <button class="btn btn-sm btn-outline-success dropdown-toggle"
+                                                            type="button" data-toggle="dropdown" aria-expanded="false">
+                                                        Table Columns
+                                                    </button>
+                                                    <div class="dropdown-menu">
+                                                        <div v-for="(header,index) in headers" class="form-check">
+                                                            <input type="checkbox" v-model="header.checked"
+                                                                   :id="`column-checkbox-${index}`">
+                                                            <label role="button" class="form-check-label ml-2"
+                                                                   :for="`column-checkbox-${index}`">
+                                                                {{ header.text }}
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                   </div>
+                                                   <div class="col-2">
+                                                    <div class="form-group m-0 has-float-label select-search-group">
+                                                        <v-select v-model="filter.unit_name"
+                                                                  :options="units"
+                                                                  label="hr_unit_short_name"
+                                                                  :reduce="hr_unit_short_name => hr_unit_short_name.hr_unit_short_name"
+                                                                  id="unit_id"
+                                                                  placeholder="Search Unit.."
+                                                                  @input="getDataLoad"
+                                                        >
+                                                            <template slot="no-options">
+                                                                Search Unit ...
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="unit_id">Unit</label>
+                                                    </div>
+
+                                                   </div>
+                                                    <div class="col-2">
+                                                        <div class="form-group m-0 has-float-label">
+                                                        <input
+                                                            v-model="filter.from_production_date"
+                                                            type="text"
+                                                            class="form-control font-weight-bolder"
+                                                            placeholder="From Production Date"
+                                                            autocomplete="off"
+                                                            onfocus="(this.type='date')"
+                                                            onblur="(this.type='text')"
+                                                            @input="dateFilter()"
+                                                            id="from-production-date"
+                                                        />
+                                                        <label for="from-production-date">From Production Date</label>
+                                                    </div>
+                                                    </div>
+                                                    <div class="col-2">
+                                                        <div class="form-group m-0 has-float-label">
+                                                        <input
+                                                            v-model="filter.to_production_date"
+                                                            type="text"
+                                                            class="form-control font-weight-bolder"
+                                                            placeholder="To Production Date"
+                                                            autocomplete="off"
+                                                            onfocus="(this.type='date')"
+                                                            onblur="(this.type='text')"
+                                                            @input="dateFilter()"
+                                                            id="to-production-date"
+                                                        />
+                                                        <label for="to-production-date">To Production Date</label>
+                                                    </div>
+                                                    </div>
+                                                    <div class="col-2">
+                                                    <v-text-field  class="search-modify"
+                                                              v-model="search"
+                                                              append-icon="mdi-magnify"
+                                                              label="Search" single-line hide-details>
+                                                    </v-text-field>
+                                                    </div>
+                                                </div>
+                                                <!-- Daily Production List
                                                 <div class="ml-3 dropdown">
                                                     <button class="btn btn-sm btn-outline-success dropdown-toggle"
                                                             type="button" data-toggle="dropdown" aria-expanded="false">
@@ -146,7 +224,7 @@
                                                 <v-text-field style="max-width: 20%" class="search-modify"
                                                               v-model="search"
                                                               append-icon="mdi-magnify"
-                                                              label="Search" single-line hide-details></v-text-field>
+                                                              label="Search" single-line hide-details></v-text-field> -->
                                             </v-card-title>
                                         </div>
 
@@ -633,7 +711,8 @@ export default {
                 to_production_date: "",
                 mr_operation_type_id: ""
             },
-            operation_types: this.attributes.operation_types
+            operation_types: this.attributes.operation_types,
+            units: this.attributes.units
         }
     },
     watch: {
@@ -707,7 +786,23 @@ export default {
                 });
         },
         goToReportPage() {
-            window.location = `${window.location.origin}/production-tracking/daily-production-list-report?search=${this.search}&filter=${JSON.stringify(this.filter)}`
+            if(this.filter.unit_name ==="")
+            {
+                $.notify("Please Select Unit!", "error");
+            }
+            else if (this.filter.from_production_date==="")
+            {
+                $.notify("Please Select From Date!", "error");
+            }
+            else if (this.filter.to_production_date==="")
+            {
+                $.notify("Please Select To Date!", "error");
+            }
+            else
+            {
+                window.location = `${window.location.origin}/production-tracking/daily-production-list-report?search=${this.search}&filter=${JSON.stringify(this.filter)}`;
+            }
+           
         },
         exportExcelDailyReport(type = 'excel') {
             window.location = `${window.location.origin}/production-tracking/daily-production-list-export-excel?search=${this.search}&filter=${JSON.stringify(this.filter)}&filterHeader=${JSON.stringify(this.filterHeader)}&type=${type}`

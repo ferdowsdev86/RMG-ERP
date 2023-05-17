@@ -907,6 +907,7 @@ methods: {
         if (this.fields.skills.length > 1) {
             this.fields.skills.splice(index, 1);
             this.calculateTotalAvgCycle();
+            this. total_machine();
         }
     },
     calculateAvgCycleTime(skill)
@@ -938,7 +939,8 @@ methods: {
             });
 
             if(this.fields.employee_type == false){
-            skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+            // skill.earn_point = resultArray[0]?resultArray[0].existing_operator_score:0;
+            skill.earn_point = resultArray[0]?resultArray[0].new_operator_score:0;
             }
             if(this.fields.employee_type == true)
             {
@@ -973,25 +975,17 @@ methods: {
                 {
                 this.fields.proposed_grade_id = null;
                 this.fields.proposed_increment = parseInt(this.fields.proposed_gross_salary) - parseInt(this.fields.present_salary);
-
                 this.fields.proposed_gross_salary =  res.data.salary;
-
                 this.fields.proposed_grade_id = this.gradeWiseDesgination[res.data.grade];
                 this.fields.grade = res.data.grade;
-
-        
                 } 
                 if(this.fields.employee_type==true)
                 {
                     this.fields.proposed_grade_id = null;
                     this.fields.new_employee_salary = res.data.salary;
-
                     this.fields.new_emp_designation_id = this.gradeWiseDesgination[res.data.grade];
                     this.fields.grade = res.data.grade;
-
                 }
-
-                
             }
 
             })
@@ -1235,6 +1229,16 @@ methods: {
     toggleCheckbox() {
         this.fields.employee_type = !this.fields.employee_type;
         this.proposedDesignations = this.attributes.hr_designation;
+
+        if(this.fields.employee_type==true)
+        {
+            this.employees = this.attributes.employees;
+        }
+        if(this.fields.employee_type==false)
+        {
+            this.employees = [];
+        }
+       
         this.calculateTotalAvgCycle();
         
     },

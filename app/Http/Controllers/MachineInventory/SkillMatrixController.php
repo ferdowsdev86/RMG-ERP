@@ -46,6 +46,19 @@ class SkillMatrixController extends Controller
     //      }
         
    //dd('succes');
+
+
+        $data['employees'] = DB::table('hr_worker_recruitment as h')
+                ->leftJoin('hr_section as s','h.worker_section_id','s.hr_section_id')
+                ->leftJoin('hr_subsection as b','h.worker_subsection_id','b.hr_subsec_id')
+                ->leftJoin('hr_designation as d','h.worker_designation_id','d.hr_designation_id')
+                ->leftJoin('hr_unit as u','h.worker_unit_id','u.hr_unit_id')
+                ->select('h.worker_id as associate_id','h.worker_name as as_name','h.worker_contact',DB::raw('CONCAT(h.worker_name," - ",h.worker_contact) as employee_name'),'h.worker_nid',
+                'd.hr_designation_name','s.hr_section_name','b.hr_subsec_name','u.hr_unit_short_name','h.worker_doj AS as_doj',
+                DB::raw('null as emp_adv_info_work_exp'),DB::raw('null as ben_current_salary'),DB::raw('null as hr_line_name'),'h.worker_unit_id as as_unit_id','h.worker_designation_id as as_designation_id','h.worker_contact as as_contact')
+                ->where('h.worker_doctor_acceptance',1)
+                ->whereIn('u.hr_unit_id', auth()->user()->unit_permissions())
+                ->get();
    
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();

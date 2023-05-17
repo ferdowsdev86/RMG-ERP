@@ -134,12 +134,12 @@
                                                             </a>
                                                             <div class="dropdown-menu">
 
-                                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    :href="`/commercial/cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    :href="`/commercial/oracle-cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a>
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                                </a> -->
+                                                                </a>
                                                                 <template v-if="parseInt(item.incentive_type) == 1">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewFormKaaOnePrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 1%</span>
@@ -219,14 +219,31 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <table class="table table-borderless">
+                                            <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
                                                         <td><b>Code: </b>{{ viewData.code }}</td>
+                                                        <td><b>Receive Amount BDT:</b>{{ viewData.rcv_amount_bdt }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>File No.: </b>{{ viewData.file_no }}</td>
+                                                        <td><b>Bank Submit Date:</b>{{ viewData.bs_dt }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Unit: </b>{{ viewData.unit_name }}</td>
-                                                        <td><b>Bank: </b>{{ viewData.bank_name }}</td>
-                                                        <td><b>Date: </b>{{ viewData.create_date }}</td>
+                                                        <td><b>Bank Certi. Rcv. Date:</b>{{ viewData.bcr_dt }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Bank: </b>{{ viewData.bank }}</td>
+                                                        <td><b>Bgmea Certi. Rcv. Date:</b>{{viewData.bgcr_dt}}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Buyer: </b>{{ viewData.b_shortname }}</td>
+                                                        <td><b>Audit Party Certi. Date:</b>{{ viewData.apc_dt }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Audit Credit Date:</b>{{ viewData.ac_dt }}</td>
+                                                        <td><b>Responsible Person:</b>{{ viewData.res_person }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -243,43 +260,63 @@
                                                         <div class="col-md-12 py-0">
                                                             <table class="table table-bordered">
                                                                 <tbody>
-                                                                <tr>
+                                                                    <tr>
+                                                                        <td class="text-center sticky-head">SL</td>
                                                                         <td class="text-center sticky-head">Invoice No.</td>
-                                                                        <td class="text-center sticky-head">Bank Submit Date</td>
                                                                         <td class="text-center sticky-head">Buyer</td>
+                                                                        <td class="text-center sticky-head">Bank</td>
                                                                         <td class="text-center sticky-head">Country</td>
-                                                                        <td class="text-center sticky-head">Port</td>
+                                                                        <td class="text-center sticky-head">Ex. Fty</td>
+                                                                        <td class="text-center sticky-head">Vsl Sail</td>
+                                                                        <td class="text-center sticky-head">RDT</td>
                                                                         <td class="text-center sticky-head">Rim Value</td>
+                                                                        <td class="text-center sticky-head">Fread Charge</td>
+                                                                        <td class="text-center sticky-head">Insurance Amount</td>
+                                                                        <td class="text-center sticky-head">Net FOB Value</td>
+                                                                        <td class="text-center sticky-head">Incentive Value</td>
                                                                     </tr>
 
                                                                     <tr v-show="viewData.invoices.length" v-for="(invoice, i) in viewData.invoices" :key="i">
                                                                         <td class="text-center">
-                                                                            {{ invoice.invoice_no }}
+                                                                            {{ i+1 }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.bank_sub_date }}
+                                                                            {{ invoice.invno }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.buyer_name }}
+                                                                            {{ invoice.byr }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.cnt_name }}
+                                                                            {{ invoice.bnk }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.port_name }}
+                                                                            {{ invoice.dest }}
+                                                                        </td>
+                                                                        <td class="text-center">{{ invoice.ex_fty }}</td>
+                                                                        <td class="text-center">{{ invoice.vsl_sail }}</td>
+                                                                        <td class="text-center">{{ invoice.rdt }}</td>
+                                                                        <td class="text-right">{{ invoice.rim_value }}</td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.actual_fread_amo }}
                                                                         </td>
                                                                         <td class="text-right">
-                                                                            {{ parseFloat(invoice.rim_value).toFixed(2) }}
+                                                                            {{ invoice.insurance_charge }}
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.net_fob_value }}
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.incentive_value }}
                                                                         </td>
 
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td class="text-right font-weight-bold" colspan="5">Total Rim Value</td>
-                                                                        <td class="text-right font-weight-bold">{{ parseFloat(viewData.total_rim_value).toFixed(2) }}</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="text-right font-weight-bold" colspan="5">Total Incentive Value</td>
-                                                                        <td class="text-right font-weight-bold">{{ parseFloat(viewData.total_incentive_value).toFixed(2) }}</td>
+                                                                    <tr class="sticky-footer" v-show="viewData.invoices.length > 0">
+                                                                        <td class="sticky-footer text-right font-weight-bold" colspan="8">Total</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_rim_value > 0 ? viewData.total_rim_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_fread_value > 0 ? viewData.total_fread_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_insurance_value > 0 ? viewData.total_insurance_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_net_fob_value > 0 ? viewData.total_net_fob_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_incentive_value > 0 ? viewData.total_incentive_value : '' }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -375,7 +412,13 @@ data() {
             { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
         ],
         tableData:[],
-        viewData:{},
+        viewData:{
+            total_rim_value:0,
+                total_fread_value:0,
+                total_insurance_value:0,
+                total_net_fob_value:0,
+                total_incentive_value:0,
+        },
         loader:false
     };
 },
@@ -470,6 +513,27 @@ methods: {
                 .get(`/commercial/oracle-cash-incentive/show/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
+                    let total_rim_value = 0;
+                    let total_fread_value = 0;
+                    let total_insurance_value = 0;
+                    let total_net_fob_value = 0;
+                    let total_incentive_value = 0;
+                    Object.values(this.viewData.invoices).forEach((item) => {
+                        total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
+                        let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
+                        let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+                        item.net_fob_value = ( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(actual_fread_amo + insurance_charge);
+                        item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.viewData.incentive_type)/100)).toFixed(2);
+                        total_fread_value += parseFloat(actual_fread_amo);
+                        total_insurance_value += parseFloat(insurance_charge);
+                        total_net_fob_value += parseFloat(item.net_fob_value);
+                        total_incentive_value += parseFloat(item.incentive_value);
+                    });
+                    this.viewData.total_rim_value = parseFloat(total_rim_value).toFixed(2);
+                    this.viewData.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+                    this.viewData.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+                    this.viewData.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+                    this.viewData.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
                     this.viewModal = true;
                     setTimeout(() => {
                         this.loader = false;

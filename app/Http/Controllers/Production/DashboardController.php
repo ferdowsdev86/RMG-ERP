@@ -342,7 +342,7 @@ class DashboardController extends Controller
 
                     $proPlan = isset($dailyProdSt[$q]['In'])?collect($dailyProdSt[$q]['In'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
                     $p->productionWeek[$wkey]['plan'] = $proPlan;
-                    $p->productionWeek[$wkey]['achive'] = isset($dailyProdSt[$q]['Out'])?collect($dailyProdSt[$q]['Out'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
+                    $p->productionWeek[$wkey]['achive'] = isset($dailyProdSt[$q]['Out'])?collect($dailyProdSt[$q]['Out'])->whereBetween('prod_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_qty'):0;
 
                     $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan)??0;
                     $p->productionWeek[$wkey]['divi'] = $proDivi;

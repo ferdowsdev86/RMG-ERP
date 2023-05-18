@@ -311641,6 +311641,19 @@ var render = function render() {
   }, [_vm._v("Daily Production List")]), _vm._v(" "), _c("li", {
     staticClass: "top-nav-btn"
   }, [_vm._m(1), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-warning",
+    attrs: {
+      href: "javascript:void(0)",
+      title: "Get table wise excel"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.exportExcelDailyReport("excel");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o mr-2"
+  }), _vm._v("Excel\n                ")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-success",
     attrs: {
       href: "javascript:void(0)",
@@ -311653,7 +311666,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file mr-2"
-  }), _vm._v("Report\n                ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v("Color Wise Report\n                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"

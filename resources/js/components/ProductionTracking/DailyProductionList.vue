@@ -15,14 +15,14 @@
                     <!-- <a href="javascript:void(0)" @click="exportExcelDailyReport('pdf')" class="btn btn-sm btn-secondary"
                        title="Get table wise PDF">
                         <i class="fa fa-file-pdf-o mr-2"></i>PDF
-                    </a>
+                    </a> -->
                     <a href="javascript:void(0)" @click="exportExcelDailyReport('excel')" class="btn btn-sm btn-warning"
                        title="Get table wise excel">
                         <i class="fa fa-file-excel-o mr-2"></i>Excel
-                    </a> -->
+                    </a>
                     <a href="javascript:void(0)" @click="goToReportPage()" class="btn btn-sm btn-success"
                        title="To get full Report">
-                        <i class="fa fa-file mr-2"></i>Report
+                        <i class="fa fa-file mr-2"></i>Color Wise Report
                     </a>
                 </li>
             </ul>

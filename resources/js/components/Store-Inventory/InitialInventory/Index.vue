@@ -269,26 +269,26 @@
                                             <div class="col-12">
                                                 <ul class="nav nav-pills mb-3 pl-0" id="pills-tab" role="tablist">
                                                     <li class="nav-item" role="presentation">
-                                                        <button class="nav-link active" id="pills-color-wise-tab"
+                                                        <button class="nav-link" :class="fields.pi_or_color_wise === 'color_wise' ? 'active' : ''" id="pills-color-wise-tab"
                                                             data-toggle="pill" data-target="#pills-color-wise" type="button"
                                                             role="tab" aria-controls="pills-color-wise" aria-selected="false"
                                                             @click="fields.pi_or_color_wise = 'color_wise'">Color Wise</button>
                                                     </li>
                                                     <li class="nav-item" role="presentation">
-                                                        <button class="nav-link" id="pills-pi-tab" data-toggle="pill"
+                                                        <button class="nav-link" :class="fields.pi_or_color_wise === 'pi_wise' ? 'active' : ''" id="pills-pi-tab" data-toggle="pill"
                                                             data-target="#pills-pi" type="button" role="tab"
                                                             aria-controls="pills-pi" aria-selected="true"
                                                             @click="fields.pi_or_color_wise = 'pi_wise'">PI Wise</button>
                                                     </li>
                                                     <li class="nav-item" role="presentation">
-                                                        <button class="nav-link" id="pills-package-tab" data-toggle="pill"
+                                                        <button class="nav-link" :class="fields.pi_or_color_wise === 'package' ? 'active' : ''" id="pills-package-tab" data-toggle="pill"
                                                             data-target="#pills-package" type="button" role="tab"
                                                             aria-controls="pills-pi" aria-selected="true"
                                                             @click="fields.pi_or_color_wise = 'package'">Package</button>
                                                     </li>
                                                 </ul>
                                                 <div class="tab-content" id="pills-tabContent">
-                                                    <div class="tab-pane fade show active" id="pills-color-wise" role="tabpanel"
+                                                    <div class="tab-pane fade" :class="fields.pi_or_color_wise === 'color_wise' ? 'show active' : ''" id="pills-color-wise" role="tabpanel"
                                                         aria-labelledby="pills-color-wise-tab">
                                                         <div class="w-100 table-responsive" style="max-height: 385px;">
                                                             <table class="table table-sm table-bordered table-hover"
@@ -368,7 +368,7 @@
                                                             </table>
                                                         </div>
                                                     </div>
-                                                    <div class="tab-pane fade" id="pills-pi" role="tabpanel"
+                                                    <div class="tab-pane fade" :class="fields.pi_or_color_wise === 'pi_wise' ? 'show active' : ''" id="pills-pi" role="tabpanel"
                                                         aria-labelledby="pills-pi-tab">
                                                         <div class="w-100 table-responsive" style="max-height: 385px;">
                                                             <table class="table table-sm table-bordered table-hover"
@@ -447,7 +447,7 @@
                                                             </table>
                                                         </div>
                                                     </div>
-                                                    <div class="tab-pane fade" id="pills-package" role="tabpanel"
+                                                    <div class="tab-pane fade" :class="fields.pi_or_color_wise === 'package' ? 'show active' : ''" id="pills-package" role="tabpanel"
                                                         aria-labelledby="pills-package-tab">
 
                                                         <div class="row mt-2" v-if="!package_color">
@@ -669,7 +669,7 @@
                                                                             <td class="text-center">{{ color.act_qty }}</td>
                                                                             <td class="text-center">{{ color.roll_qty }}</td>
                                                                         </tr>
-                                                                    </tbody>g
+                                                                    </tbody>
                                                                 </table>
                                                             </template>
                                                             <template v-else>
@@ -1349,17 +1349,17 @@ export default {
                         }
                         this.inputField.selected_index = this.options.responseData.indexOf(item);
                         if (item.mr_cat_id.split(',').includes('1')) {
-                            this.fields.pi_or_color_wise = 'color_wise';
-                            // if(parseInt(this.fields.gi_type) === 0)
-                            // {
 
-                            // }else if(parseInt(this.fields.gi_type) === 2)
-                            // {
-                            //     this.fields.pi_or_color_wise = 'package';
-                            //     this.package_color = false;
-                            // }else{
-                            //     this.fields.pi_or_color_wise = 'pi_wise';
-                            // }
+                            if(parseInt(this.fields.gi_type) !== 2 || this.packageTabDisabled === true)
+                            {
+                                this.fields.pi_or_color_wise = 'color_wise';
+                            }else if(parseInt(this.fields.gi_type) === 2 || this.packageTabDisabled === false)
+                            {
+                                this.fields.pi_or_color_wise = 'package';
+                                this.package_color = false;
+                            }else{
+                                this.fields.pi_or_color_wise = 'pi_wise';
+                            }
 
                             this.fab_dialog = true;
                         } else {
@@ -1372,7 +1372,9 @@ export default {
                 });
         },
         save() {
-            axios
+            if(this.fields.pi_or_color_wise !== 'package')
+            {
+                axios
                 .post("/store_inventory/initial_inventory", this.fields)
                 .then((response) => {
                     if (response.data.type === "success") {
@@ -1399,6 +1401,8 @@ export default {
                 .catch((err) => {
                     console.log(err);
                 });
+            }
+
         },
         saveRoll(type)
         {

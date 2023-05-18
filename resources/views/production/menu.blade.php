@@ -114,6 +114,13 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
          @endif
+          {{-- @if (auth()->user()->canany(['Color Wise Report']))
+            <li class="{{ $segment2 == 'sewing_wip_report' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/color_wise_report')}}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Color Wise Report</span>
+                </a>
+            </li>
+         @endif --}}
 
 
     </ul>

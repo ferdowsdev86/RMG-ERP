@@ -673,6 +673,7 @@ class EarnleavePaymentController extends Controller
     {
     	try {
     		$input = $request->all();
+    		$input['year'] = $request->el_year??$input['year'];
     		$input['unit_id'] = $input['unit'];
 		    $result = $this->getELReport($input);
 	        if(isset($input['export']) && $input['export'] == 'excel'){

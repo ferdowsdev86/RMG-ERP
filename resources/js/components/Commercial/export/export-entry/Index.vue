@@ -794,7 +794,7 @@
                                                             </thead>
                                                             <tbody>
                                                                 <template v-if="fields.po_list.length > 0">
-                                                                    <tr v-for="(po_list,i) in fields.po_list" :key="i">
+                                                                    <tr v-for="(po_list,i) in fields.po_list" :key="po_list.rand_code">
                                                                         <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
                                                                             {{
                                                                                 po_list.po_no
@@ -961,6 +961,12 @@
                                                                                 }}</small>
                                                                         </td>
                                                                         <td class="text-center">
+                                                                            <button v-if="parseInt(fields.buyer_id) === 68" type="button"
+                                                                                class="btn btn-xs btn-success text-white mr-1 mb-1"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Copy" @click="copyRow(po_list)">
+                                                                                <i class="fa fa-clone" aria-hidden="true"></i>
+                                                                            </button>
                                                                             <button v-if="
                                                                                     po_list.po_id
                                                                                 " type="button"
@@ -1599,7 +1605,7 @@
                         <div class="col-md-4 col-sm-4 p-0" >
                             <div class="form-group has-float-label">
                                 <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
-                                        (po) => po.po_id"  id="po_no" placeholder="Search PO No. ...">
+                                        (po) => po.rand_code"  id="po_no" placeholder="Search PO No. ...">
                                 </v-select>
                                 <label for="po_no">PO No.</label>
                             </div>
@@ -1643,7 +1649,7 @@
                                                 No Records Found
                                             </td>
                                         </tr>
-                                        <tr v-show="po_list.length" v-for="(po, i) in poList" :key="i">
+                                        <tr v-show="po_list.length" v-for="(po, i) in poList" :key="po.rand_code">
                                             <td class="text-center">
                                                 {{ i + 1 }}
                                             </td>
@@ -1681,8 +1687,8 @@
                                                 {{ po.total_export_qty }}
                                             </td> -->
                                             <td class="text-center">
-                                                <input type="checkbox" v-model="checkedPO" :value="po.po_id"
-                                                    name="po_no" :id="`po_no_${po.po_id}`" />
+                                                <input type="checkbox" v-model="checkedPO" :value="po.rand_code"
+                                                    name="po_no" :id="`po_no_${po.rand_code}`" />
                                             </td>
                                         </tr>
                                     </tbody>
@@ -2741,7 +2747,10 @@ export default {
                         if(this.po_id)
                         {
                             this.poListDataModal = false;
-                            this.checkedPO.push(this.po_id);
+                            let po_data = this.po_list.filter((po) => {
+                                return parseInt(po.po_id) == parseInt(this.po_id);
+                            })[0];
+                            this.checkedPO.push(po_data.rand_code);
                             this.confirmSelectedPo();
                         }
                     }else{
@@ -3169,6 +3178,17 @@ export default {
                 console.log(e);
             }
         },
+        copyRow(po)
+        {
+            const clone_po = JSON.parse(JSON.stringify(po));
+            console.log(po.rand_code);
+            const rand_code = po.rand_code+this.fields.po_list.length;
+            clone_po.rand_code = rand_code;
+            this.fields.po_list.push(clone_po);
+            this.po_list.push(clone_po);
+            this.checkedPO.push(clone_po.rand_code);
+            console.log(rand_code);
+        },
         editRow(po, index) {
             this.editRowData = {};
             this.editRowData = po;
@@ -3219,7 +3239,7 @@ export default {
         },
         removeRow(index) {
             const checked_po_array_index = this.checkedPO.indexOf(
-                this.fields.po_list[index].po_id
+                this.fields.po_list[index].rand_code
             );
             if (checked_po_array_index > -1) {
                 // only splice array when item is found
@@ -3274,7 +3294,7 @@ export default {
                 this.fields.po_list = [];
                 Object.values(this.checkedPO).forEach((item) => {
                     let po_data = this.po_list.filter((po) => {
-                        return parseInt(po.po_id) == parseInt(item);
+                        return po.rand_code == item;
                     })[0];
                     this.fields.po_list.push(po_data);
                 });

@@ -443,8 +443,9 @@ class ChalanController extends Controller
 
         $shipModes = SetupShippingMode::query()->get(['shipping_mode_name', 'id']);
         $suppliers = Supplier::query()->get(['sup_name', 'sup_id']);
+        $permission['packing_entry'] = auth()->user()->can('Commercial Packing Entry');
 
-        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers'));
+        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers', 'permission'));
     }
 
     public function consignmentListExportCSV()

@@ -13,16 +13,18 @@ use Maatwebsite\Excel\Events\AfterSheet;
 class DailyProductionReportExcel implements FromView, WithHeadingRow,ShouldAutoSize
 {
     use Exportable;
-    public function __construct($dailyProductionReportData)
+    public function __construct($dailyProductionReportData,$buyer)
     {
         $this->data = $dailyProductionReportData;
+        $this->buyer= $buyer;
     }
 
     public function view(): View
     {
         $dailyProductionReportData = $this->data;
+        $buyer = $this->buyer;
 
-        return view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData'));
+        return view('production_tracking.report.daily-production-report-content', compact('dailyProductionReportData','buyer'));
 
     }
 

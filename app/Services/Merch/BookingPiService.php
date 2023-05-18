@@ -1924,4 +1924,54 @@ class BookingPiService
                 return $ps;
             })->sortBy('size_name')->values();
     }
+
+    /*
+        --Booking PI Service New One
+    */
+    public function piInfoById($id)
+    {
+        $buyer = buyer_by_id();
+        $supplier = supplier_by_id();
+        $data['item'] = item_by_id();
+        $data['color'] = material_color_by_id();
+        $data['article'] = article_by_id();
+        $data['season'] = season_by_id();
+        $data['getSize'] = size_by_id();
+        $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id']);
+        $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]['b_name']??'';
+        $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]['sup_name']??'';
+        $data['pi'] = $getPi;
+        $data['getPiDetails'] = $this->piDetailsByPiId($id);
+        return $data;
+    }
+
+    public function piDetailsByPiId($piId)
+    {
+        // setup
+        /*$supplier = supplier_by_id();
+        $item = item_by_id();
+        $color = material_color_by_id();
+        $article = article_by_id();
+        $season = season_by_id();
+        $getSize = size_by_id();*/
+        // data
+        $details = $this->bookingPiRepository->getPiDetailsByPiId($piId);
+        // check zipper exists
+        $zipperItem = collect($details)->where('mr_cat_item_id', 26);        
+        // $getItemIds = array_unique(array_column($accItems->toArray(), 'mr_cat_item_id'));
+        $zipperDetails = count($zipperItem) > 0?$this->bookingPiRepository->getZipperDetailsByPiId($piId):[];
+        $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
+        $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
+        $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup){
+            if($q->mr_cat_item_id == 26){
+                $q->size_details = $zipperDetailsGroup[$q->id]??[];
+            }else{
+                $q->size_details = $sizeDetailsGroup[$q->id]??[];
+            }
+            unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
+            return $q;
+        });
+        return $itemDetail;
+    }
 }

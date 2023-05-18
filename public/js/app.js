@@ -86787,6 +86787,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       imageData: [],
+      btnLoader: false,
       dialog: false,
       printDialog: false,
       selectedItem: null,
@@ -87040,6 +87041,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         if (this.inputField.challan_no.trim().length == 0) {
           $.notify("Challan No is required!", "error");
         } else {
+          this.btnLoader = true;
           this.inputField.images = this.imageData;
           axios.put(this.url + "/store_inventory/gate_in/" + this.selectedItem.id, this.inputField).then(function (response) {
             // console.log(response.data);
@@ -87054,6 +87056,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               });
               self.modalClose();
             }
+            this.btnLoader = false;
           });
         }
       } catch (e) {
@@ -329155,7 +329158,11 @@ var render = function render() {
     on: {
       click: _vm.store_receive_qty
     }
-  }, [_vm._v("\n                                Done\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
+  }, [_vm.btnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-floppy-o"
+  }), _vm._v(" Done\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
     staticClass: "slippart",
     staticStyle: {
       display: "none"

@@ -30,7 +30,6 @@ class BTBController extends Controller
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->whereNull('btb.deleted_at')
-        ->where('btb.lc_number','BBCDAK334427')
         ->orderByDesc('btb.id')
         ->get())->map(function($q){
             $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$q->mr_cat_id))->pluck('mcat_name');

@@ -2792,6 +2792,7 @@ class InitialInventoryController extends Controller
                                             $po->inv_qty += $roll->inv_yds;
 
                                             $po_data[] = [
+                                                'gate_in_id'=> $inputs->id,
                                                 'po_id' => $po->po_id,
                                                 'st_inspection_fabric_id' => $roll->id,
                                                 'po_qty' => $po->qty,
@@ -2806,6 +2807,7 @@ class InitialInventoryController extends Controller
                                         $po->inv_qty += $roll->inv_yds;
 
                                         $po_data[] = [
+                                            'gate_in_id'=> $inputs->id,
                                             'po_id' => $po->po_id,
                                             'st_inspection_fabric_id' => $roll->id,
                                             'po_qty' => $po->qty,

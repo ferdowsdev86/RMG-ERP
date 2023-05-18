@@ -36624,6 +36624,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       data: null,
+      loader: false,
       package_color: false,
       btnLoader: false,
       draftBtnLoader: false,
@@ -36695,12 +36696,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context.prev = _context.next) {
               case 0:
-                _context.next = 2;
+                _this.loader = true;
+                _context.next = 3;
                 return axios.get("/commercial/import/local_chalan/packing/create", {
                   params: {
                     import_id: _this.data.id
                   }
                 }).then(function (response) {
+                  _this.loader = false;
+
                   if (response.data.type === "success") {
                     _this.fields = response.data;
                     _this.data_colors = Object.values(response.data.colors);
@@ -36718,7 +36722,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   }
                 });
 
-              case 2:
+              case 3:
               case "end":
                 return _context.stop();
             }
@@ -36920,7 +36924,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -37027,6 +37031,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
           if (response.data.type === "success") {
             _this5.saveRollModal = false;
+
+            _this5.get_packing_data();
 
             _this5.package_roll_list();
 
@@ -195577,12 +195583,14 @@ var render = function render() {
     staticClass: "panel p-0"
   }, [_c("div", {
     staticClass: "panel-body p-0"
-  }, [_c("div", {
+  }, [_vm.loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(0)]) : _c("div", {
     staticClass: "container-fluid"
   }, [!_vm.package_color ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-11 px-0 sticky-top1"
+    staticClass: "col-md-11 px-0 pb-0 sticky-top1"
   }, [_c("ul", {
     staticClass: "nav nav-pills mb-2 mt-2 px-0",
     attrs: {
@@ -195645,7 +195653,7 @@ var render = function render() {
       staticClass: "fa fa-close"
     })]) : _vm._e()]);
   }), 0)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-1 text-right sticky-top1"
+    staticClass: "col-md-1 text-right sticky-top1 px-0 pb-0"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm mt-3",
     attrs: {
@@ -195657,7 +195665,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-plus-circle"
-  })])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "tabbable"
@@ -195674,7 +195682,10 @@ var render = function render() {
     }, [_c("div", {
       staticClass: "panel-body p-0"
     }, [_c("div", {
-      staticClass: "row sticky-top2"
+      staticClass: "row sticky-top2",
+      staticStyle: {
+        "padding-top": "10px"
+      }
     }, [_c("div", {
       staticClass: "col-md-4 col-sm-4 px-1 py-0 pb-3"
     }, [_c("div", {
@@ -195768,16 +195779,12 @@ var render = function render() {
       staticClass: "row"
     }, [_c("table", {
       staticClass: "table table-bordered table-sm table-hovered"
-    }, [_vm._m(0, true), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
-      var _roll$roll_no;
-
+    }, [_vm._m(1, true), _vm._v(" "), _c("tbody", _vm._l(color.rolls, function (roll, i) {
       return _c("tr", {
         key: color.clr_name + "_" + i
       }, [_c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                                                " + _vm._s(i + 1) + "\n                                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                                " + _vm._s((_roll$roll_no = roll.roll_no) !== null && _roll$roll_no !== void 0 ? _roll$roll_no : "") + "\n                                                                            ")]), _vm._v(" "), _c("td", {
         "class": roll.cutable_width ? "table-warning" : "table-danger"
       }, [_c("input", {
         directives: [{
@@ -196022,24 +196029,7 @@ var render = function render() {
             return _vm.$forceUpdate();
           }
         }
-      })]), _vm._v(" "), roll.roll_no ? _c("td", {
-        staticClass: "text-center",
-        on: {
-          click: function click($event) {
-            return _vm.printSlip(roll.roll_no);
-          }
-        }
-      }, [_c("barcode", {
-        attrs: {
-          value: roll.roll_no,
-          tag: "svg",
-          options: {
-            height: 25,
-            width: 0.8,
-            displayValue: false
-          }
-        }
-      })], 1) : _c("td"), _vm._v(" "), _c("td", {
+      })]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "center"
         }
@@ -196061,7 +196051,7 @@ var render = function render() {
     staticClass: "row mt-2"
   }, [_vm.packageTabDisabled ? [_c("table", {
     staticClass: "table table-sm table-bordered"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", _vm._l(_vm.package_data, function (color, i) {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.package_data, function (color, i) {
     return _c("tr", {
       key: i
     }, [_c("td", {
@@ -196075,7 +196065,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(color.roll_qty))])]);
   }), 0)])] : [_c("table", {
     staticClass: "table table-sm table-bordered"
-  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.colors, function (color, i) {
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.colors, function (color, i) {
     return _vm._l(color.colors, function (roll_color, j) {
       return _c("tr", {
         key: i + "_" + j
@@ -196222,8 +196212,8 @@ var render = function render() {
     attrs: {
       "for": "total_inv_yds"
     }
-  }, [_vm._v("Total Qty")])])]) : _vm._e(), _vm._v(" "), _c("a", {
-    staticClass: "prev_btn btn btn-danger btn-sm",
+  }, [_vm._v("Total Qty")])])]) : _vm._e(), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger btn-sm mr-2",
     attrs: {
       "data-toggle": "tooltip",
       "data-dismiss": "modal"
@@ -196236,10 +196226,7 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "las la-times"
   }), _vm._v(" Close\n                ")]), _vm._v(" "), !_vm.packageTabDisabled ? [!_vm.package_color ? _c("button", {
-    staticClass: "btb btn-sm btn-success",
-    staticStyle: {
-      "margin-right": "10px"
-    },
+    staticClass: "btb btn-sm btn-success mr-2",
     on: {
       click: function click($event) {
         return _vm.saveRoll(2);
@@ -196358,6 +196345,49 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body pt-5"
+  }, [_c("div", {
+    staticClass: "pageload report-section-fixed"
+  }, [_c("div", {
+    staticClass: "animationLoading"
+  }, [_c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  })])])])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("thead", [_c("tr", {
     staticClass: "sticky-top3"
   }, [_c("th", {
@@ -196370,58 +196400,30 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("\n                                                                                Sl NO\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Factory Roll No.\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                                                Cutable Witdh\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                                                Supplier Width\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                                                Supplier Roll No.\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                                                Supplier Length (Yds./Mtr.)\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "200px"
-    },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("\n                                                                                Lot No.\n                                                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                                                                Barcode\n                                                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
@@ -385919,7 +385921,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-d146de9e] {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1[data-v-d146de9e] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2[data-v-d146de9e] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 75px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3[data-v-d146de9e] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 150px;\r\n    z-index: 1;\n}\n.sticky-top4[data-v-d146de9e] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\r\n", ""]);
+exports.push([module.i, "\n.add-more-icon[data-v-d146de9e] {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.sticky-top1[data-v-d146de9e] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 55px;\n    z-index: 4;\n    background: white;\n}\n.sticky-top2[data-v-d146de9e] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 127px;\n    z-index: 3;\n    background: white;\n}\n.sticky-top3[data-v-d146de9e] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 200px;\n    z-index: 1;\n}\n.sticky-top4[data-v-d146de9e] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    left: 0;\n    background: white;\n    width: 100%;\n    z-index: 2;\n}\n.modal-header[data-v-d146de9e] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-d146de9e] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-d146de9e] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-d146de9e] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n", ""]);
 
 // exports
 

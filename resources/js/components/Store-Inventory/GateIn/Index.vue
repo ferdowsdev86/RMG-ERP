@@ -390,7 +390,7 @@
                                     @click="store_receive_qty"
                                     style="color: white"
                                 >
-                                    Done
+                                <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o"></i> Done
                                 </v-btn>
                             </v-card-actions>
                         </v-card>
@@ -413,6 +413,7 @@ export default {
     data() {
         return {
             imageData:[],
+            btnLoader:false,
             dialog: false,
             printDialog: false,
             selectedItem: null,
@@ -664,9 +665,11 @@ export default {
                 if (this.inputField.challan_no.trim().length == 0) {
                     $.notify("Challan No is required!", "error");
                 } else {
+                    this.btnLoader = true;
                     this.inputField.images = this.imageData;
                     axios.put(this.url+"/store_inventory/gate_in/" + this.selectedItem.id, this.inputField)
                         .then(function (response) {
+                            
                             // console.log(response.data);
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type === "success") {
@@ -682,6 +685,7 @@ export default {
                                 );
                                 self.modalClose();
                             }
+                            this.btnLoader = false;
                         });
                 }
             } catch (e) {

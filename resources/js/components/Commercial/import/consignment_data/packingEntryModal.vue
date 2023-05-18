@@ -19,10 +19,30 @@
                         <form>
                             <div class="panel p-0">
                                 <div class="panel-body p-0">
-                                    <div class="container-fluid">
+                                    <div class="row" v-if="loader">
+                                        <div class="col">
+                                            <div class="panel">
+                                                <div class="panel-body pt-5">
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
+                                                            </div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
+                                                            <div id="six"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="container-fluid" v-else>
 
                                         <div class="row" v-if="!package_color">
-                                            <div class="col-md-11 px-0 sticky-top1">
+                                            <div class="col-md-11 px-0 pb-0 sticky-top1">
                                                 <ul class="nav nav-pills mb-2 mt-2 px-0" id="pills-tab" role="tablist">
                                                     <li v-for="(color, k) in colors" :key="k" class="nav-item"
                                                         style="position:relative;margin-right: 20px;margin-bottom:10px;">
@@ -44,19 +64,19 @@
                                                     </li>
                                                 </ul>
                                             </div>
-                                            <div class="col-md-1 text-right sticky-top1">
+                                            <div class="col-md-1 text-right sticky-top1 px-0 pb-0">
                                                 <button type="button" class="btn btn-success btn-sm mt-3"
                                                     @click="addMoreColor" title="Add More Amend"><i
                                                         class="fa fa-plus-circle"></i></button>
                                             </div>
-                                            <hr />
+
                                             <div class="col-md-12">
                                                 <div class="tabbable">
                                                     <div class="tab-content no-border">
                                                         <div v-for="(color, k) in colors" :key="k" :id="'tab_' + k"
                                                             class="tab-pane" :class="k === color_index ? ' in active' : ''">
                                                             <div class="panel-body p-0">
-                                                                <div class="row sticky-top2">
+                                                                <div class="row sticky-top2" style="padding-top:10px;">
                                                                     <div class="col-md-4 col-sm-4 px-1 py-0 pb-3">
                                                                         <div
                                                                             class="form-group has-required has-float-label">
@@ -101,42 +121,37 @@
                                                                                     style="width:20px;">
                                                                                     Sl&nbsp;NO
                                                                                 </th>
-                                                                                <th scope="col"
+                                                                                <!-- <th scope="col"
                                                                                     class="text-center bg-primary"
                                                                                     style="width:200px;">
                                                                                     Factory Roll No.
-                                                                                </th>
+                                                                                </th> -->
 
                                                                                 <th scope="col"
-                                                                                    class="text-center bg-primary"
-                                                                                    style="width:200px;">
+                                                                                    class="text-center bg-primary">
                                                                                     Cutable Witdh
                                                                                 </th>
 
                                                                                 <th scope="col"
-                                                                                    class="text-center bg-primary"
-                                                                                    style="width:200px;">
+                                                                                    class="text-center bg-primary">
                                                                                     Supplier Width
                                                                                 </th>
                                                                                 <th scope="col"
-                                                                                    class="text-center bg-primary"
-                                                                                    style="width:200px;">
+                                                                                    class="text-center bg-primary">
                                                                                     Supplier Roll No.
                                                                                 </th>
                                                                                 <th scope="col"
-                                                                                    class="text-center bg-primary"
-                                                                                    style="width:200px;">
+                                                                                    class="text-center bg-primary">
                                                                                     Supplier Length (Yds./Mtr.)
                                                                                 </th>
                                                                                 <th scope="col"
-                                                                                    class="text-center bg-primary"
-                                                                                    style="width:200px;">
+                                                                                    class="text-center bg-primary">
                                                                                     Lot No.
                                                                                 </th>
-                                                                                <th scope="col"
+                                                                                <!-- <th scope="col"
                                                                                     class="text-center bg-primary">
                                                                                     Barcode
-                                                                                </th>
+                                                                                </th> -->
                                                                                 <th scope="col"
                                                                                     class="text-center bg-primary">
                                                                                     <i class="ace-icon fa fa-trash"> </i>
@@ -149,9 +164,9 @@
                                                                                 <td class="text-center">
                                                                                     {{ i + 1 }}
                                                                                 </td>
-                                                                                <td class="text-center">
+                                                                                <!-- <td class="text-center">
                                                                                     {{ roll.roll_no ?? '' }}
-                                                                                </td>
+                                                                                </td> -->
                                                                                 <td
                                                                                     :class="roll.cutable_width ? 'table-warning' : 'table-danger'">
                                                                                     <input type="text"
@@ -219,14 +234,14 @@
                                                                                         @keydown.right="focusRight($event, roll, 5)"
                                                                                         @keydown.left="focusLeft($event, roll, 5)">
                                                                                 </td>
-                                                                                <td v-if="roll.roll_no"
+                                                                                <!-- <td v-if="roll.roll_no"
                                                                                     @click="printSlip(roll.roll_no)"
                                                                                     class="text-center">
                                                                                     <barcode :value="roll.roll_no" tag="svg"
                                                                                         :options="{ height: 25, width: 0.8, displayValue: false, }">
                                                                                     </barcode>
                                                                                 </td>
-                                                                                <td v-else></td>
+                                                                                <td v-else></td> -->
 
                                                                                 <td style="text-align: center;">
                                                                                     <a type="button"
@@ -362,11 +377,11 @@
                             <label for="total_inv_yds">Total Qty</label>
                         </div>
                     </div>
-                    <a class="prev_btn btn btn-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"
+                    <button class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal"
                         @click="$emit('hideModal')"><i class="las la-times"></i> Close
-                    </a>
+                    </button>
                     <template v-if="!packageTabDisabled">
-                        <button class="btb btn-sm btn-success" v-if="!package_color" style="margin-right:10px;" @click="saveRoll(2)">
+                        <button class="btb btn-sm btn-success mr-2" v-if="!package_color" @click="saveRoll(2)">
                             <i v-if="draftBtnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else
                                 class="fa fa-floppy-o" aria-hidden="true"></i> Save As Draft
                         </button>
@@ -378,7 +393,7 @@
                             {{ package_color === false ? 'Next' : 'Save' }}
                         </button>
                     </template>
-                    
+
                 </div>
             </div>
         </div>
@@ -428,6 +443,7 @@ export default {
     data() {
         return {
             data: null,
+            loader:false,
             package_color: false,
             btnLoader: false,
             draftBtnLoader: false,
@@ -496,6 +512,7 @@ export default {
     },
     methods: {
         async get_packing_data() {
+            this.loader = true;
             await axios
                 .get(
                     "/commercial/import/local_chalan/packing/create",
@@ -506,6 +523,7 @@ export default {
                     }
                 )
                 .then((response) => {
+                    this.loader = false;
                     if (response.data.type === "success") {
                         this.fields = response.data;
                         this.data_colors = Object.values(response.data.colors);
@@ -518,7 +536,7 @@ export default {
                         }else{
                             this.package_roll_list();
                         }
-                        
+
 
                     } else {
                         this.fields = {};
@@ -798,6 +816,7 @@ export default {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
                             this.saveRollModal = false;
+                            this.get_packing_data();
                             this.package_roll_list();
                             this.package_color = true;
                         }
@@ -849,7 +868,7 @@ export default {
 .sticky-top1 {
     position: -webkit-sticky;
     position: sticky;
-    top: 0;
+    top: 55px;
     z-index: 4;
     background: white;
 }
@@ -857,7 +876,7 @@ export default {
 .sticky-top2 {
     position: -webkit-sticky;
     position: sticky;
-    top: 75px;
+    top: 127px;
     z-index: 3;
     background: white;
 }
@@ -865,7 +884,7 @@ export default {
 .sticky-top3 {
     position: -webkit-sticky;
     position: sticky;
-    top: 150px;
+    top: 200px;
     z-index: 1;
 }
 
@@ -876,5 +895,41 @@ export default {
     background: white;
     width: 100%;
     z-index: 2;
+}
+
+.modal-header {
+    position: sticky;
+    top: 0;
+    background-color: inherit;
+    z-index: 1055;
+}
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+.modal-footer {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    background-color: inherit;
+    z-index: 1055;
+    background: #fff;
+    z-index: 99999;
+}
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
 }
 </style>

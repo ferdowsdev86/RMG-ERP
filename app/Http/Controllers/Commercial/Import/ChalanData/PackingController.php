@@ -132,7 +132,7 @@ class PackingController extends Controller
                 }
             }
             $data['item_color_article_data'] = collect($item_color_article_data);
-   
+
             $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
             $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
             $data['package_data'] = $gate_in_details;
@@ -144,7 +144,6 @@ class PackingController extends Controller
         return response()->json($data);
     }
 
-
     public function store(Request $request)
     {
         $data['type'] = 'error';
@@ -152,7 +151,7 @@ class PackingController extends Controller
         try {
             // dd(json_decode($request->inputs));
             $inputs = json_decode($request->inputs);
-    
+
             $colors = json_decode($request->colors);
 
             $inspection  = StInspectionMaster::where('import_master_id',$inputs->import_master_id)->first();
@@ -172,7 +171,7 @@ class PackingController extends Controller
                         ->where('unit_price', $clr->price)
                         ->sortBy('pi_date')
                         ->values()->all();
-                  
+
                     foreach ($color->rolls as $roll) {
                         if ($clr_qty >= $roll->inv_yds) {
 
@@ -212,7 +211,7 @@ class PackingController extends Controller
                         'price' => $clr->price,
                         'created_at' => date('Y-m-d H:i:s')
                     ];
-                    
+
                     $pi_roll_id = [];
                     foreach ($clr_pi_data as $pkey => $pi) {
                         $pi->inv_qty = 0;
@@ -299,6 +298,7 @@ class PackingController extends Controller
                                             $po->inv_qty += $roll->inv_yds;
 
                                             $po_data[] = [
+                                                'import_master_id' => $inputs->import_master_id,
                                                 'po_id' => $po->po_id,
                                                 'st_inspection_fabric_id' => $roll->id,
                                                 'po_qty' => $po->qty,
@@ -313,6 +313,7 @@ class PackingController extends Controller
                                         $po->inv_qty += $roll->inv_yds;
 
                                         $po_data[] = [
+                                            'import_master_id' => $inputs->import_master_id,
                                             'po_id' => $po->po_id,
                                             'st_inspection_fabric_id' => $roll->id,
                                             'po_qty' => $po->qty,
@@ -327,7 +328,7 @@ class PackingController extends Controller
                     }
                 }
             }
-
+            // dd($po_data);
             if (count($po_data) > 0) {
                 DB::table('mbmcomm.po_roll')->insert($po_data);
             }

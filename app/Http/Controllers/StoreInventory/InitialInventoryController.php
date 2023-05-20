@@ -914,7 +914,8 @@ class InitialInventoryController extends Controller
                         'inv_point',
                         'inv_weight',
                         'inv_net_weight',
-                        'cutable_witdh'
+                        'cutable_witdh',
+                        'barcode_status',
                     )
                     ->get();
                 // dd($inspection_master,$color,$articles,$inspection_roll);
@@ -961,7 +962,8 @@ class InitialInventoryController extends Controller
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',
-                                    'cutable_witdh' => $q->cutable_witdh
+                                    'cutable_witdh' => $q->cutable_witdh,
+                                    'barcode_status' => 0,
                                 ];
                             }
                         }
@@ -1002,7 +1004,8 @@ class InitialInventoryController extends Controller
                                 'inv_point' => '',
                                 'inv_weight' => '',
                                 'inv_net_weight' => '',
-                                'cutable_witdh' => $q->cutable_witdh
+                                'cutable_witdh' => $q->cutable_witdh,
+                                'barcode_status' => 0,
                             ];
                         }
                         $color->active = false;
@@ -1032,7 +1035,8 @@ class InitialInventoryController extends Controller
                         'inv_point',
                         'inv_weight',
                         'inv_net_weight',
-                        'cutable_witdh'
+                        'cutable_witdh',
+                        'barcode_status',
                     )
                     ->get();
                 if (!$inspection_roll->isEmpty()) {
@@ -1046,7 +1050,7 @@ class InitialInventoryController extends Controller
                             $item->cutable_witdh = $q[0]->cutable_witdh;
                             return $item;
                         });
-
+                        
                         if (count($color->rolls) != (int) collect($q)->sum('roll_qty')) {
                             $remaining_roll = (int) collect($q)->sum('roll_qty') - count($color->rolls);
                             $rolls = [];
@@ -1066,7 +1070,8 @@ class InitialInventoryController extends Controller
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',
-                                    'cutable_witdh' => $q[0]->cutable_witdh
+                                    'cutable_witdh' => $q[0]->cutable_witdh,
+                                    'barcode_status' => 0,
                                 ];
                             }
                         }
@@ -1095,7 +1100,8 @@ class InitialInventoryController extends Controller
                                 'inv_point' => '',
                                 'inv_weight' => '',
                                 'inv_net_weight' => '',
-                                'cutable_witdh' => $q[0]->cutable_witdh
+                                'cutable_witdh' => $q[0]->cutable_witdh,
+                                'barcode_status' => 0,
                             ];
                         }
                         $color->active = false;
@@ -1581,6 +1587,7 @@ class InitialInventoryController extends Controller
                             'order_id' => $ordId,
                             'po_id' => $poId,
                             'cutable_witdh' => $roll['cutable_witdh'],
+                            'barcode_status' => $roll['barcode_status']??0,
                             'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id',$roll['clr_id'])->where('art_id',$color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id',$roll['clr_id'])->whereNull('art_id')->first()->id ,
                         ]);
                     } else {
@@ -1597,7 +1604,8 @@ class InitialInventoryController extends Controller
                             'stl_id' => $stlId,
                             'order_id' => $ordId,
                             'po_id' => $poId,
-                            'cutable_witdh' => $roll['cutable_witdh']
+                            'cutable_witdh' => $roll['cutable_witdh'],
+                            'barcode_status' => $roll['barcode_status']??0,
                         ];
                     }
 

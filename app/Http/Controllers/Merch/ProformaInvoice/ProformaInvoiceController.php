@@ -342,7 +342,7 @@ class ProformaInvoiceController extends Controller
                 if ($data->status != 1) {
                     $piEditFlag = 0;
                     if($data->block_status == 1){
-                        if($data->approval != 2){
+                        if($data->approval != 2 || $data->status == 2){
                             $piEditFlag = 1;
                         }
                     }
@@ -365,6 +365,11 @@ class ProformaInvoiceController extends Controller
                         $piEDisble .
                         '><i class="fa fa-edit icon-action"></i> PI Edit</a>';
                 }
+                // if ($data->mr_supplier_sup_id == 736 && $data->status == 1) {
+                //     $urlPi = url("merch/pi-copy/$data->id");
+                    
+                //     $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI Copy</a>';
+                // }
                 if (
                     !empty($sc_id) && $view_sales_contract
                 ) {

@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Exports\StoreInventory\GateInExport;
+use DB;
+use Image;
+use Validator;
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\StoreInventory\GateInDataTableCollection;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\StoreInventory\GateIn;
 use App\Services\Common\CommonService;
-use Barryvdh\DomPDF\Facade\Pdf;
-use DB;
-use Illuminate\Http\Request;
-use Image;
-use Maatwebsite\Excel\Facades\Excel;
-use Validator;
+use App\Models\Commercial\ImportMaster;
+use App\Exports\StoreInventory\GateInExport;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\InspectionFabric;
+use App\Models\StoreInventory\InspectionMaster;
+use App\Models\StoreInventory\InspectionFabricSummary;
+use App\Http\Resources\StoreInventory\GateInDataTableCollection;
 
 class GateInController extends Controller
 {
@@ -70,7 +75,7 @@ class GateInController extends Controller
 
         });*/
 
-//        return view('store_inventory/gate_in', compact('data'));
+        //        return view('store_inventory/gate_in', compact('data'));
         return view('store_inventory/gate_in');
     }
 
@@ -88,11 +93,21 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
             // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-//            ->orderByDesc('a.id')
-            ->when($request->filled('search'), function ($q) use ($request){
-                $q->where(function ($q) use ($request){
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
+            //            ->orderByDesc('a.id')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($q) use ($request) {
                     $q->where('b.lc_number', 'like', "%{$request->search}%")
                         ->orWhere('d.port_name', 'like', "%{$request->search}%")
                         ->orWhere('e.shipping_mode_name', 'like', "%{$request->search}%")
@@ -108,7 +123,7 @@ class GateInController extends Controller
                         ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
                 });
             })
-            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request){
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
                 $q->orderBy($request->orderBy, $request->orderDir);
             })
             ->get();
@@ -119,11 +134,11 @@ class GateInController extends Controller
 
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
-            if ($q->lc_status == 'Local') {
-                $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
-                $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
-            }
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
+            // if ($q->lc_status == 'Local') {
+            //     $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
+            //     $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
+            // }
             $q->challan_no = null;
             $q->gate_in_code = null;
             $q->gate_in_id = null;
@@ -134,7 +149,6 @@ class GateInController extends Controller
                 $q->gate_in_id = $gi->id ?? null;
             }
             return $q;
-
         });
 
         $data = collect($data)->paginate($request->per_page);
@@ -160,11 +174,21 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
             // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-//            ->orderByDesc('a.id')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
+            //            ->orderByDesc('a.id')
+            ->when($filter->search, function ($q) use ($filter) {
+                $q->where(function ($q) use ($filter) {
                     $q->where('b.lc_number', 'like', "%{$filter->search}%")
                         ->orWhere('d.port_name', 'like', "%{$filter->search}%")
                         ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
@@ -180,7 +204,7 @@ class GateInController extends Controller
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
             ->get();
@@ -191,7 +215,7 @@ class GateInController extends Controller
 
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
             if ($q->lc_status == 'Local') {
                 $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
                 $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
@@ -206,7 +230,6 @@ class GateInController extends Controller
                 $q->gate_in_id = $gi->id ?? null;
             }
             return $q;
-
         });
 
         return Excel::download(new GateInExport($data, $columns), 'Gate-in-list.csv');
@@ -230,11 +253,21 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
             // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-//            ->orderByDesc('a.id')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
+            //            ->orderByDesc('a.id')
+            ->when($filter->search, function ($q) use ($filter) {
+                $q->where(function ($q) use ($filter) {
                     $q->where('b.lc_number', 'like', "%{$filter->search}%")
                         ->orWhere('d.port_name', 'like', "%{$filter->search}%")
                         ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
@@ -250,7 +283,7 @@ class GateInController extends Controller
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
             ->get();
@@ -261,7 +294,7 @@ class GateInController extends Controller
 
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
             if ($q->lc_status == 'Local') {
                 $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
                 $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
@@ -276,7 +309,6 @@ class GateInController extends Controller
                 $q->gate_in_id = $gi->id ?? null;
             }
             return $q;
-
         });
 
         return Excel::download(new GateInExport($data, $columns), 'Gate-in-list.xlsx');
@@ -300,11 +332,21 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
             // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-//            ->orderByDesc('a.id')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
+            //            ->orderByDesc('a.id')
+            ->when($filter->search, function ($q) use ($filter) {
+                $q->where(function ($q) use ($filter) {
                     $q->where('b.lc_number', 'like', "%{$filter->search}%")
                         ->orWhere('d.port_name', 'like', "%{$filter->search}%")
                         ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
@@ -320,7 +362,7 @@ class GateInController extends Controller
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
             ->get();
@@ -331,7 +373,7 @@ class GateInController extends Controller
 
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
             if ($q->lc_status == 'Local') {
                 $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
                 $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
@@ -346,7 +388,6 @@ class GateInController extends Controller
                 $q->gate_in_id = $gi->id ?? null;
             }
             return $q;
-
         });
 
         $pdf = Pdf::loadView('store_inventory.gateIn.pdf', compact('data', 'columns'))
@@ -373,11 +414,21 @@ class GateInController extends Controller
             ->where('a.delivery', '<>', null)
             ->where('a.store_receive_status', '<>', 1)
             // ->orderBy('gi.id', 'DESC')
-            ->select('a.*', 'b.lc_number','b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name',
-                'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
-//            ->orderByDesc('a.id')
-            ->when($filter->search, function ($q) use ($filter){
-                $q->where(function ($q) use ($filter){
+            ->select(
+                'a.*',
+                'b.lc_number',
+                'b.lc_status',
+                'c.cnt_name',
+                'd.port_name',
+                'e.shipping_mode_name',
+                'f.short_name AS shipping_company_name',
+                'cf.file_no',
+                'boe.control_bank_sub_date',
+                's.sup_name'
+            )
+            //            ->orderByDesc('a.id')
+            ->when($filter->search, function ($q) use ($filter) {
+                $q->where(function ($q) use ($filter) {
                     $q->where('b.lc_number', 'like', "%{$filter->search}%")
                         ->orWhere('d.port_name', 'like', "%{$filter->search}%")
                         ->orWhere('e.shipping_mode_name', 'like', "%{$filter->search}%")
@@ -393,7 +444,7 @@ class GateInController extends Controller
                         ->orWhere('c.cnt_name', 'like', "%{$filter->search}%");
                 });
             })
-            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter){
+            ->when($filter->orderBy && $filter->orderDir, function ($q) use ($filter) {
                 $q->orderBy($filter->orderBy, $filter->orderDir);
             })
             ->get();
@@ -404,7 +455,7 @@ class GateInController extends Controller
 
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
-            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name??null;
+            $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
             if ($q->lc_status == 'Local') {
                 $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
                 $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
@@ -419,7 +470,6 @@ class GateInController extends Controller
                 $q->gate_in_id = $gi->id ?? null;
             }
             return $q;
-
         });
 
         return view('store_inventory.gateIn.print', compact('data', 'columns'));
@@ -521,15 +571,18 @@ class GateInController extends Controller
                 // ->leftJoin('mr_style as g', 'f.mr_style_stl_id', 'g.stl_id')
                 // ->leftJoin('mr_article as h', 'e.art_id', 'h.id')
 
-                ->select('a.*', 'b.mr_supplier_id', 'b.mr_cat_id',
-                // 'c.inv_no',
-                // 'c.inv_date',
-                // 'e.pi_id',
-                // 'f.mr_style_stl_id',
-                'f.mr_buyer_b_id',
-                'f.unit_id',
-                // 'g.stl_description',
-                // 'h.construction'
+                ->select(
+                    'a.*',
+                    'b.mr_supplier_id',
+                    'b.mr_cat_id',
+                    // 'c.inv_no',
+                    // 'c.inv_date',
+                    // 'e.pi_id',
+                    // 'f.mr_style_stl_id',
+                    'f.mr_buyer_b_id',
+                    'f.unit_id',
+                    // 'g.stl_description',
+                    // 'h.construction'
                 )
                 ->where('a.id', $id)->first();
             $gate_in_code = date('ymd') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
@@ -556,7 +609,8 @@ class GateInController extends Controller
                     'pkg_uom_id' => $master_data->pkg_uom_id ?? null,
                     'receive_date' => $request->receive_date,
                     'received_by' => auth()->user()->id,
-                ]);
+                ]
+            );
 
             $gate_in_id = $sData->id;
             DB::table('mbmcomm.import_master')->where('id', $id)->update(['store_receive_status' => 3]);
@@ -597,6 +651,74 @@ class GateInController extends Controller
                         ]);
                 }
             }
+            $dateTime = date('Y-m-d H:i:S');
+            $createdBy = auth()->user()->id;
+            //packing info update
+            if ($master_data->gi_type == '1') {
+                $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
+                $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
+                $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
+                    ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
+                    ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
+                    ->where('fab.import_master_id', $master_data->id)->get();
+
+                //Inspection Master
+                $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
+                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
+
+                //Fabric Summary
+                $fabric_summary = collect($cm_st_inspection_fabric_summery)->map(function ($item) use ($gate_in_id, $dateTime) {
+                    return collect($item)->except(['id', 'inspection_id', 'created_at', 'updated_at'])->merge(['gate_in_id' => $gate_in_id, 'created_at' => $dateTime])->all();
+                })->values()->all();
+                $inspection_summery = InspectionFabricSummary::insert($fabric_summary);
+
+                $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())->map(function ($q) use ($cm_st_inspection_fabric, $inspection_master, $gate_in_id) {
+                    return collect($q)->merge(['fabric_rolls' => collect($cm_st_inspection_fabric)->where('gi_child_id', $q->id)->map(function ($r) use ($inspection_master) {
+                        return collect($r)->only([
+                            "sup_roll_no", "status", "inv_width", "lot_no", "inv_yds",
+                            "act_yds", "inspection_status", "clr_id", "total_point", "avg_point",
+                            "total_first_pt", "total_second_pt", "total_third_pt", "total_fourth_pt",
+                            "stl_id", "order_id", "po_id", "cutable_witdh", "inspection_entry_status",
+                            "clr_name", "reference_clr_id", "reference_clr_code",
+                            "po_qty", "roll_qty",
+                        ])->merge(['inspection_id' => $inspection_master->id])->all();
+                    })->values()->all(), 'gate_in_id' => $gate_in_id])->except(['id', 'inspection_id'])->all();
+                });
+                $po_rolls_data = [];
+                foreach ($cm_st_gate_in_details as $key => $gi_details) {
+                    $gi_child = GateInDetails::create(collect($gi_details)->except(['fabric_rolls'])->all());
+
+                    $chunk = collect($gi_details['fabric_rolls'])->chunk(20);
+
+                    foreach ($chunk as $key => $n) {
+                        foreach (collect($n)->toArray() as $rollInfo) {
+                            $rollMonthYear = date('ym');
+                            $maxUniqueNumber = (int)(InspectionFabric::query()
+                                ->where('roll_no_year_month', $rollMonthYear)
+                                ->max('roll_no_unique')) + 1;
+
+                            $newRollNo = $rollMonthYear . str_pad($maxUniqueNumber, 6, 00, STR_PAD_LEFT);
+
+
+                            $po = collect($rollInfo)->only(["po_id", "po_qty", "roll_qty"]);
+                            $rollInfo = collect($rollInfo)->except(["po_id", "po_qty", "roll_qty"])->merge([
+                                'gi_child_id' => $gi_child->id,
+                                'roll_no' => $newRollNo,
+                                'roll_no_year_month' => $rollMonthYear,
+                                'roll_no_unique' => $maxUniqueNumber,
+                                'created_by' => $createdBy
+                            ])->all();
+                            $roll = InspectionFabric::create($rollInfo);
+                            $po_rolls_data[] = $po->merge(['st_inspection_fabric_id' => $roll->id, 'gate_in_id' => $gate_in_id, 'created_by' => $createdBy, 'created_at' => $dateTime])->all();
+                        }
+                    }
+                }
+                if (count($po_rolls_data) > 0) {
+                    DB::table('mbm_store_inventory.po_roll')->insert($po_rolls_data);
+                }
+
+                GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2, 'status' => 2]);
+            }
 
             DB::commit();
             $data['type'] = 'success';
@@ -625,8 +747,14 @@ class GateInController extends Controller
 
     public function slip_data($import_master_id)
     {
-        DB::table('mbmcomm.import_master')->where('id', $import_master_id)->update(['store_receive_status' => 1]);
-        DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $import_master_id)->update(['status' => 1]);
+        $master_data = ImportMaster::findOrFail($import_master_id);
+        $master_data->store_receive_status = 1;
+        $master_data->update();
+        $status = 1;
+        if ($master_data->gi_type == '1') {
+            $status = 2;
+        }
+        DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $import_master_id)->update(['status' => $status]);
 
         $data = [];
         return $data;

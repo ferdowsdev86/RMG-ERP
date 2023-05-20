@@ -497,8 +497,18 @@
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Consignment Edit Unlock"
                                                                                 @click="editOptionUnlock(row)"><i
-                                                                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                                                                    class="ace-icon fa fa-lock bigger-12"></i>
                                                                                 <span class="text-black">Unlock</span>
+                                                                            </a>
+                                                                            <a type="button"
+                                                                                v-if="permission.packing_entry && row.status == '1'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Packing Entry"
+                                                                                @click="packing_entry(row)"><i
+                                                                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                                                                <span class="text-black">Packing
+                                                                                    Entry</span>
                                                                             </a>
 
                                                                         </div>
@@ -721,8 +731,18 @@
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Consignment Edit Unlock"
                                                                                 @click="editOptionUnlock(row)"><i
-                                                                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                                                                    class="ace-icon fa fa-lock bigger-12"></i>
                                                                                 <span class="text-black">Unlock</span>
+                                                                            </a>
+                                                                            <a type="button"
+                                                                                v-if="permission.packing_entry && row.status == '1'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Packing Entry"
+                                                                                @click="packing_entry(row)"><i
+                                                                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                                                                <span class="text-black">Packing
+                                                                                    Entry</span>
                                                                             </a>
 
                                                                         </div>
@@ -897,8 +917,14 @@
                             <a type="button" v-if="row.status == '1'"
                                 class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip"
                                 data-placement="top" title="Consignment Edit Unlock" @click="editOptionUnlock(row)"><i
-                                    class="ace-icon fa fa-unlock bigger-12"></i>
+                                    class="ace-icon fa fa-lock bigger-12"></i>
                                 <span class="text-black">Unlock</span>
+                            </a>
+                            <a type="button" v-if="permission.packing_entry && row.status == '1'"
+                                class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip"
+                                data-placement="top" title="Packing Entry" @click="packing_entry(row)"><i
+                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                <span class="text-black">Packing Entry</span>
                             </a>
                         </div>
                     </template>
@@ -970,6 +996,7 @@
             <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
             <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
                 @hideModal="assessmentPurposeModal = false" />
+            <PackingEntryModal v-if="packingEntryModal" :row_data="packingEntryData" @hideModal="packingEntryModal = false" />
         </div>
     </div>
 </template>
@@ -986,10 +1013,11 @@ import SubmissionOfBankGuaranteeModal from "./SubmissionOfBankGuaranteeModal";
 import IndemnityForShippingGuaranteeModal from "./IndemnityForShippingGuaranteeModal";
 import InspectionCertificateModal from "./InspectionCertificateModal";
 import freightchargesCertificateModal from "./freightchargesCertificateModal";
+import PackingEntryModal from "./packingEntryModal";
 
 export default {
     name: "Consignment_Data_List",
-    props: ["ship_modes", "suppliers"],
+    props: ["ship_modes", "suppliers", "permission"],
     components: {
         ShippingGuaranteeModal,
         OriginalDocumentModal,
@@ -1002,6 +1030,7 @@ export default {
         InspectionCertificateModal,
         freightchargesCertificateModal,
         LtrDocumentModal,
+        PackingEntryModal,
     },
     data() {
         return {
@@ -1014,7 +1043,8 @@ export default {
             showPerPage: [
                 10, 20, 30, 50, 100, 'All'
             ],
-
+            packingEntryModal: false,
+            packingEntryData: [],
             dialog: false,
             filterIlcNbrInput: "",
             ShippingGuaranteeModal: false,
@@ -1577,6 +1607,10 @@ export default {
                         $.notify(response.data.message, response.data.type);
                     });
             }
+        },
+        packing_entry(row) {
+            this.packingEntryModal = true;
+            this.packingEntryData = row;
         }
     },
 };

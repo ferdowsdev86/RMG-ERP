@@ -188,18 +188,15 @@ class BTBController extends Controller
                 $pi->pi_id = $pi->cm_pi_master_id;
                 $pi->pi_no = $pi->cm_pi->pi_no;
                 $pi->total_pi_qty = $pi->total_pi_qty ? $pi->total_pi_qty : $pi->cm_pi->total_pi_qty;
-                $pi->total_pi_value = $pi->total_pi_value == $pi->cm_pi->total_pi_value ? $pi->total_pi_value : $pi->cm_pi->total_pi_value;
+                $pi->total_pi_value = (int) $pi->cm_pi->revision_status == 1 ? $pi->cm_pi->pi_revision_value : $pi->cm_pi->total_pi_value;
                 $pi->checked = true;
                 unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
                 return $pi;
             })->values()->all();
-            // dd($q->pi_id);
-            // ->pluck('cm_pi_master_id')->all();
-            // $q->currency_id = (int) $q->currency_id;
+
             unset($q->created_by,$q->update_by,$q->created_at,$q->updated_at,$q->currency);
             return $q;
         });
-        // dd(collect($btb_master->btb_child));
         if($btb_master)
         {
             $data['status'] = true;

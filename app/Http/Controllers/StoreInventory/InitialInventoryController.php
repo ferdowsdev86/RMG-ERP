@@ -632,16 +632,34 @@ class InitialInventoryController extends Controller
                 ->whereIn('a.import_child_item_details_id', $consignment_pi_info->pluck('id'))->get();
 
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($gate_in_data, $gate_in_details, $color_by_id, $import_pi_article, $gate_in_details_fabric_summary) {
-                $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)->where('clr_id', $q->clr_id)->where('cm_pi_master_id', $q->cm_pi_master_id)->where('mr_cat_item_id', $q->mr_cat_item_id)->where('art_name', '!=', null);
+                $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)
+                ->where('clr_id', $q->clr_id)
+                ->where('cm_pi_master_id', $q->cm_pi_master_id)
+                ->where('mr_cat_item_id', $q->mr_cat_item_id);
 
-                $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
+                // dd($q->clr_id,$q->cm_pi_master_id,$q->mr_cat_item_id, $import_pi_article_info);
+                $q->article_id = $import_pi_article_info->where('art_name', '!=', null)->pluck('art_id')->unique()->join(', ') ?? null;
 
                 $receive_data = collect($gate_in_details)->where('import_master_id', $gate_in_data->import_master_id)
                     ->where('import_child_details_id', $q->id);
 
                 if ($q->mr_cat_item_mcat_id == 1) {
-                    $receive_qty_roll = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id)->where('article_id', $q->article_id)->first()->roll_qty ?? null;
-                    $fabric_summary = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id)->where('article_id', $q->article_id);
+                    if($q->article_id)
+                    {
+                        $receive_qty_roll = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)
+                        ->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id)
+                        ->where('article_id', $q->article_id)->first()->roll_qty ?? null;
+
+                        $fabric_summary = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)
+                            ->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id)
+                            ->where('article_id', $q->article_id);
+                    }else{
+                        $receive_qty_roll = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)
+                        ->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id)->first()->roll_qty ?? null;
+
+                        $fabric_summary = $gate_in_details_fabric_summary->where('import_master_id', $gate_in_data->import_master_id)
+                        ->where('mr_cat_item_id', $q->mr_cat_item_id)->where('clr_id', $q->clr_id);
+                    }
                     $q->reference_clr_name = count($fabric_summary) > 0 ? $fabric_summary->first()->reference_clr_name  : '';
                     $q->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
                     $q->receive_qty = $receive_qty_roll;
@@ -896,7 +914,8 @@ class InitialInventoryController extends Controller
                         'inv_point',
                         'inv_weight',
                         'inv_net_weight',
-                        'cutable_witdh'
+                        'cutable_witdh',
+                        'barcode_status',
                     )
                     ->get();
                 // dd($inspection_master,$color,$articles,$inspection_roll);
@@ -943,7 +962,8 @@ class InitialInventoryController extends Controller
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',
-                                    'cutable_witdh' => $q->cutable_witdh
+                                    'cutable_witdh' => $q->cutable_witdh,
+                                    'barcode_status' => 0,
                                 ];
                             }
                         }
@@ -984,7 +1004,8 @@ class InitialInventoryController extends Controller
                                 'inv_point' => '',
                                 'inv_weight' => '',
                                 'inv_net_weight' => '',
-                                'cutable_witdh' => $q->cutable_witdh
+                                'cutable_witdh' => $q->cutable_witdh,
+                                'barcode_status' => 0,
                             ];
                         }
                         $color->active = false;
@@ -1014,7 +1035,8 @@ class InitialInventoryController extends Controller
                         'inv_point',
                         'inv_weight',
                         'inv_net_weight',
-                        'cutable_witdh'
+                        'cutable_witdh',
+                        'barcode_status',
                     )
                     ->get();
                 if (!$inspection_roll->isEmpty()) {
@@ -1028,7 +1050,7 @@ class InitialInventoryController extends Controller
                             $item->cutable_witdh = $q[0]->cutable_witdh;
                             return $item;
                         });
-
+                        
                         if (count($color->rolls) != (int) collect($q)->sum('roll_qty')) {
                             $remaining_roll = (int) collect($q)->sum('roll_qty') - count($color->rolls);
                             $rolls = [];
@@ -1048,7 +1070,8 @@ class InitialInventoryController extends Controller
                                     'inv_point' => '',
                                     'inv_weight' => '',
                                     'inv_net_weight' => '',
-                                    'cutable_witdh' => $q[0]->cutable_witdh
+                                    'cutable_witdh' => $q[0]->cutable_witdh,
+                                    'barcode_status' => 0,
                                 ];
                             }
                         }
@@ -1077,7 +1100,8 @@ class InitialInventoryController extends Controller
                                 'inv_point' => '',
                                 'inv_weight' => '',
                                 'inv_net_weight' => '',
-                                'cutable_witdh' => $q[0]->cutable_witdh
+                                'cutable_witdh' => $q[0]->cutable_witdh,
+                                'barcode_status' => 0,
                             ];
                         }
                         $color->active = false;
@@ -1563,6 +1587,7 @@ class InitialInventoryController extends Controller
                             'order_id' => $ordId,
                             'po_id' => $poId,
                             'cutable_witdh' => $roll['cutable_witdh'],
+                            'barcode_status' => $roll['barcode_status']??0,
                             'gi_child_id' => $color['color']['article_id'] != 0 ? collect($gate_in_details)->where('clr_id',$roll['clr_id'])->where('art_id',$color['color']['article_id'])->first()->id : collect($gate_in_details)->where('clr_id',$roll['clr_id'])->whereNull('art_id')->first()->id ,
                         ]);
                     } else {
@@ -1579,7 +1604,8 @@ class InitialInventoryController extends Controller
                             'stl_id' => $stlId,
                             'order_id' => $ordId,
                             'po_id' => $poId,
-                            'cutable_witdh' => $roll['cutable_witdh']
+                            'cutable_witdh' => $roll['cutable_witdh'],
+                            'barcode_status' => $roll['barcode_status']??0,
                         ];
                     }
 
@@ -2731,7 +2757,7 @@ class InitialInventoryController extends Controller
 
                 // dd($color);
             }
-
+            // dd($color_data,$gate_in_details_data);
             $fabric_summary = DB::table('mbm_store_inventory.gate_in_details_fabric_summary')->insert($color_data);
 
             $po_data = [];
@@ -2745,10 +2771,13 @@ class InitialInventoryController extends Controller
                 $po_list = DB::table('mr_purchase_order as po')
                 // ->leftJoin('mr_po_bom_costing_booking as pbm','po.po_id','pbm.po_id')
                 ->leftJoin('mr_order_bom_costing_booking as obm','po.mr_order_entry_order_id','obm.order_id')
-                ->where([['po.mr_order_entry_order_id', $value['order_id']],['po.clr_id', $value['clr_id']],['obm.mr_article_id',$value['art_id']],['obm.mr_cat_item_id',$value['mr_cat_item_id']]])
+                ->where([['po.mr_order_entry_order_id', $value['order_id']],['po.clr_id', $value['clr_id']],['obm.mr_cat_item_id',$value['mr_cat_item_id']]])
+                ->when(isset($value['art_id']) && !empty($value['art_id']),function($q) use ($value){
+                    $q->where('obm.mr_article_id',$value['art_id']);
+                })
                 ->select('po.po_id',DB::raw("(REPLACE(FORMAT(po.po_qty * obm.consumption,2),',','')) as qty"))
                 ->get();
-                // $po_data[] = $po_list;
+
 
                 if(!$po_list->isEmpty())
                 {   $po_roll_id = [];
@@ -2771,6 +2800,7 @@ class InitialInventoryController extends Controller
                                             $po->inv_qty += $roll->inv_yds;
 
                                             $po_data[] = [
+                                                'gate_in_id'=> $inputs->id,
                                                 'po_id' => $po->po_id,
                                                 'st_inspection_fabric_id' => $roll->id,
                                                 'po_qty' => $po->qty,
@@ -2785,6 +2815,7 @@ class InitialInventoryController extends Controller
                                         $po->inv_qty += $roll->inv_yds;
 
                                         $po_data[] = [
+                                            'gate_in_id'=> $inputs->id,
                                             'po_id' => $po->po_id,
                                             'st_inspection_fabric_id' => $roll->id,
                                             'po_qty' => $po->qty,
@@ -2799,7 +2830,7 @@ class InitialInventoryController extends Controller
                     }
                 }
             }
-
+            // dd($po_data);
             if(count($po_data) > 0)
             {
                 DB::table('mbm_store_inventory.po_roll')->insert($po_data);

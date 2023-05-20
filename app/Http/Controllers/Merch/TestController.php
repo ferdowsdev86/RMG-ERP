@@ -13,7 +13,7 @@ class TestController extends Controller
 {
     public function check()
     {
-
+        // return $this->dailyProductionUpdate();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
@@ -936,5 +936,44 @@ class TestController extends Controller
         return count($update);
         
 
+    }
+
+    public function dailyProductionUpdate()
+    {
+        $getProduction = DB::table('daily_productions')
+            ->whereNull('prod_date')
+            ->get();
+        $prdDate = DB::table('pt_sewing_daily_line_targets')
+            ->pluck('production_date', 'id');
+
+        $update = [];
+        foreach ($getProduction as $key => $value) {
+
+            $date = $prdDate[$value->pt_daily_line_target_id]??'';
+            if($date != ''){
+                $p = [
+                    'prod_date' => $date,
+                ];
+                $update[] =
+                [
+                    'data' => $p,
+                    'keyval' => $value->id
+                ];
+            }
+            
+        }
+        // dd($update);
+        $chunked = array_chunk($update, 500);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('daily_productions')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+
+        dd($prdDate, $getProduction);
     }
 }

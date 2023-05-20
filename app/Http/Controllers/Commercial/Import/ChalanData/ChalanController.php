@@ -443,8 +443,9 @@ class ChalanController extends Controller
 
         $shipModes = SetupShippingMode::query()->get(['shipping_mode_name', 'id']);
         $suppliers = Supplier::query()->get(['sup_name', 'sup_id']);
+        $permission['packing_entry'] = auth()->user()->can('Commercial Packing Entry');
 
-        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers'));
+        return view('commercial/import/local_chalan/local_chalan_list', compact('data', 'shipModes', 'suppliers', 'permission'));
     }
 
     public function consignmentListExportCSV()
@@ -1817,6 +1818,7 @@ class ChalanController extends Controller
             $pi_ids = DB::table('mbmcomm.btb_child_pi as a')
                 ->leftJoin('mbmcomm.btb_child as b', 'a.btb_child_id', 'b.id')
                 ->where('b.amend_reason', '!=', 'Cancel')
+                ->where('a.status', 0)
                 ->where('a.btb_master_id', $request->btb_id)->pluck('a.cm_pi_master_id')->toArray();
             $pi = DB::table('cm_pi_master as a')
                 ->select('a.pi_no', 'a.id')

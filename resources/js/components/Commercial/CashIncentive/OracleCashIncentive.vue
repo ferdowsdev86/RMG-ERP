@@ -134,12 +134,12 @@
                                                             </a>
                                                             <div class="dropdown-menu">
 
-                                                                <!-- <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                                    :href="`/commercial/cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    :href="`/commercial/oracle-cash-incentive/edit/${item.id}`"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">Edit</span>
                                                                 </a>
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="view(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
-                                                                </a> -->
+                                                                </a>
                                                                 <template v-if="parseInt(item.incentive_type) == 1">
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewFormKaaOnePrcnt(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Form Kaa 1%</span>
@@ -174,7 +174,12 @@
                                                                 <a :href="`/commercial/oracle-cash-incentive/download-excel?id=${item.id}&&type=2`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                     <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Download Invoices</span>
                                                                 </a>
-
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(item,1)"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">BTB Certificate</span>
+                                                                </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="viewOthersReport(item,2)"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">PRC Certificate</span>
+                                                                </a>
                                                             </div>
                                                         </div>
 
@@ -219,14 +224,31 @@
                                 <div class="container-fluid pt-3">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <table class="table table-borderless">
+                                            <table class="table table-bordered table-sm">
                                                 <tbody>
                                                     <tr>
                                                         <td><b>Code: </b>{{ viewData.code }}</td>
+                                                        <td><b>Receive Amount BDT:</b>{{ viewData.rcv_amount_bdt }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>File No.: </b>{{ viewData.file_no }}</td>
+                                                        <td><b>Bank Submit Date:</b>{{ viewData.bs_dt }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td><b>Unit: </b>{{ viewData.unit_name }}</td>
-                                                        <td><b>Bank: </b>{{ viewData.bank_name }}</td>
-                                                        <td><b>Date: </b>{{ viewData.create_date }}</td>
+                                                        <td><b>Bank Certi. Rcv. Date:</b>{{ viewData.bcr_dt }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Bank: </b>{{ viewData.bank }}</td>
+                                                        <td><b>Bgmea Certi. Rcv. Date:</b>{{viewData.bgcr_dt}}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Buyer: </b>{{ viewData.b_shortname }}</td>
+                                                        <td><b>Audit Party Certi. Date:</b>{{ viewData.apc_dt }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Audit Credit Date:</b>{{ viewData.ac_dt }}</td>
+                                                        <td><b>Responsible Person:</b>{{ viewData.res_person }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -243,43 +265,63 @@
                                                         <div class="col-md-12 py-0">
                                                             <table class="table table-bordered">
                                                                 <tbody>
-                                                                <tr>
+                                                                    <tr>
+                                                                        <td class="text-center sticky-head">SL</td>
                                                                         <td class="text-center sticky-head">Invoice No.</td>
-                                                                        <td class="text-center sticky-head">Bank Submit Date</td>
                                                                         <td class="text-center sticky-head">Buyer</td>
+                                                                        <td class="text-center sticky-head">Bank</td>
                                                                         <td class="text-center sticky-head">Country</td>
-                                                                        <td class="text-center sticky-head">Port</td>
+                                                                        <td class="text-center sticky-head">Ex. Fty</td>
+                                                                        <td class="text-center sticky-head">Vsl Sail</td>
+                                                                        <td class="text-center sticky-head">RDT</td>
                                                                         <td class="text-center sticky-head">Rim Value</td>
+                                                                        <td class="text-center sticky-head">Fread Charge</td>
+                                                                        <td class="text-center sticky-head">Insurance Amount</td>
+                                                                        <td class="text-center sticky-head">Net FOB Value</td>
+                                                                        <td class="text-center sticky-head">Incentive Value</td>
                                                                     </tr>
 
                                                                     <tr v-show="viewData.invoices.length" v-for="(invoice, i) in viewData.invoices" :key="i">
                                                                         <td class="text-center">
-                                                                            {{ invoice.invoice_no }}
+                                                                            {{ i+1 }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.bank_sub_date }}
+                                                                            {{ invoice.invno }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.buyer_name }}
+                                                                            {{ invoice.byr }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.cnt_name }}
+                                                                            {{ invoice.bnk }}
                                                                         </td>
                                                                         <td class="text-center">
-                                                                            {{ invoice.port_name }}
+                                                                            {{ invoice.dest }}
+                                                                        </td>
+                                                                        <td class="text-center">{{ invoice.ex_fty }}</td>
+                                                                        <td class="text-center">{{ invoice.vsl_sail }}</td>
+                                                                        <td class="text-center">{{ invoice.rdt }}</td>
+                                                                        <td class="text-right">{{ invoice.rim_value }}</td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.actual_fread_amo }}
                                                                         </td>
                                                                         <td class="text-right">
-                                                                            {{ parseFloat(invoice.rim_value).toFixed(2) }}
+                                                                            {{ invoice.insurance_charge }}
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.net_fob_value }}
+                                                                        </td>
+                                                                        <td class="text-right">
+                                                                            {{ invoice.incentive_value }}
                                                                         </td>
 
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td class="text-right font-weight-bold" colspan="5">Total Rim Value</td>
-                                                                        <td class="text-right font-weight-bold">{{ parseFloat(viewData.total_rim_value).toFixed(2) }}</td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="text-right font-weight-bold" colspan="5">Total Incentive Value</td>
-                                                                        <td class="text-right font-weight-bold">{{ parseFloat(viewData.total_incentive_value).toFixed(2) }}</td>
+                                                                    <tr class="sticky-footer" v-show="viewData.invoices.length > 0">
+                                                                        <td class="sticky-footer text-right font-weight-bold" colspan="8">Total</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_rim_value > 0 ? viewData.total_rim_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_fread_value > 0 ? viewData.total_fread_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_insurance_value > 0 ? viewData.total_insurance_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_net_fob_value > 0 ? viewData.total_net_fob_value : '' }}</td>
+                                                                        <td class="sticky-footer text-right font-weight-bold">{{ viewData.total_incentive_value > 0 ? viewData.total_incentive_value : '' }}</td>
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
@@ -293,6 +335,116 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="viewModal = false"><i class="las la-times"></i> Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="othersReportModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-md-6 d-flex">
+                                <a class="view prev_btn-job" @click="othersReportModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.type }} Details</h5>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <button
+                                        type="button"
+                                        class="btn btn-sm btn-primary hidden-print mr-3"
+                                        @click="printReport()"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Print Report"
+                                        style="font-size: 14px;"
+                                    >
+                                        <i class="las la-print"></i>
+                                    </button>
+                                     <a :href="`/commercial/oracle-cash-incentive/others-report?id=${viewData.id}&&type=${viewData.type}&&excel=download`"
+                                     target="_blank" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title=""
+                                      data-original-title="Excel Download" style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                    </a>
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" id="printArea" style="padding: 10px 0 0 0;width:100%;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-12" v-if="viewData.type === 'BTB'">
+                                            <table class="table table-borderless table-sm" style="width:100%;">
+                                                <tbody>
+                                                    <tr><td colspan="7" style="text-align:center;"><h4 style="font-weight:bold;">BANK CERTIFICATE REGARDING B/B DC OPENED UNDER EXPORT CONTRACT/LC NO:</h4></td></tr>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td colspan="5" style="height:20px;border-bottom:1px solid black;"></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>LC/Contract No.</b></td>
+                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Date</b></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Value</b></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr v-for="(sc,i) in viewData.sales_contracts" :key="i">
+                                                        <td></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.lc_contract_no }}</td>
+                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.contract_date }}</td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">$ {{ sc.contract_value }}</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr><td colspan="7" style="text-align:right;height:40px;">{{ viewData.sc_code }}</td></tr>
+                                                    <tr><td colspan="7" style="text-align:justify;">This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) on account of our customer Cutting Edge Industries Ltd., 1612 south salna, Salna Bazar, Gazipur-1702, Bangladesh.</td></tr>
+                                                    <tr>
+                                                        <td colspan="7" style="height:20px;"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>SL NO</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK NO.</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK DATE</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>SUPPLIER</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>F/L</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>VALUE</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>ITEM NAME</b></td>
+                                                    </tr>
+                                                    <tr v-for="(btb,i) in viewData.btb_list" :key="i">
+                                                        <td style="text-align:center;border: 1px solid black;">{{ i+1 }}</td>
+                                                        <td style="border: 1px solid black;">{{ btb.lc_number }}</td>
+                                                        <td style="border: 1px solid black;text-align:center;">{{ btb.lc_date }}</td>
+                                                        <td style="border: 1px solid black;">{{ btb.sup_name }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.lc_status.substring(0, 1) }}</td>
+                                                        <td style="text-align:right;border: 1px solid black;">$ {{ parseFloat(btb.total_amend_amount).toFixed(2) }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.item }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="5" style="text-align:center;border: 1px solid black;"><b>Total Value</b></td>
+                                                        <td style="text-align:right;border: 1px solid black;"><b>$ {{ viewData.import_value }}</b></td>
+                                                        <td style="border: 1px solid black;"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="7" style="height:150px;vertical-align:bottom;">
+                                                            <b>AUTHORISED SIGNATURE</b>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="othersReportModal = false"><i class="las la-times"></i> Close</button>
                             </div>
                         </form>
                     </div>
@@ -343,6 +495,7 @@ data() {
         url: window.location.origin,
         loading: true,
         viewModal: false,
+        othersReportModal: false,
         viewOracleFormKaaFourPercentModal:false,//4%
         viewOracleFormKaaFourPercent2pModal:false,//4%
         viewOracleFormGhaFourPercentModal:false,//4%
@@ -375,7 +528,13 @@ data() {
             { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
         ],
         tableData:[],
-        viewData:{},
+        viewData:{
+            total_rim_value:0,
+                total_fread_value:0,
+                total_insurance_value:0,
+                total_net_fob_value:0,
+                total_incentive_value:0,
+        },
         loader:false
     };
 },
@@ -470,10 +629,54 @@ methods: {
                 .get(`/commercial/oracle-cash-incentive/show/${item.id}`)
                 .then((response) => {
                     this.viewData = response.data;
+                    let total_rim_value = 0;
+                    let total_fread_value = 0;
+                    let total_insurance_value = 0;
+                    let total_net_fob_value = 0;
+                    let total_incentive_value = 0;
+                    Object.values(this.viewData.invoices).forEach((item) => {
+                        total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
+                        let actual_fread_amo = item.actual_fread_amo ? parseFloat(item.actual_fread_amo) : 0;
+                        let insurance_charge = item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+                        item.net_fob_value = ( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(actual_fread_amo + insurance_charge);
+                        item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.viewData.incentive_type)/100)).toFixed(2);
+                        total_fread_value += parseFloat(actual_fread_amo);
+                        total_insurance_value += parseFloat(insurance_charge);
+                        total_net_fob_value += parseFloat(item.net_fob_value);
+                        total_incentive_value += parseFloat(item.incentive_value);
+                    });
+                    this.viewData.total_rim_value = parseFloat(total_rim_value).toFixed(2);
+                    this.viewData.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+                    this.viewData.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+                    this.viewData.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+                    this.viewData.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
                     this.viewModal = true;
                     setTimeout(() => {
                         this.loader = false;
                     }, 500);
+                });
+        } catch (e) {
+            console.log(e);
+        }
+    },
+    viewOthersReport(item,type){ //1=BTB,2=PRC
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/oracle-cash-incentive/others-report?id=${item.id}&&type=${type}&&excel=`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    let report_type ='';
+                    if(type == 1)
+                    {
+                        report_type = 'BTB';
+                    }else if(type == 2)
+                    {
+                        report_type = 'PRC';
+                    }
+                    this.viewData.type = report_type;
+                    this.othersReportModal = true;
+
                 });
         } catch (e) {
             console.log(e);
@@ -597,6 +800,17 @@ methods: {
             console.log(e);
         }
     },
+    printReport(){
+               var base_url = window.location.origin;
+              // console.log(base_url + "/assets/css/your.css");
+              var print = new SimplePrint({
+                  styles: [
+                      // base_url + "/assets/css/bootstrap-5-2-0.css",
+                      base_url + "/assets/css/print/commercial/cash-incentive.css",
+                  ],
+              });
+              print.render(document.getElementById("printArea"));
+          },
 
 }
 };

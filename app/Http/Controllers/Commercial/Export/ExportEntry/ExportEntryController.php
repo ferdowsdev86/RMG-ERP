@@ -151,7 +151,7 @@ class ExportEntryController extends Controller
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index",
-                            "price_status","qty_changed","old_price"
+                            "price_status","qty_changed","old_price","rand_code"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
@@ -316,7 +316,7 @@ class ExportEntryController extends Controller
             ->where('epo.export_master_id', $id)
             ->get();
 
-        $data->checked_po_list = collect($export_po_list)->pluck('po_id')->values()->all();
+
 
         $exp_po_sizes = [];
         $po_ids = collect($export_po_list)->pluck('po_id')->all();
@@ -374,12 +374,13 @@ class ExportEntryController extends Controller
             })->all();
         }
 
-        $data->po_list = collect($export_po_list)->map(function ($po) use ($export_invoice,$exp_po_sizes,$exp_size_group,$packing_list) {
+        $data->po_list = collect($export_po_list)->map(function ($po,$key) use ($export_invoice,$exp_po_sizes,$exp_size_group,$packing_list) {
             // $po->old_price = $po->upx;
             $po->old_price = $po->selling_fob;
             $po->price_status = $po->upx == $po->selling_fob ? false : true;
             // $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
             // $po->upx = $po->upx == $po->selling_fob ? $po->upx : $po->selling_fob;
+            $po->rand_code = date('YmdHis').$key.rand(111,999);
             $po->upx_uom = 'Pcs';
             $po->order_uom = 'Pcs';
             $po->item = $export_invoice->item;
@@ -415,6 +416,8 @@ class ExportEntryController extends Controller
             }
             return $po;
         });
+
+        $data->checked_po_list = collect($data->po_list)->pluck('rand_code')->values()->all();
 
         return response()->json($data);
     }
@@ -472,7 +475,8 @@ class ExportEntryController extends Controller
                                     "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                      "hs_code_id", "qty_changed", "cnt_name","size_list","size_group","stl_no","clr_name",
-                                     "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price"
+                                     "packing_data","packing_length","lock_status","index","price_status","qty_changed","selling_fob","old_price",
+                                     "rand_code"
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -507,7 +511,7 @@ class ExportEntryController extends Controller
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
                                     "fabric_description", "garment_description", "hs_code_id", "qty_changed", "cnt_name",
                                     "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status",
-                                    "index","price_status","qty_changed","selling_fob","old_price"
+                                    "index","price_status","qty_changed","selling_fob","old_price","rand_code"
                                 ])->merge([
                                     "export_master_id" => $export->id,
                                     'mr_purchase_order_id' => $po['po_id'],
@@ -2042,11 +2046,11 @@ class ExportEntryController extends Controller
                         return collect($q)->first();
                     });
 
-            $po_list = collect($file_data)->map(function ($p) use ($po_sizes ,$packing_list,$export_po_list,$po_details){
-
+            $po_list = collect($file_data)->map(function ($p,$key) use ($po_sizes ,$packing_list,$export_po_list,$po_details){
                 $po_detail = isset($po_details[$p->order_id]) ? $po_details[$p->order_id] : [];
                 $export_po_details = isset($export_po_list[$p->po_id]) ? $export_po_list[$p->po_id] : [];
                 $po = new stdClass;
+                $po->rand_code = date('YmdHis').$key.rand(111,999);
                 $po->po_id = $p->po_id;
                 $po->po_no = $p->po_no;
                 $po->order_id = $p->order_id;

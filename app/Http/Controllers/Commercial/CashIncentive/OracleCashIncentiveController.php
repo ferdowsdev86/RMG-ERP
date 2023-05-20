@@ -26,10 +26,6 @@ class OracleCashIncentiveController extends Controller
 
     public function create()
     {
-        // $oracleDB = oracle_db();
-        // // $invoices = $oracleDB->table('INSENTIVE_MASTER')->take(5)->get();
-        // $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno','CB472')->get();
-        // dd($invoices);
         $data['tracking_code'] = date('Y').'-'.date('mds').rand(11,99);
         return view('commercial.cash-incentive.oracle-entry', compact('data'));
     }
@@ -40,10 +36,13 @@ class OracleCashIncentiveController extends Controller
         try {
             $data['invoices'] = [];
             $invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
-            ->leftJoin('oracle_cash_incentive as om','oc.cash_incentive_master_id','om.id')
-            ->leftJoin('cm_file as f','om.file_id','f.id')
-            ->select('oc.*')
-            ->where('om.file_id',$file_id)
+            ->join('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+            ->join('cm_file as f','om.file_id','f.id')
+            ->select('oc.*','om.incentive_type','f.file_no','om.code')
+            ->where('f.file_no',$file_id)
+            ->when($incentive_type,function($q) use ($incentive_type){
+                $q->where('om.incentive_type',$incentive_type);
+            })
             ->orderBy('oc.id','asc')
             ->get();
 
@@ -57,8 +56,12 @@ class OracleCashIncentiveController extends Controller
             ->when($incentive_type == 4,function($q){
                 $q->where('a.pct',4);
             })
-            ->orderBy('a.rdt','asc')
+            ->when(count($invoice_list) > 0,function($q) use ($invoice_list){
+                $q->whereNotIn('a.invno',collect($invoice_list)->pluck('invoice_no')->all());
+            })
+            ->orderBy('a.expno','asc')
             ->get();
+
             $first_invoice = $oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno',$file_id)
             ->whereNotNull('ram')->orderBy('rdt','asc')->first();
             $from_date = new DateTime($first_invoice->rdt);
@@ -120,9 +123,6 @@ class OracleCashIncentiveController extends Controller
                 "ac_dt" => $request->ac_dt,
                 "res_person" => $request->res_person,
                 "total_rim_value" => $request->total_rim_value,
-                "total_rim_value" => $request->total_rim_value,
-                "total_rim_value" => $request->total_rim_value,
-                "total_rim_value" => $request->total_rim_value,
                 "total_incentive_value" => $request->total_incentive_value,
                 "total_fread_amount" => $request->total_fread_value,
                 "total_insurance_amount" => $request->total_insurance_value,
@@ -133,7 +133,7 @@ class OracleCashIncentiveController extends Controller
             {
                 $invoices = [];
                 foreach ($request->invoices as $key => $value) {
-                    $invoices[] = collect($value)->only(['rim_value'])->merge(['cash_incentive_master_id'=>$ci_master->id,'invoice_no'=>$value['invno']])->all();
+                    $invoices[] = collect($value)->only(['rim_value','rdt','vsl_sail','ex_fty'])->merge(['cash_incentive_master_id'=>$ci_master->id,'invoice_no'=>$value['invno'],'created_at'=>date('Y-m-d H:i:s')])->all();
                 }
                 if(count($invoices) > 0)
                 {
@@ -170,58 +170,70 @@ class OracleCashIncentiveController extends Controller
 
     public function edit(int $id)
     {
-        $ci_master = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        $ci_master = DB::table('mbmcomm.oracle_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('hr_unit as u','cim.unit_id','u.hr_unit_id')
-        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name',DB::raw('DATE_FORMAT(cim.created_at,"%d-%m-%Y") as create_date'))
+        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name')
         ->where('cim.id',$id)
         ->first();
 
-        $invoices = DB::table('mbmcomm.cm_cash_incentive_child as cic')
-        ->select('cic.id','cic.export_master_id as invoice_id','e.invoice_no','e.total_invoice_value as invoice_value','cic.rim_value','b.b_name as buyer_name',
-        's.lc_open_bank_id as bank_id','bn.short_code as bank_name','c.cnt_name','p.port_name','p.incentive_status','s.lc_contract_no','e.bank_bill_no',
-        DB::raw('DATE_FORMAT(e.invoice_date,"%d-%m-%Y") as invoice_date'),
-        DB::raw('DATE_FORMAT(e.bank_sub_date,"%d-%m-%Y") as bank_sub_date'),
-        DB::raw('DATE_FORMAT(cic.realise_date,"%d-%m-%Y") as realise_date'),
-        DB::raw('DATE_FORMAT(e.ex_factory_date,"%d-%m-%Y") as ex_factory_date'),
-        DB::raw("(SELECT DATEDIFF(NOW(),bac.rdt) FROM mbmcomm.cm_bank_advice_child AS bac WHERE bac.file_id=s.file_no_id ORDER BY bac.id ASC LIMIT 1) AS tenor_days")
-        )
-        ->leftJoin('mbmcomm.export_master as e','cic.export_master_id','e.id')
-        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
-        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
-        ->leftJoin('bank as bn','s.lc_open_bank_id','bn.id')
-        ->leftJoin('mr_country as c','e.country_id','c.cnt_id')
-        ->leftJoin('mr_port as p','e.mr_port_id','p.id')
-        ->where('cic.cash_incentive_master_id',$id)
+        $ci_master_invoices = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+        ->leftJoin('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+        ->leftJoin('cm_file as f','om.file_id','f.id')
+        ->select('oc.*')
+        ->where('oc.cash_incentive_master_id',$id)
+        ->orderBy('oc.id','asc')
         ->get();
 
-        $file_invoices = DB::table('mbmcomm.cm_dad as d')
-        ->select('d.invoice_id','e.invoice_no','e.total_invoice_value as invoice_value','d.amount as rim_value','b.b_name as buyer_name',
-        's.lc_open_bank_id as bank_id','bn.short_code as bank_name','c.cnt_name','p.port_name','p.incentive_status','s.lc_contract_no','e.bank_bill_no',
-        DB::raw('DATE_FORMAT(e.invoice_date,"%d-%m-%Y") as invoice_date'),
-        DB::raw('DATE_FORMAT(e.bank_sub_date,"%d-%m-%Y") as bank_sub_date'),
-        DB::raw('DATE_FORMAT(d.transaction_date,"%d-%m-%Y") as realise_date'),
-        DB::raw('DATE_FORMAT(e.ex_factory_date,"%d-%m-%Y") as ex_factory_date'),
-        DB::raw("(SELECT DATEDIFF(NOW(),bac.rdt) FROM mbmcomm.cm_bank_advice_child AS bac WHERE bac.file_id=d.file_id ORDER BY bac.id ASC LIMIT 1) AS tenor_days")
-        )
-        ->leftJoin('mbmcomm.export_master as e','d.invoice_id','e.id')
-        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
-        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
-        ->leftJoin('bank as bn','s.lc_open_bank_id','bn.id')
-        ->leftJoin('mr_country as c','e.country_id','c.cnt_id')
-        ->leftJoin('mr_port as p','e.mr_port_id','p.id')
-        ->where([['d.file_id',$ci_master->file_id],['d.invoice_type',2],['d.particular','LIKE','%RIM%']])
-        ->when($ci_master->incentive_type == 1,function($q){
-            $q->where('e.incentive_1',0);
+        $all_invoice_list = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+            ->leftJoin('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+            ->leftJoin('cm_file as f','om.file_id','f.id')
+            ->select('oc.*')
+            ->where('f.file_no',$ci_master->file_no)
+            ->where('om.incentive_type',$ci_master->incentive_type)
+            ->whereNotIn('oc.id',collect($ci_master_invoices)->pluck('id')->all())
+            ->orderBy('oc.id','asc')
+            ->get();
+        $oracleDB = oracle_db();
+        $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
+        ->select('a.*','a.ram as rim_value','a.invno',DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+        DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+        DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
+        ->where('a.fno',$ci_master->file_no)
+        ->whereNotNull('a.ram')
+        ->when((int) $ci_master->incentive_type == 4,function($q){
+            $q->where('a.pct',4);
         })
-        ->when($ci_master->incentive_type == 4,function($q){
-            $q->where('e.incentive_4',0);
+        ->when(count($all_invoice_list) > 0,function($q) use ($all_invoice_list){
+            $q->whereNotIn('a.invno',collect($all_invoice_list)->pluck('invoice_no')->all());
         })
-        ->whereNotIn('d.invoice_id',collect($invoices)->pluck('invoice_id')->all())
+        ->orderBy('a.expno','asc')
         ->get();
+
+        $data['invoices'] = [];
+
+        if(count($invoices) > 0)
+        {
+            $data['invoices'] = collect($invoices)->map(function($q) use ($ci_master_invoices){
+                $invoice = collect($ci_master_invoices)->where('invoice_no',$q->invno);
+                $q->rim_value = collect($invoice)->count() > 0 ? $invoice->first()->rim_value : $q->rim_value;
+                $q->rdt = collect($invoice)->count() > 0 ? $invoice->first()->rdt : $q->rdt;
+                $q->ex_fty = collect($invoice)->count() > 0 ? $invoice->first()->ex_fty : $q->ex_fty;
+                $q->vsl_sail = collect($invoice)->count() > 0 ? $invoice->first()->vsl_sail : $q->vsl_sail;
+                return $q;
+            });
+        }
+
+        $first_invoice = $oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno',$ci_master->file_no)
+        ->whereNotNull('ram')->orderBy('rdt','asc')->first();
+        $from_date = new DateTime($first_invoice->rdt);
+        $to_date = new DateTime(date('Y-m-d'));
+
+        $data['tenor_days'] = $from_date->diff($to_date)->days;
+
         $data['incentive_master'] = $ci_master;
-        $data['invoices'] = collect($invoices)->merge($file_invoices)->sortBy('invoice_id')->values();
-        $data['invoice_id'] = collect($invoices)->pluck('invoice_id')->all();
+
+        $data['invoice_no'] = collect($ci_master_invoices)->pluck('invoice_no')->all();
 
         return view('commercial.cash-incentive.oracle-edit', compact('data'));
     }
@@ -232,58 +244,50 @@ class OracleCashIncentiveController extends Controller
         DB::beginTransaction();
         try {
             // dd($request->all());
-            $ci_master = CashIncentiveMaster::findOrFail($request->id)->update([
-                "bs_dt" => $request->bs_dt,
-                "rcv_amount_bdt" => $request->rcv_amount_bdt,
-                "bcr_dt" => $request->bcr_dt,
-                "bgcr_dt" => $request->bgcr_dt,
-                "apc_dt" => $request->apc_dt,
-                "ac_dt" => $request->ac_dt,
-                "res_person" => $request->res_person,
-                "total_rim_value" => $request->total_rim_value,
-                "total_incentive_value" => $request->total_incentive_value,
+            $inputs = $request->all();
+            $salesContracts = collect($inputs['invoices'])->pluck('elcno')->unique()->all();
+            $sales_contracts = [];
+            foreach ($salesContracts as $key => $value) {
+                $sales_contracts[] = DB::table('cm_sales_contract')->where('lc_contract_no',$value)->value('id');
+            }
+
+            $ci_master = OracleCashIncentiveMaster::findOrFail($inputs['id'])->update([
+                "sales_contracts" => implode(',',collect($sales_contracts)->filter()->values()->all()),
+                "bs_dt" => $inputs['bs_dt'],
+                "rcv_amount_bdt" => $inputs['rcv_amount_bdt'],
+                "bcr_dt" => $inputs['bcr_dt'],
+                "bgcr_dt" => $inputs['bgcr_dt'],
+                "apc_dt" => $inputs['apc_dt'],
+                "ac_dt" => $inputs['ac_dt'],
+                "res_person" => $inputs['res_person'],
+                "total_rim_value" => $inputs['total_rim_value'],
+                "total_incentive_value" => $inputs['total_incentive_value'],
+                "total_fread_amount" => $inputs['total_fread_value'],
+                "total_insurance_amount" => $inputs['total_insurance_value'],
+                "total_net_fob_amount" => $inputs['total_net_fob_value'],
                 "updated_by" => auth()->user()->id
             ]);
 
             if($ci_master)
             {
                 $invoices = [];
-                $old_child = CashIncentiveChild::where('cash_incentive_master_id',$request->id)->get();
-                $old_details = collect($old_child)->pluck('id')->all();
-                $new_details    = collect($request->invoices)->pluck('id')->all();
+                $old_child = OracleCashIncentiveChild::where('cash_incentive_master_id',$inputs['id'])->get();
+                $old_details = collect($old_child)->pluck('invoice_no')->all();
+                $new_details    = collect($inputs['invoices'])->pluck('invno')->all();
                 $remove_details = array_diff($old_details,$new_details);
 
-                foreach ($request->invoices as $key => $value) {
-                    if(isset($value['id']) && !empty($value['id']))
-                    {
-                        CashIncentiveChild::findOrFail($value['id'])->update([
-                            'rim_value' => $value['rim_value'],
-                        ]);
-                    }else{
-                        CashIncentiveChild::create(collect($value)->only(['rim_value'])->merge(['cash_incentive_master_id'=>$ci_master->id,'export_master_id'=>$value['invoice_id']])->all());
-                        if($request->incentive_type == 1)
-                        {
-                            ExportMaster::where('id',$value['invoice_id'])->update(['incentive_1' => 1]);
-                        }elseif ($request->incentive_type == 4) {
-                            ExportMaster::where('id',$value['invoice_id'])->update(['incentive_4' => 1]);
-                        }
-                    }
-
+                foreach ($inputs['invoices'] as $key => $value) {
+                    OracleCashIncentiveChild::updateOrCreate(
+                        ['cash_incentive_master_id'=>$inputs['id'],'invoice_no'=>$value['invno']],
+                        collect($value)->only(['rim_value','rdt','vsl_sail','ex_fty'])->all());
                 }
                 if(count($remove_details) > 0)
                 {
-                    $update_export_masters = collect($old_child)->whereIn('id',$remove_details)->pluck('export_master_id')->all();
-                    CashIncentiveChild::whereIn('id',$remove_details)->delete();
-                    if($request->incentive_type == 1)
-                    {
-                        ExportMaster::whereIn('id',$update_export_masters)->update(['incentive_1' => 0]);
-                    }elseif ($request->incentive_type == 4) {
-                        ExportMaster::whereIn('id',$update_export_masters)->update(['incentive_4' => 0]);
-                    }
+                    OracleCashIncentiveChild::where('cash_incentive_master_id',$inputs['id'],)->whereIn('invoice_no',$remove_details)->delete();
                 }
 
                 $data['type'] = 'success';
-                $data['message'] = 'File Cash Icentive Data Updated Successfully';
+                $data['message'] = 'Data Updated Successfully';
             }else{
                 $data['message'] = 'Failed to update. Try Again!';
             }
@@ -298,27 +302,52 @@ class OracleCashIncentiveController extends Controller
 
     public function show(int $id)
     {
-        $ci_master = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        $ci_master = DB::table('mbmcomm.oracle_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('hr_unit as u','cim.unit_id','u.hr_unit_id')
-        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name',DB::raw('DATE_FORMAT(cim.created_at,"%d-%m-%Y") as create_date'))
+        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+        ->select('cim.*','f.file_no','u.hr_unit_short_name as unit_name','b.b_shortname')
         ->where('cim.id',$id)
         ->first();
 
-        $ci_master->invoices = DB::table('mbmcomm.cm_cash_incentive_child as cic')
-        ->select('e.invoice_no','cic.rim_value','b.b_name as buyer_name','bn.short_code as bank_name','c.cnt_name','p.port_name',
-        DB::raw('DATE_FORMAT(e.bank_sub_date,"%d-%m-%Y") as bank_sub_date'),'s.lc_contract_no')
-        ->leftJoin('mbmcomm.export_master as e','cic.export_master_id','e.id')
-        ->leftJoin('cm_sales_contract as s','e.cm_sales_contract_id','s.id')
-        ->leftJoin('mr_buyer as b','s.mr_buyer_b_id','b.b_id')
-        ->leftJoin('bank as bn','s.lc_open_bank_id','bn.id')
-        ->leftJoin('mr_country as c','e.country_id','c.cnt_id')
-        ->leftJoin('mr_port as p','e.mr_port_id','p.id')
-        ->where('cic.cash_incentive_master_id',$id)
+        $ci_master_invoices = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+        ->leftJoin('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+        ->leftJoin('cm_file as f','om.file_id','f.id')
+        ->select('oc.*')
+        ->where('oc.cash_incentive_master_id',$id)
+        ->orderBy('oc.id','asc')
         ->get();
 
-        return response()->json($ci_master);
+        $oracleDB = oracle_db();
+        $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
+        ->select('a.*','a.ram as rim_value','a.invno',DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+        DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+        DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
+        ->where('a.fno',$ci_master->file_no)
+        ->whereNotNull('a.ram')
+        ->when((int) $ci_master->incentive_type == 4,function($q){
+            $q->where('a.pct',4);
+        })
+        ->when(count($ci_master_invoices) > 0,function($q) use ($ci_master_invoices){
+            $q->whereIn('a.invno',collect($ci_master_invoices)->pluck('invoice_no')->all());
+        })
+        ->orderBy('a.expno','asc')
+        ->get();
 
+        $data['invoices'] = [];
+
+        if(count($invoices) > 0)
+        {
+            $ci_master->invoices = collect($invoices)->map(function($q) use ($ci_master_invoices){
+                $invoice = collect($ci_master_invoices)->where('invoice_no',$q->invno);
+                $q->rim_value = collect($invoice)->count() > 0 ? $invoice->first()->rim_value : $q->rim_value;
+                $q->rdt = collect($invoice)->count() > 0 ? $invoice->first()->rdt : $q->rdt;
+                $q->ex_fty = collect($invoice)->count() > 0 ? $invoice->first()->ex_fty : $q->ex_fty;
+                $q->vsl_sail = collect($invoice)->count() > 0 ? $invoice->first()->vsl_sail : $q->vsl_sail;
+                return $q;
+            });
+        }
+        return response()->json($ci_master);
     }
 
     //4% Form Kha
@@ -339,7 +368,8 @@ class OracleCashIncentiveController extends Controller
         ->leftJoin('mr_cat_item_uom as iu','i.id','iu.mr_cat_item_id')
         ->leftJoin('uom','iu.uom_id','uom.id')
         ->where('e.file_id',$ci_master->file_id)
-        ->whereIn('pim.contract_id',$ci_master->sales_contract_ids)
+        ->where('impi.status','<>',1)
+        // ->whereIn('pim.contract_id',$ci_master->sales_contract_ids)
         ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
         'i.item_name','uom.measurement_name as uom','s.sup_id','s.sup_name','e.lc_status','e.lc_currency',
         DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
@@ -452,5 +482,67 @@ class OracleCashIncentiveController extends Controller
 
         $filename = $data->file_no.'-'.($request->type == 1 ? 'destinations' : 'invoices').'.xlsx';
         return Excel::download(new IncentiveExport($result), $filename);
+    }
+
+    public function others_report(Request $request)
+    {
+        $inputs = $request->all();
+
+        $ci_master = OracleCashIncentiveMaster::ci_master((int) $inputs['id']);
+
+        $ci_master->btb_list = DB::table('mbmcomm.btb_master as e')
+        ->leftJoin('mr_supplier as s','e.mr_supplier_id','s.sup_id')
+        ->where('e.file_id',$ci_master->file_id)
+        ->select('e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
+        's.sup_id','s.sup_name','e.lc_status','e.lc_currency',
+        DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
+        ->orderBy('e.id','asc')
+        ->get();
+
+        $ci_master->import_value = number_format(collect($ci_master->btb_list)->sum('total_amend_amount'),2,'.',',');
+
+        $ci_master_invoices = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+        ->leftJoin('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+        ->leftJoin('cm_file as f','om.file_id','f.id')
+        ->select('oc.*')
+        ->where('oc.cash_incentive_master_id',$inputs['id'])
+        ->orderBy('oc.id','asc')
+        ->get();
+
+        $oracleDB = oracle_db();
+        $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
+        ->select('a.*','a.ram as rim_value','a.invno',DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+        DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+        DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
+        ->where('a.fno',$ci_master->file_no)
+        ->whereIn('a.invno',collect($ci_master_invoices)->pluck('invoice_no')->all())
+        ->orderBy('a.expno','asc')
+        ->get();
+
+
+        if(count($invoices) > 0)
+        {
+            $ci_master->invoices = collect($invoices)->map(function($q) use ($ci_master_invoices){
+                $invoice = collect($ci_master_invoices)->where('invoice_no',$q->invno);
+                $q->rim_value = collect($invoice)->count() > 0 ? $invoice->first()->rim_value : $q->rim_value;
+                $q->rdt = collect($invoice)->count() > 0 ? $invoice->first()->rdt : $q->rdt;
+                $q->ex_fty = collect($invoice)->count() > 0 ? $invoice->first()->ex_fty : $q->ex_fty;
+                $q->vsl_sail = collect($invoice)->count() > 0 ? $invoice->first()->vsl_sail : $q->vsl_sail;
+                return $q;
+            });
+            $ci_master->total_invoice_value = number_format(collect($ci_master->invoices)->sum('value'),2,'.',',');
+            $ci_master->total_rim_value = number_format(collect($ci_master->invoices)->sum('rim_value'),2,'.',',');
+            $ci_master->total_rim_value_in_words = 'U.S. DOLLARS '. convert_number_to_words(number_format(collect($ci_master->invoices)->sum('rim_value'),2,'.',''), 'USD') . ' ONLY';
+        }
+        $ci_master->report_type = $request->report_type;
+
+
+        if($request->excel == 'download')
+        {
+
+        }else{
+            return response()->json($ci_master);
+        }
     }
 }

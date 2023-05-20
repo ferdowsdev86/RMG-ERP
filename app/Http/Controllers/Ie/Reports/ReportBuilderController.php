@@ -30,7 +30,9 @@ class ReportBuilderController extends Controller
         $data['areaList']  = collect(area_by_id())->pluck('hr_area_name', 'hr_area_id');
         $data['empType']  = collect(emp_type_by_id())->pluck('hr_emp_type_name', 'emp_type_id');
         $data['department']  = collect(department_by_id())->values();
-        $data['designation']  = collect(designation_by_id())->where('hr_designation_status', 1)->whereIn('hr_designation_emp_type', [1,2])->values();
+        //$data['designation']  = collect(designation_by_id())->where('hr_designation_status', 1)->whereIn('hr_designation_emp_type', [1,2])->values();
+        $data['designation']  = collect(designation_by_id())->whereIn('hr_designation_id', [298,374,398,414])->values();
+        $data['operation'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
         $data['section']  = collect(section_by_id())->values();
         $data['empStatus']  = ['1'=>'Active', '6'=>'Maternity', '2'=>'Resign', '5'=>'Left'];
         $data['reportType'] = ['employee'=>'Employees'];
@@ -42,7 +44,7 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $input = $request->all();
-        
+
         if(!isset($request->unit)){
             $input['unit'] = array_keys(unit_authorization_by_id()->toArray());
         }
@@ -72,7 +74,6 @@ class ReportBuilderController extends Controller
                 $dGradeSequence = $getDesignation[$input['designation'][0]]['grade_sequence']??0;
                 $input['designation_sequence'] = $dGradeSequence;
 
-                // 
                 if($input['designation_condition'] == '-' && isset($input['to_designation'])){
                     
                     $toDGradeSequence = $getDesignation[$input['to_designation']]['grade_sequence']??0;
@@ -96,26 +97,66 @@ class ReportBuilderController extends Controller
 
             $getEmployees = $query->orderBy('sm_id', 'desc')->get()->groupBy('id', true);
             $totalEmp = 0;
-            if(in_array($input['report_type'], ['line-wise-summary'])){
-                $employees = collect($getEmployees)->map(function($e) {
-                    return $e->first();
-                })->values();
-                $getData = collect($employees)->groupBy('line', true)->map(function($q){
-                    $lineWiseEmp = $q->count();
-                    return [
-                        'total' => $lineWiseEmp,
-                        'data' => collect($q)->groupBy('as_designation_id', true)->map(function($p)use($lineWiseEmp) {
-                            $totalPer = $p->count();
-                            return [
-                                'person' => $totalPer,
-                                'percent' => ($lineWiseEmp > 0 && $totalPer > 0)?number_format((float)($totalPer/$lineWiseEmp)*100, 2, '.', ''):0
-                            ];
-                        })
-                    ];
-                });
-                $result['line_list'] = array_keys($getData->toArray());
-                $result['totalEmployees'] = collect($employees)->count();
-            }else{
+            if(in_array($input['report_type'], ['line-wise-summary']))
+            {
+
+                $result['designationForReport'] = DB::table('hr_designation')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
+            
+                //For Line Wise
+                $lineWiseAllData = DB::table('mbm_ie.skill_matrix_master')
+                                              ->whereIn('unit_id',$input['unit'])
+                                              ->whereIn('designation_id', [298,374,398,414])
+                                              ->get();
+                                          
+                $result['lineWiseAllData'] = collect($lineWiseAllData)->map(function($q) use ($lineWiseAllData)
+                                    { 
+                                    $q->total_person = collect($lineWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->count();
+                                    $q->total_average_sum = collect($lineWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->sum('average_efficiency');
+                                    $q->average = number_format((float)($q->total_average_sum/$q->total_person), 2, '.', '');
+                                    return $q;
+                                     })->groupBy('line_no', true)
+                                     ->map(function ($designation) {
+                                         return $designation->groupBy('designation_id');
+                                     });
+                                
+                //For Designation Wise
+                $designationWiseAllData = DB::table('mbm_ie.skill_matrix_master as sm')
+                                        ->leftJoin("mbm_ie.skill_matrix_details as smd", "sm.id", "=", "smd.master_id")
+                                        ->leftJoin("mbm_ie.operation_list as ol", "smd.operation_id", "=", "ol.id")
+                                        ->when(isset($request->unit), function ($query) use($request){
+                                            return $query->whereIn('sm.unit_id',$request->unit);
+                                         })
+                                        ->when(isset($request->designation), function ($query) use($request){
+                                            return $query->whereIn('sm.designation_id', $request->designation);
+                                         })
+                                         ->when(isset($request->operation), function ($query) use($request){
+                                            return $query->whereIn('ol.id', $request->operation);
+                                         })
+                                        ->whereNotNull('ol.operation_name')
+                                        ->get();
+
+                               
+                
+                $result['designationWiseAllData'] = collect($designationWiseAllData)->map(function($q) use ($designationWiseAllData)
+                { 
+                $q->total_person = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->count();
+                $q->total_average_sum = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->sum('average_efficiency');
+                $q->average = number_format((float)($q->total_average_sum/$q->total_person), 2, '.', '');
+                return $q;
+                 })->groupBy('line_no', true)
+                 ->map(function ($operation) {
+                     return $operation->groupBy('operation_name');
+                 });
+            
+             
+               $result['lineWiseReportUnit'] = $request->unit;
+               $result['lineWiseReportDesignation'] = $request->designation;
+               $result['lineWiseReportOperation'] = $request->operation;
+               $result['totalEmployees'] = collect($lineWiseAllData)->count();
+                $getData =[];
+            }
+            else
+            {
                 $skillDetails = DB::table('mbm_ie.skill_matrix_details')
                     ->select('master_id', 'machine_id', 'operation_id', 'assemble', 'cycle1', 'cycle2', 'cycle3', 'cycle4', 'cycle5', 'average_cycle', 'efficiency_level', 'earn_point', 'remarks')
                     ->get();

@@ -30,7 +30,7 @@
                                 <div class="col-sm-6" style="width: 50%; float:left">
                                     <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize">{{ fields.report_type }} Report </h4>
                                     <h5 style="text-align: center;">Unit <b>: <span v-for="u in getData.input.unit"> {{ getData.unit[u].hr_unit_short_name }},  </span></b></h5>
-                                    <h5 style="text-align: center;">Total Employee <b>: {{ getData.totalEmployees }}</b></h5>
+                                    <h5 style="text-align: center;" v-if="!lineWiseDesignation && !lineWiseOperation" >Total Employee <b>: {{ getData.totalEmployees }}</b></h5>
                                     
                                 </div>
                                 <div class="col-sm-3" style="width: 25%; float:left"></div>
@@ -92,36 +92,77 @@
                                 </tbody>
                             </table>
                             <template v-else>
-                                <div class="row m-0">
-                                    <div class="col-6 " style="margin-bottom:20px;" v-for="(lineWise, k) in resultData">
-                                        <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5"> 
+                                <div class="row m-0" id="report-section-print">
+                                    <div class="col-12 " style="margin-bottom:20px;" v-if="!lineWiseDesignation && !lineWiseOperation">
+                                        <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5"> 
                                             <thead>
+                                                <!-- <tr>
+                                                    <th class="bg-success text-white text-center" :colspan="4">Unit Wise Summary</th>
+                                                </tr> -->
                                                 <tr>
-                                                    <th colspan="4" class="text-center">{{ k }}</th>
-                                                </tr>
-                                                <tr>
-                                                    <th class="bg-info text-white">Grade</th>
-                                                    <th class="bg-info text-white">Person</th>
-                                                    <th class="bg-info text-white">Percentage</th>
-                                                    <th class="bg-info text-white">Remarks</th>
+                                                    <th class="bg-info text-white text-center">Line</th>
+                                                    <th class="bg-info text-white text-center">Designation</th>
+                                                    <th class="bg-info text-white text-center">Person</th>
+                                                    <th class="bg-info text-white text-center">Average Efficiency</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr v-for="(d, dk) in lineWise.data">
-                                                    <td>{{ getData.designation[dk]?getData.designation[dk].hr_designation_name:'' }}</td>
-                                                    <td>{{ d.person }}</td>
-                                                    <td>{{ d.percent }} %</td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="text-center"><b>Total</b></td>
-                                                    <td><b>{{ lineWise.total }}</b></td>
-                                                    <td><b>100.00 %</b></td>
-                                                    <td></td>
-                                                </tr>
+                                                <template v-for="(designationWiseAllData,key1) in lineWiseAllData">
+                                                   
+                                                <template v-for="(employeeWiseAllData, key2 ,index) in designationWiseAllData" >
+                                                    <tr>
+                                                    <td class="text-center" v-if="index===0" :rowspan="Object.values(designationWiseAllData).length">{{key1}}</td>
+                                                    <td class="text-center">{{designationForReport[key2]}}</td>
+                                                    <td class="text-center">{{employeeWiseAllData[0].total_person}}</td>
+                                                    <td class="text-center">{{employeeWiseAllData[0].average}}%</td>
+                                                   </tr>
+                                                </template>
+                                                <!-- <tr>
+                                                    <td class="text-center">&nbsp;</td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                   </tr> -->
+                                            </template>
                                             </tbody> 
                                         </table>
                                     </div>
+                                      
+                                    <div class="col-12 " style="margin-bottom:20px;" v-if="lineWiseDesignation || lineWiseOperation">
+                                        <table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important; margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5"> 
+                                            <thead>
+                                                <!-- <tr>
+                                                    <th class="bg-success text-white text-center" :colspan="4">Operation Wise Summary</th>
+                                                </tr> -->
+                                                <tr>
+                                                    <th class="bg-info text-white text-center">Line</th>
+                                                    <th class="bg-info text-white text-center">Operation</th>
+                                                    <th class="bg-info text-white text-center">Person</th>
+                                                    <th class="bg-info text-white text-center">Average Efficiency</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-for="(operationWiseAllData,key1) in designationWiseAllData">
+                                                   
+                                                <template v-for="(employeeWiseAllData,key2,index) in operationWiseAllData">
+                                                    <tr>
+                                                    <td class="text-center" v-if="index===0" :rowspan="Object.values(operationWiseAllData).length" >{{key1}}</td>
+                                                    <td class="text-center">{{key2}}</td>
+                                                    <td class="text-center">{{employeeWiseAllData[0].total_person}}</td>
+                                                    <td class="text-center">{{employeeWiseAllData[0].average}}%</td>
+                                                   </tr>
+                                                </template>
+                                                <!-- <tr>
+                                                    <td class="text-center">&nbsp;</td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                    <td class="text-center"></td>
+                                                   </tr> -->
+                                            </template>
+                                            </tbody> 
+                                        </table>
+                                    </div>
+
                                 </div>
                                 
                             </template>
@@ -143,6 +184,11 @@
                 base_url: window.location.origin,
                 loader:true,
                 resultData:[],
+                designationForReport:[],
+                lineWiseAllData:[],
+                lineWiseUnit:[],
+                lineWiseDesignation:[],
+                lineWiseOperation:[],
                 getData:[],
                 sort: {
                     field: '',
@@ -225,9 +271,16 @@
                     if(response.data.type === 'success'){
                         setTimeout(function(){
                             self.getData = response.data;
-                            // self.resultData = response.data.data.slice(0, self.dataLimit);
+                          
+                           self.lineWiseUnit = response.data.lineWiseReportUnit;
+                           self.lineWiseDesignation = response.data.lineWiseReportDesignation;
+                           self.lineWiseOperation = response.data.lineWiseReportOperation;
                             self.resultData = response.data.data;
+                            self.designationForReport = response.data.designationForReport;
+                            self.lineWiseAllData = response.data.lineWiseAllData;
+                            self.designationWiseAllData = response.data.designationWiseAllData;
                             self.loader = false;
+
                             self.dataCount = self.dataLimit;
                             if(self.fields.report_type !== 'line-wise-summary'){
                                 self.availableColumnChagne();
@@ -298,7 +351,13 @@
                         base_url + "/assets/css/print/machine/print.css",
                     ],
                 });
-                print.render(document.getElementById("report-section"));
+                if(this.fields.report_type === 'skill-matrix'){
+                    print.render(document.getElementById("report-section"));
+                }
+                else{
+                    print.render(document.getElementById("report-section-print"));
+                }
+                
             },
              
         },

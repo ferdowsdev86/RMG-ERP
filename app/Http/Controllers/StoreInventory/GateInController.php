@@ -135,10 +135,10 @@ class GateInController extends Controller
         $uom = uom_by_id();
         collect($data)->map(function ($q) use ($gate_in_data, $uom) {
             $q->pkg_uom = $uom[$q->pkg_uom_id]->measurement_short_name ?? null;
-            if ($q->lc_status == 'Local') {
-                $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
-                $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
-            }
+            // if ($q->lc_status == 'Local') {
+            //     $q->package = $q->fab_qty . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . $q->acc_qty;
+            //     $q->pkg_uom = ($uom[$q->fab_uom_id]->measurement_short_name ?? null) . (((isset($q->fab_qty) && $q->fab_qty != 0) && (isset($q->acc_qty) && $q->acc_qty != 0))  ? ',' : '') . ($uom[$q->acc_uom_id]->measurement_short_name ?? null);
+            // }
             $q->challan_no = null;
             $q->gate_in_code = null;
             $q->gate_in_id = null;

@@ -19,9 +19,10 @@
                             <div class="panel-body p-0">
                                 <v-tabs v-model="tab" background-color="cyan">
                                     <v-tab v-for="item in data" :key="item.color.clr_name">
+                                        {{ item.color.reference_clr_name }}
                                         {{ item.color.item_name ? item.color.item_name : 'N/A' }}-
                                         (
-                                            {{ item.color.clr_name ? item.color.clr_name : 'N/A' }}
+                                        {{ item.color.clr_name ? item.color.clr_name : 'N/A' }}
                                         )-
                                         ({{ item.color.article_name ? item.color.article_name : 'N/A' }})
                                     </v-tab>
@@ -79,7 +80,7 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            <tr v-for="(roll, i) in item.rolls"
+                                                            <tr v-for="(roll, i) in item.rolls" :class="roll.barcode_status=='1'?'bg-success':''"
                                                                 :key="item.color.clr_name + '_' + i">
                                                                 <td class="text-center">
                                                                     {{ i + 1 }}
@@ -145,7 +146,8 @@
                                                                 <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
                                                                 <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                             </td> -->
-                                                                <td v-if="roll.roll_no" @click="printSlip(roll.roll_no)"
+                                                                <td v-if="roll.roll_no"
+                                                                    @click="printSlip(roll.roll_no, roll);"
                                                                     class="text-center">
                                                                     <barcode :value="roll.roll_no" tag="svg"
                                                                         :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -290,7 +292,7 @@ export default {
             const index = inputs.indexOf(event.target);
             if (column == '4') {
                 if (roll.roll_no && this.wantAllPrint === false) {
-                    this.printSlip(roll.roll_no);
+                    this.printSlip(roll.roll_no, roll);
                 }
             }
 
@@ -398,8 +400,9 @@ export default {
                     console.log(err);
                 });
         },
-        printSlip(roll_no) {
+        printSlip(roll_no, roll) {
             this.printDialog = false;
+            roll.barcode_status= '1';
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;
                 this.printDialog = true;
@@ -458,6 +461,7 @@ export default {
 .v-tabs-slider-wrapper {
     color: #0796a5 !important;
 }
+
 .v-tabs:not(.v-tabs--vertical) .v-tab {
     white-space: nowrap !important;
 }

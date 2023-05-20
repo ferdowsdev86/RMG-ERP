@@ -88111,7 +88111,7 @@ __webpack_require__.r(__webpack_exports__);
       var index = inputs.indexOf(event.target);
       if (column == '4') {
         if (roll.roll_no && this.wantAllPrint === false) {
-          this.printSlip(roll.roll_no);
+          this.printSlip(roll.roll_no, roll);
         }
       }
 
@@ -88202,9 +88202,10 @@ __webpack_require__.r(__webpack_exports__);
         console.log(err);
       });
     },
-    printSlip: function printSlip(roll_no) {
+    printSlip: function printSlip(roll_no, roll) {
       var _this2 = this;
       this.printDialog = false;
+      roll.barcode_status = '1';
       setTimeout(function () {
         _this2.slip_data.roll_no = roll_no;
         _this2.printDialog = true;
@@ -330239,7 +330240,7 @@ var render = function render() {
   }, _vm._l(_vm.data, function (item) {
     return _c("v-tab", {
       key: item.color.clr_name
-    }, [_vm._v("\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (\n                                        " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
+    }, [_vm._v("\n                                    " + _vm._s(item.color.reference_clr_name) + "\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (\n                                    " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
   }), 1), _vm._v(" "), _c("v-tabs-items", {
     model: {
       value: _vm.tab,
@@ -330336,7 +330337,8 @@ var render = function render() {
     }, [_vm._v("\n                                                                Barcode\n                                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
       var _roll$roll_no;
       return _c("tr", {
-        key: item.color.clr_name + "_" + i
+        key: item.color.clr_name + "_" + i,
+        "class": roll.barcode_status == "1" ? "bg-success" : ""
       }, [_c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                                " + _vm._s(i + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", {
@@ -330517,7 +330519,7 @@ var render = function render() {
         staticClass: "text-center",
         on: {
           click: function click($event) {
-            return _vm.printSlip(roll.roll_no);
+            return _vm.printSlip(roll.roll_no, roll);
           }
         }
       }, [_c("barcode", {

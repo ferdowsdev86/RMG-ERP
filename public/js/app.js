@@ -12586,6 +12586,7 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loading: true,
       viewModal: false,
+      othersReportModal: false,
       viewOracleFormKaaFourPercentModal: false,
       //4%
       viewOracleFormKaaFourPercent2pModal: false,
@@ -12822,18 +12823,42 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    viewFormKaaFourPrcnt: function viewFormKaaFourPrcnt(item) {
+    viewOthersReport: function viewOthersReport(item, type) {
       var _this2 = this;
+
+      //1=BTB,2=PRC
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/oracle-cash-incentive/others-report?id=".concat(item.id, "&&type=").concat(type, "&&excel=")).then(function (response) {
+          _this2.viewData = response.data;
+          var report_type = '';
+
+          if (type == 1) {
+            report_type = 'BTB';
+          } else if (type == 2) {
+            report_type = 'PRC';
+          }
+
+          _this2.viewData.type = report_type;
+          _this2.othersReportModal = true;
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    viewFormKaaFourPrcnt: function viewFormKaaFourPrcnt(item) {
+      var _this3 = this;
 
       this.loader = true;
       this.viewData = {};
 
       try {
         axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
-          _this2.viewData = response.data;
-          _this2.viewOracleFormKaaFourPercentModal = true;
+          _this3.viewData = response.data;
+          _this3.viewOracleFormKaaFourPercentModal = true;
           setTimeout(function () {
-            _this2.loader = false;
+            _this3.loader = false;
           }, 500);
         });
       } catch (e) {
@@ -12845,24 +12870,6 @@ __webpack_require__.r(__webpack_exports__);
       this.viewData = item;
     },
     viewFormGhaFourPrcnt: function viewFormGhaFourPrcnt(item) {
-      var _this3 = this;
-
-      this.loader = true;
-      this.viewData = {};
-
-      try {
-        axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
-          _this3.viewData = response.data;
-          _this3.viewOracleFormGhaFourPercentModal = true;
-          setTimeout(function () {
-            _this3.loader = false;
-          }, 500);
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
-    viewFormGhaFourPrcnt2p: function viewFormGhaFourPrcnt2p(item) {
       var _this4 = this;
 
       this.loader = true;
@@ -12871,7 +12878,7 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
           _this4.viewData = response.data;
-          _this4.viewOracleFormGhaFourPercent2pModal = true;
+          _this4.viewOracleFormGhaFourPercentModal = true;
           setTimeout(function () {
             _this4.loader = false;
           }, 500);
@@ -12880,7 +12887,7 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    viewFormKaaOnePrcnt: function viewFormKaaOnePrcnt(item) {
+    viewFormGhaFourPrcnt2p: function viewFormGhaFourPrcnt2p(item) {
       var _this5 = this;
 
       this.loader = true;
@@ -12889,9 +12896,27 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
           _this5.viewData = response.data;
-          _this5.viewOracleFormKaaOnePercentModal = true;
+          _this5.viewOracleFormGhaFourPercent2pModal = true;
           setTimeout(function () {
             _this5.loader = false;
+          }, 500);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    viewFormKaaOnePrcnt: function viewFormKaaOnePrcnt(item) {
+      var _this6 = this;
+
+      this.loader = true;
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
+          _this6.viewData = response.data;
+          _this6.viewOracleFormKaaOnePercentModal = true;
+          setTimeout(function () {
+            _this6.loader = false;
           }, 500);
         });
       } catch (e) {
@@ -12903,24 +12928,6 @@ __webpack_require__.r(__webpack_exports__);
       this.viewData = item;
     },
     viewFormKhaOnePrcnt: function viewFormKhaOnePrcnt(item) {
-      var _this6 = this;
-
-      this.loader = true;
-      this.viewData = {};
-
-      try {
-        axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
-          _this6.viewData = response.data;
-          _this6.viewOracleFormKhaOnePercentModal = true;
-          setTimeout(function () {
-            _this6.loader = false;
-          }, 500);
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    },
-    viewFormKhaOnePrcnt2p: function viewFormKhaOnePrcnt2p(item) {
       var _this7 = this;
 
       this.loader = true;
@@ -12929,7 +12936,7 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
           _this7.viewData = response.data;
-          _this7.viewOracleFormKhaOnePercent2pModal = true;
+          _this7.viewOracleFormKhaOnePercentModal = true;
           setTimeout(function () {
             _this7.loader = false;
           }, 500);
@@ -12937,6 +12944,33 @@ __webpack_require__.r(__webpack_exports__);
       } catch (e) {
         console.log(e);
       }
+    },
+    viewFormKhaOnePrcnt2p: function viewFormKhaOnePrcnt2p(item) {
+      var _this8 = this;
+
+      this.loader = true;
+      this.viewData = {};
+
+      try {
+        axios.get("/commercial/oracle-cash-incentive/report-data/".concat(item.id)).then(function (response) {
+          _this8.viewData = response.data;
+          _this8.viewOracleFormKhaOnePercent2pModal = true;
+          setTimeout(function () {
+            _this8.loader = false;
+          }, 500);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/cash-incentive.css"]
+      });
+      print.render(document.getElementById("printArea"));
     }
   }
 });
@@ -121437,7 +121471,35 @@ var render = function render() {
           staticClass: "text-success fa fa-file-excel-o bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Download Invoices")])])], 2)])];
+        }, [_vm._v("Download Invoices")])]), _vm._v(" "), _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.viewOthersReport(item, 1);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "text-primary fa fa-edit bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("BTB Certificate")])]), _vm._v(" "), _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.viewOthersReport(item, 2);
+            }
+          }
+        }, [_c("i", {
+          staticClass: "text-primary fa fa-edit bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("PRC Certificate")])])], 2)])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("div", {
@@ -121597,6 +121659,217 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
+  }), _vm._v(" Close")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.othersReportModal ? _c("div", {
+    staticClass: "modal right fade show",
+    staticStyle: {
+      display: "block",
+      background: "rgba(0,0,0,0.5)"
+    },
+    attrs: {
+      id: "right_modal_item",
+      role: "dialog",
+      "aria-labelledby": "right_modal_item",
+      "aria-modal": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-lg right-modal-width",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-6 d-flex"
+  }, [_c("a", {
+    staticClass: "view prev_btn-job",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-dismiss": "modal",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Back to BTB List"
+    },
+    on: {
+      click: function click($event) {
+        _vm.othersReportModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-chevron-left"
+  })]), _vm._v(" "), _c("h5", {
+    staticClass: "modal-title right-modal-title text-center capitalize",
+    attrs: {
+      id: "modal-title-right"
+    }
+  }, [_vm._v(" " + _vm._s(_vm.viewData.type) + " Details")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-6 text-right"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print mr-3",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printReport();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/oracle-cash-incentive/others-report?id=".concat(_vm.viewData.id, "&&type=").concat(_vm.viewData.type, "&&excel=download"),
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      "padding-top": "0"
+    }
+  }, [_c("form", {
+    attrs: {
+      id: "sampleModal"
+    }
+  }, [_c("div", {
+    staticClass: "modal-body",
+    staticStyle: {
+      padding: "10px 0 0 0",
+      width: "100%"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "container-fluid pt-3"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm.viewData.type === "BTB" ? _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("table", {
+    staticClass: "table table-borderless table-sm",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm._l(_vm.viewData.sales_contracts, function (sc, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td"), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "1px solid black",
+        "border-bottom": "1px solid black",
+        "border-right": "1px solid black"
+      },
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v(_vm._s(sc.lc_contract_no))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "1px solid black",
+        "border-bottom": "1px solid black",
+        "border-right": "1px solid black"
+      }
+    }, [_vm._v(_vm._s(sc.contract_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        "border-left": "1px solid black",
+        "border-bottom": "1px solid black",
+        "border-right": "1px solid black"
+      },
+      attrs: {
+        colspan: "2"
+      }
+    }, [_vm._v("$ " + _vm._s(sc.contract_value))]), _vm._v(" "), _c("td")]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "right",
+      height: "40px"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.sc_code))])]), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm._l(_vm.viewData.btb_list, function (btb, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", {
+      staticStyle: {
+        "text-align": "center",
+        border: "1px solid black"
+      }
+    }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid black"
+      }
+    }, [_vm._v(_vm._s(btb.lc_number))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid black",
+        "text-align": "center"
+      }
+    }, [_vm._v(_vm._s(btb.lc_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        border: "1px solid black"
+      }
+    }, [_vm._v(_vm._s(btb.sup_name))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        border: "1px solid black"
+      }
+    }, [_vm._v(_vm._s(btb.lc_status.substring(0, 1)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "right",
+        border: "1px solid black"
+      }
+    }, [_vm._v("$ " + _vm._s(parseFloat(btb.total_amend_amount).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "text-align": "center",
+        border: "1px solid black"
+      }
+    }, [_vm._v(_vm._s(btb.item))])]);
+  }), _vm._v(" "), _c("tr", [_vm._m(9), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "right",
+      border: "1px solid black"
+    }
+  }, [_c("b", [_vm._v("$ " + _vm._s(_vm.viewData.import_value))])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  })]), _vm._v(" "), _vm._m(10)], 2)])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-2",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: function click($event) {
+        _vm.othersReportModal = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-times"
   }), _vm._v(" Close")])])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewOracleFormKaaFourPercentModal ? _c("OracleFormKaaFourPercentModal", {
     attrs: {
       item: _vm.viewData
@@ -121733,6 +122006,157 @@ var staticRenderFns = [function () {
   }, [_vm._v("Net FOB Value")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Incentive Value")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "center"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  }, [_c("h4", {
+    staticStyle: {
+      "font-weight": "bold"
+    }
+  }, [_vm._v("BANK CERTIFICATE REGARDING B/B DC OPENED UNDER EXPORT CONTRACT/LC NO:")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td"), _vm._v(" "), _c("td", {
+    staticStyle: {
+      height: "20px",
+      "border-bottom": "1px solid black"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }), _vm._v(" "), _c("td")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td"), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "border-left": "1px solid black",
+      "border-bottom": "1px solid black",
+      "border-right": "1px solid black"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_vm._v("LC/Contract No.")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "border-left": "1px solid black",
+      "border-bottom": "1px solid black",
+      "border-right": "1px solid black"
+    }
+  }, [_c("b", [_vm._v("Date")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      "border-left": "1px solid black",
+      "border-bottom": "1px solid black",
+      "border-right": "1px solid black"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("b", [_vm._v("Value")])]), _vm._v(" "), _c("td")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      "text-align": "justify"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  }, [_vm._v("This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) on account of our customer Cutting Edge Industries Ltd., 1612 south salna, Salna Bazar, Gazipur-1702, Bangladesh.")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "20px"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("SL NO")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("BACK TO BACK NO.")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("BACK TO BACK DATE")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("SUPPLIER")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("F/L")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("VALUE")])]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      border: "1px solid black",
+      "text-align": "center"
+    }
+  }, [_c("b", [_vm._v("ITEM NAME")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "text-align": "center",
+      border: "1px solid black"
+    },
+    attrs: {
+      colspan: "5"
+    }
+  }, [_c("b", [_vm._v("Total Value")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      height: "150px",
+      "vertical-align": "bottom"
+    },
+    attrs: {
+      colspan: "7"
+    }
+  }, [_c("b", [_vm._v("AUTHORISED SIGNATURE")])])]);
 }];
 render._withStripped = true;
 

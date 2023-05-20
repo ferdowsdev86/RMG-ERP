@@ -330240,7 +330240,7 @@ var render = function render() {
   }, _vm._l(_vm.data, function (item) {
     return _c("v-tab", {
       key: item.color.clr_name
-    }, [_vm._v("\n                                    " + _vm._s(item.color.reference_clr_name) + "\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (\n                                    " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
+    }, [_vm._v("\n\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (" + _vm._s(item.color.reference_clr_name) + "\n                                    " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
   }), 1), _vm._v(" "), _c("v-tabs-items", {
     model: {
       value: _vm.tab,

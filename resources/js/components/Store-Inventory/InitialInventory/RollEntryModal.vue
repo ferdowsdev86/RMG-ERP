@@ -19,9 +19,9 @@
                             <div class="panel-body p-0">
                                 <v-tabs v-model="tab" background-color="cyan">
                                     <v-tab v-for="item in data" :key="item.color.clr_name">
-                                        {{ item.color.reference_clr_name }}
+
                                         {{ item.color.item_name ? item.color.item_name : 'N/A' }}-
-                                        (
+                                        ({{ item.color.reference_clr_name }}
                                         {{ item.color.clr_name ? item.color.clr_name : 'N/A' }}
                                         )-
                                         ({{ item.color.article_name ? item.color.article_name : 'N/A' }})
@@ -80,7 +80,8 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            <tr v-for="(roll, i) in item.rolls" :class="roll.barcode_status=='1'?'bg-success':''"
+                                                            <tr v-for="(roll, i) in item.rolls"
+                                                                :class="roll.barcode_status == '1' ? 'bg-success' : ''"
                                                                 :key="item.color.clr_name + '_' + i">
                                                                 <td class="text-center">
                                                                     {{ i + 1 }}
@@ -402,7 +403,7 @@ export default {
         },
         printSlip(roll_no, roll) {
             this.printDialog = false;
-            roll.barcode_status= '1';
+            roll.barcode_status = '1';
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;
                 this.printDialog = true;

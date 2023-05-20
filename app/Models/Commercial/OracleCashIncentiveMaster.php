@@ -34,7 +34,7 @@ class OracleCashIncentiveMaster extends Model
         ->leftJoin('bank as btb_bnk', 'sc.btb_bank_id', '=', 'btb_bnk.id')
         ->leftJoin('bank_branch as bbb', 'sc.buyer_bank_branch_id', '=', 'bbb.id')
         ->select('sc.*','btb_bnk.bank_name','bbb.address as bank_address')
-        ->whereIn('sc.id',$sales_contract_ids)
+        ->where('sc.file_no_id',$data->file_id)
         ->get();
 
         $data->sales_contracts = collect($sales_contracts)->map(function($lc){

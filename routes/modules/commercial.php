@@ -203,6 +203,7 @@ Route::group(['prefix' => 'commercial/oracle-cash-incentive', 'namespace' => 'Co
 
     Route::get('report-data/{id}', 'OracleCashIncentiveController@report_data');
     Route::get('download-excel', 'OracleCashIncentiveController@download_excel');
+    Route::get('others-report', 'OracleCashIncentiveController@others_report');
 });
 /*-------shipment status--------*/
 

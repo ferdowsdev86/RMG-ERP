@@ -747,8 +747,9 @@ class GateInController extends Controller
 
     public function slip_data($import_master_id)
     {
-        $master_data = ImportMaster::where('id', $import_master_id)->update(['store_receive_status' => 1]);
-
+        $master_data = ImportMaster::findOrFail($import_master_id);
+        $master_data->store_receive_status = 1;
+        $master_data->update();
         $status = 1;
         if ($master_data->gi_type == '1') {
             $status = 2;

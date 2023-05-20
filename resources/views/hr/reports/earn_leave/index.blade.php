@@ -191,7 +191,7 @@
   </div>
   <hr class="mt-2">
   <div class="form-group has-float-label select-search-group has-required">
-    <input type="text" name="year" id="year" value="{{ $year }}" class="form-control year" required>
+    <input type="year" name="el_year" id="year" value="{{ $year }}" class="form-control year" required>
     <label for="year">Year</label>
   </div>
 @endsection

@@ -387,4 +387,34 @@ class BookingPiRepository
         }
         return $query->first();
     }
+
+    public function getPiDetailsByPiId($id, $selectedField=[])
+    {
+        $query = DB::table('cm_pi_details')
+        ->where('pi_id', $id);
+        if(count($selectedField) > 0){
+            $query->select($selectedField);
+        }
+        return $query->get();
+    }
+
+    public function getZipperDetailsByPiId($id, $selectedField=[])
+    {
+        $query = DB::table('cm_pi_zipper_details')
+        ->where('cm_pi_master_id', $id);
+        if(count($selectedField) > 0){
+            $query->select($selectedField);
+        }
+        return $query->get();
+    }
+
+    public function getSizeDetailsByPiId($id, $selectedField=[])
+    {
+        $query = DB::table('cm_pi_size_details')
+        ->where('cm_pi_master_id', $id);
+        if(count($selectedField) > 0){
+            $query->select($selectedField);
+        }
+        return $query->get();
+    }
 }

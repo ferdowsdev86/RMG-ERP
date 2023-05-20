@@ -90967,6 +90967,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   data: function data() {
     return {
       imageData: [],
+      btnLoader: false,
       dialog: false,
       printDialog: false,
       selectedItem: null,
@@ -91228,6 +91229,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         if (this.inputField.challan_no.trim().length == 0) {
           $.notify("Challan No is required!", "error");
         } else {
+          this.btnLoader = true;
           this.inputField.images = this.imageData;
           axios.put(this.url + "/store_inventory/gate_in/" + this.selectedItem.id, this.inputField).then(function (response) {
             // console.log(response.data);
@@ -91243,6 +91245,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               });
               self.modalClose();
             }
+
+            this.btnLoader = false;
           });
         }
       } catch (e) {
@@ -92345,13 +92349,13 @@ __webpack_require__.r(__webpack_exports__);
 
       if (column == '4') {
         if (roll.roll_no && this.wantAllPrint === false) {
-          this.printSlip(roll.roll_no);
+          this.printSlip(roll.roll_no, roll);
         }
       }
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -92443,10 +92447,11 @@ __webpack_require__.r(__webpack_exports__);
         console.log(err);
       });
     },
-    printSlip: function printSlip(roll_no) {
+    printSlip: function printSlip(roll_no, roll) {
       var _this2 = this;
 
       this.printDialog = false;
+      roll.barcode_status = '1';
       setTimeout(function () {
         _this2.slip_data.roll_no = roll_no;
         _this2.printDialog = true;
@@ -322461,6 +322466,19 @@ var render = function render() {
   }, [_vm._v("Daily Production List")]), _vm._v(" "), _c("li", {
     staticClass: "top-nav-btn"
   }, [_vm._m(1), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-warning",
+    attrs: {
+      href: "javascript:void(0)",
+      title: "Get table wise excel"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.exportExcelDailyReport("excel");
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o mr-2"
+  }), _vm._v("Excel\n                ")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-success",
     attrs: {
       href: "javascript:void(0)",
@@ -322473,7 +322491,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file mr-2"
-  }), _vm._v("Report\n                ")])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v("Color Wise Report\n                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12 col-md-12"
@@ -338859,7 +338877,11 @@ var render = function render() {
     on: {
       click: _vm.store_receive_qty
     }
-  }, [_vm._v("\n                                Done\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
+  }, [_vm.btnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
+    staticClass: "fa fa-floppy-o"
+  }), _vm._v(" Done\n                            ")])], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.printDialog ? _c("slip_print", {
     staticClass: "slippart",
     staticStyle: {
       display: "none"
@@ -339948,7 +339970,7 @@ var render = function render() {
   }, _vm._l(_vm.data, function (item) {
     return _c("v-tab", {
       key: item.color.clr_name
-    }, [_vm._v("\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (\n                                        " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
+    }, [_vm._v("\n\n                                    " + _vm._s(item.color.item_name ? item.color.item_name : "N/A") + "-\n                                    (" + _vm._s(item.color.reference_clr_name) + "\n                                    " + _vm._s(item.color.clr_name ? item.color.clr_name : "N/A") + "\n                                    )-\n                                    (" + _vm._s(item.color.article_name ? item.color.article_name : "N/A") + ")\n                                ")]);
   }), 1), _vm._v(" "), _c("v-tabs-items", {
     model: {
       value: _vm.tab,
@@ -340046,7 +340068,8 @@ var render = function render() {
       var _roll$roll_no;
 
       return _c("tr", {
-        key: item.color.clr_name + "_" + i
+        key: item.color.clr_name + "_" + i,
+        "class": roll.barcode_status == "1" ? "bg-success" : ""
       }, [_c("td", {
         staticClass: "text-center"
       }, [_vm._v("\n                                                                " + _vm._s(i + 1) + "\n                                                            ")]), _vm._v(" "), _c("td", {
@@ -340231,7 +340254,7 @@ var render = function render() {
         staticClass: "text-center",
         on: {
           click: function click($event) {
-            return _vm.printSlip(roll.roll_no);
+            return _vm.printSlip(roll.roll_no, roll);
           }
         }
       }, [_c("barcode", {
@@ -389708,7 +389731,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
 
 // exports
 

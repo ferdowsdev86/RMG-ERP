@@ -115,6 +115,8 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
 });
 Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
     Route::resource('carton', 'CartonController');
+    Route::get('get_carton_accessories_entry_data', 'CartonController@get_accessories_data');
+    Route::post('carton_accessories_data_store', 'CartonController@acc_store');
 });
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {

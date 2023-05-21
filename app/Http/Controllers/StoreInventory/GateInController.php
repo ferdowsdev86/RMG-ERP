@@ -658,7 +658,7 @@ class GateInController extends Controller
                 $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
                 $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
                 $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
-                    ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
+                    ->join('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
                     ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
                     ->where('fab.import_master_id', $master_data->id)->get();
 
@@ -672,7 +672,8 @@ class GateInController extends Controller
                 })->values()->all();
                 $inspection_summery = InspectionFabricSummary::insert($fabric_summary);
 
-                $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())->map(function ($q) use ($cm_st_inspection_fabric, $inspection_master, $gate_in_id) {
+                $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())
+                ->map(function ($q) use ($cm_st_inspection_fabric, $inspection_master, $gate_in_id) {
                     return collect($q)->merge(['fabric_rolls' => collect($cm_st_inspection_fabric)->where('gi_child_id', $q->id)->map(function ($r) use ($inspection_master) {
                         return collect($r)->only([
                             "sup_roll_no", "status", "inv_width", "lot_no", "inv_yds",

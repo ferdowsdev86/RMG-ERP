@@ -133,9 +133,19 @@ class PackingController extends Controller
             }
             $data['item_color_article_data'] = collect($item_color_article_data);
 
-            $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
+            $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary as s')
+            ->select('s.*',DB::raw("CONCAT(s.reference_clr_id,'_',CONCAT(REPLACE(s.reference_clr_name,' ','_'),'_',s.reference_clr_code)) as ref_code"))
+            ->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
             $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
-            $data['package_data'] = $gate_in_details;
+            $data['package_data'] = collect($gate_in_details)->groupBy('ref_code')->map(function($q){
+                $clr = collect($q)->first();
+                return (Object)[
+                    "reference_clr_name" => $clr->reference_clr_name,
+                    "act_qty" => collect($q)->sum('act_qty'),
+                    "roll_qty" => collect($q)->sum('roll_qty'),
+                    "price" => $clr->price,
+                ];
+            })->values()->all();
             $data['type'] = 'success';
         } catch (\Exception $e) {
 

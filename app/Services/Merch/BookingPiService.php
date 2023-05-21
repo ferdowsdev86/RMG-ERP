@@ -1930,26 +1930,34 @@ class BookingPiService
     */
     public function piInfoById($id)
     {
-        $buyer = buyer_by_id();
-        $supplier = supplier_by_id();
-        $data['item'] = item_by_id();
-        $data['color'] = material_color_by_id();
-        $data['article'] = article_by_id();
-        $data['season'] = season_by_id();
-        $data['getSize'] = size_by_id();
-        $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id']);
-        $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]['b_name']??'';
-        $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]['sup_name']??'';
-        $data['pi'] = $getPi;
-        $data['getPiDetails'] = $this->piDetailsByPiId($id);
+        $data['type'] = 'error';
+        try {
+            $buyer = buyer_by_id();
+            $supplier = supplier_by_id();
+            $data['color'] = material_color_by_id();
+            $data['article'] = article_by_id();
+            $data['season'] = season_by_id();
+            $data['getSize'] = size_by_id();
+            $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id']);
+            $getPi->pi_no = $getPi->pi_no.'-REVISE';
+            $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]->b_name??'';
+            $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]->sup_name??'';
+            $data['pi'] = $getPi;
+            $data['pi_details'] = $this->piDetailsByPiId($id);
+            $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
         return $data;
     }
 
     public function piDetailsByPiId($piId)
     {
         // setup
-        /*$supplier = supplier_by_id();
         $item = item_by_id();
+        /*$supplier = supplier_by_id();
+        
         $color = material_color_by_id();
         $article = article_by_id();
         $season = season_by_id();
@@ -1963,7 +1971,8 @@ class BookingPiService
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup){
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item){
+            $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             if($q->mr_cat_item_id == 26){
                 $q->size_details = $zipperDetailsGroup[$q->id]??[];
             }else{
@@ -1971,7 +1980,10 @@ class BookingPiService
             }
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
-        });
-        return $itemDetail;
+        })->sortBy('mr_cat_item_id');
+        $itemsDe['others'] = collect($itemDetail)->whereNotIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord', 'Thread', 'D-CORE']);
+        $itemsDe['thread'] = collect($itemDetail)->whereIn('item_name', ['Thread', 'D-CORE']);
+        $itemsDe['zipper'] = collect($itemDetail)->whereIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord']);
+        return $itemsDe;
     }
 }

@@ -1529,7 +1529,7 @@ class InitialInventoryController extends Controller
                     }
                 }
                 InspectionMaster::findOrFail($inspection['id'])->update(['act_qty'=>$total_rcv_qty]);
-                dd($counter);
+                // dd($counter);
             }else{
                 // dd($request->data[0]['inspection_master']['gi_id']);
                 $gi_id = $request->data[0]['inspection_master']['gi_id'];

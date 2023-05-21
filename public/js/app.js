@@ -92993,7 +92993,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   data: function data() {
     return {
-      tab: null,
+      tab: 0,
       dialog: false,
       printDialog: false,
       allPrint: false,
@@ -93032,13 +93032,21 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }]
     };
   },
-  created: function created() {// this.inputField.item = this.item;
+  created: function created() {
+    this.tab = 0;
+    console.log('tab created = ' + this.tab); // this.inputField.item = this.item;
     // this.inputField.master_data = this.data.st_inspection_master;
     // this.roll = Object.values(this.data.inspection_roll);
   },
+  updated: function updated() {// this.tab = 0;
+    //console.log(this.tab)
+  },
   filters: {},
   props: ["data", "fields", "inspection"],
-  mounted: function mounted() {},
+  mounted: function mounted() {
+    this.tab = 0;
+    console.log('tab mounted = ' + this.tab);
+  },
   methods: {
     setActive: function setActive(index) {
       Object.values(this.data).forEach(function (item, key) {
@@ -93079,7 +93087,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-            } else if (column == '4') {
+           } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -93161,10 +93169,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         fields: this.fields,
         inspection: this.inspection
       }).then(function (response) {
-        if (response.data.type === "success") {
-          _this.loading = false; // this.$emit('hideModal');
+        _this.loading = false;
 
-          _this.$parent.roll_entry_modal(_this.fields.id);
+        if (response.data.type === "success") {
+          // this.$emit('hideModal');
+          _this.roll_entry_modal(_this.fields.id);
         }
 
         $.notify(response.data.message, response.data.type);
@@ -93172,16 +93181,32 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         console.log(err);
       });
     },
-    printSlip: function printSlip(roll_no, roll) {
+    roll_entry_modal: function roll_entry_modal(gate_in_id) {
       var _this2 = this;
+
+      this.rollEntryData = {}; // this.inspection_data = {};
+      // this.fields.id = gate_in_id;
+
+      axios.get("/store_inventory/initial_inventory/get_roll_info/" + gate_in_id).then(function (response) {
+        console.log(_this2.tab);
+
+        if (response.data.type == "success") {
+          //this.rollEntryModal = true;
+          _this2.rollEntryData = response.data.roll_data; //this.inspection_data = response.data.inspection_master;
+          // this.rollEntrySelectedItem = item;
+        }
+      });
+    },
+    printSlip: function printSlip(roll_no, roll) {
+      var _this3 = this;
 
       this.printDialog = false;
       roll.barcode_status = '1';
       console.log(roll);
       this.updateBarcodeStatus(roll);
       setTimeout(function () {
-        _this2.slip_data.roll_no = roll_no;
-        _this2.printDialog = true;
+        _this3.slip_data.roll_no = roll_no;
+        _this3.printDialog = true;
       }, 10);
     },
     updateBarcodeStatus: function updateBarcodeStatus(roll) {
@@ -93204,11 +93229,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }))();
     },
     printAllSlip: function printAllSlip() {
-      var _this3 = this;
+      var _this4 = this;
 
       this.allPrint = true;
       setTimeout(function () {
-        _this3.allPrint = false;
+        _this4.allPrint = false;
       }, 10);
     }
   }
@@ -343196,12 +343221,7 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("\n                                                                    Supplier Width\n                                                                    "), _c("input", {
-      staticClass: "form-control",
-      attrs: {
-        type: "text"
-      }
-    })]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                                                    Supplier Width\n                                                                    ")]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
         width: "110px"
@@ -343257,8 +343277,8 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "inv-width_".concat(_vm.hi),
-          name: "invWidth".concat(item.ref_code, "_").concat(_vm.hi)
+          id: "inv-width_".concat(h).concat(i),
+          name: "invWidth".concat(item.ref_code, "_").concat(h).concat(i)
         },
         domProps: {
           value: roll.inv_width
@@ -343300,8 +343320,8 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "act-width_".concat(_vm.hi),
-          name: "actWidth".concat(item.ref_code, "_").concat(_vm.hi)
+          id: "act-width_".concat(h).concat(i),
+          name: "actWidth".concat(item.ref_code, "_").concat(h).concat(i)
         },
         domProps: {
           value: roll.act_width
@@ -343343,8 +343363,8 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "sup-roll-no_".concat(_vm.hi),
-          name: "supRollNo".concat(item.ref_code, "_").concat(_vm.hi)
+          id: "sup-roll-no_".concat(h).concat(i),
+          name: "supRollNo".concat(item.ref_code, "_").concat(h).concat(i)
         },
         domProps: {
           value: roll.sup_roll_no
@@ -343386,8 +343406,8 @@ var render = function render() {
         staticClass: "form-control text-center bg-white",
         attrs: {
           type: "text",
-          id: "inv-yds_".concat(_vm.hi),
-          name: "invYds".concat(item.ref_code, "_").concat(_vm.hi)
+          id: "inv-yds_".concat(h).concat(i),
+          name: "invYds".concat(item.ref_code, "_").concat(h).concat(i)
         },
         domProps: {
           value: roll.inv_yds
@@ -393315,7 +393335,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 

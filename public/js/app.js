@@ -88134,11 +88134,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         if (response.data.type == "success") {
           _this9.rollEntryModal = true;
           _this9.rollEntryData = response.data.roll_data;
-<<<<<<< HEAD
-          _this9.inspection_data = response.data.inspection_master; // this.rollEntrySelectedItem = item;
-=======
+          _this9.inspection_data = response.data.inspection_master;
           // this.rollEntrySelectedItem = item;
->>>>>>> aeddafe2ecc14df076c7c4c6decc46dbc76a0109
         }
       });
     },
@@ -88294,7 +88291,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -331599,7 +331596,6 @@ var render = function render() {
       }
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
       var _roll$roll_no;
-
       return _c("tr", {
         key: item.ref_code + "_" + h + "_" + i,
         "class": roll.barcode_status == "1" ? "bg-success" : ""
@@ -331648,7 +331644,6 @@ var render = function render() {
           }],
           input: function input($event) {
             if ($event.target.composing) return;
-
             _vm.$set(roll, "inv_width", $event.target.value);
           }
         }
@@ -331691,7 +331686,6 @@ var render = function render() {
           }],
           input: function input($event) {
             if ($event.target.composing) return;
-
             _vm.$set(roll, "act_width", $event.target.value);
           }
         }
@@ -331734,7 +331728,6 @@ var render = function render() {
           }],
           input: function input($event) {
             if ($event.target.composing) return;
-
             _vm.$set(roll, "sup_roll_no", $event.target.value);
           }
         }
@@ -331759,7 +331752,6 @@ var render = function render() {
         on: {
           input: [function ($event) {
             if ($event.target.composing) return;
-
             _vm.$set(roll, "inv_yds", $event.target.value);
           }, function ($event) {
             return _vm.setActYds(roll);
@@ -331910,14 +331902,8 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-<<<<<<< HEAD
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
       var _roll$roll_no2;
-
-=======
-    }, [_vm._v("\n                                                                Barcode\n                                                            ")])])]), _vm._v(" "), _c("tbody", _vm._l(item.rolls, function (roll, i) {
-      var _roll$roll_no;
->>>>>>> aeddafe2ecc14df076c7c4c6decc46dbc76a0109
       return _c("tr", {
         key: item.color.clr_name + "_" + i,
         "class": roll.barcode_status == "1" ? "bg-success" : ""
@@ -337823,7 +337809,6 @@ var render = function render() {
       on: {
         input: [function ($event) {
           if ($event.target.composing) return;
-
           _vm.$set(row, "act_width", $event.target.value);
         }, function ($event) {
           return _vm.calculate_avg_length(row);
@@ -381238,11 +381223,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-<<<<<<< HEAD
-exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\n    white-space: nowrap !important;\n}\n", ""]);
-=======
 exports.push([module.i, "\n.modal-header[data-v-1691dfd5] {\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-1691dfd5] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-1691dfd5] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\r\n    z-index: 99999;\n}\n.modal-footer[data-v-1691dfd5] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.v-tabs-slider-wrapper[data-v-1691dfd5] {\r\n    color: #0796a5 !important;\n}\n.v-tabs:not(.v-tabs--vertical) .v-tab[data-v-1691dfd5] {\r\n    white-space: nowrap !important;\n}\r\n", ""]);
->>>>>>> aeddafe2ecc14df076c7c4c6decc46dbc76a0109
 
 // exports
 
@@ -381546,11 +381527,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-<<<<<<< HEAD
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit;\n    /* [1] */\n    z-index: 1055;\n    /* [2] */\n}\nspan[data-v-79998db9] {\n    font-size: 12px;\n}\n", ""]);
-=======
 exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\r\n", ""]);
->>>>>>> aeddafe2ecc14df076c7c4c6decc46dbc76a0109
 
 // exports
 

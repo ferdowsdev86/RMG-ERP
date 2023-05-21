@@ -24,7 +24,7 @@
                                         </v-tab>
                                     </v-tabs>
                                     <v-tabs-items v-model="tab">
-                                        <v-tab-item v-for="(item,h) in data" :key="item.ref_code">
+                                        <v-tab-item v-for="(item,h) in data" :key="item.ref_code" >
                                             <v-card flat>
                                                 <div class="w-100 table-responsive"
                                                     style="height: calc(100vh - 262px); z-index: 0;margin-top:5px;">
@@ -50,7 +50,7 @@
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
                                                                         Supplier Width
-                                                                        <input type="text" class="form-control">
+                                                                        <!-- <input type="text" class="form-control"> -->
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
@@ -92,8 +92,8 @@
 
                                                                     <td
                                                                         :class="roll.inv_width ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" :id="`inv-width_${hi}`"
-                                                                            :name="`invWidth${item.ref_code}_${hi}`"
+                                                                        <input type="text" :id="`inv-width_${h}${i}`"
+                                                                            :name="`invWidth${item.ref_code}_${h}${i}`"
                                                                             class="form-control text-center bg-white"
                                                                             v-model="roll.inv_width"
                                                                             @keydown.enter="focusNext($event, roll, '1')"
@@ -105,8 +105,8 @@
 
                                                                     <td
                                                                         :class="roll.act_width ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" :id="`act-width_${hi}`"
-                                                                            :name="`actWidth${item.ref_code}_${hi}`"
+                                                                        <input type="text" :id="`act-width_${h}${i}`"
+                                                                            :name="`actWidth${item.ref_code}_${h}${i}`"
                                                                             class="form-control text-center bg-white"
                                                                             v-model="roll.act_width"
                                                                             @keydown.enter="focusNext($event, roll, '2')"
@@ -117,8 +117,8 @@
                                                                     </td>
                                                                     <td
                                                                         :class="roll.sup_roll_no ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" :id="`sup-roll-no_${hi}`"
-                                                                            :name="`supRollNo${item.ref_code}_${hi}`"
+                                                                        <input type="text" :id="`sup-roll-no_${h}${i}`"
+                                                                            :name="`supRollNo${item.ref_code}_${h}${i}`"
                                                                             class="form-control text-center bg-white"
                                                                             v-model="roll.sup_roll_no"
                                                                             @keydown.enter="focusNext($event, roll, '3')"
@@ -129,8 +129,8 @@
                                                                     </td>
                                                                     <td
                                                                         :class="roll.inv_yds ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" :id="`inv-yds_${hi}`"
-                                                                            :name="`invYds${item.ref_code}_${hi}`"
+                                                                        <input type="text" :id="`inv-yds_${h}${i}`"
+                                                                            :name="`invYds${item.ref_code}_${h}${i}`"
                                                                             @input="setActYds(roll)"
                                                                             class="form-control text-center bg-white"
                                                                             v-model="roll.inv_yds"
@@ -346,7 +346,7 @@ export default {
     },
     data() {
         return {
-            tab: null,
+            tab: 0,
             dialog: false,
             printDialog: false,
             allPrint: false,
@@ -392,14 +392,21 @@ export default {
         };
     },
     created() {
+        this.tab = 0;
+        console.log('tab created = '+this.tab);
         // this.inputField.item = this.item;
         // this.inputField.master_data = this.data.st_inspection_master;
         // this.roll = Object.values(this.data.inspection_roll);
     },
+    updated(){
+        // this.tab = 0;
+        //console.log(this.tab)
+    },
     filters: {},
     props: ["data", "fields","inspection"],
     mounted() {
-
+        this.tab = 0;
+        console.log('tab mounted = '+this.tab);
     },
     methods: {
         setActive(index)
@@ -535,15 +542,34 @@ export default {
                     }
                 )
                 .then((response) => {
+                    this.loading = false;
                     if (response.data.type === "success") {
-                        this.loading = false;
+
                         // this.$emit('hideModal');
-                        this.$parent.roll_entry_modal(this.fields.id)
+                        this.roll_entry_modal(this.fields.id);
                     }
                     $.notify(response.data.message, response.data.type);
                 })
                 .catch((err) => {
                     console.log(err);
+                });
+        },
+        roll_entry_modal(gate_in_id) {
+           this.rollEntryData = {};
+           // this.inspection_data = {};
+           // this.fields.id = gate_in_id;
+            axios
+                .get("/store_inventory/initial_inventory/get_roll_info/" +
+                    gate_in_id
+                )
+                .then((response) => {
+                    console.log(this.tab)
+                    if (response.data.type == "success") {
+                        //this.rollEntryModal = true;
+                        this.rollEntryData = response.data.roll_data;
+                        //this.inspection_data = response.data.inspection_master;
+                        // this.rollEntrySelectedItem = item;
+                    }
                 });
         },
         printSlip(roll_no, roll) {

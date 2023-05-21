@@ -257,6 +257,9 @@ class PoService
             // basic info
 
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
+                if (strpos($page->getText(), 'EA') === false) {
+                    $page = $pages[1];
+                }
                 $getPoExplode = explode('Purchase Order # ', $page->getText());
                 $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
 
@@ -285,6 +288,7 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
+
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());

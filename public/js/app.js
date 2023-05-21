@@ -52235,7 +52235,10 @@ __webpack_require__.r(__webpack_exports__);
     return {
       base_url: window.location.origin,
       loader: true,
+      emplyee_loading: false,
       resultData: [],
+      emplyee_information: [],
+      filterEmployeeData: [],
       designationForReport: [],
       lineWiseAllData: [],
       lineWiseUnit: [],
@@ -52243,33 +52246,33 @@ __webpack_require__.r(__webpack_exports__);
       lineWiseOperation: [],
       getData: [],
       sort: {
-        field: '',
-        format: 'text',
+        field: "",
+        format: "text",
         desc: false
       },
       dataCount: 0,
       dataLimit: 100,
       clientHeight: 0,
-      urldata: ''
+      urldata: ""
     };
   },
-  props: ['attributes', 'fields', 'availcolumn'],
+  props: ["attributes", "fields", "availcolumn"],
   computed: {
     columnSequence: function columnSequence() {
-      $('.app-loader').hide();
-      return _.orderBy(this.fields.columns, 'sl', 'asc');
+      $(".app-loader").hide();
+      return _.orderBy(this.fields.columns, "sl", "asc");
     },
     sortedData: function sortedData() {
       var self = this;
       var field = self.sort.field;
-      if (field === 'designation') {
-        field = 'grade_sequence';
-      } else if (field === 'unit') {
-        field = 'unit_sequence';
-      } else if (field === 'service_length') {
-        field = 'service_count';
+      if (field === "designation") {
+        field = "grade_sequence";
+      } else if (field === "unit") {
+        field = "unit_sequence";
+      } else if (field === "service_length") {
+        field = "service_count";
       }
-      $('.app-loader').hide();
+      $(".app-loader").hide();
       this.$nextTick(function () {
         $('[data-toggle="tooltip"]').tooltip();
       });
@@ -52277,11 +52280,11 @@ __webpack_require__.r(__webpack_exports__);
         var resultArray = $.map(self.resultData, function (value, index) {
           return [value];
         });
-        $('.app-loader').hide();
+        $(".app-loader").hide();
         return resultArray.sort(function (a, b) {
           var modifier = 1;
           if (self.sort.desc) modifier = -1;
-          if (self.sort.format === 'digit') {
+          if (self.sort.format === "digit") {
             if (self.sort.desc) {
               return a[field] - b[field];
             } else {
@@ -52300,20 +52303,20 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     reportPreview: function reportPreview() {
-      $('html, body').animate({
+      $("html, body").animate({
         scrollTop: $("#report-section-container").offset().top
       }, 2000);
       var self = this;
-      self.fields["export"] = '';
+      self.fields["export"] = "";
       self.reportShow = true;
       self.loader = true;
-      axios.get('/ie/reports/builder-data', {
+      axios.get("/ie/reports/builder-data", {
         params: self.fields
       }).then(function (response) {
         self.resultData = [];
         // $('.app-loader').hide();
         // console.log(response.data)
-        if (response.data.type === 'success') {
+        if (response.data.type === "success") {
           setTimeout(function () {
             self.getData = response.data;
             self.lineWiseUnit = response.data.lineWiseReportUnit;
@@ -52321,11 +52324,12 @@ __webpack_require__.r(__webpack_exports__);
             self.lineWiseOperation = response.data.lineWiseReportOperation;
             self.resultData = response.data.data;
             self.designationForReport = response.data.designationForReport;
+            self.filterEmployeeData = response.data.filterEmployeeData;
             self.lineWiseAllData = response.data.lineWiseAllData;
             self.designationWiseAllData = response.data.designationWiseAllData;
             self.loader = false;
             self.dataCount = self.dataLimit;
-            if (self.fields.report_type !== 'line-wise-summary') {
+            if (self.fields.report_type !== "line-wise-summary") {
               self.availableColumnChagne();
             }
           }, 1000);
@@ -52337,24 +52341,24 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     availableColumnChagne: function availableColumnChagne() {
-      $('.app-loader').show();
+      $(".app-loader").show();
       var self = this;
       var query = $.param(self.fields);
-      self.urldata = '/ie/reports/builder-data?' + query + '&export=excel';
+      self.urldata = "/ie/reports/builder-data?" + query + "&export=excel";
     },
     columnName: function columnName(text) {
-      return text.name.replace(/(?:_)/g, ' ');
+      return text.name.replace(/(?:_)/g, " ");
     },
     columnSumName: function columnSumName(text) {
-      return text.replace(/(?:_)/g, ' ');
+      return text.replace(/(?:_)/g, " ");
     },
     sortBy: function sortBy(field) {
-      if (this.fields.report_type === 'employee') {
-        $('.app-loader').show();
-        if (['designation', 'unit', 'salary', 'service_length'].includes(field)) {
-          this.sort.format = 'digit';
+      if (this.fields.report_type === "employee") {
+        $(".app-loader").show();
+        if (["designation", "unit", "salary", "service_length"].includes(field)) {
+          this.sort.format = "digit";
         } else {
-          this.sort.format = 'text';
+          this.sort.format = "text";
         }
         if (field == this.sort.field) {
           this.sort.desc = !this.sort.desc;
@@ -52376,7 +52380,7 @@ __webpack_require__.r(__webpack_exports__);
           self.dataCount = self.resultData.length;
         }, 400);
       } else {
-        console.log('No data found!');
+        console.log("No data found!");
       }
     },
     printReport: function printReport() {
@@ -52385,11 +52389,25 @@ __webpack_require__.r(__webpack_exports__);
       var print = new SimplePrint({
         styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/machine/print.css"]
       });
-      if (this.fields.report_type === 'skill-matrix') {
+      if (this.fields.report_type === "skill-matrix") {
         print.render(document.getElementById("report-section"));
       } else {
         print.render(document.getElementById("report-section-print"));
       }
+    },
+    emplyeeList: function emplyeeList(emplyeeInfo) {
+      this.emplyee_information = emplyeeInfo;
+      $("#emplyeeModal").modal('show');
+    },
+    emplyeefilterList: function emplyeefilterList(line, operation) {
+      console.log(line, operation, this.filterEmployeeData);
+      this.emplyee_information = Object.values(this.filterEmployeeData).filter(function (item) {
+        if (item.operation_name == operation && item.line_no == line) {
+          return item;
+        }
+      });
+      console.log(this.emplyee_information);
+      $("#emplyeeModal").modal('show');
     }
   },
   mounted: function mounted() {
@@ -239897,12 +239915,12 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v(_vm._s(_vm.fields.report_type) + " Report ")]), _vm._v(" "), _c("h5", {
+  }, [_vm._v(_vm._s(_vm.fields.report_type) + " Report")]), _vm._v(" "), _c("h5", {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._v("Unit "), _c("b", [_vm._v(": "), _vm._l(_vm.getData.input.unit, function (u) {
-    return _c("span", [_vm._v(" " + _vm._s(_vm.getData.unit[u].hr_unit_short_name) + ",  ")]);
+  }, [_vm._v("\n                                    Unit "), _c("b", [_vm._v(": "), _vm._l(_vm.getData.input.unit, function (u) {
+    return _c("span", [_vm._v(" " + _vm._s(_vm.getData.unit[u].hr_unit_short_name) + ", ")]);
   })], 2)]), _vm._v(" "), !_vm.lineWiseDesignation && !_vm.lineWiseOperation ? _c("h5", {
     staticStyle: {
       "text-align": "center"
@@ -239987,7 +240005,7 @@ var render = function render() {
     }), _vm._v(" "), _vm._l(_vm.getData.addColumnInfo, function (addcol, dk) {
       return _vm.fields.report_type === "skill-matrix" ? _c("td", {
         staticClass: "capitalize"
-      }, [_c("span", [_vm._v("\n                                            " + _vm._s(d.skill_details[dk] ? d.skill_details[dk].efficiency_level + " %" : "") + "\n                                            \n                                        ")])]) : _vm._e();
+      }, [_c("span", [_vm._v("\n                                            " + _vm._s(d.skill_details[dk] ? d.skill_details[dk].efficiency_level + " %" : "") + "\n                                        ")])]) : _vm._e();
     }), _vm._v(" "), _vm._l(_vm.getData.addColumnSummary, function (adcolsum) {
       return _vm.fields.report_type === "skill-matrix" ? _c("td", [_vm._v("\n                                        " + _vm._s(d[adcolsum] ? d[adcolsum] : "") + "\n                                    ")]) : _vm._e();
     })], 2);
@@ -240030,8 +240048,13 @@ var render = function render() {
       }, [_vm._v(_vm._s(key1))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(_vm.designationForReport[key2]))]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v(_vm._s(employeeWiseAllData[0].total_person))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center text-info",
+        on: {
+          click: function click($event) {
+            return _vm.emplyeeList(employeeWiseAllData);
+          }
+        }
+      }, [_c("b", [_vm._v(_vm._s(employeeWiseAllData[0].total_person))])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(employeeWiseAllData[0].average) + "%")])])];
     })];
@@ -240063,12 +240086,96 @@ var render = function render() {
       }, [_vm._v(_vm._s(key1))]) : _vm._e(), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(key2))]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v(_vm._s(employeeWiseAllData[0].total_person))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center text-info",
+        on: {
+          click: function click($event) {
+            return _vm.emplyeefilterList(key1, key2);
+          }
+        }
+      }, [_c("b", [_vm._v(_vm._s(employeeWiseAllData[0].total_person))])]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
       }, [_vm._v(_vm._s(employeeWiseAllData[0].average) + "%")])])];
     })];
-  })], 2)])]) : _vm._e()])]], 2)])])])])]);
+  })], 2)])]) : _vm._e()])]], 2), _vm._v(" "), _c("div", {
+    staticClass: "modal fade apps-modal",
+    attrs: {
+      id: "emplyeeModal",
+      tabindex: "-1",
+      role: "dialog",
+      "aria-labelledby": "appsModalLabel",
+      "aria-hidden": "true",
+      "data-backdrop": "static",
+      "data-keyboard": "false"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog modal-dialog-centered",
+    attrs: {
+      role: "document"
+    }
+  }, [_c("div", {
+    staticClass: "modal-content",
+    staticStyle: {
+      height: "auto",
+      width: "75%",
+      left: "8%",
+      background: "#fff",
+      "box-shadow": "rgb(71 70 70) 0px 0px 5px 2px",
+      "border-radius": "10px",
+      "min-height": "400px"
+    }
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
+    staticClass: "content-area p-4"
+  }, [_c("h4", {
+    staticClass: "font-weight-bold text-center"
+  }, [_vm._v("Employees List")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "item_section quick-bom-table"
+  }, [_vm.emplyee_loading ? _c("div", {
+    staticClass: "animationLoading"
+  }, [_vm._m(4), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "four"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "five"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "six"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "seven"
+    }
+  })]) : _c("div", [_c("table", {
+    staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
+    staticStyle: {
+      width: "100%"
+    },
+    attrs: {
+      id: "itemList"
+    }
+  }, [_vm._m(5), _vm._v(" "), _c("tbody", {
+    staticClass: "xyz-body"
+  }, [_vm._l(_vm.emplyee_information, function (employee, key) {
+    return [_c("tr", [_c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(key + 1))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.employee_id))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.hr_unit_short_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(_vm.designationForReport[employee.designation_id]))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.doj))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.contract_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(employee.average_efficiency) + "%")])])];
+  })], 2)])])]), _vm._v(" "), _vm._m(6)])])])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -240091,23 +240198,23 @@ var staticRenderFns = [function () {
     attrs: {
       id: "one"
     }
-  }), _c("div", {
+  }), _vm._v(" "), _c("div", {
     attrs: {
       id: "two"
     }
-  }), _c("div", {
+  }), _vm._v(" "), _c("div", {
     attrs: {
       id: "three"
     }
-  })]), _c("div", {
+  })]), _vm._v(" "), _c("div", {
     attrs: {
       id: "four"
     }
-  }), _c("div", {
+  }), _vm._v(" "), _c("div", {
     attrs: {
       id: "five"
     }
-  }), _c("div", {
+  }), _vm._v(" "), _c("div", {
     attrs: {
       id: "six"
     }
@@ -240136,6 +240243,100 @@ var staticRenderFns = [function () {
   }, [_vm._v("Person")]), _vm._v(" "), _c("th", {
     staticClass: "bg-info text-white text-center"
   }, [_vm._v("Average Efficiency")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    attrs: {
+      id: "container-loader"
+    }
+  }, [_c("div", {
+    attrs: {
+      id: "one"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "two"
+    }
+  }), _vm._v(" "), _c("div", {
+    attrs: {
+      id: "three"
+    }
+  })]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", {
+    staticClass: "text-center active"
+  }, [_c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "10"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Name")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Id")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Unit")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Designation")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("DOJ")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Contract No")]), _vm._v(" "), _c("th", {
+    staticClass: "vertical-align bg-primary text-white",
+    attrs: {
+      width: "100"
+    }
+  }, [_vm._v("Avg. Efficiency")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "20px !important"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-8"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  })]);
 }];
 render._withStripped = true;
 
@@ -378176,7 +378377,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-25e89d88]{\n    min-width: 45px;\n}\n.report-section-fixed[data-v-25e89d88]{\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-25e89d88]{\n    position: sticky;\n    top: 0;\n    border-bottom:1px solid #ccc;\n}\n.custom-control[data-v-25e89d88] {\n    padding-top: 4px;\n}\n.table-warning[data-v-25e89d88] {\n    background-color: #fff271;\n}\n.table-danger[data-v-25e89d88] {\n    background-color: #ff7775;\n}\n.table-success[data-v-25e89d88] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-25e89d88] {\n      white-space: nowrap !important;\n      width: 80px !important;\n}\n}\n.text-block[data-v-25e89d88] {\n  white-space: nowrap;\n  width: 80px;\n}\n.text-block-extra[data-v-25e89d88] {\n  width: 200px;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-25e89d88] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-25e89d88] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-25e89d88] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-25e89d88] {\n    padding-top: 4px;\n}\n.table-warning[data-v-25e89d88] {\n    background-color: #fff271;\n}\n.table-danger[data-v-25e89d88] {\n    background-color: #ff7775;\n}\n.table-success[data-v-25e89d88] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-25e89d88] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n}\n.text-block[data-v-25e89d88] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-25e89d88] {\n    width: 200px;\n}\n", ""]);
 
 // exports
 

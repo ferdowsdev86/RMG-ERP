@@ -103,7 +103,9 @@ class ReportBuilderController extends Controller
                 $result['designationForReport'] = DB::table('hr_designation')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
             
                 //For Line Wise
-                $lineWiseAllData = DB::table('mbm_ie.skill_matrix_master')
+                $lineWiseAllData = DB::table('mbm_ie.skill_matrix_master as m')
+                                              ->select('m.*','hu.hr_unit_short_name')
+                                              ->leftJoin("hr_unit as hu", "m.unit_id", "=", "hu.hr_unit_id")
                                               ->whereIn('unit_id',$input['unit'])
                                               ->whereIn('designation_id', [298,374,398,414])
                                               ->get();
@@ -119,10 +121,11 @@ class ReportBuilderController extends Controller
                                          return $designation->groupBy('designation_id');
                                      });
                                 
-                //For Designation Wise
+                //For Designation and operation Wise
                 $designationWiseAllData = DB::table('mbm_ie.skill_matrix_master as sm')
                                         ->leftJoin("mbm_ie.skill_matrix_details as smd", "sm.id", "=", "smd.master_id")
                                         ->leftJoin("mbm_ie.operation_list as ol", "smd.operation_id", "=", "ol.id")
+                                        ->leftJoin("hr_unit as hu", "sm.unit_id", "=", "hu.hr_unit_id")
                                         ->when(isset($request->unit), function ($query) use($request){
                                             return $query->whereIn('sm.unit_id',$request->unit);
                                          })
@@ -135,12 +138,12 @@ class ReportBuilderController extends Controller
                                         ->whereNotNull('ol.operation_name')
                                         ->get();
 
-                               
+                $result['filterEmployeeData'] = $designationWiseAllData;
                 
                 $result['designationWiseAllData'] = collect($designationWiseAllData)->map(function($q) use ($designationWiseAllData)
                 { 
-                $q->total_person = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->count();
-                $q->total_average_sum = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('designation_id',$q->designation_id)->sum('average_efficiency');
+                $q->total_person = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('operation_id',$q->operation_id)->count();
+                $q->total_average_sum = collect($designationWiseAllData)->where('line_no',$q->line_no)->where('operation_id',$q->operation_id)->sum('average_efficiency');
                 $q->average = number_format((float)($q->total_average_sum/$q->total_person), 2, '.', '');
                 return $q;
                  })->groupBy('line_no', true)
@@ -402,5 +405,6 @@ class ReportBuilderController extends Controller
 
         return $collection;
     }
+   
 
 }

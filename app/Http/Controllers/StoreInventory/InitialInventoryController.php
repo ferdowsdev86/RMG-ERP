@@ -2849,5 +2849,22 @@ class InitialInventoryController extends Controller
         }
         return response()->json($data);
     }
+    public function update_barcode_status(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            if(isset($request->id)){
+                DB::table('mbm_store_inventory.st_inspection_fabric')->where('id', $request->id)->update(['barcode_status' => 1]);
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'update barcode status';
 
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
 }

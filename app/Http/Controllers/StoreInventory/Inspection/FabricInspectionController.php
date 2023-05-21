@@ -618,6 +618,7 @@ class FabricInspectionController extends Controller
                 DB::table('mbm_store_inventory.st_inspection_fabric')
                     ->where('id', $inspection['id'])
                     ->update([
+                        "act_width" => $inspection['act_width'],
                         "before_wash_width" => $inspection['before_wash_width'],
                         "before_wash_length" => $inspection['before_wash_length'],
                         "length_1" => $inspection['length_1'],

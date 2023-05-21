@@ -440,6 +440,84 @@
                                                 </tbody>
                                             </table>
                                         </div>
+                                        <div class="col-md-12" v-if="viewData.type === 'PRC'">
+                                            <table class="table table-borderless table-sm" style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="7" style="text-align:center;">
+                                                            <h4 style="font-weight:bold;text-decoration: underline;">PROCEEDS REALIZATION CERTIFICATE</h4>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td colspan="5" style="height:20px;border-bottom:1px solid black;"></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="7" style="text-align:center;">
+                                                            <h5 style="font-weight:bold;">
+                                                                (FOR USE WITH APPLICATION FOR  1% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
+                                                            </h5>
+                                                        </td>
+                                                    </tr>
+
+                                                    <template v-if="parseInt(viewData.incentive_type) == 1">
+
+                                                    </template>
+                                                    <template v-else>
+
+                                                    </template>
+
+                                                    <tr>
+                                                        <td></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>LC/Contract No.</b></td>
+                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Date</b></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Value</b></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr v-for="(sc,i) in viewData.sales_contracts" :key="i">
+                                                        <td></td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.lc_contract_no }}</td>
+                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.contract_date }}</td>
+                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">$ {{ sc.contract_value }}</td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr><td colspan="7" style="text-align:right;height:40px;">{{ viewData.sc_code }}</td></tr>
+                                                    <tr><td colspan="7" style="text-align:justify;">This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) on account of our customer Cutting Edge Industries Ltd., 1612 south salna, Salna Bazar, Gazipur-1702, Bangladesh.</td></tr>
+                                                    <tr>
+                                                        <td colspan="7" style="height:20px;"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>SL NO</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK NO.</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK DATE</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>SUPPLIER</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>F/L</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>VALUE</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>ITEM NAME</b></td>
+                                                    </tr>
+                                                    <tr v-for="(btb,i) in viewData.btb_list" :key="i">
+                                                        <td style="text-align:center;border: 1px solid black;">{{ i+1 }}</td>
+                                                        <td style="border: 1px solid black;">{{ btb.lc_number }}</td>
+                                                        <td style="border: 1px solid black;text-align:center;">{{ btb.lc_date }}</td>
+                                                        <td style="border: 1px solid black;">{{ btb.sup_name }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.lc_status.substring(0, 1) }}</td>
+                                                        <td style="text-align:right;border: 1px solid black;">$ {{ parseFloat(btb.total_amend_amount).toFixed(2) }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.item }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="5" style="text-align:center;border: 1px solid black;"><b>Total Value</b></td>
+                                                        <td style="text-align:right;border: 1px solid black;"><b>$ {{ viewData.import_value }}</b></td>
+                                                        <td style="border: 1px solid black;"></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="7" style="height:150px;vertical-align:bottom;">
+                                                            <b>AUTHORISED SIGNATURE</b>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

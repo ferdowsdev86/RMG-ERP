@@ -549,10 +549,23 @@ export default {
         printSlip(roll_no, roll) {
             this.printDialog = false;
             roll.barcode_status = '1';
+            console.log(roll);
+            this.updateBarcodeStatus(roll);
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;
                 this.printDialog = true;
             }, 10);
+        },
+        async updateBarcodeStatus(roll) {
+            await axios
+                .post(
+                    "/store_inventory/initial_inventory/update_barcode_status",
+                    roll
+                )
+                .then(function (response) {
+
+                    console.log(response.data.message, response.data.type);
+                });
         },
         printAllSlip() {
             this.allPrint = true

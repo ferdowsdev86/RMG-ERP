@@ -455,6 +455,7 @@ class PackingController extends Controller
                 'import_master_id' => $inputs->import_master_id,
                 'act_qty' => collect($rolls)->sum('inv_yds'),
                 'inspection_date' => date('Y-m-d'),
+                'type' => '1',
                 'qty' => $total_rolls,
                 'uom' => $inputs->pkg_uom_id,
                 'package_qty' => $total_rolls,

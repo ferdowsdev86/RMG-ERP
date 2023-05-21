@@ -31,6 +31,7 @@ class DailyProduction extends Model
         'po_status',
         'washing_status',
         'prod_date',
+        'prod_unit_id',
         'created_by'
     ];
 

@@ -814,7 +814,7 @@
                 </v-app>
             </div>
         </div>
-        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" @hideModal="rollEntryModal = false" />
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
@@ -852,6 +852,7 @@ export default {
             savePkgModal:false,
             packageTabDisabled:false,
             tableData: [],
+            inspection_data:{},
             package_data:[],
             inputField: {
                 gate_in_id: null,
@@ -1493,6 +1494,7 @@ export default {
         },
         roll_entry_modal(gate_in_id) {
             this.rollEntryData = {};
+            this.inspection_data = {};
             this.fields.id = gate_in_id;
             axios
                 .get(
@@ -1504,6 +1506,7 @@ export default {
                     if (response.data.type == "success") {
                         this.rollEntryModal = true;
                         this.rollEntryData = response.data.roll_data;
+                        this.inspection_data = response.data.inspection_master;
                         // this.rollEntrySelectedItem = item;
                     }
                 });

@@ -368,6 +368,7 @@ class OracleCashIncentiveController extends Controller
         ->leftJoin('mr_cat_item_uom as iu','i.id','iu.mr_cat_item_id')
         ->leftJoin('uom','iu.uom_id','uom.id')
         ->where('e.file_id',$ci_master->file_id)
+        ->where('impi.status','<>',1)
         // ->whereIn('pim.contract_id',$ci_master->sales_contract_ids)
         ->select('pid.*','e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
         'i.item_name','uom.measurement_name as uom','s.sup_id','s.sup_name','e.lc_status','e.lc_currency',
@@ -481,5 +482,67 @@ class OracleCashIncentiveController extends Controller
 
         $filename = $data->file_no.'-'.($request->type == 1 ? 'destinations' : 'invoices').'.xlsx';
         return Excel::download(new IncentiveExport($result), $filename);
+    }
+
+    public function others_report(Request $request)
+    {
+        $inputs = $request->all();
+
+        $ci_master = OracleCashIncentiveMaster::ci_master((int) $inputs['id']);
+
+        $ci_master->btb_list = DB::table('mbmcomm.btb_master as e')
+        ->leftJoin('mr_supplier as s','e.mr_supplier_id','s.sup_id')
+        ->where('e.file_id',$ci_master->file_id)
+        ->select('e.lc_number',DB::raw('DATE_FORMAT(e.lc_date,"%d-%b-%y") as lc_date'),'e.lc_status','e.total_amend_amount',
+        's.sup_id','s.sup_name','e.lc_status','e.lc_currency',
+        DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
+        WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
+        ->orderBy('e.id','asc')
+        ->get();
+
+        $ci_master->import_value = number_format(collect($ci_master->btb_list)->sum('total_amend_amount'),2,'.',',');
+
+        $ci_master_invoices = DB::table('mbmcomm.oracle_cash_incentive_child as oc')
+        ->leftJoin('mbmcomm.oracle_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+        ->leftJoin('cm_file as f','om.file_id','f.id')
+        ->select('oc.*')
+        ->where('oc.cash_incentive_master_id',$inputs['id'])
+        ->orderBy('oc.id','asc')
+        ->get();
+
+        $oracleDB = oracle_db();
+        $invoices = $oracleDB->table('EXPORT_CASH_INCENTIVE as a')
+        ->select('a.*','a.ram as rim_value','a.invno',DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("to_char(a.invdt,'yyyy-mm-dd') AS invdt"),DB::raw("to_char(a.expdt,'yyyy-mm-dd') AS expdt"),
+        DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),DB::raw("to_char(a.ex_fty,'yyyy-mm-dd') AS ex_fty"),
+        DB::raw("null as incentive_value"),DB::raw("null as net_fob_value"))
+        ->where('a.fno',$ci_master->file_no)
+        ->whereIn('a.invno',collect($ci_master_invoices)->pluck('invoice_no')->all())
+        ->orderBy('a.expno','asc')
+        ->get();
+
+
+        if(count($invoices) > 0)
+        {
+            $ci_master->invoices = collect($invoices)->map(function($q) use ($ci_master_invoices){
+                $invoice = collect($ci_master_invoices)->where('invoice_no',$q->invno);
+                $q->rim_value = collect($invoice)->count() > 0 ? $invoice->first()->rim_value : $q->rim_value;
+                $q->rdt = collect($invoice)->count() > 0 ? $invoice->first()->rdt : $q->rdt;
+                $q->ex_fty = collect($invoice)->count() > 0 ? $invoice->first()->ex_fty : $q->ex_fty;
+                $q->vsl_sail = collect($invoice)->count() > 0 ? $invoice->first()->vsl_sail : $q->vsl_sail;
+                return $q;
+            });
+            $ci_master->total_invoice_value = number_format(collect($ci_master->invoices)->sum('value'),2,'.',',');
+            $ci_master->total_rim_value = number_format(collect($ci_master->invoices)->sum('rim_value'),2,'.',',');
+            $ci_master->total_rim_value_in_words = 'U.S. DOLLARS '. convert_number_to_words(number_format(collect($ci_master->invoices)->sum('rim_value'),2,'.',''), 'USD') . ' ONLY';
+        }
+        $ci_master->report_type = $request->report_type;
+
+
+        if($request->excel == 'download')
+        {
+
+        }else{
+            return response()->json($ci_master);
+        }
     }
 }

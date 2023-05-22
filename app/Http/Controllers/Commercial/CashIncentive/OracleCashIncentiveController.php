@@ -529,6 +529,7 @@ class OracleCashIncentiveController extends Controller
                 $q->rdt = collect($invoice)->count() > 0 ? $invoice->first()->rdt : $q->rdt;
                 $q->ex_fty = collect($invoice)->count() > 0 ? $invoice->first()->ex_fty : $q->ex_fty;
                 $q->vsl_sail = collect($invoice)->count() > 0 ? $invoice->first()->vsl_sail : $q->vsl_sail;
+                $q->rcv_dt = collect($invoice)->count() > 0 ? date('d-M-y',strtotime($invoice->first()->rdt)) : date('d-M-y',strtotime($q->rdt));
                 return $q;
             });
             $ci_master->total_invoice_value = number_format(collect($ci_master->invoices)->sum('value'),2,'.',',');

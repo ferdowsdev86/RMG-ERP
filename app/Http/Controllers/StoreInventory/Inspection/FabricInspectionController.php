@@ -31,8 +31,12 @@ class FabricInspectionController extends Controller
     public function index()
     {
         article_by_id();
-        $data['tableData'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no', DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'), 'clr.clr_name', 'gid.art_id', 'art.art_name')
+        $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no',
+            // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
+            DB::raw("CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))) as ref_code"),
+             'clr.clr_name',
+             'gid.art_id', 'art.art_name','f.clr_name as ref_clr_name')
             ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
             ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
             ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
@@ -41,8 +45,18 @@ class FabricInspectionController extends Controller
             ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
             ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
             ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
-            ->groupBy(['g.challan_no', 'f.clr_id', 'gid.art_id'])->get();
-
+            ->whereNotNull('f.gi_child_id')
+            ->whereNotNull('f.clr_name')
+            ->whereNotNull('f.reference_clr_code')
+            ->orderBy('f.id','asc')
+            // ->groupBy(['g.challan_no', 'f.reference_clr_id',  'f.clr_name','f.reference_clr_code' ])
+            ->get();
+        $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function($q){
+                $data = (object)[];
+                $data = collect($q)->first();
+                $data->total_inv_yds = collect($q)->sum('inv_yds');
+                return $data;
+            })->values()->all();
         $data['styles']  = DB::table('mr_style')->select(["stl_id", "stl_no"])
             ->orderBy('stl_id', 'desc')
             ->get();

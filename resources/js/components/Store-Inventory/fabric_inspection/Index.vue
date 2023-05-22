@@ -78,7 +78,7 @@ export default {
                 },
                 {
                     text: "Color",
-                    value: "clr_name",
+                    value: "ref_clr_name",
                     align: "center",
                     // width: "25%",
                     filterable: true,

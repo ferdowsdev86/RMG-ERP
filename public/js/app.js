@@ -320059,12 +320059,12 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -320377,7 +320377,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Achvd. "), _c("br"), _vm._v("\n                                                Efficiency %\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Target "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"
@@ -320385,7 +320385,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Target\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Achived "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"

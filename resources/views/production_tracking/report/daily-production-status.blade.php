@@ -45,11 +45,12 @@
                         from Plan Tgt
                     </th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
-                        Achvd. <br />
-                        Efficiency %
+                     Target <br>
+                     Efficiency
                     </th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
-                       Target
+                      Achived <br />
+                      Efficiency
                     </th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         No. of days<br />
@@ -139,8 +140,8 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->targetEfficiency??''}}</td>
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}"></td>

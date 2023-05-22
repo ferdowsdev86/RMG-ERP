@@ -83233,6 +83233,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         line_id: "",
         hour: 0,
         production_date: "",
+        number_worker: "",
+        plan_target: "",
+        monthly_target: "",
         style_info_details: [{
           stl_id: "",
           mr_operation_type_id: "",
@@ -83502,6 +83505,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   line_id: parseInt(item.hr_line_id),
                   hour: item.hour,
                   production_date: item.production_date,
+                  number_worker: item.number_worker,
+                  plan_target: item.plan_target,
+                  monthly_target: item.monthly_target,
                   style_info_details: [],
                   totalQty: 0,
                   opr_id: String(item.opr_id)
@@ -83593,6 +83599,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.hour = "";
       this.fields.production_date = "";
       this.fields.prod_qty = "";
+      this.fields.number_worker = "";
+      this.fields.plan_target = "";
+      this.fields.monthly_target = "";
       this.fields.style_info_details = [{
         stl_id: "",
         mr_operation_type_id: "",
@@ -83621,6 +83630,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         line_id: "",
         hour: 0,
         production_date: this.data.attributes.current_date,
+        number_worker: 0,
+        plan_target: 0,
+        monthly_target: 0,
         style_info_details: [{
           stl_id: "",
           mr_operation_type_id: "",
@@ -83702,6 +83714,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     _this7.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
                     _this7.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
                     _this7.fields.hour = dailyLineTarget.hour;
+                    _this7.fields.number_worker = dailyLineTarget.number_worker;
+                    _this7.fields.plan_target = dailyLineTarget.plan_target;
+                    _this7.fields.monthly_target = dailyLineTarget.monthly_target;
                     _this7.fields.production_date = dailyLineTarget.production_date;
                     if (response.data.target_details.length) {
                       _this7.fields.style_info_details = response.data.target_details;
@@ -83725,7 +83740,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       }];
                     }
                     _this7.itemLoading = false;
-                  case 11:
+                  case 14:
                   case "end":
                     return _context6.stop();
                 }
@@ -316684,27 +316699,143 @@ var render = function render() {
     return [_c("tbody", [_vm._l(floorData, function (lineData, key2) {
       return [_vm._l(lineData.value, function (styleData, key3) {
         return [_c("tr", [key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
           }
         }, [_vm._v(_vm._s(lineData.floor_name))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
           }
         }, [_vm._v(_vm._s(lineData.line_name))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
           attrs: {
             rowspan: lineData.row_count
           }
-        }, [_vm._v("Running")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.b_shortname))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v("Running")]) : _vm._e(), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.b_shortname))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.stl_no))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.order_code))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.clr_name))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.clr_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
           attrs: {
             rowspan: parseInt(lineData.row_count) + 1
           }
-        }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.in_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.hour))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.countDay == 0 ? 1 : styleData.countDay))]), _vm._v(" "), key3 == 0 ? _c("td", {
+        }, [_vm._v(_vm._s(lineData.monthly_target))]) : _vm._e(), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
+          }
+        }, [_vm._v(_vm._s(lineData.plan_target))]) : _vm._e(), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.in_qty))]), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
+          attrs: {
+            rowspan: parseInt(lineData.row_count) + 1
+          }
+        }, [_vm._v(_vm._s(lineData.target_qty))]) : _vm._e(), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.hour))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.shortQty))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.countDay == 0 ? 1 : styleData.countDay))]), _vm._v(" "), key3 == 0 ? _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          },
           attrs: {
             rowspan: lineData.row_count
           }
-        }) : _vm._e(), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.totalInQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(styleData.variation))])])];
-      }), _vm._v(" "), _c("tr", [_c("td", [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
+        }) : _vm._e(), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.totalInQty))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.totalOutQty))]), _vm._v(" "), _c("td", {
+          staticStyle: {
+            "vertical-align": "middle",
+            "text-align": "center"
+          }
+        }, [_vm._v(_vm._s(styleData.variation))])])];
+      }), _vm._v(" "), _c("tr", [_c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center"
+        }
+      }, [_vm._v("New")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td")])];
     }), _vm._v(" "), _c("tr", [_c("td", {
       staticStyle: {
         "vertical-align": "middle",
@@ -316755,6 +316886,12 @@ var render = function render() {
         "vertical-align": "middle",
         "background-color": "#ceebee"
       }
+    }), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "text-align": "center",
+        "background-color": "#ceebee"
+      }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalIn(floorData)))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
@@ -316765,9 +316902,16 @@ var render = function render() {
         "vertical-align": "middle",
         "background-color": "#ceebee"
       }
+    }), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "text-align": "center",
+        "background-color": "#ceebee"
+      }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalOut(floorData)))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
+        "text-align": "center",
         "background-color": "#ceebee"
       }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalShortQty(floorData)))]), _vm._v(" "), _c("td", {
@@ -316790,14 +316934,22 @@ var render = function render() {
         "vertical-align": "middle",
         "background-color": "#ceebee"
       }
+    }), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "vertical-align": "middle",
+        "text-align": "center",
+        "background-color": "#ceebee"
+      }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalTillTodayIn(floorData)))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
+        "text-align": "center",
         "background-color": "#ceebee"
       }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalTillTodayOut(floorData)))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "vertical-align": "middle",
+        "text-align": "center",
         "background-color": "#ceebee"
       }
     }, [_vm._v(_vm._s(_vm.floorWiseTotalVariation(floorData)))])]), _vm._v(" "), _c("br")], 2)];
@@ -316836,105 +316988,144 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Floor Name")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Line")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Style Status")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("MBM NO")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Color Code")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Color Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("\n                                                Allocated "), _c("br"), _vm._v("\n                                                Qty for "), _c("br"), _vm._v("\n                                                Line\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("Plan Target")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Day Plan "), _c("br"), _vm._v("Target")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Day Input")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("Floor Target")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Hrs")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("Achieved")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("\n                                                Short / Excess"), _c("br"), _vm._v("\n                                                from Plan Tgt\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Achvd. "), _c("br"), _vm._v("\n                                                Target in %\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Achvd. "), _c("br"), _vm._v("\n                                                Efficiency %\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
+    },
+    attrs: {
+      width: "6%"
+    }
+  }, [_vm._v("\n                                                Target\n                                            ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
@@ -316942,6 +317133,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("\n                                                No. of days"), _c("br"), _vm._v("\n                                                Running\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
+      "text-align": "center",
       "background-color": "white",
       border: "none"
     },
@@ -316950,21 +317142,24 @@ var staticRenderFns = [function () {
     }
   }), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("\n                                                Total Plan "), _c("br"), _vm._v("\n                                                Target till "), _c("br"), _vm._v("\n                                                today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
     }
   }, [_vm._v("\n                                                Total Achv."), _c("br"), _vm._v("\n                                                till today\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      "vertical-align": "middle"
+      "vertical-align": "middle",
+      "text-align": "center"
     },
     attrs: {
       width: "6%"
@@ -318239,7 +318434,7 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                    Type to search operation type\n                ")])], 2), _vm._v(" "), _vm._m(4)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-6 px-1"
+    staticClass: "col-sm-12 col-md-4 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"
   }, [_c("input", {
@@ -318270,7 +318465,7 @@ var render = function render() {
   }), _vm._v(" "), _vm._m(5), _vm._v(" "), _vm.$parent.errors.hour ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.hour[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-6 px-1"
+    staticClass: "col-sm-12 col-md-4 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"
   }, [_c("input", {
@@ -318300,7 +318495,100 @@ var render = function render() {
     }
   }), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm.$parent.errors.target_qty ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.target_qty[0]))]) : _vm._e()])])]);
+  }, [_vm._v(_vm._s(_vm.$parent.errors.target_qty[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.number_worker,
+      expression: "$parent.fields.number_worker"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "number_worker",
+      min: "1",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.fields.number_worker
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "number_worker", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.number_worker = [];
+      }]
+    }
+  }), _vm._v(" "), _vm._m(7), _vm._v(" "), _vm.$parent.errors.number_worker ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.number_worker[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.plan_target,
+      expression: "$parent.fields.plan_target"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "plan_target",
+      min: "1",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.fields.plan_target
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "plan_target", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.plan_target = [];
+      }]
+    }
+  }), _vm._v(" "), _vm._m(8), _vm._v(" "), _vm.$parent.errors.plan_target ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.plan_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.monthly_target,
+      expression: "$parent.fields.monthly_target"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "monthly_target",
+      min: "1",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.fields.monthly_target
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "monthly_target", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.monthly_target = [];
+      }]
+    }
+  }), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm.$parent.errors.monthly_target ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.monthly_target[0]))]) : _vm._e()])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -318370,6 +318658,36 @@ var staticRenderFns = [function () {
       "for": "target_qty"
     }
   }, [_vm._v("Target Quantity "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "number_worker"
+    }
+  }, [_vm._v("Number of Worker "), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "plan_target"
+    }
+  }, [_vm._v("Plan Target"), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "monthly_target"
+    }
+  }, [_vm._v("Monthly Target"), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];

@@ -51,7 +51,6 @@ class DailyLineTargetSetupController extends Controller
                 'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id', 'hr_unit_short_name')->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
                 'operation_types' => Operation::query()->select('opr_id', 'opr_name')->get(),
                 'operationtypes' => Operation::pluck('opr_name','opr_id'),
-              
                 'daily_line_targets' => [],
                 'attributes' => [
                     'current_date' => now()->format('Y-m-d')

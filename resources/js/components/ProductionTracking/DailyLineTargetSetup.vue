@@ -323,6 +323,9 @@ export default {
                 line_id: "",
                 hour: 0,
                 production_date: "",
+                number_worker: "",
+                plan_target: "",
+                monthly_target: "",
                 style_info_details: [
                     {
                         stl_id: "",
@@ -579,9 +582,13 @@ export default {
                 line_id: parseInt(item.hr_line_id),
                 hour: item.hour,
                 production_date: item.production_date,
+                number_worker: item.number_worker,
+                plan_target: item.plan_target,
+                monthly_target: item.monthly_target,
                 style_info_details: [],
                 totalQty: 0,
                 opr_id: String(item.opr_id)
+
             }
             this.getFloors();
             this.getFloorLines();
@@ -641,6 +648,9 @@ export default {
             this.fields.hour = ""
             this.fields.production_date = ""
             this.fields.prod_qty = ""
+            this.fields.number_worker= ""
+            this.fields.plan_target= ""
+            this.fields.monthly_target= ""
             this.fields.style_info_details = [
                 {
                     stl_id: "",
@@ -672,6 +682,9 @@ export default {
                 line_id: "",
                 hour: 0,
                 production_date: this.data.attributes.current_date,
+                number_worker: 0,
+                plan_target: 0,
+                monthly_target: 0,
                 style_info_details: [
                     {
                         stl_id: "",
@@ -751,6 +764,9 @@ export default {
                         this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
                         this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
                         this.fields.hour = dailyLineTarget.hour
+                        this.fields.number_worker = dailyLineTarget.number_worker
+                        this.fields.plan_target = dailyLineTarget.plan_target
+                        this.fields.monthly_target = dailyLineTarget.monthly_target
                         this.fields.production_date = dailyLineTarget.production_date
                         if (response.data.target_details.length) {
                             this.fields.style_info_details = response.data.target_details

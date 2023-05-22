@@ -83,7 +83,7 @@
                     class="text-danger">*</span></label>
             </div>
         </div>
-        <div class="col-sm-12 col-md-6 px-1">
+        <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -102,7 +102,7 @@
             </div>
         </div>
 
-        <div class="col-sm-12 col-md-6 px-1">
+        <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -117,6 +117,57 @@
                     class="text-danger">*</span></label>
                 <small v-if="$parent.errors.target_qty"
                        class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.number_worker"
+                    class="form-control"
+                    id="number_worker"
+                    min="1"
+                    @input="$parent.errors.number_worker =[]"
+                    required
+                />
+                <label for="number_worker">Number of Worker <span
+                    class="text-danger">*</span></label>
+                <small v-if="$parent.errors.number_worker"
+                       class="text-danger">{{ $parent.errors.number_worker[0] }}</small>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.plan_target"
+                    class="form-control"
+                    id="plan_target"
+                    min="1"
+                    @input="$parent.errors.plan_target =[]"
+                    required
+                />
+                <label for="plan_target">Plan Target<span
+                    class="text-danger">*</span></label>
+                <small v-if="$parent.errors.plan_target"
+                       class="text-danger">{{ $parent.errors.plan_target[0] }}</small>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.monthly_target"
+                    class="form-control"
+                    id="monthly_target"
+                    min="1"
+                    @input="$parent.errors.monthly_target =[]"
+                    required
+                />
+                <label for="monthly_target">Monthly Target<span
+                    class="text-danger">*</span></label>
+                <small v-if="$parent.errors.monthly_target"
+                       class="text-danger">{{ $parent.errors.monthly_target[0] }}</small>
             </div>
         </div>
     </div>

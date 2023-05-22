@@ -63,7 +63,7 @@ class DailyProduction extends Model
 
     public function unit(): BelongsTo
     {
-        return $this->belongsTo(Unit::class, 'hr_unit_id', 'hr_unit_id');
+        return $this->belongsTo(Unit::class, 'prod_unit_id', 'hr_unit_id');
     }
 
     public function style(): BelongsTo

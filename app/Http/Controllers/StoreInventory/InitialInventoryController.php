@@ -940,6 +940,7 @@ class InitialInventoryController extends Controller
                 {
                     $color[0]->active = true;
                 }
+                // dd($color);
                 $data['roll_data'] = $color;
             }else{
                 if(date('Y-m-d',strtotime($inspection_master->created_at)) > '2023-04-13'){
@@ -1520,7 +1521,12 @@ class InitialInventoryController extends Controller
                         GateInDetails::findOrFail($key)->update(['receive_qty'=>$value,'act_qty'=>$value]);
                     }
                     foreach ($color['rolls'] as $key => $roll) {
-                        $inspection_roll = InspectionFabric::findOrFail($roll['id'])->update(['inv_yds' => $roll['inv_yds']]);
+                        $inspection_roll = InspectionFabric::findOrFail($roll['id'])->update([
+                            'inv_width' => $roll['inv_width'],
+                            'act_width' => $roll['act_width'],
+                            'sup_roll_no' => $roll['sup_roll_no'],
+                            'inv_yds' => $roll['inv_yds']
+                        ]);
                         DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id',$roll['id'])->update(['roll_qty'=>$roll['inv_yds']]);
                         if($inspection_roll)
                         {
@@ -1529,7 +1535,7 @@ class InitialInventoryController extends Controller
                     }
                 }
                 InspectionMaster::findOrFail($inspection['id'])->update(['act_qty'=>$total_rcv_qty]);
-                dd($counter);
+                // dd($counter);
             }else{
                 // dd($request->data[0]['inspection_master']['gi_id']);
                 $gi_id = $request->data[0]['inspection_master']['gi_id'];

@@ -1067,7 +1067,7 @@ class BookingPiService
 
     public function filteredOrderItemsList($request)
     {
-        $input = $request->all()??$request;
+        $input = $request->all();
         if($input['booking_category'] == 'Greige'){
 
             $items = $this->bookingPiRepository->getOrderCostingList($input);

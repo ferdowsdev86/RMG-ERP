@@ -25,6 +25,9 @@ class DailyLineTarget extends Model
         'production_date',
         'target_qty',
         'hour',
+        'number_worker',
+        'plan_target',
+        'monthly_target',
         'created_by',
         'updated_by'
     ];

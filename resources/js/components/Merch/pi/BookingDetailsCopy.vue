@@ -1,9 +1,9 @@
 <template>
     <div class="load-costing">
         <div class="page-content content-show table-section-content" id="booking-details">
-            <div class="panel panel-info border-panel">
+            <div class="panel panel-warning border-panel">
                 <div class="panel-heading">PI Summary<b></b></div>
-                <div class="panel-body">
+                <div class="panel-body pb-0">
                     <div class="row">
                         <div class="col-xs-12 col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
@@ -22,7 +22,7 @@
                         </div>
                         <div class="col-sm-2 pr-0">
                             <div class="form-group has-float-label has-required">
-                                <v-select v-model="pi.pi_category" :options="pi_categories"
+                                <v-select v-model="pi.pi_category" :options="attributes.pi_categories"
                                     placeholder="Choose PI Category..." id="pi-category"> </v-select>
                                 <label for="pi-category">PI Category </label>
                             </div>
@@ -89,10 +89,16 @@
                         </div> -->
                         <div class="col-xs-12 col-sm-2">
                             <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="pi.contract_id" :options="sales_contract"
+                                <v-select id="sales_contract" class="select-data" v-model="pi.contract_id" :options="attributes.sales_contract"
                                     label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
 
                                 <label for="sales_contract"> Sales Contract </label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-3">
+                            <div class="form-group has-float-label mb-0">
+                                <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange"/>
+                                <label for="pi-file">PI Upload</label>
                             </div>
                         </div>
                     </div>
@@ -104,56 +110,51 @@
                     <div class="panel border-1">
                         <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                             <div class='row'>
-                                <div class="col-sm-9">
-                                    <div class="row">
-                                        <div class='col-xs-12 col-sm-2 pr-0'>
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="order-no" :value="details.order_code" placeholder="Order No" autocomplete="off" readonly>
-                                                <label for="order-no">Order No</label>
-                                            </div>
-                                        </div>
-                                        <div class='col-xs-12 col-sm-2 pr-0'>
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="item-name" :value="details.item_name" placeholder="Item Name" readonly>
-                                                <label for="item-name">Item Name</label>
-                                            </div>
-                                        </div>
-
-                                        <div class='col-sm-4 pr-0'>
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
-                                                <label for="article">Article </label>
-                                            </div>
-                                        </div>
-                                        <div class='col-xs-12 col-sm-2 pr-0'>
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="form-control" id="uom" :value="details.uom_name" placeholder="UOM" autocomplete="off" readonly>
-                                                <label for="uom">UOM</label>
-                                            </div>
-                                        </div>
-
-                                        <div class='col-xs-12 col-sm-2 pr-0'>
-                                            <div class="form-group has-float-label" v-if="details.mr_cat_item_mcat_id === '1'">
-                                                <input type="text" class="form-control" id="width" :value="details.size" placeholder="Width" autocomplete="off" readonly>
-                                                <label for="width">Width</label>
-                                            </div>
-                                        </div>
-
+                                <div class='col-sm-2 pr-0'>
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" id="order-no" :value="details.order_code" placeholder="Order No" autocomplete="off" readonly>
+                                        <label for="order-no">Order No</label>
                                     </div>
-
                                 </div>
-                                <div class="col-sm-3">
-                                    <div class='pr0'>
-                                        <div class="form-group has-float-label">
-                                            <textarea v-model="details.description" id="description" class="form-control" rows="3"></textarea>
-                                            <label for="description">Item Description</label>
-                                        </div>
+                                <div class='col-sm-2 pr-0'>
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" id="item-name" :value="details.item_name" placeholder="Item Name" readonly>
+                                        <label for="item-name">Item Name</label>
                                     </div>
+                                </div>
 
+                                <div class='col-sm-2 pr-0'>
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
+                                        <label for="article">Article </label>
+                                    </div>
+                                </div>
+                                <div class='col-sm-1 pr-0'>
+                                    <div class="form-group has-float-label">
+                                        <input type="text" class="form-control" id="uom" :value="details.uom_name" placeholder="UOM" autocomplete="off" readonly>
+                                        <label for="uom">UOM</label>
+                                    </div>
+                                </div>
+
+                                <div class='col-sm-1 pr-0'>
+                                    <div class="form-group has-float-label" v-if="details.mr_cat_item_mcat_id === '1'">
+                                        <input type="text" class="form-control" id="width" :value="details.size" placeholder="Width" autocomplete="off" readonly>
+                                        <label for="width">Width</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1 pr-0">
                                     <div class="form-group has-float-label mb-0">
                                         <input type="text" class="form-control" id="hs_code"
                                             v-model="details.hs_code" />
                                         <label for="hs_code">HS Code</label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class='pr0'>
+                                        <div class="form-group has-float-label">
+                                            <textarea v-model="details.description" id="description" class="form-control" rows="2"></textarea>
+                                            <label for="description">Item Description</label>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -252,7 +253,8 @@
                                                 <td class="text-right"> {{ item.pi_value }}</td>
                                             </tr>
                                         </template>
-                                        <template v-if="details.depends_on === '2' || details.depends_on === '6'" v-for="(item,k) in details.po_size_details">
+
+                                        <!-- <template v-if="details.depends_on === '2' || details.depends_on === '6'" v-for="(item,k) in details.po_size_details">
                                             <tr>
                                                 <td>
                                                     <p>
@@ -272,7 +274,6 @@
                                                     <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changePrice(k,details.po_size_details, details)">
                                                 </td>
                                                 <td>{{ item.total_pi_price }}</td>
-                                                <!-- <td>{{ item.variation_unit_price }}</td> -->
 
                                                 <td class="text-right"> {{ item.bk_qty }}</td>
                                                 <td class="table-warning" :class="item.qty_status">
@@ -313,8 +314,7 @@
                                                         <input type="number" step="any" v-model="item.pi_price" class="form-control cursor-pointer" @input="changeMultiPrice(k,details.po_size_details, details)">
                                                     </td>
                                                     <td>{{ item.total_pi_price }}</td>
-                                                    <!-- <td>{{ item.variation_unit_price }}</td> -->
-
+                                                    
                                                     <td class="text-right"> {{ item.bk_qty }}</td>
                                                     <td class="table-warning" :class="item.qty_status">
                                                         <input type="number" step="any" v-model="item.pi_qty" class="form-control cursor-pointer" @input="changeMultiQty(k,details.po_size_details, po, details)">
@@ -342,7 +342,6 @@
                                                     </p>
                                                 </td>
                                                 <td class="text-right">
-                                                     <!-- {{ item.garment_qty }} -->
                                                     <input type="number" step="any" v-model="item.garment_qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,details.po_size_details, details)">
                                                 </td>
 
@@ -371,7 +370,7 @@
                                                     </v-select>
                                                 </td>
                                             </tr>
-                                        </template>
+                                        </template> -->
                                         <tr v-if="details.depends_on !== '' && details.depends_on > 0 ">
                                             <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
                                             <td class="fwb tsticky-bottom text-right">
@@ -441,16 +440,10 @@
                                 <label for="total-value"> Total Value</label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pr-0' v-if="pi.block_pi_id">
-                            <div class="form-group has-float-label mb-0">
-                                <input type="number" step="any" class="form-control" :class="pi.block_remaining_value<0?'bg-danger':''" id="total-value"
-                                       placeholder="Total Value" v-model="pi.block_remaining_value" readonly>
-                                <label for="total-value"> Block Remaining Value</label>
-                            </div>
-                        </div>
-                        <div class='col-xs-12 col-sm-12 pr0'>    
+                        
+                        <div class='col-sm-2 pr0'>    
                             <div class="submit-invoice invoice-save-btn pull-right">
-                                <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button>
+                                <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button>
                             </div>
                         </div>
                     </div>
@@ -462,7 +455,7 @@
 <script>
 
     export default {
-        name: "PiInfoEdit",
+        name: "PiInfoCopy",
         data() {
             return {
                 url: window.location.origin,
@@ -479,10 +472,9 @@
                     garment_qty: 0
                 },
                 block_pi:[],
-                sales_contract:[],
             }
         },
-        props:['pi', 'pi_details', 'attributes', 'pi_categories', 'sales_contract'],
+        props:['pi', 'pi_details', 'attributes', 'new_items'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -490,26 +482,9 @@
                     scrollTop: $("#booking-details").offset().top
                 }, 2000);
             }, 400);
-            console.log('pi', 'pi_details', 'attributes')
-            /*this.pi.unit_id = parseInt(this.pi.unit_id);
-            // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
-            // this.fields.shipment_date = this.booking_master.delivery_date;
-            axios.get("/merch/get_block_pi/", {
-                    params: {
-                      buyer_id: this.pi.mr_buyer_b_id,
-                    }   
-                })
-                .then((response) => {
-                    if (response.data.type === "success") {
-                        this.block_pi = Object.values(response.data.block_pi);
-                        this.sales_contract = Object.values(response.data.sales_contract);
-                        this.on_load_select_block_pi();
-                    } else {
-                        this.block_pi = [];
-                        this.sales_contract = [];
-                    }
-                });
-            this.onLoadSummary();*/
+            this.pi.unit_id = parseInt(this.pi.unit_id)
+            console.log(this.pi, this.pi_details, this.attributes)
+            this.summaryCalChange();
         },
         mounted() {
 
@@ -564,7 +539,7 @@
                 this.cal_summary.value = parseFloat(totalVa).toFixed(2);
                 this.cal_summary.garment_qty = parseInt(garmentQty);
                 this.req_value = this.cal_summary.value;
-                this.select_block_pi();
+                // this.select_block_pi();
             },
             changeGarmentQty(key, items, details){
                 let garmentQty = 0;

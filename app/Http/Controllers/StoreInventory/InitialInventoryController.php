@@ -921,6 +921,7 @@ class InitialInventoryController extends Controller
                         'barcode_status',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(clr_name,' ','_'),'_',reference_clr_code)) as ref_code")
                     )
                     ->get();
+            
             if($inspection_master->gi_type == 2)
             {
                 $color = collect(DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')

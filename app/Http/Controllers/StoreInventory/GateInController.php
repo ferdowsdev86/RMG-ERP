@@ -658,7 +658,7 @@ class GateInController extends Controller
                 $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
                 $cm_st_inspection_fabric_summery = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $master_data->id)->get();
                 $cm_st_inspection_fabric = DB::table('mbmcomm.st_inspection_fabric as fab')
-                    ->join('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
+                    ->leftJoin('mbmcomm.po_roll as pr', 'fab.id', 'pr.st_inspection_fabric_id')
                     ->select('fab.*', 'pr.po_id', 'pr.po_qty', 'pr.roll_qty')
                     ->where('fab.import_master_id', $master_data->id)->get();
 
@@ -683,8 +683,9 @@ class GateInController extends Controller
                             "clr_name", "reference_clr_id", "reference_clr_code",
                             "po_qty", "roll_qty",
                         ])->merge(['inspection_id' => $inspection_master->id])->all();
-                    })->values()->all(), 'gate_in_id' => $gate_in_id])->except(['id', 'inspection_id'])->all();
+                    })->values()->all(), 'gate_in_id' => $gate_in_id])->except(['id','inspection_id'])->all();
                 });
+
                 $po_rolls_data = [];
                 foreach ($cm_st_gate_in_details as $key => $gi_details) {
                     $gi_child = GateInDetails::create(collect($gi_details)->except(['fabric_rolls'])->all());

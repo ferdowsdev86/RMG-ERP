@@ -666,7 +666,7 @@ class GateInController extends Controller
 
                 //Inspection Master
                 $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
-                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
+                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type'=>1, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
 
                 //Fabric Summary
                 $fabric_summary = collect($cm_st_inspection_fabric_summery)->map(function ($item) use ($gate_in_id, $dateTime) {
@@ -730,7 +730,7 @@ class GateInController extends Controller
                 $cm_st_accessories_details = DB::table('mbmcomm.st_accessories_details')->where('import_master_id', $master_data->id)->get()->groupBy('gate_in_details_id');
                 //Inspection Master
                 $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
-                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
+                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2,'type' => 2, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
 
                 $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())->map(function ($q) use ($cm_st_accessories_inspection, $cm_st_accessories_details, $inspection_master, $gate_in_id) {
                     return collect($q)->merge(['gate_in_id' => $gate_in_id, 'accessories_inspection' => $cm_st_accessories_inspection[$q->id] ?? null, 'accessories_details' => $cm_st_accessories_details[$q->id] ?? null, 'inspection_id' => $inspection_master->id])->all();

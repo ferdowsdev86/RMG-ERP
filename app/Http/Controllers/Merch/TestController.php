@@ -941,10 +941,11 @@ class TestController extends Controller
     public function dailyProductionUpdate()
     {
         $getProduction = DB::table('daily_productions')
-            ->whereNull('prod_date')
+            ->where('prod_unit_id', 0)
             ->get();
+        // dd($getProduction[0]);
         $prdDate = DB::table('pt_sewing_daily_line_targets')
-            ->pluck('production_date', 'id');
+            ->pluck('hr_unit_id', 'id');
 
         $update = [];
         foreach ($getProduction as $key => $value) {
@@ -952,7 +953,7 @@ class TestController extends Controller
             $date = $prdDate[$value->pt_daily_line_target_id]??'';
             if($date != ''){
                 $p = [
-                    'prod_date' => $date,
+                    'prod_unit_id' => $date,
                 ];
                 $update[] =
                 [

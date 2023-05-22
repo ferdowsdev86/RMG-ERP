@@ -106,11 +106,11 @@ class DashboardController extends Controller
                 ->get()
                 ->groupBy('unit_id', true);
             $dailyProd = DB::table('daily_productions')
-                ->select('hr_unit_id', 'prod_qty', 'status', 'prod_date')
+                ->select('prod_unit_id', 'prod_qty', 'status', 'prod_date')
                 ->whereBetween('prod_date', [$startDate, $endDate])
                 ->where('mr_operation_type_id', 2)
                 ->get()
-                ->groupBy('hr_unit_id', true);
+                ->groupBy('prod_unit_id', true);
 
             $dailyProdSt = collect($dailyProd)->map(function($q){
                 return collect($q)->groupBy('status', true);

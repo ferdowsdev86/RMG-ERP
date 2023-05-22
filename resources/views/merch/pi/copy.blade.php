@@ -15,7 +15,7 @@
                 <li>
                     <a href="#">Proforma Invoice</a>
                 </li>
-                <li class="active">Copy</li>
+                <li class="active">Revise</li>
                 <li class="top-nav-btn">
 
                     <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PI List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/proforma_invoice') }}"><i class="las la-list"></i> List</a>

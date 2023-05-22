@@ -34426,11 +34426,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     goEdit: function goEdit(row) {
-      if (row.status == '0') {
-        window.location.href = "/commercial/import/local_chalan/edit/".concat(row.id);
-      } else {
-        $.notify('Unlock First then edit!', 'error');
-      }
+      window.location.href = "/commercial/import/local_chalan/edit/".concat(row.id);
     },
     //Datatable
     loadPerPageData: function loadPerPageData(value) {

@@ -180,6 +180,9 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="viewOthersReport(item,2)"><i class="text-primary fa fa-edit bigger-120"></i> <span class="text-black">PRC Certificate</span>
                                                                 </a>
+                                                                <a :href="`/commercial/oracle-cash-incentive/others-report?id=${item.id}&&report_type=3&&excel=download`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                    <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Materials Excel</span>
+                                                                </a>
                                                             </div>
                                                         </div>
 
@@ -351,22 +354,20 @@
                                 <a class="view prev_btn-job" @click="othersReportModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                     <i class="las la-chevron-left"></i>
                                 </a>
-                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.type }} Details</h5>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.code+' '+viewData.type }} Details</h5>
                             </div>
                             <div class="col-md-6 text-right">
-                                <button
-                                        type="button"
+                                <button type="button"
                                         class="btn btn-sm btn-primary hidden-print mr-3"
                                         @click="printReport()"
                                         data-toggle="tooltip"
                                         data-placement="top"
                                         title=""
                                         data-original-title="Print Report"
-                                        style="font-size: 14px;"
-                                    >
+                                        style="font-size: 14px;">
                                         <i class="las la-print"></i>
                                     </button>
-                                     <a :href="`/commercial/oracle-cash-incentive/others-report?id=${viewData.id}&&type=${viewData.type}&&excel=download`"
+                                     <a :href="`/commercial/oracle-cash-incentive/others-report?id=${viewData.id}&&report_type=${viewData.type}&&excel=download`"
                                      target="_blank" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title=""
                                       data-original-title="Excel Download" style="font-size: 14px">
                                     <i class="fa fa-file-excel-o"></i>
@@ -444,74 +445,117 @@
                                             <table class="table table-borderless table-sm" style="width:100%;">
                                                 <tbody>
                                                     <tr>
-                                                        <td colspan="7" style="text-align:center;">
+                                                        <td colspan="6" style="text-align:center;">
                                                             <h4 style="font-weight:bold;text-decoration: underline;">PROCEEDS REALIZATION CERTIFICATE</h4>
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td></td>
-                                                        <td colspan="5" style="height:20px;border-bottom:1px solid black;"></td>
-                                                        <td></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="7" style="text-align:center;">
-                                                            <h5 style="font-weight:bold;">
-                                                                (FOR USE WITH APPLICATION FOR  1% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
-                                                            </h5>
-                                                        </td>
+                                                        <td colspan="6" style="height:20px;"></td>
                                                     </tr>
 
                                                     <template v-if="parseInt(viewData.incentive_type) == 1">
+                                                        <tr>
+                                                            <td colspan="6" style="text-align:center;">
+                                                                <h5 style="font-weight:bold;">
+                                                                    (FOR USE WITH APPLICATION FOR  1% SPECIAL CASH ASSISTANCE PURPOSE ONLY).
+                                                                </h5>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6">
+                                                                We certify that we have received USD ${{ viewData.total_rim_value }} (U.S. DOLLARS TWENTY FIVE HUNDRED FOUR THOUSAND TWO HUNDRED
+                                                                TWENTY THREE AND CENTS FIFTY SIX ONLY.) on account of {{ viewData.unit_name }} , having their factory at {{viewData.unit_address}} and Exporters Registration No.  <span v-if="parseInt(viewData.unit_id) === 1">260326210032219</span>
+                                                                <span v-if="parseInt(viewData.unit_id) === 2">260326210105919</span>
+                                                                <span v-if="parseInt(viewData.unit_id) === 3">260326210128919</span>  being the proceeds of export against
+                                                                EXP Form numbers  as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}}-1% SPECIAL CASH ASSISTANCE)
 
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;">
+                                                                This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
+                                                                <b>F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;">
+                                                                The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
+                                                            </td>
+                                                        </tr>
                                                     </template>
                                                     <template v-else>
+                                                        <tr>
+                                                            <td colspan="6" style="text-align:center;">
+                                                                <h5 style="font-weight:bold;">
+                                                                    (FOR USE WITH APPLICATION FOR  NEW MARKET EXPLORATION CASH ASSISTANCE PURPOSE ONLY).
+                                                                </h5>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6">
+                                                                We certify that we have received USD ${{ viewData.total_rim_value }} (U.S. DOLLARS TWENTY FIVE HUNDRED FOUR THOUSAND TWO HUNDRED
+                                                                TWENTY THREE AND CENTS FIFTY SIX ONLY.) on account of {{ viewData.unit_name }} , having their factory at {{viewData.unit_address}} and Exporters Registration No.  <span v-if="parseInt(viewData.unit_id) === 1">260326210032219</span>
+                                                                <span v-if="parseInt(viewData.unit_id) === 2">260326210105919</span>
+                                                                <span v-if="parseInt(viewData.unit_id) === 3">260326210128919</span>  being the proceeds of export against
+                                                                EXP Form numbers as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}}-4% NEW MARKET)
 
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;">
+                                                                This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
+                                                                <b>F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;"></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="6" style="height:20px;">
+                                                                The transaction has been/will be reported to the foreign exchange policy department, Bangladesh Bank, Dhaka in schudule A-1/0-1 summary statement S-1 for the month of as under of realization.
+                                                            </td>
+                                                        </tr>
                                                     </template>
 
                                                     <tr>
-                                                        <td></td>
-                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>LC/Contract No.</b></td>
-                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Date</b></td>
-                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;"><b>Value</b></td>
-                                                        <td></td>
-                                                    </tr>
-                                                    <tr v-for="(sc,i) in viewData.sales_contracts" :key="i">
-                                                        <td></td>
-                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.lc_contract_no }}</td>
-                                                        <td style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">{{ sc.contract_date }}</td>
-                                                        <td colspan="2" style="text-align:center;border-left:1px solid black;border-bottom:1px solid black;border-right:1px solid black;">$ {{ sc.contract_value }}</td>
-                                                        <td></td>
-                                                    </tr>
-                                                    <tr><td colspan="7" style="text-align:right;height:40px;">{{ viewData.sc_code }}</td></tr>
-                                                    <tr><td colspan="7" style="text-align:justify;">This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) on account of our customer Cutting Edge Industries Ltd., 1612 south salna, Salna Bazar, Gazipur-1702, Bangladesh.</td></tr>
-                                                    <tr>
-                                                        <td colspan="7" style="height:20px;"></td>
+                                                        <td colspan="6" style="height:20px;"></td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>SL NO</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK NO.</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK DATE</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>SUPPLIER</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>F/L</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>VALUE</b></td>
-                                                        <td style="border: 1px solid black;text-align:center;"><b>ITEM NAME</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>EXP No.</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>Our  Bill Ref.</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>Bill AmountIn USD</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>Realised Amount In USD</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>Date of Realization</b></td>
+                                                        <td style="border: 1px solid black;text-align:center;"><b>Report Month</b></td>
                                                     </tr>
-                                                    <tr v-for="(btb,i) in viewData.btb_list" :key="i">
-                                                        <td style="text-align:center;border: 1px solid black;">{{ i+1 }}</td>
-                                                        <td style="border: 1px solid black;">{{ btb.lc_number }}</td>
-                                                        <td style="border: 1px solid black;text-align:center;">{{ btb.lc_date }}</td>
-                                                        <td style="border: 1px solid black;">{{ btb.sup_name }}</td>
-                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.lc_status.substring(0, 1) }}</td>
-                                                        <td style="text-align:right;border: 1px solid black;">$ {{ parseFloat(btb.total_amend_amount).toFixed(2) }}</td>
-                                                        <td style="text-align:center;border: 1px solid black;">{{ btb.item }}</td>
+                                                    <tr v-for="(exp,i) in viewData.invoices" :key="i">
+                                                        <td style="border: 1px solid black;text-align:center;">{{ exp.expno }}</td>
+                                                        <td style="border: 1px solid black;text-align:center;">{{ exp.billno }}</td>
+                                                        <td style="border: 1px solid black;text-align:right;">${{ exp.value }}</td>
+                                                        <td style="text-align:right;border: 1px solid black;">${{ exp.ram }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;">{{ exp.rcv_dt }}</td>
+                                                        <td style="text-align:center;border: 1px solid black;"></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colspan="5" style="text-align:center;border: 1px solid black;"><b>Total Value</b></td>
-                                                        <td style="text-align:right;border: 1px solid black;"><b>$ {{ viewData.import_value }}</b></td>
-                                                        <td style="border: 1px solid black;"></td>
+                                                        <td colspan="2" style="text-align:center;border: 1px solid black;"></td>
+                                                        <td style="text-align:right;border: 1px solid black;"><b>USD ${{ viewData.total_invoice_value }}</b></td>
+                                                        <td style="text-align:right;border: 1px solid black;"><b>USD ${{ viewData.total_rim_value }}</b></td>
+                                                        <td colspan="2" style="border: 1px solid black;"></td>
                                                     </tr>
                                                     <tr>
-                                                        <td colspan="7" style="height:150px;vertical-align:bottom;">
+                                                        <td colspan="3" style="height:150px;vertical-align:bottom;">
+                                                            <b>AUTHORISED SIGNATURE</b>
+                                                        </td>
+                                                        <td colspan="3" style="height:150px;vertical-align:bottom;text-align: right;">
                                                             <b>AUTHORISED SIGNATURE</b>
                                                         </td>
                                                     </tr>

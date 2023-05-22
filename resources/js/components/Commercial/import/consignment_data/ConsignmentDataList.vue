@@ -1547,11 +1547,7 @@ export default {
         },
 
         goEdit(row) {
-            if (row.status == '0') {
-                window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
-            } else {
-                $.notify('Unlock First then edit!', 'error');
-            }
+            window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
         },
 
         //Datatable

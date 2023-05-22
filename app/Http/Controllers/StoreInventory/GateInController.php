@@ -16,6 +16,8 @@ use App\Exports\StoreInventory\GateInExport;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\StoreInventory\InspectionFabric;
 use App\Models\StoreInventory\InspectionMaster;
+use App\Models\StoreInventory\StAccessoriesDetail;
+use App\Models\StoreInventory\AccessoriesInspection;
 use App\Models\StoreInventory\InspectionFabricSummary;
 use App\Http\Resources\StoreInventory\GateInDataTableCollection;
 
@@ -722,6 +724,42 @@ class GateInController extends Controller
                 GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2, 'status' => 2]);
             }
 
+            if ($master_data->gi_type == '2') {
+                $cm_st_inspection_master = DB::table('mbmcomm.st_inspection_master')->where('import_master_id', $master_data->id)->first();
+                $cm_st_accessories_inspection = DB::table('mbmcomm.st_accessories_inspection')->where('import_master_id', $master_data->id)->get()->keyBy('gi_child_id');
+                $cm_st_accessories_details = DB::table('mbmcomm.st_accessories_details')->where('import_master_id', $master_data->id)->get()->groupBy('gate_in_details_id');
+                //Inspection Master
+                $inspection_master = InspectionMaster::create(collect($cm_st_inspection_master)
+                    ->only(['qty', 'act_qty', 'uom', 'inspection_result', 'package_qty'])->merge(['gi_id' => $gate_in_id, 'gi_type' => 2, 'inspection_date' => date('Y-m-d'), 'created_by' => $createdBy])->all());
+
+                $cm_st_gate_in_details = collect(DB::table('mbmcomm.gate_in_details')->where('import_master_id', $master_data->id)->get())->map(function ($q) use ($cm_st_accessories_inspection, $cm_st_accessories_details, $inspection_master, $gate_in_id) {
+                    return collect($q)->merge(['gate_in_id' => $gate_in_id, 'accessories_inspection' => $cm_st_accessories_inspection[$q->id] ?? null, 'accessories_details' => $cm_st_accessories_details[$q->id] ?? null, 'inspection_id' => $inspection_master->id])->all();
+                });
+
+                foreach ($cm_st_gate_in_details as $key => $gi_details) {
+
+                    $gi_child = GateInDetails::create(collect($gi_details)->except(['id', 'inspection_id', 'accessories_inspection', 'accessories_details'])->all());
+
+                    $last_acc_data = DB::table('mbm_store_inventory.st_accessories_inspection')->orderBy('id', 'desc')->first();
+                    $acc_code = $this->acc_code($last_acc_data->id);
+                    $acc_ins = AccessoriesInspection::create(collect($gi_details['accessories_inspection'])->merge([
+                        'gi_child_id' => $gi_child->id,
+                        'acc_code' => $acc_code, 'import_master_id' => $master_data->id, 'inspection_id' => $inspection_master->id
+                    ])->except(['id', 'import_master_id', 'accessories_details'])->all());
+                    if (isset($gi_details['accessories_details'])) {
+
+                        foreach ($gi_details['accessories_details'] as $accessories_details) {
+                            $acc_details = StAccessoriesDetail::create(collect($accessories_details)->merge([
+                                'gate_in_id' => $gate_in_id,
+                                'gate_in_details_id' => $gi_child->id,
+                                'st_acc_inspection_id' => $acc_ins->id,
+                            ])->except(['id', 'import_master_id'])->all());
+                        }
+                    }
+                }
+
+                GateIn::findOrFail($gate_in_id)->update(['gi_type' => 1, 'status' => 2]);
+            }
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Receive data Has Been Updated Successfully';
@@ -736,6 +774,15 @@ class GateInController extends Controller
         }
     }
 
+
+    private function acc_code($id)
+    {
+        $acc_code = (int) (substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd')) + (int) $id;
+        if (DB::table('mbm_store_inventory.st_accessories_inspection')->where('acc_code', $acc_code)->exists()) {
+            $this->acc_code($id);
+        }
+        return $acc_code;
+    }
     /**
      * Remove the specified resource from storage.
      *
@@ -753,7 +800,7 @@ class GateInController extends Controller
         $master_data->store_receive_status = 1;
         $master_data->update();
         $status = 1;
-        if ($master_data->gi_type == '1') {
+        if ($master_data->gi_type == '1' || $master_data->gi_type == '2') {
             $status = 2;
         }
         DB::table('mbm_store_inventory.gate_in')->where('import_master_id', $import_master_id)->update(['status' => $status]);

@@ -11,13 +11,13 @@
         <table class="table table-bordered" style="width: 100% !important;">
             <thead>
                 <tr class="text-center">
-                    <td colspan="19" style="text-align: center; font-weight: bold;"><h1>{{$heading['unit_name']}}</h1></td>
+                    <td colspan="22" style="text-align: center; font-weight: bold;"><h1>{{$heading['unit_name']}}</h1></td>
                 </tr>
                 <tr class="text-center">
-                    <td colspan="19" style="text-align: center; font-weight: bold;"><h3>Daily Production Status</h3></td>
+                    <td colspan="22" style="text-align: center; font-weight: bold;"><h3>Daily Production Status</h3></td>
                 </tr>
                 <tr class="text-center">
-                    <td colspan="19" style="text-align: center; font-weight: bold;"><h3>Date : {{$heading['production_date']}}</h3></td>
+                    <td colspan="22" style="text-align: center; font-weight: bold;"><h3>Date : {{$heading['production_date']}}</h3></td>
                 </tr>
             </thead>
             <thead>
@@ -35,7 +35,9 @@
                         Qty for <br />
                         Line
                     </th>
-                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Plan Target</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Day Plan <br> Target</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Day Input</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Floor Target</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Hrs</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Achieved</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
@@ -44,7 +46,10 @@
                     </th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         Achvd. <br />
-                        Target in %
+                        Efficiency %
+                    </th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
+                       Target
                     </th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">
                         No. of days<br />
@@ -122,13 +127,20 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
                     @if($key3==0)
-                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}"></td>
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->monthly_target}}</td>
+                    @endif
+                    @if($key3==0)
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->plan_target}}</td>
                     @endif
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??'' }}</td>
+                    @if($key3==0)
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}">{{$lineData->target_qty}}</td>
+                    @endif
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->targetEfficiency??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
                     @if($key3==0)
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;" rowspan="{{$lineData->row_count+1}}"></td>
@@ -154,6 +166,8 @@
                     <td style="border: 1px solid black;"></td>
                     <td style="border: 1px solid black;"></td>
                     <td style="border: 1px solid black;"></td>
+                    <td style="border: 1px solid black;"></td>
+                   
                 </tr>
                 @endforeach
                 <tr>
@@ -166,10 +180,13 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$in_qty}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$out_qty}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$short_qty}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
@@ -178,7 +195,7 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$variation}}</td>
                 </tr>
                 <tr>
-                    <td colspan="19" style="vertical-align: middle; background-color: white; border: 1px solid black;"></td>
+                    <td colspan="22" style="vertical-align: middle; background-color: white; border: 1px solid black;"></td>
                 </tr>
             </tbody>
             @endforeach
@@ -193,10 +210,13 @@
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalInSummary}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalOutSummary}}</td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalShortQtySummary}}</td>
+                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
                     <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>

@@ -276,6 +276,7 @@ class PackingController extends Controller
             $fabric_summary = DB::table('mbmcomm.gate_in_details_fabric_summary')->insert($color_data);
 
             $po_data = [];
+
             foreach ($gate_in_details_data as $key => $value) {
 
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
@@ -286,9 +287,12 @@ class PackingController extends Controller
                 $po_list = DB::table('mr_purchase_order as po')
                     // ->leftJoin('mr_po_bom_costing_booking as pbm','po.po_id','pbm.po_id')
                     ->leftJoin('mr_order_bom_costing_booking as obm', 'po.mr_order_entry_order_id', 'obm.order_id')
-                    ->where([['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']], ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]])
+                    ->where([['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']],
+                    ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]])
                     ->select('po.po_id', DB::raw("(REPLACE(FORMAT(po.po_qty * obm.consumption,2),',','')) as qty"))
                     ->get();
+
+
                 // $po_data[] = $po_list;
 
                 if (!$po_list->isEmpty()) {
@@ -338,7 +342,7 @@ class PackingController extends Controller
                     }
                 }
             }
-            // dd($po_data);
+            // dd(collect($po_data)->pluck('po_id')->unique());
             if (count($po_data) > 0) {
                 DB::table('mbmcomm.po_roll')->insert($po_data);
             }

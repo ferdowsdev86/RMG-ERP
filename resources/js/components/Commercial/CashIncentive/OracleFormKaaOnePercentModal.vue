@@ -57,6 +57,7 @@
 
                                             <span v-if="parseInt(item.unit_id) === 1">260326210032219</span>
                                             <span v-if="parseInt(item.unit_id) === 2">260326210105919</span>
+                                            <span v-if="parseInt(item.unit_id) === 3">260326210128919</span>
                                         </td>
                                       </tr>
                                       <tr>

@@ -1938,13 +1938,21 @@ class BookingPiService
             $data['article'] = article_by_id();
             $data['season'] = season_by_id();
             $data['getSize'] = size_by_id();
-            $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id']);
+            $getPi = $this->bookingPiRepository->getPiMasterById($id, ['id', 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'booking_master_id', 'contract_id', 'last_shipment_date']);
             $getPi->pi_no = $getPi->pi_no.'-REVISE';
             $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]->b_name??'';
             $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]->sup_name??'';
             $data['pi'] = $getPi;
             $data['pi_details'] = $this->piDetailsByPiId($id);
             $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
+            $request['supplier_id'] = $getPi->mr_supplier_sup_id;
+            $request['buyer_id'] = $getPi->mr_buyer_b_id;
+            $request['unit_id'] = $getPi->unit_id;
+            $items = $this->bookingPiRepository->getOrderPoCostingList($request);
+            $getItems = $this->bomItemData($items);
+            $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
+            $data['bom_items'] = collect($getItems)->SortByDesc('order_delivery_date');
+
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -1980,10 +1988,14 @@ class BookingPiService
             }
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
-        })->sortBy('mr_cat_item_id');
+        })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id');
         $itemsDe['others'] = collect($itemDetail)->whereNotIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord', 'Thread', 'D-CORE']);
+        $itemsDe['total_others'] = count($itemsDe['others']);
         $itemsDe['thread'] = collect($itemDetail)->whereIn('item_name', ['Thread', 'D-CORE']);
+        $itemsDe['total_thread'] = count($itemsDe['thread']);
         $itemsDe['zipper'] = collect($itemDetail)->whereIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord']);
+        $itemsDe['total_zipper'] = count($itemsDe['zipper']);
+        $itemsDe['items_key'] = array_keys($itemDetail->toArray());
         return $itemsDe;
     }
 }

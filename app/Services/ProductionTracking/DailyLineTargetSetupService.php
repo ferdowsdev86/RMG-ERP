@@ -129,6 +129,9 @@ class DailyLineTargetSetupService extends BaseService
                 'hour' => $request->hour,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
+                'number_worker' => $request->number_worker,
+                'plan_target' => $request->plan_target,
+                'monthly_target' => $request->monthly_target,
                 'created_by' => auth()->id(),
                 'updated_by' => auth()->id(),
             ]);
@@ -193,6 +196,9 @@ class DailyLineTargetSetupService extends BaseService
                 'hour' => $request->hour,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
+                'number_worker' => $request->number_worker,
+                'plan_target' => $request->plan_target,
+                'monthly_target' => $request->monthly_target,
                 'updated_by' => auth()->id(),
             ]);
         });

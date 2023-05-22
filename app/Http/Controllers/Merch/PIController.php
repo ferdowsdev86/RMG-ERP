@@ -1874,7 +1874,7 @@ class PIController extends Controller
     {
         // $data['id'] = $this->bookingPiService->piInfoById($id);
         $data['id'] = $id;
-        $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['carton_types'] = collect(carton_by_id())->values();
         

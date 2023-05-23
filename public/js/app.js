@@ -145147,7 +145147,11 @@ var render = function render() {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v(" Issue the " + _vm._s(_vm.item[0].shipping_mode_name == "Sea/Ship" ? "CIF" : "") + _vm._s(_vm.item[0].shipping_mode_name == "Air" ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(_vm.item[0].shipping_mode_name == "Sea/Ship" ? "CIF" : "") + _vm._s(_vm.item[0].shipping_mode_name == "Air" ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("b", {
+    staticStyle: {
+      "margin-left": "5px"
+    }
+  }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {

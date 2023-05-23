@@ -88,7 +88,6 @@ class DailyProductionListService extends BaseService
         }
 
       
-
         return $query;
     }
 
@@ -208,8 +207,6 @@ class DailyProductionListService extends BaseService
             if($request['input']['status'] == 'Out'){
                 $qtyColum = 'out_qty';
             }
-
-            // dd($request->all());
             
             //dd($request['data']);
             foreach ($request['data'] as $key => $floorWise) {
@@ -232,6 +229,7 @@ class DailyProductionListService extends BaseService
                             'status' => $request['input']['status'],
                             'washing_status' => $value['washing_status'],
                             'prod_date' => $lineWise['production_date'],
+                            'prod_unit_id' => $lineWise['hr_unit_id'],
                             'id' => $value['id'],
                             'po_size' => isset($value['po_size'])? $value['po_size']:null,
                         ];
@@ -303,6 +301,7 @@ class DailyProductionListService extends BaseService
                             'prod_qty' => $value['prod_qty'],
                             'status' => $value['status'],
                             'prod_date' => $value['prod_date'],
+                            'prod_unit_id' => $value['prod_unit_id'],
                             'po_status' => (int) $value['po_status'],
                             'washing_status' => $value['washing_status'],
                             'created_by' => auth()->user()->id

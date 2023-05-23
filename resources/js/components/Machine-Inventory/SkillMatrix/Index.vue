@@ -753,10 +753,10 @@ data() {
             },
 
             gradeWiseDesgination :{
-                "3": "369",
-                "4": "363",
-                "5": "423",
-                "6": "299"
+                "3": "374",
+                "4": "298",
+                "5": "398",
+                "6": "414"
                },
 
         errors:{}
@@ -1370,19 +1370,19 @@ methods: {
     },
     designationWiseGradeNew()
     {
-               if(this.fields.new_emp_designation_id == '369')
+               if(this.fields.new_emp_designation_id == '374')
                 {
                  this.fields.grade = 3;
                 }
-                else if (this.fields.new_emp_designation_id == '363') 
+                else if (this.fields.new_emp_designation_id == '298') 
                 {
                  this.fields.grade = 4;
                 }
-                else if (this.fields.new_emp_designation_id == '423') 
+                else if (this.fields.new_emp_designation_id == '398') 
                 {
                  this.fields.grade = 5;
                 }
-                else if (this.fields.new_emp_designation_id == '299') 
+                else if (this.fields.new_emp_designation_id == '414') 
                 {
                  this.fields.grade = 6;
                 }
@@ -1393,19 +1393,19 @@ methods: {
     designationWiseGradeOld()
     {
 
-            if(this.fields.proposed_grade_id == '369')
+            if(this.fields.proposed_grade_id == '374')
             {
             this.fields.grade = 3;
             }
-            else if (this.fields.proposed_grade_id == '363') 
+            else if (this.fields.proposed_grade_id == '298') 
             {
             this.fields.grade = 4;
             }
-            else if (this.fields.proposed_grade_id == '423') 
+            else if (this.fields.proposed_grade_id == '398') 
             {
             this.fields.grade = 5;
             }
-            else if (this.fields.proposed_grade_id == '299') 
+            else if (this.fields.proposed_grade_id == '414') 
             {
             this.fields.grade = 6;
             }

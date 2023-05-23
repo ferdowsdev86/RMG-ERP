@@ -1948,7 +1948,7 @@ class ReportBuilderController extends Controller
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
                 foreach ($input['export_search_dates'] as $value) {
-                    $value = json_decode($value);
+                    $value = json_decode(collect($value));
                     $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
                         $column = "e.".$value->search_key;
                         $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');

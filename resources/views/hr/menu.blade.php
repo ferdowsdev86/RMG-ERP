@@ -225,7 +225,7 @@
                <a href="{{ url('hr/payroll/benefits') }}"><i class="las la-gift"></i>End Of Job Benefits</a>
             </li>
             @endif
-            @if($user->can('Earn Leave Process'))
+            @if($user->can('Earn Leave Initial'))
             <li class="@if($segment3 == 'earn-leave-process') active @endif">
                <a href="{{ url('hr/payroll/earn-leave-process') }}"><i class="las la-file-invoice-dollar"></i>Earn Leave Process</a>
             </li>

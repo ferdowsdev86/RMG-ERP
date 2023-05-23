@@ -1870,9 +1870,22 @@ class PIController extends Controller
     /*
         copy
     */
-    public function copy($id)
+    public function reviseIndex($id)
     {
-        $data = $this->bookingPiService->piInfoById($id);
-        dd($data);
+        // $data['id'] = $this->bookingPiService->piInfoById($id);
+        $data['id'] = $id;
+        $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
+        $data['carton_types'] = collect(carton_by_id())->values();
+        
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['units'] = $unit->values();
+        return view('merch.pi.copy', compact('data'));
+    }
+
+    public function reviseData($id)
+    {
+        return $this->bookingPiService->piInfoById($id);
     }
 }

@@ -756,7 +756,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('search-order-po-autocomplete', 'DirectPiController@searchOrder');
     Route::get('style-ex-factory-wise-search', 'DirectPiController@searchStlOrder');
     // pi copy
-    Route::get('pi-copy/{id}', 'PIController@copy');
+    Route::get('pi-revise/{id}', 'PIController@reviseIndex');
+    Route::get('pi-revise-data/{id}', 'PIController@reviseData');
 
 });
 
@@ -787,6 +788,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::resource('order-booking', 'OrderBookingController');
     Route::get('order-booking-get-item', 'OrderBookingController@getItem');
     Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+    Route::post('selected-order-item-details', 'OrderBookingController@seletedItemDetails');
     Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
     Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
     Route::post('order-greige-booking-update', 'OrderBookingController@greigeUpdate');

@@ -113,6 +113,11 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::post('package_roll_draft', 'PackingController@package_roll_draft');
     Route::post('package_roll_store', 'PackingController@package_roll_store');
 });
+Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
+    Route::resource('carton', 'CartonController');
+    Route::get('get_carton_accessories_entry_data', 'CartonController@get_accessories_data');
+    Route::post('carton_accessories_data_store', 'CartonController@acc_store');
+});
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
@@ -203,6 +208,7 @@ Route::group(['prefix' => 'commercial/oracle-cash-incentive', 'namespace' => 'Co
 
     Route::get('report-data/{id}', 'OracleCashIncentiveController@report_data');
     Route::get('download-excel', 'OracleCashIncentiveController@download_excel');
+    Route::get('others-report', 'OracleCashIncentiveController@others_report');
 });
 /*-------shipment status--------*/
 

@@ -313,7 +313,6 @@
                                                                     :value="row[column.key]" />
                                                             </template>
                                                             <template v-else-if="column.type === 'action'">
-
                                                                 <center>
                                                                     <div class="btn-group">
                                                                         <a type="button" data-toggle="dropdown"
@@ -501,13 +500,23 @@
                                                                                 <span class="text-black">Unlock</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.packing_entry && row.status == '1'"
+                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0'"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Packing Entry"
                                                                                 @click="packing_entry(row)"><i
                                                                                     class="ace-icon fa fa-bars bigger-12"></i>
                                                                                 <span class="text-black">Packing
+                                                                                    Entry</span>
+                                                                            </a>
+                                                                            <a type="button"
+                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Carton Entry"
+                                                                                @click="carton_entry(row)"><i
+                                                                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                                                                <span class="text-black">Carton
                                                                                     Entry</span>
                                                                             </a>
 
@@ -735,13 +744,23 @@
                                                                                 <span class="text-black">Unlock</span>
                                                                             </a>
                                                                             <a type="button"
-                                                                                v-if="permission.packing_entry && row.status == '1'"
+                                                                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0'"
                                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                                 data-toggle="tooltip" data-placement="top"
                                                                                 title="Packing Entry"
                                                                                 @click="packing_entry(row)"><i
                                                                                     class="ace-icon fa fa-bars bigger-12"></i>
                                                                                 <span class="text-black">Packing
+                                                                                    Entry</span>
+                                                                            </a>
+                                                                            <a type="button"
+                                                                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0'"
+                                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                                data-toggle="tooltip" data-placement="top"
+                                                                                title="Carton Entry"
+                                                                                @click="carton_entry(row)"><i
+                                                                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                                                                <span class="text-black">Carton
                                                                                     Entry</span>
                                                                             </a>
 
@@ -920,11 +939,20 @@
                                     class="ace-icon fa fa-lock bigger-12"></i>
                                 <span class="text-black">Unlock</span>
                             </a>
-                            <a type="button" v-if="permission.packing_entry && row.status == '1'"
+                            <a type="button"
+                                v-if="permission.packing_entry && row.status == '1' && row.store_receive_status == '0'"
                                 class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip"
                                 data-placement="top" title="Packing Entry" @click="packing_entry(row)"><i
                                     class="ace-icon fa fa-bars bigger-12"></i>
                                 <span class="text-black">Packing Entry</span>
+                            </a>
+                            <a type="button"
+                                v-if="permission.carton_entry && row.status == '1' && row.store_receive_status == '0'"
+                                class="dropdown-item btn btn-sm btn-secondary hidden-print" data-toggle="tooltip"
+                                data-placement="top" title="Carton Entry" @click="carton_entry(row)"><i
+                                    class="ace-icon fa fa-bars bigger-12"></i>
+                                <span class="text-black">Carton
+                                    Entry</span>
                             </a>
                         </div>
                     </template>
@@ -996,7 +1024,9 @@
             <LtrDocumentModal v-if="ltrDocumentModal" :item="viewLtrDocumentData" @hideModal="ltrDocumentModal = false" />
             <AssessmentPurposeModal v-if="assessmentPurposeModal" :item="viewAssessmentPurposeData"
                 @hideModal="assessmentPurposeModal = false" />
-            <PackingEntryModal v-if="packingEntryModal" :row_data="packingEntryData" @hideModal="packingEntryModal = false" />
+            <PackingEntryModal v-if="packingEntryModal" :row_data="packingEntryData"
+                @hideModal="packingEntryModal = false" />
+            <CartonEntryModal v-if="cartonEntryModal" :row_data="cartonEntryData" @hideModal="cartonEntryModal = false" />
         </div>
     </div>
 </template>
@@ -1014,6 +1044,7 @@ import IndemnityForShippingGuaranteeModal from "./IndemnityForShippingGuaranteeM
 import InspectionCertificateModal from "./InspectionCertificateModal";
 import freightchargesCertificateModal from "./freightchargesCertificateModal";
 import PackingEntryModal from "./packingEntryModal";
+import CartonEntryModal from "./cartonEntryModal";
 
 export default {
     name: "Consignment_Data_List",
@@ -1031,6 +1062,7 @@ export default {
         freightchargesCertificateModal,
         LtrDocumentModal,
         PackingEntryModal,
+        CartonEntryModal,
     },
     data() {
         return {
@@ -1045,6 +1077,8 @@ export default {
             ],
             packingEntryModal: false,
             packingEntryData: [],
+            cartonEntryModal: false,
+            cartonEntryData: [],
             dialog: false,
             filterIlcNbrInput: "",
             ShippingGuaranteeModal: false,
@@ -1513,11 +1547,7 @@ export default {
         },
 
         goEdit(row) {
-            if (row.status == '0') {
-                window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
-            } else {
-                $.notify('Unlock First then edit!', 'error');
-            }
+            window.location.href = `/commercial/import/local_chalan/edit/${row.id}`
         },
 
         //Datatable
@@ -1611,6 +1641,10 @@ export default {
         packing_entry(row) {
             this.packingEntryModal = true;
             this.packingEntryData = row;
+        },
+        carton_entry(row) {
+            this.cartonEntryModal = true;
+            this.cartonEntryData = row;
         }
     },
 };

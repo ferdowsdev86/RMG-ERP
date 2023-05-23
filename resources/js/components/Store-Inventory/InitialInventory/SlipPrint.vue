@@ -18,6 +18,22 @@
                 }"
             ></barcode>
             <p style="font-size:10px;text-align: center;">{{ data.roll_no }}</p>
+            <table class="table table-bordered" style="widht:36mm">
+                <tr>
+                    <td>S. R.: {{ data.sup_roll_no }}</td>
+                    <td>Yds: {{ data.inv_yds }}</td>
+                </tr>
+                <!-- <tr>
+                    <td colspan="2">Pack: {{ data.inv_yds }}</td>
+                </tr>
+                <tr>
+                    <td colspan="2">Art: {{ data.inv_yds }}</td>
+                </tr> -->
+            </table>
+            <!-- <small style="font-size:10px;">S. R.: {{ data.sup_roll_no }},</small>
+            <small style="font-size:10px;">Yds: {{ data.inv_yds }}</small>
+            <p>Package: 123</p>
+            <p>Art: 123</p> -->
         </div>
     </div>
 </template>

@@ -133,9 +133,19 @@ class PackingController extends Controller
             }
             $data['item_color_article_data'] = collect($item_color_article_data);
 
-            $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary')->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
+            $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary as s')
+            ->select('s.*',DB::raw("CONCAT(s.reference_clr_id,'_',CONCAT(REPLACE(s.reference_clr_name,' ','_'),'_',s.reference_clr_code)) as ref_code"))
+            ->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
             $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
-            $data['package_data'] = $gate_in_details;
+            $data['package_data'] = collect($gate_in_details)->groupBy('ref_code')->map(function($q){
+                $clr = collect($q)->first();
+                return (Object)[
+                    "reference_clr_name" => $clr->reference_clr_name,
+                    "act_qty" => collect($q)->sum('act_qty'),
+                    "roll_qty" => collect($q)->sum('roll_qty'),
+                    "price" => $clr->price,
+                ];
+            })->values()->all();
             $data['type'] = 'success';
         } catch (\Exception $e) {
 
@@ -266,6 +276,7 @@ class PackingController extends Controller
             $fabric_summary = DB::table('mbmcomm.gate_in_details_fabric_summary')->insert($color_data);
 
             $po_data = [];
+
             foreach ($gate_in_details_data as $key => $value) {
 
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
@@ -276,9 +287,12 @@ class PackingController extends Controller
                 $po_list = DB::table('mr_purchase_order as po')
                     // ->leftJoin('mr_po_bom_costing_booking as pbm','po.po_id','pbm.po_id')
                     ->leftJoin('mr_order_bom_costing_booking as obm', 'po.mr_order_entry_order_id', 'obm.order_id')
-                    ->where([['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']], ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]])
+                    ->where([['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']],
+                    ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]])
                     ->select('po.po_id', DB::raw("(REPLACE(FORMAT(po.po_qty * obm.consumption,2),',','')) as qty"))
                     ->get();
+
+
                 // $po_data[] = $po_list;
 
                 if (!$po_list->isEmpty()) {
@@ -328,7 +342,7 @@ class PackingController extends Controller
                     }
                 }
             }
-            // dd($po_data);
+            // dd(collect($po_data)->pluck('po_id')->unique());
             if (count($po_data) > 0) {
                 DB::table('mbmcomm.po_roll')->insert($po_data);
             }
@@ -445,6 +459,7 @@ class PackingController extends Controller
                 'import_master_id' => $inputs->import_master_id,
                 'act_qty' => collect($rolls)->sum('inv_yds'),
                 'inspection_date' => date('Y-m-d'),
+                'type' => '1',
                 'qty' => $total_rolls,
                 'uom' => $inputs->pkg_uom_id,
                 'package_qty' => $total_rolls,

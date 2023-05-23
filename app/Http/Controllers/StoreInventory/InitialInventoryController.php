@@ -921,7 +921,7 @@ class InitialInventoryController extends Controller
                         'barcode_status',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(clr_name,' ','_'),'_',reference_clr_code)) as ref_code")
                     )
                     ->get();
-            
+
             if($inspection_master->gi_type == 2)
             {
                 $color = collect(DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')
@@ -2875,7 +2875,8 @@ class InitialInventoryController extends Controller
 
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
 
-                InspectionFabric::whereIn('id',$value['roll_id'])->update(['gi_child_id'=>$gi_details->id,'order_id'=>$gi_details->order_id,'stl_id'=>$gi_details->stl_id,'clr_id'=>$gi_details->clr_id]);
+                InspectionFabric::whereIn('id',$value['roll_id'])->update([
+                    'gi_child_id'=>$gi_details->id,'order_id'=>$gi_details->order_id,'stl_id'=>$gi_details->stl_id,'clr_id'=>$gi_details->clr_id]);
 
                 $pi_rolls = InspectionFabric::whereIn('id',$value['roll_id'])->get();
                 $po_list = DB::table('mr_purchase_order as po')

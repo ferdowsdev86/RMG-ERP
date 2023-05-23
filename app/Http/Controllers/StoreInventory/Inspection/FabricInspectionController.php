@@ -32,7 +32,7 @@ class FabricInspectionController extends Controller
     {
         article_by_id();
         $tableData = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no',
+            ->select('f.*', 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no','gid.gate_in_id',
             // DB::raw('ROUND(sum(f.inv_yds),2) as total_inv_yds'),
             DB::raw("CONCAT(gid.gate_in_id,'_',CONCAT(f.reference_clr_id,'_',CONCAT(REPLACE(f.clr_name,' ','_'),'_',f.reference_clr_code))) as ref_code"),
              'clr.clr_name',
@@ -54,7 +54,7 @@ class FabricInspectionController extends Controller
         $data['tableData'] = collect($tableData)->groupBy('ref_code')->map(function($q){
                 $data = (object)[];
                 $data = collect($q)->first();
-                $data->total_inv_yds = collect($q)->sum('inv_yds');
+                $data->total_inv_yds = number_format(collect($q)->sum('inv_yds'),2,'.',',');
                 return $data;
             })->values()->all();
         $data['styles']  = DB::table('mr_style')->select(["stl_id", "stl_no"])
@@ -601,21 +601,42 @@ class FabricInspectionController extends Controller
     {
         $data['type'] = 'error';
         try {
+
             $data['inspection_data'] = DB::table('mbm_store_inventory.st_inspection_fabric AS f')
-                ->select('f.*', DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'), DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'), 'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package', 'st.stl_no', 'g.challan_no', 'clr.clr_name')
+                ->select('f.*',DB::raw("COALESCE((CASE WHEN f.order_id = '0' THEN NULL ELSE f.order_id END),gid.order_id) as order_id"),
+                DB::raw("COALESCE((CASE WHEN f.stl_id = '0' THEN NULL ELSE f.stl_id END),gid.stl_id) as stl_id"),
+                DB::raw('IFNULL(f.before_wash_length, 50) AS before_wash_length'), DB::raw('IFNULL(f.before_wash_width, 50) AS before_wash_width'),
+                'im.imp_code', 'im.inv_no', 's.sup_name', 'b.b_name', 'g.package',
+                DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
+                'g.challan_no', 'clr.clr_name','f.clr_name as ref_clr_name','gid.gate_in_id','pr.po_id')
                 ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
                 ->leftJoin('mbmcomm.import_master AS im', 'gid.import_master_id', 'im.id')
                 ->leftJoin('mr_supplier AS s', 'g.mr_supplier_id', 's.sup_id')
                 ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
                 ->leftJoin('mr_style AS st', 'f.stl_id', 'st.stl_id')
+                ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
-                ->where('g.challan_no', $request->challan_no)
-                ->where('f.clr_id', $request->clr_id)
-                ->where('gid.art_id', $request->art_id)
+                ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                ->where([['gid.gate_in_id', $request->gate_in_id],['f.reference_clr_id', $request->reference_clr_id],
+                ['f.reference_clr_code', $request->reference_clr_code],['f.clr_name', $request->ref_clr_name]])
                 ->get();
+
             $data['color'] = material_color_by_id();
-            $data['invoice_no'] = $data['inspection_data']->first()->inv_no;
+            $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
+            ->leftJoin('cm_pi_details as cpd','gid.cm_pi_details_id','cpd.id')
+            ->leftJoin('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->leftJoin('mr_order_entry as o','gid.order_id','o.order_id')
+            ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+            ->where('gid.gate_in_id', $request->gate_in_id)
+            ->select('gid.id','cpm.pi_no','gid.order_id','o.order_code','gid.stl_id','gst.stl_no',DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"))
+            ->get();
+
+            $data['order_list'] = collect($data['gate_id_details'])->unique('order_id');
+            $data['po_list'] = DB::table('mr_purchase_order')->whereIn('po_id',collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id','po_no')->get();
+            // $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
+            // $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
+
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -635,6 +656,10 @@ class FabricInspectionController extends Controller
                         "act_width" => $inspection['act_width'],
                         "before_wash_width" => $inspection['before_wash_width'],
                         "before_wash_length" => $inspection['before_wash_length'],
+                        "order_id" => $inspection['order_id'],
+                        "stl_id" => $inspection['stl_id'],
+                        "po_id" => $inspection['po_id'],
+                        "gi_child_id" => $inspection['gi_child_id'],
                         "length_1" => $inspection['length_1'],
                         "length_2" => $inspection['length_2'],
                         "length_3" => $inspection['length_3'],
@@ -651,6 +676,7 @@ class FabricInspectionController extends Controller
                         "after_clr_id" => $inspection['after_clr_id'],
                         "inspection_entry_status" => 1
                     ]);
+                DB::table('mbm_store_inventory.po_roll')->where('st_inspection_fabric_id',$inspection['id'])->update(["po_id" => $inspection['po_id'],'gate_in_id' => $inspection['gate_in_id']]);
             }
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated inspection';

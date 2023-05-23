@@ -19126,9 +19126,10 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
 
+      this.fieldsEdit.flag = flag;
       axios.post("/commercial/setup/shipping_document/update_check", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -139117,14 +139118,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()])]);

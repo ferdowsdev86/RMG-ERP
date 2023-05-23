@@ -46,13 +46,13 @@
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top; text-decoration: underline;">
-                                                                <b> Issue the {{item[0].shipping_mode_name=='Sea/Ship'?'CIF':''}}{{item[0].shipping_mode_name=='Air'?'CPT':''}} Certificate</b>
+                                                                <b style="margin-left:5px;">Issue the {{parseInt(item[0].ship_mode_id) == 2 ? 'CIF':''}}{{parseInt(item[0].ship_mode_id) == 1 ? 'CPT':''}} Certificate</b>
                                                             </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                                 <p>
-                                                    Kindly issue the {{item[0].shipping_mode_name=='Sea/Ship'?'CIF':''}}{{item[0].shipping_mode_name=='Air'?'CPT':''}} certificate against following EXP Form:
+                                                    Kindly issue the {{parseInt(item[0].ship_mode_id) == 2 ? 'CIF' : '' }}{{ parseInt(item[0].ship_mode_id) == 1 ? 'CPT' : ''}} certificate against following EXP Form:
                                                 </p>
                                                 <br />
                                                 <br />

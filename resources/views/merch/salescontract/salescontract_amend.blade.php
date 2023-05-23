@@ -136,9 +136,12 @@
 
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
-                                        <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:49%;border-radius: 5px;">Add Order</button>
-                                        <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
-
+                                          @if ($last_amend_lock_status != 4)
+                                          <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:49%;border-radius: 5px;">Add Order</button>
+                                          <button type="submit" class="btn btn-sm btn-success"  style="width:49%;border-radius: 5px;">Submit</button>
+                                          @else
+                                          <h4 class="center" style="padding: 4px;color:red; border:1px solid red; border-radius:5px;">Approval Pending</h4>
+                                          @endif
                                       </div>
 
                                   </div>

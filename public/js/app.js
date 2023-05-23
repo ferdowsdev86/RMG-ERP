@@ -324704,6 +324704,12 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.tape_color))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.shade_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.receive_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.checked_qty))]), _vm._v(" "), _c("td", {
@@ -325545,6 +325551,12 @@ var staticRenderFns = [function () {
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"
   }, [_vm._v("Item")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Style")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"
   }, [_vm._v("Received Qty")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"

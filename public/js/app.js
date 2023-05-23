@@ -34426,11 +34426,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     goEdit: function goEdit(row) {
-      if (row.status == '0') {
-        window.location.href = "/commercial/import/local_chalan/edit/".concat(row.id);
-      } else {
-        $.notify('Unlock First then edit!', 'error');
-      }
+      window.location.href = "/commercial/import/local_chalan/edit/".concat(row.id);
     },
     //Datatable
     loadPerPageData: function loadPerPageData(value) {
@@ -92616,74 +92612,52 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       loader: true,
+      btnLoader: false,
       inspection_data: null,
       invoice_no: null,
-      color: null,
+      clr_name: null,
+      color: [],
+      order_list: [],
+      po_list: [],
+      pi_list: [],
       tableData: [{
         column: 0,
         input_name_prefix: null
       }, {
         column: 1,
-        input_name_prefix: null
+        input_name_prefix: 'actual-width'
       }, {
         column: 2,
-        input_name_prefix: null
-      }, {
-        column: 3,
-        input_name_prefix: null
-      }, {
-        column: 4,
-        input_name_prefix: null
-      }, {
-        column: 5,
-        input_name_prefix: 'actual-width-length'
-      }, {
-        column: 6,
         input_name_prefix: 'before-wash-length'
       }, {
-        column: 7,
+        column: 3,
         input_name_prefix: 'length-1'
       }, {
-        column: 8,
+        column: 4,
         input_name_prefix: 'length-2'
       }, {
-        column: 9,
+        column: 5,
         input_name_prefix: 'length-3'
       }, {
-        column: 10,
+        column: 6,
         input_name_prefix: 'before-wash-width'
       }, {
-        column: 11,
+        column: 7,
         input_name_prefix: 'width-1'
       }, {
-        column: 12,
+        column: 8,
         input_name_prefix: 'width-2'
       }, {
-        column: 13,
+        column: 9,
         input_name_prefix: 'width-3'
       }, {
-        column: 14,
-        input_name_prefix: null
-      }, {
-        column: 15,
-        input_name_prefix: null
-      }, {
-        column: 16,
-        input_name_prefix: null
-      }, {
-        column: 17,
-        input_name_prefix: null
-      }, {
-        column: 18,
-        input_name_prefix: null
-      }, {
-        column: 19,
+        column: 10,
         input_name_prefix: 'shrinkage-group'
       }, {
-        column: 20,
+        column: 11,
         input_name_prefix: 'shade'
       }, {
-        column: 21,
+        column: 12,
         input_name_prefix: 'remarks'
       }]
     };
@@ -92691,29 +92665,39 @@ __webpack_require__.r(__webpack_exports__);
   props: ["item"],
   mounted: function mounted() {},
   created: function created() {
-    var _this = this;
-    axios.get("/store_inventory/inspection/fabric-inspection-entry", {
-      params: {
-        challan_no: this.item.challan_no,
-        clr_id: this.item.clr_id,
-        art_id: this.item.art_id
-      }
-    }).then(function (response) {
-      if (response.data.type === "success") {
-        _this.inspection_data = response.data.inspection_data;
-        _this.invoice_no = response.data.invoice_no;
-        _this.color = response.data.color;
-        _this.loader = false;
-      } else {
-        _this.inspection_data = null;
-        _this.invoice_no = null;
-        _this.color = null;
-        _this.loader = false;
-      }
-    });
+    this.invoice_no = this.item.inv_no;
+    this.clr_name = this.item.ref_clr_name;
+    this.getFabricRollData();
   },
   computed: {},
   methods: {
+    setStyle: function setStyle(row) {
+      var order_data = this.order_list.filter(function (order) {
+        return parseInt(order.order_id) === parseInt(row.order_id);
+      })[0];
+      row.stl_id = order_data.stl_id;
+    },
+    getFabricRollData: function getFabricRollData() {
+      var _this = this;
+      this.color = [], this.order_list = [], this.po_list = [], this.pi_list = [], axios.get("/store_inventory/inspection/fabric-inspection-entry", {
+        params: {
+          // challan_no: this.item.challan_no,
+          gate_in_id: this.item.gate_in_id,
+          ref_clr_name: this.item.ref_clr_name,
+          reference_clr_id: this.item.reference_clr_id,
+          reference_clr_code: this.item.reference_clr_code
+        }
+      }).then(function (response) {
+        if (response.data.type === "success") {
+          _this.inspection_data = response.data.inspection_data;
+          _this.color = response.data.color;
+          _this.order_list = response.data.order_list;
+          _this.po_list = response.data.po_list;
+          _this.pi_list = response.data.gate_id_details;
+          _this.loader = false;
+        }
+      });
+    },
     focusPrevious: function focusPrevious(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
@@ -92785,6 +92769,7 @@ __webpack_require__.r(__webpack_exports__);
         var current_input_sl = current_input.split('_')[1];
         new_input += '_' + current_input_sl;
         var focusInput = document.getElementsByName(new_input)[0];
+        console.log(new_input, focusInput);
         if (focusInput) {
           focusInput.focus();
         } else {
@@ -92820,16 +92805,32 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save(event) {
       event.preventDefault();
-      axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", {
-        inspection_data: this.inspection_data
-      }).then(function (response) {
-        if (response.data.type === "success") {
-          setTimeout(function () {
-            window.location.href = window.location.origin + "/store_inventory/inspection/fabric-inspection";
-          }, 500);
+      var self = this;
+      var counter = 0;
+      Object.values(self.inspection_data).forEach(function (item) {
+        if (!item.order_id) {
+          counter++;
         }
-        $.notify(response.data.message, response.data.type);
       });
+      if (counter === 0) {
+        self.btnLoader = true;
+        axios.post("/store_inventory/inspection/fabric-inspection-bulk-store", {
+          inspection_data: this.inspection_data
+        }).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+          self.btnLoader = false;
+          self.$emit('hideModal');
+          // if (response.data.type === "success") {
+          //     setTimeout(function () {
+          //         window.location.href =
+          //             window.location.origin +
+          //             "/store_inventory/inspection/fabric-inspection";
+          //     }, 500);
+          // }
+        });
+      } else {
+        $.notify('Please select order', 'error');
+      }
     }
   }
 });
@@ -94284,9 +94285,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan';
                 _context.next = 5;
                 return axios.post(url, _this.fields).then(function (res) {
-                  if (res.data === 1) {
+                  _this.passChallanLoading = false;
+                  if (parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2) {
+                    _this.getData.data.inspection_result = res.data.report.inspection_result;
                     $.notify('This challan all Fabric inspection done.', 'success');
-                    _this.passChallanLoading = false;
                   }
                 })["catch"](function (err) {
                   console.error(err);
@@ -139666,7 +139668,11 @@ var render = function render() {
       "vertical-align": "top",
       "text-decoration": "underline"
     }
-  }, [_c("b", [_vm._v(" Issue the " + _vm._s(_vm.item[0].shipping_mode_name == "Sea/Ship" ? "CIF" : "") + _vm._s(_vm.item[0].shipping_mode_name == "Air" ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(_vm.item[0].shipping_mode_name == "Sea/Ship" ? "CIF" : "") + _vm._s(_vm.item[0].shipping_mode_name == "Air" ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_c("b", {
+    staticStyle: {
+      "margin-left": "5px"
+    }
+  }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
@@ -320395,12 +320401,12 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.average) + "%")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -320713,7 +320719,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Achvd. "), _c("br"), _vm._v("\n                                                Efficiency %\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Target "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"
@@ -320721,7 +320727,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "6%"
     }
-  }, [_vm._v("\n                                                Target\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Achived "), _c("br"), _vm._v("\n                                                Efficiency\n                                            ")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"
@@ -341625,7 +341631,10 @@ var render = function render() {
       "aria-modal": "true"
     }
   }, [_c("div", {
-    staticClass: "modal-dialog modal-lg right-modal-width",
+    staticClass: "modal-dialog modal-lg right-modal-width w-100",
+    staticStyle: {
+      width: "100% !important"
+    },
     attrs: {
       role: "document"
     }
@@ -341660,7 +341669,7 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.invoice_no) + "\n                ")]), _vm._v(" "), _c("button", {
+  }, [_vm._v(_vm._s(_vm.invoice_no) + " - " + _vm._s(_vm.clr_name) + "\n                ")]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -341684,7 +341693,7 @@ var render = function render() {
       height: "calc(100vh - 150px)"
     }
   }, [_c("form", [_c("table", {
-    staticClass: "table table-sm table-bordered table-hover table-sm",
+    staticClass: "table table-sm table-bordered table-hover table-sm roll_table",
     staticStyle: {
       display: "table"
     }
@@ -341702,8 +341711,80 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v("\n                                        " + _vm._s(row.inv_yds) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v("\n                                        " + _vm._s(row.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      "class": row.act_width ? "table-warning" : "table-danger"
+    }, [_c("v-select", {
+      style: {
+        width: "400px"
+      },
+      attrs: {
+        id: "order-id_".concat(index),
+        name: "order-id_".concat(index),
+        options: Object.values(_vm.order_list),
+        label: "style_order",
+        reduce: function reduce(order) {
+          return order.order_id;
+        },
+        placeholder: "Order No"
+      },
+      on: {
+        input: function input($event) {
+          return _vm.setStyle(row);
+        }
+      },
+      model: {
+        value: row.order_id,
+        callback: function callback($$v) {
+          _vm.$set(row, "order_id", $$v);
+        },
+        expression: "row.order_id"
+      }
+    })], 1), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("v-select", {
+      style: {
+        width: "200px"
+      },
+      attrs: {
+        id: "po-id_".concat(index),
+        name: "po-id_".concat(index),
+        options: Object.values(_vm.po_list),
+        label: "po_no",
+        reduce: function reduce(po) {
+          return po.po_id;
+        },
+        placeholder: "PO No"
+      },
+      model: {
+        value: row.po_id,
+        callback: function callback($$v) {
+          _vm.$set(row, "po_id", $$v);
+        },
+        expression: "row.po_id"
+      }
+    })], 1), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("v-select", {
+      style: {
+        width: "200px"
+      },
+      attrs: {
+        id: "pi-id_".concat(index),
+        name: "pi-id_".concat(index),
+        options: Object.values(_vm.pi_list),
+        label: "pi_no",
+        reduce: function reduce(pi) {
+          return pi.id;
+        },
+        placeholder: "PI No"
+      },
+      model: {
+        value: row.gi_child_id,
+        callback: function callback($$v) {
+          _vm.$set(row, "gi_child_id", $$v);
+        },
+        expression: "row.gi_child_id"
+      }
+    })], 1), _vm._v(" "), _c("td", {
+      "class": row.act_width ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341732,25 +341813,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 5);
+          return _vm.focusPrevious($event, row, 1);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 5);
+          return _vm.focusNext($event, row, 1);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 5);
+          return _vm.focusNext($event, row, 1);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 5);
+          return _vm.focusRight($event, row, 1);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 5);
+          return _vm.focusLeft($event, row, 1);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.before_wash_length ? "table-warning" : "table-danger"
+      "class": row.before_wash_length ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341779,25 +341860,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 6);
+          return _vm.focusPrevious($event, row, 2);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 6);
+          return _vm.focusNext($event, row, 2);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 6);
+          return _vm.focusNext($event, row, 2);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 6);
+          return _vm.focusRight($event, row, 2);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 6);
+          return _vm.focusLeft($event, row, 2);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.length_1 ? "table-warning" : "table-danger"
+      "class": row.length_1 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341826,25 +341907,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 7);
+          return _vm.focusPrevious($event, row, 3);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 7);
+          return _vm.focusNext($event, row, 3);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 7);
+          return _vm.focusNext($event, row, 3);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 7);
+          return _vm.focusRight($event, row, 3);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 7);
+          return _vm.focusLeft($event, row, 3);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.length_2 ? "table-warning" : "table-danger"
+      "class": row.length_2 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341873,25 +341954,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 8);
+          return _vm.focusPrevious($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 8);
+          return _vm.focusNext($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 8);
+          return _vm.focusNext($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 8);
+          return _vm.focusRight($event, row, 4);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 8);
+          return _vm.focusLeft($event, row, 4);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.length_3 ? "table-warning" : "table-danger"
+      "class": row.length_3 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341914,21 +341995,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 9);
+          return _vm.focusPrevious($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 9);
+          return _vm.focusNext($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 9);
+          return _vm.focusNext($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 9);
+          return _vm.focusRight($event, row, 5);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 9);
+          return _vm.focusLeft($event, row, 5);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -341938,7 +342019,7 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.before_wash_width ? "table-warning" : "table-danger"
+      "class": row.before_wash_width ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -341967,25 +342048,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 10);
+          return _vm.focusPrevious($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 10);
+          return _vm.focusNext($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 10);
+          return _vm.focusNext($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 10);
+          return _vm.focusRight($event, row, 6);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 10);
+          return _vm.focusLeft($event, row, 6);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.width_1 ? "table-warning" : "table-danger"
+      "class": row.width_1 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342014,25 +342095,25 @@ var render = function render() {
         }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 11);
+          return _vm.focusPrevious($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 11);
+          return _vm.focusNext($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 11);
+          return _vm.focusNext($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 11);
+          return _vm.focusRight($event, row, 7);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 11);
+          return _vm.focusLeft($event, row, 7);
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.width_2 ? "table-warning" : "table-danger"
+      "class": row.width_2 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342055,21 +342136,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 12);
+          return _vm.focusPrevious($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 12);
+          return _vm.focusNext($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 12);
+          return _vm.focusNext($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 12);
+          return _vm.focusRight($event, row, 8);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 12);
+          return _vm.focusLeft($event, row, 8);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -342079,7 +342160,7 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.width_3 ? "table-warning" : "table-danger"
+      "class": row.width_3 ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342102,21 +342183,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 13);
+          return _vm.focusPrevious($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 13);
+          return _vm.focusNext($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 13);
+          return _vm.focusNext($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 13);
+          return _vm.focusRight($event, row, 9);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 13);
+          return _vm.focusLeft($event, row, 9);
         }],
         input: [function ($event) {
           if ($event.target.composing) return;
@@ -342127,20 +342208,23 @@ var render = function render() {
       }
     })]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
-      "class": row.avg_length ? "table-warning" : "table-danger"
+      "class": row.avg_length ? "" : "table-danger"
     }, [_vm._v("\n                                        " + _vm._s(row.avg_length) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
-      "class": row.avg_width ? "table-warning" : "table-danger"
+      "class": row.avg_width ? "" : "table-danger"
     }, [_vm._v("\n                                        " + _vm._s(row.avg_width) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
-      "class": row.shrinkage_length ? "table-warning" : "table-danger"
+      "class": row.shrinkage_length ? "" : "table-danger"
     }, [_vm._v("\n                                        " + _vm._s(row.shrinkage_length) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
-      "class": row.shrinkage_width ? "table-warning" : "table-danger"
+      "class": row.shrinkage_width ? "" : "table-danger"
     }, [_vm._v("\n                                        " + _vm._s(row.shrinkage_width) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
-      "class": row.after_clr_id ? "table-warning" : "table-danger"
+      "class": row.after_clr_id ? "" : "table-danger"
     }, [_c("v-select", {
+      style: {
+        width: "150px"
+      },
       attrs: {
         id: "after-clr-id_".concat(index),
         name: "after-clr-id_".concat(index),
@@ -342159,7 +342243,7 @@ var render = function render() {
         expression: "row.after_clr_id"
       }
     })], 1), _vm._v(" "), _c("td", {
-      "class": row.shrinkage_group ? "table-warning" : "table-danger"
+      "class": row.shrinkage_group ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342182,21 +342266,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 19);
+          return _vm.focusPrevious($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 19);
+          return _vm.focusNext($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 19);
+          return _vm.focusNext($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 19);
+          return _vm.focusRight($event, row, 10);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 19);
+          return _vm.focusLeft($event, row, 10);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -342204,7 +342288,7 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.shade ? "table-warning" : "table-danger"
+      "class": row.shade ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342227,21 +342311,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 20);
+          return _vm.focusPrevious($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 20);
+          return _vm.focusNext($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 20);
+          return _vm.focusNext($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 20);
+          return _vm.focusRight($event, row, 11);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 20);
+          return _vm.focusLeft($event, row, 11);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -342249,7 +342333,7 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      "class": row.remarks ? "table-warning" : "table-danger"
+      "class": row.remarks ? "" : "table-danger"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -342272,21 +342356,21 @@ var render = function render() {
       on: {
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 21);
+          return _vm.focusPrevious($event, row, 12);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 21);
+          return _vm.focusNext($event, row, 12);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 21);
+          return _vm.focusNext($event, row, 12);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 21);
+          return _vm.focusRight($event, row, 12);
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 21);
+          return _vm.focusLeft($event, row, 12);
         }],
         input: function input($event) {
           if ($event.target.composing) return;
@@ -342309,7 +342393,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n                ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
       type: "button",
@@ -342319,7 +342403,9 @@ var render = function render() {
     on: {
       click: _vm.save
     }
-  }, [_c("i", {
+  }, [_vm.btnLoader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
     staticClass: "fa fa-save"
   }), _vm._v(" Save\n                ")])])])])]);
 };
@@ -342404,13 +342490,20 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("\n                                        Supplier Length (Yds.)\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                        Style No\n                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                       Style | Order\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                        PO No\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                        PI No\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     staticStyle: {
       width: "110px"
@@ -343981,7 +344074,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  })]), _vm._v(" "), _vm.passChallanLoading === false ? _c("button", {
+  })]), _vm._v(" "), parseInt(_vm.resultData.inspection_result) !== 1 && parseInt(_vm.resultData.inspection_result) !== 2 && parseFloat(_vm.resultData.total_point) <= 18 ? _c("button", {
     staticClass: "btn btn-sm btn-success hidden-print",
     staticStyle: {
       "font-size": "14px"
@@ -343996,24 +344089,11 @@ var render = function render() {
     on: {
       click: _vm.passThisChallan
     }
-  }, [_c("i", {
+  }, [_vm.passChallanLoading ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Pass This Challan\n                                                ")]) : _c("button", {
-    staticClass: "btn btn-sm btn-success hidden-print",
-    staticStyle: {
-      "font-size": "14px"
-    },
-    attrs: {
-      type: "button",
-      "data-toggle": "tooltip",
-      "data-placement": "top",
-      title: "",
-      "data-original-title": "Pass This Challan",
-      disabled: ""
-    }
-  }, [_c("span", {
-    staticClass: "spinner-border spinner-border-sm"
-  }), _vm._v("\n                                                    Pass This Challan\n                                                ")])]), _vm._v(" "), _c("td", {
+  }), _vm._v(" Pass This Challan\n                                                ")]) : _vm._e()]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-align": "center"
     },
@@ -385482,7 +385562,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,tr>td[data-v-79998db9]:first-child {\r\n  position: sticky;\r\n  left: 0;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),tr>td[data-v-79998db9]:nth-child(2) {\r\n  position: sticky;\r\n  left: 42px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),tr>td[data-v-79998db9]:nth-child(3) {\r\n  position: sticky;\r\n  left: 136px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),tr>td[data-v-79998db9]:nth-child(4) {\r\n  position: sticky;\r\n  left: 217px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4)\r\n{\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
 
 // exports
 

@@ -348,10 +348,18 @@ class StyleController extends Controller
             "prd_type_id"
         );
         //dd($style->prd_type_id);exit;
-        $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
+        // $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
+        //     ->where("size_grp_product_type", $pdSizeList[$style->prd_type_id])
+        //     ->select("size_grp_name", "id")
+        //     ->get();
+        if(isset($pdSizeList[$style->prd_type_id])){
+            $sizegroupList = ProductSizeGroup::where("b_id", $style->b_id)
             ->where("size_grp_product_type", $pdSizeList[$style->prd_type_id])
             ->select("size_grp_name", "id")
             ->get();
+        }else{
+            $sizegroupList = [];
+        }
 
         $stl_sz_g = DB::table("mr_stl_size_group")
             ->where("mr_style_stl_id", $id)
@@ -961,9 +969,9 @@ class StyleController extends Controller
             $data = $this->styleService->styleStore($request);
 
             if ($data['type'] == 'success') {
-                
+
                 // $data["btn_link"] = url("industrial_engineering/style/style_profile/" .$data['stl_id'] . "?view_type=ie_view");
-                
+
                 // $data["subject"] = "New Style Create. $request->stl_no";
                 // $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
                 // $users = User::permission("IE Notification for Style Created")->get();

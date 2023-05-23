@@ -88,7 +88,6 @@ class DailyProductionListService extends BaseService
         }
 
       
-
         return $query;
     }
 

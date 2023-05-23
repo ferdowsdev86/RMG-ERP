@@ -102,11 +102,12 @@
                                                     from Plan Tgt
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;" width="6%">
-                                                    Achvd. <br />
-                                                    Efficiency %
+                                                    Target <br>
+                                                    Efficiency
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;" width="6%">
-                                                    Target
+                                                    Achived <br />
+                                                    Efficiency
                                                 </th>
                                                 <th style="vertical-align: middle; text-align: center;" width="6%">
                                                     No. of days<br />
@@ -145,8 +146,8 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.targetEfficiency}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="lineData.row_count"></td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.totalInQty}}</td>

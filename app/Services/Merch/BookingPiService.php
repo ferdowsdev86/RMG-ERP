@@ -1982,9 +1982,9 @@ class BookingPiService
         $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             if($q->mr_cat_item_id == 26){
-                $q->size_details = $zipperDetailsGroup[$q->id]??[];
+                $q->po_size_details = $zipperDetailsGroup[$q->id]??[];
             }else{
-                $q->size_details = $sizeDetailsGroup[$q->id]??[];
+                $q->po_size_details = $sizeDetailsGroup[$q->id]??[];
             }
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;

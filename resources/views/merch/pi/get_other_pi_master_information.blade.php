@@ -80,8 +80,8 @@
                     </tr>
                 @endif
                 <tr>
-                    <td><b></b></td>
-                    <td></td>
+                    <td><b>Last Shipment Date</b></td>
+                    <td>{{ $pIMaster->first()->last_shipment_date}}</td>
                     <td><b>HS CODE</b></td>
                     <td>{{ $pIMaster->first()->hs_code }}</td>
                     

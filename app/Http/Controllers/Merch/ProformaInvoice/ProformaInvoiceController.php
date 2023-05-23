@@ -2307,6 +2307,7 @@ class ProformaInvoiceController extends Controller
         $pIMaster = DB::table("cm_pi_master as a")
             ->select([
                 "a.*",
+                DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
                 "b.sup_id",
                 "b.sup_name",
                 "mscpi.scp_details",

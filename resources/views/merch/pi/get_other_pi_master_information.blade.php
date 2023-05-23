@@ -81,7 +81,7 @@
                 @endif
                 <tr>
                     <td><b>Last Shipment Date</b></td>
-                    <td>{{ $pIMaster->first()->last_shipment_date != '0000-00-00' ? date('d-M-y',strtotime($pIMaster->first()->last_shipment_date)):''}}</td>
+                    <td>{{ $pIMaster->first()->last_shipment_date}}</td>
                     <td><b>HS CODE</b></td>
                     <td>{{ $pIMaster->first()->hs_code }}</td>
                     

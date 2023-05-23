@@ -1870,7 +1870,7 @@ class PIController extends Controller
     /*
         copy
     */
-    public function copyIndex($id)
+    public function reviseIndex($id)
     {
         // $data['id'] = $this->bookingPiService->piInfoById($id);
         $data['id'] = $id;
@@ -1884,7 +1884,7 @@ class PIController extends Controller
         return view('merch.pi.copy', compact('data'));
     }
 
-    public function copyData($id)
+    public function reviseData($id)
     {
         return $this->bookingPiService->piInfoById($id);
     }

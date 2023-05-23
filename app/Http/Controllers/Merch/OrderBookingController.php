@@ -5397,4 +5397,43 @@ class OrderBookingController extends Controller
         $data['value'] = $bookItems;
         $data['summary'] = $summary;
     }
+
+    public function seletedItemDetails(Request $request)
+    {
+        $data['type'] = 'success';
+        dd($request->all());
+        try {
+            $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
+            $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
+
+            // $bookItems = $this->selectedOrdItemBook($request);
+            $getBookItems = $this->selectedOrdItemBookOperation($request);
+            if ($getBookItems['type'] == 'error') {
+                $data['type'] = 'error';
+                $data['message'] = $getBookItems['message'];
+                return response()->json($data);
+            }
+            $bookItems = $getBookItems['value'];
+            $data['value'] = $bookItems;
+            $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id', 'shade_name')
+                ->where('supplier_id', $booking_supplier_id)->get() : [];
+            $data['thread_brands'] = count($selected_data->items) > 0 ? DB::table('mr_thread_brand')->get() : [];
+            $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id', 'tape_color')
+                ->where('supplier_id', $booking_supplier_id)->get() : [];
+            $data['summary'] = [
+                'item' => collect($bookItems)->values()->all(),
+                // 'item' => collect($bookItems)->first(),
+                // 'item_key'=> array_key_first(collect($bookItems)->all()),
+               // 'item_description' => collect($bookItems)->first()->item_description
+            ];
+            $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
+            // dd(collect($bookItems)->values()->all());
+            // dd(collect($bookItems)->values()->all());
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
+    }
 }

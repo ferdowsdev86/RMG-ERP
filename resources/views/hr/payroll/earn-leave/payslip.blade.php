@@ -73,7 +73,7 @@
                     <tr>
                         <!-- first -->
                         <td style="width: 33%; ">
-                            <div class="distribute_left" style="width:50%; float:left; border:1px solid #ccc; padding:10px;">
+                            <div class="distribute_left" style="width:60%; float:left; border:1px solid #ccc; padding:10px;">
                                 <p style="margin:0;padding:0">
                                     <span style="text-align: left; width: 25%; float: left;  white-space: wrap;"> {{ eng_to_bn($preYear) }} 
                                     </span>

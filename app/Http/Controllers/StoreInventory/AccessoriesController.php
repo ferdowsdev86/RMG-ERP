@@ -33,7 +33,7 @@ class AccessoriesController extends Controller
         $item_list = item_by_id();
 
         $st_accessories_info = DB::table(
-            "mbm_store_inventory.st_accessories_inspection as a"
+            "mbm_store_inventory.st_accessories_inspection_summary as a"
         )
             ->leftJoin(
                 "mbm_store_inventory.gate_in_details as gd",
@@ -72,7 +72,7 @@ class AccessoriesController extends Controller
                 "a.nc_inspection_result",
                 "a.checked_qty",
                 "a.one_pt_five_status",
-                "gd.receive_qty",
+                "a.received_qty as receive_qty",
                 "gd.order_id",
                 "gd.mr_cat_item_id",
                 "g.mr_supplier_id",

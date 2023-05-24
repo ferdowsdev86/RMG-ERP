@@ -395,12 +395,14 @@ class PiForwardingController extends Controller
         )
         ->whereIn('a.status', [1,6])
         ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where('a.pi_no', 'like', "%{$request->search}%")
+            $q->where(function ($o) use ($request) {
+                $o->where('a.pi_no', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
                 ->orWhere('byr.b_name', 'like', "%{$request->search}%")
                 ->orWhere('b.sup_name', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('sc.lc_contract_no', 'like', "%{$request->search}%");
+            });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
             $q->orderBy($request->get('orderBy'), $request->get('orderDir'));

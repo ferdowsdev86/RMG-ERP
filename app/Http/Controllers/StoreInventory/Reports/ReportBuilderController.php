@@ -228,13 +228,13 @@ class ReportBuilderController extends Controller
         if(!$fabric_inspection->isEmpty())
         {
             $total_defect_points = collect($fabric_inspection)->sum('total_point');
-            $total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+            $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
+
             $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
-            // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
+
             $total_point = number_format(($total_defect_points * 3600) / ($total_inspected_yds * $total_avg_width),2,'.','');
-            // ->where('unit_id', $inspection_master->unit_id)
-            // ->orderBy('serial','asc')
+
             $defect_points = DB::table('mbm_store_inventory.st_defect_point')
                             ->select('id','name')->where('status',1)->orderBy('id','asc')->get();
 
@@ -376,7 +376,7 @@ class ReportBuilderController extends Controller
         if(!$fabric_inspection->isEmpty())
         {
             $total_defect_points = collect($fabric_inspection)->sum('total_point');
-            $total_inspected_yds = collect($fabric_inspection)->sum('act_yds');
+            $total_inspected_yds = collect($fabric_inspection)->sum('inv_yds');
             $total_inspected_rolls = collect($fabric_inspection)->count();
             $total_avg_width = number_format((collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls),2,'.','');
             // dd(($total_defect_points * 3600),$total_inspected_yds,(collect($fabric_inspection)->sum('act_width')/$total_inspected_rolls));
@@ -470,7 +470,7 @@ class ReportBuilderController extends Controller
         }else{
             $data['date'] = date('d-M-Y');
         }
-        return true;
+        return $data;
     }
 
     public function store_receive_pi_goods(Request $request)
@@ -527,7 +527,7 @@ class ReportBuilderController extends Controller
                         );
                     }
                 }
-                
+
             }
 
             DB::commit();

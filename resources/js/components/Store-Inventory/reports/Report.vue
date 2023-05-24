@@ -60,7 +60,7 @@
                                                 </button>
 
                                                     <button
-                                                        v-if="passChallanLoading === false"
+                                                        v-if="parseInt(resultData.inspection_result) !== 1 && parseInt(resultData.inspection_result) !== 2 && (parseFloat(resultData.total_point) <= 18)"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
                                                         @click="passThisChallan"
@@ -70,23 +70,10 @@
                                                         data-original-title="Pass This Challan"
                                                         style="font-size: 14px"
                                                     >
-                                                        <i class="las la-check"></i> Pass This Challan
+                                                        <i v-if="passChallanLoading" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Pass This Challan
                                                     </button>
 
-                                                    <button
-                                                        v-else
-                                                        type="button"
-                                                        class="btn btn-sm btn-success hidden-print"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title=""
-                                                        data-original-title="Pass This Challan"
-                                                        style="font-size: 14px"
-                                                        disabled>
-                                                        <span class="spinner-border spinner-border-sm"></span>
-                                                        Pass This Challan
-                                                    </button>
-                                                    
+
                                                 <!-- <button
                                                     type="button"
                                                     class="btn btn-sm btn-info hidden-print"
@@ -850,16 +837,18 @@ export default {
                 let url = window.location.origin + '/store_inventory/reports/four-point-inspection/pass-this-challan'
                 await axios.post(url, this.fields)
                     .then(res => {
-                        if (res.data === 1) {
-                            $.notify('This challan all Fabric inspection done.', 'success')
-                            this.passChallanLoading = false
+                        this.passChallanLoading = false
+                        if(parseInt(res.data.report.inspection_result) === 1 || parseInt(res.data.report.inspection_result) === 2)
+                        {
+                            this.getData.data.inspection_result = res.data.report.inspection_result;
+                            $.notify('This challan all Fabric inspection done.', 'success');
                         }
                     })
                     .catch(err => {
                         console.error(err)
                     })
             }
-            
+
         },
 
         async store_receive_pi_goods() {

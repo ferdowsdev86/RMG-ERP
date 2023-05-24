@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\AccessoriesInspection;
+use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\AccessoriesListResource;
 
 class OnePointFiveInspectionController extends Controller
@@ -34,14 +35,16 @@ class OnePointFiveInspectionController extends Controller
                     $to_date = $request->to_date;
                 }
             }
-            $query = DB::table('mbm_store_inventory.st_accessories_inspection as a')
+            $query = DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
             ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
             ->leftJoin('mr_order_entry as o','gd.order_id','o.order_id')
             ->leftJoin('mbm_store_inventory.st_inspection_master as m','a.inspection_id','m.id')
             ->leftJoin('mbm_store_inventory.gate_in as g','m.gi_id','g.id')
-            ->leftJoin('mr_style AS s', 'g.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_style AS s', 'a.stl_id', 's.stl_id')
+            ->leftJoin('mr_tape_color AS t', 'a.tape_id', 't.id')
+            ->leftJoin('mr_supplier_shades AS sh', 'a.shade_id', 'sh.id')
             ->leftJoin('mr_buyer AS b', 'g.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_supplier AS sp', 'g.mr_supplier_id', 'sp.sup_id')
             ->leftJoin('uom AS um', 'gd.pi_uom_id', 'um.id')
@@ -60,11 +63,11 @@ class OnePointFiveInspectionController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
             })
-            ->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname','sp.sup_name',
+            ->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
-            'a.one_pt_five_status','i.item_name','gd.receive_qty','u.name')
+            'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','u.name')
             ->orderByDesc('a.id');
 
             if($limit == -1)
@@ -80,46 +83,46 @@ class OnePointFiveInspectionController extends Controller
 
     }
 
-    protected function sample_plan_qty($qty){
+    protected function sample_plan_qty($qty,$buyer_id=null){
         switch ($qty) {
             case $qty >= 0 && $qty <= 280:
-                return ['checked_qty'=>13,'accept_point'=>0];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 13,'accept_point'=>0];
                 break;
             case $qty >= 281 && $qty <= 1200:
-                return ['checked_qty'=>32,'accept_point'=>1];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 32,'accept_point'=>1];
                 break;
             case $qty >= 1201 && $qty <= 3200:
-                return ['checked_qty'=>50,'accept_point'=>2];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 50,'accept_point'=>2];
                 break;
             case $qty >= 3201 && $qty <= 10000:
-                return ['checked_qty'=>80,'accept_point'=>3];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 80,'accept_point'=>3];
                 break;
             case $qty >= 10001 && $qty <= 35000:
-                return ['checked_qty'=>125,'accept_point'=>5];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 125,'accept_point'=>5];
                 break;
             case $qty >= 35001 && $qty <= 150000:
-                return ['checked_qty'=>200,'accept_point'=>7];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 200,'accept_point'=>7];
                 break;
             case $qty >= 150001 && $qty <= 500000:
-                return ['checked_qty'=>315,'accept_point'=>10];
+                return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 315,'accept_point'=>10];
                 break;
             default:
-            return ['checked_qty'=>500,'accept_point'=>14];
+            return ['checked_qty'=>$buyer_id == 68 ? round($qty * 0.05) : 500,'accept_point'=>14];
                 break;
         }
     }
 
-    protected function sample_plan_list()
+    protected function sample_plan_list($receive_qty,$buyer_id = null)
     {
         return [
-           ['lot_qty' => '0 - 280','checked_qty'=>13,'accept_point'=>0,'reject'=>1],
-           ['lot_qty' => '281 - 1200','checked_qty'=>32,'accept_point'=>1,'reject'=>2],
-           ['lot_qty' => '1201 - 3200','checked_qty'=>50,'accept_point'=>2,'reject'=>3],
-           ['lot_qty' => '3201 - 10000','checked_qty'=>80,'accept_point'=>3,'reject'=>4],
-           ['lot_qty' => '10001 - 35000','checked_qty'=>125,'accept_point'=>5,'reject'=>6],
-           ['lot_qty' => '35001 - 150000','checked_qty'=>200,'accept_point'=>7,'reject'=>8],
-           ['lot_qty' => '150001 - 500000','checked_qty'=>315,'accept_point'=>10,'reject'=>11],
-           ['lot_qty' => '500001 - Over','checked_qty'=>500,'accept_point'=>14,'reject'=>15],
+           ['lot_qty' => '0 - 280','checked_qty'=> $buyer_id == 68 && ($receive_qty >= 0 && $receive_qty <= 280) ? round($receive_qty * 0.05) : 13,'accept_point'=>0,'reject'=>1],
+           ['lot_qty' => '281 - 1200','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 281 && $receive_qty <= 1200) ? round($receive_qty * 0.05) : 32,'accept_point'=>1,'reject'=>2],
+           ['lot_qty' => '1201 - 3200','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 1201 && $receive_qty <= 3200) ? round($receive_qty * 0.05) : 50,'accept_point'=>2,'reject'=>3],
+           ['lot_qty' => '3201 - 10000','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 3201 && $receive_qty <= 10000) ? round($receive_qty * 0.05) : 80,'accept_point'=>3,'reject'=>4],
+           ['lot_qty' => '10001 - 35000','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 10001 && $receive_qty <= 35000) ? round($receive_qty * 0.05) : 125,'accept_point'=>5,'reject'=>6],
+           ['lot_qty' => '35001 - 150000','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 35001 && $receive_qty <= 150000) ? round($receive_qty * 0.05) : 200,'accept_point'=>7,'reject'=>8],
+           ['lot_qty' => '150001 - 500000','checked_qty'=>$buyer_id == 68 && ($receive_qty >= 150001 && $receive_qty <= 500000) ? round($receive_qty * 0.05) : 315,'accept_point'=>10,'reject'=>11],
+           ['lot_qty' => '500001 - Over','checked_qty'=>$buyer_id == 68 && $receive_qty >= 500001 ? round($receive_qty * 0.05) : 500,'accept_point'=>14,'reject'=>15],
         ];
     }
 
@@ -128,7 +131,7 @@ class OnePointFiveInspectionController extends Controller
 
         $data['type'] = 'error';
         try {
-            $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection as a')
+            $inspection_data =  DB::table('mbm_store_inventory.st_accessories_inspection_summary as a')
             ->leftJoin('mbm_store_inventory.gate_in_details as gd','a.gi_child_id','gd.id')
             ->leftJoin('mbmcomm.import_child_item_details as pid', 'gd.import_child_details_id', 'pid.id')
             ->leftJoin('mr_cat_item as i','pid.mr_cat_item_id','i.id')
@@ -154,15 +157,15 @@ class OnePointFiveInspectionController extends Controller
             DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
             'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
             'a.one_pt_five_status','i.item_name','gd.receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
-            'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo')
+            'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')
             ->first();
 
             if($inspection_data)
             {
                 $inspection_data->inspection_date = $inspection_data->inspection_date ?? date('Y-m-d');
 
-
-                $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty);
+                // dd($inspection_data);
+                $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty,$inspection_data->b_id);
 
                 if($inspection_data->inspection_result == 0)
                 {
@@ -197,7 +200,7 @@ class OnePointFiveInspectionController extends Controller
                 });
 
                 $data['inspection_data'] = $inspection_data;
-                $data['sample_plan_list'] = $this->sample_plan_list();
+                $data['sample_plan_list'] = $this->sample_plan_list($inspection_data->receive_qty,$inspection_data->b_id);
                 $data['type'] = 'success';
             }else{
                 $data['message'] = "No Data Found";
@@ -214,7 +217,7 @@ class OnePointFiveInspectionController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $inspected_data = AccessoriesInspection::with('check_points')->findOrFail($request->id);
+            $inspected_data = AccessoriesInspectionSummary::with('check_points')->findOrFail($request->id);
 
             if($inspected_data)
             {

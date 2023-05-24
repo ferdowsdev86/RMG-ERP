@@ -579,6 +579,8 @@ export default {
             this.updateBarcodeStatus(roll);
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;
+                this.slip_data.inv_yds = roll.inv_yds;
+                this.slip_data.sup_roll_no = roll.sup_roll_no;
                 this.printDialog = true;
             }, 10);
         },

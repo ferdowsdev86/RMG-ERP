@@ -921,7 +921,7 @@ class InitialInventoryController extends Controller
                         'barcode_status',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(clr_name,' ','_'),'_',reference_clr_code)) as ref_code")
                     )
                     ->get();
-            
+
             if($inspection_master->gi_type == 2)
             {
                 $color = collect(DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')
@@ -1943,6 +1943,54 @@ class InitialInventoryController extends Controller
                     }
                 }
             }
+
+            if (isset($request->data[0]['gate_in_id'])) {
+                $item = item_by_id();
+                $summary_date = DB::table('mbm_store_inventory.st_accessories_inspection as a')->leftJoin('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
+
+                collect($summary_date)->map(function ($q) use ($item) {
+                    $q->item_name = $item[$q->mr_cat_item_id]->item_name ?? null;
+                    if ($q->item_name == 'Thread' || $q->item_name == 'Zipper' || $q->item_name == 'Hidden Zipper' || $q->item_name == 'Drawcord' || $q->item_name == 'D-CORE') {
+                        $q->clr_id = null;
+                    }
+                    return $q;
+                });
+
+                $summary = $summary_date->groupBy(['gi_child_id', 'stl_id', 'mr_cat_item_id', 'tape_id', 'shade_id', 'clr_id']);
+                foreach ($summary as $gi_child_id => $gi_dtl) {
+                    foreach ($gi_dtl as $stl_id => $style) {
+                        foreach ($style as $mr_cat_item_id => $item) {
+                            foreach ($item as $tape_id => $tape) {
+                                foreach ($tape as $shade_id => $shade) {
+                                    foreach ($shade as $clr_id => $color) {
+                                        $code = (int) (substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'));
+                                        $acc_code = $this->acc_code($code);
+                                        DB::table('mbm_store_inventory.st_accessories_inspection_summary')->updateOrInsert(
+                                            [
+                                                'gate_in_id' => $request->data[0]['gate_in_id'],
+                                                'gi_child_id' => $gi_child_id,
+                                                'stl_id' => $stl_id,
+                                                'mr_cat_item_id' => $mr_cat_item_id,
+                                                'tape_id' => $tape_id,
+                                                'shade_id' => $shade_id,
+                                                'clr_id' => $clr_id,
+                                            ],
+                                            [
+                                                'st_acc_inspection_id' => $color->first()->st_acc_inspection_id ?? null,
+                                                'acc_code' => $acc_code,
+                                                'inspection_id' => $color->first()->inspection_id ?? null,
+                                                'received_qty' => $color->sum('receive_qty') ?? null,
+                                                'updated_by' => auth()->user()->id,
+                                            ]
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             DB::commit();
             if ($counter > 0) {
                 $data['type'] = 'success';
@@ -1958,6 +2006,13 @@ class InitialInventoryController extends Controller
             $data['message'] = $e->getMessage();
         }
         return $data;
+    }
+    private function acc_code($acc_code)
+    {
+        if (DB::table('mbm_store_inventory.st_accessories_inspection_summary')->where('acc_code', $acc_code)->exists()) {
+            $acc_code = $this->acc_code($acc_code+1);
+        }
+        return $acc_code;
     }
     public function roll_delete($id, Request $request)
     {
@@ -2820,7 +2875,8 @@ class InitialInventoryController extends Controller
 
                 $gi_details = GateInDetails::create(collect($value)->except('roll_id')->all());
 
-                InspectionFabric::whereIn('id',$value['roll_id'])->update(['gi_child_id'=>$gi_details->id,'order_id'=>$gi_details->order_id,'stl_id'=>$gi_details->stl_id,'clr_id'=>$gi_details->clr_id]);
+                InspectionFabric::whereIn('id',$value['roll_id'])->update([
+                    'gi_child_id'=>$gi_details->id,'order_id'=>$gi_details->order_id,'stl_id'=>$gi_details->stl_id,'clr_id'=>$gi_details->clr_id]);
 
                 $pi_rolls = InspectionFabric::whereIn('id',$value['roll_id'])->get();
                 $po_list = DB::table('mr_purchase_order as po')

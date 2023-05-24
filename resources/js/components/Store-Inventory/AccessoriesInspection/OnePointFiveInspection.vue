@@ -159,6 +159,9 @@
                                     <td class="sticky_head text-center">Buyer</td>
                                     <td class="sticky_head text-center">Supplier</td>
                                     <td class="sticky_head text-center">Item</td>
+                                    <td class="sticky_head text-center">Style</td>
+                                    <td class="sticky_head text-center">Tape Color</td>
+                                    <td class="sticky_head text-center">Shade</td>
                                     <td class="sticky_head text-center">Received Qty</td>
                                     <td class="sticky_head text-center">Checked Qty</td>
                                     <td class="sticky_head text-center">Status</td>
@@ -181,6 +184,9 @@
                                         <td class="text-center">{{ item.buyer }}</td>
                                         <td class="text-center">{{ item.supplier }}</td>
                                         <td class="text-center">{{ item.item_name }}</td>
+                                        <td class="text-center">{{ item.stl_no }}</td>
+                                        <td class="text-center">{{ item.tape_color }}</td>
+                                        <td class="text-center">{{ item.shade_name }}</td>
                                         <td class="text-center">{{ item.receive_qty }}</td>
                                         <td class="text-center">{{ item.checked_qty }}</td>
                                         <td class="text-center" :class="parseInt(item.status) === 1 ? 'bg-success text-white' : ''">{{ parseInt(item.status) === 1 ? 'Done' : '' }}</td>

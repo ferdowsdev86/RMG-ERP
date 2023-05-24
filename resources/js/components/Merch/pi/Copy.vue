@@ -453,7 +453,7 @@
         },
         methods:{
             piPreview(){
-                let showUrl = this.url+'/merch/pi-copy-data/'+this.attributes.id;
+                let showUrl = this.url+'/merch/pi-revise-data/'+this.attributes.id;
                 axios.get(showUrl)
                 .then(response => {
                     console.log(response.data);
@@ -575,14 +575,11 @@
             selectedOk(){
                 if(this.selectedItems.length > 0){
                     $('.app-loader').show();
-                    let baseUrl = this.url+'/merch/selected-order-item-booking';
-                    if(this.fields.booking_category === 'Greige'){
-                        baseUrl = this.url+'/merch/selected-order-group-item-booking';
-                    }
+                    let baseUrl = this.url+'/merch/selected-order-item-details';
                     axios.post(baseUrl, {
-                        booking_supplier_id:this.fields.booking_supplier_id,
-                        buyer_id:this.fields.buyer_id,
-                        po_status:this.fields.po_status,booking_category:this.fields.booking_category,items:this.selectedItems})
+                        booking_supplier_id:this.pi.mr_supplier_sup_id,
+                        buyer_id:this.pi.mr_buyer_b_id,
+                        items:this.selectedItems})
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){

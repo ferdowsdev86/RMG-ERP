@@ -180,8 +180,7 @@ class DailyProductionListService extends BaseService
                             });
                     });
             });
-
-          
+ 
     }
 
     public function getDailyProductionExcelData()

@@ -238,6 +238,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
@@ -1565,6 +1566,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
             ]);
 

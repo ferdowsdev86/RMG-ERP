@@ -32555,6 +32555,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.inv_date = this.resultData.import_master.inv_date;
     this.inputField.pi_type = this.resultData.import_master.pi_type ? parseInt(this.resultData.import_master.pi_type) : null;
     this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
+    this.inputField.delivery = this.resultData.import_master.delivery;
     this.inputField.comments = this.resultData.import_master.comments;
     if (this.inputField.pi_type == 1) {
       this.onInputPiTypeChange();
@@ -182595,7 +182596,34 @@ var render = function render() {
     attrs: {
       "for": "doc_recv_date"
     }
-  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _vm.inputField.lc_status == "Local" ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.delivery,
+      expression: "inputField.delivery"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.delivery
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "delivery", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -182955,7 +182983,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("button", {
@@ -183901,6 +183929,25 @@ var render = function render() {
   }, [_vm._v("\n                        Done\n                    ")]) : _vm._e()], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top"
+    }
+  }, [_vm._v("Delivery\n                                "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", {
@@ -184943,7 +184990,34 @@ var render = function render() {
     attrs: {
       "for": "doc_recv_date"
     }
-  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _vm.inputField.lc_status == "Local" ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.delivery,
+      expression: "inputField.delivery"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.delivery
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.inputField, "delivery", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -185302,7 +185376,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("button", {
@@ -186231,6 +186305,25 @@ var render = function render() {
   }, [_vm._v("\n                        Done\n                    ")]) : _vm._e()], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top"
+    }
+  }, [_vm._v("Delivery\n                                "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("thead", [_c("tr", [_c("th", {

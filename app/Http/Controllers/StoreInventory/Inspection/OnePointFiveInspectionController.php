@@ -156,7 +156,7 @@ class OnePointFiveInspectionController extends Controller
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             DB::raw("CASE WHEN a.metal_detect_result = '1' THEN 'bg-success'  WHEN a.metal_detect_result = '2' THEN 'bg-danger' ELSE '' END AS metal_detect_result_bg"),
             'g.challan_no','a.inspection_date','h.hr_unit_short_name','g.stl_description','g.construction','s.stl_no',
-            'a.one_pt_five_status','i.item_name','gd.receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
+            'a.one_pt_five_status','i.item_name','a.received_qty as receive_qty','file.file_no','a.note','a.metal_detect_result','a.total_critical_pt',
             'a.total_major_pt','a.total_minor_pt','g.inv_no','gd.import_child_pi_qty','u.name','h.hr_unit_logo','b.b_id')
             ->first();
 
@@ -166,6 +166,7 @@ class OnePointFiveInspectionController extends Controller
 
                 // dd($inspection_data);
                 $sample_plan_data = $this->sample_plan_qty($inspection_data->receive_qty,$inspection_data->b_id);
+
 
                 if($inspection_data->inspection_result == 0)
                 {

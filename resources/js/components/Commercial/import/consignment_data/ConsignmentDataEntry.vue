@@ -352,6 +352,13 @@
                                     id="doc_recv_date" autocomplete="off" />
                                 <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
+                            <div class="form-group has-float-label" v-if="inputField.lc_status == 'Local'" >
+                                <input type="date" v-model="inputField.delivery" class="form-control" autocomplete="off"
+                                    style="background: darkorange; border-color: navy;"  />
+                                <label for="delivery" data-toggle="tooltip" data-placement="top"
+                                    style="color: black!important; background: white;">Delivery
+                                    <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
+                            </div>
                             <div class="form-group has-float-label">
                                 <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..."
                                     style="

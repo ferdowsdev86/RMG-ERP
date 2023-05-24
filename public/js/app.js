@@ -16045,8 +16045,9 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
+      this.fieldsEdit.flag = flag;
       axios.post("/commercial/setup/export_delivery_address/update_check", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -19296,8 +19297,9 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
+      this.fieldsEdit.flag = flag;
       axios.post("/commercial/setup/warehouse_address/update_check", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -73133,8 +73135,9 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
+      this.fieldsEdit.flag = flag;
       axios.post("/merch/setup/update_check_contact", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -73445,8 +73448,9 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
+      this.fields.flag = flag;
       axios.post("/merch/setup/update_check_party", this.fields).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -128801,7 +128805,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Export Delivery Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Export Delivery Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -128838,7 +128842,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -129022,8 +129026,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -129104,8 +129108,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -129185,14 +129189,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()])]);
@@ -135318,7 +135322,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Warehouse Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Warehouse Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -135355,7 +135359,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -135515,8 +135519,8 @@ var render = function render() {
           menubar: false,
           plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
           toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
         }
       },
       model: {
@@ -135599,8 +135603,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -135680,14 +135684,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()])]);
@@ -288731,7 +288735,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Notify Contact List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Notify Contact List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -288768,7 +288772,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -289033,8 +289037,8 @@ var render = function render() {
           menubar: false,
           plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
           toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
         }
       },
       model: {
@@ -289083,7 +289087,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v("\n                                                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                                            ")])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
+  }, [_vm._v("\n                                                                    " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                                                ")])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -289249,8 +289253,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -289332,14 +289336,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()]);
@@ -289395,7 +289399,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Buyer Notify Party List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Buyer Notify Party List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -289432,7 +289436,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -289468,13 +289472,13 @@ var render = function render() {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                            Created\n                                        ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+        }, [_vm._v("\n                                                Created\n                                            ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
           staticClass: "bg-danger text-white",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                            Close\n                                        ")]) : _vm._e()];
+        }, [_vm._v("\n                                                Close\n                                            ")]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -289684,8 +289688,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -289798,14 +289802,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()], 1)], 1)])]);

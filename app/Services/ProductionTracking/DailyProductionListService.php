@@ -146,22 +146,24 @@ class DailyProductionListService extends BaseService
         $operation = Operation::pluck('opr_name','opr_id');
        $dailyProductionAllData = DB::table('daily_productions')->get();
 
+       
+
             return $dailyProductionReport->get()->map(function ($dailyProduction) use ($operation, $dailyProductionAllData) {
             $operation = $operation[$dailyProduction->mr_operation_type_id];
-            $dailyProductionQty = collect($dailyProductionAllData)->where([
-                    'hr_unit_id' => $dailyProduction->hr_unit_id,
-                    'stl_id' => $dailyProduction->stl_id,
-                    'order_id' => $dailyProduction->order_id,
-                    'po_id' => $dailyProduction->po_id,
-                    'clr_id' => $dailyProduction->clr_id,
-                    'mr_operation_type_id' => $dailyProduction->mr_operation_type_id,
-                    'status' => $dailyProduction->status,
-                    'washing_status' => $operation == 'Wash' ? $dailyProduction->washing_status : null,
-                ]);
+            $dailyProductionQty = collect($dailyProductionAllData)
+            ->where('hr_unit_id',$dailyProduction->hr_unit_id)
+            ->where('stl_id',$dailyProduction->stl_id)
+            ->where('order_id',$dailyProduction->order_id)
+            ->where('po_id',$dailyProduction->po_id)
+            ->where('clr_id',$dailyProduction->clr_id)
+            ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
+            ->where('status',$dailyProduction->status)
+            ->where('washing_status',$operation == 'Wash' ? $dailyProduction->washing_status : null);
 
             $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
             $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
             $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
+           
             return $dailyProduction;
         })
             ->groupBy('order.mr_buyer_b_id')

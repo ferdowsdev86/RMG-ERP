@@ -1237,7 +1237,7 @@
                                             </tr>
 
                                             <tr v-for="(po,i) in item.po_info" :key="i">
-                                                <td style="text-align:center;" class="pt-6">{{ po.po_no }} {{ po.sl_no ? (' - '+po.sl_no) : '' }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
                                                 <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
                                                 <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                                 <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.delivery_id }}</td>

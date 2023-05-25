@@ -147,7 +147,7 @@ class ExportDeliveryAddressController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['port_id',$request->port_id],['delivery_address',$request->delivery_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
+            if(DB::table('mbmcomm.cm_export_delivery_address')->where([['country_id',$request->country_id],['updated_status',1],['port_id',$request->port_id],['delivery_address',$request->delivery_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -157,7 +157,7 @@ class ExportDeliveryAddressController extends Controller
         DB::beginTransaction();
         try {
             $declaration = ExportDeliveryAddress::find($id);
-            $declaration->update(collect($request->all())->except(['id','index'])->merge([
+            $declaration->update(collect($request->all())->except(['id','index','flag'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 
@@ -222,11 +222,7 @@ class ExportDeliveryAddressController extends Controller
     {
         $data["type"] = "error";
         try {
-           
-    
-       if(!(DB::table('mbmcomm.cm_export_delivery_address')->where('delivery_address', 'LIKE', '%'.$request->delivery_address.'%')->exists()))
-       {
-     
+        DB::beginTransaction();
         //create
         $exportDeliveryAddress = new ExportDeliveryAddress();
         $exportDeliveryAddress->country_id = $request->country_id;
@@ -244,17 +240,21 @@ class ExportDeliveryAddressController extends Controller
         $exportDeliveryAddressUpdated->updated_at = date('Y-m-d H:i:s');
         $exportDeliveryAddressUpdated->save();
 
+        if($request->flag == 1)
+        {
+            DB::table('mbmcomm.export_master')
+            ->where('delivery_address_id',$request->id)
+            ->update(['delivery_address_id'=>$exportDeliveryAddress->id]);
+        }
 
         $data["message"] = "Successfully Updated";
-       }
-     
-            $data["type"] = "success";
-         
-            return response($data);
+        $data["type"] = "success";
+        DB::commit();
         } catch (\Exception $e) {
-            $file["message"] = $e->getMessage();
-            return response($data);
+        DB::rollback();
+            $data["message"] = $e->getMessage();
         }
+        return response($data);
    
     }
 }

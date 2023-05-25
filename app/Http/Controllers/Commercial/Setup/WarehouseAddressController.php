@@ -164,7 +164,7 @@ class WarehouseAddressController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_warehouse_address')->where([['country_id',$request->country_id],['warehouse_address',$request->warehouse_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
+            if(DB::table('mbmcomm.cm_warehouse_address')->where([['country_id',$request->country_id],['updated_status',1],['warehouse_address',$request->warehouse_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -176,7 +176,7 @@ class WarehouseAddressController extends Controller
         try {
 
             $warehouseAddress = WarehouseAddress::find($id);
-            $warehouseAddress->update(collect($request->all())->except(['id','index'])->merge([
+            $warehouseAddress->update(collect($request->all())->except(['id','index','flag'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 
@@ -242,10 +242,7 @@ class WarehouseAddressController extends Controller
        
         $data["type"] = "error";
         try {
-     
-       if(!(DB::table('mbmcomm.cm_warehouse_address')->where('warehouse_address', 'LIKE', '%'.$request->warehouse_address.'%')->exists()))
-       {
-      
+        DB::beginTransaction();
         $warehouseAddress = new WarehouseAddress(); 
         $warehouseAddress->country_id = $request->country_id;
         $warehouseAddress->warehouse_address = $request->warehouse_address;
@@ -260,15 +257,18 @@ class WarehouseAddressController extends Controller
         $warehouseAddressupdated->updated_at = date('Y-m-d H:i:s');
         $warehouseAddressupdated->save();
         $data["message"] = "Successfully Updated";
-       
-       }
-     
-            $data["type"] = "success";
-         
-            return response($data);
-        } catch (\Exception $e) {
-            $file["message"] = $e->getMessage();
-            return response($data);
+        $data["type"] = "success";
+        if($request->flag == 1)
+        {
+            DB::table('mbmcomm.export_master')
+            ->where('warehouse_address_id',$request->id)
+            ->update(['warehouse_address_id'=>$warehouseAddress->id]);
         }
+        DB::commit();
+        } catch (\Exception $e) {
+        DB::rollback();
+        $data["message"] = $e->getMessage();
+        }
+        return response($data);
     }
 }

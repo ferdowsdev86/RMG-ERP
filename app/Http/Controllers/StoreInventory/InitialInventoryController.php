@@ -15,6 +15,7 @@ use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\InspectionFabricDraft;
 use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
+use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
 
 class InitialInventoryController extends Controller
@@ -1946,7 +1947,7 @@ class InitialInventoryController extends Controller
 
             if (isset($request->data[0]['gate_in_id'])) {
                 $item = item_by_id();
-                $summary_date = DB::table('mbm_store_inventory.st_accessories_inspection as a')->leftJoin('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
+                $summary_date = DB::table('mbm_store_inventory.st_accessories_inspection as a')->leftJoin('mbm_store_inventory.st_accessories_details as b', 'a.id', 'b.st_acc_inspection_id')->select('a.id as st_acc_inspection_id', 'a.gi_child_id', 'a.inspection_id', 'b.receive_qty', 'b.stl_id', 'b.mr_cat_item_id', 'b.tape_id', 'b.shade_id', 'b.clr_id', 'b.id as st_acc_dtl_id')->where('b.gate_in_id', $request->data[0]['gate_in_id'])->get();
 
                 collect($summary_date)->map(function ($q) use ($item) {
                     $q->item_name = $item[$q->mr_cat_item_id]->item_name ?? null;
@@ -1965,7 +1966,7 @@ class InitialInventoryController extends Controller
                                     foreach ($shade as $clr_id => $color) {
                                         $code = (int) (substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd'));
                                         $acc_code = $this->acc_code($code);
-                                        DB::table('mbm_store_inventory.st_accessories_inspection_summary')->updateOrInsert(
+                                        $st_acc_ins_sum = AccessoriesInspectionSummary::updateOrCreate(
                                             [
                                                 'gate_in_id' => $request->data[0]['gate_in_id'],
                                                 'gi_child_id' => $gi_child_id,
@@ -1983,6 +1984,7 @@ class InitialInventoryController extends Controller
                                                 'updated_by' => auth()->user()->id,
                                             ]
                                         );
+                                        DB::table('mbm_store_inventory.st_accessories_details')->whereIn('id', $color->pluck('st_acc_dtl_id'))->update(['st_acc_inspection_sum_id' => $st_acc_ins_sum->id]);
                                     }
                                 }
                             }

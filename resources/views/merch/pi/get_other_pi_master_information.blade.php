@@ -6,7 +6,7 @@
                     <td><b>Unit:</b></td>
                     <td>{{$pIMaster->first()->hr_unit_name??''}}</td>
                     <td><b>Sales Contract No:</b></td>
-                    <td>{{ $sales_contract_no }}</td>
+                    <td>{{$pIMaster->first()->lc_contract_no??''}}</td>
                     
                 </tr>
                 
@@ -14,7 +14,7 @@
                     <td><b>Buyer </b></td>
                     <td>{{ $pIMaster->first()->b_name??'' }}</td>
                     <td><b>File No:</b></td>
-                    <td>{{ $file_no??'' }}</td>
+                    <td>{{$pIMaster->first()->file_no??''}}</td>
                 </tr>
                 <tr>
                     <td><b>Supplier:</b></td>

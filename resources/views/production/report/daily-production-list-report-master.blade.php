@@ -198,7 +198,7 @@
                         <div class="panel-body" id="PrintArea">
                             <div class="row">
                                 <div class="col-sm-12 text-center page-header">
-                                    <h3 class="text-center">Daily Production List Report</h3>
+                                    <h3 class="text-center">Color Wise Report</h3>
                                     <hr>
                                 </div>
                             </div>

@@ -37403,7 +37403,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         filterable: true,
         divider: true
       }, {
-        text: "Courier No",
+        text: "Courier No / BL / AWB",
         value: "courier_no",
         align: "center",
         // width: "20%",
@@ -53148,7 +53148,7 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Courier No",
+        text: "Courier No / BL / AWB",
         value: "courier_no",
         align: "center",
         // width: "20%",
@@ -242544,7 +242544,7 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -243151,7 +243151,7 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"

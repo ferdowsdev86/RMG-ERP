@@ -365,11 +365,11 @@ class ProformaInvoiceController extends Controller
                         $piEDisble .
                         '><i class="fa fa-edit icon-action"></i> PI Edit</a>';
                 }
-                // if ($data->mr_supplier_sup_id == 736 && $data->status == 1) {
-                //     $urlPi = url("merch/pi-copy/$data->id");
+                if ($data->status == 1) {
+                    $urlPi = url("merch/pi-revise/$data->id");
                     
-                //     $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI Copy</a>';
-                // }
+                    $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI REVISE</a>';
+                }
                 if (
                     !empty($sc_id) && $view_sales_contract
                 ) {

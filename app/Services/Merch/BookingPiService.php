@@ -2386,7 +2386,7 @@ class BookingPiService
                 'booking_sup_id' => $pi->mr_supplier_sup_id,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id])->all();
-            $bookingCode = 
+            $bookingCode = $randOrder . $pi->mr_supplier_sup_id;
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
             /*if(isset($input->block_pi_id)){
@@ -2405,7 +2405,7 @@ class BookingPiService
                     $booking_status = $details->req_qty <= $details->pi_qty ? 1 : 2;
                     $id = DB::table('mr_booking')
                     ->insertGetId([
-                        'mr_booking_id' => $randOrder . $pi->mr_supplier_sup_id,
+                        'mr_booking_id' => $bookingCode,
                         'mr_order_bom_costing_booking_id' => $details->mr_order_bom_costing_booking_id,
                         'mr_cat_item_id' => $details->mr_cat_item_id,
                         'mr_cat_item_mcat_id' => $details->mr_cat_item_mcat_id,

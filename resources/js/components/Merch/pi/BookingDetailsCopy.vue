@@ -222,7 +222,7 @@
                                                         </a>
                                                     </p>
                                                     <p>
-                                                        <a v-if="item.remarks !== null && inputs.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                        <a v-if="item.remarks !== null && pi.mr_buyer_b_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
                                                         {{ item.remarks }}  &nbsp; | &nbsp;
                                                         </a>
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
@@ -331,7 +331,7 @@
                                                         </a>
                                                     </p>
                                                     <p>
-                                                        <a v-if="item.remarks !== null && inputs.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                        <a v-if="item.remarks !== null && pi.mr_buyer_b_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
                                                         {{ item.remarks }}  &nbsp; | &nbsp;
                                                         </a>
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
@@ -470,6 +470,7 @@
                     garment_qty: 0
                 },
                 block_pi:[],
+                item_key:{},
             }
         },
         props:['pi', 'pi_details', 'attributes', 'new_items'],
@@ -481,11 +482,16 @@
                 }, 2000);
             }, 400);
             this.pi.unit_id = parseInt(this.pi.unit_id)
-            console.log(this.pi, this.pi_details, this.attributes)
+            // console.log(this.pi, this.pi_details, this.attributes)
             this.summaryCalChange();
         },
+        watch: {
+            new_items(){
+                this.summaryCalChange();
+            }
+        },
         mounted() {
-
+            
         },
         methods:{
             on_load_select_block_pi() {
@@ -820,21 +826,28 @@
                     $.notify("The PI qty can't exceed the booking required qty!", 'error');
                     flag = 1;
                 }
-                if (this.pi.block_pi_id && this.pi.block_remaining_value<0) {
+                /*if (this.pi.block_pi_id && this.pi.block_remaining_value<0) {
                     $.notify("The Block Remaining Value can't less than Zero!", 'error');
                     flag = 1;
-                }
-                if (this.pi.contract_id ==null) {
+                }*/
+                if (this.pi.contract_id == null || this.pi.contract_id == '') {
                     $.notify("The Sales Contract is Required!", 'error');
                     flag = 1;
                 }
                 if(flag === 0){
                     $('.app-loader').show();
-                    this.pi.cal_summary = this.cal_summary;
-                    axios.post(this.url+'/merch/pi-update-common-booking', this.getdata)
+                    let formData = new FormData();
+                    let files = this.attachments;
+                    formData.append("files", files);
+                    const config = { headers: { "Content-Type": "multipart/form-data" } };
+                    let res = this.cal_summary
+                    res.pi = this.pi;
+                    res.pi_details = this.pi_details;
+                    formData.append("res", JSON.stringify(res));
+                    axios.post(this.url+'/merch/pi-revise-common-store', formData, config)
                     .then(response => {
                         $('.app-loader').hide();
-                        // console.log(response.data)
+                        console.log(response.data)
                         $.notify(response.data.message, response.data.type);
                         if(response.data.type === 'success'){
                             window.location.href = response.data.url;
@@ -848,6 +861,10 @@
                 }
 
             },
+            refreshData(){
+                let self = this;
+                console.log(self.pi_details);
+            }
         },
         mounted(){
             // 

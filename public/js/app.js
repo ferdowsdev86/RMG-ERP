@@ -61006,7 +61006,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         value: 0,
         garment_qty: 0
       },
-      block_pi: []
+      block_pi: [],
+      item_key: {}
     };
   },
   props: ['pi', 'pi_details', 'attributes', 'new_items'],
@@ -61020,8 +61021,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }, 2000);
     }, 400);
     this.pi.unit_id = parseInt(this.pi.unit_id);
-    console.log(this.pi, this.pi_details, this.attributes);
+    // console.log(this.pi, this.pi_details, this.attributes)
     this.summaryCalChange();
+  },
+  watch: {
+    new_items: function new_items() {
+      this.summaryCalChange();
+    }
   },
   mounted: function mounted() {},
   methods: {
@@ -61344,20 +61350,31 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         $.notify("The PI qty can't exceed the booking required qty!", 'error');
         flag = 1;
       }
-      if (this.pi.block_pi_id && this.pi.block_remaining_value < 0) {
-        $.notify("The Block Remaining Value can't less than Zero!", 'error');
-        flag = 1;
-      }
-      if (this.pi.contract_id == null) {
+      /*if (this.pi.block_pi_id && this.pi.block_remaining_value<0) {
+          $.notify("The Block Remaining Value can't less than Zero!", 'error');
+          flag = 1;
+      }*/
+      if (this.pi.contract_id == null || this.pi.contract_id == '') {
         $.notify("The Sales Contract is Required!", 'error');
         flag = 1;
       }
       if (flag === 0) {
         $('.app-loader').show();
-        this.pi.cal_summary = this.cal_summary;
-        axios.post(this.url + '/merch/pi-update-common-booking', this.getdata).then(function (response) {
+        var formData = new FormData();
+        var files = this.attachments;
+        formData.append("files", files);
+        var config = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        var res = this.cal_summary;
+        res.pi = this.pi;
+        res.pi_details = this.pi_details;
+        formData.append("res", JSON.stringify(res));
+        axios.post(this.url + '/merch/pi-revise-common-store', formData, config).then(function (response) {
           $('.app-loader').hide();
-          // console.log(response.data)
+          console.log(response.data);
           $.notify(response.data.message, response.data.type);
           if (response.data.type === 'success') {
             window.location.href = response.data.url;
@@ -61368,6 +61385,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           console.log(error);
         });
       }
+    },
+    refreshData: function refreshData() {
+      var self = this;
+      console.log(self.pi_details);
     }
   }
 }, "mounted", function mounted() {
@@ -62394,7 +62415,8 @@ __webpack_require__.r(__webpack_exports__);
       },
       check_garment_qty: 0,
       check_req_qty: 0,
-      new_items: []
+      new_items: [],
+      new_key: {}
     };
   },
   computed: {
@@ -62427,7 +62449,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this2 = this;
       var showUrl = this.url + '/merch/pi-revise-data/' + this.attributes.id;
       axios.get(showUrl).then(function (response) {
-        console.log(response.data);
+        // console.log(response.data);
         if (response.data.type === 'success') {
           _this2.pi = response.data.pi;
           _this2.pi_details = response.data.pi_details;
@@ -62532,44 +62554,20 @@ __webpack_require__.r(__webpack_exports__);
         axios.post(baseUrl, {
           booking_supplier_id: this.pi.mr_supplier_sup_id,
           buyer_id: this.pi.mr_buyer_b_id,
-          items: this.selectedItems
+          items: this.selectedItems,
+          pi_details: this.pi_details,
+          old_exists_key: this.new_key
         }).then(function (response) {
           $('.app-loader').hide();
-          if (_this3.fields.booking_category == 'Greige') {
-            _this3.bookingGreigeFlag = true;
-          } else {
-            _this3.bookingGreigeFlag = false;
-          }
-
-          // console.log(response.data)
           if (response.data.type === 'success') {
             _this3.dataLoading = false;
-            _this3.getdata = response.data.value;
-            _this3.singleBom = {};
-            _this3.editIndex = '';
-            _this3.fields.description = '';
-            if (_this3.fields.booking_category == 'Greige') {
-              _this3.summary = response.data.summary;
-            } else {
-              _this3.summary = response.data.summary.item;
-              _this3.fields.shipment_date = _this3.attributes.date;
-              if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
-                _this3.editIndex = "";
-                _this3.fields.description = response.data.summary.item_description;
-                _this3.shades = response.data.shades;
-                _this3.thread_brands = response.data.thread_brands;
-                _this3.singleBom = response.data.summary.item;
-              } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
-                _this3.editIndex = "";
-                _this3.fields.description = response.data.summary.item_description;
-                _this3.tapes = response.data.tapes;
-                _this3.article_measurements = response.data.article_measurements;
-                _this3.singleBom = response.data.summary.item;
-                _this3.zipperOnLoadComponentCalcultation();
-              } else {
-                _this3.dataLoading = true;
-              }
-            }
+            _this3.new_key = response.data.new_item_keys;
+            _this3.pi_details = response.data.pi_details;
+            _this3.total_others = response.data.pi_details.total_others;
+            _this3.total_thread = response.data.pi_details.total_thread;
+            _this3.total_zipper = response.data.pi_details.total_zipper;
+            _this3.items_key = response.data.pi_details.items_key;
+            _this3.new_items = response.data.pi_details.items_key;
             $('.close').click();
           } else {
             $.notify(response.data.message, response.data.type);
@@ -62578,25 +62576,25 @@ __webpack_require__.r(__webpack_exports__);
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
           console.log(error);
-          console.log('error');
         });
       } else {
         $.notify('No item choose!', 'error');
       }
     },
     allCheckedReset: function allCheckedReset() {
-      this.check_garment_qty = 0;
+
+      /*this.check_garment_qty = 0;
       this.check_req_qty = 0;
       // console.log(this.chooseItem);
       Object.values(this.chooseItem).forEach(function callback(value, index) {
-        var x = 'item-' + value.id;
-        value.selectedItems = false;
-        if (value.id != null) {
-          document.getElementById(x).checked = false;
-        }
-      });
-      this.selectedItems = [];
-      document.getElementById('itemAll').checked = false;
+          let x = 'item-'+value.id;
+          value.selectedItems = false;
+          if(value.id != null){
+              document.getElementById(x).checked = false;
+          }
+        });
+        this.selectedItems=[];
+        document.getElementById('itemAll').checked = false;*/
 
       // for (let i = 0; i <Object.values(this.orderList).length; i++)
       //     {
@@ -261914,7 +261912,7 @@ var render = function render() {
           title: "",
           "data-original-title": "Garments Color"
         }
-      }, [_vm._v("\n                                                    " + _vm._s(item.clr_name) + "\n                                                    ")])]), _vm._v(" "), _c("p", [item.remarks !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
+      }, [_vm._v("\n                                                    " + _vm._s(item.clr_name) + "\n                                                    ")])]), _vm._v(" "), _c("p", [item.remarks !== null && _vm.pi.mr_buyer_b_id === "68" ? _c("a", {
         staticClass: "number fwb",
         attrs: {
           "data-toggle": "tooltip",
@@ -262253,7 +262251,7 @@ var render = function render() {
           title: "",
           "data-original-title": "Country"
         }
-      }, [_vm._v("\n                                                    " + _vm._s(item.country_name) + "\n                                                    ")])]), _vm._v(" "), _c("p", [item.remarks !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
+      }, [_vm._v("\n                                                    " + _vm._s(item.country_name) + "\n                                                    ")])]), _vm._v(" "), _c("p", [item.remarks !== null && _vm.pi.mr_buyer_b_id === "68" ? _c("a", {
         staticClass: "number fwb",
         attrs: {
           "data-toggle": "tooltip",

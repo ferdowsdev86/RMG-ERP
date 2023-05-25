@@ -758,6 +758,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // pi copy
     Route::get('pi-revise/{id}', 'PIController@reviseIndex');
     Route::get('pi-revise-data/{id}', 'PIController@reviseData');
+    Route::post('pi-revise-common-store', 'PIController@commonPiRevise');
 
 });
 

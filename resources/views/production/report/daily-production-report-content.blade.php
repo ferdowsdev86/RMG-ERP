@@ -5,49 +5,49 @@
         <table class="table table-bordered" style="width: 100% !important;">
             <thead>
             <tr>
-                <th colspan="1" style="text-align: right;font-weight: bold;">Date :</th>
+                <th colspan="1" style="text-align: right;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date :</th>
                 <th colspan="27"
-                    style="font-weight: bold;">{{ request()->query('filter') ? json_decode(request()->query('filter'))->production_date ?json_decode(request()->query('filter'))->production_date : now()->format('Y-m-d') : now()->format('Y-m-d') }}</th>
+                    style="font-weight: bold; border: 1px solid black; vertical-align: middle;">{{ request()->query('filter') ? json_decode(request()->query('filter'))->production_date ?json_decode(request()->query('filter'))->production_date : now()->format('Y-m-d') : now()->format('Y-m-d') }}</th>
             </tr>
             </thead>
             <thead>
             <tr>
-                <th style="text-align: center;font-weight: bold;" colspan="8">Order Information</th>
-                <th style="text-align: center;font-weight: bold;" colspan="3" class="cutting-bg">Cutting</th>
-                <th style="text-align: center;font-weight: bold;" colspan="3" class="input-bg">Input</th>
-                <th style="text-align: center;font-weight: bold;" colspan="3" class="sewing-bg">Sewing</th>
-                <th style="text-align: center;font-weight: bold;" colspan="6" class="wash-bg">Washing</th>
-                <th style="text-align: center;font-weight: bold;" colspan="5" class="finishing-bg">Finishing</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="8">Order Information</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="3" class="cutting-bg">Cutting</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="3" class="input-bg">Input</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="3" class="sewing-bg">Sewing</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="6" class="wash-bg">Washing</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" colspan="5" class="finishing-bg">Finishing</th>
             </tr>
             </thead>
             <thead>
             <tr class="text-center">
-                <th style="text-align: center;font-weight: bold;">Buyer</th>
-                <th style="text-align: center;font-weight: bold;">Style</th>
-                <th style="text-align: center;font-weight: bold;">MBM No</th>
-                <th style="text-align: center;font-weight: bold;">PO No</th>
-                <th style="text-align: center;font-weight: bold;">Color</th>
-                <th style="text-align: center;font-weight: bold;">Order Qty</th>
-                <th style="text-align: center;font-weight: bold;">Plan Qty</th>
-                <th style="text-align: center;font-weight: bold;">Plan</th>
-                <th style="text-align: center;font-weight: bold;" class="cutting-bg">Cutting Day</th>
-                <th style="text-align: center;font-weight: bold;" class="cutting-bg">Cutting Total</th>
-                <th style="text-align: center;font-weight: bold;" class="cutting-bg">Cutting %</th>
-                <th style="text-align: center;font-weight: bold;" class="input-bg">Input Day</th>
-                <th style="text-align: center;font-weight: bold;" class="input-bg">Input Total</th>
-                <th style="text-align: center;font-weight: bold;" class="input-bg">Input Balance</th>
-                <th style="text-align: center;font-weight: bold;" class="sewing-bg">Sewing Day</th>
-                <th style="text-align: center;font-weight: bold;" class="sewing-bg">Sewing Total</th>
-                <th style="text-align: center;font-weight: bold;" class="sewing-bg">Sewing WIP</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Day Wash Sent</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Total Wash Sent</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Sent to Wash WIP</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Washing Received Day</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Washing Received Total</th>
-                <th style="text-align: center;font-weight: bold;" class="wash-bg">Wash Received WIP</th>
-                <th style="text-align: center;font-weight: bold;" class="finishing-bg">Finishing Day</th>
-                <th style="text-align: center;font-weight: bold;" class="finishing-bg">Finishing Total</th>
-                <th style="text-align: center;font-weight: bold;" class="finishing-bg">Finishing WIP</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Buyer</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; ">Style</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle; ">MBM No</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">PO No</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Color</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Order Qty</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Plan Qty</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">Plan</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">Cutting Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">Cutting Total</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">Cutting %</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">Input Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">Input Total</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">Input Balance</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">Sewing Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">Sewing Total</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">Sewing WIP</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Day Wash Sent</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Total Wash Sent</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Sent to Wash WIP</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Washing Received Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Washing Received Total</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">Wash Received WIP</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">Finishing Day</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">Finishing Total</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">Finishing WIP</th>
             </tr>
             </thead>
             <tbody>
@@ -110,12 +110,17 @@
                             @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
                                 @php
                                     $noOfItem++;
-                                    $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
-//                                        $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+                                    $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+//                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+                                 
+                                   
                                     $sewingInColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
+                                    
                                     $sewingOutColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+                                   
                                     $finishingInColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
                                     $finishingOutColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'Out' )->first() ?? [] : [];
+                                    
                                     $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
                                     $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
                                     $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
@@ -179,42 +184,42 @@
                                 @endphp
                                 <tr class="text-center">
                                     @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyer[$buyerWiseKey]}}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyer[$buyerWiseKey]}}</td>
                                     @endif
                                     {{-- <td >{{ $styleWiseKey }}</td> --}}
                                     @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
-                                        <td rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
                                     @endif
                                     @if($loop->parent->index == 0 && $loop->index == 0)
-                                        <td rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
                                     @endif
                                     {{-- <td >{{ $orderWiseDataKey }}</td> --}}
                                     @if($loop->index == 0)
-                                        <td rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
                                     @endif
                                     {{-- <td>{{ $poWiseKey }}</td> --}}
-                                    <td>{{ $colorWiseKey ?? '' }}</td>
-                                    <td>{{ $orderQty }}</td>
-                                    <td>{{ $planQty  }}</td>
-                                    <td>{{ $planPercent }}%</td>
-                                    <td class="cutting-bg">{{ $cuttingDay }}</td>
-                                    <td class="cutting-bg">{{ $cuttingTotal }}</td>
-                                    <td class="cutting-bg">{{ $cuttingPercent }}%</td>
-                                    <td class="input-bg">{{ $inputDay }}</td>
-                                    <td class="input-bg">{{ $inputTotal }}</td>
-                                    <td class="input-bg">{{ $inputBalance }}</td>
-                                    <td class="sewing-bg">{{$sewingDay}}</td>
-                                    <td class="sewing-bg">{{$sewingTotal}}</td>
-                                    <td class="sewing-bg">{{$sewingWIP}}</td>
-                                    <td class="wash-bg">{{ $dayWashSend}}</td>
-                                    <td class="wash-bg">{{ $totalWashSend}}</td>
-                                    <td class="wash-bg">{{ $washSendWIP}}</td>
-                                    <td class="wash-bg">{{ $dayWashReceived}}</td>
-                                    <td class="wash-bg">{{ $totalWashReceived}}</td>
-                                    <td class="wash-bg">{{ $washReceivedWIP}}</td>
-                                    <td class="finishing-bg">{{$finishingDay}}</td>
-                                    <td class="finishing-bg">{{$finishingTotal}}</td>
-                                    <td class="finishing-bg">{{$finishingWIP}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $orderQty }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planQty  }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="input-bg">{{ $inputDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="input-bg">{{ $inputTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="input-bg">{{ $inputBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="sewing-bg">{{$sewingDay}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="sewing-bg">{{$sewingTotal}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="sewing-bg">{{$sewingWIP}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $dayWashSend}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $totalWashSend}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $washSendWIP}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $dayWashReceived}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $totalWashReceived}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="wash-bg">{{ $washReceivedWIP}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="finishing-bg">{{$finishingDay}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="finishing-bg">{{$finishingTotal}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="finishing-bg">{{$finishingWIP}}</td>
                                 </tr>
                             @endforeach
                         @endforeach
@@ -223,30 +228,30 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="5" style="text-align: right; font-weight: bold">Grand Total</td>
-                <td style="font-weight: bold">{{ $totalOrderQty }}</td>
-                <td style="font-weight: bold">{{ $totalPlanQty }}</td>
-                <td style="font-weight: bold">{{ $planPercent }}%</td>
-                <td style="font-weight: bold" class="cutting-bg">{{ $totalCuttingDayQty }}</td>
-                <td style="font-weight: bold" class="cutting-bg">{{ $totalCuttingQty }}</td>
-                <td style="font-weight: bold" class="cutting-bg">{{ number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', '')}}
+                <td colspan="5" style="text-align: right; font-weight: bold; border: 1px solid black; vertical-align: middle;">Grand Total</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;">{{ $totalOrderQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;">{{ $totalPlanQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;">{{ $planPercent }}%</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">{{ $totalCuttingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">{{ $totalCuttingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">{{ number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', '')}}
                     %
                 </td>
-                <td style="font-weight: bold" class="input-bg">{{ $totalInputDayQty }}</td>
-                <td style="font-weight: bold" class="input-bg">{{ $totalInputQty }}</td>
-                <td style="font-weight: bold" class="input-bg">{{ $totalInputBalanceQty }}</td>
-                <td style="font-weight: bold" class="sewing-bg">{{ $totalSewingDayQty }}</td>
-                <td style="font-weight: bold" class="sewing-bg">{{ $totalSewingQty }}</td>
-                <td style="font-weight: bold" class="sewing-bg">{{ $totalSewingWIP }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalDayWashSendQty }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalWashSendQty }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalWashSendWIP }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalDayWashReceivedQty }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalWashReceivedQty }}</td>
-                <td style="font-weight: bold" class="wash-bg">{{ $totalWashReceivedWIP }}</td>
-                <td style="font-weight: bold" class="finishing-bg">{{ $totalFinishingDayQty }}</td>
-                <td style="font-weight: bold" class="finishing-bg">{{ $totalFinishingQty }}</td>
-                <td style="font-weight: bold" class="finishing-bg">{{ $totalFinishingWIP }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">{{ $totalInputDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">{{ $totalInputQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="input-bg">{{ $totalInputBalanceQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">{{ $totalSewingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">{{ $totalSewingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="sewing-bg">{{ $totalSewingWIP }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalDayWashSendQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalWashSendQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalWashSendWIP }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalDayWashReceivedQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalWashReceivedQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="wash-bg">{{ $totalWashReceivedWIP }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">{{ $totalFinishingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">{{ $totalFinishingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle;" class="finishing-bg">{{ $totalFinishingWIP }}</td>
             </tr>
             </tbody>
         </table>

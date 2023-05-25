@@ -33,7 +33,7 @@ class AccessoriesController extends Controller
         $item_list = item_by_id();
 
         $st_accessories_info = DB::table(
-            "mbm_store_inventory.st_accessories_inspection as a"
+            "mbm_store_inventory.st_accessories_inspection_summary as a"
         )
             ->leftJoin(
                 "mbm_store_inventory.gate_in_details as gd",
@@ -41,15 +41,15 @@ class AccessoriesController extends Controller
                 "gd.id"
             )
             ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "gd.gate_in_id")
-            ->leftJoin(
-                "mr_order_entry as ord",
-                "ord.order_id",
-                "gd.order_id"
-            )
+            // ->leftJoin(
+            //     "mr_order_entry as ord",
+            //     "ord.order_id",
+            //     "gd.order_id"
+            // )
             ->leftJoin(
                 "mr_style as stl",
                 "stl.stl_id",
-                "ord.mr_style_stl_id"
+                "a.stl_id"
             )
 
             ->where(function ($q) {
@@ -64,22 +64,22 @@ class AccessoriesController extends Controller
                 "a.acc_code",
                 "a.id as st_inspection_id",
                 "gd.clr_id",
-                "gd.id as gate_in_details_id",
-                "g.id as gate_in_id",
+                "a.gi_child_id as gate_in_details_id",
+                "a.gate_in_id",
                 "a.acc_code",
                 "a.nc_status",
                 "a.inspection_result",
                 "a.nc_inspection_result",
                 "a.checked_qty",
                 "a.one_pt_five_status",
-                "gd.receive_qty",
+                "a.received_qty as receive_qty",
                 "gd.order_id",
-                "gd.mr_cat_item_id",
+                "a.mr_cat_item_id",
                 "g.mr_supplier_id",
                 "stl.stl_no",
                 "g.mr_buyer_b_id",
                 "g.challan_no",
-                "ord.mr_style_stl_id",
+                "a.stl_id as mr_style_stl_id",
             )
             ->orderByDesc("st_inspection_id")
             ->get();
@@ -195,7 +195,7 @@ class AccessoriesController extends Controller
     public function store(Request $request)
     {
         //
-
+        dd($request->all());
         $ware_house_list = DB::table('mbm_store_inventory.st_warehouse')->get()->pluck('name','id');
         $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
 
@@ -218,7 +218,7 @@ class AccessoriesController extends Controller
         DB::beginTransaction();
         try {
 
-            $accesories_detail_info = DB::table('mbm_store_inventory.st_accessories_details')->where('st_acc_inspection_id',$input['inspection_data']['st_inspection_id'])->get();
+            $accesories_detail_info = DB::table('mbm_store_inventory.st_accessories_details')->where('st_acc_inspection_sum_id',$input['inspection_data']['st_inspection_id'])->get();
 
             $depends_on = collect($accesories_detail_info)->first()->depends_on;
 

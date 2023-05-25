@@ -238,6 +238,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
@@ -427,6 +428,14 @@ class ChalanController extends Controller
     #----Import Data List----------/
     public function showList()
     {
+        //pi_revision_price update cm_pi_details table
+        // $cm_pi_details = DB::table('cm_pi_details')->get();
+        // foreach ($cm_pi_details as $dtls) {
+        //     if (isset($dtls->pi_revision_value)) {
+        //         $pi_revision_price=number_format( $dtls->pi_revision_value / $dtls->pi_qty, 3, '.', ' ' );
+        //         DB::table('cm_pi_details')->where('id', $dtls->id)->update(['pi_revision_price' => $pi_revision_price]);
+        //     }
+        // }
 
         $data = DB::table('mbmcomm.import_master AS a')
             ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
@@ -1565,6 +1574,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
             ]);
 

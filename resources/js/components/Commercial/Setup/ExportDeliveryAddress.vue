@@ -167,8 +167,8 @@
                                 </div>
                             </div>
                             <div class="modal-footer text-center">
-                                <a class="btn btn-primary btn-sm mr-3 text-white" @click="update()">Yes</a>
-                                <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck()">No</a>
+                                <a class="btn btn-primary btn-sm mr-3 text-white" @click="updateCheck(1)">Yes</a>
+	                            <a class="btn btn-danger btn-sm mr-3 text-white" @click="updateCheck(2)">No</a>
                             </div>
                         </form>
                     </div>
@@ -424,7 +424,8 @@
                     }
                 });
             },
-            updateCheck() {
+            updateCheck(flag) {
+                this.fieldsEdit.flag = flag;
                 axios.post("/commercial/setup/export_delivery_address/update_check", this.fieldsEdit).then((response) => {
                     if (response.data.type === "success") {
                         this.dialogUpdateCheck = false;

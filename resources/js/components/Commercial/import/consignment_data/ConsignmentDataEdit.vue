@@ -374,9 +374,15 @@
                                     id="doc_recv_date" autocomplete="off" />
                                 <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
+                            <div class="form-group has-float-label" v-if="inputField.lc_status == 'Local'">
+                                <input type="date" v-model="inputField.delivery" class="form-control" autocomplete="off"
+                                    style="background: darkorange; border-color: navy;"  />
+                                <label for="delivery" data-toggle="tooltip" data-placement="top"
+                                    style="color: black!important; background: white;">Delivery
+                                    <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
+                            </div>
                             <div class="form-group has-float-label">
-                                <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..."
-                                    style="
+                                <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
                                                 height: 35px;
@@ -638,7 +644,7 @@
                             </table>
                         </div>
                     </div>
-                    <div class="row my-0" v-if="resultData.import_master.status=='0'">
+                    <div class="row my-0" v-if="resultData.import_master.status == '0'">
                         <div class="col-sm-12 py-0">
                             <div class="submit-invoice invoice-save-btn pull-right">
                                 <button type="button" class="btn btn-outline-success" @click="update(1)">
@@ -1184,6 +1190,7 @@ export default {
         this.inputField.inv_date = this.resultData.import_master.inv_date;
         this.inputField.pi_type = this.resultData.import_master.pi_type ? parseInt(this.resultData.import_master.pi_type) : null;
         this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
+        this.inputField.delivery = this.resultData.import_master.delivery;
         this.inputField.comments = this.resultData.import_master.comments;
         if (this.inputField.pi_type == 1) {
             this.onInputPiTypeChange();

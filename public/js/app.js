@@ -16532,9 +16532,10 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
 
+      this.fieldsEdit.flag = flag;
       axios.post("/commercial/setup/export_delivery_address/update_check", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -19943,9 +19944,10 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
 
+      this.fieldsEdit.flag = flag;
       axios.post("/commercial/setup/warehouse_address/update_check", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -33828,6 +33830,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.inv_date = this.resultData.import_master.inv_date;
     this.inputField.pi_type = this.resultData.import_master.pi_type ? parseInt(this.resultData.import_master.pi_type) : null;
     this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
+    this.inputField.delivery = this.resultData.import_master.delivery;
     this.inputField.comments = this.resultData.import_master.comments;
 
     if (this.inputField.pi_type == 1) {
@@ -38922,7 +38925,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         filterable: true,
         divider: true
       }, {
-        text: "Courier No",
+        text: "Courier No / BL / AWB",
         value: "courier_no",
         align: "center",
         // width: "20%",
@@ -55367,7 +55370,7 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "Courier No",
+        text: "Courier No / BL / AWB",
         value: "courier_no",
         align: "center",
         // width: "20%",
@@ -76448,9 +76451,10 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
 
+      this.fieldsEdit.flag = flag;
       axios.post("/merch/setup/update_check_contact", this.fieldsEdit).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -76780,9 +76784,10 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    updateCheck: function updateCheck() {
+    updateCheck: function updateCheck(flag) {
       var _this5 = this;
 
+      this.fields.flag = flag;
       axios.post("/merch/setup/update_check_party", this.fields).then(function (response) {
         if (response.data.type === "success") {
           _this5.dialogUpdateCheck = false;
@@ -134079,7 +134084,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Export Delivery Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Export Delivery Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -134116,7 +134121,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -134300,8 +134305,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -134382,8 +134387,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -134463,14 +134468,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()])]);
@@ -140690,7 +140695,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Warehouse Address List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Warehouse Address List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -140727,7 +140732,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -140887,8 +140892,8 @@ var render = function render() {
           menubar: false,
           plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
           toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
         }
       },
       model: {
@@ -140971,8 +140976,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -141052,14 +141057,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()])]);
@@ -188978,7 +188983,35 @@ var render = function render() {
     attrs: {
       "for": "doc_recv_date"
     }
-  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _vm.inputField.lc_status == "Local" ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.delivery,
+      expression: "inputField.delivery"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.delivery
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "delivery", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -189348,7 +189381,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("button", {
@@ -190310,6 +190343,26 @@ var render = function render() {
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top"
+    }
+  }, [_vm._v("Delivery\n                                "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -191375,7 +191428,35 @@ var render = function render() {
     attrs: {
       "for": "doc_recv_date"
     }
-  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Non Nego Rcvd Date :")])]), _vm._v(" "), _vm.inputField.lc_status == "Local" ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.delivery,
+      expression: "inputField.delivery"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      background: "darkorange",
+      "border-color": "navy"
+    },
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.inputField.delivery
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "delivery", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _vm._m(0)]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("textarea", {
     directives: [{
@@ -191744,7 +191825,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "center"
     }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("button", {
@@ -192689,6 +192770,26 @@ var render = function render() {
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("label", {
+    staticStyle: {
+      color: "black!important",
+      background: "white"
+    },
+    attrs: {
+      "for": "delivery",
+      "data-toggle": "tooltip",
+      "data-placement": "top"
+    }
+  }, [_vm._v("Delivery\n                                "), _c("i", {
+    staticClass: "fa fa-question-circle-o",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -249989,7 +250090,7 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -250603,7 +250704,7 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -258150,7 +258251,7 @@ var render = function render() {
           return _vm._l(_vm.texCountArray, function (m, mIndx) {
             return _c("tr", [sIndx == 0 && mIndx == 0 ? _c("td", {
               attrs: {
-                rowspan: d.shades.length * 2
+                rowspan: Object.values(d.shades).length * 2
               }
             }, [d.color_name ? _c("p", [_vm.fields.buyer_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " | " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])]) : _c("p", [_c("a", {
               attrs: {
@@ -258174,7 +258275,7 @@ var render = function render() {
               staticClass: "text-center",
               "class": d.qty ? "table-warning" : "table-danger",
               attrs: {
-                rowspan: d.shades.length * 2
+                rowspan: Object.values(d.shades).length * 2
               }
             }, [_c("input", {
               directives: [{
@@ -258980,7 +259081,7 @@ var render = function render() {
               key: dIndx + "_" + sIndx + "_" + mIndx
             }, [sIndx == 0 && mIndx == 0 ? _c("td", {
               attrs: {
-                rowspan: d.shades.length * 2
+                rowspan: Object.values(d.shades).length * 2
               }
             }, [d.color_name ? _c("p", [_vm.fields.buyer_id === "68" ? _c("span", [_vm._v(_vm._s(d.color_name) + " | " + _vm._s(d.remarks) + " | " + _vm._s(d.additional_color))]) : _c("span", [_vm._v(_vm._s(d.color_name))])]) : _c("p", [_c("a", {
               attrs: {
@@ -259004,7 +259105,7 @@ var render = function render() {
               staticClass: "text-center",
               "class": d.qty ? "table-warning" : "table-danger",
               attrs: {
-                rowspan: d.shades.length * 2
+                rowspan: Object.values(d.shades).length * 2
               }
             }, [_c("input", {
               directives: [{
@@ -297206,7 +297307,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Notify Contact List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Notify Contact List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -297243,7 +297344,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -297510,8 +297611,8 @@ var render = function render() {
           menubar: false,
           plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
           toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
         }
       },
       model: {
@@ -297560,7 +297661,7 @@ var render = function render() {
         _vm.modalType === "Add" ? _vm.save() : _vm.update();
       }
     }
-  }, [_vm._v("\n                                                                " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                                            ")])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
+  }, [_vm._v("\n                                                                    " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                                                                ")])])], 2)])])])])])])])])])])])]) : _vm._e(), _vm._v(" "), _vm.dialogEdit ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -297728,8 +297829,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -297811,14 +297912,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()]);
@@ -297877,7 +297978,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Buyer Notify Party List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                        Buyer Notify Party List\n                                        "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -297914,7 +298015,7 @@ var render = function render() {
       key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
+        return [_vm._v("\n                                            " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                        ")];
       }
     }, {
       key: "item.actions",
@@ -297950,13 +298051,13 @@ var render = function render() {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                            Created\n                                        ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
+        }, [_vm._v("\n                                                Created\n                                            ")]) : _vm._e(), _vm._v(" "), item.status == 2 ? _c("div", {
           staticClass: "bg-danger text-white",
           staticStyle: {
             "font-size": "0.875rem",
             margin: "0px !important"
           }
-        }, [_vm._v("\n                                            Close\n                                        ")]) : _vm._e()];
+        }, [_vm._v("\n                                                Close\n                                            ")]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -298168,8 +298269,8 @@ var render = function render() {
         menubar: false,
         plugins: ["advlist autolink lists link charmap print preview anchor", "searchreplace visualblocks code fullscreen", "insertdatetime media table paste code help wordcount", "table advtable tableofcontents"],
         toolbar: "undo redo | formatselect | bold italic backcolor | \
-                                                        alignleft aligncenter alignright alignjustify | \
-                                                        bullist numlist outdent indent | removeformat | help | table tableofcontents"
+                                                            alignleft aligncenter alignright alignjustify | \
+                                                            bullist numlist outdent indent | removeformat | help | table tableofcontents"
       }
     },
     model: {
@@ -298282,14 +298383,14 @@ var render = function render() {
     staticClass: "btn btn-primary btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.update();
+        return _vm.updateCheck(1);
       }
     }
   }, [_vm._v("Yes")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm mr-3 text-white",
     on: {
       click: function click($event) {
-        return _vm.updateCheck();
+        return _vm.updateCheck(2);
       }
     }
   }, [_vm._v("No")])])])])])]) : _vm._e()], 1)], 1)])]);
@@ -334250,6 +334351,12 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.stl_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.tape_color))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.shade_name))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
     }, [_vm._v(_vm._s(item.receive_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.checked_qty))]), _vm._v(" "), _c("td", {
@@ -335104,6 +335211,12 @@ var staticRenderFns = [function () {
   }, [_vm._v("Supplier")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"
   }, [_vm._v("Item")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Style")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Tape Color")]), _vm._v(" "), _c("td", {
+    staticClass: "sticky_head text-center"
+  }, [_vm._v("Shade")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"
   }, [_vm._v("Received Qty")]), _vm._v(" "), _c("td", {
     staticClass: "sticky_head text-center"

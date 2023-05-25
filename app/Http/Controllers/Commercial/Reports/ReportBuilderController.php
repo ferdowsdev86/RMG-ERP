@@ -2593,7 +2593,15 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
                 ->join('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
                 ->select( 'f.file_no as fno','e.invoice_no as invno','e.invoice_date as invdt',
-
+                DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+                DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' THEN 'LVI'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'H&M' THEN 'HNM'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'G-STAR' THEN 'GST'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'TOPTEN' THEN 'TEN'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'SANMAR' THEN 'SMR'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'JAAGO' THEN 'JGO'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
+                 ELSE COALESCE(mr_buyer.b_shortname,buyer.b_shortname) END) as byr"),
                  DB::raw("CONCAT(CONCAT(f.file_no, '_',REPLACE(e.invoice_no,'-','_')), '_',REPLACE(e.invoice_date,'-','_')) AS fno_invno_invdt"),
                 DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'e.ex_factory_date as ex_fty',
@@ -3625,7 +3633,15 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
                 ->join('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
                 ->select( 'f.file_no as fno','e.invoice_no as invno','e.invoice_date as invdt',
-
+                DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+                DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' THEN 'LVI'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'H&M' THEN 'HNM'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'G-STAR' THEN 'GST'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'TOPTEN' THEN 'TEN'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'SANMAR' THEN 'SMR'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'JAAGO' THEN 'JGO'
+                WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
+                 ELSE COALESCE(mr_buyer.b_shortname,buyer.b_shortname) END) as byr"),
                  DB::raw("CONCAT(CONCAT(f.file_no, '_',REPLACE(e.invoice_no,'-','_')), '_',REPLACE(e.invoice_date,'-','_')) AS fno_invno_invdt"),
                 DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'e.ex_factory_date as ex_fty',

@@ -4343,13 +4343,13 @@ class ReportBuilderController extends Controller
                 'bank_advise_stage_orders' => collect($bank_advise_stage_orders)->groupBy('byr')->map(function($q) use ($oracle_buyer){
                     return (object)[
                         'buyer' =>  isset($oracle_buyer[collect($q)->first()->byr]) ? $oracle_buyer[collect($q)->first()->byr] : collect($q)->first()->byr,
-                        'value' => number_format(collect($q)->sum('value'),2,'.',''),
+                        'value' => number_format(collect($q)->sum('ram'),2,'.',''),
                         'po_value' => number_format(collect($q)->sum('po_value'),2,'.',''),
                         'inv_val_diff' => number_format(collect($q)->sum('inv_val_diff'),2,'.',''),
                         'banks' => collect($q)->groupBy('bnk')->map(function($p){
                             return (object)[
                                 'bank' => collect($p)->first()->bnk,
-                                'value' => collect($p)->sum('value'),
+                                'value' => collect($p)->sum('ram'),
                                 'po_value' => collect($p)->sum('po_value'),
                                 'inv_val_diff' => collect($p)->sum('inv_val_diff'),
                                 'orders' => $p

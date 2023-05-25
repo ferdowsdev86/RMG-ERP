@@ -3501,7 +3501,7 @@ class ReportBuilderController extends Controller
             }else{
                 $received = $oracleDB->table('EXPORT123_ERP_INT')
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.ram as value','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
                 'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno',
                 DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
                 DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
@@ -3563,14 +3563,14 @@ class ReportBuilderController extends Controller
                 WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
                  ELSE COALESCE(mr_buyer.b_shortname,buyer.b_shortname) END) as byr"),
                  DB::raw("CONCAT(CONCAT(f.file_no, '_',REPLACE(e.invoice_no,'-','_')), '_',REPLACE(e.invoice_date,'-','_')) AS fno_invno_invdt"),
-                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+                // DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'e.ex_factory_date as ex_fty',
                 // 'e.ex_factory_date as exp_fty_date',
                 'e.vessel_sail as vsl_sail',
                 DB::raw("DATE_ADD(e.vessel_sail, INTERVAL COALESCE(mr_buyer.ageing,buyer.ageing) DAY) as exp_vsl_sail_date"),
                 'e.bank_sub_date as bsd',
                'ba.rdt','ba.rdt as expected_dt',
-               'ba.rim_value as ram',
+               'ba.rim_value as ram','ba.rim_value as value',
                DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' AND (des.cnt_name = 'Turkey'
                 OR des.cnt_name = 'India'
                 OR des.cnt_name = 'Pakistan'
@@ -3618,7 +3618,7 @@ class ReportBuilderController extends Controller
                       ->on('EXPORT01B.invdt', 'EXPORT123_ERP_INT.invdt');
                 })
                 ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
-                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+                ->select('EXPORT123_ERP_INT.fno','EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.ram as value','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
                'EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invno','EXPORT01B.po_code',
                 DB::raw("to_char(EXPORT123_ERP_INT.invdt,'yyyy-mm-dd') AS invdt"),
                 DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
@@ -3656,12 +3656,12 @@ class ReportBuilderController extends Controller
                 WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
                  ELSE COALESCE(mr_buyer.b_shortname,buyer.b_shortname) END) as byr"),
                  DB::raw("CONCAT(CONCAT(f.file_no, '_',REPLACE(e.invoice_no,'-','_')), '_',REPLACE(e.invoice_date,'-','_')) AS fno_invno_invdt"),
-                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+                // DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
                 'e.ex_factory_date as ex_fty',
                 'e.vessel_sail as vsl_sail',DB::raw("DATE_ADD(e.vessel_sail, INTERVAL COALESCE(mr_buyer.ageing,buyer.ageing) DAY) as exp_vsl_sail_date"),
                 'e.bank_sub_date as bsd',
                'ba.rdt','ba.rdt as expected_dt',
-               'ba.rim_value as ram','po.po_no','epo.unit_price as upx',
+               'ba.rim_value as ram','ba.rim_value as value','po.po_no','epo.unit_price as upx',
                 'epo.inv_qty as qty','epo.value as po_value','o.order_code as mbm_order','po.po_no as br4','po.po_no as febric_code',
                 DB::raw("(CASE WHEN COALESCE(mr_buyer.b_shortname,buyer.b_shortname) = 'LEVIS' AND (des.cnt_name = 'Turkey'
                 OR des.cnt_name = 'India'

@@ -1816,45 +1816,6 @@ class ProformaInvoiceController extends Controller
 
         $order_ids = $order_codes->keys();
 
-        $sales_contract_no = "";
-        $file_no = "";
-
-        $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
-            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
-            ->orderBy('a.amend_no', 'desc')
-            ->get();
-        $sales_contact_amend = collect($sales_contact_amend)
-            ->groupBy('cm_sales_contract_id', true)
-            ->map(function ($q) {
-                return $q->pluck('id')->first();
-            });
-
-        $file_info = DB::table("cm_file")
-            ->get()
-            ->pluck("file_no", "id");
-
-        if (count($order_ids) > 0) {
-
-            $sales_contact_info = DB::table('cm_sales_contract_order as a')
-                ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
-                ->select('a.mr_order_entry_order_id', 'c.lc_contract_no', 'c.file_no_id')
-                ->whereIn('a.cm_sales_contract_amend_id', $sales_contact_amend)
-                ->get();
-            $sales_contract = collect($sales_contact_info)
-                ->groupBy('mr_order_entry_order_id', true)
-                ->map(function ($q) use ($file_info) {
-                    $p = $q->first();
-                    $p->file_no = isset($file_info[$p->file_no_id]) ? $file_info[$p->file_no_id] : '';
-                    return $p;
-                });
-
-            if (!$sales_contract->isEmpty()) {
-                $order_id = $order_ids[0] ?? "";
-                $sales_contract_no = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
-                $file_id = collect($sales_contract)->first()->file_no_id;
-                $file_no = isset($sales_contract[$order_id]->file_no) ? $sales_contract[$order_id]->file_no : '';
-            }
-        }
 
         $booking_id = collect($piDetails)
             ->pluck("booking_id")
@@ -2166,10 +2127,8 @@ class ProformaInvoiceController extends Controller
                 "garment_exfactory_date",
                 "season",
                 "stl_no",
-                "sales_contract_no",
                 "booking_no",
                 "greige_order_qty",
-                "file_no",
                 'block_pi_info'
             )
         )->render();
@@ -2307,6 +2266,7 @@ class ProformaInvoiceController extends Controller
         $pIMaster = DB::table("cm_pi_master as a")
             ->select([
                 "a.*",
+                DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
                 "b.sup_id",
                 "b.sup_name",
                 "mscpi.scp_details",
@@ -2315,6 +2275,8 @@ class ProformaInvoiceController extends Controller
                 "d.hr_unit_address",
                 "d.hr_unit_telephone",
                 "d.hr_unit_logo",
+                "f.lc_contract_no",
+                "g.file_no",
             ])
             ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
             ->leftJoin(
@@ -2324,6 +2286,8 @@ class ProformaInvoiceController extends Controller
             )
             ->leftJoin("mr_buyer as c", "a.mr_buyer_b_id", "c.b_id")
             ->leftJoin("hr_unit as d", "a.unit_id", "d.hr_unit_id")
+            ->leftJoin("cm_sales_contract as f", "a.contract_id", "f.id")
+            ->leftJoin("cm_file as g", "f.file_no_id", "g.id")
             ->where("a.id", $pi_id)
             ->get();
         // dd($pIMaster);

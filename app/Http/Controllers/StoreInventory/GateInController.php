@@ -779,7 +779,7 @@ class GateInController extends Controller
     {
         $acc_code = (int) (substr(number_format(time() * rand(), 0, '', ''), 0, 3) . date('ymd')) + (int) $id;
         if (DB::table('mbm_store_inventory.st_accessories_inspection')->where('acc_code', $acc_code)->exists()) {
-            $this->acc_code($id);
+            $acc_code = $this->acc_code($id);
         }
         return $acc_code;
     }

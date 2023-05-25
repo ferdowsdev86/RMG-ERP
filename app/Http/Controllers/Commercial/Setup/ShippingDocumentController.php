@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Commercial\Setup;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\ExportMaster;
 use Illuminate\Http\Request;
 use App\Models\Merch\Country;
 use App\Models\Commercial\Setup\ShippingDocument;
@@ -33,7 +34,7 @@ class ShippingDocumentController extends Controller
 
     public function list(Request $request)
     {
-        $query = ShippingDocument::with('country')->where('updated_status','=', 1);
+        $query = ShippingDocument::with('country')->where('updated_status',1);
         return $this->commService->sortPaginate($query, $request);
     }
 
@@ -72,8 +73,8 @@ class ShippingDocumentController extends Controller
         DB::beginTransaction();
         try {
             $getId = array();
-            
-            foreach($request->document as $x => $val) 
+
+            foreach($request->document as $x => $val)
             {
                 if(DB::table('mbmcomm.cm_shipping_documents')->where([['country_id',$request->country_id],['documents_address',$val['documents_address']]])->whereNull('deleted_at')->exists())
                 {
@@ -83,7 +84,7 @@ class ShippingDocumentController extends Controller
                     $validator = Validator::make($val,[
                         "documents_address" => 'required'
                     ]);
-            
+
                     if ($validator->fails()) {
                         foreach ($validator->errors()->all() as $message) {
                             $data["message"][] = $message;
@@ -151,7 +152,7 @@ class ShippingDocumentController extends Controller
         $validator = Validator::make($request->all(), [
             "country_id" => "required",
             "documents_address" => "required",
-          
+
         ]);
 
         if ($validator->fails()) {
@@ -161,25 +162,25 @@ class ShippingDocumentController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_shipping_documents')->where([['country_id',$request->country_id],['documents_address',$request->documents_address],['id','<>',$id],['deleted_at',null]])->exists())
+            if(DB::table('mbmcomm.cm_shipping_documents')->where([['country_id',$request->country_id],['updated_status',1],['documents_address',$request->documents_address],['id','<>',$id],['deleted_at',null]])->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
             }
         }
 
-      
+
         DB::beginTransaction();
         try {
 
             $shippingDocument = ShippingDocument::find($id);
-            $shippingDocument->update(collect($request->all())->except(['id','index'])->merge([
+            $shippingDocument->update(collect($request->all())->except(['id','index','flag'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            
+
             $data["value"] = ShippingDocument::with('country')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
@@ -237,43 +238,38 @@ class ShippingDocumentController extends Controller
     public function updateCheck(Request $request)
     {
         $data["type"] = "error";
+        DB::beginTransaction();
         try {
-           
-    
-       if(!(DB::table('mbmcomm.cm_shipping_documents')->where('documents_address', 'LIKE', '%'.$request->documents_address.'%')->exists()))
-       {
-     
-        //create
-        $shippingDocument = new ShippingDocument();
-        $shippingDocument->country_id = $request->country_id;
-        $shippingDocument->documents_address = $request->documents_address;
-        $shippingDocument->updated_status = 1;
-        $shippingDocument->created_by = auth()->user()->id;
-        $shippingDocument->created_at = date('Y-m-d H:i:s');
-        $shippingDocument->save();
-        
-       //update
-        $shippingDocumentUpdated = ShippingDocument::find($request->id);
-        $shippingDocumentUpdated->updated_status = 0;
-        $shippingDocumentUpdated->updated_by = auth()->user()->id;
-        $shippingDocumentUpdated->updated_at = date('Y-m-d H:i:s');
-        $shippingDocumentUpdated->save();
+            //create
+            $shippingDocument = new ShippingDocument();
+            $shippingDocument->country_id = $request->country_id;
+            $shippingDocument->documents_address = $request->documents_address;
+            $shippingDocument->updated_status = 1;
+            $shippingDocument->created_by = auth()->user()->id;
+            $shippingDocument->created_at = date('Y-m-d H:i:s');
+            $shippingDocument->save();
 
+            //update
+            $shippingDocumentUpdated = ShippingDocument::find($request->id);
+            $shippingDocumentUpdated->updated_status = 0;
+            $shippingDocumentUpdated->updated_by = auth()->user()->id;
+            $shippingDocumentUpdated->updated_at = date('Y-m-d H:i:s');
+            $shippingDocumentUpdated->save();
 
-        $data["message"] = "Successfully Updated";
-
-
-       
-       }
-     
+            if($request->flag == 1)
+            {
+                DB::table('mbmcomm.export_master')
+                ->where('cm_shipping_documents_id',$request->id)
+                ->update(['cm_shipping_documents_id'=>$shippingDocument->id]);
+            }
+            $data["message"] = "Successfully Updated";
             $data["type"] = "success";
-         
-            return response($data);
+            DB::commit();
         } catch (\Exception $e) {
-            $file["message"] = $e->getMessage();
-            return response($data);
+            DB::rollback();
+            $data["message"] = $e->getMessage();
         }
-   
+        return response($data);
     }
 
 

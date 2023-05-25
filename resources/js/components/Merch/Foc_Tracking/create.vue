@@ -50,7 +50,7 @@
                                             <div class="form-group has-float-label">
                                                 <input type="text" v-model="inputField.courier_no" class="form-control"
                                                     id="courier_no" placeholder="Courier No" />
-                                                <label for="courier_no">Courier No:</label>
+                                                <label for="courier_no">Courier No/BL/AWB:</label>
                                             </div>
                                         </div>
                                         <div class="col-3">

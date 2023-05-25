@@ -1888,4 +1888,25 @@ class PIController extends Controller
     {
         return $this->bookingPiService->piInfoById($id);
     }
+
+    public function commonPiRevise(Request $request)
+    {
+        $res = json_decode($request->res);
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($res->pi)->all(), [
+            'pi_no' => 'required | unique:cm_pi_master,pi_no',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required',
+            'contract_id' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        return $this->bookingPiService->piReviseCommonStoreProcess($request);
+    }
 }

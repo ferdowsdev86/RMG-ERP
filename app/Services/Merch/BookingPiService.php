@@ -3,9 +3,10 @@
 namespace App\Services\Merch;
 
 use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\MrBooking;
 use App\Models\Merch\CmPiSizeDetail;
 use App\Models\Merch\CmPiZipperDetail;
+use App\Models\Merch\MrBooking;
+use App\Models\Merch\MrStyleColor;
 use App\Models\Merch\MrSupplierShade;
 use App\Repository\Merch\BookingPiRepository;
 use DB, Validator;
@@ -1942,6 +1943,8 @@ class BookingPiService
             $getPi->pi_no = $getPi->pi_no.'-REVISE';
             $getPi->buyer_name = $buyer[$getPi->mr_buyer_b_id]->b_name??'';
             $getPi->supplier_name = $supplier[$getPi->mr_supplier_sup_id]->sup_name??'';
+            $getPi->ref_pi_id = $getPi->id;
+            $getPi->ref_pi_value = $getPi->total_pi_value;
             $data['pi'] = $getPi;
             $data['pi_details'] = $this->piDetailsByPiId($id);
             $data['sales_contract'] = DB::table('cm_sales_contract')->select('id', 'lc_contract_no')->where('mr_buyer_b_id', $getPi->mr_buyer_b_id)->get();
@@ -1988,14 +1991,598 @@ class BookingPiService
             }
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
-        })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id');
+        })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id')->toArray();
+        return $this->itemCategoryWiseSummary($itemDetail);
+    }
+
+    public function itemCategoryWiseSummary($itemDetail)
+    {
         $itemsDe['others'] = collect($itemDetail)->whereNotIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord', 'Thread', 'D-CORE']);
         $itemsDe['total_others'] = count($itemsDe['others']);
         $itemsDe['thread'] = collect($itemDetail)->whereIn('item_name', ['Thread', 'D-CORE']);
         $itemsDe['total_thread'] = count($itemsDe['thread']);
         $itemsDe['zipper'] = collect($itemDetail)->whereIn('item_name', ['Zipper', 'Hidden Zipper', 'Drawcord']);
         $itemsDe['total_zipper'] = count($itemsDe['zipper']);
-        $itemsDe['items_key'] = array_keys($itemDetail->toArray());
+        $itemsDe['items_key'] = collect($itemDetail)->keys();
         return $itemsDe;
     }
+
+    public function itemsBookOperation($request)
+    {
+        try {
+            $itemDetails = json_decode(json_encode($request->items), FALSE);
+            if(isset($request->old_exists_key)){
+                $itemDetails = collect($itemDetails)->whereNotIn('id', $request->old_exists_key);
+            }
+            $itemDetails = collect($itemDetails)->sortBy('category_name');
+            $getDetails = $this->makeItemPiInfo($itemDetails, $request);
+            $res['new_item_keys'] = count($getDetails) > 0?array_keys($getDetails):[];
+            $res['value'] = $getDetails;
+            $res['type'] = 'success';
+            return $res;
+        } catch (\Exception $e) {
+            $res['type'] = 'error';
+            $res['message'] = $e->getMessage();
+            return $res;
+        }
+    }
+
+    public function getPOInfoData($getOrderIds)
+    {
+        $countries = country_by_id();
+
+        $purchaseOrder = DB::table('mr_purchase_order')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
+                ->whereIn('mr_order_entry_order_id', $getOrderIds)
+                ->get();
+        $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique();
+        $getColor = material_color_by_id();
+        $purchaseOrder = collect($purchaseOrder)->groupBy('mr_order_entry_order_id', true)->map(function ($q) use ($countries, $getColor) {
+            collect($q)->map(function ($r) use ($countries, $getColor) {
+                $r->po_delivery_country_name = $countries[$r->po_delivery_country]->cnt_name ?? null;
+                $r->color_name = $getColor[$r->clr_id]->clr_name??'';
+                $r->pc_nine = $r->color_name;
+                $r->additional_color = $getColor[$r->clr_id]->clr_addt_name ?? '';
+                $r->shade_id = '';
+                $r->brand = '';
+                return $r;
+            });
+            return $q;
+        });
+        $poSizes = DB::table('mr_po_size_qty')
+            ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+            ->whereIn('po_id', $getPoIds)
+            ->get();
+        return [
+            'purchase_orders' => $purchaseOrder,
+            'po_sizes' => $poSizes,
+        ];
+    }
+
+    public function getShadeInfoData($booking_supplier_id)
+    {
+        $color_shades = DB::table('thread_tex_consumption_master as bd')
+            ->select('bd.clr_id', 'bd.shade_id', 'bd.type', 'bd.remarks', 'ss.shade_name')
+            ->leftJoin('mr_supplier_shades as ss', 'bd.shade_id', 'ss.id')
+            ->where('ss.supplier_id', $booking_supplier_id)
+            ->orderBy('bd.id', 'asc')->get();
+
+        $color_shades_texes = DB::table('thread_tex_consumption_child as bd')
+            ->select('m.clr_id', 'm.shade_id', 'bd.tex_id', 'bd.consumption as unit_consumption', 'bd.brand_id as brand', 'm.type', 'm.remarks')
+            ->leftJoin('thread_tex_consumption_master as m', 'bd.t_t_c_master_id', 'm.id')
+            ->leftJoin('mr_supplier_shades as ss', 'm.shade_id', 'ss.id')
+            ->where('ss.supplier_id', $booking_supplier_id)
+            ->get();
+
+        $common_shades_library = collect([]);
+        $additional_shades_library = collect([]);
+        if (!$color_shades->isEmpty()) {
+            $common_shades_library = collect($color_shades)->where('type', 1)->groupBy('clr_id')->map(function ($q) {
+                return collect($q)->map(function ($sd) {
+                    $sd->shade_text = $sd->shade_id . '_' . str_replace(' ', '_', $sd->remarks);
+                    return $sd;
+                })->groupBy('shade_text')->map(function ($sd) {
+                    $shade = (object)[];
+                    $shade->shade_id = collect($sd)->first()->shade_id;
+                    $shade->shade_name = collect($sd)->first()->shade_name;
+                    $shade->remarks = collect($sd)->first()->remarks;
+                    return $shade;
+                })->values();
+                // return collect($q)->pluck('shade_id')->unique();
+            });
+
+            $additional_shades_library = collect($color_shades)->where('type', 2)->groupBy('clr_id')->map(function ($q) {
+                return collect($q)->map(function ($sd) {
+                    $sd->shade_text = $sd->shade_id . '_' . str_replace(' ', '_', $sd->remarks);
+                    return $sd;
+                })->groupBy('shade_text')->map(function ($sd) {
+                    $shade = (object)[];
+                    $shade->shade_id = collect($sd)->first()->shade_id;
+                    $shade->shade_name = collect($sd)->first()->shade_name;
+                    $shade->remarks = collect($sd)->first()->remarks;
+                    return $shade;
+                })->values();
+            });
+        }
+
+        return [
+            'color_shades' => $color_shades,
+            'color_shades_texes' => $color_shades_texes,
+            'common_shades_library' => $common_shades_library,
+            'additional_shades_library' => $additional_shades_library,
+        ];
+    }
+
+    public function makeItemPiInfo($itemDetails, $request)
+    {
+        $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
+        $ordIds = collect($itemDetails)->pluck('order_id')->unique();
+        $stlIds = collect($itemDetails)->pluck('mr_style_stl_id')->unique();
+        // PO info
+        $getPoData = $this->getPOInfoData($ordIds);
+        // shade info
+        $getShadeInfo = [];
+        if(in_array('Thread', $getItemNames) || in_array('D-CORE', $getItemNames)){
+            $getShadeInfo = $this->getShadeInfoData($request->booking_supplier_id);
+        }
+        $styleColor = MrStyleColor::getStlClrInfo($stlIds);
+        $byrItems = DB::table('mr_buyer_items')->select('item_id', 'qty_seg')->whereNotNull('qty_seg')->where('buyer_id', $request->buyer_id)->get()->keyBy('item_id');
+        $libraries = merchLibraries(['material_color', 'article', 'size', 'size_measurement', 'uom']);
+        $buyer_id = $request->buyer_id;
+        // make item wise depends data
+        $getDetails = collect($itemDetails)->map(function($q)use($libraries, $byrItems, $getPoData, $styleColor, $buyer_id){
+            if ($q->uom == 'Gross') {
+                $q->precost_unit_price = number_format((float)$q->precost_unit_price * 144, 4, '.', '');
+                $q->precost_req_qty = number_format((float)$q->precost_req_qty / 144, 4, '.', '');
+            } else if ($q->uom == 'Yard' && $buyer_id == '68') {
+                $q->precost_req_qty = floor($q->precost_req_qty);
+            }
+            $q->buyer_id = $buyer_id;
+            $q->art_id = $q->mr_article_id;
+            $q->mr_cat_item_mcat_id = $q->mr_material_category_mcat_id;
+            $q->description = $q->item_description;
+            $q->hs_code = null;
+            $q->uom_name = $q->uom;
+            $q->uom = collect($libraries['uom'])->where('measurement_name', $q->uom)->pluck('id')->first();
+            $q->mr_order_bom_costing_booking_id = $q->id;
+            $q->req_qty = $q->precost_req_qty;
+            $q->booking_qty = $q->precost_req_qty;
+            $q->additional_item = '';
+            $q->unit_consumption = number_format((float)($q->consumption + $q->extra_qty), 4, '.', '');
+            $q->bk_consumption = $q->unit_consumption;
+            $q->bk_unit_price = $q->precost_unit_price;
+            $q->pi_unit_price = $q->precost_unit_price;
+            $q->bk_value = $q->precost_value;
+            $q->pi_value = $q->precost_value;
+            $q->buyer_items = $byrItems[$q->mr_cat_item_id]??[];
+            $q->increase_status = isset($byrItems[$q->mr_cat_item_id]) ? 1 : 0;
+            $stl_id = $q->mr_style_stl_id;
+            unset($q->id, $q->mr_style_stl_id, $q->mr_article_id, $q->extra_percent, $q->precost_fob, $q->precost_lc, $precost_freight, $q->precost_req_qty, $precost_unit_price, $precost_value, $q->po_no, $q->sl, $q->stl_bom_id, $q->pertotal, $q->garment_size, $q->booking_status, $q->greige_booking_status, $q->booking_ref_id, $q->order_delivery_date, $q->order_type, $q->sales_contract_id, $q->order_type_data, $q->stl_no, $q->stl_product_name, $q->lc_contract_no, $q->extra_qty, $q->total_price, $q->mr_material_category_mcat_id);
+            $q->po_size_details = [];
+            if(in_array($q->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord', 'Thread', 'D-CORE'])){
+                // not complete 
+                return [];
+            }else{
+                if($q->depends_on > 0){
+                    $getPo = $getPoData['purchase_orders'][$q->order_id] ?? [];
+                    $q->po_status = 'yes';
+                    if(count($getPo) == 0){
+                        $q->po_status = 'no';
+                        $getPo = isset($styleColor[$stl_id])?$this->makePoColor($styleColor[$stl_id], $libraries['material_color'], $q->order_id):[];
+                    }
+                    if(count($getPo) > 0){
+                        $q->po_size_details = $this->makePoWiseItems($q, $getPo, $getPoData['po_sizes'], $libraries);
+                    }
+                }
+            }
+            return $q;
+        })->keyBy('mr_order_bom_costing_booking_id')->toArray();
+
+        return $getDetails;
+    }
+
+    public function makePoWiseItems($q, $orderPo, $poSizes, $libraries)
+    {
+        $getSize = $libraries['size'];
+        $poSize = [];
+        $poSizeData = [];
+        $size_measurements = $libraries['size_measurement'];
+        if (in_array($q->depends_on, [2, 3, 5, 6])) {
+            $poId = array_column($orderPo->toArray(), 'po_id');
+            $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($q, $getSize) {
+                $pza->size_name = $q->depends_on == 6 ? explode('x', $getSize[$pza->mr_product_size_id]->mr_product_pallete_name)[0] : $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
+                return $pza;
+            });
+            if ($q->depends_on == 2 || $q->depends_on == 6) {
+                return $this->makePoSizeWiseItems($poSizeData, $q, $size_measurements);
+            }
+        }
+        if ($q->depends_on == '4') {
+            $orderPo = collect($orderPo)->groupBy('po_delivery_country_name', true);
+        } elseif ($q->depends_on == '5') {
+            $orderPo = collect($orderPo)->groupBy('po_id', true);
+        } else {
+            $orderPo = collect($orderPo)->groupBy('color_name', true);
+        }
+        // dd($q, $orderPo);
+        $data = collect($orderPo)->map(function($c_info)use($q, $poSizeData, $size_measurements){
+            $info = array_values($c_info->toArray())[0];
+            $po_ids = collect($c_info)->pluck('po_id');
+            // dd($info);
+            $cs = (object)[];
+            if ($q->depends_on == 3) {
+                $getPoSized = $poSizeData->whereIn('po_id', $po_ids);
+                return $this->makePoSizeWiseItems($getPoSized, $q, $size_measurements, $info);
+
+            } elseif ($q->depends_on == 5) {
+                $getPoSized = $poSizeData->whereIn('po_id', $po_ids);
+                return $this->makePoSizeIndviPo($getPoSized, $q, $size_measurements, $info);
+            }
+
+            $cs->garment_qty = collect($c_info)->sum('po_qty');
+            if ($q->uom_name == 'Gross') {
+                $cs->req_qty = number_format((float)($cs->garment_qty * $q->unit_consumption) / 144, 2, '.', '');
+            } else if ($q->uom == 'Yard' && $q->buyer_id == '68') {
+                $cs->req_qty = floor($cs->garment_qty * $q->unit_consumption);
+            } else {
+                $cs->req_qty = round($cs->garment_qty * $q->unit_consumption);
+            }
+            $q->precost_value = number_format((float)$cs->req_qty * $q->precost_unit_price, 2, '.', '');
+            $cs->bk_qty = $cs->req_qty;
+            $cs->bk_unit_consumption = $q->unit_consumption;
+            $cs->bk_unit_price = $q->precost_unit_price;
+            $cs->bk_value = $q->precost_value;
+            $cs->clr_id = $info->clr_id;
+            $cs->clr_name = $info->color_name;
+            $cs->country_id = $info->po_delivery_country;
+            $cs->country_name = $info->po_delivery_country_name;
+            $cs->pc_nine = $info->color_name;
+            $cs->pi_price = $q->precost_unit_price;
+            $cs->pi_qty = $cs->req_qty;
+            $cs->pi_unit_consumption = $q->unit_consumption;
+            $cs->pi_value = $q->precost_value;
+            $cs->po_id = $info->po_id;
+            return $cs;
+        });
+        return $data;
+    }
+
+    public function makePoColor($getPo, $getColor, $ordId)
+    {
+        return collect($getPo)->map(function ($op) use ($getColor, $ordId) {
+            $op->mr_order_entry_order_id = $ordId;
+            $op->po_id = null;
+            $op->po_qty = 0;
+            $op->remarks = null;
+            $op->color_name = $getColor[$op->clr_id]->clr_name??'';
+            $op->pc_nine = $op->color_name;
+            $op->additional_color = $getColor[$op->clr_id]->clr_addt_name ?? '';
+            $op->shade_id = '';
+            $op->brand = '';
+            $op->po_delivery_country = '';
+            $op->po_delivery_country_name = '';
+            return $op;
+        });
+        
+    }
+
+    public function makePoSizeWiseItems($poSizeData, $bd, $size_measurements, $c_info=null)
+    {
+        return collect($poSizeData)->groupBy('size_name', true)
+            ->map(function ($s_info, $k) use ($bd, $size_measurements, $c_info) {
+                $info = array_values($s_info->toArray())[0];
+                $ps = (object)[];
+                if($c_info != null){
+                    $ps->clr_id = $c_info->clr_id;
+                    $ps->clr_name = $c_info->color_name; 
+                }
+                $ps->size = $info->size_name;
+                $ps->size_name = $info->size_name;
+                $ps->size_id = $info->mr_product_size_id;
+                $ps->po_id = $info->po_id;
+                $ps->garment_qty = collect($s_info)->sum('qty');
+                $ps->req_qty = round($ps->garment_qty * $bd->unit_consumption);
+                if ($bd->uom_name == 'Gross') {
+                    $ps->req_qty = number_format((float)($bd->unit_consumption * $ps->garment_qty) / 144, 2, '.', '');
+                }
+                if ($bd->increase_status == 1) {
+                    $qtySeq = json_decode($bd->buyer_items->qty_seg);
+                    foreach ($qtySeq as $key => $value) {
+                        $toQty = $value->to_qty != null ? $value->to_qty : 100000;
+                        if (in_array((float)$ps->req_qty, range((float)$value->form_qty, (float)$toQty))) {
+                            $ps->unit_consumption = number_format((float)$bd->consumption, 4, '.', '');
+                            $ps->req_qty = round($ps->garment_qty * $ps->unit_consumption);
+                            $ps->req_qty = (float)$ps->req_qty + (float)$value->extra_qty;
+                            break;
+                        }
+                    }
+                }
+                $bd->precost_value = number_format((float)$ps->req_qty * $bd->precost_unit_price, 2, '.', '');
+                $ps->bk_qty = $ps->req_qty;
+                $ps->bk_unit_consumption = $bd->unit_consumption;
+                $ps->bk_unit_price = $bd->precost_unit_price;
+                $ps->bk_value = $bd->precost_value;
+                $ps->pi_price = $bd->precost_unit_price;
+                $ps->pi_qty = $ps->req_qty;
+                $ps->pi_unit_consumption = $bd->unit_consumption;
+                $ps->pi_value = $bd->precost_value;
+                return $ps;
+            })->sortBy('size_name')->values();
+        
+    }
+
+    public function makePoSizeIndviPo($poSizeData, $bd, $size_measurements, $c_info=null)
+    {
+        return collect($poSizeData)->map(function ($ps, $k) use ($bd, $size_measurements, $c_info) {
+            $ps->req_qty = round($ps->qty * $bd->unit_consumption);
+            if($c_info != null){
+                $ps->clr_id = $c_info->clr_id;
+                $ps->clr_name = $c_info->color_name; 
+            }
+            if ($b->uom == 'Gross') {
+                $ps->req_qty = number_format((float)($bd->unit_consumption * $ps->qty) / 144, 2, '.', '');
+            }
+            if ($bd->increase_status == 1) {
+                $qtySeq = json_decode($bd->buyer_items->qty_seg);
+                foreach ($qtySeq as $key => $value) {
+                    $toQty = $value->to_qty != null ? $value->to_qty : 100000;
+                    if (in_array((float)$ps->req_qty, range((float)$value->form_qty, (float)$toQty))) {
+                        $ps->unit_consumption = number_format((float)$bd->consumption, 4, '.', '');
+                        $ps->req_qty = round($ps->garment_qty * $ps->unit_consumption);
+                        $ps->req_qty = (float)$ps->req_qty + (float)$value->extra_qty;
+                        break;
+                    }
+                }
+            }
+            
+            $bd->precost_value = number_format((float)$ps->req_qty * $bd->precost_unit_price, 2, '.', '');
+            $ps->bk_qty = $ps->req_qty;
+            $ps->bk_unit_consumption = $bd->unit_consumption;
+            $ps->bk_unit_price = $bd->precost_unit_price;
+            $ps->bk_value = $bd->precost_value;
+            $ps->pi_price = $bd->precost_unit_price;
+            $ps->pi_qty = $ps->req_qty;
+            $ps->pi_unit_consumption = $bd->unit_consumption;
+            $ps->pi_value = $bd->precost_value;
+            return $ps;
+        })->sortBy('size_name')->values();
+
+    }
+
+    // store
+    public function piReviseCommonStoreProcess($request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $res = json_decode($request->res);
+            $pi = $res->pi;
+            $pi_details = $res->pi_details;
+            if(isset($pi->pi_no)){
+                $pi->pi_no = trim($pi->pi_no);
+            }
+            // dd($pi_details);
+            $randOrder = date('dh').rand(0, 1000);
+            $bookingInfo = [
+                'mr_booking_id' => $randOrder . $pi->mr_supplier_sup_id,
+                'mr_buyer_b_id' => $pi->mr_buyer_b_id,
+                'unit_id' => $pi->unit_id,
+                'mr_supplier_sup_id' => $pi->mr_supplier_sup_id,
+                'booking_supplier_id' => $pi->mr_supplier_sup_id,
+                'delivery_date' => $pi->pi_date,
+                'remarks' => $pi->remarks,
+                'total_booking_qty' => $res->qty,
+                'total_booking_value' => $res->value,
+                'created_by' => auth()->user()->id,
+                'status' => 1,
+                'ref_id' => $pi->booking_master_id
+            ];
+            $bookingId = $this->bookingPiRepository->storeBookingMaster($bookingInfo);
+            // pi
+            $pi_master = collect($pi)->only([
+                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
+            ])->merge([
+                "booking_master_id" => $bookingId,
+                'booking_sup_id' => $pi->mr_supplier_sup_id,
+                "pi_status" => "Active",
+                'created_by'=>auth()->user()->id])->all();
+            $bookingCode = $randOrder . $pi->mr_supplier_sup_id;
+            // process pi master
+            $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            /*if(isset($input->block_pi_id)){
+                DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
+                    'block_remaining_value' => $input->block_remaining_value
+                ]);
+            }*/
+            // file upload
+            if ($request->hasFile("files")) {
+                $filePath = $this->fileProcess($request->file('files'));
+                $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
+            }
+
+            foreach($pi_details as $details){
+                if($details->pi_qty > 0){
+                    $booking_status = $details->req_qty <= $details->pi_qty ? 1 : 2;
+                    $id = DB::table('mr_booking')
+                    ->insertGetId([
+                        'mr_booking_id' => $bookingCode,
+                        'mr_order_bom_costing_booking_id' => $details->mr_order_bom_costing_booking_id,
+                        'mr_cat_item_id' => $details->mr_cat_item_id,
+                        'mr_cat_item_mcat_id' => $details->mr_cat_item_mcat_id,
+                        'mr_material_color_id' => $details->clr_id,
+                        'size' => $details->size,
+                        'qty' => $details->garments_qty,
+                        'req_qty' => $details->req_qty,
+                        'booking_qty' => $details->booking_qty,
+                        'booking_value' => $details->bk_value,
+                        'booking_consumption' => $details->bk_consumption,
+                        'booking_unit_price' => $details->bk_unit_price,
+                        'mr_supplier_sup_id' => $details->mr_supplier_sup_id,
+                        'delivery_date' => $pi->pi_date,
+                        'order_id' => $details->order_id,
+                        'art_id' => $details->art_id,
+                        'created_by' => auth()->user()->id,
+                        'description' => $details->description,
+                        'depends_on'=>$details->depends_on,
+                        'booking_status' => $booking_status
+                    ]);
+                    $pi_details_id = DB::table('cm_pi_details')->insertGetId([
+                        'pi_id'=>$pi_master_id,
+                        'booking_id'=>$id,
+                        'hs_code'=>$details->hs_code,
+                        'order_id'=>$details->order_id,
+                        'mr_supplier_sup_id'=>$details->mr_supplier_sup_id,
+                        'mr_order_bom_costing_booking_id'=>$details->mr_order_bom_costing_booking_id,
+                        'mr_cat_item_mcat_id'=>$details->mr_cat_item_mcat_id,
+                        'mr_cat_item_id'=>$details->mr_cat_item_id,
+                        'depends_on'=>$details->depends_on,
+                        'clr_id'=> $details->clr_id,
+                        'art_id'=>$details->art_id,
+                        'size'=>$details->size,
+                        'consumption'=>$details->consumption,
+                        'bk_consumption'=>$details->bk_consumption,
+                        'uom'=>$details->uom,
+                        'req_qty'=>$details->req_qty,
+                        'booking_qty'=>$details->booking_qty,
+                        'delivery_date'=>$pi->pi_date,
+                        'pi_qty'=> $details->pi_qty,
+                        'pi_unit_price'=> $details->pi_unit_price,
+                        'bk_unit_price'=> $details->bk_unit_price,
+                        'bk_value'=> $details->bk_value,
+                        'pi_value'=> $details->pi_value,
+                        'garments_qty' => $details->garments_qty,
+                        'description' => $details->description
+                    ]);
+                    
+                    DB::table('mr_order_bom_costing_booking')->where('id',$details->mr_order_bom_costing_booking_id)->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingId]);
+                    
+                    if($details->depends_on == '1'){
+                        foreach ($details->po_size_details as $key => $po) {
+                            if($po->pi_qty > 0){
+                                $poids[] = $po->po_id;
+                                DB::table('mr_booking_details')
+                                ->insert([
+                                    'booking_id' => $id,
+                                    'po_id' => $po->po_id,
+                                    'crl_id' => $po->clr_id,
+                                    'unit_consumption' => $po->bk_unit_consumption,
+                                    'qty' => $po->bk_qty,
+                                    'garment_qty' => $po->garment_qty,
+                                    'price' => $po->bk_unit_price
+                                ]);
+
+                                DB::table('cm_pi_size_details')
+                                ->insert([
+                                    'cm_pi_master_id'=>$pi_master_id,
+                                    'cm_pi_details_id'=>$pi_details_id,
+                                    'garment_qty' => $po->garment_qty,
+                                    'po_id' => $po->po_id,
+                                    'clr_id' => $po->clr_id,
+                                    'bk_unit_consumption' => $po->bk_unit_consumption,
+                                    'pi_unit_consumption' => $po->pi_unit_consumption,
+                                    'bk_unit_price' =>  $po->bk_unit_price,
+                                    'pi_price' =>  $po->pi_price,
+                                    'bk_qty' => $po->bk_qty,
+                                    'pi_qty' => $po->pi_qty,
+                                    'bk_value' => number_format($po->bk_value,2,'.',''),
+                                    'pi_value' => number_format($po->pi_value,2,'.',''),
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                ]);
+                            }
+
+                        }
+                    }else if($details->depends_on == '2'){
+                        foreach ($details->po_size_details as $key => $po) {
+                            $poids[] = $po->po_id;
+                            DB::table('mr_booking_details')
+                                ->insert([
+                                    'booking_id' => $id,
+                                    'po_id' => $po->po_id,
+                                    'size_id' => $po->size_id,
+                                    'unit_consumption' => $po->bk_unit_consumption,
+                                    'qty' => $po->bk_qty,
+                                    'garment_qty' => $po->garment_qty,
+                                    'price' => $po->bk_unit_price
+                                ]);
+                                DB::table('cm_pi_size_details')
+                                ->insert([
+                                    'cm_pi_master_id'=>$pi_master_id,
+                                    'cm_pi_details_id'=>$pi_details_id,
+                                    'garment_qty' => $po->garment_qty,
+                                    'po_id' => $po->po_id,
+                                    'size_id' => $po->size_id,
+                                    'bk_unit_consumption' => $po->bk_unit_consumption,
+                                    'pi_unit_consumption' => $po->pi_unit_consumption,
+                                    'bk_unit_price' =>  $po->bk_unit_price,
+                                    'pi_price' =>  $po->pi_price,
+                                    'bk_qty' => $po->bk_qty,
+                                    'pi_qty' => $po->pi_qty,
+                                    'bk_value' => number_format($po->bk_value,2,'.',''),
+                                    'pi_value' => number_format($po->pi_value,2,'.',''),
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                ]);
+                        }
+                    }else if($details->depends_on == '3'){
+                        foreach ($details->po_size_details as $key => $po) {
+                            foreach ($po as $key => $value) {
+                                if(!empty($value->pi_qty))
+                                {
+                                    $poids[] = $value->po_id;
+                                    DB::table('mr_booking_details')
+                                    ->insert([
+                                        'booking_id' => $id,
+                                        'po_id' => $value->po_id,
+                                        'crl_id' => $value->clr_id,
+                                        'size_id' => $value->size_id,
+                                        'unit_consumption' => $value->bk_unit_consumption,
+                                        'qty' => $value->bk_qty,
+                                        'garment_qty' => $value->garment_qty,
+                                        'price' => $value->bk_unit_price
+                                    ]);
+                                    DB::table('cm_pi_size_details')
+                                    ->insert([
+                                        'cm_pi_master_id'=>$pi_master_id,
+                                        'cm_pi_details_id'=>$pi_details_id,
+                                        'garment_qty' => $value->garment_qty,
+                                        'po_id' => $value->po_id,
+                                        'clr_id' => $value->clr_id,
+                                        'size_id' => $value->size_id,
+                                        'bk_unit_consumption' => $value->bk_unit_consumption,
+                                        'pi_unit_consumption' => $value->pi_unit_consumption,
+                                        'bk_unit_price' =>  $value->bk_unit_price,
+                                        'pi_price' =>  $value->pi_price,
+                                        'bk_qty' => $value->bk_qty,
+                                        'pi_qty' => $value->pi_qty,
+                                        'bk_value' => number_format($value->bk_value,2,'.',''),
+                                        'pi_value' => number_format($value->pi_value,2,'.',''),
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                    ]);
+                                }
+                            }
+
+                        }
+                    }
+                }else{
+                    // 
+                }
+            }
+            
+            // purchase order lock
+            if(count(array_filter($poids)) > 0){
+                $poids = array_filter(array_unique($poids));
+                DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['po_status'=>1, 'lock_status'=>1]);
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'][] = 'Successfully Created';
+            $data['url'] = url("merch/proforma_invoice");
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'][] = $e->getMessage();
+            return response($data);
+        }
+    }
+    
 }

@@ -4,6 +4,7 @@ namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use DB;
 
 class MrStyleColor extends Model
 {
@@ -30,5 +31,15 @@ class MrStyleColor extends Model
         static::updating(function ($model) {
             $model->updated_by = auth()->user()->id;
         });
+    }
+
+    public static function getStlClrInfo($stlIds='')
+    {
+        $query = DB::table('mr_style_color')
+            ->select('stl_id', 'clr_id');
+        if($stlIds != ''){
+            $query->whereIn('stl_id', $stlIds);
+        }
+        return $query->get()->groupBy('stl_id', true);
     }
 }

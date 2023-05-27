@@ -64,6 +64,7 @@ class ProformaInvoiceController extends Controller
         $view_booking = auth()->user()->can("View Booking");
         $order_list = auth()->user()->can("Order List");
         $delete_pi = auth()->user()->can("Delete PI");
+        $cNbApproval = auth()->user()->can("PI C&B Notification");
         $userId = auth()->user()->id;
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
@@ -252,7 +253,8 @@ class ProformaInvoiceController extends Controller
                 $view_sales_contract,
                 $view_booking,
                 $order_list,
-                $delete_pi
+                $delete_pi,
+                $cNbApproval
 
             ) {
                 $action_buttons = "<center><div class=\"btn-group \">
@@ -312,7 +314,7 @@ class ProformaInvoiceController extends Controller
                         }
                     }
                 }
-                if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0'){
+                if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0' && $cNbApproval){
                     $action_buttons .= "<a onClick='cNnStage($data->id, $data->status, $data->block_status)' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"C&B Approval Pending\">
                                 <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
                             </a></div></div></center>";

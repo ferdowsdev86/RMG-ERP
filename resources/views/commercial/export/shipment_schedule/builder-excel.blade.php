@@ -48,6 +48,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">D8 With Pack and Hold</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Storage Location</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             
@@ -81,7 +82,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->vendor_code }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_fty_date }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '0' ? $item->ex_fty_date : '' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->color_name }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_no }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->country }}</td>
@@ -93,6 +94,7 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->b_id == 49 ? ($item->country_address ? explode(",",$item->country_address)[1] : '') : '' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>

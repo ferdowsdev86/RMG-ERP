@@ -123,7 +123,7 @@ class ShipmentScheduleController extends Controller
                 WHEN d.b_id = "68" THEN a.others 
                 ELSE "" 
                 END) as dc_code_plant'),
-                'a.po_ex_fty','a.carton_qty','a.carton_size',
+                'a.po_ex_fty','a.carton_qty','a.carton_size','a.priority_flag',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
@@ -201,10 +201,6 @@ class ShipmentScheduleController extends Controller
             ->orderByDesc('a.po_ex_fty')
             ->orderByDesc('a.po_id');
           
-           
-
-            
-
             $sales_contact_amend = DB::table('cm_sales_contract_amend as a')
             ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
             ->orderBy('a.amend_no', 'desc')
@@ -230,8 +226,6 @@ class ShipmentScheduleController extends Controller
                 return $p;
             });	
 
-      
- 
             // if($limit == -1 || $request->excel == 'download')
             // {
             $po_data = $po_data->get();

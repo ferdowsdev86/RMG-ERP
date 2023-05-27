@@ -1975,6 +1975,8 @@ class BookingPiService
         $getSize = size_by_id();*/
         // data
         $details = $this->bookingPiRepository->getPiDetailsByPiId($piId);
+        $ordId = collect($details)->pluck('order_id')->unique();
+        $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $ordId)->pluck('order_code', 'order_id');
         // check zipper exists
         $zipperItem = collect($details)->where('mr_cat_item_id', 26);        
         // $getItemIds = array_unique(array_column($accItems->toArray(), 'mr_cat_item_id'));
@@ -1982,8 +1984,9 @@ class BookingPiService
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item){
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
+            $q->order_code = $getOrder[$q->order_id];
             if($q->mr_cat_item_id == 26){
                 $q->po_size_details = $zipperDetailsGroup[$q->id]??[];
             }else{

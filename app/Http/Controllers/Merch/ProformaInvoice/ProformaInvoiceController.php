@@ -2,34 +2,35 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
-use App\User;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiBom;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Commercial\PiForwardDetails;
 use App\Models\Hr\Unit;
-use Barryvdh\DomPDF\Facade as PDF;
+use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\Brand;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\Style;
 use App\Models\Merch\MrFile;
-use App\Models\Merch\Season;
-use Illuminate\Http\Request;
-use App\Models\Merch\Supplier;
+use App\Models\Merch\MrOrderBooking;
+use App\Models\Merch\MrPiItemUnitPrice;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\PoBooking;
+use App\Models\Merch\PoBookingDetail;
 use App\Models\Merch\PoBookingPi;
 use App\Models\Merch\ProductType;
-use App\Models\Commercial\CmPiBom;
 use App\Models\Merch\PurchaseOrder;
-use App\Http\Controllers\Controller;
-use App\Models\Merch\MrOrderBooking;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\BomOtherCosting;
-use App\Models\Merch\PoBookingDetail;
-use App\Models\Merch\MrPiItemUnitPrice;
-use DB, ACL, DataTables, Form, stdClass, Str;
-use App\Models\Merch\OrderOperationNCost;
-use Illuminate\Support\Facades\Validator;
-use App\Models\Merch\OrderBomOtherCosting;
-use App\Models\Commercial\PiForwardDetails;
-use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\Season;
+use App\Models\Merch\Style;
+use App\Models\Merch\Supplier;
+use App\Notifications\Commercial\PiReturn;
 use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
+use Barryvdh\DomPDF\Facade as PDF;
+use DB, ACL, DataTables, Form, stdClass, Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 
 class ProformaInvoiceController extends Controller
@@ -63,12 +64,12 @@ class ProformaInvoiceController extends Controller
         $view_booking = auth()->user()->can("View Booking");
         $order_list = auth()->user()->can("Order List");
         $delete_pi = auth()->user()->can("Delete PI");
+        $cNbApproval = auth()->user()->can("PI C&B Notification");
         $userId = auth()->user()->id;
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id',
-                "sm.shipping_mode_name as ship_mode",
+            ->select(["a.id", "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
                 DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
@@ -203,11 +204,23 @@ class ProformaInvoiceController extends Controller
                     }
                 }
                 if ($data->status == '1') {
-                    return '<span class="label bg-success">Sent Commercial</span>';
+                    $btn = '<span class="label bg-success">Sent Commercial</span>';
+                    if($data->c_n_b_approval == '0'){
+                        $btn .= '<br><span class="label bg-warning text-black">C&B Pending</span>';
+                    }
+                    return $btn;
                 } elseif ($data->status == '2') {
-                    return '<span class="label bg-danger">Back Commercial</span>';
+                    if($data->c_n_b_approval == '2'){
+                        return '<span class="label bg-danger">Back C&B</span>';
+                    }else{
+                        return '<span class="label bg-danger">Back Commercial</span>';
+                    }
                 } elseif ($data->status == '3') {
-                    return '<span class="label bg-success">Sent Store</span>';
+                    $btn = '<span class="label bg-success">Sent Store</span>';
+                    if($data->c_n_b_approval == '0'){
+                        $btn .= '<br><span class="label bg-warning text-black">C&B Pending</span>';
+                    }
+                    return $btn;
                 } elseif ($data->status == '4') {
                     return '<span class="label bg-danger">Back Store</span>';
                 } else if ($data->status == '5') {
@@ -240,11 +253,11 @@ class ProformaInvoiceController extends Controller
                 $view_sales_contract,
                 $view_booking,
                 $order_list,
-                $delete_pi
+                $delete_pi,
+                $cNbApproval
 
             ) {
                 $action_buttons = "<center><div class=\"btn-group \">
-
 						<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
 						<i class=\"las la-cog icon-action action-icon-group\"></i>
 						</a>
@@ -286,10 +299,9 @@ class ProformaInvoiceController extends Controller
                 /*if ($order_id) {
                     $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 }*/
-
+                $sentFlag = 0;
                 if ($sc_id != "" && $send_to_commercial_or_store) {
                     if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
-                        $sentFlag = 0;
                         if($data->block_status == 1){
                             if($data->approval != 1){
                                 $sentFlag = 1;
@@ -301,6 +313,11 @@ class ProformaInvoiceController extends Controller
                             </a></div></div></center>";
                         }
                     }
+                }
+                if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0' && $cNbApproval){
+                    $action_buttons .= "<a onClick='cNnStage($data->id, $data->status, $data->block_status)' class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"C&B Approval Pending\">
+                                <center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
+                            </a></div></div></center>";
                 }
 
                 return $action_buttons;
@@ -317,7 +334,8 @@ class ProformaInvoiceController extends Controller
                 $order_list,
                 $delete_pi,
                 $userId,
-                $superAdmin
+                $superAdmin,
+                $cNbApproval
             ) {
                 $return = '';
                 // $order_id = $order_ids[$data->id] ?? [];
@@ -339,7 +357,7 @@ class ProformaInvoiceController extends Controller
                 }
                 $piEClass = "disabled-color";
                 $piEDisble = "disabled";
-                if ($data->status != 1) {
+                if (!in_array($data->status, [1,3])) {
                     $piEditFlag = 0;
                     if($data->block_status == 1){
                         if($data->approval != 2 || $data->status == 2){
@@ -365,11 +383,11 @@ class ProformaInvoiceController extends Controller
                         $piEDisble .
                         '><i class="fa fa-edit icon-action"></i> PI Edit</a>';
                 }
-                // if ($data->mr_supplier_sup_id == 736 && $data->status == 1) {
-                //     $urlPi = url("merch/pi-copy/$data->id");
+                if ($data->status == 1) {
+                    $urlPi = url("merch/pi-revise/$data->id");
                     
-                //     $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI Copy</a>';
-                // }
+                    $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI REVISE</a>';
+                }
                 if (
                     !empty($sc_id) && $view_sales_contract
                 ) {
@@ -398,6 +416,10 @@ class ProformaInvoiceController extends Controller
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 }
 
+                if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0' && $cNbApproval){
+                    $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="C&B Approval Pending" data-pi="' . $data->pi_no . '" onClick="cNnStage(' . $data->id . ','.$data->status . ','.$data->block_status.')" style="border-top:1px solid #ccc"><i class="fa fa-share-square-o icon-action"></i> C&B Process</a>';
+                }
+
                 return $return;
             })
             ->rawColumns(['pi_no', 'booking_no', 'action', 'supplier', 'btb_status', 'consignment_status', 'status', 'hidden_action', 'block_status'])
@@ -417,6 +439,7 @@ class ProformaInvoiceController extends Controller
             }
             $pi_master->update([
                 "status" => $send,
+                "c_n_b_approval" => 0,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),
             ]);
@@ -428,10 +451,11 @@ class ProformaInvoiceController extends Controller
                 }
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
                 $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_master->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
-                $users = User::permission("PI Created Notification")->get();
+                /*$users = User::permission("PI Created Notification")->get();
                 if ($send == "3") {
                     $users = User::permission("PI Receive Notification")->get();
-                }
+                }*/
+                $users = User::permission("PI C&B Notification")->get();
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
@@ -2495,6 +2519,64 @@ class ProformaInvoiceController extends Controller
 
         $data["uniqueBooking"] = $uniquePi;
         $data["orderQty"] = $orderQty;
+        return $data;
+    }
+
+    public function cNbApproval(Request $request)
+    {
+        $data['type'] = 'success';
+        DB::beginTransaction();
+        try {
+            $input = $request->only(['c_n_b_approval', 'c_n_b_comment']);
+            $pi = CmPiMaster::findOrFail($request->pi_id);
+            if($request->c_n_b_approval == '2'){
+                $input['status'] = 2;
+                DB::table('mbmcomm.return_history')->insert([
+                    'master_id' => $request->pi_id,
+                    'type' => 'pi',
+                    'comment' => 'C&B Return - '.$request->comment,
+                    'returned_by' => auth()->user()->id
+                ]);
+                // sent mail
+                $sent_by = $pi->sent_by ?? null;
+                if ($sent_by) {
+                    $return_to = User::where('id', $sent_by)->first();
+                    if ($return_to) {
+                      $notification_data = [];
+                      $notification_data['url'] = url('/merch/proforma_invoice/pi_report/' . $request->pi_id);
+                      $notification_data['title'] = 'PI#' . $pi->pi_no . ' return from C&B ' . auth()->user()->name . ' for this reason- ' . $request->comment;
+                      $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+            }else{
+                $respon["btn_link"] = url("commercial/import/pi/view/" . $pi->id . "?view_type=commercial_view");
+                if ($pi->status == "3") {
+                    $respon["btn_link"] = url("store_inventory/pi/view/" . $pi->id . "?view_type=store_view");
+                }
+                $respon["subject"] = "New Proforma Invoice No. $pi->pi_no";
+                $respon['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
+                $users = User::permission("PI Created Notification")->get();
+                if ($pi->status == "3") {
+                    $users = User::permission("PI Receive Notification")->get();
+                }
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        $user->notify(
+                            (new NotifyWithEmail($respon))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+            }
+            $pi->update($input);
+            DB::commit();
+            $data['message'] = 'Successfully Receive your comment';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
         return $data;
     }
 }

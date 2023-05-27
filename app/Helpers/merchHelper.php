@@ -253,6 +253,16 @@ if(!function_exists('size_by_id')){
 
     }
 }
+
+if(!function_exists('size_measurement_by_id')){
+    function size_measurement_by_id()
+    {
+       return  Cache::remember('size_measurement_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_size_measurements')->get()->keyBy('id')->toArray();
+        });
+
+    }
+}
 if(!function_exists('custom_date_format')){
     function custom_date_format($date){
         return $date != '' || $date != null ? date('F d, Y', strtotime($date)):'';
@@ -511,30 +521,6 @@ if(!function_exists('convert_number_to_words')){
     }
 }
 
-// if(!function_exists('typewise_approval_count')){
-//     function typewise_approval_count()
-//     {
-//         // return  Cache::remember('typewise_approval_count', Carbon::now()->addHour(12), function () {
-//             $benefits = HrAllGivenBenefits::with('process')->select('id', 'status', 'benefit_on')->where('status', 0)->get();
-//             $assessUnitData = collect($benefits)->map(function($q){
-//                 if(count($q->process) > 0){
-//                     foreach($q->process as $pp){
-//                         if(auth()->user()->canany([$pp->permission]) && $pp->status == 0){
-//                             return json_decode(json_encode((object) $q), FALSE);
-//                         }
-//                     }
-//                 }
-//                 return null;
-//             });
-//             $assessUnitData = array_filter($assessUnitData->toArray());
-//             return collect($assessUnitData)
-//                 ->groupBy('benefit_on', true)
-//                 ->map(function($q){
-//                     return $q->count();
-//                 });
-//         // });
-//     }
-// }
 if(!function_exists('style_picture')){
     function style_picture($style)
     {
@@ -598,6 +584,18 @@ if(!function_exists('ovs_heading')){
             'ovs-usa'=>'usa'
         ];
         return $set[$head]??$head;
+    }
+}
+
+if(!function_exists('merchLibraries')){
+    function merchLibraries($params)
+    {
+        $data = [];
+        foreach ($params as $key => $value) {
+            // $data[] = $value._by_id();
+            $data[$value] = call_user_func($value.'_by_id');
+        }
+        return $data;
     }
 }
 

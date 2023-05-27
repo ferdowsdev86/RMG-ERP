@@ -1967,6 +1967,7 @@ class BookingPiService
     {
         // setup
         $item = item_by_id();
+        $color = material_color_by_id();
         /*$supplier = supplier_by_id();
         
         $color = material_color_by_id();
@@ -1984,7 +1985,7 @@ class BookingPiService
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder){
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             $q->order_code = $getOrder[$q->order_id];
             if($q->mr_cat_item_id == 26){
@@ -1992,6 +1993,7 @@ class BookingPiService
             }else{
                 $q->po_size_details = $sizeDetailsGroup[$q->id]??[];
             }
+            $q->color_name = $color[$q->clr_id]->clr_name??'';
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
         })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id')->toArray();

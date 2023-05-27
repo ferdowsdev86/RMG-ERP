@@ -163,8 +163,6 @@
                                                         </div>
                                                     </div>
                                                 </div>
-
-
                                             </div>
                                         </div>
                                     </div>
@@ -403,6 +401,7 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <th class="capitalize cursor-pointer text-center">D8 With pack_hold</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                         <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
@@ -451,8 +450,22 @@
                                             <td class="text-center">{{ item.cm }}</td>
                                             <td class="text-center">{{item.unit_price_po }}</td>
                                             <td class="text-center">
-                                                <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value"    :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
+                                                <v-select v-model="item.comments" :options="comments" :class="errors[`po_data.${i}.comments`] ? 'is-invalid' : ''"  label="value" :reduce="comment=>comment.value" :id="'comment_'+i" style="width:200px;" :disabled="item.checked === '1' ? false : true"> </v-select>
                                             </td>
+                                            <td class="text-center">
+                                                <div class="form-inline">
+                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                        <input type="radio" :id="'priority_flag_no_'+i" class=" custom-control-input" v-model="item.priority_flag" value="0" checked :disabled="item.checked === '1' ? false : true"/>
+                                                        <label class="custom-control-label cursor-pointer" :for="'priority_flag_no_'+i"> No </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                        <input type="radio" :id="'priority_flag_yes_'+i" class=" custom-control-input" v-model="item.priority_flag" value="1" :disabled="item.checked === '1' ? false : true"/>
+                                                        <label class="custom-control-label cursor-pointer" :for="'priority_flag_yes_'+i"> Yes </label>
+                                                    </div>
+                                                </div>
+                                            </td>
+
                                             <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                             <td class="text-center">
                                                 <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
@@ -555,7 +568,7 @@ export default {
                 {'key':2,'value':'Price Not OK'},
                 {'key':3,'value':'PO Split'},
                 {'key':4,'value':'PO Actual Shipment'},
-                {'key':5,'value':'D8 with pack and hold'},
+                // {'key':5,'value':'D8 with pack and hold'},
                 {'key':6,'value':'Carton Info Not OK'},
             ],
             exfactory_type: [

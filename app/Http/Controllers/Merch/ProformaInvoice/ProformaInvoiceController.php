@@ -211,7 +211,7 @@ class ProformaInvoiceController extends Controller
                     return $btn;
                 } elseif ($data->status == '2') {
                     if($data->c_n_b_approval == '2'){
-                        return '<span class="label bg-danger">Back C&B</span>';
+                        return '<span class="label bg-danger" data-toggle="tooltip" title="'.$data->c_n_b_comment.'">Back C&B</span>';
                     }else{
                         return '<span class="label bg-danger">Back Commercial</span>';
                     }
@@ -439,7 +439,7 @@ class ProformaInvoiceController extends Controller
             }
             $pi_master->update([
                 "status" => $send,
-                "c_n_b_approval" => 0,
+                "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),
             ]);
@@ -451,11 +451,11 @@ class ProformaInvoiceController extends Controller
                 }
                 $data["subject"] = "New Proforma Invoice No. $pi_master->pi_no";
                 $data['body'] = 'This is to inform you that a new Proforma Invoice No. <b>"' . $pi_master->pi_no . '"</b> has been sent by <b>' . auth()->user()->name . '</b>.';
-                /*$users = User::permission("PI Created Notification")->get();
+                $users = User::permission("PI Created Notification")->get();
                 if ($send == "3") {
                     $users = User::permission("PI Receive Notification")->get();
-                }*/
-                $users = User::permission("PI C&B Notification")->get();
+                }
+                // $users = User::permission("PI C&B Notification")->get();
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
                         $user->notify(
@@ -2534,7 +2534,7 @@ class ProformaInvoiceController extends Controller
                 DB::table('mbmcomm.return_history')->insert([
                     'master_id' => $request->pi_id,
                     'type' => 'pi',
-                    'comment' => 'C&B Return - '.$request->comment,
+                    'comment' => 'C&B Return - '.$request->c_n_b_comment,
                     'returned_by' => auth()->user()->id
                 ]);
                 // sent mail
@@ -2544,7 +2544,7 @@ class ProformaInvoiceController extends Controller
                     if ($return_to) {
                       $notification_data = [];
                       $notification_data['url'] = url('/merch/proforma_invoice/pi_report/' . $request->pi_id);
-                      $notification_data['title'] = 'PI#' . $pi->pi_no . ' return from C&B ' . auth()->user()->name . ' for this reason- ' . $request->comment;
+                      $notification_data['title'] = 'PI#' . $pi->pi_no . ' return from C&B ' . auth()->user()->name . ' for this reason- ' . $request->c_n_b_comment;
                       $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
                     }
                 }

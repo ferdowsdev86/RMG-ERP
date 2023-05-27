@@ -81639,10 +81639,9 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         'key': 4,
         'value': 'PO Actual Shipment'
-      }, {
-        'key': 5,
-        'value': 'D8 with pack and hold'
-      }, {
+      },
+      // {'key':5,'value':'D8 with pack and hold'},
+      {
         'key': 6,
         'value': 'Carton Info Not OK'
       }],
@@ -163283,6 +163282,8 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
+  }, [_vm._v("D8 With Pack and Hold")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
   }, [_vm._v("Vendor Code")]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Sent Date")]), _vm._v(" "), _c("th", {
@@ -163418,10 +163419,15 @@ var render = function render() {
         "background-color": "lightyellow"
       }]
     }, [_c("b", [_vm._v(_vm._s(item.comments))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      style: [item.priority_flag == "0" ? {} : {
+        "background-color": "green"
+      }]
+    }, [_c("b", [_vm._v(_vm._s(item.priority_flag == "1" ? "Yes" : "No"))])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.vendor_code))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.ex_fty_date))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(item.priority_flag == "1" ? "" : item.ex_fty_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.sent_date))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -308402,6 +308408,8 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
+  }, [_vm._v("D8 With pack_hold")]), _vm._v(" "), _c("th", {
+    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
@@ -308531,6 +308539,69 @@ var render = function render() {
         expression: "item.comments"
       }
     })], 1), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("div", {
+      staticClass: "form-inline"
+    }, [_c("div", {
+      staticClass: "custom-control custom-radio custom-control-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.priority_flag,
+        expression: "item.priority_flag"
+      }],
+      staticClass: "custom-control-input",
+      attrs: {
+        type: "radio",
+        id: "priority_flag_no_" + i,
+        value: "0",
+        checked: "",
+        disabled: item.checked === "1" ? false : true
+      },
+      domProps: {
+        checked: _vm._q(item.priority_flag, "0")
+      },
+      on: {
+        change: function change($event) {
+          return _vm.$set(item, "priority_flag", "0");
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label cursor-pointer",
+      attrs: {
+        "for": "priority_flag_no_" + i
+      }
+    }, [_vm._v(" No ")])]), _vm._v(" "), _c("div", {
+      staticClass: "custom-control custom-radio custom-control-inline"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.priority_flag,
+        expression: "item.priority_flag"
+      }],
+      staticClass: "custom-control-input",
+      attrs: {
+        type: "radio",
+        id: "priority_flag_yes_" + i,
+        value: "1",
+        disabled: item.checked === "1" ? false : true
+      },
+      domProps: {
+        checked: _vm._q(item.priority_flag, "1")
+      },
+      on: {
+        change: function change($event) {
+          return _vm.$set(item, "priority_flag", "1");
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      staticClass: "custom-control-label cursor-pointer",
+      attrs: {
+        "for": "priority_flag_yes_" + i
+      }
+    }, [_vm._v(" Yes ")])])])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("input", {
       directives: [{

@@ -512,11 +512,7 @@ class BOMController extends Controller
                 ->whereIn('mcat_id',[2,3])
                 ->all();
 
-                if ($request->export == 'excel') {
-                    $filename = 'Order-Bom';
-                    $filename .= '.xlsx';
-                    return Excel::download(new OrderBomExport($data), $filename);
-                }
+                
 
                 if($request->export=='costingexcel'){
 
@@ -536,6 +532,11 @@ class BOMController extends Controller
                     return $category;
     
                 });
+                if ($request->export == 'excel') {
+                    $filename = 'Order-Bom';
+                    $filename .= '.xlsx';
+                    return Excel::download(new OrderBomExport($data), $filename);
+                }
                 //dd($getColor);
                 return view('merch.order_bom.orderSingleView', $data);
             }

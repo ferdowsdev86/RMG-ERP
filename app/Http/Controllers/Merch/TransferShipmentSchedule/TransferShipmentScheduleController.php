@@ -110,6 +110,7 @@ class TransferShipmentScheduleController extends Controller
                     'a.inco_term as inco_term',
                     'a.rfid_requirement',
                     'a.comments',
+                    'a.priority_flag',
                     'a.created_by',
                     'a.buyer_contract',
                     'b.order_id',
@@ -263,7 +264,6 @@ class TransferShipmentScheduleController extends Controller
         DB::beginTransaction();
         try {
             $collection = collect($request->po_data)->where('checked','1');
-           
             $input = $request->search_data;
             if($input['date_type'] == 'week')
             {
@@ -289,6 +289,7 @@ class TransferShipmentScheduleController extends Controller
                             'carton_qty' => $value['carton_qty'],
                             'carton_size' => $value['carton_size'],
                             'comments' => $value['comments'],
+                            'priority_flag' => $value['priority_flag'],
                             'sent_date'       => date('Y-m-d'),
                             'sent_by'         => auth()->user()->id
                         ]);
@@ -426,6 +427,10 @@ class TransferShipmentScheduleController extends Controller
                'a.rfid_requirement',
                'b.order_id',
                'a.comments',
+               'a.request_status',
+               'a.sent_date',
+               'a.po_type',
+               'a.priority_flag',
                'a.buyer_contract',
                DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                DB::raw('(CASE 

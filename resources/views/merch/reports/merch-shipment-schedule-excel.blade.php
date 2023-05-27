@@ -56,7 +56,8 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Inco&nbsp;Term</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Tier&nbsp;Position</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
-                                                        <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">D8 With Pack and hold</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Vendor&nbsp;Code</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Ex-fty&nbsp;date<br>(7&nbsp;days&nbsp;earlier)</th>
 
@@ -99,8 +100,9 @@
                             <td style="border:1px solid #ccc !important;text-align:center;"></td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{$item->vendor_code }}</td>
-                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->ex_fty_date }}</td>
+                            <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'':$item->ex_fty_date }}</td>
 
                         </tr>
                         @endforeach

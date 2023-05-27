@@ -216,6 +216,7 @@ class DirectGateInController extends Controller
                 ->leftJoin('users as e', 'a.sent_by', 'e.id')
                 ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
                 ->whereIn('a.status', [3, 5])
+                ->where('a.c_n_b_approval', 1)
                 ->where('b.sup_id', $sup_id)
                 ->orderBy('a.id', 'DESC')
                 ->get();

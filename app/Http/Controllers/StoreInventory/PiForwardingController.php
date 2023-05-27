@@ -37,6 +37,7 @@ class PiForwardingController extends Controller
                     'b.sup_name as supplier'
                 ])
                 ->where('a.status', 3)
+                ->where('a.c_n_b_approval', 1)
                 ->orderBy('a.id', 'DESC')
                 ->get();
 

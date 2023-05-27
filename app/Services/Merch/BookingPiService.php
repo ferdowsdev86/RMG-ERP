@@ -1986,10 +1986,14 @@ class BookingPiService
             if($q->mr_cat_item_id == 26){
                 $q->po_size_details = $zipperDetailsGroup[$q->id]??[];
             }else{
-                $q->po_size_details = $sizeDetailsGroup[$q->id]??[];
+                $size_details = $sizeDetailsGroup[$q->id]??[];
+                $q->po_size_details = collect($size_details)->map(function($s)use($color){
+                    $s->clr_name = $color[$s->clr_id]->clr_name??'';
+                    return $s;
+                });
             }
             $q->color_name = $color[$q->clr_id]->clr_name??'';
-            $q->clr_name = $q->color_name;
+            // $q->clr_name = $q->color_name;
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
         })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id')->toArray();

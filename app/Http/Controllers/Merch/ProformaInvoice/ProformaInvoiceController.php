@@ -334,7 +334,8 @@ class ProformaInvoiceController extends Controller
                 $order_list,
                 $delete_pi,
                 $userId,
-                $superAdmin
+                $superAdmin,
+                $cNbApproval
             ) {
                 $return = '';
                 // $order_id = $order_ids[$data->id] ?? [];
@@ -413,6 +414,10 @@ class ProformaInvoiceController extends Controller
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" onClick="rollBackPI(' . $data->id . ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 } else {
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
+                }
+
+                if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0' && $cNbApproval){
+                    $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="C&B Approval Pending" data-pi="' . $data->pi_no . '" onClick="cNnStage(' . $data->id . ','.$data->status . ','.$data->block_status.')" style="border-top:1px solid #ccc"><i class="fa fa-share-square-o icon-action"></i> C&B Process</a>';
                 }
 
                 return $return;

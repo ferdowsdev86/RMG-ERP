@@ -1968,13 +1968,8 @@ class BookingPiService
         // setup
         $item = item_by_id();
         $color = material_color_by_id();
-        /*$supplier = supplier_by_id();
-        
-        $color = material_color_by_id();
-        $article = article_by_id();
-        $season = season_by_id();
-        $getSize = size_by_id();*/
-        // data
+        $size = size_by_id();
+        // data load
         $details = $this->bookingPiRepository->getPiDetailsByPiId($piId);
         $ordId = collect($details)->pluck('order_id')->unique();
         $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $ordId)->pluck('order_code', 'order_id');
@@ -1994,6 +1989,7 @@ class BookingPiService
                 $q->po_size_details = $sizeDetailsGroup[$q->id]??[];
             }
             $q->color_name = $color[$q->clr_id]->clr_name??'';
+            $q->clr_name = $q->color_name;
             unset($q->currency, $q->delivery_date, $q->pi_revision_price, $q->pi_revision_value, $q->ud_status);
             return $q;
         })->sortBy('mr_cat_item_id')->keyBy('mr_order_bom_costing_booking_id')->toArray();

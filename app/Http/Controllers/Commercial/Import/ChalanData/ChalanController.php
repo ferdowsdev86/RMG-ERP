@@ -2342,6 +2342,7 @@ class ChalanController extends Controller
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mbmcomm.setup_vessel_name AS i', 'a.vessel_id', 'i.id')
                 ->select(
                     'a.*',
                     'b.lc_number',
@@ -2356,7 +2357,8 @@ class ChalanController extends Controller
                     'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name'
+                    'h.ship_company_name',
+                    'i.vessel_name',
                 )
                 ->where('a.id', $id)
                 ->first();

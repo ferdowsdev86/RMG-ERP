@@ -8,7 +8,10 @@
                         data-placement="top" title="" data-original-title="Back to BTB List">
                         <i class="las la-chevron-right"></i>
                     </a>
-                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ invoice_no }} - {{ clr_name }}
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{ invoice_no }} - {{ clr_name }} - 
+                        <span style="font-size: 1.2em;" v-if="(typeof pi_list[0]) !== 'undefined'">
+                            {{ pi_list[0].art_name }}
+                        </span>
                     </h5>
                     <button type="button" class="close" @click="$emit('hideModal')" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -38,8 +41,8 @@
                     <div v-else class="w-100 table-responsive" style="height: calc(100vh - 150px); ">
                         <form>
                             <table class="table table-sm table-bordered table-hover table-sm roll_table" style="display: table;">
-                                <thead>
-                                    <tr class="sticky-top">
+                                <thead class="sticky-top">
+                                    <tr>
                                         <th scope="col" class="text-center bg-primary" style="width:20px;">
                                             Sl&nbsp;NO
                                         </th>
@@ -117,6 +120,80 @@
                                         </th>
                                         <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                             Remarks
+                                        </th>
+
+                                    </tr>
+                                    <tr>
+                                        <th scope="col" class="text-center bg-primary">
+                                            
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                            
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                           
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                          
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                          
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                           
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary">
+                                        </th>
+
+
+                                        <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            Style No
+                                        </th> -->
+
+                                        <th scope="col" class="text-center bg-primary">
+                                            
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <input type="text" :id="'common-before-wash-length'"
+                                                @input="common_before_wash_length_calc()" :name="'common-before-wash-length'"
+                                               
+                                                class="form-control text-center bg-white" v-model="common_before_wash_length"
+                                                style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <input type="text" :id="'common-before-wash-width'"
+                                                @input="common_before_wash_width_calc()" :name="'common-before-wash-width'"
+                                               
+                                                class="form-control text-center bg-white" v-model="common_before_wash_width"
+                                                style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                         </th>
 
                                     </tr>
@@ -393,7 +470,9 @@ export default {
                     column: 12,
                     input_name_prefix: 'remarks',
                 },
-            ]
+            ],
+            common_before_wash_length: null,
+            common_before_wash_width: null,
         };
     },
     props: ["item"],
@@ -407,6 +486,18 @@ export default {
     },
     computed: {},
     methods: {
+        common_before_wash_length_calc(){
+            Object.values(this.inspection_data).forEach(item =>{
+                item.before_wash_length = this.common_before_wash_length;
+                this.calculate_avg_length(item);
+            });
+        },
+        common_before_wash_width_calc(){
+            Object.values(this.inspection_data).forEach(item =>{
+                item.before_wash_width = this.common_before_wash_width;
+                this.calculate_avg_width(item);
+            });
+        },
         setStyle(row)
         {
            let order_data = this.order_list.filter(order => parseInt(order.order_id) === parseInt(row.order_id))[0];

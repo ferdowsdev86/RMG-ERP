@@ -167,8 +167,9 @@
                                     <td class="sticky_head text-center">Status</td>
                                     <td class="sticky_head text-center">Total Point</td>
                                     <td class="sticky_head text-center">Result</td>
-                                    <td class="sticky_head text-center">Ispection Date</td>
-                                    <td class="sticky_head text-center">Ispected By</td>
+                                    <td class="sticky_head text-center">Inspection Date</td>
+                                    <td class="sticky_head text-center">Inspected By</td>
+                                    <td class="sticky_head text-center">Barcode</td>
                                 </tr>
                             </thead>
                             <tbody>
@@ -176,7 +177,7 @@
                                     <tr><td colspan="14" class="text-center">No Records</td></tr>
                                 </template>
                                 <template v-if="tableData.length">
-                                    <tr v-for="(item,i) in tableData" :key="i">
+                                    <tr v-for="(item,i) in tableData" :key="i" :class="item.barcode_status == '1' ? 'bg-primary' : ''">
                                         <td class="text-center">{{ i+1 }}</td>
                                         <td class="text-center">{{ item.challan_no }}</td>
                                         <td class="text-center">{{ item.unit_name }}</td>
@@ -194,6 +195,9 @@
                                         <td class="text-center" :class="item.result_bg">{{ item.result }}</td>
                                         <td class="text-center">{{ item.inspection_date }}</td>
                                         <td class="text-center">{{ item.name }}</td>
+                                        <td class="text-center" @click="printSlip(item,item.acc_code)">
+                                            <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -696,15 +700,22 @@
             </div>
         </div>
         <!-- End :: View Modal -->
-
+        <slip_print
+            :data="slip_data"
+            v-if="printDialog"
+            class="slip_part"
+            style="display: none"
+        ></slip_print>
     </div>
 </template>
 <script>
 import Pagination from '../../Pagination.vue';
+import slip_print from "./SlipPrint.vue";
 export default {
     name: "OnePointFiveInspectionList",
     components:{
-      Pagination
+      Pagination,
+      slip_print,
     },
     data() {
         return {
@@ -736,6 +747,8 @@ export default {
             rolls:[],
             viewData:{},
             sample_plan_list:[],
+            printDialog: false,
+            slip_data: {},
         };
     },
     created() {
@@ -1029,7 +1042,26 @@ export default {
             });
             print.render(document.getElementById("printarea"));
         },
+        printSlip(item, acc_code) {
+            this.printDialog = false;
+            item.barcode_status = 1;
+            this.updateBarcodeStatus(item);
+            setTimeout(() => {
+                this.slip_data = acc_code;
+                this.printDialog = true;
+            }, 10);
+        },
+        async updateBarcodeStatus(item) {
+            await axios
+                .post(
+                    "/store_inventory/inspection/aql-one-point-five-inspection-barcode-status",
+                    item
+                )
+                .then(function (response) {
 
+                    console.log(response.data.message, response.data.type);
+                });
+        },
     },
 };
 </script>

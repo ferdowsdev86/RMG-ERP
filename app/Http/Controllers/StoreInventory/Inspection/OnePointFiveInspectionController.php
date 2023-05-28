@@ -63,7 +63,7 @@ class OnePointFiveInspectionController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('f.inspection_date',[$from_date,$to_date]);
             })
-            ->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
+            ->select('a.id','a.acc_code','a.checked_qty','a.total_one_pt_five', 'a.barcode_status','o.order_code','b.b_shortname','sp.sup_name','s.stl_no','t.tape_color','sh.shade_name',
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'Pass'  WHEN a.inspection_result = '2' THEN 'Fail' ELSE '' END AS inspection_result"),
             DB::raw("CASE WHEN a.inspection_result = '1' THEN 'bg-success'  WHEN a.inspection_result = '2' THEN 'bg-danger' ELSE '' END AS inspection_result_bg"),
             'g.challan_no',DB::raw('DATE_FORMAT(a.inspection_date,"%d-%b-%Y") AS inspection_date'),'h.hr_unit_short_name',
@@ -252,6 +252,23 @@ class OnePointFiveInspectionController extends Controller
         }
         return response()->json($data);
     }
+    public function barcode_update(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $inspected_data = AccessoriesInspectionSummary::findOrFail($request->id);
+            $inspected_data->barcode_status = 1;
+            $inspected_data->update();
 
+            $data['type'] = 'success';
+            $data['message'] = 'Barcode status has been updated successfully';
 
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
 }

@@ -2581,8 +2581,11 @@ class PoService
                 ->join('mbm_order as o', 'o.mbm_order', 'op.mbm_order')
                 // ->join('order_po_info as op', 'o.mbm_order', 'op.mbm_order')
                 ->whereNotNull('o.erp_id')
+                ->where('op.po_nbr', '300064125221')
                 ->get()
                 ->keyBy('po_order_code');
+            dd($getOraPo);
+            dd($getOraPo['2500012789-20220428-21H2LEV091']);
             // dd($getPurchase[0], $getOraPo['140982-1244-20220101-21S.H&M024']);
             $d = [];
             $ex = [];

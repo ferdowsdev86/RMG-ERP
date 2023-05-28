@@ -27,6 +27,14 @@
                                             <a class="btn btn-xs btn-info text-white" @click="edit(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-warning text-white" @click="view(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
                                         </template>
+                                        <template v-slot:item.type="{ item }">
+                                            <template v-if="item.type==1">
+                                               CIF
+                                            </template>
+                                            <template v-else>
+                                                CPT
+                                            </template>
+                                        </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -76,7 +84,12 @@
                                                         <label for="invoice_no">Invoice</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-3 pb-0"></div>
+                                                <div class="col-2 pb-0">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <v-select v-model="fields.type" :options="types" label="value" :reduce="types=>types.key" id="type"> </v-select>
+                                                        <label for="type">Type</label>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div class="row mt-0">
                                                 <div class="col-12">
@@ -167,6 +180,7 @@
                 modalTitle: "",
                 fields: {
                     invoices: [],
+                    type: "",
                 },
                 search: "",
                 headers: [
@@ -213,6 +227,14 @@
                         divider: true,
                     },
                     {
+                        text: "Type",
+                        value: "type",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Actions",
                         value: "actions",
                         //   width: "25%",
@@ -226,6 +248,10 @@
                 invoice_id: "",
                 invoices: [],
                 doc_headings: [],
+                types: [
+                    { key: 1, value: "CIF" },
+                    { key: 2, value: "CPT" },
+                ],
             };
         },
         props: ["attributes"],
@@ -292,6 +318,7 @@
             add() {
                 this.fields = {
                     invoices: [],
+                    type: "",
                 };
                 this.save_btn_loading = false;
                 this.modalType = "Add";
@@ -302,9 +329,12 @@
                 this.fields = {
                     id: data.id,
                     invoices: [],
+                    type: parseInt(data.type),
                 };
                 this.save_btn_loading = false;
                 this.fields.index = k;
+
+                parseInt;
 
                 try {
                     axios.get("/commercial/export/cif_cpt_certificate/edit/" + data.id).then((response) => {
@@ -319,8 +349,10 @@
             },
 
             update() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
+                } else if (this.fields.type === "") {
+                    $.notify("Please Select Type", "error");
                 } else {
                     this.save_btn_loading = true;
 
@@ -333,6 +365,7 @@
                                 this.filteredData[k].bank_name = response.data.value.bank_name;
                                 this.filteredData[k].code = response.data.value.code;
                                 this.filteredData[k].invoice_no = response.data.value.invoice_no;
+                                this.filteredData[k].type = response.data.value.type;
                             }
 
                             $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -344,11 +377,12 @@
             },
 
             save() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
+                } else if (this.fields.type === "") {
+                    $.notify("Please Select Type", "error");
                 } else {
                     this.save_btn_loading = true;
-
                     axios.post("/commercial/export/cif_cpt_certificate/store", this.fields).then((response) => {
                         this.save_btn_loading = false;
                         if (response.data.status === true) {

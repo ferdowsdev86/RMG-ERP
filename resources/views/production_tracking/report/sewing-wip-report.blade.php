@@ -75,7 +75,7 @@
                 @foreach($lineData->value as $key3 => $styleData) 
                 <tr>
                  @if($key3==0)
-                 <td style="border: 1px solid black; text-align: center; background-color: #ffff00;" rowspan="{{$lineData->row_count}}">{{$lineData->line_name}}</td>
+                 <td style="vertical-align: middle; border: 1px solid black; text-align: center; background-color: #ffff00;" rowspan="{{$lineData->row_count}}">{{$lineData->line_name}}</td>
                  @endif 
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->b_shortname??''}}</td>
                  <td style="vertical-align: middle; text-align: center; border: 1px solid black; text-align: center;">{{$styleData->stl_no??''}}</td>

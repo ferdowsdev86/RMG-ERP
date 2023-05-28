@@ -121,6 +121,18 @@ $(document).on('click','.po-qty-raw', function(){
     });
 });
 
+$(document).on('click','.po-priority-raw', function(){
+    $('#po-priority-details').modal('show');
+    var poId = $(this).data('po-id');
+    var poDelayCode = $(this).data('po-delaycode');
+    var poNo = $(this).data('po-no');
+    var poQty = $(this).data('po-qty');
+    $("#priority-po-no").html(poNo);
+    $("#priority-po-total-qty").html(poQty);
+    $("#po-priority-flag").val(poDelayCode).change();
+    $("#po-priority-id").val(poId);
+});
+
 function previewPO(){
     $(".right-modal-width").addClass('preview-small');
     $(".preview-small").removeClass('right-modal-width');

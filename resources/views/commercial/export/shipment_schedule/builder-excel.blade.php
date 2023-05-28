@@ -48,7 +48,7 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Unit&nbsp;Price</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Remarks</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">D8 With Pack and Hold</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold; background-color:yellow;">D8 With Pack and Hold</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Storage Location</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             
@@ -94,7 +94,11 @@
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->unit_price_po }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->comments}}</td>
+                            @if($item->priority_flag == '1')
+                            <td style="border:1px solid #ccc !important;text-align:center;background-color: green;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
+                            @else
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->priority_flag == '1'?'Yes':'No' }}</td>
+                            @endif
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->b_id == 49 ? ($item->country_address ? explode(",",$item->country_address)[1] : '') : '' }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
                             <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>

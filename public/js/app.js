@@ -81687,6 +81687,13 @@ __webpack_require__.r(__webpack_exports__);
         'key': 6,
         'value': 'Carton Info Not OK'
       }],
+      priority_flag: [{
+        'key': '0',
+        'value': 'Blank'
+      }, {
+        'key': '1',
+        'value': 'D8'
+      }],
       exfactory_type: [{
         'key': 1,
         'value': 'PO'
@@ -160422,7 +160429,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.unit_price_po))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                           " + _vm._s(item.comments) + "\n                                        ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center",
+      style: item.priority_flag == "1" ? "background-color:green" : ""
     }, [_vm._v("\n                                           " + _vm._s(item.priority_flag == "1" ? "Yes" : "No") + "\n                                        ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v("\n                                            " + _vm._s(item.carton_qty) + "\n                                            \n                                        ")]), _vm._v(" "), _c("td", {
@@ -308639,9 +308647,9 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Delay code")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("D8 With pack_hold")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -308751,6 +308759,29 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.unit_price_po))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("v-select", {
+      "class": _vm.errors["po_data.".concat(i, ".priority_flag")] ? "is-invalid" : "",
+      staticStyle: {
+        width: "120px"
+      },
+      attrs: {
+        options: _vm.priority_flag,
+        label: "value",
+        reduce: function reduce(pri) {
+          return pri.key;
+        },
+        id: "priority_flag_" + i,
+        disabled: item.checked === "1" ? false : true
+      },
+      model: {
+        value: item.priority_flag,
+        callback: function callback($$v) {
+          _vm.$set(item, "priority_flag", $$v);
+        },
+        expression: "item.priority_flag"
+      }
+    })], 1), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("v-select", {
       "class": _vm.errors["po_data.".concat(i, ".comments")] ? "is-invalid" : "",
       staticStyle: {
         width: "200px"
@@ -308772,69 +308803,6 @@ var render = function render() {
         expression: "item.comments"
       }
     })], 1), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
-    }, [_c("div", {
-      staticClass: "form-inline"
-    }, [_c("div", {
-      staticClass: "custom-control custom-radio custom-control-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.priority_flag,
-        expression: "item.priority_flag"
-      }],
-      staticClass: "custom-control-input",
-      attrs: {
-        type: "radio",
-        id: "priority_flag_no_" + i,
-        value: "0",
-        checked: "",
-        disabled: item.checked === "1" ? false : true
-      },
-      domProps: {
-        checked: _vm._q(item.priority_flag, "0")
-      },
-      on: {
-        change: function change($event) {
-          return _vm.$set(item, "priority_flag", "0");
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "custom-control-label cursor-pointer",
-      attrs: {
-        "for": "priority_flag_no_" + i
-      }
-    }, [_vm._v(" No ")])]), _vm._v(" "), _c("div", {
-      staticClass: "custom-control custom-radio custom-control-inline"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: item.priority_flag,
-        expression: "item.priority_flag"
-      }],
-      staticClass: "custom-control-input",
-      attrs: {
-        type: "radio",
-        id: "priority_flag_yes_" + i,
-        value: "1",
-        disabled: item.checked === "1" ? false : true
-      },
-      domProps: {
-        checked: _vm._q(item.priority_flag, "1")
-      },
-      on: {
-        change: function change($event) {
-          return _vm.$set(item, "priority_flag", "1");
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      staticClass: "custom-control-label cursor-pointer",
-      attrs: {
-        "for": "priority_flag_yes_" + i
-      }
-    }, [_vm._v(" Yes ")])])])]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("input", {
       directives: [{

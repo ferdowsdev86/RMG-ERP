@@ -621,19 +621,24 @@ class FabricInspectionController extends Controller
                 ->where([['gid.gate_in_id', $request->gate_in_id],['f.reference_clr_id', $request->reference_clr_id],
                 ['f.reference_clr_code', $request->reference_clr_code],['f.clr_name', $request->ref_clr_name]])
                 ->get();
-
-            $data['color'] = material_color_by_id();
+            $color = material_color_by_id();
+            $data['color'] = $color;
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('cm_pi_details as cpd','gid.cm_pi_details_id','cpd.id')
             ->leftJoin('cm_pi_master as cpm','cpd.pi_id','cpm.id')
             ->leftJoin('mr_order_entry as o','gid.order_id','o.order_id')
             ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
+            ->leftJoin('mr_article as art','gid.art_id', 'art.id')
             ->where('gid.gate_in_id', $request->gate_in_id)
-            ->select('gid.id','cpm.pi_no','gid.order_id','o.order_code','gid.stl_id','gst.stl_no',DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"))
+            ->select('gid.id','cpm.pi_no','gid.order_id','o.order_code','gid.stl_id','gst.stl_no',DB::raw("CONCAT(gst.stl_no,' | ',o.order_code) as style_order"), 'art.art_name')
             ->get();
 
             $data['order_list'] = collect($data['gate_id_details'])->unique('order_id');
-            $data['po_list'] = DB::table('mr_purchase_order')->whereIn('po_id',collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id','po_no')->get();
+            $data['po_list'] = DB::table('mr_purchase_order')->whereIn('po_id',collect($data['inspection_data'])->pluck('po_id')->unique()->all())->select('po_id','po_no', 'clr_id')->get();
+            collect($data['po_list'])->map(function ($q) use ($color) {
+                $q->po_no = $q->po_no . ' | ' . $color[$q->clr_id]->clr_name ?? null;
+                return $q;
+            });
             // $data['invoice_no'] = collect($data['inspection_data'])->first()->inv_no;
             // $data['clr_name'] = collect($data['inspection_data'])->first()->ref_clr_name;
 

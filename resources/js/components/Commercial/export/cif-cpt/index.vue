@@ -27,6 +27,14 @@
                                             <a class="btn btn-xs btn-info text-white" @click="edit(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                             <a class="btn btn-xs btn-warning text-white" @click="view(item)"><i class="ace-icon fa fa-file-text bigger-120"></i></a>
                                         </template>
+                                        <template v-slot:item.type="{ item }">
+                                            <template v-if="item.type==1">
+                                               CIF
+                                            </template>
+                                            <template v-else>
+                                                CPT
+                                            </template>
+                                        </template>
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -213,6 +221,14 @@
                     {
                         text: "Invoice No",
                         value: "invoice_no",
+                        align: "center",
+                        //   width: "20%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
+                        text: "Type",
+                        value: "type",
                         align: "center",
                         //   width: "20%",
                         filterable: true,

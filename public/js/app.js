@@ -20944,6 +20944,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Type",
+        value: "type",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         //   width: "25%",
@@ -139907,6 +139914,12 @@ var render = function render() {
         }, [_c("i", {
           staticClass: "ace-icon fa fa-file-text bigger-120"
         })])];
+      }
+    }, {
+      key: "item.type",
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
+        return [item.type == 1 ? [_vm._v("\n                                           CIF\n                                        ")] : [_vm._v("\n                                            CPT\n                                        ")]];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1), _vm._v(" "), _vm.dialog ? _c("div", {

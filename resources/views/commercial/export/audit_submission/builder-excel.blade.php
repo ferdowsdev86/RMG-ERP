@@ -10,10 +10,37 @@
     <div class="panel-body">
         <div id="report_section" class="report_section">
             <div class="top_summery_section">
-                <div class="page-header"></div>
+                <div class="page-header">
+                {{-- <table>
+
+                <tr class="text-center">
+                    <td colspan="15" style="text-align: center; font-weight: bold; border: 1px solid black;"><h3>{{$data[0]?$data[0]->b_shortname:''}} Freight Breakdown</h3></td>
+                </tr>
+                <tr class="text-center">
+                    <td colspan="15" style="text-align: center; font-weight: bold; border: 1px solid black;"><h3>Report Print Date & Time : </h3></td>
+                </tr>
+         
+                </table> --}}
+                
+                </div>
             </div>
             <div class="content_list_section">
                 <table class="table table-bordered table-hover table-head" style="width: 100%; border: 1px solid #ccc; margin-bottom: 0; font-size: 14px; text-align: left;" border="1" cellpadding="5">
+          <thead>
+           <tr class="text-center">
+                    <td colspan="14" style="text-align: center; font-weight: bold; border: 1px solid black; font-size: 18px;">{{$data[0]?$data[0]->b_shortname:''}} Freight Breakdown</td>
+            </tr>
+             <tr class="text-center">
+                    <td colspan="14" style=" font-weight: bold; border: 1px solid black; font-size: 8px;">Report Print Date And Time : {{date("l jS \of F Y h:i:s A")}} </td>
+            </tr>
+              <tr class="text-center">
+                    <td colspan="14" style=" font-weight: bold; border: 1px solid black; font-size: 8px;"></td>
+            </tr>
+          </thead>
+
+
+
+
                     <thead style="font-weight: bold; font-size: 14px; text-align: center;">
                         <tr>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">&nbsp;SL&nbsp;</th>
@@ -84,14 +111,14 @@
                         @endforeach
                         <tr>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;" colspan="3">Total</th>
-                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">${{number_format($total_invoice_value) }}</th>
+                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">$ {{number_format($total_invoice_value) }}</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;" colspan="2"></th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;">{{$total_qty_pcs }}</th>
-                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">Tk{{ number_format($total_freight_taka)}}</th>
+                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">Tk {{ number_format($total_freight_taka)}}</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;"></th>
-                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">${{ number_format($total_freight_usd)}}</th>
+                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">$ {{ number_format($total_freight_usd)}}</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;"></th>
-                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">S{{number_format($total_freight_rcv_usd)}}</th>
+                            <th style="border: 1px solid #ccc !important; text-align: right; font-weight: bold;">$ {{number_format($total_freight_rcv_usd)}}</th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;"></th>
                             <th style="border: 1px solid #ccc !important; text-align: center; font-weight: bold;"></th>
                         </tr>

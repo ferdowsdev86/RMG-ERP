@@ -55527,6 +55527,14 @@ __webpack_require__.r(__webpack_exports__);
                 _this3.fields.description = response.data.summary.item_description;
                 _this3.shades = response.data.shades;
                 _this3.thread_brands = response.data.thread_brands;
+                Object.values(response.data.summary.item).forEach(function (items, key) {
+                  Object.values(items.orderDetails).forEach(function (itemsDe, key1) {
+                    Object.values(itemsDe.orderPo).forEach(function (order, index) {
+                      response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
+                    });
+                  });
+                });
+                console.log(response.data.summary.item);
                 _this3.singleBom = response.data.summary.item;
               } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
                 _this3.editIndex = "";
@@ -63552,6 +63560,13 @@ __webpack_require__.r(__webpack_exports__);
                 _this3.fields.description = response.data.summary.item_description;
                 _this3.shades = response.data.shades;
                 _this3.thread_brands = response.data.thread_brands;
+                /*Object.values(response.data.summary.item).forEach((items,key) => {
+                    Object.values(items.orderDetails).forEach((itemsDe,key1) => {
+                        Object.values(itemsDe.orderPo).forEach((order,index) => {
+                            response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
+                        });
+                      });
+                });*/
                 _this3.singleBom = response.data.summary.item;
               } else if (response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper') {
                 _this3.editIndex = response.data.summary.item_key;

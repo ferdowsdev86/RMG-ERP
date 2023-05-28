@@ -95,10 +95,17 @@
                                                                     <td>{{s.puller_color}}</td>
                                                                     <td class="text-center">{{s.pi_qty}}</td>
                                                                     <td :class="s.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
+                                                                        <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" @input="calc_total_receive_qty" style="width:100px;" v-model="s.receive_qty" :id="`receive_qty_${dk}_${tk}_${sk}`">
                                                                     </td>
                                                                 </tr>
                                                             </template>
+                                                            <tr class="bg-primary">
+                                                                <td colspan="5">Total</td>
+                                                                
+                                                                <td class="text-center">
+                                                                    {{ t.total_receive_qty }}
+                                                                </td>
+                                                            </tr>
                                                         </template>
                                                     </template>
 
@@ -225,12 +232,17 @@
                                                             <td width="10%" class="text-center">{{item.uom_name}}</td>
                                                             <td width="10%" class="text-center">{{item.pi_qty}}</td>
                                                             <td width="15%" :class="item.receive_qty ? 'table-warning' : 'table-danger'">
-                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious"  v-model="item.receive_qty" :id="`receive_qty_${i}`">
+                                                                <input type="text" class="form-control text-center bg-white" @keydown.enter="focusNext" @keydown.down="focusNext" @keydown.up="focusPrevious" @input="calc_total_receive_qty" v-model="item.receive_qty" :id="`receive_qty_${i}`">
                                                             </td>
                                                             <td width="15%" @click="printSlip(item.acc_code)" class="text-center">
                                                                 <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
                                                                 <p>{{item.acc_code}}</p>
                                                             </td>
+                                                        </tr>
+                                                        <tr v-if="i+1 === Object.keys(data).length">
+                                                            <th scope="col" class="bg-primary" width="10%" colspan="3">Total</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> {{ data_total_receive_qty }}</th>
+                                                            <th scope="col" class="bg-primary text-center" width="15%"> </th>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -281,15 +293,40 @@ export default {
                 item: null,
                 acc_data: null,
             },
+            data_total_receive_qty: 0,
         };
     },
     created() {
-
+        this.calc_total_receive_qty();
     },
     filters: {},
     props: ["data"],
     mounted() {},
     methods: {
+        calc_total_receive_qty() {
+            var data_total_receive_qty = 0;
+            Object.values(this.data).forEach(item => {
+                if (typeof item.size_details != 'undefined' && Object.keys(item.size_details).length == 0) {
+                    data_total_receive_qty += parseFloat((typeof item.receive_qty !== 'undefined' && item.receive_qty !== '' && item.receive_qty !== null) ? item.receive_qty : 0);
+                }
+                this.data_total_receive_qty = data_total_receive_qty;
+                if (typeof item.size_details != 'undefined') {
+                    Object.values(item.size_details).forEach(size_detail => {
+                        if (typeof size_detail.tape != 'undefined') {
+                            Object.values(size_detail.tape).forEach(tape => {
+                                if (typeof tape.sizes != 'undefined') {
+                                    var total_receive_qty = 0;
+                                    Object.values(tape.sizes).forEach(size => {
+                                        total_receive_qty += parseFloat((typeof size.receive_qty !== 'undefined' && size.receive_qty !== '' && size.receive_qty !== null) ? size.receive_qty : 0);
+                                    })
+                                    tape.total_receive_qty = total_receive_qty;
+                                }
+                            })
+                        }
+                    })
+                }
+            })
+        },
         focusNext(event) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
             const index = inputs.indexOf(event.target);

@@ -19,7 +19,7 @@
                             <div class="panel-body p-0">
                                 <template v-if="parseInt(inspection.gi_type) === 2">
                                     <v-tabs v-model="tab" background-color="cyan">
-                                        <v-tab v-for="(item,key) in data" :key="item.ref_code" @click="setActive(key)">
+                                        <v-tab v-for="(item,key) in data" :key="item.ref_code" @click="setActive(key);selected_index_item = key;">
                                             {{ item.reference_clr_name }}
                                         </v-tab>
                                     </v-tabs>
@@ -58,7 +58,7 @@
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        Supplier Roll No.
+                                                                        <input v-model="filter_supplier_roll_no[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_roll_no" class="form-control" autocomplete="off" placeholder="Supplier Roll No." :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
@@ -76,7 +76,7 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr v-for="(roll, i) in item.rolls"
+                                                                <tr v-for="(roll, i) in get_roll_item"
                                                                     :class="roll.barcode_status == '1' ? 'bg-success' : ''"
                                                                     :key="item.ref_code + '_' + h+'_'+i">
                                                                     <td class="text-center">
@@ -159,7 +159,7 @@
                                 </template>
                                 <template v-else>
                                     <v-tabs v-model="tab" background-color="cyan">
-                                        <v-tab v-for="item in data" :key="item.color.clr_name">
+                                        <v-tab v-for="(item, data_i) in data" :key="item.color.clr_name" @click="selected_index_item = data_i">
 
                                             {{ item.color.item_name ? item.color.item_name : 'N/A' }}-
                                             ({{ item.color.reference_clr_name }}
@@ -170,7 +170,7 @@
                                     </v-tabs>
 
                                     <v-tabs-items v-model="tab">
-                                        <v-tab-item v-for="item in data" :key="item.color.clr_name">
+                                        <v-tab-item v-for="(item, data_i) in data" :key="item.color.clr_name">
                                             <v-card flat>
                                                 <div class="w-100 table-responsive"
                                                     style="height: calc(100vh - 262px); z-index: 0;margin-top:5px;">
@@ -202,9 +202,10 @@
                                                                         Actual Width
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
-                                                                        style="width: 110px;">
-                                                                        Supplier Roll No.
-                                                                    </th>
+                                                                            style="width: 110px;">
+                                                                            
+                                                                            <input v-model="filter_supplier_roll_no[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_roll_no" class="form-control" autocomplete="off" placeholder="Supplier Roll No." :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
+                                                                        </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
                                                                         Supplier Length (Yds./Mtr.)
@@ -221,7 +222,7 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr v-for="(roll, i) in item.rolls"
+                                                                <tr v-for="(roll, i) in get_roll_item"
                                                                     :class="roll.barcode_status == '1' ? 'bg-success' : ''"
                                                                     :key="item.color.clr_name + '_' + i">
                                                                     <td class="text-center">
@@ -318,6 +319,13 @@
                 </div>
                 <div class="modal-footer">
                     <div class="form-group">
+                        <div class="form-group has-float-label">
+                            <input type="text" v-model="total_supplier_length" class="form-control" id="total_supplier_length"
+                                autocomplete="off" readonly/>
+                            <label for="total_supplier_length">Total Supplier Length</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="all_print" v-model="wantAllPrint">
                             <label class="custom-control-label" for="all_print">I Want to print all barcode at a
@@ -388,8 +396,33 @@ export default {
                     column: 4,
                     input_id_prefix: 'inv-yds',
                 },
-            ]
+            ],
+            filter_supplier_roll_no: [],
+            selected_index_item: 0,
+            total_supplier_length: 0,
         };
+    },
+    computed: {
+        get_roll_item: {
+            get() {
+                let filtered_rolls = this.data[parseInt(this.selected_index_item)].rolls;
+
+                if (this.filter_supplier_roll_no[parseInt(this.selected_index_item)] && this.filter_supplier_roll_no[parseInt(this.selected_index_item)].trim().lenght != 0) {
+                    filtered_rolls = filtered_rolls.filter((value) => {
+                        return value.sup_roll_no
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_supplier_roll_no[parseInt(this.selected_index_item)].trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                this.calc_total_supplier_length();
+                return filtered_rolls;
+            },
+            set(data_i) {
+                this.selected_index_item = parseInt(data_i);
+            }
+        },
     },
     created() {
         this.tab = 0;
@@ -409,6 +442,13 @@ export default {
         console.log('tab mounted = '+this.tab);
     },
     methods: {
+        calc_total_supplier_length() {
+            let total_supplier_length = 0;
+            Object.values(this.data[parseInt(this.selected_index_item)].rolls).forEach(roll => {
+                total_supplier_length += parseFloat((typeof roll.inv_yds !== 'undefined' && roll.inv_yds !== '' && roll.inv_yds !== null) ? roll.inv_yds : 0);
+            });
+            this.total_supplier_length = total_supplier_length;
+        },
         setActive(index)
         {
             Object.values(this.data).forEach((item,key) => {
@@ -417,6 +457,7 @@ export default {
         },
         setActYds(roll) {
             roll.act_yds = roll.inv_yds ? roll.inv_yds : '';
+            this.calc_total_supplier_length();
         },
         focusPrevious(event, roll, column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
@@ -575,7 +616,6 @@ export default {
         printSlip(roll_no, roll) {
             this.printDialog = false;
             roll.barcode_status = '1';
-            console.log(roll);
             this.updateBarcodeStatus(roll);
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;

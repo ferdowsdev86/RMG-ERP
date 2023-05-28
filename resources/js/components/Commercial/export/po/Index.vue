@@ -461,7 +461,7 @@
                                             <td class="text-center">
                                                {{ item.comments }}
                                             </td>
-                                            <td class="text-center">
+                                            <td class="text-center" :style="item.priority_flag == '1'?'background-color:green':''">
                                                {{ item.priority_flag == '1'?'Yes':'No' }}
                                             </td>
                                             <td class="text-center">

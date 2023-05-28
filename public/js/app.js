@@ -59728,6 +59728,9 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         key: "Insem",
         value: "1"
+      }, {
+        key: "Single Color",
+        value: "2"
       }],
       categtoryType: {},
       area: {

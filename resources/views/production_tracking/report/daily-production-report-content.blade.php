@@ -84,7 +84,6 @@
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
                         @foreach ($poWiseData as $poWiseKey2 => $poWiseData2)
                             @php
-
                                 $buyerWiseColSpan++;
                                 $styleWiseColSpan++;
                                 $orderWiseColSpan++;
@@ -111,8 +110,7 @@
                                 @php
                                     $noOfItem++;
                                     $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
-//                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
-                                 
+                                  //$cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
                                    
                                     $sewingInColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
                                     
@@ -169,14 +167,11 @@
                                     $totalWashReceivedQty += $totalWashReceived;
                                     $totalWashReceivedWIP += $washReceivedWIP;
 
-
-
                                     $finishingInTotal = !empty($finishingInColor)  ? $finishingInColor->totalProdQty : 0;
 
                                     $finishingDay = !empty($finishingOutColor)  ? $finishingOutColor->prod_qty : 0;
                                     $finishingTotal = !empty($finishingOutColor)  ? $finishingOutColor->totalProdQty : 0;
                                     $finishingWIP = $finishingInTotal > 0 ? (int)$finishingInTotal - (int)$finishingTotal : 0;
-
 
                                     $totalFinishingDayQty += $finishingDay;
                                     $totalFinishingQty += $finishingTotal;

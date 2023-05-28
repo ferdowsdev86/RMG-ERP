@@ -616,7 +616,6 @@ export default {
         printSlip(roll_no, roll) {
             this.printDialog = false;
             roll.barcode_status = '1';
-            console.log(roll);
             this.updateBarcodeStatus(roll);
             setTimeout(() => {
                 this.slip_data.roll_no = roll_no;

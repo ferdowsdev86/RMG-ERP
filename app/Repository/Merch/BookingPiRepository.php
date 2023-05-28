@@ -3,6 +3,7 @@
 namespace App\Repository\Merch;
 
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrBookingMaster;
 use DB;
 use Illuminate\Support\Collection;
 
@@ -161,6 +162,13 @@ class BookingPiRepository
                 'subject_type' => $type,
                 'file' => $file,
             ]);
+    }
+
+    public function storeBookingMaster($value)
+    {
+
+        $id = MrBookingMaster::insertGetId($value);
+        return $id;
     }
 
     public function getOrderCostingByBookingId($bookingId)

@@ -311,6 +311,7 @@
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <th class="capitalize cursor-pointer text-center">D8 With Pack_Hold</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Qty</th>
                                         <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
@@ -461,6 +462,9 @@
                                                {{ item.comments }}
                                             </td>
                                             <td class="text-center">
+                                               {{ item.priority_flag == '1'?'Yes':'No' }}
+                                            </td>
+                                            <td class="text-center">
                                                 {{ item.carton_qty }}
                                                 
                                             </td>
@@ -477,7 +481,7 @@
                                             <td class="text-center">{{item.inco_term }}</td>
                                             <td class="text-center"></td>
                                             <td class="text-center">{{item.vendor_code }}</td>
-                                            <td class="text-center">{{ item.ex_fty_date }}</td>
+                                            <td class="text-center">{{ item.priority_flag == '0'?item.ex_fty_date:'' }}</td>
                                         </tr>
                                     </template>
                                 </tbody>

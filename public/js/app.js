@@ -55534,7 +55534,6 @@ __webpack_require__.r(__webpack_exports__);
                     });
                   });
                 });
-                console.log(response.data.summary.item);
                 _this3.singleBom = response.data.summary.item;
               } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
                 _this3.editIndex = "";

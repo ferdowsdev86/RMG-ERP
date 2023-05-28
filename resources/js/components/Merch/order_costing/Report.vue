@@ -873,6 +873,7 @@
             zipperTypeColumn: [
                 { key: "Waist", value: "0" },
                 { key: "Insem", value: "1" },
+                { key: "Single Color", value: "2" },
             ],
             categtoryType:{},
             area:{

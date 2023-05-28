@@ -65,6 +65,7 @@ class POController extends Controller
                 'a.ship_mode',
                 'a.inco_term',
                 'a.comments',
+                'a.priority_flag',
                 'a.request_status',
                 'g.cm',
                 'g.buyer_fob as fob',

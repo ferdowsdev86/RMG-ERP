@@ -247,6 +247,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
     Route::get('po-profile/{id}', 'POController@getPoProfile');
+    // po delay code upload
+    Route::get('po-priority-update', 'POController@delayCodeUpdate');
 
     // BOM
     Route::get('po-bom/{id}', 'PO\BOMController@show');

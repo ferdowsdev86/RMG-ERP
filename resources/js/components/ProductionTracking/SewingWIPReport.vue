@@ -7,7 +7,14 @@
                         <div class="col pb-0">
                             <span class="header-title">Sewing WIP Report</span>
                         </div>
-                       
+
+                        <div class="col pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" v-model="fields.production_date" @input="getFloorsData" class="form-control" id="incentive-date" required />
+                                <label for="incentive-date">Production Date</label>
+                            </div>
+                        </div>
+
                         <div class="col pb-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
@@ -37,14 +44,6 @@
                         </div>
 
                         <div class="col pb-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
-                                <label for="incentive-date">Production Date</label>
-                            </div>
-                        </div>
-
-                        
-                        <div class="col pb-0">
                             <div class="form-group text-center pull-right">
                                 <button type="button" class="btn btn-success" @click="filter()"><i class="fa fa-search"></i> Generate</button>
                             </div>
@@ -61,7 +60,7 @@
                             <h4 v-if="fields.floor_id === null" class="text-center text-red">Please Select Floor</h4>
                         </div>
                         <div v-else-if="po_loading">
-                            <h4  class="text-center text-red">No Data Found</h4>
+                            <h4 class="text-center text-red">No Data Found</h4>
                         </div>
                         <div v-else>
                             <div v-if="loading" class="animationLoading" id="report">
@@ -84,7 +83,7 @@
                                             </a>
                                         </div>
                                         <div class="col-sm-6" style="width: 50%; float: left;">
-                                            <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} ({{ headerData.floor_name}}) <br/></h4>
+                                            <h4 style="margin: 4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ headerData.unit_name }} ({{ headerData.floor_name}}) <br /></h4>
                                             <h5 style="text-align: center; margin: 4px 10px; font-weight: 500;">
                                                 Daily Sewing Line Input Output Status <br />
                                                 Date : {{ headerData.production_date }}
@@ -129,21 +128,20 @@
                                                         </tr>
                                                     </template>
                                                     <tr>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;" :colspan="6"><b>Total</b></td>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"> <b>{{lineData.in_qty}}</b></td>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_in_qty}}</b></td>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.out_qty}}</b></td>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_out_qty}}</b></td>
-                                                            <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.variation}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;" :colspan="6"><b>Total</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.in_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_in_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.out_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.total_out_qty}}</b></td>
+                                                        <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{lineData.variation}}</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
                                                     <td style="vertical-align: middle; background-color: #ffffff;" :colspan="11"></td>
-                                                 
                                                 </tr>
                                                 <tr>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color:blue;" :colspan="6"><b>{{ headerData.floor_name}} GRAND TOTAL</b></td>
-                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"> <b>{{totalInSummary}}</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7; color: blue;" :colspan="6"><b>{{ headerData.floor_name}} GRAND TOTAL</b></td>
+                                                    <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalInSummary}}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayInSummary}}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalOutSummary }}</b></td>
                                                     <td style="vertical-align: middle; background-color: #f7f7f7;"><b>{{totalTillTodayOutSummary}}</b></td>
@@ -151,7 +149,6 @@
                                                 </tr>
                                             </tbody>
                                         </template>
-                                       
                                     </table>
                                 </div>
                                 <hr />
@@ -200,12 +197,9 @@
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null) {
                     $.notify("Please Select Unit", "error");
-                }
-                else if (this.fields.floor_id === null) 
-                {
+                } else if (this.fields.floor_id === null) {
                     $.notify("Please Select Floor", "error");
-                } 
-                 else {
+                } else {
                     this.loading = true;
                     this.po_loading = false;
 
@@ -221,17 +215,14 @@
                                 this.totalTillTodayInSummary = 0;
                                 this.totalTillTodayOutSummary = 0;
                                 this.totalShortQtySummary = 0;
-                               
-                                
-                                if(Object.values(this.tableData).length > 0){
+
+                                if (Object.values(this.tableData).length > 0) {
                                     this.floorWiseTotalDataCalculation(this.tableData);
-                                }
-                                else
-                                {
+                                } else {
                                     $.notify("No Data Found", "error");
                                     this.po_loading = true;
                                 }
-                              
+
                                 this.loading = false;
                                 this.urldata = this.url + "/production-tracking/sewing_wip_report/report-data-excel?&" + query;
                             } else {
@@ -245,12 +236,14 @@
                 }
             },
             getFloors() {
+                this.floors = [];
+                this.fields.floor_id = null;
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 this.floors = [];
                 if (unit_id !== null) {
                     axios
-                        .get(this.url + "/production-tracking/floors?unit_id=" +unit_id+"&production_date="+production_date)
+                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date)
                         .then((response) => {
                             this.floors = response.data;
                         })
@@ -260,17 +253,20 @@
                 }
             },
 
-            floorWiseTotalDataCalculation(tableData)
-            {
-                Object.values(tableData[this.fields.floor_id]).forEach((item) => 
-                {
-                      this.totalInSummary = this.totalInSummary + item.in_qty;
-                      this.totalOutSummary = this.totalOutSummary + item.out_qty;
-                      this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
-                      this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
-                      this.totalVariationSummary = this.totalVariationSummary + item.variation;
-                });
+            getFloorsData() {
+                if (this.fields.unit_id) {
+                    this.getFloors();
+                }
+            },
 
+            floorWiseTotalDataCalculation(tableData) {
+                Object.values(tableData[this.fields.floor_id]).forEach((item) => {
+                    this.totalInSummary = this.totalInSummary + item.in_qty;
+                    this.totalOutSummary = this.totalOutSummary + item.out_qty;
+                    this.totalTillTodayInSummary = this.totalTillTodayInSummary + item.total_in_qty;
+                    this.totalTillTodayOutSummary = this.totalTillTodayOutSummary + item.total_out_qty;
+                    this.totalVariationSummary = this.totalVariationSummary + item.variation;
+                });
             },
         },
     };

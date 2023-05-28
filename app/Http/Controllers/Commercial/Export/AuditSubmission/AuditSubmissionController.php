@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Commercial\Export\AuditSubmission;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Export\AuditSubmission;
-use DB;
+use App\Exports\Commercial\AuditSubmissionExport;
+use DB,Excel;
 use Illuminate\Http\Request;
 
 class AuditSubmissionController extends Controller
@@ -224,8 +225,9 @@ class AuditSubmissionController extends Controller
         return response()->json($invoices);
     }
 
-    public function view(int $id)
+    public function view(Request $request,int $id)
     {
+       
         $data = DB::table('mbmcomm.export_master as a')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
@@ -303,6 +305,7 @@ class AuditSubmissionController extends Controller
                 'f.road',
                 'f.city',
                 'f.zip',
+                'a.audit_submit_id',
                 'f.address',
                 'j.port_name',
                 'file.file_no as file_no',
@@ -317,6 +320,11 @@ class AuditSubmissionController extends Controller
             )
             ->where('a.audit_submit_id', $id)
             ->get();
+
+            if ($request['type']=='excel') {
+                $filename = 'audit_submission_Report('.date('d-m-y').').xlsx';
+                return Excel::download(new AuditSubmissionExport($data), $filename);
+            }
 
         return response()->json($data);
     }

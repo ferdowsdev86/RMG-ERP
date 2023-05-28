@@ -95,6 +95,31 @@ class DailyLineTargetSetupController extends Controller
         }
     }
 
+    public function getDateWiseFloors(Request $request)
+    {
+        try {
+
+           $floorFiltter = DB::table('pt_sewing_daily_line_targets')
+            ->where('hr_unit_id', $request->unit_id)
+            ->where('production_date', $request->production_date)
+            ->where('opr_id', 2)
+            ->pluck('hr_floor_id')
+            ->unique()
+            ->filter()
+            ->all();
+
+           return Floor::query()
+            ->where('hr_floor_unit_id', $request->unit_id)
+            ->whereIn('hr_floor_id', $floorFiltter)
+            ->select('hr_floor_id', 'hr_floor_name')
+            ->get();
+
+        } catch (\Exception $exception) {
+
+            return response($exception->getMessage());
+        }
+    }
+
     /**
      * @param Request $request
      * @return Application|ResponseFactory|Builder|Collection|Response

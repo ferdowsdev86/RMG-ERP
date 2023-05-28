@@ -46,13 +46,14 @@
                                                         <tr>
                                                             <td width="50px;padding:0;vertical-align: top;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top; text-decoration: underline;">
-                                                                <b style="margin-left:5px;">Issue the {{parseInt(item[0].ship_mode_id) == 2 ? 'CIF':''}}{{parseInt(item[0].ship_mode_id) == 1 ? 'CPT':''}} Certificate</b>
+                                                                <!-- <b style="margin-left:5px;">Issue the {{parseInt(item[0].ship_mode_id) == 2 ? 'CIF':''}}{{parseInt(item[0].ship_mode_id) == 1 ? 'CPT':''}} Certificate</b> -->
+                                                                <b style="margin-left: 5px;">Issue the {{parseInt(item[0].type) == 1 ? 'CIF':''}}{{parseInt(item[0].type) == 2 ? 'CPT':''}} Certificate</b>
                                                             </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                                 <p>
-                                                    Kindly issue the {{parseInt(item[0].ship_mode_id) == 2 ? 'CIF' : '' }}{{ parseInt(item[0].ship_mode_id) == 1 ? 'CPT' : ''}} certificate against following EXP Form:
+                                                    Kindly issue the {{parseInt(item[0].type) == 1 ? 'CIF' : '' }}{{ parseInt(item[0].type) == 2 ? 'CPT' : ''}} certificate against following EXP Form:
                                                 </p>
                                                 <br />
                                                 <br />

@@ -31,10 +31,7 @@ class CifCptController extends Controller
             $q->invoice_no = collect($export)->count() > 0 ? implode(', ',collect($export)->pluck('invoice_no')->all()) : "";
             return $q;
         });
-
-
-
-
+        
         return view('commercial.export.cif_cpt.index', compact('data'));
     }
 
@@ -45,13 +42,13 @@ class CifCptController extends Controller
         DB::beginTransaction();
         try {
 
-
             $invoice = collect($request->invoices)->first();
 
             $cifCptMaster = CifCptMaster::create([
                 'code' => date('ymdHis'),
                 'branch_id' => $invoice['branch_id'],
                 'bank_id' => $invoice['bank_id'],
+                'type' => $request->type,
                 'created_by'=>auth()->user()->id,
                 'created_at'=>date('Y-m-d H:i:s'),
             ]);
@@ -68,11 +65,11 @@ class CifCptController extends Controller
 
             $collection = DB::table('mbmcomm.cif_cpt_master as e')
             ->leftJoin('bank as b', 'e.bank_id', '=', 'b.id')
-        ->join('bank_branch as bb', 'e.branch_id', '=', 'bb.id')
-        ->select('e.*', 'bb.branch_name',
-        'b.bank_name',)
+            ->join('bank_branch as bb', 'e.branch_id', '=', 'bb.id')
+            ->select('e.*', 'bb.branch_name','b.bank_name',)
             ->where('e.id', $cifCptMaster->id)
             ->first();
+
             $collection->invoice_no = collect($exports)->count() > 0 ? implode(', ',collect($exports)->pluck('invoice_no')->all()) : "";
 
             $data['status'] = true;
@@ -105,6 +102,7 @@ class CifCptController extends Controller
             $cifCptMaster = CifCptMaster::find($request->id)->update([
                 'branch_id' => $invoice['branch_id'],
                 'bank_id' => $invoice['bank_id'],
+                'type' => $request->type,
                 'updated_by'=>auth()->user()->id,
                 'updated_at'=>date('Y-m-d H:i:s'),
             ]);
@@ -215,13 +213,12 @@ class CifCptController extends Controller
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
             ->leftJoin('mr_country as h', 'a.country_id', '=', 'h.cnt_id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
-
+            ->leftJoin('mbmcomm.cif_cpt_master as cm','a.cif_cpt_master_id', '=', 'cm.id')
             ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
             ->leftJoin('bank as btb_bnk', 'b.btb_bank_id', '=', 'btb_bnk.id')
             ->leftJoin('bank as lean_bnk', 'b.lc_open_bank_id', '=', 'lean_bnk.id')
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
-
             ->leftJoin('mbmcomm.elc as elc', 'a.elc_id', '=', 'elc.id')
             ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
             ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
@@ -261,6 +258,7 @@ class CifCptController extends Controller
                 'fi.file_no as file_no',
                 'ssm.shipping_mode_name',
                 'a.ship_mode',
+                'cm.type',
                 'a.eta_destination_date',
                 'a.bl_no',
             )

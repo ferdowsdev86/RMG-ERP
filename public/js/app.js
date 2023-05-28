@@ -19742,13 +19742,14 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "apmReport",
+  name: "auditSubmissionReport",
   mounted: function mounted() {
     this.image_src = window.location.origin;
   },
   data: function data() {
     return {
-      image_src: "",
+      image_src: window.location.origin,
+      url: window.location.origin,
       fields: {
         total_expenses: 0,
         total_freight_receive: 0,
@@ -19767,6 +19768,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ["item"],
   created: function created() {
     this.image_src = window.location.origin;
+    this.urldata = this.url + "/commercial/export/audit_submission/view/" + this.item[0].audit_submit_id + "?&type=excel";
     this.setCalculationData();
   },
   computed: {},
@@ -20070,10 +20072,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this6 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
-        $.notify("Please select date", "error");
+        $.notify("Please select Date", "error");
       } else {
         this.save_btn_loading = true;
         try {
@@ -20099,10 +20101,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this7 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
-        $.notify("Please select date", "error");
+        $.notify("Please select Date", "error");
       } else {
         this.save_btn_loading = true;
         axios.post("/commercial/export/audit_submission/store", this.fields).then(function (response) {
@@ -20451,7 +20453,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this5 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
         $.notify("Please select date", "error");
@@ -20482,7 +20484,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this6 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else if (this.fields.date === "" || this.fields.date === null) {
         $.notify("Please select date", "error");
@@ -20781,7 +20783,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this5 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else {
         this.save_btn_loading = true;
@@ -20804,7 +20806,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this6 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
       } else {
         this.save_btn_loading = true;
@@ -20901,7 +20903,8 @@ __webpack_require__.r(__webpack_exports__);
       modalType: "Add",
       modalTitle: "",
       fields: {
-        invoices: []
+        invoices: [],
+        type: ""
       },
       search: "",
       headers: [{
@@ -20952,7 +20955,14 @@ __webpack_require__.r(__webpack_exports__);
       errors: {},
       invoice_id: "",
       invoices: [],
-      doc_headings: []
+      doc_headings: [],
+      types: [{
+        key: 1,
+        value: "CIF"
+      }, {
+        key: 2,
+        value: "CPT"
+      }]
     };
   },
   props: ["attributes"],
@@ -21017,7 +21027,8 @@ __webpack_require__.r(__webpack_exports__);
     },
     add: function add() {
       this.fields = {
-        invoices: []
+        invoices: [],
+        type: ""
       };
       this.save_btn_loading = false;
       this.modalType = "Add";
@@ -21028,10 +21039,12 @@ __webpack_require__.r(__webpack_exports__);
       var _this4 = this;
       this.fields = {
         id: data.id,
-        invoices: []
+        invoices: [],
+        type: parseInt(data.type)
       };
       this.save_btn_loading = false;
       this.fields.index = k;
+      parseInt;
       try {
         axios.get("/commercial/export/cif_cpt_certificate/edit/" + data.id).then(function (response) {
           _this4.fields.invoices = response.data;
@@ -21045,8 +21058,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this5 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
+      } else if (this.fields.type === "") {
+        $.notify("Please Select Type", "error");
       } else {
         this.save_btn_loading = true;
         try {
@@ -21058,6 +21073,7 @@ __webpack_require__.r(__webpack_exports__);
               _this5.filteredData[k].bank_name = response.data.value.bank_name;
               _this5.filteredData[k].code = response.data.value.code;
               _this5.filteredData[k].invoice_no = response.data.value.invoice_no;
+              _this5.filteredData[k].type = response.data.value.type;
             }
             $.notify(response.data.message, response.data.status === true ? "success" : "error");
           });
@@ -21068,8 +21084,10 @@ __webpack_require__.r(__webpack_exports__);
     },
     save: function save() {
       var _this6 = this;
-      if (!this.fields.invoices.length === 0) {
+      if (this.fields.invoices.length === 0) {
         $.notify("Please Insert Invoice", "error");
+      } else if (this.fields.type === "") {
+        $.notify("Please Select Type", "error");
       } else {
         this.save_btn_loading = true;
         axios.post("/commercial/export/cif_cpt_certificate/store", this.fields).then(function (response) {
@@ -85323,15 +85341,22 @@ __webpack_require__.r(__webpack_exports__);
     },
     getFloors: function getFloors() {
       var _this2 = this;
+      this.floors = [];
+      this.fields.floor_id = null;
       var unit_id = this.fields.unit_id;
       var production_date = this.fields.production_date;
       this.floors = [];
       if (unit_id !== null) {
-        axios.get(this.url + "/production-tracking/floors?unit_id=" + unit_id + "&production_date=" + production_date).then(function (response) {
+        axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date).then(function (response) {
           _this2.floors = response.data;
         })["catch"](function (err) {
           console.error(err);
         });
+      }
+    },
+    getFloorsData: function getFloorsData() {
+      if (this.fields.unit_id) {
+        this.getFloors();
       }
     },
     floorWiseTotalDataCalculation: function floorWiseTotalDataCalculation(tableData) {
@@ -136913,7 +136938,7 @@ var render = function render() {
       padding: "0.25rem !important",
       "font-size": "8pt !important"
     }
-  }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            $" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_invoice_value)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-weight": "bold !important",
       "text-align": "right !important",
@@ -136936,7 +136961,7 @@ var render = function render() {
       padding: "0.25rem !important",
       "font-size": "8pt !important"
     }
-  }, [_vm._v("Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_taka)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            Tk " + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_taka)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-weight": "bold !important",
       "text-align": "right !important",
@@ -136949,7 +136974,7 @@ var render = function render() {
       padding: "0.25rem !important",
       "font-size": "8pt !important"
     }
-  }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_usd)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            $" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_usd)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-weight": "bold !important",
       "text-align": "right !important",
@@ -136962,7 +136987,7 @@ var render = function render() {
       padding: "0.25rem !important",
       "font-size": "8pt !important"
     }
-  }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_rcv_usd)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            $" + _vm._s(new Intl.NumberFormat("en-IN").format(_vm.total_freight_rcv_usd)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-weight": "bold !important",
       "text-align": "right !important"
@@ -136987,7 +137012,7 @@ var render = function render() {
       "text-align": "right !important",
       "font-size": "8pt !important"
     }
-  }, [_vm._v("$" + _vm._s(new Intl.NumberFormat("en-IN").format(Math.round(_vm.fields.total_expenses))))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v("\n                                                            $" + _vm._s(new Intl.NumberFormat("en-IN").format(Math.round(_vm.fields.total_expenses))) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "font-weight": "bold !important",
       "text-align": "right !important",
@@ -137057,7 +137082,20 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
-  }), _vm._v(" Print")])])])])]);
+  }), _vm._v(" Print")]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-success btn-sm",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  }), _vm._v(" Excel ")])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -139678,7 +139716,7 @@ var render = function render() {
     staticStyle: {
       "margin-left": "5px"
     }
-  }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 2 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].ship_mode_id) == 1 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
+  }, [_vm._v("Issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " Certificate")])])])])]), _vm._v(" "), _c("p", [_vm._v("\n                                                Kindly issue the " + _vm._s(parseInt(_vm.item[0].type) == 1 ? "CIF" : "") + _vm._s(parseInt(_vm.item[0].type) == 2 ? "CPT" : "") + " certificate against following EXP Form:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless subject"
   }, [_c("tbody", [_vm._m(1), _vm._v(" "), _vm._l(_vm.item, function (inv, i) {
     return _c("tr", {
@@ -139986,8 +140024,30 @@ var render = function render() {
       "for": "invoice_no"
     }
   }, [_vm._v("Invoice")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-3 pb-0"
-  })]), _vm._v(" "), _c("div", {
+    staticClass: "col-2 pb-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.types,
+      label: "value",
+      reduce: function reduce(types) {
+        return types.key;
+      },
+      id: "type"
+    },
+    model: {
+      value: _vm.fields.type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "type", $$v);
+      },
+      expression: "fields.type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "type"
+    }
+  }, [_vm._v("Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "row mt-0"
   }, [_c("div", {
     staticClass: "col-12"
@@ -320899,6 +320959,36 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.production_date,
+      expression: "fields.production_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "incentive-date",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.production_date
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "production_date", $event.target.value);
+      }, _vm.getFloorsData]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "incentive-date"
+    }
+  }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col pb-0"
+  }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
     attrs: {
@@ -320950,36 +321040,6 @@ var render = function render() {
   }, [_c("template", {
     slot: "no-options"
   }, [_vm._v("\n                                    Type to search unit floor ...\n                                ")])], 2), _vm._v(" "), _vm._m(1)], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.production_date,
-      expression: "fields.production_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "incentive-date",
-      required: ""
-    },
-    domProps: {
-      value: _vm.fields.production_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "production_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "incentive-date"
-    }
-  }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
   }, [_c("div", {
     staticClass: "form-group text-center pull-right"

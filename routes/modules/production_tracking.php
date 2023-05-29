@@ -12,6 +12,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('floors', 'DailyLineTargetSetupController@floors');
     $router->get('floor-lines', 'DailyLineTargetSetupController@floorLines');
 
+    $router->get('date-wise-floors', 'DailyLineTargetSetupController@getDateWiseFloors');
+
     $router->get('style-wise-color/{id}', 'DailyLineTargetSetupController@styleWiseColorInfo');
     $router->get('style/{id}', 'DailyLineTargetSetupController@getStyles');
     $router->post('colors-qty', 'DailyLineTargetSetupController@getPoQtyColorWise');

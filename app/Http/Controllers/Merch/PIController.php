@@ -372,11 +372,18 @@ class PIController extends Controller
                     } else {
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                     }
+                    
+                    if($q->pi_unit_price == 0){
+                        $piCount = collect($q->po_size_details)->count()??1;
+                        $piUnitPrice = collect($q->po_size_details)->sum('pi_price')??0;
+                        $piValue = collect($q->po_size_details)->sum('pi_value')??0;
+                        $q->pi_unit_price = number_format((float)$piUnitPrice/$piCount, '2', '.', '');
+                        $q->pi_value = number_format((float)$piValue, '2', '.', '');
+                    }
                 }
             }
             return $q;
         })->filter();
-
         $pi_master->piDetails = $piDetails;
         $pi_master->item_name = collect($piDetails)->first()->item_name;
         $data['pi_data'] = $pi_master;
@@ -1887,5 +1894,26 @@ class PIController extends Controller
     public function reviseData($id)
     {
         return $this->bookingPiService->piInfoById($id);
+    }
+
+    public function commonPiRevise(Request $request)
+    {
+        $res = json_decode($request->res);
+        $result['type'] = 'error';
+        $validator = Validator::make(collect($res->pi)->all(), [
+            'pi_no' => 'required | unique:cm_pi_master,pi_no',
+            'ship_mode' => 'required',
+            'pi_date' => 'required',
+            'pi_category' => 'required',
+            'contract_id' => 'required'
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $result['message'][] = $message;
+            }
+            return $result;
+        }
+        return $this->bookingPiService->piReviseCommonStoreProcess($request);
     }
 }

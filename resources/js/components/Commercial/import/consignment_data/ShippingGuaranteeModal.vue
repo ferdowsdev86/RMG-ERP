@@ -133,7 +133,7 @@
                                                 <br />
                                                 <br />
                                                 <p>
-                                                    A consignmnt of
+                                                    A consignment of
                                                     {{
                                                         item.import_master
                                                             .package
@@ -209,7 +209,7 @@
                                                         International Airport
                                                         per "{{
                                                             item.import_master
-                                                                .ship_company_name
+                                                                .vessel_name
                                                         }}".</span>
                                                     <span v-else>
                                                         L/C #

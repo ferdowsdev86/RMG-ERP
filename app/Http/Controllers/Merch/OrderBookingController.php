@@ -1767,6 +1767,11 @@ class OrderBookingController extends Controller
                         // dd($bd);
                         if ($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != '') {
                             $getPo = $purchaseOrder[$bd->order_id] ?? [];
+                            if($bd->zipper_type == '2' && count($getPo) > 1){
+                                $getPo[0]->po_qty = collect($getPo)->sum('po_qty');
+                                $getPo = [$getPo[0]];
+                                $bd->zipper_type = '0';
+                            }
                             // dd(count($getPo) == 0,$purchaseOrder->first());
                             $bd_data->po_status = 'yes';
                             $orderPo = $getPo;
@@ -5401,39 +5406,69 @@ class OrderBookingController extends Controller
     public function seletedItemDetails(Request $request)
     {
         $data['type'] = 'success';
-        dd($request->all());
         try {
-            $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
+            // dd($request->all());
+            $selected_data = json_decode(json_encode($request->all()), FALSE);
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
-
-            // $bookItems = $this->selectedOrdItemBook($request);
-            $getBookItems = $this->selectedOrdItemBookOperation($request);
+            // dd($request);
+            $getBookItems = $this->bookingPiService->itemsBookOperation($request);
             if ($getBookItems['type'] == 'error') {
                 $data['type'] = 'error';
                 $data['message'] = $getBookItems['message'];
                 return response()->json($data);
             }
-            $bookItems = $getBookItems['value'];
-            $data['value'] = $bookItems;
-            $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id', 'shade_name')
+            // 
+            $data['new_item_keys'] = array_column($request->items, 'id');
+            // $data['new_item_keys'] = $getBookItems['new_item_keys']??[];
+            if(count($request->old_exists_key) > 0 && count($data['new_item_keys']) > 0){
+                $request->old_exists_key = array_diff($request->old_exists_key, $data['new_item_keys']);
+            }
+            $getBookFinali = $this->makeFinalizationItems($getBookItems['value'], $request->pi_details, $request->old_exists_key);
+            
+            $data['pi_details'] = $getBookFinali;
+            /*$data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id', 'shade_name')
                 ->where('supplier_id', $booking_supplier_id)->get() : [];
             $data['thread_brands'] = count($selected_data->items) > 0 ? DB::table('mr_thread_brand')->get() : [];
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id', 'tape_color')
                 ->where('supplier_id', $booking_supplier_id)->get() : [];
             $data['summary'] = [
                 'item' => collect($bookItems)->values()->all(),
-                // 'item' => collect($bookItems)->first(),
-                // 'item_key'=> array_key_first(collect($bookItems)->all()),
-               // 'item_description' => collect($bookItems)->first()->item_description
             ];
-            $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');
-            // dd(collect($bookItems)->values()->all());
-            // dd(collect($bookItems)->values()->all());
+            $data['article_measurements'] = DB::table('mr_zipper_article_size')->get()->keyBy('mr_article_id');*/
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return response()->json($data);
         }
+    }
+
+    public function makeFinalizationItems($newItems, $oldData, $oldKey)
+    {
+        $oldItems = $oldData['others'];
+        if(count($oldData['thread']) > 0){
+            if(count($oldItems) > 0){
+                array_merge($oldItems, $oldData['thread']);
+            }else{
+                $oldItems = $oldData['thread'];
+            }
+        }
+        if(count($oldData['zipper']) > 0){
+            if(count($oldItems) > 0){
+                array_merge($oldItems, $oldData['zipper']);
+            }else{
+                $oldItems = $oldData['zipper'];
+            }
+        }
+        foreach ($oldKey as $key => $value) {
+            unset($oldItems[$value]);
+        }
+        if(count($newItems) > 0){
+            $getData = array_merge($oldItems, $newItems);
+        }else{
+            $getData = $oldItems;
+        }
+        $getData = collect($getData)->keyBy('mr_order_bom_costing_booking_id');
+        return $this->bookingPiService->itemCategoryWiseSummary($getData);
     }
 }

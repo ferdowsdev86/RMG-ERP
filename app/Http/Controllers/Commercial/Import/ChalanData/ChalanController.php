@@ -238,6 +238,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
@@ -427,6 +428,14 @@ class ChalanController extends Controller
     #----Import Data List----------/
     public function showList()
     {
+        //pi_revision_price update cm_pi_details table
+        // $cm_pi_details = DB::table('cm_pi_details')->get();
+        // foreach ($cm_pi_details as $dtls) {
+        //     if (isset($dtls->pi_revision_value)) {
+        //         $pi_revision_price=number_format( $dtls->pi_revision_value / $dtls->pi_qty, 3, '.', ' ' );
+        //         DB::table('cm_pi_details')->where('id', $dtls->id)->update(['pi_revision_price' => $pi_revision_price]);
+        //     }
+        // }
 
         $data = DB::table('mbmcomm.import_master AS a')
             ->select('a.*', 'b.lc_number', 'b.lc_status', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name', 'f.short_name AS shipping_company_name', 'cf.file_no', 'boe.control_bank_sub_date', 's.sup_name')
@@ -1565,6 +1574,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
+                'delivery' => $inputField->delivery ??  null,
                 'status' => $inputField->status ??  null,
             ]);
 
@@ -2332,6 +2342,7 @@ class ChalanController extends Controller
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mbmcomm.setup_vessel_name AS i', 'a.vessel_id', 'i.id')
                 ->select(
                     'a.*',
                     'b.lc_number',
@@ -2346,7 +2357,8 @@ class ChalanController extends Controller
                     'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name'
+                    'h.ship_company_name',
+                    'i.vessel_name',
                 )
                 ->where('a.id', $id)
                 ->first();

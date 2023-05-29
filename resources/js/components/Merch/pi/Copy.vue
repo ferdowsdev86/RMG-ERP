@@ -314,7 +314,8 @@
                 },
                 check_garment_qty:0,
                 check_req_qty:0,
-                new_items:[]
+                new_items:[],
+                new_key:{},
             }
         },
         computed:{
@@ -456,7 +457,7 @@
                 let showUrl = this.url+'/merch/pi-revise-data/'+this.attributes.id;
                 axios.get(showUrl)
                 .then(response => {
-                    console.log(response.data);
+                    // console.log(response.data);
                     if(response.data.type === 'success'){
                         this.pi = response.data.pi;
                         this.pi_details = response.data.pi_details;
@@ -579,45 +580,21 @@
                     axios.post(baseUrl, {
                         booking_supplier_id:this.pi.mr_supplier_sup_id,
                         buyer_id:this.pi.mr_buyer_b_id,
-                        items:this.selectedItems})
+                        items:this.selectedItems,
+                        pi_details: this.pi_details,
+                        old_exists_key: this.new_key
+                    })
                     .then(response => {
                         $('.app-loader').hide();
-                        if(this.fields.booking_category == 'Greige'){
-                            this.bookingGreigeFlag = true;
-                        }else{
-                            this.bookingGreigeFlag = false;
-                        }
-
-                        // console.log(response.data)
                         if(response.data.type === 'success'){
                             this.dataLoading = false;
-                            this.getdata = response.data.value;
-                            this.singleBom = {};
-                            this.editIndex = '';
-                            this.fields.description = '';
-                            if(this.fields.booking_category == 'Greige'){
-                                this.summary = response.data.summary;
-                            }else{
-                                this.summary = response.data.summary.item;
-                                this.fields.shipment_date = this.attributes.date;
-                                if (response.data.summary.item[0].item_name === 'Thread' || response.data.summary.item[0].item_name === 'D-CORE') {
-                                    this.editIndex = "";
-                                    this.fields.description = response.data.summary.item_description;
-                                    this.shades = response.data.shades;
-                                    this.thread_brands = response.data.thread_brands;
-                                    this.singleBom = response.data.summary.item;
-                                } else if (response.data.summary.item[0].item_name === 'Zipper' || response.data.summary.item[0].item_name === 'Hidden Zipper' || response.data.summary.item[0].item_name === 'Drawcord') {
-                                    this.editIndex = "";
-                                    this.fields.description = response.data.summary.item_description;
-                                    this.tapes = response.data.tapes;
-                                    this.article_measurements = response.data.article_measurements;
-                                    this.singleBom = response.data.summary.item;
-                                    this.zipperOnLoadComponentCalcultation();
-                                }else{
-                                    this.dataLoading = true;
-                                }
-
-                            }
+                            this.new_key = response.data.new_item_keys;
+                            this.pi_details = response.data.pi_details;
+                            this.total_others = response.data.pi_details.total_others;
+                            this.total_thread = response.data.pi_details.total_thread;
+                            this.total_zipper = response.data.pi_details.total_zipper;
+                            this.items_key = response.data.pi_details.items_key;
+                            this.new_items = response.data.pi_details.items_key;
                             $('.close').click();
                         }else{
                             $.notify(response.data.message, response.data.type);
@@ -627,7 +604,6 @@
                         $('.app-loader').hide();
                         $.notify("Something wrong, please try again!", 'error');
                         console.log(error);
-                        console.log('error');
                     })
                 }else{
                     $.notify('No item choose!', 'error');
@@ -636,9 +612,9 @@
             allCheckedReset()
             {
 
-                this.check_garment_qty = 0;
+                /*this.check_garment_qty = 0;
                 this.check_req_qty = 0;
-              // console.log(this.chooseItem);
+                // console.log(this.chooseItem);
                 Object.values(this.chooseItem).forEach(function callback(value, index) {
                     let x = 'item-'+value.id;
                     value.selectedItems = false;
@@ -650,7 +626,7 @@
 
                 this.selectedItems=[];
 
-                document.getElementById('itemAll').checked = false;
+                document.getElementById('itemAll').checked = false;*/
 
                 // for (let i = 0; i <Object.values(this.orderList).length; i++)
                 //     {

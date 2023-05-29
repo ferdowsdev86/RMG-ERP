@@ -121,7 +121,7 @@ class BuyerNotifyPartyController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_buyer_notify_parties')->where([['name',$request->name],['address',$request->address],['id','<>',$request->id]])->exists())
+            if(DB::table('mr_buyer_notify_parties')->where([['name',$request->name],['updated_status',1],['address',$request->address],['id','<>',$request->id]])->exists())
             {
                 $data["message"] = "The name is already used!";
                 return $data;
@@ -130,7 +130,7 @@ class BuyerNotifyPartyController extends Controller
         DB::beginTransaction();
         try {
             $mrBuyerNotifyParty = MrBuyerNotifyParty::find($id);
-            $mrBuyerNotifyParty->update(collect($request->all())->except(['id','index','previous_address'])->merge([
+            $mrBuyerNotifyParty->update(collect($request->all())->except(['id','index','previous_address','flag'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
             $data['status'] = true;
@@ -199,8 +199,7 @@ class BuyerNotifyPartyController extends Controller
         $data["type"] = "error";
         DB::beginTransaction();
         try {
-       if(!(DB::table('mr_buyer_notify_parties')->where('address', 'LIKE', '%'.$request->address.'%')->exists()))
-       {
+     
         $mrBuyerNotifyParty = new MrBuyerNotifyParty();
         $mrBuyerNotifyParty->mr_buyer_id = $request->mr_buyer_id;
         $mrBuyerNotifyParty->country_id = $request->country_id;
@@ -221,19 +220,21 @@ class BuyerNotifyPartyController extends Controller
         $mrNotifyPartyContact = MrNotifyPartyContact::where('notify_party_id', $request->id)
         ->update(['notify_party_id' => $mrBuyerNotifyParty->id]);
 
-        
+        if($request->flag == 1)
+        {
+            DB::table('mbmcomm.export_master')
+            ->where('notify_party_id',$request->id)
+            ->update(['notify_party_id'=>$mrBuyerNotifyParty->id]);
+        }	
+
         $data["message"] = "Successfully Updated";
-        DB::commit();
-       
-       }
-     
-            $data["type"] = "success";
-         
-            return response($data);
+        $data["type"] = "success";
+
+            DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
-            $file["message"] = $e->getMessage();
-            return response($data);
+            $data["message"] = $e->getMessage();
         }
+        return response($data);
     }
 }

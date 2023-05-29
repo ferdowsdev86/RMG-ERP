@@ -247,6 +247,8 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
     Route::get('po-profile/{id}', 'POController@getPoProfile');
+    // po delay code upload
+    Route::get('po-priority-update', 'POController@delayCodeUpdate');
 
     // BOM
     Route::get('po-bom/{id}', 'PO\BOMController@show');
@@ -713,7 +715,8 @@ Route::get('merch/proforma_invoice/form', 'Merch\ProformaInvoice\ProformaInvoice
 Route::get('merch/proforma_invoice/getbookinglist', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemwise');
 Route::get('merch/proforma_invoice/get-booking-list/{search_booking_no}', 'Merch\ProformaInvoice\ProformaInvoiceController@get_pi_booking_list');
 Route::get('merch/proforma_invoice/get-booking-order-list/{booking_no}', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingOrderList');
-
+// c & b approval
+Route::post('merch/proforma_invoice/c_n_b_approval', 'Merch\ProformaInvoice\ProformaInvoiceController@cNbApproval');
 ///////
 
 Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\ProformaInvoiceController@getBookingItemPi');
@@ -758,6 +761,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // pi copy
     Route::get('pi-revise/{id}', 'PIController@reviseIndex');
     Route::get('pi-revise-data/{id}', 'PIController@reviseData');
+    Route::post('pi-revise-common-store', 'PIController@commonPiRevise');
 
 });
 

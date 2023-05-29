@@ -101,7 +101,7 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Courier No",
+                    text: "Courier No / BL / AWB",
                     value: "courier_no",
                     align: "center",
                     // width: "20%",

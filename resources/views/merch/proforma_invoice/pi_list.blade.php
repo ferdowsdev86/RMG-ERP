@@ -164,6 +164,42 @@
     </div>
 </div>
 <!-- send to Commercial or store Modal -->
+<!-- C&B Approval Modal -->
+<div class="modal fade" id="cNbApprovalModal" tabindex="-1" role="dialog" aria-labelledby="cNbModalTitle"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">PI C&B Stage</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body " style="height:200px;padding-left:50px; padding-right:50px">
+                <input type="hidden" value="" id="select_pi_id">
+                <div class="justify-content-between" style="height: 100%; align-items: center;">
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group has-float-label">
+                                <textarea id="c_n_b_comment" name="c_n_b_comment" rows="2" class="form-control" placeholder="Type your comments... "></textarea>
+                                <label for="c_n_b_comment">Comments</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <button type="button" class="btn btn-outline-danger pull-left" id="c_n_b_reject" onClick="cNnApproval(2)"><i class="ace-icon fa fa-share-square-o"></i> Reject </button>
+                        </div>
+                        <div class="col">
+                            <button type="button" class="btn btn-outline-success pull-right" id="c_n_b_approve" onClick="cNnApproval(1)"><i class="ace-icon fa fa-share-square-o"></i> Approve</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- C&B Approval Modal -->
 @endsection
 @push('js')
 <script type="text/javascript">
@@ -364,6 +400,50 @@
                     }
                 }
             });
+        }
+    
+    }
+    function cNnStage(id, status, block_status)
+    {
+        $('#select_pi_id').val(id);
+        $('#cNbApprovalModal').modal("show");
+    }
+    function cNnApproval(status){
+        if (confirm("Are you sure?")) {
+            let id = $('#select_pi_id').val();
+            let comment = $('#c_n_b_comment').val();
+            let flag = 0;
+            if(status === 2){
+                if(comment === '' || comment === ' '){
+                    flag = 1;
+                    $.notify('Please type reject reason', 'error');
+                }
+            }
+
+            if(flag == 0){
+               $.ajax({
+                    url : "{{ url('merch/proforma_invoice/c_n_b_approval') }}",
+                    data:{
+                        pi_id: id,
+                        c_n_b_approval: status,
+                        c_n_b_comment: comment
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    type: 'post',
+                    success: function(data)
+                    {
+                        console.log(data);
+                        $.notify(data.message,data.type);
+                        if(data.type == 'success')
+                        {
+                            $('#cNbApprovalModal').modal("hide");
+                            dt.ajax.reload(null, false);
+                        }
+                    }
+                }); 
+           }   
         }
     
     }

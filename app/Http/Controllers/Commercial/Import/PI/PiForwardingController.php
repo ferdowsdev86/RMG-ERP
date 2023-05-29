@@ -394,6 +394,7 @@ class PiForwardingController extends Controller
         'f.file_no',DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
         )
         ->whereIn('a.status', [1,6])
+        ->where('a.c_n_b_approval', 1)
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")

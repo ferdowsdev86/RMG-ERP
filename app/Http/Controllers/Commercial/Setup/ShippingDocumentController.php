@@ -162,7 +162,7 @@ class ShippingDocumentController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_shipping_documents')->where([['country_id',$request->country_id],['documents_address',$request->documents_address],['id','<>',$id],['deleted_at',null]])->exists())
+            if(DB::table('mbmcomm.cm_shipping_documents')->where([['country_id',$request->country_id],['updated_status',1],['documents_address',$request->documents_address],['id','<>',$id],['deleted_at',null]])->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;
@@ -174,7 +174,7 @@ class ShippingDocumentController extends Controller
         try {
 
             $shippingDocument = ShippingDocument::find($id);
-            $shippingDocument->update(collect($request->all())->except(['id','index'])->merge([
+            $shippingDocument->update(collect($request->all())->except(['id','index','flag'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 

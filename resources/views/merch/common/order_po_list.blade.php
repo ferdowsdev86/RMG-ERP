@@ -10,6 +10,7 @@
                 <th>Port/Plant</th>
                 <th>Country Address</th>
                 <th>Quantity</th>
+                <th>Delay Code</th>
                 <th>Selling Fob</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
@@ -51,6 +52,17 @@
                         <td>{{ $po->country_address }}</td>
                         <td>
                             <a class="po-qty-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-toggle="tooltip" data-placement="top" title="Size Breakdown Qty">{{ $po->po_qty }}</a>
+                        </td>
+                        <td style="@if($po->priority_flag == '1') background-color:#bce6cc @endif"> 
+                            @php
+                                $delayCode = $po->priority_flag == '1'?'D8':'Blank';
+                            @endphp
+                            @if($po->sent_commercial != 1)
+                                <a class="po-priority-raw" data-po-id="{{ $po->id }}" data-po-qty="{{ $po->po_qty }}" data-po-no="{{ $po->po_no }}" data-po-delaycode="{{ $po->priority_flag }}" data-toggle="tooltip" data-placement="top" title="Delay Code - {{ $delayCode }}">{{ $delayCode }}</a>
+                            @else
+                                <a data-toggle="tooltip" data-placement="top" title="Update Lock - Because shipment schedule already sent">{{ $delayCode }}</a>
+                            @endif
+                            
                         </td>
                         <td> {{ $po->selling_fob }} </td>
                         <td>{{ $po->po_ex_fty }}</td>
@@ -119,6 +131,41 @@
                 <h5 class="text-center">Total Qty: <b id="size-po-total-qty"></b></h5>
             </div>
             <div id="po-qty-size-details" class="pb-1" style="overflow:auto"></div>
+        </div>
+    </div>
+</div>
+
+{{-- modal Priority --}}
+<div class="modal fade apps-modal" id="po-priority-details" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="height:220px;width: 400px;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+            <div class="content-area pt-4 pl-4 pb-0">
+                <h4 class="font-weight-bold text-center">PO Delay Code <b id="po-total-qty"></b></h4>
+                <h5 class="text-center">PO No: <b id="priority-po-no"></b></h5>
+                <h5 class="text-center">Total Qty: <b id="priority-po-total-qty"></b></h5>
+            </div>
+            <div id="po-priority" class="pb-1" style="overflow:auto">
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col">
+                                <form role="form" method="get" action="{{ url('merch/po-priority-update')}}">
+                                    <div class="form-group has-float-label has-required select-search-group">
+                                        <select name="priority_flag" id="po-priority-flag">
+                                            <option value="1">D8</option>
+                                            <option value="0">Blank</option>
+                                        </select>
+                                        <label  for="po-priority-flag"> Delay code </label>
+                                    </div>
+                                    <input type="hidden" name="po_id" value="" id="po-priority-id">
+                                    <button type="submit" class="btn btn-primary btn-sm "><i class="fa fa-save"></i> Update</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
         </div>
     </div>
 </div>

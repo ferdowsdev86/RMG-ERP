@@ -75,6 +75,7 @@ class DailyProductionListController extends Controller
                 );
             }
             $dailyProductionReportContentView = view('production.report.daily-production-report-content', compact('dailyProductionReportData','buyer'))->render();
+            
             return view('production.report.daily-production-list-report-master', compact('dailyProductionReportContentView'));
         } catch (\Exception $exception) {
 
@@ -121,7 +122,6 @@ class DailyProductionListController extends Controller
     public function getDailyProductionSizeQty(Request $request)
     {
         try {
-         
           $getSize = size_by_id();
           $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($request->po_id);
 

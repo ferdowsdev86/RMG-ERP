@@ -98,11 +98,12 @@ class DailyLineTargetSetupController extends Controller
     public function getDateWiseFloors(Request $request)
     {
         try {
-
+           
+           $operation = (int) $request->operation;
            $floorFiltter = DB::table('pt_sewing_daily_line_targets')
             ->where('hr_unit_id', $request->unit_id)
             ->where('production_date', $request->production_date)
-            ->where('opr_id', 2)
+            ->where('opr_id', $operation)
             ->pluck('hr_floor_id')
             ->unique()
             ->filter()
@@ -119,6 +120,8 @@ class DailyLineTargetSetupController extends Controller
             return response($exception->getMessage());
         }
     }
+
+  
 
     /**
      * @param Request $request

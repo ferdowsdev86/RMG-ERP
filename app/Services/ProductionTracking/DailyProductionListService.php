@@ -86,8 +86,6 @@ class DailyProductionListService extends BaseService
             if ($filter->status) $query = $query->where('status', 'LIKE', "%{$filter->status}%");
             if ($filter->prod_qty) $query = $query->where('prod_qty', $filter->prod_qty);
         }
-
-      
         return $query;
     }
 
@@ -144,7 +142,7 @@ class DailyProductionListService extends BaseService
     {
         $dailyProductionReport = $this->parentQuery();
         $operation = Operation::pluck('opr_name','opr_id');
-       $dailyProductionAllData = DB::table('daily_productions')->get();
+        $dailyProductionAllData = DB::table('daily_productions')->get();
 
        
 

@@ -243,9 +243,13 @@
                 this.floors = [];
                 if (unit_id !== null) {
                     axios
-                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date)
+                        .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=2")
                         .then((response) => {
                             this.floors = response.data;
+                            if(this.floors.length == 0)
+                            {
+                                $.notify("Floor Data Empty", "error");
+                            }
                         })
                         .catch((err) => {
                             console.error(err);

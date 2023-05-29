@@ -1770,7 +1770,7 @@ class OrderBookingController extends Controller
                             if($bd->zipper_type == '2' && count($getPo) > 1){
                                 $getPo[0]->po_qty = collect($getPo)->sum('po_qty');
                                 $getPo = [$getPo[0]];
-                                $bd->zipper_type = '0';
+                                // $bd->zipper_type = '0';
                             }
                             // dd(count($getPo) == 0,$purchaseOrder->first());
                             $bd_data->po_status = 'yes';
@@ -1802,11 +1802,16 @@ class OrderBookingController extends Controller
                             }
                             if (in_array($bd->depends_on, [2, 3, 5, 6]) && count($getPo) > 0) {
                                 $poId = array_column($orderPo->toArray(), 'po_id');
-                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function ($pza) use ($bd, $getSize) {
+                                if($bd->zipper_type == '2'){
+                                    $poSizes = collect($poSizes);
+                                }else{
+                                    $poSizes = collect($poSizes)->whereIn('po_id', $poId);
+                                }
+                                $poSizeData = collect($poSizes)->map(function ($pza) use ($bd, $getSize) {
                                     $pza->size_name = $bd->depends_on == 6 ? explode('x', $getSize[$pza->mr_product_size_id]->mr_product_pallete_name)[0] : $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
                                     return $pza;
                                 });
-
+                                // $bd->zipper_type = '0';
                                 if ($bd->depends_on == 2 || $bd->depends_on == 6) {
                                     $bd_data->poSize = $this->poSizeGroupWise($poSizeData, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems);
                                 }
@@ -2159,6 +2164,11 @@ class OrderBookingController extends Controller
                                 $poSizeGroup = [];
                                 if ($bd->depends_on == 3 || $bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper' || $bd->item_name == 'Drawcord') {
                                     $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
+                                    if($bd->zipper_type == '2'){
+                                        $getPoSized = $poSizeData;
+                                    }else{
+                                        $getPoSized = $poSizeData->whereIn('po_id', $colorPo);
+                                    }
                                     $poSizeGroup = $this->poSizeGroupWise($getPoSized, $bd, $size_measurements, $b, $booking_supplier_id, $byrItems, $cs);
 
                                 } elseif ($bd->depends_on == 5) {

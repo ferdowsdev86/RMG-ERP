@@ -390,6 +390,7 @@ class POController extends Controller
                 ],
                 "desc"
             );
+            $polist = collect($polist)->sortBy('po_ex_fty');
             $poIds = collect($polist)->pluck("id");
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
 

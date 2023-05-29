@@ -152,7 +152,17 @@
                                                 &nbsp;
                                                 <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
                                             </div>
-                                        </div>    
+                                        </div> 
+                                        @elseif(in_array($order->mr_buyer_b_id, [68]))   
+                                        <div class="row">
+                                            <div class="col">
+                                                <div class="form-group has-required file-zone">
+                                                    <label for="file"> PO Size Color Breakdown File Upload(Multiple) </label> 
+                                                    <input type="file" name="size_color_file[]" id="file" class="" multiple>
+                                                </div>
+                                                <button type="submit" class=" btn btn-outline-primary btn-sm "><i class="las la-recycle"></i> Process </button>
+                                            </div>
+                                        </div>
                                         @else
                                         <div class="row">
                                             <div class="col">

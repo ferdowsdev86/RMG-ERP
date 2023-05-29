@@ -40,7 +40,7 @@
 @if($data->report_type == 'BTB')
 <table class="table table-borderless table-sm" style="width:100%;">
     <tbody>
-        <tr><td colspan="7" style="text-align:center;"><h2 style="font-weight:bold;">BANK CERTIFICATE REGARDING B/B DC OPENED UNDER EXPORT CONTRACT/LC NO:</h2></td></tr>
+        <tr><td colspan="7" style="text-align:center;font-size:16px;"><b>BANK CERTIFICATE REGARDING B/B DC OPENED UNDER EXPORT CONTRACT/LC NO:</b></td></tr>
         <tr>
             <td></td>
             <td colspan="5" style="height:20px;border-bottom:1px solid black;"></td>
@@ -63,18 +63,18 @@
         </tr>
         @endforeach
         <tr><td colspan="7" style="text-align:right;height:40px;">{{ $data->sc_code }}</td></tr>
-        <tr><td colspan="7" style="text-align:justify;">This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) on account of our customer {{ $data->unit_name }}, {{ $data->unit_address }}.</td></tr>
+        <tr><td colspan="7" style="text-align:justify;height:50px;verticle-align:top !important;">This is to certify that we have opened the following Back-to-Back LC combinedly against the above Export LC(s) <br> on account of our customer {{ $data->unit_name }}, {{ $data->unit_address }}.</td></tr>
         <tr>
             <td colspan="7" style="height:20px;"></td>
         </tr>
         <tr>
-            <td style="border: 1px solid black;text-align:center;"><b>SL NO</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK NO.</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>BACK TO BACK DATE</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>SUPPLIER</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>F/L</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>VALUE</b></td>
-            <td style="border: 1px solid black;text-align:center;"><b>ITEM NAME</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>SL NO</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>BACK TO BACK NO.</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>BACK TO BACK DATE</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>SUPPLIER</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>F/L</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>VALUE</b></td>
+            <td style="border: 1px solid black;text-align:center;font-size:12px;"><b>ITEM NAME</b></td>
         </tr>
         @foreach ($data->btb_list as $key => $btb)
         <tr v-for="(btb,i) in $data->btb_list" :key="i">
@@ -82,9 +82,9 @@
             <td style="border: 1px solid black;">{{ $btb->lc_number }}</td>
             <td style="border: 1px solid black;text-align:center;">{{ $btb->lc_date }}</td>
             <td style="border: 1px solid black;">{{ Str::upper($btb->sup_name) }}</td>
-            <td style="text-align:center;border: 1px solid black;">{{ substr($btb->lc_status, 0, 1) }}</td>
+            <td style="text-align:center;border: 1px solid black;">{{ $btb->lc_status }}</td>
             <td style="text-align:right;border: 1px solid black;">$ {{ number_format($btb->total_amend_amount,2,'.','') }}</td>
-            <td style="text-align:center;border: 1px solid black;">{{ $btb->item }}</td>
+            <td style="text-align:center;border: 1px solid black;">{{ $btb->item == 'FAB' ? 'Fabric' : 'Accessories' }}</td>
         </tr>
         @endforeach
         <tr>

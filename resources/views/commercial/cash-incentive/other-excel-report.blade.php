@@ -143,7 +143,7 @@
             <tr>
                 <td colspan="6" style="height:80px;">
                     This is also certify that our records reveal that there is no discount allowed to them against repatriation <br>of export proceds as per
-                    <b>F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds <br>against export made by them during last 2 (two) years.</b>
+                    <b>F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds <br>against export made by them during last 2 (two) years.</b>
                 </td>
             </tr>
             <tr>
@@ -209,7 +209,7 @@
         </tr>
         @foreach ($data->invoices as $key => $exp)
         <tr>
-            <td style="border: 1px solid black;text-align:center;">{{ $exp->exp_no }}</td>
+            <td style="border: 1px solid black;text-align:center;">{{ $exp->export_number }}</td>
             <td style="border: 1px solid black;text-align:center;">{{ $exp->bill_no }}</td>
             <td style="border: 1px solid black;text-align:right;">${{ $exp->invoice_value }}</td>
             <td style="text-align:right;border: 1px solid black;">${{ $exp->rim_value }}</td>

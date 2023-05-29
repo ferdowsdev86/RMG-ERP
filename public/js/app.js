@@ -12079,7 +12079,7 @@ __webpack_require__.r(__webpack_exports__);
           sc_lc_date: '',
           sc_lc_value: ''
         }],
-        // certificate:[],
+        certificate: [],
         bank_authorizer: ''
       },
       tenor_days: 0,
@@ -12127,8 +12127,8 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.fc_dt = this.attributes.incentive_master.fc_dt;
     this.fields.afn = this.attributes.incentive_master.afn;
     this.fields.status = this.attributes.incentive_master.status ? parseInt(this.attributes.incentive_master.status) : '';
-    this.fields.sc_lc_list = this.attributes.incentive_master.sc_lc_info; // this.fields.certificate = this.attributes.incentive_master.exp_certificate;
-
+    this.fields.sc_lc_list = this.attributes.incentive_master.sc_lc_info;
+    this.fields.certificate = this.attributes.incentive_master.exp_certificate;
     this.fields.bank_authorizer = this.attributes.incentive_master.bank_authorizer ? parseInt(this.attributes.incentive_master.bank_authorizer) : '';
     this.invoiceList = this.attributes.invoices;
     this.checkedInvoice = this.attributes.invoice_no;
@@ -12370,7 +12370,10 @@ __webpack_require__.r(__webpack_exports__);
           sc_lc_date: '',
           sc_lc_value: ''
         }],
-        // certificate:[{number:'',date:''}],
+        certificate: [{
+          number: '',
+          date: ''
+        }],
         bank_authorizer: ''
       },
       tenor_days: 0,
@@ -12506,7 +12509,11 @@ __webpack_require__.r(__webpack_exports__);
           sc_lc_date: '',
           sc_lc_value: ''
         }];
-        this.fields.bank_authorizer = ''; // this.fields.certificate = [{number:'',date:''}];
+        this.fields.bank_authorizer = '';
+        this.fields.certificate = [{
+          number: '',
+          date: ''
+        }];
 
         try {
           axios.get("/commercial/cash-incentive/invoice-list/".concat(this.fields.file_id, "/").concat(this.fields.incentive_type)).then(function (response) {
@@ -117032,7 +117039,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-print"
-  })]), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm.viewData.type === "BTB" || _vm.viewData.type === "PRC" ? _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     staticStyle: {
       "font-size": "14px"
@@ -117047,7 +117054,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
-  })])])])]), _vm._v(" "), _c("div", {
+  })]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -117191,7 +117198,7 @@ var render = function render() {
         border: "1px solid black",
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(exp.exp_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(exp.export_number))]), _vm._v(" "), _c("td", {
       staticStyle: {
         border: "1px solid black",
         "text-align": "center"
@@ -117331,7 +117338,7 @@ var render = function render() {
     staticStyle: {
       "text-decoration": "underline"
     }
-  }, [_vm._v("Sub : Special Exploration assistance (1%) (Unit: " + _vm._s(_vm.viewData.unit_name) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                        Dear Sir,"), _c("br"), _c("br"), _vm._v("\n                                                        With reference to the FE Circular No. 29,39 dated 20th Sep21,21st September 2020 issued by\n                                                        the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,\n                                                        we enclose the certified true Copies of the following documents for Export File No.\n                                                        " + _vm._s(_vm.viewData.file_no + "/" + _vm.viewData.b_shortname) + " (Contract No. " + _vm._s(_vm.viewData.sales_contract_text) + " (" + _vm._s(_vm.viewData.sc_code) + ")\n                                                        " + _vm._s(_vm.viewData.erp_code) + ") support of our Claim for US$ " + _vm._s(_vm.viewData.total_incentive_value) + "\n                                                    ")]) : _c("p", {
+  }, [_vm._v("Sub : Special Exploration assistance (1%) (Unit: " + _vm._s(_vm.viewData.unit_name) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                        Dear Sir,"), _c("br"), _c("br"), _vm._v("\n                                                        With reference to the FE Circular No. 39,01 dated 10th October 19,7th January 2020 issued by\n                                                        the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,\n                                                        we enclose the certified true Copies of the following documents for Export File No.\n                                                        " + _vm._s(_vm.viewData.file_no + "/" + _vm.viewData.b_shortname) + " (Contract No. " + _vm._s(_vm.viewData.sales_contract_text) + " (" + _vm._s(_vm.viewData.sc_code) + ")\n                                                        " + _vm._s(_vm.viewData.erp_code) + ") support of our Claim for US$ " + _vm._s(_vm.viewData.total_incentive_value) + "\n                                                    ")]) : _c("p", {
     staticStyle: {
       "text-align": "justify"
     }
@@ -117704,7 +117711,7 @@ var staticRenderFns = [function () {
     attrs: {
       colspan: "6"
     }
-  }, [_vm._v("\n                                                            This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per\n                                                            "), _c("b", [_vm._v("F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.")])])]);
+  }, [_vm._v("\n                                                            This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per\n                                                            "), _c("b", [_vm._v("F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -118234,10 +118241,114 @@ var render = function render() {
       "for": "bank_authorizer"
     }
   }, [_vm._v("Bank Authorizer")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 py-0"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.certificate, function (crt, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
+        value: crt.number,
+        expression: "crt.number",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: crt.number
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(crt, "number", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
+        value: crt.date,
+        expression: "crt.date",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "date"
+      },
+      domProps: {
+        value: crt.date
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(crt, "date", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("button", {
+      staticClass: "btn btn-xs btn-danger",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Remove",
+        "data-original-title": "Remove",
+        disabled: parseInt(_vm.fields.certificate.length) === 1 ? true : false
+      },
+      on: {
+        click: function click($event) {
+          parseInt(_vm.fields.certificate.length) > 1 ? _vm.fields.certificate.splice(i, 1) : "";
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Add",
+      "data-original-title": "Add"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.fields.certificate.push({
+          number: "",
+          date: ""
+        });
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus-square"
+  })])])])], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.sc_lc_list, function (sc_lc, i) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.sc_lc_list, function (sc_lc, i) {
     return _c("tr", {
       key: i
     }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_c("input", {
@@ -118411,7 +118522,7 @@ var render = function render() {
     }
   }, [Object.values(_vm.fields.invoices).length > 0 ? _c("table", {
     staticClass: "table table-bordered table-sm invoice_child"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
@@ -118451,7 +118562,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                        " + _vm._s(invoice.exp_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.export_number) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
         "white-space": "nowrap"
@@ -118861,7 +118972,7 @@ var render = function render() {
     staticClass: "container-fluid pt-3"
   }, [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(2)]) : _c("div", {
+  }, [_vm._m(3)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12",
@@ -118954,7 +119065,8 @@ var render = function render() {
         value: Object.values(_vm.invoice_list).length,
         expression: "Object.values(invoice_list).length"
       }],
-      key: i
+      key: i,
+      style: _vm.checkedInvoice.includes(invoice.inv_no) ? "background: #dbffda !important;color: black;" : ""
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
@@ -118969,7 +119081,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                                    " + _vm._s(invoice.exp_no) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.export_number) + "\n                                                ")]), _vm._v(" "), _c("td", {
       staticClass: "text-left",
       staticStyle: {
         "white-space": "nowrap"
@@ -119063,6 +119175,23 @@ var render = function render() {
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", {
+    staticClass: "bg-primary"
+  }, [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Export Certificate No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Export Certificate Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-trash text-white"
+  })])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -119522,10 +119651,114 @@ var render = function render() {
       "for": "bank_authorizer"
     }
   }, [_vm._v("Bank Authorizer")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12 py-0"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.certificate, function (crt, i) {
+    return _c("tr", {
+      key: i
+    }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
+        value: crt.number,
+        expression: "crt.number",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: crt.number
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(crt, "number", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model.trim",
+        value: crt.date,
+        expression: "crt.date",
+        modifiers: {
+          trim: true
+        }
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "date"
+      },
+      domProps: {
+        value: crt.date
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(crt, "date", $event.target.value.trim());
+        },
+        blur: function blur($event) {
+          return _vm.$forceUpdate();
+        }
+      }
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("button", {
+      staticClass: "btn btn-xs btn-danger",
+      attrs: {
+        type: "button",
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "Remove",
+        "data-original-title": "Remove",
+        disabled: parseInt(_vm.fields.certificate.length) === 1 ? true : false
+      },
+      on: {
+        click: function click($event) {
+          parseInt(_vm.fields.certificate.length) > 1 ? _vm.fields.certificate.splice(i, 1) : "";
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])])]);
+  }), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "4"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success",
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "Add",
+      "data-original-title": "Add"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.fields.certificate.push({
+          number: "",
+          date: ""
+        });
+      }
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus-square"
+  })])])])], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm"
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.sc_lc_list, function (sc_lc, i) {
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_vm._l(_vm.fields.sc_lc_list, function (sc_lc, i) {
     return _c("tr", {
       key: i
     }, [_c("td", [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", [_c("input", {
@@ -119700,7 +119933,7 @@ var render = function render() {
     }
   }, [Object.values(_vm.fields.invoices).length > 0 ? _c("table", {
     staticClass: "table table-bordered table-sm invoice_child"
-  }, [_vm._m(1), _vm._v(" "), _c("tbody", [_c("tr", {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
@@ -119740,7 +119973,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                        " + _vm._s(invoice.exp_no) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                        " + _vm._s(invoice.export_number) + "\n                                    ")]), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       staticStyle: {
         "white-space": "nowrap"
@@ -120150,7 +120383,7 @@ var render = function render() {
     staticClass: "container-fluid pt-3"
   }, [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(2)]) : _c("div", {
+  }, [_vm._m(3)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12",
@@ -120243,7 +120476,8 @@ var render = function render() {
         value: Object.values(_vm.invoice_list).length,
         expression: "Object.values(invoice_list).length"
       }],
-      key: i
+      key: i,
+      style: _vm.checkedInvoice.includes(invoice.inv_no) ? "background: #dbffda !important;color: black;" : ""
     }, [_c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(i + 1))]), _vm._v(" "), _c("td", {
@@ -120258,7 +120492,7 @@ var render = function render() {
       staticStyle: {
         "white-space": "nowrap"
       }
-    }, [_vm._v("\n                                                    " + _vm._s(invoice.exp_no) + "\n                                                ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                                    " + _vm._s(invoice.export_number) + "\n                                                ")]), _vm._v(" "), _c("td", {
       staticClass: "text-left",
       staticStyle: {
         "white-space": "nowrap"
@@ -120352,6 +120586,23 @@ var render = function render() {
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", {
+    staticClass: "bg-primary"
+  }, [_c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Export Certificate No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Export Certificate Date")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-trash text-white"
+  })])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -121024,7 +121275,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.export_number))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }
@@ -121868,7 +122119,7 @@ var render = function render() {
         "border-right": "0",
         "vertical-align": "top !important"
       }
-    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.export_number))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center",
         "border-left": "0",
@@ -123079,7 +123330,7 @@ var render = function render() {
         "border-right": "0",
         "vertical-align": "top !important"
       }
-    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.export_number))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center",
         "border-left": "0",
@@ -124250,7 +124501,7 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v(_vm._s(invoice.exp_no))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(invoice.export_number))]), _vm._v(" "), _c("td", {
       staticStyle: {
         "text-align": "center"
       }

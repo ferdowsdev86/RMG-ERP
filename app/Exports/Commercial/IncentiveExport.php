@@ -13,16 +13,23 @@ class IncentiveExport implements FromView
 {
     use Exportable;
     public $data = [];
-
-    public function __construct($data)
+    protected $type;
+    public function __construct($data,$type)
     {
         $this->data = $data;
+        $this->type = $type;
     }
 
     public function view(): View
     {
         $fields = $this->data;
-        return view('commercial.cash-incentive.excel-report',$fields);
+        if($this->type == 1){
+            return view('commercial.cash-incentive.excel-report',$fields);
+        }else{
+
+            return view('commercial.cash-incentive.other-excel-report',$fields);
+        }
+
 
 
     }

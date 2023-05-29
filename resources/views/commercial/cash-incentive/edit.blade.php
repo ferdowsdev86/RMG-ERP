@@ -20,3 +20,11 @@
 </div>
 
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush

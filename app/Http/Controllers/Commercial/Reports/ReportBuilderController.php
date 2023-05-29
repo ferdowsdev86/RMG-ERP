@@ -3697,8 +3697,6 @@ class ReportBuilderController extends Controller
                 ->get();
 
                 $received_po = collect($received_po)->merge($erp_rcvd_po);
-
-                // dd($received_po);
             }else{
                 $received_po = [];
             }

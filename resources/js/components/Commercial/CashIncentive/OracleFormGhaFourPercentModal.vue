@@ -65,7 +65,7 @@
                                       </tr>
                                       <tr v-for="(sc,i) in item.sales_contracts" :key="i">
                                         <td></td>
-                                        <td><b>{{ sc.lc_contract_no }} <span v-if="parseInt(Object.values(item.sales_contracts).length) === parseInt(i+1)"><br>({{ item.sc_code }} - 4% NM.)</span></b></td>
+                                        <td><b>{{ sc.sc_lc_no }} <span v-if="sc.reference_code"><br>({{ sc.reference_code }})</span></b></td>
                                         <td><b>{{ sc.contract_date }}</b></td>
                                         <td><b>${{ sc.contract_value }}</b></td>
                                       </tr>
@@ -85,13 +85,13 @@
                               <table class="table table-bordered custom-table" width="100%">
                                     <thead>
                                         <tr>
-                                            <td style="text-align:center;"><b>ইনভয়েস নম্বর</b></td>
+                                            <td style="text-align:center;" colspan="2"><b>ইনভয়েস নম্বর</b></td>
                                             <td style="text-align:center;"><b>তারিখ</b></td>
                                             <td style="text-align:center;"><b>ইনভয়েস মূল্য</b></td>
                                             <td style="text-align:center;"><b>ইনভয়েস পন্যের পরিমান</b></td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align:center;"><b>১</b></td>
+                                            <td style="text-align:center;" colspan="2"><b>১</b></td>
                                             <td style="text-align:center;"><b>২</b></td>
                                             <td style="text-align:center;"><b>৩</b></td>
                                             <td style="text-align:center;"><b>৪</b></td>
@@ -101,10 +101,11 @@
 
 
                                       <tr v-for="(invoice,i) in item.invoices" :key="i">
-                                          <td style="text-align:center;">{{ invoice.invno }}</td>
+                                          <td style="text-align:center;border-right:1px solid white;">{{ i+1 }}</td>
+                                          <td style="text-align:center;border-left:1px solid white;">{{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}</td>
                                           <td style="text-align:center;">{{ invoice.invdt }}</td>
-                                          <td style="text-align:right;">${{ parseFloat(invoice.value).toFixed(2) }}</td>
-                                          <td style="text-align:right;">{{ parseFloat(invoice.qty_pcs).toFixed(2) }} PCS</td>
+                                          <td style="text-align:right;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
+                                          <td style="text-align:right;">{{ parseFloat(invoice.invoice_qty).toFixed(2) }} PCS</td>
                                       </tr>
                                       <tr>
                                         <td colspan="2" style="text-align:center;"><b>Total</b></td>
@@ -127,10 +128,10 @@
                               <table class="table table-bordered custom-table" width="100%">
                                     <thead>
                                       <tr>
-                                        <td style="text-align:center;verticle-align:top;"><b>সররাহকারীর নাম ও ঠিকানা</b></td>
-                                          <td colspan="2"  style="text-align:center;verticle-align:top;"><b>পন্যের নাম ও পরিমান</b></td>
-                                          <td colspan="2"  style="text-align:center;verticle-align:top;"><b>অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / <br>ডকুমেন্টারী কালেকশন নম্বর, তারিখ</b></td>
-                                          <td style="text-align:center;verticle-align:top;"><b>মূল্য</b></td>
+                                          <td width="35%" style="text-align:center;verticle-align:top;"><b>সররাহকারীর নাম ও ঠিকানা</b></td>
+                                          <td width="25%" colspan="2"  style="text-align:center;verticle-align:top;"><b>পন্যের নাম ও পরিমান</b></td>
+                                          <td width="25%" colspan="2"  style="text-align:center;verticle-align:top;"><b>অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / <br>ডকুমেন্টারী কালেকশন নম্বর, তারিখ</b></td>
+                                          <td width="15%" style="text-align:center;verticle-align:top;"><b>মূল্য</b></td>
                                       </tr>
                                       <tr>
                                           <td style="text-align:center;"><b>১</b></td>
@@ -147,7 +148,7 @@
                                                 <tr :key="group_name+'_'+i+'_'+1">
                                                     <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }}</td>
                                                     <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.item_type }}</td>
-                                                    <td style="text-transform:uppercase;vertical-align: top !important;">AS Per PI</td>
+                                                    <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
                                                     <td style="text-align:center;vertical-align: top !important;">{{ btb.lc_number }} </td>
                                                     <td style="text-align:center;vertical-align: top !important;"><span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
                                                     <td style="text-align:center;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
@@ -168,10 +169,10 @@
                               <table class="table table-bordered custom-table" width="100%">
                                     <thead>
                                       <tr>
-                                          <td style="text-align:center;verticle-align:top;"><b>সররাহকারীর নাম ও ঠিকানা</b></td>
-                                          <td colspan="2"  style="text-align:center;verticle-align:top;"><b>পন্যের নাম ও পরিমান</b></td>
-                                          <td colspan="2"  style="text-align:center;verticle-align:top;"><b>অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / <br>ডকুমেন্টারী কালেকশন নম্বর, তারিখ</b></td>
-                                          <td style="text-align:center;verticle-align:top;"><b>মূল্য</b></td>
+                                          <td width="35%" style="text-align:center;verticle-align:top;"><b>সররাহকারীর নাম ও ঠিকানা</b></td>
+                                          <td width="25%" colspan="2"  style="text-align:center;verticle-align:top;"><b>পন্যের নাম ও পরিমান</b></td>
+                                          <td width="25%" colspan="2"  style="text-align:center;verticle-align:top;"><b>অভ্যন্তরীণ ব্যাক টু ব্যাক ঋনপত্র / <br>ডকুমেন্টারী কালেকশন নম্বর, তারিখ</b></td>
+                                          <td width="15%" style="text-align:center;verticle-align:top;"><b>মূল্য</b></td>
                                       </tr>
                                       <tr>
                                           <td style="text-align:center;"><b>১</b></td>
@@ -188,7 +189,7 @@
                                                 <tr :key="group_name+'_'+i+'_'+1">
                                                     <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }}</td>
                                                     <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.item_type }}</td>
-                                                    <td style="text-transform:uppercase;vertical-align: top !important;">AS Per PI</td>
+                                                    <td style="text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
                                                     <td style="text-align:center;vertical-align: top !important;">{{ btb.lc_number }} </td>
                                                     <td style="text-align:center;vertical-align: top !important;"><span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
                                                     <td style="text-align:center;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
@@ -212,13 +213,13 @@
                                           <td style="vertical-align: top !important;">৯। জাহাজীকরনের তারিখ ঃ</td>
                                           <td style="vertical-align: top !important;">
                                             <ol>
-                                                <li v-for="(invoice,i) in item.invoices" :key="i">{{ invoice.vsl_sail }}</li>
+                                                <li v-for="(invoice,i) in item.invoices" :key="i">{{ invoice.vslsail }}</li>
                                             </ol>
                                           </td>
                                           <td style="vertical-align: top !important;">গন্তব্য বন্দর ঃ</td>
                                           <td style="vertical-align: top !important;">
                                             <ol>
-                                                <li v-for="(invoice,i) in item.invoices" :key="i">{{ invoice.dest }}</li>
+                                                <li v-for="(invoice,i) in item.invoices" :key="i">{{ invoice.country }}</li>
                                             </ol>
                                           </td>
                                       </tr>
@@ -243,10 +244,10 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(invoice,i) in item.invoices" :key="i">
-                                        <td style="text-align:center;">{{ invoice.expno }}</td>
+                                        <td style="text-align:center;">{{ invoice.exp_no }}</td>
                                         <td style="text-align:center;">{{ invoice.expdt }}</td>
                                         <td style="text-align:center;">USD</td>
-                                        <td style="text-align:right;">${{ parseFloat(invoice.value).toFixed(2) }}</td>
+                                        <td style="text-align:right;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
                                     </tr>
                                     <tr>
                                         <td colspan="3" style="text-align:center;"><b>Total</b></td>

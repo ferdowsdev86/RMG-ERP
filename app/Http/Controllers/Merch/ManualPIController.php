@@ -160,7 +160,6 @@ class ManualPIController extends Controller
                     $b->total_booking_qty = 0;//Arman
 
                     unset($b->item_group);
-                    // $b->details = $s;
                     $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor){
                         if($bd->booking_ref_id != null && $bd->greige_booking_status == '1'){
                             $greigeData = DB::table('mr_booking')

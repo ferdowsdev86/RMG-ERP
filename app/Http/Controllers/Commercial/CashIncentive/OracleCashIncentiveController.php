@@ -520,7 +520,6 @@ class OracleCashIncentiveController extends Controller
         ->orderBy('a.expno','asc')
         ->get();
 
-
         if(count($invoices) > 0)
         {
             $ci_master->invoices = collect($invoices)->map(function($q) use ($ci_master_invoices){

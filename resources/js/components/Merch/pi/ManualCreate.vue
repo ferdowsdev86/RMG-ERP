@@ -590,6 +590,14 @@ export default {
                                 this.fields.description = response.data.summary.item_description;
                                 this.shades = response.data.shades;
                                 this.thread_brands = response.data.thread_brands;
+                                /*Object.values(response.data.summary.item).forEach((items,key) => {
+                                    Object.values(items.orderDetails).forEach((itemsDe,key1) => {
+                                        Object.values(itemsDe.orderPo).forEach((order,index) => {
+                                            response.data.summary.item[key].orderDetails[key1].orderPo[index].shades = Object.values(order.shades);
+                                        });
+
+                                    });
+                                });*/
                                 this.singleBom = response.data.summary.item;
                             }else if(response.data.summary.item.item_name === 'Zipper' || response.data.summary.item.item_name === 'Hidden Zipper'){
                                 this.editIndex = response.data.summary.item_key;

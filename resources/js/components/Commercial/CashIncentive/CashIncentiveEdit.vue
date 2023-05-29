@@ -90,7 +90,7 @@
                         <label for="bank_authorizer">Bank Authorizer</label>
                     </div>
                 </div>
-                <!-- <div class="col-md-12 py-0">
+                <div class="col-md-12 py-0">
                     <table class="table table-bordered table-sm">
                         <thead class="bg-primary">
                             <th class="text-center">SL</th>
@@ -124,7 +124,7 @@
                                                     </button></td></tr>
                         </tbody>
                     </table>
-                </div> -->
+                </div>
                 <div class="col-md-12">
                     <table class="table table-bordered table-sm">
                         <thead class="bg-primary">
@@ -222,7 +222,7 @@
                                             {{ invoice.bnk }}
                                         </td>
                                         <td class="text-center" style="white-space: nowrap;">
-                                            {{ invoice.exp_no }}
+                                            {{ invoice.export_number }}
                                         </td>
                                         <td class="text-center" style="white-space: nowrap;">
                                             {{ invoice.elc_no }}
@@ -388,7 +388,7 @@
                                                         No Records Found
                                                     </td>
                                                 </tr>
-                                                <tr v-show="Object.values(invoice_list).length" v-for="(invoice, i) in Object.values(invoice_list)" :key="i" >
+                                                <tr :style="checkedInvoice.includes(invoice.inv_no) ? 'background: #dbffda !important;color: black;' : ''" v-show="Object.values(invoice_list).length" v-for="(invoice, i) in Object.values(invoice_list)" :key="i" >
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-left" style="white-space: nowrap;">
                                                         {{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}
@@ -397,7 +397,7 @@
                                                         {{ invoice.invoice_date }}
                                                     </td>
                                                     <td class="text-left" style="white-space: nowrap;">
-                                                        {{ invoice.exp_no }}
+                                                        {{ invoice.export_number }}
                                                     </td>
                                                     <td class="text-left" style="white-space: nowrap;">
                                                         {{ invoice.elc_no }}
@@ -481,7 +481,7 @@ export default {
                 total_incentive_value:0,
                 invoices:[],
                 sc_lc_list:[{sc_lc_no:'',sc_lc_date:'',sc_lc_value:''}],
-                // certificate:[],
+                certificate:[],
                 bank_authorizer:''
             },
             tenor_days:0,
@@ -522,7 +522,7 @@ export default {
         this.fields.afn = this.attributes.incentive_master.afn;
         this.fields.status = this.attributes.incentive_master.status ? parseInt(this.attributes.incentive_master.status) : '';
         this.fields.sc_lc_list = this.attributes.incentive_master.sc_lc_info;
-        // this.fields.certificate = this.attributes.incentive_master.exp_certificate;
+        this.fields.certificate = this.attributes.incentive_master.exp_certificate;
         this.fields.bank_authorizer = this.attributes.incentive_master.bank_authorizer ? parseInt(this.attributes.incentive_master.bank_authorizer) : '';
         this.invoiceList = this.attributes.invoices;
         this.checkedInvoice = this.attributes.invoice_no;

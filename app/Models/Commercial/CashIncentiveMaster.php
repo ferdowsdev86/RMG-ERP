@@ -49,7 +49,7 @@ class CashIncentiveMaster extends Model
 
         $sales_contracts = json_decode($data->sc_lc_info);
         $data->sc_lc_info = $sales_contracts;
-        // $data->exp_certificate = json_decode($data->exp_certificate);
+        $data->exp_certificate = json_decode($data->exp_certificate);
 
         $data->sales_contracts = collect($sales_contracts)->map(function($lc){
             $lc->contract_value = $lc->sc_lc_value;
@@ -60,7 +60,7 @@ class CashIncentiveMaster extends Model
         });
         $data->sales_contracts_value = number_format(collect($data->sales_contracts)->sum('contract_value'),2,'.',',');
         $data->sales_contract_text = count($data->sales_contracts) > 2 ? rtrim(implode(', ',collect($data->sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($data->sales_contracts)->pluck('text')->all()),'&');
-        $data->sc_code = count(collect($sales_contracts)->pluck('reference_code')->all()) > 0 ? collect($sales_contracts)->pluck('reference_code')->all()[0] : "";
+        $data->sc_code = count(collect($sales_contracts)->pluck('reference_code')->filter()->values()->all()) > 0 ? collect($sales_contracts)->pluck('reference_code')->filter()->values()->all()[0] : "";
         $data->erp_code = $data->code;
         return $data;
     }
@@ -96,10 +96,11 @@ class CashIncentiveMaster extends Model
             DB::raw("DATE_FORMAT(oc.vsl_sail,'%d-%b-%y') as vslsail"),
             DB::raw("DATE_FORMAT(oc.vsl_sail,'%m/%d/%Y') as vsl_sail_dt"),
             DB::raw("DATE_FORMAT(oc.rdt,'%d-%b-%y') as rcvdt"),
-            DB::raw("DATE_FORMAT(DATE_ADD(oc.rdt, INTERVAL 1 MONTH),'%b-%y') as report_month")
+            DB::raw("DATE_FORMAT(DATE_ADD(oc.rdt, INTERVAL 1 MONTH),'%b-%y') as report_month"),
+            DB::raw("CONCAT(CONCAT(SUBSTR(oc.exp_no,1,4),'-',SUBSTR(oc.exp_no,5,6)),'-',SUBSTR(oc.exp_no,11)) as export_number"),
             )
             ->where('oc.cash_incentive_master_id',$id)
-            ->orderBy('oc.exp_no','asc')
+            ->orderBy('oc.exp_number','asc')
             ->get();
     }
 
@@ -128,7 +129,10 @@ class CashIncentiveMaster extends Model
             WHEN COALESCE(g.b_shortname,buyer.b_shortname) = 'SANMAR' THEN 'SMR'
             WHEN COALESCE(g.b_shortname,buyer.b_shortname) = 'JAAGO' THEN 'JGO'
             WHEN COALESCE(g.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
-             ELSE COALESCE(g.b_shortname,buyer.b_shortname) END) as byr"),'em.bank_bill_no as bill_no')
+             ELSE COALESCE(g.b_shortname,buyer.b_shortname) END) as byr"),'em.bank_bill_no as bill_no',
+             DB::raw("CONCAT(CONCAT(SUBSTR(em.exp_no,1,4),'-',SUBSTR(em.exp_no,5,6)),'-',SUBSTR(em.exp_no,11)) as export_number"),
+             DB::raw("SUBSTR(em.exp_no,5,6) as exp_number")
+             )
         ->where('f.file_no',$file_no)
         ->whereNotNull('bac.rim_value')
         ->when($incentive_type == 4,function($q){
@@ -149,7 +153,9 @@ class CashIncentiveMaster extends Model
         'a.elcno as elc_no','a.qty_pcs as invoice_qty','a.value as invoice_value','a.dest as country',DB::raw("to_char(a.vsl_sail,'yyyy-mm-dd') AS vsl_sail"),
         'a.ram as rim_value',DB::raw("to_char(a.rdt,'yyyy-mm-dd') AS rdt"),'a.actual_fread_amo as fread_amount','a.insurance_charge as insurance_amount',
         DB::raw("null as net_fob_value"),DB::raw("null as incentive_value"),'a.gdes as goods_description','a.fbdes as fabric_description',
-        DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("'2' AS invoice_source"),'a.byr','a.bnk','a.billno as bill_no')
+        DB::raw("CONCAT(SUBSTR(a.fno,3),a.invno) as inv_no"),DB::raw("'2' AS invoice_source"),'a.byr','a.bnk','a.billno as bill_no',
+        DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(SUBSTR(a.expno,1,4),'-'),SUBSTR(a.expno,5,6)),'-'),SUBSTR(a.expno,11)) as export_number"),
+        DB::raw("SUBSTR(a.expno,5,6) as exp_number"))
         ->where('a.fno',$file_no)
         ->whereNotNull('a.ram')
         ->when($incentive_type == 4,function($q){

@@ -244,7 +244,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(invoice,i) in item.invoices" :key="i">
-                                        <td style="text-align:center;">{{ invoice.exp_no }}</td>
+                                        <td style="text-align:center;">{{ invoice.export_number }}</td>
                                         <td style="text-align:center;">{{ invoice.expdt }}</td>
                                         <td style="text-align:center;">USD</td>
                                         <td style="text-align:right;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>

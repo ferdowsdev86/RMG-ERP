@@ -43,5 +43,10 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
    //color wise report
    $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
 
+   //cutting production report   CuttingProductionReportController
+   $router->resource('cutting_production_report', 'CuttingProductionReportController');
+   $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
+  
+
 
 });

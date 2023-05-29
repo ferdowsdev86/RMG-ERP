@@ -336,12 +336,17 @@ class DailyProductionController extends Controller
                 $getPoIds = $this->getProductionPo($request['input'], $operaId);
             }
             $poIds = collect($request['data']['value'])->pluck('po_id')->values();
+
             $getStyle = DB::table('mr_style')
-                ->select('stl_no', 'stl_id')
-                ->pluck('stl_no', 'stl_id');
+                ->select('stl_no', 'stl_id', 'mr_buyer_b_id')
+                //->pluck('stl_no', 'stl_id');
+                ->get()
+                ->keyBy('stl_id');
+             
+                
                 
             $query = DB::table('mr_purchase_order as p')
-                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id')
+                ->select('p.po_id', 'p.po_no', 'p.po_qty as clr_qty', 'p.po_delivery_country', 'p.clr_id', 'p.po_ex_fty', 'o.order_id', 'o.order_code','o.mr_style_stl_id as stl_id', 'o.unit_id as hr_unit_id', 'p.remarks', 'p.created_at')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id');
                 //->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 // ->where('o.unit_id', $unitId);
@@ -356,8 +361,14 @@ class DailyProductionController extends Controller
             $getPo = $query->get();
           
             $getPo = collect($getPo)->map(function($q)use($color, $country, $oprId,$status, $poSizeQty, $getStyle,$poWiseSumIn,$poWiseSumOut){
-                $q->stl_no = $getStyle[$q->stl_id]??'';
+                $style = $getStyle[$q->stl_id]??'';
+                $q->stl_no = $style->stl_no??'';
                 $q->clr_name = $color[$q->clr_id]->clr_name;
+                $b_id = $style->mr_buyer_b_id??'';
+                if($b_id == '49' && $q->created_at < '2023-05-29 00:00:00'){
+                    $color = explode('(', $q->remarks);
+                    $q->clr_name = $color[1]??$q->remarks;
+                }
                 $q->country_name = $country[$q->po_delivery_country]->cnt_name;
                 $q->id = '';
                 $q->po_size = $poSizeQty[$q->po_id]??[];

@@ -36,7 +36,11 @@ $i =1;
                             <td>{{ $pi->item_name??''}}</td>
                             <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
                             <td>
+
+                                {{ $pi->desc??''}}
                                 @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
+                                
+                                    <br>
                                     {{$carton_type[$pi->carton_type_id]->type}}
                                 @endif
                             </td>

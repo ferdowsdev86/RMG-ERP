@@ -2,10 +2,10 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <div class="row py-0">
-                <div class="col-md-3">
+                <div class="col-md-3 py-0">
                     <div class="form-group has-required has-float-label">
                         <v-select v-model="fields.file_id" :filterable="false" :options="files" label="file_no"
-                            :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
+                            :reduce="file=>file.file_no" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
                         <template slot="no-options">
                         Type to search File No. ...
                         </template>
@@ -14,13 +14,13 @@
                         <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
                     </div>
                 </div>
-                <div class="col-md-4 d-flex">
+                <div class="col-md-4 d-flex py-0">
                     <label>Incentive Percent</label>
                     <div class="form-group" :class="i == 0 ? 'mx-3' : ''"  v-for="(inc,i) in incentive_types" :key="i">
                         <input type="radio"  :checked="fields.incentive_type == inc ? true : false" :id="`incentive_type_${inc}`" @change="setType(inc)" /> {{ inc }}%
                     </div>
                 </div>
-                <div class="col-md-5 text-right">
+                <div class="col-md-5 text-right py-0">
                     <div class="form-group">
                         <button type="button" class="btn btn-sm btn-success" @click="getFileInvoiceList"> <i class="fa fa-search"></i> Search</button>
                     </div>
@@ -29,63 +29,154 @@
 
             <div class="row py-0">
 
-                <div class="col-md-2">
+                <!-- <div class="col-md-2 py-0">
                     <div class="form-group has-required has-float-label">
                         <input type="text" id="code" v-model="fields.code" class="form-control" readonly />
                         <label for="code">Code</label>
                     </div>
-                </div>
-                <div class="col-md-2">
+                </div> -->
+                <div class="col-md-2 py-0">
                     <div class="form-group has-required has-float-label">
                         <input type="text" id="code" v-model="fields.unit_name" class="form-control" readonly />
                         <label for="code">Unit</label>
                     </div>
                 </div>
-                <div class="col-md-2">
-                    <div class="form-group has-required has-float-label">
-                        <input type="text" id="code" v-model="fields.rcv_amount_bdt" class="form-control" />
-                        <label for="code">Receive Amount BDT</label>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
+                <div class="col-md-2 py-0">
                     <div class="form-group has-float-label">
                         <input type="date" id="bank_submit_date" v-model="fields.bs_dt" class="form-control" />
                         <label for="bank_submit_date">Bank Submit Date</label>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2 py-0">
                     <div class="form-group has-float-label">
-                        <input type="date" id="bank_certificate_rcv_date" v-model="fields.bcr_dt" class="form-control" />
-                        <label for="bank_certificate_rcv_date">Bank Certi. Rcv. Date</label>
+                        <input type="text" id="code" v-model="fields.rcv_amount_bdt" class="form-control" />
+                        <label for="code">Certificate Receive Amount BDT</label>
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2 py-0">
                     <div class="form-group has-float-label">
-                        <input type="date" id="bgmea_certificate_rcv_date" v-model="fields.bgcr_dt" class="form-control" />
-                        <label for="bgmea_certificate_rcv_date">Bgmea Certi. Rcv. Date</label>
+                        <input type="date" id="audit_party_certificate_date" v-model="fields.cr_dt" class="form-control" />
+                        <label for="audit_party_certificate_date">Certificate Receive Date</label>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="form-group has-float-label">
-                        <input type="date" id="audit_party_certificate_date" v-model="fields.apc_dt" class="form-control" />
-                        <label for="audit_party_certificate_date">Audit Party Certi. Date</label>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group has-float-label">
-                        <input type="date" id="audit_credit_date" v-model="fields.ac_dt" class="form-control" />
-                        <label for="audit_credit_date">Audit Credit Date</label>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group has-float-label">
-                        <input type="text" id="responsible_person" v-model="fields.res_person" class="form-control" />
-                        <label for="responsible_person">Responsible Person</label>
-                    </div>
-                </div>
-                
 
+                <div class="col-md-2 py-0">
+                    <div class="form-group has-float-label">
+                        <input type="date" id="bank_certificate_rcv_date" v-model="fields.fc_dt" class="form-control" />
+                        <label for="bank_certificate_rcv_date">Fund Credit Date</label>
+                    </div>
+                </div>
+                <div class="col-md-2 py-0">
+                    <div class="form-group has-float-label">
+                        <input type="text" id="bgmea_certificate_rcv_date" v-model.trim="fields.afn" class="form-control" />
+                        <label for="bgmea_certificate_rcv_date">Audit Firm Name</label>
+                    </div>
+                </div>
+                <div class="col-md-2 py-0">
+                    <div class="form-group has-float-label">
+                        <v-select v-model="fields.status
+                            " :options="
+                                status
+                            " label="name" :reduce="
+                                (
+                                    status
+                                ) =>
+                                    status.value
+                            " id="status" placeholder="Select Please">
+                        </v-select>
+                        <label for="status">Status</label>
+                    </div>
+                </div>
+                <div class="col-md-2 py-0">
+                    <div class="form-group has-float-label">
+                        <v-select v-model="fields.bank_authorizer
+                            " :options="
+                                users
+                            " label="name" :reduce="
+                                (
+                                    user
+                                ) =>
+                                    user.id
+                            " id="bank_authorizer" placeholder="Select Please">
+                        </v-select>
+                        <label for="bank_authorizer">Bank Authorizer</label>
+                    </div>
+                </div>
+                <!-- <div class="col-md-12 py-0">
+                    <table class="table table-bordered table-sm">
+                        <thead class="bg-primary">
+                            <th class="text-center">SL</th>
+                            <th class="text-center">Export Certificate No.</th>
+                            <th class="text-center">Export Certificate Date</th>
+                            <td class="text-center">
+                                <i class="ace-icon fa fa-trash text-white"></i>
+                            </td>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(crt,i) in fields.certificate" :key="i">
+                                <td>{{ i+1 }}</td>
+                                <td><input type="text" class="form-control" v-model.trim="crt.number"/></td>
+                                <td><input type="date" class="form-control" v-model.trim="crt.date"/></td>
+                                <td class="text-center">
+                                             <button type="button" data-toggle="tooltip"
+                                                        data-placement="top" title="Remove"
+                                                        data-original-title="Remove"
+                                                        class="btn btn-xs btn-danger" :disabled="parseInt(fields.certificate.length) === 1 ? true : false" @click="parseInt(fields.certificate.length) > 1 ? fields.certificate.splice(i,1) : ''">
+                                                        <i class="ace-icon fa fa-trash">
+                                                        </i>
+                                                    </button>
+                                        </td>
+                            </tr>
+                            <tr><td colspan="4"><button type="button" data-toggle="tooltip"
+                                                        data-placement="top" title="Add"
+                                                        data-original-title="Add"
+                                                        class="btn btn-xs btn-success" @click="fields.certificate.push({number:'',date:''})">
+                                                        <i class="ace-icon fa fa-plus-square">
+                                                        </i>
+                                                    </button></td></tr>
+                        </tbody>
+                    </table>
+                </div> -->
+
+                <div class="col-md-12">
+                    <table class="table table-bordered table-sm">
+                        <thead class="bg-primary">
+                            <th class="text-center">SL</th>
+                            <th class="text-center">SC/LC No</th>
+                            <th class="text-center">Reference No</th>
+                            <th class="text-center">Date</th>
+                            <th class="text-center">Value</th>
+                            <td class="text-center">
+                                <i class="ace-icon fa fa-trash text-white"></i>
+                            </td>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(sc_lc,i) in fields.sc_lc_list" :key="i">
+                                <td>{{ i+1 }}</td>
+                                <td><input type="text" class="form-control" v-model.trim="sc_lc.sc_lc_no"/></td>
+                                <td><input type="text" class="form-control" v-model.trim="sc_lc.reference_code"/></td>
+                                <td><input type="date" class="form-control" v-model.trim="sc_lc.sc_lc_date"/></td>
+                                <td><input type="text" class="form-control text-right" v-model.trim="sc_lc.sc_lc_value" @input="RemoveComma" /></td>
+                                <td class="text-center">
+                                             <button type="button" data-toggle="tooltip"
+                                                        data-placement="top" title="Remove"
+                                                        data-original-title="Remove"
+                                                        class="btn btn-xs btn-danger" :disabled="parseInt(fields.sc_lc_list.length) === 1 ? true : false" @click="parseInt(fields.sc_lc_list.length) > 1 ? fields.sc_lc_list.splice(i,1) : ''">
+                                                        <i class="ace-icon fa fa-trash">
+                                                        </i>
+                                                    </button>
+                                        </td>
+                            </tr>
+                            <tr><td colspan="6"><button type="button" data-toggle="tooltip"
+                                                        data-placement="top" title="Add"
+                                                        data-original-title="Add"
+                                                        class="btn btn-xs btn-success" @click="fields.sc_lc_list.push({sc_lc_no:'',reference_code:'',sc_lc_date:'',sc_lc_value:''})">
+                                                        <i class="ace-icon fa fa-plus-square">
+                                                        </i>
+                                                    </button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="card" style="margin-top:30px;">
@@ -94,51 +185,81 @@
                         Incentive Child
                     </h5>
                     <div class="row py-0">
-                        
-                        <div class="col-md-12 py-0" style="height: 200px;overflow: scroll;">
-                            <table class="table table-bordered">
-                                <tbody>
-                                   <tr>
-                                        <td class="text-center sticky-head">SL</td>
-                                        <td class="text-center sticky-head">Invoice No.</td>
-                                        <td class="text-center sticky-head">Buyer</td>
-                                        <td class="text-center sticky-head">Bank</td>
-                                        <td class="text-center sticky-head">Country</td>
-                                        <td class="text-center sticky-head">Port</td>
-                                        <td class="text-center sticky-head" style="width:150px;">Rim Value</td>
-                                        <!-- <td class="text-center sticky-head">Incentive Value</td> -->
-                                        <td class="text-center sticky-head">
+
+                        <div class="col-md-12 p-0" style="max-height: 500px;overflow: scroll;">
+                            <table class="table table-bordered table-sm invoice_child" v-if="Object.values(fields.invoices).length > 0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center sticky-head2">SL</th>
+                                        <th class="text-center sticky-head2">Invoice No.</th>
+                                        <th class="text-center sticky-head2">Buyer</th>
+                                        <th class="text-center sticky-head2">Bank</th>
+                                        <th class="text-center sticky-head2">Exp No</th>
+                                        <th class="text-center sticky-head2">ELC</th>
+                                        <th class="text-center sticky-head2">Country</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Vsl Sail</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">RDT</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Rim Value</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Fread Charge</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Insurance Amount</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Net FOB Value</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Incentive Value</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">
                                             <i class="ace-icon fa fa-trash text-white"></i>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                    <tr v-show="!Object.values(fields.invoices).length">
+                                        <td colspan="14" class="text-center text-danger" style="height:30px;">
+                                            No Invoice Selected
                                         </td>
                                     </tr>
-                                    <tr v-show="!fields.invoices.length">
-                                        <td colspan="8" class="text-center text-danger" style="height:30px;">
-                                            
-                                        </td>
-                                    </tr>
-                                    <tr v-show="fields.invoices.length" v-for="(invoice, i) in fields.invoices" :key="i">
+                                    <tr v-show="Object.values(fields.invoices).length" v-for="(invoice, i) in Object.values(fields.invoices)" :key="i">
                                         <td class="text-center">
                                             {{ i+1 }}
                                         </td>
-                                        <td class="text-center">
-                                            {{ invoice.invoice_no }}
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            {{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.buyer_name }}
+                                            {{ invoice.byr }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.bank_name }}
+                                            {{ invoice.bnk }}
+                                        </td>
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            {{ invoice.exp_no }}
+                                        </td>
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            {{ invoice.elc_no }}
                                         </td>
                                         <td class="text-center">
-                                            {{ invoice.cnt_name }}
+                                            {{ invoice.country }}
                                         </td>
-                                        <td class="text-center">
-                                            {{ invoice.port_name }}
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.vsl_sail" />
                                         </td>
-                                        <td class="text-right table-warning">
-                                            <input type="text" style="width:150px;" class="form-control text-right bg-white" :id="`rim_value_${i}`" v-model="invoice.rim_value" @keyup="calculate_incentive_value()">
+                                        <td>
+                                            <input type="date" style="width:100px;" class="form-control" v-model="invoice.rdt" />
                                         </td>
-                                        
+                                        <td>
+                                            <input type="text" style="width:100px;" class="form-control text-right" :class="parseFloat(invoice.rim_value) > 0 ? '' : 'bg-danger text-white'" @input="calculate_incentive_value" v-model.trim="invoice.rim_value" />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.fread_amount" />
+                                        </td>
+                                        <td class="text-right">
+                                            <input type="text" style="width:100px;" class="form-control text-right" @input="calculate_incentive_value" v-model.trim="invoice.insurance_amount" />
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.net_fob_value }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ invoice.incentive_value }}
+                                        </td>
+
                                         <td class="text-center">
                                              <button type="button" data-toggle="tooltip"
                                                         data-placement="top" title="Remove"
@@ -153,21 +274,27 @@
                                                     </button>
                                         </td>
                                     </tr>
-                                    <tr v-show="invoiceList.length > 0">
-                                        <td colspan="5" rowspan="2">
+                                    <tr class="sticky-footer" v-show="invoiceList.length > 0">
+                                        <td class="sticky-footer">
                                             <button  type="button"
-                                                class="btn btn-sm btn-success"
+                                                class="btn btn-sm btn-info"
                                                 title="Show Invoice List" @click="invoiceListDataModal = true">
                                                 <i class="fa fa-list"></i>
                                             </button>
                                         </td>
-                                        <td class="text-right font-weight-bold">Total Rim Value</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
-                                        <td></td>
-                                    </tr>
-                                    <tr  v-show="invoiceList.length > 0">
-                                        <td class="text-right font-weight-bold">Total Incentive Value</td>
-                                        <td class="text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold"></td>
+                                        <td class="sticky-footer text-right font-weight-bold">Total</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_rim_value > 0 ? fields.total_rim_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_fread_value > 0 ? fields.total_fread_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_insurance_value > 0 ? fields.total_insurance_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_net_fob_value > 0 ? fields.total_net_fob_value : '' }}</td>
+                                        <td class="sticky-footer text-right font-weight-bold">{{ fields.total_incentive_value > 0 ? fields.total_incentive_value : '' }}</td>
                                         <td></td>
                                     </tr>
                                 </tbody>
@@ -180,7 +307,7 @@
             <div class="col-md-12 text-right">
                 <button v-if="fields.invoices.length" type="button" class="btn btn-primary btn-md text-white"
                     @click="save()">
-                    Save
+                    <i v-if="btnLoader === true" class="fa fa-spinner fa-spin"></i> <i v-else class="fa fa-floppy-o" aria-hidden="true"></i>Save
                 </button>
             </div>
         </div>
@@ -199,12 +326,24 @@
                         <button type="button" class="close" @click="invoiceListDataModal=false" data-dismiss="modal" aria-label="Close">
                         <!-- <span aria-hidden="true">&times;</span> -->
                         </button>
-                        <div class="icon-input col-md-4 p-0">
+                        <div class="col-md-2 py-0">
+                            <div class="form-group has-float-label">
+                                <input type="number" id="code" v-model.number="start_serial" min="1" @keyup="invoiceChecked" class="form-control" />
+                                <label for="code">Start Serial</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 py-0">
+                            <div class="form-group has-float-label">
+                                <input type="number" id="code" v-model.number="end_serial" min="1" @keyup="invoiceChecked" class="form-control" />
+                                <label for="code">End Serial</label>
+                            </div>
+                        </div>
+                        <div class="icon-input col-md-3 p-0">
                             <input class="form-control float-right" style="width: 250px" type="text"
                                 v-model="invoiceSearchValue" placeholder="Search..." />
                             <i class="fa fa-search"></i>
                         </div>
-                        
+
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 10px 0 0 0;">
@@ -230,84 +369,75 @@
                                     </div>
                                 </div>
                                 <div class="row" v-else>
-                                    <div class="col-md-12 py-0" v-if="parseInt(fields.incentive_type) == 4">
-                                        <div style="width:80px;height:25px;background:#ef605e;float: right;text-align: center;color: white;display: flex;align-items: center;justify-content:center;">Not Eligible</div>
-                                    </div>
-                       
-                                    <div class="col-md-12">
-                                        <table class="table table-bordered m-0 invoice_list">
+
+                                    <div class="col-md-12" style="margin-bottom: 100px !important;">
+                                        <table class="table table-bordered m-0 invoice_list table-sm">
                                             <tbody>
                                                 <tr>
+                                                    <td class="text-center sticky-head">SL</td>
                                                     <td class="text-center sticky-head">Invoice No.</td>
                                                     <td class="text-center sticky-head">Invoice Date</td>
-                                                    <td class="text-center sticky-head">ELC No.</td>
+                                                    <td class="text-center sticky-head">Exp No.</td>
+                                                    <td class="text-center sticky-head">SC/LC No.</td>
                                                     <td class="text-center sticky-head">Buyer</td>
                                                     <td class="text-center sticky-head">Bank</td>
-                                                    <td class="text-center sticky-head">BL No.</td>
-                                                    <td class="text-center sticky-head">BL Date</td>
-                                                    <td class="text-center sticky-head">Value</td>
+                                                    <td class="text-center sticky-head">Vsl Sail</td>
+                                                    <td class="text-center sticky-head">Country</td>
                                                     <td class="text-center sticky-head">Realise Amount</td>
                                                     <td class="text-center sticky-head">Realise Date</td>
-                                                    <td class="text-center sticky-head">Tenor</td>
-                                                    <td class="text-center sticky-head">Ex Fty Date</td>
-                                                    <td class="text-center sticky-head">Country</td>
-                                                    <td class="text-center sticky-head">Port</td>
+                                                    <td class="text-center sticky-head">File Tenor</td>
+                                                    <td class="text-center sticky-head">Invoice Tenor</td>
                                                     <td class="text-center sticky-head">
                                                         <input type="checkbox" v-model="isCheckAll" @click='checkAll()'>
                                                     </td>
                                                 </tr>
-                                                <tr v-show="!invoice_list.length">
-                                                    <td colspan="15" class="text-center text-danger">
+                                                <tr v-show="!Object.values(invoice_list).length">
+                                                    <td colspan="13" class="text-center text-danger">
                                                         No Records Found
                                                     </td>
                                                 </tr>
-                                                <tr v-show="invoice_list.length" v-for="(invoice, i) in invoice_list" :key="i" :class="parseInt(fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? 'bg-danger text-white' : ''">
-                                                    <td class="text-center">
-                                                        {{ invoice.invoice_no }}
+                                                <tr v-show="Object.values(invoice_list).length" v-for="(invoice, i) in Object.values(invoice_list)" :key="i" >
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td class="text-left" style="white-space: nowrap;">
+                                                        {{ parseInt(invoice.invoice_source) === 1 ? invoice.invoice_no : invoice.inv_no }}
                                                     </td>
                                                     <td class="text-center">
                                                         {{ invoice.invoice_date }}
                                                     </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.lc_contract_no }}
+                                                    <td class="text-left" style="white-space: nowrap;">
+                                                        {{ invoice.exp_no }}
+                                                    </td>
+                                                    <td class="text-left" style="white-space: nowrap;">
+                                                        {{ invoice.elc_no }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.buyer_name }}
+                                                        {{ invoice.byr }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.bank_name }}
+                                                        {{ invoice.bnk }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.bank_bill_no }}
+                                                        {{ invoice.vsl_sail }}
                                                     </td>
                                                     <td class="text-center">
-                                                        {{ invoice.bank_sub_date }}
+                                                        {{ invoice.country }}
                                                     </td>
-                                                    <td class="text-center">
-                                                        {{ parseFloat(invoice.invoice_value).toFixed(2) }}
-                                                    </td>
-                                                    
                                                     <td class="text-right">
                                                         {{ parseFloat(invoice.rim_value).toFixed(2) }}
                                                     </td>
-                                                    <td class="text-right">
-                                                        {{ invoice.realise_date }}
+                                                    <td class="text-center">
+                                                        {{ invoice.rdt }}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        {{ tenor_days }}
                                                     </td>
                                                     <td class="text-center">
                                                         {{ invoice.tenor_days }}
                                                     </td>
+
                                                     <td class="text-center">
-                                                        {{ invoice.ex_factory_date }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.cnt_name }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        {{ invoice.port_name }}
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <input type="checkbox" v-model="checkedInvoice" :value="invoice.invoice_id"
-                                                        name="invoice_no" :id="`invoice_no_${invoice.invoice_id}`" @change="updateCheckAll()" :disabled="parseInt(fields.incentive_type) === 4 && parseInt(invoice.incentive_status) == 0 ? true : false" />
+                                                        <input type="checkbox" v-model="checkedInvoice" :value="invoice.inv_no"
+                                                        name="invoice_no" :id="`invoice_no_${invoice.inv_no}`" @change="updateCheckAll()" />
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -331,10 +461,11 @@
 
 <script>
 export default {
-    name: "CashIncentiveEntry",
+    name: "OracleCashIncentiveEntry",
     data() {
         return {
             invoiceListDataModal:false,
+            btnLoader:false,
             incentive_types:[1,4],
             fields:{
                 code:'',
@@ -343,32 +474,49 @@ export default {
                 file_no:'',
                 unit_id:'',
                 unit_name:'',
-                rcv_amount_bdt:'',
                 bs_dt:'',//Bank Submit Date
-                bcr_dt:'',//Bank Certificate Receive Date
-                bgcr_dt:'',//Bgmea Certificate Receive Date
-                apc_dt:'',//Audit Party Certificate Date
-                ac_dt:'',//Audit Credit Date
-                res_person:'',//Responsible Person
+                rcv_amount_bdt:'',
+                cr_dt:'',//Certificate Receive Date
+                fc_dt:'',//Fund Credit Date
+                afn:'',//Audit Firm Name
+                status:'',//Responsible Person
                 total_rim_value:0,
+                total_fread_value:0,
+                total_insurance_value:0,
+                total_net_fob_value:0,
                 total_incentive_value:0,
-                invoices:[]
+                invoices:[],
+                sc_lc_list:[{sc_lc_no:'',sc_lc_date:'',sc_lc_value:''}],
+                // certificate:[{number:'',date:''}],
+                bank_authorizer:''
             },
+            tenor_days:0,
             invoiceList:[],
             checkedInvoice:[],
             isCheckAll:false,
             files:[],
             fileSearchValue:"",
             invoiceSearchValue:"",
+            start_serial:'',
+            end_serial:'',
             loader:false,
             errors:{},
+            users:[],
+            status:[
+                {name:'Work In Progress',value:1},
+                {name:'At Bank',value:2},
+                {name:'Observation Received',value:3},
+                {name:'Waiting For Certificate',value:4},
+                {name:'Certificate Received',value:5},
+            ]
         };
     },
 
     props: ["attributes"],
     created() {
         this.fields.incentive_type = 1;
-        this.fields.code = this.attributes.tracking_code;
+        // this.fields.code = this.attributes.tracking_code;
+        this.users = this.attributes.users;
     },
     computed: {
         invoice_list()
@@ -380,16 +528,55 @@ export default {
                         item.invoice_no
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
-                        item.bank_name
+                        item.inv_no
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
-                        item.buyer_name
+                        item.exp_no
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.elc_no
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.bnk
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.country
+                            ?.toLowerCase()
+                            .includes(this.invoiceSearchValue.toLowerCase().trim()) ||
+                        item.byr
                             ?.toLowerCase()
                             .includes(this.invoiceSearchValue.toLowerCase().trim())
                     );
                 });
             }
             return resultArray;
+        }
+    },
+    watch:{
+        start_serial: function(val){
+            if(val)
+            {
+                this.start_serial = isNaN(val) || val <= 0 ? '' : val;
+                if(this.end_serial)
+                {
+                    this.start_serial = (this.end_serial < this.start_serial) ? '' : val;
+                }
+            }else{
+                this.start_serial = '';
+            }
+
+        },
+        end_serial: function(val){
+            if(val)
+            {
+                this.end_serial = isNaN(val) || val <= 0 ? '' : val;
+                if(this.start_serial)
+                {
+                    this.end_serial = (this.end_serial < this.start_serial) ? '' : val;
+                }
+            }else{
+                this.end_serial = '';
+            }
         }
     },
     methods: {
@@ -413,7 +600,7 @@ export default {
                 })
             }
         },
-        
+
         getFileInvoiceList()
         {
             if(!this.fields.file_id)
@@ -428,16 +615,21 @@ export default {
                 this.fields.file_no = '';
                 this.fields.unit_id = '';
                 this.fields.unit_name = '';
-                this.fields.rcv_amount_bdt = '';
                 this.fields.bs_dt = '';//Bank Submit Date
-                this.fields.bcr_dt = '';//Bank Certificate Receive Date
-                this.fields.bgcr_dt = '';//Bgmea Certificate Receive Date
-                this.fields.apc_dt = '';//Audit Party Certificate Date
-                this.fields.ac_dt = '';//Audit Credit Date
-                this.fields.res_person = '';//Responsible Person
+                this.fields.rcv_amount_bdt = '';
+                this.fields.cr_dt = '';//Certificate Receive Date
+                this.fields.fc_dt = '';//Fund Credit Date
+                this.fields.afn = '';//Audit Firm Name
+                this.fields.status = '';//Responsible Person
                 this.invoiceListDataModal = true;
                 this.fields.total_rim_value = 0;
+                this.fields.total_fread_value = 0;
+                this.fields.total_insurance_value = 0;
+                this.fields.total_net_fob_value = 0;
                 this.fields.total_incentive_value = 0;
+                this.fields.sc_lc_list = [{sc_lc_no:'',reference_code:'',sc_lc_date:'',sc_lc_value:''}];
+                this.fields.bank_authorizer = '';
+                // this.fields.certificate = [{number:'',date:''}];
                 try {
                     axios
                         .get(`/commercial/cash-incentive/invoice-list/${this.fields.file_id}/${this.fields.incentive_type}`)
@@ -446,6 +638,7 @@ export default {
                             if(response.data.invoices.length && response.data.type == 'success')
                             {
                                 this.invoiceList = response.data.invoices;
+                                this.tenor_days = response.data.tenor_days;
                                 setTimeout(() => {
                                     this.loader = false;
                                 }, 500);
@@ -454,35 +647,26 @@ export default {
                                 this.invoiceListDataModal = false;
                                 this.loader = false;
                             }
-                            
+
                         });
                 } catch (e) {
                     console.log(e);
                 }
             }
-            
+
         },
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.checkedInvoice = [];
-            if(this.isCheckAll && this.invoiceList.length > 0){ // Check all
-                Object.values(this.invoiceList).forEach((item) => {
-                    if(parseInt(this.fields.incentive_type) !== 4)
-                    {
-                        this.checkedInvoice.push(item.invoice_id);
-                    }else{
-                        if(parseInt(item.incentive_status) !== 0)
-                        {
-                            this.checkedInvoice.push(item.invoice_id);
-                        }
-                    }
-                    
+            if(this.isCheckAll && this.invoice_list.length > 0){ // Check all
+                Object.values(this.invoice_list).forEach((item) => {
+                    this.checkedInvoice.push(item.inv_no);
                 });
             }
         },
         updateCheckAll(){
-            if(this.checkedInvoice.length == this.invoiceList.length){
-                
+            if(this.checkedInvoice.length == this.invoice_list.length){
+
                 this.isCheckAll = true;
             }else{
                 this.isCheckAll = false;
@@ -492,15 +676,15 @@ export default {
             if (this.checkedInvoice.length > 0) {
                 this.fields.invoices = [];
                 Object.values(this.checkedInvoice).forEach((item) => {
-                    let invoice_data = this.invoiceList.filter((invoice) => {
-                        return parseInt(invoice.invoice_id) == parseInt(item);
+                    let invoice_data = this.invoice_list.filter((invoice) => {
+                        return invoice.inv_no == item;
                     })[0];
                     this.fields.invoices.push(invoice_data);
                 });
                 this.invoiceListDataModal = false;
                 this.calculate_incentive_value();
-                if (this.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0]) {
-                    let file_data = this.files.filter((file) => parseInt(file.id) == parseInt(this.fields.file_id))[0];
+                if (this.files.filter((file) => file.file_no == this.fields.file_id)[0]) {
+                    let file_data = this.files.filter((file) => file.file_no == this.fields.file_id)[0];
                     this.fields.file_no = file_data.file_no;
                     this.fields.unit_id = file_data.unit_id;
                     this.fields.unit_name = file_data.unit_name;
@@ -509,11 +693,11 @@ export default {
                 this.fields.invoices = [];
                 $.notify("Please checked at least one invoice!", "error");
             }
-            
+
         },
         removeInvoice(index) {
             const checked_invoice_array_index = this.checkedInvoice.indexOf(
-                this.fields.invoices[index].invoice_id
+                this.fields.invoices[index].inv_no
             );
             if (checked_invoice_array_index > -1) {
                 // only splice array when item is found
@@ -526,11 +710,26 @@ export default {
         calculate_incentive_value()
         {
             let total_rim_value = 0;
+            let total_fread_value = 0;
+            let total_insurance_value = 0;
+            let total_net_fob_value = 0;
+            let total_incentive_value = 0;
             Object.values(this.fields.invoices).forEach((item) => {
-                total_rim_value += parseFloat(item.rim_value);
+                total_rim_value += item.rim_value > 0 ? parseFloat(item.rim_value) : 0;
+                let fread_amount = item.fread_amount ? parseFloat(item.fread_amount) : 0;
+                let insurance_amount = item.insurance_amount ? parseFloat(item.insurance_amount) : 0;
+                item.net_fob_value = parseFloat(( item.rim_value > 0 ? parseFloat(item.rim_value) : 0) - parseFloat(fread_amount + insurance_amount)).toFixed(2);
+                item.incentive_value = parseFloat(item.net_fob_value * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+                total_fread_value += parseFloat(fread_amount);
+                total_insurance_value += parseFloat(insurance_amount);
+                total_net_fob_value += parseFloat(item.net_fob_value);
+                total_incentive_value += parseFloat(item.incentive_value);
             });
             this.fields.total_rim_value = parseFloat(total_rim_value).toFixed(2);
-            this.fields.total_incentive_value = parseFloat((total_rim_value) * (parseInt(this.fields.incentive_type)/100)).toFixed(2);
+            this.fields.total_fread_value = parseFloat(total_fread_value).toFixed(2);
+            this.fields.total_insurance_value = parseFloat(total_insurance_value).toFixed(2);
+            this.fields.total_net_fob_value = parseFloat(total_net_fob_value).toFixed(2);
+            this.fields.total_incentive_value = parseFloat(total_incentive_value).toFixed(2);
         },
         save()
         {
@@ -538,24 +737,74 @@ export default {
             {
                 $.notify('Please select invoice','error');
             }else{
-                 try {
-                    axios
-                        .post(`/commercial/cash-incentive/store`,this.fields)
-                        .then((response) => {
-                            $.notify(response.data.message,response.data.type);
-                            if(response.data.type == 'success')
-                            {
-                                window.location.replace(window.location.origin + '/commercial/cash-incentive/percentage-list');
-                            }
-                            
-                        });
-                } catch (e) {
-                    console.log(e);
+                let rim_value_null = 0;
+                Object.values(this.fields.invoices).forEach((item) => {
+                    if(!item.rim_value || item.rim_value <= 0)
+                    {
+                        rim_value_null++;
+                    }
+                });
+                if(rim_value_null === 0)
+                {
+                    let sc_lc_list = 0;
+                    Object.values(this.fields.sc_lc_list).forEach((item) => {
+                        if(!item.sc_lc_name && !item.sc_lc_date && !item.sc_lc_value)
+                        {
+                            sc_lc_list++;
+                        }
+                    });
+                    if(sc_lc_list === 0)
+                    {
+                        this.btnLoader = true;
+                        try {
+                            axios
+                                .post(`/commercial/cash-incentive/store`,this.fields)
+                                .then((response) => {
+                                    this.btnLoader = false;
+                                    $.notify(response.data.message,response.data.type);
+                                    if(response.data.type == 'success')
+                                    {
+                                        window.location.replace(window.location.origin + '/commercial/cash-incentive/percentage-list');
+                                    }
+
+                                });
+                        } catch (e) {
+                            console.log(e);
+                        }
+                    }else{
+                        $.notify('Enter SC/LC Info!','error');
+                    }
+                }else{
+                    $.notify('Rim value must be greater than 0!','error');
+                }
+
+            }
+
+        },
+        RemoveComma()
+        {
+            Object.values(this.fields.sc_lc_list).forEach((item) => {
+                if(item.sc_lc_value)
+                {
+                    item.sc_lc_value = parseFloat(String(item.sc_lc_value).replace(/,/g, ""));
+                }
+            });
+        },
+        invoiceChecked()
+        {
+            this.checkedInvoice = [];
+            if(this.start_serial && this.end_serial)
+            {
+                if(this.invoice_list.length > 0){
+                    for(let i = (parseInt(this.start_serial) - 1); i < parseInt(this.end_serial); i++){
+                        this.checkedInvoice.push(this.invoice_list[i].inv_no);
+                    }
                 }
             }
-           
+            this.updateCheckAll();
         }
     },
+
 };
 </script>
 <style scoped>
@@ -588,10 +837,24 @@ export default {
 }
 .sticky-head{
     position: sticky;
-    top: 0;
+    top: 78px;
     background: #0796a5;
     color: white;
     z-index: 1055;
+}
+.sticky-head2{
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 2000 !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    background: #0796a5 !important;
+    color: white;
+    z-index: 2000 !important;
 }
 .invoice_list td{
     font-size: 11px;
@@ -631,4 +894,34 @@ export default {
   border-bottom-left-radius: calc(0.3rem - 1px);
   z-index: 99999;
 }
+.invoice_child tr>th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 999;
+  background: #0796a5 !important;
+  color:white;
+}
+.invoice_child tr>th:nth-child(2) {
+  position: sticky;
+  left: 54px;
+  z-index: 999;
+  background: #0796a5 !important;
+  color:white;
+}
+
+
+.invoice_child tr>td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 999;
+  background: #fff;
+}
+.invoice_child tr>td:nth-child(2) {
+  position: sticky;
+  left: 54px;
+  z-index: 999;
+  background: #fff;
+}
+
+
 </style>

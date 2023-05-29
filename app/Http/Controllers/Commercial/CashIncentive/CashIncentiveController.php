@@ -56,7 +56,7 @@ class CashIncentiveController extends Controller
             $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($file_no,$incentive_type,$already_submitted_invoice_list);
             $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($file_no,$incentive_type,$already_submitted_invoice_list);
 
-            $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_no')->map(function($q){
+            $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q){
                 $from_date = new DateTime($q->rdt);
                 $to_date = new DateTime(date('Y-m-d'));
                 $q->tenor_days = $from_date->diff($to_date)->days;
@@ -93,7 +93,7 @@ class CashIncentiveController extends Controller
             {
                 $code = date('Y').'-ERP'.(CashIncentiveMaster::count()+2);
             }
-  
+
             $buyers = ['LVI'=>'LEVIS',
             'HNM' => 'H&M',
             'GST' => 'G-STAR',
@@ -134,7 +134,7 @@ class CashIncentiveController extends Controller
                 "lean_bank_id" => $lean_bank_id,
                 "lean_bank_branch_id" => $lean_bank_branch_id,
                 "sc_lc_info" => json_encode($request->sc_lc_list),
-                // "exp_certificate" => json_encode($request->certificate),
+                "exp_certificate" => json_encode($request->certificate),
                 "created_by" => auth()->user()->id
             ])->all());
 
@@ -142,7 +142,7 @@ class CashIncentiveController extends Controller
             {
                 $invoices = [];
                 foreach ($request->invoices as $key => $value) {
-                    $invoices[] = collect($value)->except(['inv_no','tenor_days'])->merge(['cash_incentive_master_id'=>$ci_master->id,'created_at'=>date('Y-m-d H:i:s')])->all();
+                    $invoices[] = collect($value)->except(['inv_no','tenor_days','export_number'])->merge(['cash_incentive_master_id'=>$ci_master->id,'created_at'=>date('Y-m-d H:i:s')])->all();
                 }
                 if(count($invoices) > 0)
                 {
@@ -171,20 +171,24 @@ class CashIncentiveController extends Controller
         ->join('cm_file as f','om.file_id','f.id')
         ->leftJoin('hr_unit as c', 'om.unit_id', 'c.hr_unit_id')
         ->select('oc.*', DB::raw("CASE WHEN oc.invoice_source = '2' THEN CONCAT(SUBSTR(f.file_no,3),oc.invoice_no) ELSE REPLACE(oc.invoice_no,'-','_') END as inv_no"),
+        DB::raw("CONCAT(CONCAT(SUBSTR(oc.exp_no,1,4),'-',SUBSTR(oc.exp_no,5,6)),'-',SUBSTR(oc.exp_no,11)) as export_number"),
+        // DB::raw("SUBSTR(oc.exp_no,5,6) as exp_number")
         )
         ->where('oc.cash_incentive_master_id',$id)
-        ->orderBy('oc.exp_no','asc')
+        ->orderBy('oc.exp_number','asc')
         ->get();
+
         $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type);
         $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
-        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_no')->map(function($q){
+        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q){
             $from_date = new DateTime($q->rdt);
             $to_date = new DateTime(date('Y-m-d'));
             $q->tenor_days = $from_date->diff($to_date)->days;
             return $q;
-        });
+        })->values();
+
         $first_invoice = collect($invoices)->sortBy('rdt')->first();
         $from_date     = new DateTime($first_invoice->rdt);
         $to_date       = new DateTime(date('Y-m-d'));
@@ -224,14 +228,14 @@ class CashIncentiveController extends Controller
             }
 
             $ci_master = CashIncentiveMaster::findOrFail($inputs['id'])->update(collect($request->all())
-            ->except(['file_id','file_no','unit_name','invoices','sc_lc_list','certificate','id','incentive_type','unit_id'])
+            ->except(['file_id','file_no','unit_name','invoices','sc_lc_list','certificate','id','incentive_type','unit_id','code'])
             ->merge([
                 "buyer_bank_id" => $buyer_bank_id,
                 "buyer_bank_branch_id" => $buyer_bank_branch_id,
                 "lean_bank_id" => $lean_bank_id,
                 "lean_bank_branch_id" => $lean_bank_branch_id,
                 "sc_lc_info" => json_encode($inputs['sc_lc_list']),
-                // "exp_certificate" => json_encode($inputs['certificate']),
+                "exp_certificate" => json_encode($inputs['certificate']),
                 "updated_by" => auth()->user()->id
             ])->all());
 
@@ -245,7 +249,7 @@ class CashIncentiveController extends Controller
                 foreach ($inputs['invoices'] as $key => $value) {
                     CashIncentiveChild::updateOrCreate(
                         ['cash_incentive_master_id'=>$inputs['id'],'invoice_no'=>$value['invoice_no']],
-                        collect($value)->except(['inv_no','tenor_days'])->merge(['cash_incentive_master_id'=>$inputs['id']])->all());
+                        collect($value)->except(['inv_no','tenor_days','export_number'])->merge(['cash_incentive_master_id'=>$inputs['id']])->all());
                 }
                 if(count($remove_details) > 0)
                 {
@@ -392,7 +396,7 @@ class CashIncentiveController extends Controller
         's.sup_id','s.sup_name','e.lc_status','e.lc_currency',
         DB::raw("CASE WHEN e.mr_cat_id = '2,3' THEN 'ACC'
         WHEN e.mr_cat_id = '1' THEN 'FAB' WHEN e.mr_cat_id = '2' THEN 'ACC' WHEN e.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
-        ->orderBy('e.id','asc')
+        ->orderBy('s.sup_name','asc')
         ->get();
 
         $ci_master->import_value = number_format(collect($ci_master->btb_list)->sum('total_amend_amount'),2,'.',',');

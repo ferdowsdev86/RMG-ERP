@@ -190,7 +190,7 @@
                                           <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.country }}</td>
                                           <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
                                           <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.vslsail }}</td>
-                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.exp_no }}</td>
+                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.export_number }}</td>
                                           <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
                                           <td style="text-align:center;text-transform:uppercase;border-left:0;vertical-align: top !important;">{{ invoice.rcvdt }}</td>
                                       </tr>

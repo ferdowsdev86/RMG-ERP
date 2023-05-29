@@ -472,7 +472,7 @@
                                                                 We certify that we have received USD ${{ viewData.total_rim_value }} ({{ viewData.total_rim_value_in_words }}) on account of {{ viewData.unit_name }} , having their factory at {{viewData.unit_address}} and Exporters Registration No.  <span v-if="parseInt(viewData.unit_id) === 1">260326210032219</span>
                                                                 <span v-if="parseInt(viewData.unit_id) === 2">260326210105919</span>
                                                                 <span v-if="parseInt(viewData.unit_id) === 3">260326210128919</span>  being the proceeds of export against
-                                                                EXP Form numbers  as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}}-1% SPECIAL CASH ASSISTANCE)
+                                                                EXP Form numbers  as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}})
 
                                                             </td>
                                                         </tr>
@@ -507,7 +507,7 @@
                                                                 We certify that we have received USD ${{ viewData.total_rim_value }} ({{ viewData.total_rim_value_in_words }}) on account of {{ viewData.unit_name }} , having their factory at {{viewData.unit_address}} and Exporters Registration No.  <span v-if="parseInt(viewData.unit_id) === 1">260326210032219</span>
                                                                 <span v-if="parseInt(viewData.unit_id) === 2">260326210105919</span>
                                                                 <span v-if="parseInt(viewData.unit_id) === 3">260326210128919</span>  being the proceeds of export against
-                                                                EXP Form numbers as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}}-4% NEW MARKET)
+                                                                EXP Form numbers as mentioned below and Export Contract {{viewData.sales_contract_text}} ({{viewData.sc_code}})
 
                                                             </td>
                                                         </tr>
@@ -582,7 +582,7 @@
 
                                                 <div class="row fixed-a4-height">
                                                     <div class="col">
-                                                        <p>{{ viewData.sc_code }} {{ parseInt(viewData.incentive_type) == 1 ? '-1% SPECIAL' : '-4% NEW MARKET' }}</p>
+                                                        <p>{{ viewData.sc_code }}</p>
                                                         <br>
                                                         <p>
                                                             বরাবর,<br>
@@ -599,7 +599,7 @@
                                                             মোট রপ্তানীর আওতায় (২০২০-২০২১ অর্থবছর থেকে জাহাজীকৃত পন্যের ক্ষেত্রে) বিশ্ব মন্দা মোকাবেলায় সরকারী সহায়তা পাইবার জন্য আপনার দপ্তরে বাংলাদেশ ব্যাংকের নির্ধারিত ফরম
                                                             পূরণ করে দাখিল করা হইল।<br><br>
                                                             অতএব, মহোদয় নিকট আবেদন এই যে, উপরোক্ত তথ্যাদি বিবেচনা করিয়া {{ viewData.unit_name }} কে Contract No. {{ viewData.sales_contract_text }}
-                                                            ({{ viewData.sc_code }} - 1% SPECIAL CASH SUBSIDY) {{ viewData.erp_code }} (File#{{ viewData.file_no+'/'+viewData.b_shortname }}) এর বিপরীতে বিশ্ব মন্দা মোকাবেলায় সরকারী
+                                                            ({{ viewData.sc_code }}) {{ viewData.erp_code }} (File#{{ viewData.file_no+'/'+viewData.b_shortname }}) এর বিপরীতে বিশ্ব মন্দা মোকাবেলায় সরকারী
                                                             সহায়তা পাইবার জন্য আপনার দপ্তরে দাখিল কৃত বাংলাদেশ ব্যাংকের নির্ধারিত ফরমে বিজিএমইএ সনদপত্র প্রদান করার বাবস্থা করিতে আপনার অশেষ মর্জি হয়।
                                                         </p>
                                                         <p v-else  style="text-align:justify;">
@@ -610,7 +610,7 @@
                                                             নতুন বাজারে রপ্তানীর আওতায় সরকারী সহায়তা পাইবার জন্য আপনার দপ্তরে বাংলাদেশ ব্যাংকের নির্ধারিত ফরম
                                                             পূরণ করে দাখিল করা হইল।<br><br>
                                                             অতএব, মহোদয় নিকট আবেদন এই যে, উপরোক্ত তথ্যাদি বিবেচনা করিয়া {{ viewData.unit_name }} কে Contract No. {{ viewData.sales_contract_text }}
-                                                            ({{ viewData.sc_code }} - 4% NEW MARKET) {{ viewData.erp_code }} (File#{{ viewData.file_no+'/'+viewData.b_shortname }}) এর বিপরীতে বিশ্ব মন্দা মোকাবেলায় সরকারী
+                                                            ({{ viewData.sc_code }}) {{ viewData.erp_code }} (File#{{ viewData.file_no+'/'+viewData.b_shortname }}) এর বিপরীতে বিশ্ব মন্দা মোকাবেলায় সরকারী
                                                             সহায়তা পাইবার জন্য আপনার দপ্তরে দাখিল কৃত বাংলাদেশ ব্যাংকের নির্ধারিত ফরমে বিজিএমইএ সনদপত্র প্রদান করার বাবস্থা করিতে আপনার অশেষ মর্জি হয়।
                                                         </p>
                                                         <br>
@@ -679,7 +679,7 @@
                                                 </div>
                                                 <div class="row fixed-a4-height">
                                                     <div class="col">
-                                                        <p style="margin:0px;">{{ viewData.sc_code }} {{ parseInt(viewData.incentive_type) == 1 ? '-1% SPECIAL' : '-4% NEW MARKET' }}</p>
+                                                        <p style="margin:0px;">{{ viewData.sc_code }}</p>
                                                         <br>
                                                         <p>
                                                             The Manager<br>
@@ -695,7 +695,7 @@
                                                             With reference to the FE Circular No. 29,39 dated 20th Sep21,21st September 2020 issued by
                                                             the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,
                                                             we enclose the certified true Copies of the following documents for Export File No.
-                                                            {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}- 1% SPECIAL CASH SUBSIDY)
+                                                            {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }})
                                                             {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}
                                                         </p>
                                                         <p v-else  style="text-align:justify;">
@@ -706,8 +706,7 @@
                                                             With reference to the FE Circular No. 21 dated 09th November, 2010 issued by the foreign
                                                             Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above, we enclose
                                                             the certified true Copies of the following documents for Export File No. {{ viewData.file_no+'/'+viewData.b_shortname }}
-                                                            (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}- 4% NEW
-                                                            MARKET) {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}
+                                                            (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }}) {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}
                                                         </p>
                                                         <p>
                                                             <ol style="margin-left:30px;margin-top:10px;">
@@ -1131,7 +1130,7 @@ methods: {
         }else{
             var print = new SimplePrint({
                 styles: [
-                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
                     base_url + "/assets/css/print/commercial/cash-incentive.css",
                 ],
             });

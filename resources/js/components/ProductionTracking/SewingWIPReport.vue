@@ -241,6 +241,7 @@
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 this.floors = [];
+                
                 if (unit_id !== null) {
                     axios
                         .get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation=2")

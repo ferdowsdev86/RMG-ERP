@@ -25,6 +25,7 @@ class CashIncentiveController extends Controller
 
     public function incentive_percentage_list()
     {
+
         return view('commercial.cash-incentive.index');
     }
     public function incentive_percentage_list_data(Request $request)
@@ -87,6 +88,12 @@ class CashIncentiveController extends Controller
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            $code = date('Y').'-ERP'.(CashIncentiveMaster::count()+1);
+            if(DB::table('mbmcomm.cm_cash_incentive_master')->where('code',$code)->exists())
+            {
+                $code = date('Y').'-ERP'.(CashIncentiveMaster::count()+2);
+            }
+  
             $buyers = ['LVI'=>'LEVIS',
             'HNM' => 'H&M',
             'GST' => 'G-STAR',
@@ -119,6 +126,7 @@ class CashIncentiveController extends Controller
             $ci_master = CashIncentiveMaster::create(collect($request->all())
             ->except(['file_id','file_no','unit_name','invoices','sc_lc_list','certificate'])
             ->merge([
+                "code" => $code,
                 "file_id" => DB::table('cm_file')->where('file_no',$request->file_no)->value('id'),
                 "buyer_id" => $buyer_id,
                 "buyer_bank_id" => $buyer_bank_id,
@@ -126,7 +134,7 @@ class CashIncentiveController extends Controller
                 "lean_bank_id" => $lean_bank_id,
                 "lean_bank_branch_id" => $lean_bank_branch_id,
                 "sc_lc_info" => json_encode($request->sc_lc_list),
-                "exp_certificate" => json_encode($request->certificate),
+                // "exp_certificate" => json_encode($request->certificate),
                 "created_by" => auth()->user()->id
             ])->all());
 
@@ -223,7 +231,7 @@ class CashIncentiveController extends Controller
                 "lean_bank_id" => $lean_bank_id,
                 "lean_bank_branch_id" => $lean_bank_branch_id,
                 "sc_lc_info" => json_encode($inputs['sc_lc_list']),
-                "exp_certificate" => json_encode($inputs['certificate']),
+                // "exp_certificate" => json_encode($inputs['certificate']),
                 "updated_by" => auth()->user()->id
             ])->all());
 
@@ -394,7 +402,7 @@ class CashIncentiveController extends Controller
         $ci_master->total_incentive_value = number_format(collect($ci_master->invoices)->sum('incentive_value'),2,'.',',');
         $ci_master->total_rim_value_in_words = 'U.S. DOLLARS '. Str::upper(convert_number_to_words(number_format(collect($ci_master->invoices)->sum('rim_value'),2,'.',''), 'USD')) . ' ONLY.';
 
-// dd($ci_master->total_rim_value,$ci_master->total_rim_value_in_words);
+        // dd($ci_master->total_rim_value,$ci_master->total_rim_value_in_words);
         if($request->excel == 'download')
         {
             $ci_master->report_type = $inputs['report_type'];

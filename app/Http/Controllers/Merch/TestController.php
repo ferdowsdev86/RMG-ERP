@@ -13,7 +13,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->dailyProductionUpdate();
+        return $this->orderWiseItem();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
@@ -509,7 +509,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
-                    'Item Name' => $getItem[$items->mr_cat_item_id]->item_name,
+                    'Item Name' => $getItem[$items->mr_cat_item_id]->item_name??'',
                     'UOM' => $items->uom,
                     'Consumption' => $items->consumption,
                     'Extra (%)' => $items->extra_percent,

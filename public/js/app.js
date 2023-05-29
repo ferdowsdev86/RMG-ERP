@@ -11860,11 +11860,7 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.afn = this.attributes.incentive_master.afn;
     this.fields.status = this.attributes.incentive_master.status ? parseInt(this.attributes.incentive_master.status) : '';
     this.fields.sc_lc_list = this.attributes.incentive_master.sc_lc_info;
-<<<<<<< HEAD
     this.fields.certificate = this.attributes.incentive_master.exp_certificate;
-=======
-    // this.fields.certificate = this.attributes.incentive_master.exp_certificate;
->>>>>>> 03b794681a879f808f3ad5eea35f84217cd0858d
     this.fields.bank_authorizer = this.attributes.incentive_master.bank_authorizer ? parseInt(this.attributes.incentive_master.bank_authorizer) : '';
     this.invoiceList = this.attributes.invoices;
     this.checkedInvoice = this.attributes.invoice_no;
@@ -12213,15 +12209,10 @@ __webpack_require__.r(__webpack_exports__);
           sc_lc_value: ''
         }];
         this.fields.bank_authorizer = '';
-<<<<<<< HEAD
         this.fields.certificate = [{
           number: '',
           date: ''
         }];
-
-=======
-        // this.fields.certificate = [{number:'',date:''}];
->>>>>>> 03b794681a879f808f3ad5eea35f84217cd0858d
         try {
           axios.get("/commercial/cash-incentive/invoice-list/".concat(this.fields.file_id, "/").concat(this.fields.incentive_type)).then(function (response) {
             if (response.data.invoices.length && response.data.type == 'success') {
@@ -113422,7 +113413,6 @@ var render = function render() {
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-
           _vm.$set(crt, "number", $event.target.value.trim());
         },
         blur: function blur($event) {
@@ -113449,7 +113439,6 @@ var render = function render() {
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-
           _vm.$set(crt, "date", $event.target.value.trim());
         },
         blur: function blur($event) {
@@ -114333,8 +114322,7 @@ var staticRenderFns = [function () {
   })])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("thead", {
     staticClass: "bg-primary"
   }, [_c("th", {
@@ -114808,7 +114796,6 @@ var render = function render() {
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-
           _vm.$set(crt, "number", $event.target.value.trim());
         },
         blur: function blur($event) {
@@ -114835,7 +114822,6 @@ var render = function render() {
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
-
           _vm.$set(crt, "date", $event.target.value.trim());
         },
         blur: function blur($event) {
@@ -115720,8 +115706,7 @@ var staticRenderFns = [function () {
   })])]);
 }, function () {
   var _vm = this,
-      _c = _vm._self._c;
-
+    _c = _vm._self._c;
   return _c("thead", {
     staticClass: "bg-primary"
   }, [_c("th", {

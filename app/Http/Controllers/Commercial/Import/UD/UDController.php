@@ -516,14 +516,14 @@ class UDController extends Controller
                             $item->rowspan =  collect($u)->count();
                             return $item;
                         })->values();
-                    $uom->garments_qty = number_format(collect($uom->item_uoms)->sum('garments_qty'),2,'.','');
+                    $uom->garments_qty = number_format(collect($i)->unique('order_code')->sum('garments_qty'),2,'.','');
                     $uom->consumption = $uom->garments_qty > 0 ? number_format((collect($i)->sum('imp_qty')/$uom->garments_qty),2,'.','') : 0;
                     $uom->imp_qty = number_format(collect($i)->sum('imp_qty'),2,'.','');
                     $uom->imp_value = number_format(collect($i)->sum('imp_value'),2,'.','');
                     $uom->rowspan = collect($uom->item_uoms)->count();
                     return $uom;
                 })->values();
-                $cat->garments_qty = number_format(collect($cat->cat_items)->sum('garments_qty'),2,'.','');
+                $cat->garments_qty = number_format(collect($q)->unique('order_code')->sum('garments_qty'),2,'.','');
                 $cat->consumption  = $cat->garments_qty > 0 ? number_format((collect($cat->cat_items)->sum('imp_qty')/$cat->garments_qty),2,'.','') : 0;
                 $cat->imp_qty      = number_format(collect($cat->cat_items)->sum('imp_qty'),2,'.','');
                 $cat->imp_value    = number_format(collect($cat->cat_items)->sum('imp_value'),2,'.','');

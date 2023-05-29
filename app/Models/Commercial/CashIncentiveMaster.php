@@ -49,7 +49,7 @@ class CashIncentiveMaster extends Model
 
         $sales_contracts = json_decode($data->sc_lc_info);
         $data->sc_lc_info = $sales_contracts;
-        $data->exp_certificate = json_decode($data->exp_certificate);
+        // $data->exp_certificate = json_decode($data->exp_certificate);
 
         $data->sales_contracts = collect($sales_contracts)->map(function($lc){
             $lc->contract_value = $lc->sc_lc_value;
@@ -60,8 +60,8 @@ class CashIncentiveMaster extends Model
         });
         $data->sales_contracts_value = number_format(collect($data->sales_contracts)->sum('contract_value'),2,'.',',');
         $data->sales_contract_text = count($data->sales_contracts) > 2 ? rtrim(implode(', ',collect($data->sales_contracts)->pluck('text')->all()),',') : rtrim(implode(' & ',collect($data->sales_contracts)->pluck('text')->all()),'&');
-        $data->sc_code = $data->file_no.'/'.$data->b_shortname.'/'.$data->short_code;
-        $data->erp_code = date('Y').'/ERP'.$data->id;
+        $data->sc_code = count(collect($sales_contracts)->pluck('reference_code')->all()) > 0 ? collect($sales_contracts)->pluck('reference_code')->all()[0] : "";
+        $data->erp_code = $data->code;
         return $data;
     }
 

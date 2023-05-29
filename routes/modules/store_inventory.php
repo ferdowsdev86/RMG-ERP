@@ -97,6 +97,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('aql-one-point-five-inspection-table-data', 'OnePointFiveInspectionController@list');
         Route::get('aql-one-point-five-inspection/{barcode}', 'OnePointFiveInspectionController@inspection_data');
         Route::post('aql-one-point-five-inspection/store', 'OnePointFiveInspectionController@store');
+        Route::post('aql-one-point-five-inspection-barcode-status', 'OnePointFiveInspectionController@barcode_update');
         /* End :: AQL 1.5 Normal Inspection */
 
         /* Start :: AQL 10% Inspection */

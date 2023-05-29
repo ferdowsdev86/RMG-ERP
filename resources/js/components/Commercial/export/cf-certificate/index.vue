@@ -319,7 +319,7 @@
             },
 
             update() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
                 } else {
                     this.save_btn_loading = true;
@@ -344,7 +344,7 @@
             },
 
             save() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
                 } else {
                     this.save_btn_loading = true;

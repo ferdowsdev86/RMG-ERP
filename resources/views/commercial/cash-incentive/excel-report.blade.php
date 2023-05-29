@@ -8,7 +8,7 @@
                 </tr>
                 @foreach ($invoices as $item)
                     <tr>
-                        <td>{{$item->dest}}</td>
+                        <td>{{$item->country}}</td>
                         <td style="text-align: right;">{{$item->vsl_sail_dt}}</td>
                     </tr>
                 @endforeach
@@ -27,17 +27,17 @@
                 </tr>
                 @foreach ($invoices as $item)
                 <tr>
-                    <td style="text-align: right;">{{$item->invno}}</td>
+                    <td>{{$item->invoice_source == 1 ? $item->invoice_no : $item->inv_no}}</td>
                     <td style="text-align: right;">{{$item->inv_dt}}</td>
-                    <td>{!! str_replace('&','&amp;' ,$item->gdes) !!}</td>
+                    <td>{!! str_replace('&','&amp;' ,$item->goods_description) !!}</td>
                     {{-- <td> 100 COTTON WOVEN JACKET</td> --}}
-                    <td style="text-align: right;">{{$item->value}}</td>
-                    <td style="text-align: right;">{{$item->qty_pcs}}</td>
+                    <td style="text-align: right;">{{$item->invoice_value}}</td>
+                    <td style="text-align: right;">{{$item->invoice_qty}}</td>
                     <td>PCS</td>
-                    <td>{{$item->expno}}</td>
+                    <td>{{$item->exp_no}}</td>
                     <td style="text-align: right;">{{$item->exp_dt}}</td>
-                    <td style="text-align: right;">{{$item->ram}}</td>
-                    <td style="text-align: right;">{{$item->net_fob}}</td>
+                    <td style="text-align: right;">{{$item->rim_value}}</td>
+                    <td style="text-align: right;">{{$item->net_fob_value}}</td>
                 </tr>
                 @endforeach
             @endif

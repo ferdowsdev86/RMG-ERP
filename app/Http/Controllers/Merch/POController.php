@@ -385,7 +385,8 @@ class POController extends Controller
                     "remarks",
                     "sent_commercial",
                     "lock_status",
-                    'selling_fob'
+                    'selling_fob',
+                    'priority_flag'
                 ],
                 "desc"
             );
@@ -620,7 +621,8 @@ class POController extends Controller
                     "others",
                     "remarks",
                     "lock_status",
-                    'selling_fob'
+                    'selling_fob',
+                    'priority_flag'
                 ],
                 "desc"
             );
@@ -1589,5 +1591,22 @@ class POController extends Controller
                 "hidden_action",
             ])
             ->make(true);
+    }
+
+    public function delayCodeUpdate(Request $request)
+    {
+        try {
+            if($request->priority_flag == ''){
+                toastr()->error('Something Wrong, Please try again!');
+                return back();
+            }
+            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po->update(['priority_flag'=>$request->priority_flag]);
+            toastr()->success("Successfully update delay code");
+            return back();
+        } catch (\Exception $e) {
+            toastr()->error($e->getMessage());
+            return back();
+        }
     }
 }

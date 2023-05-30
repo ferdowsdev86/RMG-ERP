@@ -5,20 +5,20 @@
                 <div class="row">
                     <div class="col-sm-12 col-md-10">
                         <div class="btn-group" role="group">
-                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
                             </button>
                             <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
                                 <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                             </div>
                         </div>
-                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm rounded-pill mr-1"> <i class="la la-refresh"></i> Refresh </a>
+                        <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2"> <i class="la la-refresh"></i> Refresh </a>
                     </div>
 
                     <div class="col-sm-12 col-md-2">
                         <div class="form-group has-search">
                             <span class="fa fa-search form-control-feedback"></span>
-                            <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
+                            <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
                             <!--<span class="fa fa-times form-control-clear"></span>-->
                         </div>
                     </div>
@@ -576,7 +576,7 @@ export default {
 }
 
 .search-input {
-    border-radius: 20px !important;
+    border-radius: 5px !important;
     padding-left: 30px !important;
 }
 

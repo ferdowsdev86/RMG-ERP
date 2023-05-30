@@ -104,9 +104,16 @@
           <h6>Remarks: {{$pIMaster[0]->remarks}}</h6>
           @endif
       </div>
-      <div class="row">
-        <div class="col-12">{!! $supplierTerms !!}</div>
-    </div>
+      <div class="row fs-10 terms_conditions">
+        @if (!empty($supplierTerms))
+        <div class="col-sm-12 pl-custom px-3">
+            {!! $supplierTerms !!}
+
+        </div>
+        @endif
+
+      </div>
+        
   </div>
 
 </body>

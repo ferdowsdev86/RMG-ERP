@@ -72224,7 +72224,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "wash_type"
         }, {
           sl: 18,
-          name: "fob"
+          name: "unit_price_po"
         }, {
           sl: 19,
           name: "smv"

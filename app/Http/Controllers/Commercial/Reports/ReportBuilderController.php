@@ -32,31 +32,6 @@ class ReportBuilderController extends Controller
     public function index(Request $request)
     {
         $oracleDB = oracle_db();
-    //     DB::beginTransaction();
-    //     $counter = 0;
-    //     try {
-    //         $po_data = collect(DB::table('mr_purchase_order')
-    //         ->select('po_no as po','po_qty as qty','selling_fob as fob',DB::raw("REPLACE(FORMAT(po_qty * selling_fob,2),',','') as value"))
-    //         ->where('po_qty','>',0)
-    //         ->get())->map(function($q){
-    //             return collect($q)->all();
-    //         })->chunk(200)->all();
-
-    //         foreach ($po_data as $key => $value) {
-    //             // dd($value);
-    //             $poData = $oracleDB->table('PO_FOB_VALUE')->insert(collect($value)->all());
-    //             if($poData)
-    //             {
-    //                 $counter++;
-    //             }
-    //         }
-    //         DB::commit();
-    //     } catch (\Throwable $th) {
-    //        DB::rollback();
-    //        dd($th->getMessage());
-    //     }
-    //    dd($counter);
-
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));

@@ -41,8 +41,9 @@ class IncentiveExport extends DefaultValueBinder implements FromView, WithHeadin
         $fields = $this->data;
         if($this->type == 1){
             return view('commercial.cash-incentive.excel-report',$fields);
+        }else if($this->type == 3){
+            return view('commercial.cash-incentive.line-forwarding-excel-report',$fields);
         }else{
-
             return view('commercial.cash-incentive.other-excel-report',$fields);
         }
     }

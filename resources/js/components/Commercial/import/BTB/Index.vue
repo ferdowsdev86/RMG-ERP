@@ -1619,15 +1619,9 @@ export default {
                 axios.post('btb/store',this.fields)
                 .then(res => {
                     this.btnLoader = false;
-                    if(res.data.status === true)
-                    {
-                        this.filteredData.unshift(res.data.value);
-                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                        this.dialog=false;
-                    }else{
-                        this.errors = res.data.errors;
-                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-                    }
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
+                    this.dialog=false;
+                    this.getListData();
                 })
                 .catch(err=>{
                     console.log(err);
@@ -1653,32 +1647,7 @@ export default {
         },
         update(data)
         {
-            // axios.post('btb/update',data)
-            // .then(res => {
-            //     if(res.data.status === true)
-            //     {
-                    var k = this.editIndex;
-                    this.filteredData[k].lc_date = data.value.lc_date;
-                    this.filteredData[k].lc_status = data.value.lc_status;
-                    this.filteredData[k].lc_currency = data.value.lc_currency;
-                    this.filteredData[k].lc_period = data.value.lc_period;
-                    this.filteredData[k].from_date_name = data.value.from_date_name;
-                    this.filteredData[k].interest = data.value.interest;
-                    this.filteredData[k].lc_type_name = data.value.lc_type_name;
-                    this.filteredData[k].supplier_period = data.value.supplier_period;
-                    this.filteredData[k].bbk_reference_no = data.value.bbk_reference_no;
-                    this.filteredData[k].close_date = data.value.close_date;
-                    this.filteredData[k].total_amend_amount = data.value.total_amend_amount;
-                    this.editModal=false;
-                    // $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
-
-                // }else{
-                //     this.errors = res.data.errors;
-                // }
-            // })
-            // .catch(err=>{
-            //     console.log(err);
-            // });
+            this.getListData();
         },
         viewBTB(data)
         {

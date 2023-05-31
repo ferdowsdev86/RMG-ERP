@@ -1595,8 +1595,8 @@ class SalesContractController extends Controller
             collect($amend)->count() > 0
                 ? collect($amend)->last()->amend_no
                 : "";
-        $total_qty = collect($amend)->sum("contract_qty");
-        $total_value = collect($amend)->sum("contract_value");
+        $total_qty = collect($amend)->last()->contract_qty;
+        $total_value = collect($amend)->last()->contract_value;
         $last_amend_lock_status = collect($amend)->last()->lock_status;
 
         $sales_order = DB::table("cm_sales_contract_order AS co")

@@ -360,7 +360,7 @@
                       </div>
                       <div class="modal-footer">
                           <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="$emit('hideModal')"><i class="las la-times"></i> Close</button>
-                          <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="updateData()"><i class="las la-check"></i> Update</button>
+                          <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="updateData()"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Update</button>
                       </div>
                   </form>
               </div>
@@ -493,12 +493,14 @@
                                               <th class="text-center sticky-head bg-primary">PI No.</th>
                                               <th class="text-center sticky-head bg-primary">PI Qty</th>
                                               <th class="text-center sticky-head bg-primary">PI Value</th>
+                                              <th class="text-center sticky-head bg-primary">Inc(+)/Dec(-) Value</th>
+                                              <th class="text-center sticky-head bg-primary">Status</th>
                                               <th class="text-center sticky-head bg-primary">Check</th>
                                           </tr>
                                       </thead>
                                       <tbody>
                                           <tr v-show="!amend_pi_list.length">
-                                              <td colspan="10" class="text-center text-danger">
+                                              <td colspan="7" class="text-center text-danger">
                                                   No Records Found
                                               </td>
                                           </tr>
@@ -513,7 +515,16 @@
                                                   {{ pi.total_pi_qty }}
                                               </td>
                                               <td class="text-right">
+                                                  {{ pi.pi_value }}
+                                              </td>
+                                              <td class="text-right">
                                                   {{ pi.total_pi_value }}
+                                              </td>
+                                              <td class="text-center font-weight-bold">
+                                                  <span v-if="parseInt(pi.id_status) === 0"></span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
+                                                  <span v-else class="text-warning">Decreased</span>
                                               </td>
                                               <td class="text-center">
                                                   <input type="checkbox" :checked="pi.checked" @change="changeAmendPICheckedStatus(pi)"
@@ -538,13 +549,15 @@
                                                               <input type="text" id="total_qty" class="form-control text-right" v-model="total_amend_pi_qty" autocomplete="off" readonly />
                                                           </div>
                                                       </div>
-                                                      <div class="col-md-2"></div>
+
                                                       <div class="col-md-5">
                                                           <div class="form-group has-float-label m-0">
                                                               <label for="total_qty" >Total Value</label>
                                                               <input type="text" id="total_qty" class="form-control text-right" v-model="total_amend_pi_value" autocomplete="off" readonly />
                                                           </div>
                                                       </div>
+                                                      <div class="col-md-2"></div>
+
                                                   </div>
                                               </div>
                                           </td>
@@ -604,6 +617,8 @@
                                               <th class="text-center sticky-head bg-primary">PI No.</th>
                                               <th class="text-center sticky-head bg-primary">PI Qty</th>
                                               <th class="text-center sticky-head bg-primary">PI Value</th>
+                                              <th class="text-center sticky-head bg-primary">Inc(+)/Dec(-) Value</th>
+                                              <th class="text-center sticky-head bg-primary">Status</th>
                                               <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                   <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                               </th>
@@ -626,7 +641,16 @@
                                                   {{ pi.total_pi_qty }}
                                               </td>
                                               <td class="text-right">
+                                                  {{ pi.pi_value }}
+                                              </td>
+                                              <td class="text-right">
                                                   {{ pi.total_pi_value }}
+                                              </td>
+                                              <td class="text-center font-weight-bold">
+                                                  <span v-if="parseInt(pi.id_status) === 0"></span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 1" class="text-danger">Removed</span>
+                                                  <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
+                                                  <span v-else class="text-warning">Decreased</span>
                                               </td>
                                               <td class="text-center">
                                                   <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
@@ -658,6 +682,7 @@
                                                               <input type="text" id="total_qty" class="form-control text-right" v-model="total_pi_value" autocomplete="off" readonly />
                                                           </div>
                                                       </div>
+
                                                   </div>
                                               </div>
                                           </td>
@@ -690,6 +715,7 @@
         props:['item','amend_currencies','btb_from_dates','lc_types','index','insurance_companies', 'port_list'],
         data(){
             return {
+                btnLoader:false,
                 editRowDataModal:false,
                 amend_pi_modal:false,
                 supplier_pi_modal:false,
@@ -883,8 +909,17 @@
                     });
                     if(total_checked > 0)
                     {
-                        this.fields.btb_child[this.amend_index].amend_value = parseFloat(this.total_amend_pi_value).toFixed(2);
-                        this.fields.btb_child[this.amend_index].amount = parseFloat(this.total_amend_pi_value).toFixed(2);
+                        this.fields.btb_child[this.amend_index].amend_value = parseFloat(this.total_amend_pi_value.toString().replace(/-/g, '').trim()).toFixed(2);
+                        this.fields.btb_child[this.amend_index].amount = parseFloat(this.total_amend_pi_value.toString().replace(/-/g, '').trim()).toFixed(2);
+                        if(this.amend_index !== 0)
+                        {
+                            if(parseFloat(this.total_amend_pi_value) > 0)
+                            {
+                                this.fields.btb_child[this.amend_index].amend_reason = 'Increase';
+                            }else{
+                                this.fields.btb_child[this.amend_index].amend_reason = 'Decrease';
+                            }
+                        }
                         this.calculateTotalValue();
                         this.amend_pi_modal = false;
                     }else {
@@ -991,8 +1026,14 @@
                         this.fields.btb_child[this.fields.btb_child.length - 1].pi_id.push(pi_data);
                         amount += parseFloat(pi_data.total_pi_value);
                     });
-                    this.fields.btb_child[this.fields.btb_child.length - 1].amend_value = parseFloat(amount).toFixed(2);
-                    this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount).toFixed(2);
+                    this.fields.btb_child[this.fields.btb_child.length - 1].amend_value = parseFloat(amount.toString().replace(/-/g, '').trim()).toFixed(2);
+                    this.fields.btb_child[this.fields.btb_child.length - 1].amount = parseFloat(amount.toString().replace(/-/g, '').trim()).toFixed(2);
+                    if(parseFloat(amount) > 0)
+                    {
+                        this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Increase';
+                    }else{
+                        this.fields.btb_child[this.fields.btb_child.length - 1].amend_reason = 'Decrease';
+                    }
                     this.calculateTotalValue();
                     this.supplier_pi_modal = false;
                 } else {
@@ -1027,12 +1068,13 @@
             },
 
             updateData(){
+                this.btnLoader = true;
                 axios.post('btb/update',this.fields)
                 .then(res => {
+                    this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                     if(res.data.status === true)
                     {
-
-                        $.notify(res.data.message,res.data.status === true ? 'success' : 'error');
                         this.$emit('update',res.data);
                     }else{
                         this.errors = res.data.errors;

@@ -39,6 +39,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::get('import/btb_list/amendment_cancel_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_cancel_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
+        Route::get('lc_list', 'BTBController@lc_list');
         Route::get('file_list/{search_text}', 'BTBController@file_list');
         Route::get('file_information/{file_id}', 'BTBController@file_information');
         Route::post('store', 'BTBController@store');
@@ -193,6 +194,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('report-data/{id}', 'CashIncentiveController@report_data');
     Route::get('download-excel', 'CashIncentiveController@download_excel');
     Route::get('others-report', 'CashIncentiveController@others_report');
+    Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
 });
 
 /*-------shipment status--------*/

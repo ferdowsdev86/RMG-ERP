@@ -494,36 +494,67 @@
                     </div>
                     <div class="modal-body py-2" style="padding-top: 20px">
                         <div class="row mt-2">
-                            <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
+                            <!-- <div class="icon-input col-md-11 p-0 m-0 offset-md-8">
                                 <input class="form-control float-right bg-white" style="width: 250px" type="text"
                                     v-model="searchValue" placeholder="Search..." />
                                 <i class="fa fa-search"></i>
-                            </div>
+                            </div> -->
                             <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                                 <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                     cellspacing="0" border="0">
-                                    <thead>
-                                            <th style="vertical-align: middle" class="sticky-head text-center" width="1%">
+                                    
+                                    <tbody>
+                                        
+                                        <tr>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input :disabled="piData.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-pi'"
                                                         v-model="pi_all_check" @click="checkPIAll()" />
                                                     <label class="custom-control-label" :for="'item-check-pi'"></label>
                                                 </div>
-                                            </th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">ILC No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Amend No.</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">PI No</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Order No</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Garment Qty</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Consumption</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">PI Qty</th>
-                                            <th style="vertical-align: middle" class="sticky-head text-center">Value</th>
-                                    </thead>
-                                    <tbody>
+                                            </td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">ILC No.</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Amend No.</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Supplier</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">PI No</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Order No</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Category</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Item</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">UOM</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Garment Qty</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Consumption</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">PI Qty</td>
+                                            <td style="vertical-align: middle" class="sticky-head text-center">Value</td>
+                                        </tr>
+                                        <tr>
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.lc_number" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.amend_no" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.sup_name" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.pi_no" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.order_code" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.category" />
+                                            </td>
+                                            <td>
+                                                <input class="form-control" type="text"  v-model="search_conditions.item_name" />
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
                                         <template v-if="Object.values(piList).length > 0">
                                                 <tr v-for="(item, k) in piList" :key="k">
                                                     <td class="text-center">
@@ -765,6 +796,15 @@ data() {
         consumption_total_foc: 0,
         foc_total: 0,
         searchValue: "",
+        search_conditions: {
+            pi_no:'',
+            lc_number:'',
+            sup_name:'',
+            amend_no:'',
+            order_code:'',
+            item_name:'',
+            category:''
+        },
         total_gmt_qty:0,
         total_consumption:0,
         total_imp_qty:0,
@@ -809,20 +849,26 @@ created() {
 computed: {
     piList() {
             let resultArray = this.piData;
-            if (this.searchValue != "" && this.searchValue) {
-                resultArray = resultArray.filter((item) => {
-                    return (
-                        item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.amend_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.order_code?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-                        item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
-                    );
+            // if (this.searchValue != "" && this.searchValue) {
+            //     resultArray = resultArray.filter((item) => {
+            //         return (
+            //             item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.amend_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.order_code?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
+            //             item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
+            //         );
+            //     });
+            // }
+
+            resultArray = resultArray.filter((item) => {
+                return Object.keys(this.search_conditions).every(key => {
+                    return item[key].toLowerCase().includes(this.search_conditions[key].toLowerCase().trim());
                 });
-            }
+            });
             return resultArray;
         },
     focList() {
@@ -987,6 +1033,15 @@ methods: {
 
     searchPiItem() {
         if (this.lc_id.length > 0) {
+            this. search_conditions = {
+                pi_no:'',
+                lc_number:'',
+                sup_name:'',
+                amend_no:'',
+                order_code:'',
+                item_name:'',
+                category:''
+            };
             this.fields.amends[this.amend_index].lc_id = [];
             this.fields.amends[this.amend_index].lc_id = this.lc_id;
             this.saveButton = false;

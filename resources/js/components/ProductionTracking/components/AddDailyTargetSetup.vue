@@ -89,13 +89,13 @@
                     type="number"
                     v-model="$parent.fields.hour"
                     class="form-control"
+                    step="any"
                     id="hour"
                     min="1"
                     @input="$parent.errors.hour =[]"
                     required
                 />
-                <label for="hour">Hour <span
-                    class="text-danger">*</span></label>
+                <label for="hour">Target Hour <span class="text-danger">*</span></label>
                 <small v-if="$parent.errors.hour" class="text-danger">{{
                         $parent.errors.hour[0]
                     }}</small>
@@ -109,14 +109,13 @@
                     v-model="$parent.fields.target_qty"
                     class="form-control"
                     id="target_qty"
+                    step="any"
                     min="1"
                     @input="$parent.errors.target_qty =[]"
                     required
                 />
-                <label for="target_qty">Target Quantity <span
-                    class="text-danger">*</span></label>
-                <small v-if="$parent.errors.target_qty"
-                       class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
+                <label for="target_qty">Target Quantity <span class="text-danger">*</span></label>
+                <small v-if="$parent.errors.target_qty" class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
             </div>
         </div>
         <div class="col-sm-12 col-md-4 px-1">
@@ -126,14 +125,13 @@
                     v-model="$parent.fields.number_worker"
                     class="form-control"
                     id="number_worker"
+                    step="any"
                     min="1"
                     @input="$parent.errors.number_worker =[]"
                     required
                 />
-                <label for="number_worker">Number of Worker <span
-                    class="text-danger">*</span></label>
-                <small v-if="$parent.errors.number_worker"
-                       class="text-danger">{{ $parent.errors.number_worker[0] }}</small>
+                <label for="number_worker">Target Number of Worker <span class="text-danger">*</span></label>
+                <small v-if="$parent.errors.number_worker" class="text-danger">{{ $parent.errors.number_worker[0] }}</small>
             </div>
         </div>
         <div class="col-sm-12 col-md-4 px-1">
@@ -143,14 +141,13 @@
                     v-model="$parent.fields.plan_target"
                     class="form-control"
                     id="plan_target"
+                    step="any"
                     min="1"
                     @input="$parent.errors.plan_target =[]"
                     required
                 />
-                <label for="plan_target">Plan Target<span
-                    class="text-danger">*</span></label>
-                <small v-if="$parent.errors.plan_target"
-                       class="text-danger">{{ $parent.errors.plan_target[0] }}</small>
+                <label for="plan_target">Plan Target<span class="text-danger">*</span></label>
+                <small v-if="$parent.errors.plan_target" class="text-danger">{{ $parent.errors.plan_target[0] }}</small>
             </div>
         </div>
         <div class="col-sm-12 col-md-4 px-1">
@@ -160,6 +157,7 @@
                     v-model="$parent.fields.monthly_target"
                     class="form-control"
                     id="monthly_target"
+                    step="any"
                     min="1"
                     @input="$parent.errors.monthly_target =[]"
                     required
@@ -168,6 +166,56 @@
                     class="text-danger">*</span></label>
                 <small v-if="$parent.errors.monthly_target"
                        class="text-danger">{{ $parent.errors.monthly_target[0] }}</small>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.wanted_efficiency"
+                    class="form-control"
+                    id="wanted_efficiency"
+                    step="any"
+                    min="1"
+                    @input="$parent.errors.wanted_efficiency =[]"
+                    required
+                />
+                <label for="wanted_efficiency">Wanted Efficiency(%)<span
+                    class="text-danger">*</span></label>
+                <small v-if="$parent.errors.wanted_efficiency" class="text-danger">{{ $parent.errors.wanted_efficiency[0] }}</small>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.act_hour"
+                    class="form-control"
+                    step="any"
+                    id="act_hour"
+                    min="1"
+                    @input="$parent.errors.act_hour =[]"
+                />
+                <label for="act_hour">Actual Hour </label>
+                <small v-if="$parent.errors.act_hour" class="text-danger">{{
+                        $parent.errors.act_hour[0]
+                    }}</small>
+            </div>
+        </div>
+
+        <div class="col-sm-12 col-md-4 px-1">
+            <div class="form-group m-0 has-float-label">
+                <input
+                    type="number"
+                    v-model="$parent.fields.act_worker"
+                    class="form-control"
+                    id="act_worker"
+                    step="any"
+                    min="1"
+                    @input="$parent.errors.act_worker =[]"
+                />
+                <label for="act_worker">Actual Number of Worker </label>
+                <small v-if="$parent.errors.act_worker" class="text-danger">{{ $parent.errors.act_worker[0] }}</small>
             </div>
         </div>
     </div>

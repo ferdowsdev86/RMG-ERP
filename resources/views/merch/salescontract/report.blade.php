@@ -40,7 +40,7 @@
                             @endif
                             <a class="btn btn-sm btn-danger mr-3" data-toggle="tooltip" data-placement="top" title="Click To Download Contract Report" target="_blank" href="{{ url('merch/sales_contract/report_pdf_download',$sales->id) }}"><i class="las la-file-pdf"></i></a>
 
-                            <a class="btn btn-sm btn-info mr-3" data-toggle="tooltip" data-placement="top" id="sales-excel" title="Click To Download Contract Excel Report" target="_blank"><i class="las la-file-excel" onclick="excelDownload()"></i></a>
+                            {{-- <a class="btn btn-sm btn-info mr-3" data-toggle="tooltip" data-placement="top" id="sales-excel" title="Click To Download Contract Excel Report" target="_blank"><i class="las la-file-excel" onclick="excelDownload()"></i></a> --}}
 
                             <button type="button" class="btn btn-primary btn-sm mr-3" data-toggle="tooltip" data-placement="top" title="Click To Print Report" onclick="printReport()"> <i class="fa fa-print"></i></button>  
                         @endif

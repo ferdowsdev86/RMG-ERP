@@ -146,7 +146,7 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.hour}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty }}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.shortQty }}</td>
-                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.targetEfficiency}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.targetEfficiency}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.average}}%</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.countDay == 0 ? 1 : styleData.countDay}}</td>
                                                             <td style="vertical-align: middle; text-align: center;" v-if=" key3==0" :rowspan="lineData.row_count"></td>

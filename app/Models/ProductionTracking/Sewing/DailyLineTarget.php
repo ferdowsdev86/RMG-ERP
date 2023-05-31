@@ -27,7 +27,7 @@ class DailyLineTarget extends Model
         'hour',
         'act_hour',
         'act_worker',
-        'wanted_efficiency',
+        'line_Style_smv',
         'number_worker',
         'plan_target',
         'monthly_target',

@@ -83418,9 +83418,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         line_id: "",
         hour: 0,
         production_date: "",
-        number_worker: "",
-        plan_target: "",
-        monthly_target: "",
+        number_worker: 0,
+        plan_target: 0,
+        monthly_target: 0,
+        wanted_efficiency: 0,
+        act_hour: 0,
+        act_worker: 0,
         style_info_details: [{
           stl_id: "",
           mr_operation_type_id: "",
@@ -83678,6 +83681,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           while (1) {
             switch (_context3.prev = _context3.next) {
               case 0:
+                console.log(item);
                 _this3.isTarget = true;
                 $("#addNewItemModal").modal('show');
                 _this3.itemLoading = true;
@@ -83689,6 +83693,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   floor_id: parseInt(item.hr_floor_id),
                   line_id: parseInt(item.hr_line_id),
                   hour: item.hour,
+                  act_hour: item.act_hour,
+                  act_worker: item.act_worker,
+                  wanted_efficiency: item.wanted_efficiency,
                   production_date: item.production_date,
                   number_worker: item.number_worker,
                   plan_target: item.plan_target,
@@ -83700,7 +83707,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this3.getFloors();
                 _this3.getFloorLines();
                 _this3.itemLoading = false;
-              case 8:
+              case 9:
               case "end":
                 return _context3.stop();
             }
@@ -83899,6 +83906,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     _this7.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id);
                     _this7.fields.line_id = parseInt(dailyLineTarget.hr_line_id);
                     _this7.fields.hour = dailyLineTarget.hour;
+                    _this7.fields.act_hour = dailyLineTarget.act_hour;
+                    _this7.fields.act_worker = dailyLineTarget.act_worker;
+                    _this7.fields.wanted_efficiency = dailyLineTarget.wanted_efficiency;
                     _this7.fields.number_worker = dailyLineTarget.number_worker;
                     _this7.fields.plan_target = dailyLineTarget.plan_target;
                     _this7.fields.monthly_target = dailyLineTarget.monthly_target;
@@ -83925,7 +83935,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                       }];
                     }
                     _this7.itemLoading = false;
-                  case 14:
+                  case 17:
                   case "end":
                     return _context6.stop();
                 }
@@ -83978,8 +83988,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         item.totalInputQty = item.daily_productions.reduce(function (total, style_info_detail) {
           return parseInt(total) + parseInt(style_info_detail.prod_qty && style_info_detail.status == 'In' ? style_info_detail.prod_qty : 0);
         }, 0);
-        item.editDeleteStatus = item.totalOutputQty > 0 || item.totalInputQty > 0 ? true : false;
-        console.log(item.editDeleteStatus);
+        // item.editDeleteStatus = item.totalOutputQty>0 || item.totalInputQty>0? true : false;
+        item.editDeleteStatus = false;
       });
     }
   }
@@ -318418,6 +318428,7 @@ var render = function render() {
     attrs: {
       type: "number",
       id: "target_qty",
+      step: "any",
       min: "1",
       required: ""
     },
@@ -318449,6 +318460,7 @@ var render = function render() {
     attrs: {
       type: "number",
       id: "number_worker",
+      step: "any",
       min: "1",
       required: ""
     },
@@ -318480,6 +318492,7 @@ var render = function render() {
     attrs: {
       type: "number",
       id: "plan_target",
+      step: "any",
       min: "1",
       required: ""
     },
@@ -318511,6 +318524,7 @@ var render = function render() {
     attrs: {
       type: "number",
       id: "monthly_target",
+      step: "any",
       min: "1",
       required: ""
     },
@@ -318527,7 +318541,109 @@ var render = function render() {
     }
   }), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm.$parent.errors.monthly_target ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.monthly_target[0]))]) : _vm._e()])])]);
+  }, [_vm._v(_vm._s(_vm.$parent.errors.monthly_target[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.wanted_efficiency,
+      expression: "$parent.fields.wanted_efficiency"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "wanted_efficiency",
+      step: "any",
+      min: "1",
+      required: ""
+    },
+    domProps: {
+      value: _vm.$parent.fields.wanted_efficiency
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "wanted_efficiency", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.wanted_efficiency = [];
+      }]
+    }
+  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm.$parent.errors.wanted_efficiency ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.wanted_efficiency[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.act_hour,
+      expression: "$parent.fields.act_hour"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      step: "any",
+      id: "act_hour",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.$parent.fields.act_hour
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "act_hour", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.act_hour = [];
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "act_hour"
+    }
+  }, [_vm._v("Actual Hour ")]), _vm._v(" "), _vm.$parent.errors.act_hour ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.act_hour[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-12 col-md-4 px-1"
+  }, [_c("div", {
+    staticClass: "form-group m-0 has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.$parent.fields.act_worker,
+      expression: "$parent.fields.act_worker"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "act_worker",
+      step: "any",
+      min: "1"
+    },
+    domProps: {
+      value: _vm.$parent.fields.act_worker
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.$parent.fields, "act_worker", $event.target.value);
+      }, function ($event) {
+        _vm.$parent.errors.act_worker = [];
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "act_worker"
+    }
+  }, [_vm._v("Actual Number of Worker ")]), _vm._v(" "), _vm.$parent.errors.act_worker ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.$parent.errors.act_worker[0]))]) : _vm._e()])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -318586,7 +318702,7 @@ var staticRenderFns = [function () {
     attrs: {
       "for": "hour"
     }
-  }, [_vm._v("Hour "), _c("span", {
+  }, [_vm._v("Target Hour "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }, function () {
@@ -318606,7 +318722,7 @@ var staticRenderFns = [function () {
     attrs: {
       "for": "number_worker"
     }
-  }, [_vm._v("Number of Worker "), _c("span", {
+  }, [_vm._v("Target Number of Worker "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }, function () {
@@ -318627,6 +318743,16 @@ var staticRenderFns = [function () {
       "for": "monthly_target"
     }
   }, [_vm._v("Monthly Target"), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "wanted_efficiency"
+    }
+  }, [_vm._v("Wanted Efficiency(%)"), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];

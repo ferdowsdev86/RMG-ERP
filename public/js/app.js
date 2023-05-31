@@ -318385,6 +318385,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "number",
+      step: "any",
       id: "hour",
       min: "1",
       required: ""

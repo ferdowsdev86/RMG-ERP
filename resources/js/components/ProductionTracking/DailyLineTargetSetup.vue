@@ -323,9 +323,12 @@ export default {
                 line_id: "",
                 hour: 0,
                 production_date: "",
-                number_worker: "",
-                plan_target: "",
-                monthly_target: "",
+                number_worker: 0,
+                plan_target: 0,
+                monthly_target: 0,
+                wanted_efficiency:0,
+                act_hour:0,
+                act_worker:0,
                 style_info_details: [
                     {
                         stl_id: "",
@@ -570,6 +573,7 @@ export default {
                 });
         },
         async editDailyTargetSetup(item) {
+            console.log(item)
             this.isTarget = true
             $("#addNewItemModal").modal('show');
             this.itemLoading = true
@@ -581,6 +585,9 @@ export default {
                 floor_id: parseInt(item.hr_floor_id),
                 line_id: parseInt(item.hr_line_id),
                 hour: item.hour,
+                act_hour: item.act_hour,
+                act_worker: item.act_worker,
+                wanted_efficiency: item.wanted_efficiency,
                 production_date: item.production_date,
                 number_worker: item.number_worker,
                 plan_target: item.plan_target,
@@ -764,6 +771,9 @@ export default {
                         this.fields.floor_id = parseInt(dailyLineTarget.hr_floor_id)
                         this.fields.line_id = parseInt(dailyLineTarget.hr_line_id)
                         this.fields.hour = dailyLineTarget.hour
+                        this.fields.act_hour = dailyLineTarget.act_hour
+                        this.fields.act_worker = dailyLineTarget.act_worker
+                        this.fields.wanted_efficiency = dailyLineTarget.wanted_efficiency
                         this.fields.number_worker = dailyLineTarget.number_worker
                         this.fields.plan_target = dailyLineTarget.plan_target
                         this.fields.monthly_target = dailyLineTarget.monthly_target
@@ -835,8 +845,8 @@ export default {
             {
             item.totalOutputQty = item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'Out') ? style_info_detail.prod_qty : 0), 0);  
             item.totalInputQty = item.daily_productions.reduce((total, style_info_detail) => parseInt(total) + parseInt((style_info_detail.prod_qty && style_info_detail.status == 'In') ? style_info_detail.prod_qty : 0), 0);
-            item.editDeleteStatus = item.totalOutputQty>0 || item.totalInputQty>0? true : false;
-            console.log(item.editDeleteStatus);
+            // item.editDeleteStatus = item.totalOutputQty>0 || item.totalInputQty>0? true : false;
+            item.editDeleteStatus = false;
             });
           
         }

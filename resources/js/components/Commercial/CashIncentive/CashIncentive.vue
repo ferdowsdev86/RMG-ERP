@@ -373,7 +373,7 @@
                                         style="font-size: 14px;">
                                         <i class="las la-print"></i>
                                     </button>
-                                     <a :href="`/commercial/cash-incentive/others-report?id=${viewData.id}&&report_type=${viewData.type}&&excel=download`"
+                                     <a v-if="viewData.type === 'BTB' || viewData.type === 'PRC'" :href="`/commercial/cash-incentive/others-report?id=${viewData.id}&&report_type=${viewData.type}&&excel=download`"
                                      target="_blank" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title=""
                                       data-original-title="Excel Download" style="font-size: 14px">
                                     <i class="fa fa-file-excel-o"></i>
@@ -482,7 +482,7 @@
                                                         <tr>
                                                             <td colspan="6" style="height:20px;">
                                                                 This is also certify that our records reveal that there is no discount allowed to them against repatriation of export proceds as per
-                                                                <b>F.E. Circular No. 21/2010 dated 09.11.2010 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
+                                                                <b>F.E. Circular No. 01/2020 dated 07.01.2020 or there is no unrepatriated export proceds against export made by them during last 2 (two) years.</b>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -542,7 +542,7 @@
                                                         <td style="border: 1px solid black;text-align:center;"><b>Report Month</b></td>
                                                     </tr>
                                                     <tr v-for="(exp,i) in viewData.invoices" :key="i">
-                                                        <td style="border: 1px solid black;text-align:center;">{{ exp.exp_no }}</td>
+                                                        <td style="border: 1px solid black;text-align:center;">{{ exp.export_number }}</td>
                                                         <td style="border: 1px solid black;text-align:center;">{{ exp.bill_no }}</td>
                                                         <td style="border: 1px solid black;text-align:right;">${{ exp.invoice_value }}</td>
                                                         <td style="text-align:right;border: 1px solid black;">${{ exp.rim_value }}</td>
@@ -692,7 +692,7 @@
                                                             <br>
                                                             <br>
                                                             Dear Sir,<br><br>
-                                                            With reference to the FE Circular No. 29,39 dated 20th Sep21,21st September 2020 issued by
+                                                            With reference to the FE Circular No. 39,01 dated 10th October 19,7th January 2020 issued by
                                                             the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,
                                                             we enclose the certified true Copies of the following documents for Export File No.
                                                             {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }})

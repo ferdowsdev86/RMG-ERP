@@ -975,6 +975,9 @@ class ManualPIController extends Controller
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             if(CmPiMaster::where('pi_no',$input->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";

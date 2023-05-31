@@ -89,6 +89,7 @@
                     type="number"
                     v-model="$parent.fields.hour"
                     class="form-control"
+                    step="any"
                     id="hour"
                     min="1"
                     @input="$parent.errors.hour =[]"

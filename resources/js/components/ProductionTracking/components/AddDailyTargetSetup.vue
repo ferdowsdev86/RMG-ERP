@@ -172,17 +172,17 @@
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
-                    v-model="$parent.fields.wanted_efficiency"
+                    v-model="$parent.fields.line_Style_smv"
                     class="form-control"
-                    id="wanted_efficiency"
+                    id="line_Style_smv"
                     step="any"
                     min="1"
-                    @input="$parent.errors.wanted_efficiency =[]"
+                    @input="$parent.errors.line_Style_smv =[]"
                     required
                 />
-                <label for="wanted_efficiency">Wanted Efficiency(%)<span
+                <label for="line_Style_smv">Production SMV<span
                     class="text-danger">*</span></label>
-                <small v-if="$parent.errors.wanted_efficiency" class="text-danger">{{ $parent.errors.wanted_efficiency[0] }}</small>
+                <small v-if="$parent.errors.line_Style_smv" class="text-danger">{{ $parent.errors.line_Style_smv[0] }}</small>
             </div>
         </div>
         <div class="col-sm-12 col-md-4 px-1">

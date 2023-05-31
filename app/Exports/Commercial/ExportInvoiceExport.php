@@ -23,8 +23,14 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
     public function view(): View
     {
         $export = $this->data;
-        // dd($export);
-        return view('commercial.export.export_data.invoice-excel', compact('export'));
+      
+        if($export->mr_buyer_b_id == 132){
+            return view('commercial.export.export_data.topten-invoice-excel', compact('export'));
+        }else{
+            return view('commercial.export.export_data.invoice-excel', compact('export'));
+        }
+       
+        
     }
 
     // public function headingRow(): int
@@ -40,7 +46,11 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
             AfterSheet::class    => function(AfterSheet $event) {
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
-                $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
+                if($export->mr_buyer_b_id != 132)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
+                }
+                
                 if($export->mr_buyer_b_id == 47)
                 {
                     $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);

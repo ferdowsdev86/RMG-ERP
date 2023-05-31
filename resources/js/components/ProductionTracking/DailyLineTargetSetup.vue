@@ -326,7 +326,7 @@ export default {
                 number_worker: 0,
                 plan_target: 0,
                 monthly_target: 0,
-                wanted_efficiency:0,
+                line_Style_smv:0,
                 act_hour:0,
                 act_worker:0,
                 style_info_details: [
@@ -587,7 +587,7 @@ export default {
                 hour: item.hour,
                 act_hour: item.act_hour,
                 act_worker: item.act_worker,
-                wanted_efficiency: item.wanted_efficiency,
+                line_Style_smv: item.line_Style_smv,
                 production_date: item.production_date,
                 number_worker: item.number_worker,
                 plan_target: item.plan_target,
@@ -773,7 +773,7 @@ export default {
                         this.fields.hour = dailyLineTarget.hour
                         this.fields.act_hour = dailyLineTarget.act_hour
                         this.fields.act_worker = dailyLineTarget.act_worker
-                        this.fields.wanted_efficiency = dailyLineTarget.wanted_efficiency
+                        this.fields.line_Style_smv = dailyLineTarget.line_Style_smv
                         this.fields.number_worker = dailyLineTarget.number_worker
                         this.fields.plan_target = dailyLineTarget.plan_target
                         this.fields.monthly_target = dailyLineTarget.monthly_target

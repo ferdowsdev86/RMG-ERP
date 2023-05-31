@@ -83482,7 +83482,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         number_worker: 0,
         plan_target: 0,
         monthly_target: 0,
-        wanted_efficiency: 0,
+        line_Style_smv: 0,
         act_hour: 0,
         act_worker: 0,
         style_info_details: [{
@@ -83756,7 +83756,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                   hour: item.hour,
                   act_hour: item.act_hour,
                   act_worker: item.act_worker,
-                  wanted_efficiency: item.wanted_efficiency,
+                  line_Style_smv: item.line_Style_smv,
                   production_date: item.production_date,
                   number_worker: item.number_worker,
                   plan_target: item.plan_target,
@@ -83969,7 +83969,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                     _this7.fields.hour = dailyLineTarget.hour;
                     _this7.fields.act_hour = dailyLineTarget.act_hour;
                     _this7.fields.act_worker = dailyLineTarget.act_worker;
-                    _this7.fields.wanted_efficiency = dailyLineTarget.wanted_efficiency;
+                    _this7.fields.line_Style_smv = dailyLineTarget.line_Style_smv;
                     _this7.fields.number_worker = dailyLineTarget.number_worker;
                     _this7.fields.plan_target = dailyLineTarget.plan_target;
                     _this7.fields.monthly_target = dailyLineTarget.monthly_target;
@@ -317279,7 +317279,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(styleData.targetEfficiency))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.targetEfficiency) + "%")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -319084,31 +319084,31 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.$parent.fields.wanted_efficiency,
-      expression: "$parent.fields.wanted_efficiency"
+      value: _vm.$parent.fields.line_Style_smv,
+      expression: "$parent.fields.line_Style_smv"
     }],
     staticClass: "form-control",
     attrs: {
       type: "number",
-      id: "wanted_efficiency",
+      id: "line_Style_smv",
       step: "any",
       min: "1",
       required: ""
     },
     domProps: {
-      value: _vm.$parent.fields.wanted_efficiency
+      value: _vm.$parent.fields.line_Style_smv
     },
     on: {
       input: [function ($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "wanted_efficiency", $event.target.value);
+        _vm.$set(_vm.$parent.fields, "line_Style_smv", $event.target.value);
       }, function ($event) {
-        _vm.$parent.errors.wanted_efficiency = [];
+        _vm.$parent.errors.line_Style_smv = [];
       }]
     }
-  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm.$parent.errors.wanted_efficiency ? _c("small", {
+  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm.$parent.errors.line_Style_smv ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.wanted_efficiency[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.$parent.errors.line_Style_smv[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-4 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label"
@@ -319285,9 +319285,9 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("label", {
     attrs: {
-      "for": "wanted_efficiency"
+      "for": "line_Style_smv"
     }
-  }, [_vm._v("Wanted Efficiency(%)"), _c("span", {
+  }, [_vm._v("Production SMV"), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];

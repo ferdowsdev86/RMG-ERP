@@ -15,7 +15,7 @@ class DailyLineTargetSetupRequest extends BaseRequest
             "production_date" => "required|date_format:Y-m-d",
             "act_hour" => "required",
             "act_worker" => "required",
-            "wanted_efficiency" => "required",
+            "line_Style_smv" => "required",
 
 //            "style_info_details" => "required|array",
 //            "style_info_details.*.style_id" => "required|integer|exists:mr_style,stl_id",

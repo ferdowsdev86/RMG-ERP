@@ -9,7 +9,6 @@ use App\Models\Commercial\CmFile;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Common\CommonService;
-use App\Models\Commercial\ExportMaster;
 use App\Exports\Commercial\IncentiveExport;
 use App\Models\Commercial\CashIncentiveChild;
 use App\Models\Commercial\CashIncentiveMaster;
@@ -21,6 +20,7 @@ class CashIncentiveController extends Controller
     public function __construct(CommonService $commService)
     {
         $this->commService = $commService;
+        ini_set('zlib.output_compression', 1);
     }
 
     public function incentive_percentage_list()
@@ -52,26 +52,40 @@ class CashIncentiveController extends Controller
             $data['invoices'] = [];
             $data['tenor_days'] = 0;
             $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($file_no,$incentive_type);
+            $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($file_no,$incentive_type == 1 ? 4 : 1);
 
+            if(!$opposite_incentive_submitted_invoice_list->isEmpty())
+            {
+                $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function($q){
+                    return collect($q)->first();
+                });
+            }else{
+                $invoice_list = collect([]);
+            }
             $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($file_no,$incentive_type,$already_submitted_invoice_list);
             $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($file_no,$incentive_type,$already_submitted_invoice_list);
 
-            $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q){
+            $invoices = collect($oracle_invoice_list)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q) use ($invoice_list){
                 $from_date = new DateTime($q->rdt);
                 $to_date = new DateTime(date('Y-m-d'));
                 $q->tenor_days = $from_date->diff($to_date)->days;
+                $q->vsl_sail = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->vsl_sail : $q->vsl_sail;
+                $q->rim_value = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rim_value : $q->rim_value;
+                $q->rdt = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rdt : $q->rdt;
+                $q->fread_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->fread_amount : $q->fread_amount;
+                $q->insurance_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->insurance_amount : $q->insurance_amount;
                 return $q;
             });
 
             if(!$invoices->isEmpty())
             {
-                $first_invoice = collect($invoices)->sortBy('rdt')->first();
-                $from_date     = new DateTime($first_invoice->rdt);
-                $to_date       = new DateTime(date('Y-m-d'));
+                $first_invoice      = collect($invoices)->sortBy('rdt')->first();
+                $from_date          = new DateTime($first_invoice->rdt);
+                $to_date            = new DateTime(date('Y-m-d'));
                 $data['tenor_days'] = $from_date->diff($to_date)->days;
-                $data['invoices'] = $invoices;
-                $data['type'] = 'success';
-                $data['message'] = "Data Found";
+                $data['invoices']   = $invoices;
+                $data['type']       = 'success';
+                $data['message']    = "Data Found";
             }else{
                 $data['message'] = "No New Invoice Data Available!";
             }
@@ -179,13 +193,29 @@ class CashIncentiveController extends Controller
         ->get();
 
         $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type);
+        $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type == 1 ? 4 : 1);
+
+        if(!$opposite_incentive_submitted_invoice_list->isEmpty())
+        {
+            $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function($q){
+                return collect($q)->first();
+            });
+        }else{
+            $invoice_list = collect([]);
+        }
+        // dd($invoice_list);
         $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
-        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q){
+        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q) use ($invoice_list){
             $from_date = new DateTime($q->rdt);
             $to_date = new DateTime(date('Y-m-d'));
             $q->tenor_days = $from_date->diff($to_date)->days;
+            $q->vsl_sail = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->vsl_sail : $q->vsl_sail;
+            $q->rim_value = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rim_value : $q->rim_value;
+            $q->rdt = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rdt : $q->rdt;
+            $q->fread_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->fread_amount : $q->fread_amount;
+            $q->insurance_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->insurance_amount : $q->insurance_amount;
             return $q;
         })->values();
 
@@ -269,7 +299,6 @@ class CashIncentiveController extends Controller
 
         return response()->json($data);
     }
-
 
     public function report_data(int $id)
     {
@@ -425,5 +454,72 @@ class CashIncentiveController extends Controller
         }else{
             return response()->json($ci_master);
         }
+    }
+
+    public function line_forwarding_report(Request $request)
+    {
+        $ci_master = CashIncentiveMaster::ci_master((int) $request->id);
+
+        $invoices = DB::table('mbmcomm.cm_cash_incentive_child as oc')
+        ->join('mbmcomm.cm_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+        ->join('cm_file as f','om.file_id','f.id')
+        ->leftJoin('mbmcomm.export_master as em', 'oc.invoice_no', 'em.invoice_no')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'em.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'em.shipping_company_id', '=', 'sc.id')
+        ->select('oc.*','om.incentive_type','f.file_no',
+        DB::raw("CASE WHEN oc.invoice_source = '2' THEN CONCAT(SUBSTR(f.file_no,3),oc.invoice_no) ELSE REPLACE(oc.invoice_no,'-','_') END as inv_no"),
+        DB::raw("DATE_FORMAT(oc.invoice_date,'%d-%b-%y') as invdt"),
+        DB::raw("DATE_FORMAT(oc.vsl_sail,'%d-%b-%y') as vslsail"),
+        DB::raw("DATE_FORMAT(oc.rdt,'%d-%b-%y') as rcvdt"),
+        'em.bl_no','sc.ship_company_name','em.forwarder_name',
+        DB::raw("(CASE WHEN ssm.shipping_mode_name = 'AIR' THEN 'A' WHEN ssm.shipping_mode_name = 'Sea/Ship'
+         THEN 'S' WHEN ssm.shipping_mode_name = 'Sea/Air' THEN 'S/A' ELSE ssm.shipping_mode_name END) as shipping_mode")
+        )
+        ->where('oc.cash_incentive_master_id',$request->id)
+        ->orderBy('oc.exp_number','asc')
+        ->get();
+        $oracle_invoices = collect([]);
+        $exp_containers  = collect([]);
+        if(collect($invoices)->where('invoice_source','2')->count() > 0)
+        {
+            $oracleDB = oracle_db();
+            $containers = $oracleDB->table('export_container')->where('fno',$ci_master->file_no)->whereIn('invno',collect($invoices)->where('invoice_source','2')->pluck('invoice_no')->all())->select('invno as invoice_no','contn as container_no')->get();
+            $exp_containers = collect($exp_containers)->merge($containers);
+            $oracle_invoices = collect($oracleDB->table('EXPORT_CASH_INCENTIVE')->where('fno',$ci_master->file_no)->whereIn('invno',collect($invoices)->where('invoice_source','2')->pluck('invoice_no')->all())
+            ->select('invno','smode as shipping_mode','sco1 as forwarder_name','tdn1 as bl_no','sco2 as ship_company_name')->get())
+            ->groupBy('invno')->map(function($q){
+                return collect($q)->first();
+            });
+        }
+
+        $containers = DB::table("mbmcomm.export_child_container as ecc")
+        ->join('mbmcomm.export_master as em','ecc.export_master_id','em.id')
+        ->whereIn('em.invoice_no',collect($invoices)->where('invoice_source','1')->pluck('invoice_no')->all())
+        ->select('em.invoice_no','container_no')
+        ->get();
+        $exp_containers = collect($exp_containers)->merge($containers)->groupBy('invoice_no')->map(function($q){
+            return rtrim(implode(', ',collect($q)->pluck('container_no')->filter()->all()),', ');
+        })->all();
+
+        $ci_master->invoices = collect($invoices)->map(function($q) use ($exp_containers,$oracle_invoices){
+            $q->bl_no = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->bl_no : $q->bl_no;
+            $q->ship_company_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->ship_company_name : $q->ship_company_name;
+            $q->forwarder_name = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->forwarder_name : $q->forwarder_name;
+            $q->shipping_mode = isset($oracle_invoices[$q->invoice_no]) ? $oracle_invoices[$q->invoice_no]->shipping_mode : $q->shipping_mode;
+            $q->container_no = isset($exp_containers[$q->invoice_no]) ? $exp_containers[$q->invoice_no] : '';
+            return $q;
+        });
+
+        if($request->excel == 'download')
+        {
+            $ci_master->report_type = 'Line Forwarding';
+            $filename = $ci_master->file_no.'_'.$ci_master->code.'_LINE_FORWARDING.xlsx';
+            $result['data'] = $ci_master;
+            $type = 3;
+            return Excel::download(new IncentiveExport($result,$type), $filename);
+        }else{
+            return response()->json($ci_master);
+        }
+
     }
 }

@@ -631,6 +631,14 @@ class SupportController extends Controller
             foreach ($getAtt as $key => $value) {
                 $emp = $getEmp[$value->as_id]??'';
                 if($emp != ''){
+                    $lineId = $emp->as_line_id;
+                    $floorId = $emp->as_floor_id;
+                    if($value->line_id != null){
+                        $lineId = $value->line_id;
+                    }
+                    if($lineId != ''){
+                        $floorId = $line[$lineId]['hr_line_floor_id'];
+                    }
                     $res[] = [
                         'Associate ID' => $emp->associate_id,
                         'Name' => $emp->as_name,
@@ -640,8 +648,8 @@ class SupportController extends Controller
                         'Department' => $department[$emp->as_department_id]['hr_department_name']??'',
                         'Section' => $section[$emp->as_section_id]['hr_section_name']??'',
                         'Subsction' => $subSection[$emp->as_subsection_id]['hr_subsec_name']??'',
-                        'Floor' => $floor[$emp->as_floor_id]['hr_floor_name']??'',
-                        'Line' => $line[$emp->as_line_id]['hr_line_name']??'',
+                        'Floor' => $floor[$floorId]['hr_floor_name']??'',
+                        'Line' => $line[$lineId]['hr_line_name']??'',
                         'DOJ' => $emp->as_doj,
                         'Emp Type' => $empTypes[$emp->as_emp_type_id]['hr_emp_type_name']??'',
                         'OT/Non-OT' => $emp->as_ot ==0?'Non-OT':'OT',

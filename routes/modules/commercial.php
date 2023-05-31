@@ -194,6 +194,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('report-data/{id}', 'CashIncentiveController@report_data');
     Route::get('download-excel', 'CashIncentiveController@download_excel');
     Route::get('others-report', 'CashIncentiveController@others_report');
+    Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
 });
 
 /*-------shipment status--------*/

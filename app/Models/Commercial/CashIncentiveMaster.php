@@ -79,6 +79,20 @@ class CashIncentiveMaster extends Model
             ->orderBy('oc.id','asc')
             ->get();
     }
+    public static function opposite_incentive_submitted_invoice_list($file_no,$incentive_type)
+    {
+        return DB::table('mbmcomm.cm_cash_incentive_child as oc')
+            ->join('mbmcomm.cm_cash_incentive_master as om','oc.cash_incentive_master_id','om.id')
+            ->join('cm_file as f','om.file_id','f.id')
+            ->select('oc.invoice_no','oc.invoice_source','om.incentive_type','f.file_no',
+            'oc.vsl_sail','oc.rim_value','oc.rdt','oc.fread_amount','oc.insurance_amount')
+            ->where('f.file_no',$file_no)
+            ->when($incentive_type,function($q) use ($incentive_type){
+                $q->where('om.incentive_type',$incentive_type);
+            })
+            ->orderBy('oc.id','asc')
+            ->get();
+    }
 
     public static function invoice_list($id)
     {

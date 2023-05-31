@@ -54,6 +54,7 @@ class PoService
         try {
             $input = $request->all();
             if($request->b_id == '68'){
+                $data['type'] = 'error';
                 for ($i=0; $i < count($request->size_color_file); $i++) { 
                     $size_file = $request->size_color_file[$i];
                     $extension = $size_file->getClientOriginalExtension();
@@ -65,11 +66,54 @@ class PoService
                     $parser = new \Smalot\PdfParser\Parser();
                     $pdf = $parser->parseFile($size_file);
                     $pages = $pdf->getPages();
-                    $data = $this->levisSizeBreakDownFormat($pages, $request, $size_file);
-                    if($data['type'] == 'error'){
-                        return $data;
+                    $checkMultiPo = [];
+                    $poData = [];
+                    if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
+                        $multiPo = [];
+                        foreach ($pages as $key => $value) {
+                            $getPoExplode = explode('Purchase Order # ', $value->getText());
+                            $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
+                            $poNo = preg_replace('/([\r\n\t])/', '', $poNo);
+                            $poData[] = [
+                                'key' => $key,
+                                'po' => $poNo
+                            ];
+                            $multiPo[] = $poNo;
+                        }
+                        if(count($multiPo) > 0){
+                            $checkMultiPo = array_unique($multiPo)??[];
+                        }
+                    }
+                    if(count($checkMultiPo) < 2){
+                        $data = $this->levisSizeBreakDownFormat($pages, $request, 'single', $size_file);
+                        if($data['type'] == 'error'){
+                            return $data;
+                        }
+                    }else{
+                        $groupPo = collect($poData)->groupBy('po', true);
+                        $fname = implode('-',$checkMultiPo) . '-size-color-breakdown.' . pathinfo($size_file->getClientOriginalName(), PATHINFO_EXTENSION);
+                        $fileLocationPath = $this->fileSore($size_file, $fname);
+                        foreach ($groupPo as $key => $value) {
+                            $pagesData = [];
+                            foreach ($value as $key1 => $ind) {
+                                if(isset($ind['key'])){
+                                    $pagesData[] = $pages[$ind['key']];
+                                }
+                            }
+                            if(count($pagesData) > 0){
+                                $pagesData = array_values($pagesData);
+                                $data = $this->levisSizeBreakDownFormat($pagesData, $request, 'combine', $fileLocationPath);
+                                if($data['type'] == 'error'){
+                                    return $data;
+                                }
+                            }
+                        }
                     }
                 }
+                if($data['type'] == 'error'){
+                    $data['message'] = 'Something wrong, please try again!';
+                }
+                
                 return $data;
             }else{
                 if ($request->file('size_color_file')) {
@@ -81,7 +125,7 @@ class PoService
 
                         if ($input['b_id'] == 68) {
                             // purchase order file
-                            return $this->levisSizeBreakDownFormat($pages, $request);
+                            return $this->levisSizeBreakDownFormat($pages, $request, 'single');
                         } else if ($input['b_id'] == 47) {
                             return $this->hnmSizeBreakDownFormat($pages, $request);
                         } else if ($input['b_id'] == 51) {
@@ -111,14 +155,11 @@ class PoService
                     } else {
                         $result['message'] = 'This extension format is under construction, please PO Save Manual!';
                     }
-
                 }else{
                     $result['message'] = 'File Not found, Please choose file and process again';
                 }
             }
-            dd($input);
             
-
             return $result;
 
         } catch (\Exception $e) {
@@ -190,7 +231,7 @@ class PoService
      * @return Levi's
      */
 
-    public function levisSizeBreakDownFormat($pages, $request, $resquestFile=null)
+    public function levisSizeBreakDownFormat($pages, $request, $category, $resquestFile=null)
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
@@ -254,9 +295,13 @@ class PoService
             }
         }
         $input = $request->all();
-        $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
-        $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
-        $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
+        if(isset($resquestFile) && $category == 'combine'){
+            $input['files']['size color breakdown'] = $resquestFile;
+        }else{
+            $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
+            $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
+            $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
+        }
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;

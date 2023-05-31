@@ -8,41 +8,22 @@ use App\Models\Commercial\BTBChild;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\BTBMaster;
 use App\Models\Commercial\BTBChildPI;
-use App\Models\Commercial\SalesContract;
-use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Commercial\SalesContract;
 use App\Models\Commercial\cmSalesContractOrder;
+use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class BTBController extends Controller
 {
 
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
     public function index()
     {
-        $data['btb_master'] = collect(DB::table('mbmcomm.btb_master as btb')
-        ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
-        'l.lc_type_name','fd.name as from_date_name',
-        DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-         ELSE 'Without Interest' END AS interest"))
-        ->leftJoin('cm_file as f','btb.file_id','=','f.id')
-        ->leftJoin('bank as b','btb.bank_id','=','b.id')
-        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-        ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-        ->whereNull('btb.deleted_at')
-        ->orderByDesc('btb.id')
-        ->get())->map(function($q){
-            $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$q->mr_cat_id))->pluck('mcat_name');
-            if(count($items) > 0)
-            {
-                $q->item_name = rtrim(implode(',',collect($items)->all()),',');
-            }
-            return $q;
-        });
-        // dd(DB::table('mbmcomm.btb_child_pi as a')
-        // ->leftJoin('cm_pi_master as b', 'a.cm_pi_master_id','b.id')
-        // ->leftJoin('mr_buyer as c', 'b.mr_buyer_b_id','c.b_id')
-        // ->whereIn('a.btb_master_id',$data['btb_master']->pluck('id'))->select('c.*')->groupBy('b.mr_buyer_b_id')->get());
         $data['lc_types'] = DB::table('mbmcomm.setup_lc_type')->select('id','lc_type_name')->where('status','A')->get();
         $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
@@ -53,6 +34,48 @@ class BTBController extends Controller
             'a.id'
         )->get();
         return view('commercial.import.BTB.index',compact('data'));
+    }
+
+    public function lc_list(Request $request)
+    {
+        $query = DB::table('mbmcomm.btb_master as btb')
+        ->select('btb.*','f.file_no','b.short_code','s.sup_name',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
+        'l.lc_type_name','fd.name as from_date_name',
+        DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
+         ELSE 'Without Interest' END AS interest"), DB::raw("CASE WHEN btb.mr_cat_id = '2,3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB' WHEN btb.mr_cat_id = '2' THEN 'ACC' WHEN btb.mr_cat_id = '3' THEN 'ACC' ELSE 'FAB & ACC' END AS item"))
+        ->leftJoin('cm_file as f','btb.file_id','=','f.id')
+        ->leftJoin('bank as b','btb.bank_id','=','b.id')
+        ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
+        ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('btb.lc_number', 'like', "%{$request->search}%")
+                ->orWhere('btb.lc_status', 'like', "%{$request->search}%")
+                ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('b.short_code', 'like', "%{$request->search}%")
+                ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('btb.id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
     public function store(BTBFormRequest $request)
@@ -69,11 +92,12 @@ class BTBController extends Controller
 
                 $btb_master = BTBMaster::create(collect($request->validated())
                 ->except(['id','bank','item','btb_child'])
-                ->merge(['mr_cat_id'=>rtrim(implode(',',collect($request->item_id)->keys()->all()),','),'mr_supplier_id'=>$request->mr_supplier_id,
+                ->merge(['mr_cat_id'=>$request->item_id,'mr_supplier_id'=>$request->mr_supplier_id,
                 'lc_opening_amount' => $request->total_amend_amount,
                 'created_by'=>auth()->user()->id,'created_at' => date('Y-m-d H:i:s')
                 ])
                 ->all());
+
                 if($btb_master)
                 {
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
@@ -136,12 +160,12 @@ class BTBController extends Controller
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
                     $this->logFileWrite("BTB Entry Data Saved", $btb_master->id);
-                    DB::commit();
+
                 }else{
-                    DB::rollback();
                     $data['message'] = 'Failed To Save BTB Entry Data!';
                 }
             }
+            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -187,8 +211,11 @@ class BTBController extends Controller
             $q->pi_id = collect($btb_master->has_btb_child_pi)->where('btb_child_id',$q->id)->map(function($pi){
                 $pi->pi_id = $pi->cm_pi_master_id;
                 $pi->pi_no = $pi->cm_pi->pi_no;
-                $pi->total_pi_qty = $pi->total_pi_qty ? $pi->total_pi_qty : $pi->cm_pi->total_pi_qty;
-                $pi->total_pi_value = (int) $pi->cm_pi->revision_status == 1 ? $pi->cm_pi->pi_revision_value : $pi->cm_pi->total_pi_value;
+                $pi->total_pi_qty = $pi->cm_pi->total_pi_qty;
+                $pi->pi_value =  (int) $pi->cm_pi->revision_status == 1 ? $pi->cm_pi->pi_revision_value : $pi->cm_pi->total_pi_value;
+                $pi_value = $pi->pi_value;
+                $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? ($pi_value - $pi->cm_pi->ref_pi_value) : $pi_value;
+                $pi->id_status = $pi->status;
                 $pi->checked = true;
                 unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
                 return $pi;
@@ -232,9 +259,10 @@ class BTBController extends Controller
                     $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
                     $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
                     $btb_child_old_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
+
                     if(count($btb_child_old_pi) > 0)
                     {
-                        DB::table('cm_pi_master')->whereIn('id',$btb_child_old_pi)->update(['btb_status'=>0]);
+                        DB::table('cm_pi_master')->whereIn('id',$btb_child_old_pi)->update(['btb_status'=>'0']);
                     }
 
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
@@ -261,7 +289,8 @@ class BTBController extends Controller
                                         $btb_child_pi[$pi['pi_id']] = [
                                             'btb_master_id' => $request->id,
                                             'total_pi_qty' => $pi['total_pi_qty'],
-                                            'total_pi_value' => $pi['total_pi_value']
+                                            'total_pi_value' => $pi['pi_value'],
+                                            'status' => $pi['id_status']
                                         ];
                                     }
 
@@ -275,7 +304,7 @@ class BTBController extends Controller
                         $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
                         if(count($btb_child_pi) > 0)
                         {
-                            DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
+                            DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>'1']);
                         }
 
                     }
@@ -301,12 +330,12 @@ class BTBController extends Controller
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
                     $this->logFileWrite("BTB Entry Data Updated", $request->id);
-                    DB::commit();
+
                 }else{
-                    DB::rollback();
                     $data['message'] = 'Failed To Update BTB Entry Data!';
                 }
             }
+            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();
@@ -374,67 +403,74 @@ class BTBController extends Controller
 
     public function file_information(int $file_id)
     {
-        $pi_data = DB::table('cm_sales_contract_order as o')
-        ->join('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
-        ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
-        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
+        $pi_data = DB::table("cm_pi_master as pim")
+        ->join('cm_sales_contract as sc','pim.contract_id','=','sc.id')
         ->join('cm_file as f','sc.file_no_id','=','f.id')
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+        ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
-        ->where('pim.c_n_b_approval', 1)
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name',
-            'pim.revision_status','pim.pi_revision_value','o.cm_sales_contract_amend_id','o.cm_sales_contract_id','sc.lc_contract_no','f.file_no')
-        ->orderBy('pim.pi_no','asc')
-        ->orderByDesc('o.cm_sales_contract_amend_id')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
+            'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no')
+        ->orderBy('pim.id','asc')
         ->get();
 
-        $pi_data = collect($pi_data)->unique('pi_id');
+
+        $pi_details = DB::table('cm_pi_details as pid')
+        ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
+        ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
+        ->select('pim.id as pi_id','i.mcat_id as item_id',DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' ELSE 'Accessories' END) as item_name"))
+        ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
+        ->orderBy('pid.id','asc')
+        ->get()
+        ->groupBy('pi_id');
+
+        $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $pi_value =  $q->pi_value;
+            $q->total_pi_value = $q->ref_pi_id ? ($q->pi_value - $q->ref_pi_value) : $q->pi_value;
+            if($pi_value == $q->total_pi_value)
+            {
+                $q->id_status = 0;
+            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
+                $q->id_status = 2;
+            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
+                $q->id_status = 3;
+            }
+
+            $pi_child = isset($pi_details[$q->pi_id]) ? $pi_details[$q->pi_id] : [];
+
+            if(count($pi_child) > 0){
+                $q->item_id = implode(',',collect($pi_child)->pluck('item_id')->unique()->all());
+                $q->item_name = implode(' & ',collect($pi_child)->pluck('item_name')->unique()->all());
+            }
+            return $q;
+        });
 
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
         {
-            $sales_contracts = collect($pi_data)->pluck('cm_sales_contract_id')->unique()->all();
-
-            $sales_contracts_ammends = collect(DB::table('cm_sales_contract_order as o')
-            ->leftJoin('cm_sales_contract_amend as sca','o.cm_sales_contract_amend_id','sca.id')
-            ->whereIn('o.cm_sales_contract_id',$sales_contracts)
-            ->select('o.cm_sales_contract_id','o.mr_order_entry_order_id','sca.amend_no')
-            ->orderByDesc('sca.amend_no')->get())
-            ->groupBy('cm_sales_contract_id')->map(function($q){
-                return collect($q)->groupBy('amend_no')->first()->pluck('mr_order_entry_order_id')->all();
-            })->all();
-
-            $pi_data = collect($pi_data)->map(function($q) use ($sales_contracts_ammends){
-                $orders = isset($sales_contracts_ammends[$q->cm_sales_contract_id]) ? $sales_contracts_ammends[$q->cm_sales_contract_id] : [];
-                if(count($orders) > 0 && in_array($q->order_id,$orders))
-                {
-                    $q->total_pi_value =  $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;
-                    return $q;
-                }
-                return null;
-            })->filter()->values();
 
             if($pi_data->count()){
-                $file_data->bank_id = collect($pi_data)->first()->lc_open_bank_id;
-                $file_data->bank_name = collect($pi_data)->first()->bank_name;
-                $file_data->bank_branch_id = collect($pi_data)->first()->bank_branch_id;
-                $file_data->branch_name = collect($pi_data)->first()->branch_name;
+                $piData =  collect($pi_data)->first();
+                $file_data->bank_id = $piData->lc_open_bank_id;
+                $file_data->bank_name = $piData->bank_name;
+                $file_data->bank_branch_id = $piData->bank_branch_id;
+                $file_data->branch_name = $piData->branch_name;
                 $file_data->supplier_list = collect($pi_data)->groupBy('sup_name')->map(function($s,$key) use ($file_id){
                     $supplier = new stdClass;
                     $supplier->supplier_name = $key;
                     $supplier->supplier_id = collect($s)->first()->mr_supplier_sup_id;
                     $supplier->tenor_day = collect($s)->first()->tenor_day;
-                    $supplier->lc_no  = date('ymd').rand(11,99).'/'.$file_id.'/'.collect($s)->first()->mr_supplier_sup_id;
+                    $supplier->lc_no  = date('ymd').$file_id.collect($s)->first()->mr_supplier_sup_id.rand(11,99);
                     $supplier->lc_date  = date('Y-m-d');
-                    $supplier->item = collect($s)->pluck('item_name','item_id')->all();
-                    $supplier->item_name = rtrim(implode(',',$supplier->item),',');
+                    $supplier->item = rtrim(implode(',',collect($s)->pluck('item_id')->unique()->all()),',');
+                    $supplier->item_name = rtrim(implode(' & ',collect($s)->pluck('item_name')->unique()->all()),' & ');
                     $supplier->pi_data = collect($s)->all();
                     $supplier->total_pi_value = number_format(collect($s)->sum('total_pi_value'),2,'.','');
                     $supplier->last_shipment_date = collect($s)->sortByDesc('pi_date')->first()->pi_date;
@@ -453,64 +489,56 @@ class BTBController extends Controller
 
     public function file_and_supplier_wise_pi_data(Request $request)
     {
-        $pi_data = DB::table('cm_sales_contract_order as o')
-        ->leftJoin('cm_pi_details as pid','o.mr_order_entry_order_id','=','pid.order_id')
-        ->leftJoin('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
-        ->leftJoin('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->leftJoin('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
+        $pi_data = DB::table("cm_pi_master as pim")
+        ->join('cm_sales_contract as sc','pim.contract_id','=','sc.id')
         ->join('cm_file as f','sc.file_no_id','=','f.id')
-        ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
-        ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
+        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
+        ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
+        ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
-        ->where('pim.c_n_b_approval', 1)
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
-            'i.mcat_name as item_name','pid.order_id','pim.revision_status','pim.pi_revision_value','o.cm_sales_contract_amend_id',
-            'o.cm_sales_contract_id','sc.lc_contract_no','f.file_no')
-        ->orderBy('pim.pi_no','asc')
-        ->orderByDesc('o.cm_sales_contract_amend_id')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
+            'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no')
+        ->orderBy('pim.id','asc')
         ->get();
 
-        $pi_data = collect($pi_data)->unique('pi_id');
+        $pi_data = collect($pi_data)->map(function($q){
+
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $pi_value =  $q->pi_value;
+            $q->total_pi_value = $q->ref_pi_id ? ($q->pi_value - $q->ref_pi_value) :  $q->pi_value;
+            if($pi_value == $q->total_pi_value)
+            {
+                $q->id_status = 0;
+            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) > 0){
+                $q->id_status = 2;
+            }else if(($q->pi_value - ($q->ref_pi_value ?? 0)) < 0){
+                $q->id_status = 3;
+            }
+            return $q;
+        });
+
         $pi = new stdClass;
         if(!$pi_data->isEmpty())
         {
-            $sales_contracts = collect($pi_data)->pluck('cm_sales_contract_id')->unique()->all();
-
-            $sales_contracts_ammends = collect(DB::table('cm_sales_contract_order as o')
-            ->leftJoin('cm_sales_contract_amend as sca','o.cm_sales_contract_amend_id','sca.id')
-            ->whereIn('o.cm_sales_contract_id',$sales_contracts)
-            ->select('o.cm_sales_contract_id','o.mr_order_entry_order_id','sca.amend_no')
-            ->orderByDesc('sca.amend_no')->get())
-            ->groupBy('cm_sales_contract_id')->map(function($q){
-                return collect($q)->groupBy('amend_no')->first()->pluck('mr_order_entry_order_id')->all();
-            })->all();
-            $pi_data = collect($pi_data)->map(function($q) use ($sales_contracts_ammends){
-                $orders = isset($sales_contracts_ammends[$q->cm_sales_contract_id]) ? $sales_contracts_ammends[$q->cm_sales_contract_id] : [];
-                if(count($orders) > 0 && in_array($q->order_id,$orders))
-                {
-                    $q->total_pi_value =  $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;
-                    return $q;
-                }
-                return null;
-            })->filter()->values();
             if($pi_data->count()){
-                $pi->current_date  = date('Y-m-d');
-                $pi->pi_data = collect($pi_data)->all();
-                $pi->total_pi_value = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
-                $pi->last_shipment_date = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
-                $pi->expiry_date = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
+                $pi->current_date         = date('Y-m-d');
+                $pi->pi_data              = collect($pi_data)->all();
+                $pi->total_pi_value       = number_format(collect($pi_data)->sum('total_pi_value'),2,'.','');
+                $pi->last_shipment_date   = collect($pi_data)->sortByDesc('pi_date')->first()->pi_date;
+                $pi->expiry_date          = date('Y-m-d',strtotime($pi->last_shipment_date.'+15 days'));
             }else{
                 $pi->total_pi_value = '';
-                $pi->current_date  = date('Y-m-d');
+                $pi->current_date   = date('Y-m-d');
             }
         }else{
             $pi->total_pi_value = '';
             $pi->current_date  = date('Y-m-d');
         }
-
         return response()->json($pi);
     }
 

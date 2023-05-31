@@ -21,11 +21,15 @@
               </span>   </li> --}}
               
               <li class="top-nav-btn">
+                @php
+                    $ordId = $data['id'];
+                @endphp
                 <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $data['id'] }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                   <i class="fa fa-file-excel-o"></i>
-                </a>
-               
-                <a href="{{ url('/merch/orders')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List </a> &nbsp;
+                </a> &nbsp;
+                <a href="{{ url('/merch/orders')}}" class="btn btn-outline-primary btn-sm "> <i class="fa fa-list"></i> Order List </a> &nbsp;
+                <a href='{{ url("merch/po-order?order_id=$ordId")}}' class="btn btn-outline-success btn-sm pull-right"> <i class="fa fa-plus"></i> Create PO </a> 
+
               </li>
             </ul><!-- /.breadcrumb -->
             

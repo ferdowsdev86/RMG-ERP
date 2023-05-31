@@ -690,7 +690,7 @@ class OrderPoBookingController extends Controller
             ->pluck("order_code", "order_id")
             ->unique();
 
-        $order_ref_no = implode(",", $order_codes->all());
+        $order_ref_no = implode(", ", $order_codes->all());
         // if(sizeof($order_codes)>1){
         //     $order_ref_no = implode(', ', $order_codes->all());
         // }else{

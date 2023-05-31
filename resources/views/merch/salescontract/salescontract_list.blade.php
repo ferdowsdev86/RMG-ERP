@@ -156,14 +156,14 @@
             $(document).ready(function () {
                 var searchable = [1,2, 4, 3,5, 6,7];
                 var selectable = [];
-                var exportColName = ['Sl','Export LC / Contract No','Buyer', 'Unit','Contract By', 'Contract Qty', 'Contract Value','Issue Date','LC Type', 'Status'];
+                var exportColName = ['Sl','Export LC / Contract No','File','Buyer', 'Unit', 'Contract Qty', 'Contract Value','Issue Date','Last Amendment No', 'Amendment Date'];
                 var dropdownList = {
 
                     '2': [@foreach($buyer as $e) <?php echo "\"$e\"," ?> @endforeach],
                     '3': [@foreach($unit as $e) <?php echo "\"$e\"," ?> @endforeach],
                     '7': ['ELC', 'Contract'],
                 };
-                var exportCol = [0,1,2,3,4,5,6,7];
+                var exportCol = [0,1,2,3,4,5,6,7,8,9];
                 dt =  $('#example').DataTable({
                     order: [], //reset auto order
                     processing: true,

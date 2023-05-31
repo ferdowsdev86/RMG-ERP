@@ -80,7 +80,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -189,7 +189,9 @@
                                 fields.report_type !== 'import_vat_return'&&
                                 fields.report_type !== 'canada_customs_invoice' &&
                                 fields.report_type !== 'file_wise_export_monitoring' &&
-                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_import_monitoring'
+                                fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring'
+                                 && fields.report_type !== 'file_wise_import_monitoring'
+                                 && fields.report_type !== 'cash_incentive_monitoring'
                             "
                         >
                             <div class="col-sm-3">
@@ -1091,6 +1093,7 @@ export default {
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
+                { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
                 // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
                 { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
                 { key: "Fund Position Summary", value: "fund_position_summary" },
@@ -1751,6 +1754,10 @@ export default {
                 this.columnSection = false;
             }
             if(this.fields.report_type ==='file_wise_import_monitoring')
+            {
+                this.columnSection = false;
+            }
+            if(this.fields.report_type ==='cash_incentive_monitoring')
             {
                 this.columnSection = false;
             }

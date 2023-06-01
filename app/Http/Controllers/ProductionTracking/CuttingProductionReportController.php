@@ -110,10 +110,23 @@ class CuttingProductionReportController extends Controller
                 ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
                 ->where('status',$dailyProduction->status)
                 ->where('washing_status',$dailyProduction->opr_name == 'Wash' ? $dailyProduction->washing_status : null);
-    
+               
+                $dailyProductionQtySewing = collect($dailyProductionAllData)
+                ->where('hr_unit_id',$dailyProduction->hr_unit_id)
+                ->where('stl_id',$dailyProduction->stl_id)
+                ->where('order_id',$dailyProduction->order_id)
+                ->where('po_id',$dailyProduction->po_id)
+                ->where('clr_id',$dailyProduction->clr_id)
+                ->where('mr_operation_type_id',2)
+                ->where('status','In');
+
+
                 $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
                 $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
                 $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
+
+                $dailyProduction->dayInputSewing = $dailyProductionQtySewing->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
+                $dailyProduction->dayInputTotalSewing = $dailyProductionQtySewing->sum('prod_qty') ?? 0;
                
                 return $dailyProduction;
             })
@@ -236,11 +249,23 @@ class CuttingProductionReportController extends Controller
                 ->where('clr_id',$dailyProduction->clr_id)
                 ->where('mr_operation_type_id',$dailyProduction->mr_operation_type_id)
                 ->where('status',$dailyProduction->status)
-                ->where('washing_status',$dailyProduction->opr_name == 'Wash' ? $dailyProduction->washing_status : null);
+                ->where('washing_status',$dailyProduction->opr_name == 'Wash' ? $dailyProduction->washing_status : null); 
+
+                $dailyProductionQtySewing = collect($dailyProductionAllData)
+                ->where('hr_unit_id',$dailyProduction->hr_unit_id)
+                ->where('stl_id',$dailyProduction->stl_id)
+                ->where('order_id',$dailyProduction->order_id)
+                ->where('po_id',$dailyProduction->po_id)
+                ->where('clr_id',$dailyProduction->clr_id)
+                ->where('mr_operation_type_id',2)
+                ->where('status','In');
     
                 $created_at = Carbon::parse($dailyProduction->created_at)->format('Y-m-d');
                 $dailyProduction->totalDayProdQty = $dailyProductionQty->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
                 $dailyProduction->totalProdQty = $dailyProductionQty->sum('prod_qty') ?? 0;
+
+                $dailyProduction->dayInputSewing = $dailyProductionQtySewing->whereBetween('created_at', [$created_at . " 00:00:00", $created_at . " 23:59:59"])->sum('prod_qty') ?? 0;
+                $dailyProduction->dayInputTotalSewing = $dailyProductionQtySewing->sum('prod_qty') ?? 0;
                
                 return $dailyProduction;
             })

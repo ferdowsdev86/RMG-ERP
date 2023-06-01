@@ -49,7 +49,6 @@ class DailyLineTargetSetupService extends BaseService
         $filter = json_decode(request()->filter);
         
         $query = $this->parentQuery();
-    
         if (request()->filled('search') && request()->get('search') != "" || !empty(array_filter((array)$filter))) {
             $searchKey = request()->get('search');
             $conditionType = request()->filled('search') ? 'orWhereHas' : 'whereHas';
@@ -127,6 +126,9 @@ class DailyLineTargetSetupService extends BaseService
                 'hr_line_id' => $request->line_id,
                 'opr_id' => $request->opr_id,
                 'hour' => $request->hour,
+                'act_hour' => $request->act_hour,
+                'act_worker' => $request->act_worker,
+                'line_Style_smv' => $request->line_Style_smv,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
                 'number_worker' => $request->number_worker,
@@ -194,6 +196,9 @@ class DailyLineTargetSetupService extends BaseService
                 'opr_id' => $request->opr_id,
                 'hr_line_id' => $request->line_id,
                 'hour' => $request->hour,
+                'act_hour' => $request->act_hour,
+                'act_worker' => $request->act_worker,
+                'line_Style_smv' => $request->line_Style_smv,
                 'production_date' => $request->production_date,
                 'target_qty' => $request->target_qty,
                 'number_worker' => $request->number_worker,

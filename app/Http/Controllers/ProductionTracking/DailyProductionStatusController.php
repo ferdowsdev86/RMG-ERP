@@ -403,7 +403,8 @@ class DailyProductionStatusController extends Controller
                $p->totalOutQty = (int) $p->totalOutQty + (int) $p->out_qty;;
                $p->hour = $target->hour??'';
               // $p->shortQty = $p->out_qty-$p->in_qty;
-               $p->shortQty = $target->plan_target-$p->out_qty;
+              // $p->shortQty = $target->plan_target-$p->out_qty;
+              $p->shortQty = $p->out_qty-$target->plan_target;
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
               // number_format((float)((((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->number_worker*(int)$target->hour))*100), 2, '.', '')
               // number_format((float)((((int)$target->number_worker*(int)$target->hour*60)/(float)$p->stl_smv)*0.8), 2, '.', '')

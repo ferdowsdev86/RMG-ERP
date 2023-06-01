@@ -196,7 +196,6 @@ class DailyProductionStatusController extends Controller
                $p->totalOutQty = $poWiseSumOut[$p->po_id]??0;
                $p->totalOutQty = (int) $p->totalOutQty + (int) $p->out_qty;;
                $p->hour = $target->hour??'';
-               //$p->shortQty = $p->out_qty-$p->in_qty;
                $p->shortQty = $target->plan_target-$p->out_qty;
                //$p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
               // $p->average = $target->number_worker!=0? number_format((float)((((float)$p->out_qty* (float)$p->stl_smv)/((int)$target->number_worker*60))*100), 2, '.', ''):0;

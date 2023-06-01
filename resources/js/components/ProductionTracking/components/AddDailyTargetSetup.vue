@@ -176,7 +176,6 @@
                     class="form-control"
                     id="line_Style_smv"
                     step="any"
-                    min="1"
                     @input="$parent.errors.line_Style_smv =[]"
                     required
                 />
@@ -193,7 +192,6 @@
                     class="form-control"
                     step="any"
                     id="act_hour"
-                    min="1"
                     @input="$parent.errors.act_hour =[]"
                 />
                 <label for="act_hour">Actual Hour </label>
@@ -211,7 +209,6 @@
                     class="form-control"
                     id="act_worker"
                     step="any"
-                    min="1"
                     @input="$parent.errors.act_worker =[]"
                 />
                 <label for="act_worker">Actual Number of Worker </label>

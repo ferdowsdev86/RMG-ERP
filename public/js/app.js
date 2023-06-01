@@ -319092,7 +319092,6 @@ var render = function render() {
       type: "number",
       id: "line_Style_smv",
       step: "any",
-      min: "1",
       required: ""
     },
     domProps: {
@@ -319123,8 +319122,7 @@ var render = function render() {
     attrs: {
       type: "number",
       step: "any",
-      id: "act_hour",
-      min: "1"
+      id: "act_hour"
     },
     domProps: {
       value: _vm.$parent.fields.act_hour
@@ -319158,8 +319156,7 @@ var render = function render() {
     attrs: {
       type: "number",
       id: "act_worker",
-      step: "any",
-      min: "1"
+      step: "any"
     },
     domProps: {
       value: _vm.$parent.fields.act_worker

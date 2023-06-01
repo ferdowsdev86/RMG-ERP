@@ -2089,7 +2089,7 @@ class ChalanController extends Controller
                             }
                         }
                     }
-                } elseif (($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper') && ($item->depends_on != '0')) {
+                } elseif (($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper' || $item->item_name == 'Drawcord') && ($item->depends_on != '0')){
                     $new_item = new \StdClass();
                     $new_item = clone $item;
                     $size_dtls = isset($zipper_details[$new_item->cm_pi_details_id]) ? $zipper_details[$new_item->cm_pi_details_id] : [];

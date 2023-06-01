@@ -319244,7 +319244,7 @@ var staticRenderFns = [function () {
     attrs: {
       "for": "target_qty"
     }
-  }, [_vm._v("Target Quantity "), _c("span", {
+  }, [_vm._v("Floor Quantity "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }, function () {

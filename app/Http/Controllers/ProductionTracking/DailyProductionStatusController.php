@@ -213,9 +213,8 @@ class DailyProductionStatusController extends Controller
                 return $p;
             });
 
-            
-
-            $prodData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+         
+            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
@@ -230,8 +229,9 @@ class DailyProductionStatusController extends Controller
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
-                });
-            });
+                })->values();
+
+            })->values();
           
             $data['value'] = $prodData;
             $data['type'] = 'success';
@@ -427,7 +427,9 @@ class DailyProductionStatusController extends Controller
 
             // dd($detailsProData, $getTarget);
 
-            $dailyProductionStatusData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+         
+
+            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
@@ -442,8 +444,9 @@ class DailyProductionStatusController extends Controller
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
-                });
-            });
+                })->values();
+
+            })->values();
             
          $data['type'] = 'success';
         

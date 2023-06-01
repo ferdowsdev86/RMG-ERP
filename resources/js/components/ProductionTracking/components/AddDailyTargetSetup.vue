@@ -114,7 +114,7 @@
                     @input="$parent.errors.target_qty =[]"
                     required
                 />
-                <label for="target_qty">Target Quantity <span class="text-danger">*</span></label>
+                <label for="target_qty">Floor Quantity <span class="text-danger">*</span></label>
                 <small v-if="$parent.errors.target_qty" class="text-danger">{{ $parent.errors.target_qty[0] }}</small>
             </div>
         </div>

@@ -563,7 +563,8 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
-                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history' && fields.report_type !== 'file_wise_import_monitoring'
+                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'file_wise_import_monitoring' && fields.report_type !== 'cash_incentive_monitoring'
                                 "
                             >
                                 <div class="col">

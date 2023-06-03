@@ -85,8 +85,11 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                         $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                     }
                 }
-
-
+                // $event->sheet->getDelegate()->getStyle("A1:A50")->setStyle(array(
+                //     'font' => array(
+                //         'strikethrough' => true,
+                //     )
+                // ));
 
             },
 

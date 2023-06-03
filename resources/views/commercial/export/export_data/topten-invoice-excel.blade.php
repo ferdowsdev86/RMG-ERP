@@ -3,11 +3,12 @@
     <div class="col-sm-12 table-responsive">
 <table class="table table-bordered" style="width: 100% !important;">
       <thead>
+      {{-- {{dd($export)}} --}}
              <tr class="text-center">
-                <th colspan="20" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle;  font-size: 30px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->hr_unit_name}}</th>
+                <th colspan="20" style="text-align: center; font-weight: bold; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid white; vertical-align: middle;  font-size: 30px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->hr_unit_name}}</th>
             </tr>
             <tr class="text-center">
-                <th colspan="20" style="text-align: center; font-weight: bold; border: 1px solid white;  vertical-align: middle; font-size: 10px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->hr_unit_address}}</th>
+                <th colspan="20" style="text-align: center; font-weight: bold; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid white; border-bottom: 1px solid black; vertical-align: middle; font-size: 10px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->hr_unit_address}}</th>
             </tr>
              <tr class="text-center">
                 <th colspan="20" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">COMMERCIAL INVOICE</th>
@@ -26,12 +27,12 @@
             </tr>
             <tr class="text-center">
              
-             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CONTRACT NO: {{$export->elc_no}}</th>
+             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CONTRACT NO: {{strtoupper($export->elc_no)}}</th>
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->elc_date}}</th>
             </tr>
             <tr class="text-center">
             
-             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">L/C ISSUING BANK : {{$export->lc_issue_bank}}</th>
+             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">L/C ISSUING BANK : {{strtoupper($export->lc_issue_bank)}} {{strtoupper($export->buyer_bank_branch_address)}}</th>
 
             </tr>
 
@@ -57,7 +58,7 @@
 
             <tr class="text-center">
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">NOTIFY PARTY:</th>
-             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">B/L NO: {{$export->bl_no}}</th>
+             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">B/L NO: {{strtoupper($export->bl_no)}}</th>
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->bl_date}}</th>
             </tr>
 
@@ -67,29 +68,26 @@
             </tr>
 
             <tr class="text-center">
-           
-             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">FINAL DESTINATION: {{$export->port_name}} {{$export->destination}}</th>
+             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">FINAL DESTINATION: {{strtoupper($export->port_name)}} {{strtoupper($export->destination)}}</th>
             </tr>
 
             <tr class="text-center">
-         
-             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TERMS OF DELIVERY : {{$export->incoterm}} {{$export->port_name}} BY {{$export->shipping_mode_name}}</th>
+             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TERMS OF DELIVERY : {{strtoupper($export->incoterm)}} {{strtoupper($export->port_name)}} BY {{strtoupper($export->shipping_mode_name)}}</th>
             </tr>
 
             <tr class="text-center">
-
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">PAYMENT TERMS : 60 DAYS AFTER SIGHT</th>
             </tr>
 
              <tr class="text-center">
-             <th colspan="8" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">PORT OF LOADING : <span style="text-transform:uppercase;">  {{$export->port_of_loading}}</span></th>
+             <th colspan="8" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">PORT OF LOADING : {{strtoupper($export->port_of_loading)}}, BANGLADESH</th>
             <th colspan="2" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"></th>
-             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">UD NUMBER : {{$export->ud_no}}</th>
+             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">UD NUMBER : {{strtoupper($export->ud_no)}}</th>
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->ud_date}}</th>
             </tr>
 
           <tr class="text-center">
-             <th colspan="8" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CARRIER BY {{$export->shipping_mode_name}}</th>
+             <th colspan="8" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CARRIER :&nbsp;&nbsp;&nbsp;&nbsp;BY&nbsp;{{strtoupper($export->shipping_mode_name)}}</th>
             <th colspan="12" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"></th>
             </tr>
 
@@ -109,7 +107,7 @@
            <tr class="text-center">
            @if($key==0)
             <th colspan="3" rowspan="{{count($export->po_info)+8}}" style=" font-weight: bold;  border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
-            <u><b>MAIN MARK</b></u><br>
+            <p style="border-bottom: 1px solid black;"><u>MAIN MARK</u></p><br>
             TOP TEN10 <br>
             STYLE: <br>
             SIZE: <br>
@@ -121,7 +119,7 @@
             <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->carton_qty}}</th>
             <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->inv_qty}}</th>
             <th colspan="3" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->unit_price}}</th>
-            <th colspan="3" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->value}}</th>
+            <th colspan="3" style=" text-align: right;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->value}}</th>
           </tr>
             @endforeach
 
@@ -145,7 +143,7 @@
           </tr>
 
           <tr class="text-center">
-            <th colspan="17" style="font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">(SAY: US {{strtoupper($export->total_invoice_value_in_words)}})</th>
+            <th colspan="17" style="font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">(SAY: US DOLLARS {{strtoupper($export->total_invoice_value_in_words)}})</th>
           </tr>
 
            <tr class="text-center">
@@ -155,27 +153,27 @@
           </tr>
 
            <tr class="text-center">
-            <th colspan="3" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL QTY / CTNS</th>
-              <th colspan="1" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
-            <th colspan="13" style="text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_ctn_qty}} CTNS</th>
+            <th colspan="3" style="font-weight: bold; border-left: 1px solid black; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL QTY / CTNS</th>
+              <th colspan="1" style="font-weight: bold; border-left: 1px solid white; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
+            <th colspan="13" style="text-align: center; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_ctn_qty}} CTNS</th>
           </tr>
 
            <tr class="text-center">
-            <th colspan="3" style="font-weight: bold;  border-left: 1px solid black; border-right: 1px solid white; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL  CBM</th>
-              <th colspan="1" style="font-weight: bold;  border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
-            <th colspan="13" style="text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_cbm}} CBM</th>
+            <th colspan="3" style="font-weight: bold; border-left: 1px solid black; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL  CBM</th>
+              <th colspan="1" style="font-weight: bold; border-left: 1px solid white; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
+            <th colspan="13" style="text-align: center; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_cbm}} CBM</th>
           </tr>
 
            <tr class="text-center">
-            <th colspan="3" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL GROSS WEIGHT</th>
-             <th colspan="1" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
-            <th colspan="13" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_gross_weight}} KGS</th>
+            <th colspan="3" style="font-weight: bold; border-left: 1px solid black; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL GROSS WEIGHT</th>
+             <th colspan="1" style="font-weight: bold; border-left: 1px solid white; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
+            <th colspan="13" style="text-align: center; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_gross_weight}} KGS</th>
           </tr>
 
            <tr class="text-center">
-            <th colspan="3" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL NET WEIGHT</th>
-            <th colspan="1" style="font-weight: bold;  border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
-            <th colspan="13" style="text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_net_weight}} KGS</th>
+            <th colspan="3" style="font-weight: bold; border-left: 1px solid black; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">TOTAL NET WEIGHT</th>
+            <th colspan="1" style="font-weight: bold; border-left: 1px solid white; border-right: 1px solid white; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">:</th>
+            <th colspan="13" style="text-align: center; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid white; border-bottom: 1px solid white;   vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->total_net_weight}} KGS</th>
           </tr>
 
             <tr class="text-center">

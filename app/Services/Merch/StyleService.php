@@ -124,6 +124,7 @@ class StyleService
         $style['created_by'] = auth()->id();
         $style['gender'] = $request->gender;
         $style['stl_garment_description'] = $request->garment_description;
+        $style['ie_unit_id'] = $request->ie_unit;
 
         if (isset($request->costing_template) && $request->costing_template != '') {
             $style['bom_status'] = 1;

@@ -238,7 +238,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
-                'delivery' => $inputField->delivery ??  null,
+                'delivery' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" ? $inputField->delivery : null,
                 'status' => $inputField->status ??  null,
                 'created_by' => auth()->user()->id,
             ]);
@@ -1574,7 +1574,7 @@ class ChalanController extends Controller
                 'pi_type' => $inputField->pi_type ??  null,
                 'doc_recv_date' => $inputField->doc_recv_date ??  null,
                 'comments' => $inputField->comments ??  null,
-                'delivery' => $inputField->delivery ??  null,
+                'delivery' => isset($inputField->delivery) && $inputField->delivery != "0000-00-00" ? $inputField->delivery : null,
                 'status' => $inputField->status ??  null,
             ]);
 
@@ -2362,7 +2362,7 @@ class ChalanController extends Controller
                 )
                 ->where('a.id', $id)
                 ->first();
-            $data['import_master']->pkg_value = bn_money($data['import_master']->pkg_value) ?? null;
+            $data['import_master']->pkg_value = number_format($data['import_master']->pkg_value, 2) ?? null;
             if (strtolower($data['import_master']->shipping_mode_name) == 'epz') {
                 $cm_epz = DB::table('mbmcomm.cm_epz')->where('id', $data['import_master']->epz_id)->first();
                 $data['import_master']->epz_name = $cm_epz->name ?? null;

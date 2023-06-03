@@ -25,11 +25,11 @@ class StyleController extends Controller
         $getSeason = season_by_id();
         $getAgents = agents_by_id();
 
-
         $data = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -207,12 +207,15 @@ class StyleController extends Controller
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
             $notifyData['body'] = 'This is to inform you that Style No. <b>"' . $stl->stl_no . '"</b> SMV has been Updated by <b>' . auth()->user()->name . '</b>.';
-            $user = User::where("id", $stl->created_by)->first();
-            $user->notify(
-                (new NotifyWithEmail($notifyData))->delay(
-                    now()->addSeconds(2)
-                )
-            );
+            if (isset($stl->created_by)) {
+                $user = User::where("id", $stl->created_by)->first();
+                $user->notify(
+                    (new NotifyWithEmail($notifyData))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+
             DB::commit();
 
             $data['stl_smv'] = $total_smv;

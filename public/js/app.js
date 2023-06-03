@@ -32663,9 +32663,9 @@ __webpack_require__.r(__webpack_exports__);
       // this.pi_input.inv_date = pi_data.inv_date;
       this.check_all_pi = true;
       this.pi_input.pi_no = pi_data.pi_no;
-      this.pi_input.u_price = pi_data.u_price;
-      this.pi_input.f_qty = pi_data.f_qty;
-      this.pi_input.pi_qty = pi_data.pi_qty;
+      this.pi_input.u_price = parseFloat(pi_data.u_price).toFixed(2);
+      this.pi_input.f_qty = parseFloat(pi_data.f_qty).toFixed(2);
+      this.pi_input.pi_qty = parseFloat(pi_data.pi_qty).toFixed(2);
       this.pi_input.value = pi_data.value;
       this.pi_input.total_inv_value = pi_data.total_inv_value;
       this.pi_dialog_header_title = "Edit Item for PI";
@@ -32713,11 +32713,11 @@ __webpack_require__.r(__webpack_exports__);
             // inv_no: this.pi_input.inv_no.trim(),
             // inv_date: this.pi_input.inv_date,
             pi_no: this.pi_input.pi_no,
-            f_qty: this.pi_input.f_qty,
+            f_qty: parseFloat(this.pi_input.f_qty).toFixed(2),
             value: this.pi_input.value,
             total_inv_value: this.pi_input.total_inv_value,
-            u_price: this.pi_input.u_price,
-            pi_qty: this.pi_input.pi_qty,
+            u_price: parseFloat(this.pi_input.u_price).toFixed(2),
+            pi_qty: parseFloat(this.pi_input.pi_qty).toFixed(2),
             final_pi_info: final_pi_info
           });
           this.totalPiQty();
@@ -32769,10 +32769,10 @@ __webpack_require__.r(__webpack_exports__);
           // this.inputField.pi[this.pi_field_edit_index].inv_date =
           //     this.pi_input.inv_date;
           this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
-          this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
+          this.inputField.pi[this.pi_field_edit_index].f_qty = parseFloat(this.pi_input.f_qty).toFixed(2);
           this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
-          this.inputField.pi[this.pi_field_edit_index].u_price = this.pi_input.u_price;
-          this.inputField.pi[this.pi_field_edit_index].pi_qty = this.pi_input.pi_qty;
+          this.inputField.pi[this.pi_field_edit_index].u_price = parseFloat(this.pi_input.u_price).toFixed(2);
+          this.inputField.pi[this.pi_field_edit_index].pi_qty = parseFloat(this.pi_input.pi_qty).toFixed(2);
           this.inputField.pi[this.pi_field_edit_index].total_inv_value = this.pi_input.total_inv_value;
           this.inputField.pi[this.pi_field_edit_index].final_pi_info = final_pi_info;
           this.totalPiQty();
@@ -33073,10 +33073,18 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
       this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
-      this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-      this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+      this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+      this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
+    },
+    calculatePiImpQty: function calculatePiImpQty(pi_information, pi_info_data) {
+      var remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
+      if (remaining_qty < 0) {
+        $.notify('QTY must be less than or equal To PI Qty', 'error');
+        pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
+      }
+      this.calculatePiInfo(pi_information);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
       var u_price = 0;
@@ -33114,17 +33122,22 @@ __webpack_require__.r(__webpack_exports__);
           self.to_uom = null;
         }
       });
-      this.pi_input.u_price = u_price == 0 ? "" : u_price.toFixed(2);
-      this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-      this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+      this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
+      this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+      this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
-    calculateTotalImpValue: function calculateTotalImpValue(pi_information) {
+    calculateTotalImpValue: function calculateTotalImpValue(pi_information, pi_info_data) {
+      var value = pi_info_data.qty * pi_info_data.pi_unit_price;
+      if (value < pi_info_data.imp_value) {
+        $.notify('Imp Value must be less than or equal To PI Value', 'error');
+        pi_info_data.imp_value = value;
+      }
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {
-          total_inv_value += parseFloat(val.imp_value);
+          total_inv_value += val.imp_value ? parseFloat(val.imp_value) : 0;
         }
       });
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
@@ -33384,9 +33397,9 @@ __webpack_require__.r(__webpack_exports__);
       // this.pi_input.inv_date = pi_data.inv_date;
       this.check_all_pi = true;
       this.pi_input.pi_no = pi_data.pi_no;
-      this.pi_input.u_price = pi_data.u_price;
-      this.pi_input.f_qty = pi_data.f_qty;
-      this.pi_input.pi_qty = pi_data.pi_qty;
+      this.pi_input.u_price = parseFloat(pi_data.u_price).toFixed(2);
+      this.pi_input.f_qty = parseFloat(pi_data.f_qty).toFixed(2);
+      this.pi_input.pi_qty = parseFloat(pi_data.pi_qty).toFixed(2);
       this.pi_input.value = pi_data.value;
       this.pi_input.total_inv_value = pi_data.total_inv_value;
       this.pi_dialog_header_title = "Edit Item for PI";
@@ -33434,11 +33447,11 @@ __webpack_require__.r(__webpack_exports__);
             // inv_no: this.pi_input.inv_no.trim(),
             // inv_date: this.pi_input.inv_date,
             pi_no: this.pi_input.pi_no,
-            f_qty: this.pi_input.f_qty,
+            f_qty: parseFloat(this.pi_input.f_qty).toFixed(2),
             value: this.pi_input.value,
             total_inv_value: this.pi_input.total_inv_value,
-            u_price: this.pi_input.u_price,
-            pi_qty: this.pi_input.pi_qty,
+            u_price: parseFloat(this.pi_input.u_price).toFixed(2),
+            pi_qty: parseFloat(this.pi_input.pi_qty).toFixed(2),
             final_pi_info: final_pi_info
           });
           this.totalPiQty();
@@ -33495,10 +33508,10 @@ __webpack_require__.r(__webpack_exports__);
           // this.inputField.pi[this.pi_field_edit_index].inv_date =
           //     this.pi_input.inv_date;
           this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
-          this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
+          this.inputField.pi[this.pi_field_edit_index].f_qty = parseFloat(this.pi_input.f_qty).toFixed(2);
           this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
-          this.inputField.pi[this.pi_field_edit_index].u_price = this.pi_input.u_price;
-          this.inputField.pi[this.pi_field_edit_index].pi_qty = this.pi_input.pi_qty;
+          this.inputField.pi[this.pi_field_edit_index].u_price = parseFloat(this.pi_input.u_price).toFixed(2);
+          this.inputField.pi[this.pi_field_edit_index].pi_qty = parseFloat(this.pi_input.pi_qty).toFixed(2);
           this.inputField.pi[this.pi_field_edit_index].total_inv_value = this.pi_input.total_inv_value;
           this.inputField.pi[this.pi_field_edit_index].final_pi_info = final_pi_info;
           this.totalPiQty();
@@ -33817,10 +33830,18 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
       this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
-      this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-      this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+      this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+      this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
+    },
+    calculatePiImpQty: function calculatePiImpQty(pi_information, pi_info_data) {
+      var remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
+      if (remaining_qty < 0) {
+        $.notify('QTY must be less than or equal To PI Qty', 'error');
+        pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
+      }
+      this.calculatePiInfo(pi_information);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
       var u_price = 0;
@@ -33859,16 +33880,21 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
-      this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-      this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+      this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+      this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
-    calculateTotalImpValue: function calculateTotalImpValue(pi_information) {
+    calculateTotalImpValue: function calculateTotalImpValue(pi_information, pi_info_data) {
+      var value = pi_info_data.qty * pi_info_data.pi_unit_price;
+      if (value < pi_info_data.imp_value) {
+        $.notify('Imp Value must be less than or equal To PI Value', 'error');
+        pi_info_data.imp_value = value;
+      }
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {
-          total_inv_value += parseFloat(val.imp_value);
+          total_inv_value += val.imp_value ? parseFloat(val.imp_value) : 0;
         }
       });
       this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
@@ -89054,6 +89080,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         input_id_prefix: 'inv-yds'
       }],
       filter_supplier_roll_no: [],
+      filter_supplier_length: [],
       selected_index_item: 0,
       total_supplier_length: 0
     };
@@ -89067,6 +89094,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           filtered_rolls = filtered_rolls.filter(function (value) {
             var _value$sup_roll_no;
             return (_value$sup_roll_no = value.sup_roll_no) === null || _value$sup_roll_no === void 0 ? void 0 : _value$sup_roll_no.toLowerCase().includes(_this.filter_supplier_roll_no[parseInt(_this.selected_index_item)].trim().toLowerCase().trim());
+          });
+        }
+        if (this.filter_supplier_length[parseInt(this.selected_index_item)] && this.filter_supplier_length[parseInt(this.selected_index_item)].trim().lenght != 0) {
+          filtered_rolls = filtered_rolls.filter(function (value) {
+            var _value$inv_yds;
+            return (_value$inv_yds = value.inv_yds) === null || _value$inv_yds === void 0 ? void 0 : _value$inv_yds.toLowerCase().includes(_this.filter_supplier_length[parseInt(_this.selected_index_item)].trim().toLowerCase().trim());
           });
         }
         this.calc_total_supplier_length();
@@ -92737,6 +92770,7 @@ __webpack_require__.r(__webpack_exports__);
   name: "fabric_inspection",
   data: function data() {
     return {
+      number_of_wash: 1,
       loader: true,
       btnLoader: false,
       inspection_data: null,
@@ -92786,8 +92820,8 @@ __webpack_require__.r(__webpack_exports__);
         column: 12,
         input_name_prefix: 'remarks'
       }],
-      common_before_wash_length: null,
-      common_before_wash_width: null
+      common_before_wash_length: [],
+      common_before_wash_width: []
     };
   },
   props: ["item"],
@@ -92799,18 +92833,55 @@ __webpack_require__.r(__webpack_exports__);
   },
   computed: {},
   methods: {
-    common_before_wash_length_calc: function common_before_wash_length_calc() {
+    no_of_wash_generate: function no_of_wash_generate(number) {
+      this.number_of_wash = this.number_of_wash + number;
+      if (this.number_of_wash == '0') {
+        this.number_of_wash = 1;
+      }
+      var pre_wash_count = Object.values(this.inspection_data[0].wash_data).length;
+      if (this.number_of_wash < pre_wash_count) {
+        var def_bet_pre_to_new = pre_wash_count - this.number_of_wash;
+        Object.values(this.inspection_data).forEach(function (ins_data) {
+          for (var i = 0; i < def_bet_pre_to_new; i++) {
+            ins_data.wash_data.pop();
+          }
+        });
+      }
+      if (this.number_of_wash > pre_wash_count) {
+        var _def_bet_pre_to_new = this.number_of_wash - pre_wash_count;
+        Object.values(this.inspection_data).forEach(function (ins_data) {
+          for (var i = 0; i < _def_bet_pre_to_new; i++) {
+            ins_data.wash_data.push({
+              id: null,
+              before_wash_length: '50',
+              length_1: null,
+              length_2: null,
+              length_3: null,
+              before_wash_width: '50',
+              width_1: null,
+              width_2: null,
+              width_3: null,
+              avg_length: null,
+              avg_width: null,
+              shrinkage_length: null,
+              shrinkage_width: null
+            });
+          }
+        });
+      }
+    },
+    common_before_wash_length_calc: function common_before_wash_length_calc(index) {
       var _this = this;
       Object.values(this.inspection_data).forEach(function (item) {
-        item.before_wash_length = _this.common_before_wash_length;
-        _this.calculate_avg_length(item);
+        item.wash_data[index].before_wash_length = _this.common_before_wash_length[index];
+        _this.calculate_avg_length(item, index);
       });
     },
-    common_before_wash_width_calc: function common_before_wash_width_calc() {
+    common_before_wash_width_calc: function common_before_wash_width_calc(index) {
       var _this2 = this;
       Object.values(this.inspection_data).forEach(function (item) {
-        item.before_wash_width = _this2.common_before_wash_width;
-        _this2.calculate_avg_width(item);
+        item.wash_data[index].before_wash_width = _this2.common_before_wash_width[index];
+        _this2.calculate_avg_width(item, index);
       });
     },
     setStyle: function setStyle(row) {
@@ -92837,6 +92908,9 @@ __webpack_require__.r(__webpack_exports__);
           _this3.po_list = response.data.po_list;
           _this3.pi_list = response.data.gate_id_details;
           _this3.loader = false;
+          if (Object.values(_this3.inspection_data).length > 0) {
+            _this3.number_of_wash = Object.values(_this3.inspection_data[0].wash_data).length;
+          }
         }
       });
     },
@@ -92875,6 +92949,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     focusRight: function focusRight(event, roll, column) {
+      var dynamic_column = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : '';
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
       if (index < inputs.length) {
@@ -92883,7 +92958,7 @@ __webpack_require__.r(__webpack_exports__);
         var new_input = '';
         this.tableData.forEach(function (val) {
           if (val.column == column + 1) {
-            new_input = val.input_name_prefix;
+            new_input = val.input_name_prefix + dynamic_column;
           }
         });
         var current_input_sl = current_input.split('_')[1];
@@ -92897,6 +92972,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     focusLeft: function focusLeft(event, roll, column) {
+      var dynamic_column = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : '';
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
       if (index < inputs.length) {
@@ -92905,13 +92981,12 @@ __webpack_require__.r(__webpack_exports__);
         var new_input = '';
         this.tableData.forEach(function (val) {
           if (val.column == column - 1) {
-            new_input = val.input_name_prefix;
+            new_input = val.input_name_prefix + dynamic_column;
           }
         });
         var current_input_sl = current_input.split('_')[1];
         new_input += '_' + current_input_sl;
         var focusInput = document.getElementsByName(new_input)[0];
-        console.log(new_input, focusInput);
         if (focusInput) {
           focusInput.focus();
         } else {
@@ -92919,31 +92994,31 @@ __webpack_require__.r(__webpack_exports__);
         }
       }
     },
-    length_1_input: function length_1_input(row) {
-      row.length_2 = row.length_3 = row.length_1;
-      this.calculate_avg_length(row);
+    length_1_input: function length_1_input(row, index) {
+      row.wash_data[index].length_2 = row.wash_data[index].length_3 = row.wash_data[index].length_1;
+      this.calculate_avg_length(row, index);
     },
-    calculate_avg_length: function calculate_avg_length(row) {
+    calculate_avg_length: function calculate_avg_length(row, index) {
       var avg = 0;
-      avg = parseFloat(row.length_1 ? row.length_1 : 0) + parseFloat(row.length_2 ? row.length_2 : 0) + parseFloat(row.length_3 ? row.length_3 : 0);
+      avg = parseFloat(row.wash_data[index].length_1 ? row.wash_data[index].length_1 : 0) + parseFloat(row.wash_data[index].length_2 ? row.wash_data[index].length_2 : 0) + parseFloat(row.wash_data[index].length_3 ? row.wash_data[index].length_3 : 0);
       avg = parseFloat(avg / 3).toFixed(2);
-      row.avg_length = avg;
+      row.wash_data[index].avg_length = avg;
       var shrinkageGroup = 0;
-      shrinkageGroup = (parseFloat(avg) - parseFloat(row.before_wash_length ? row.before_wash_length : 0)) / parseFloat(row.before_wash_length ? row.before_wash_length : 0) * 100;
-      row.shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+      shrinkageGroup = (parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0) * 100;
+      row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
     },
-    width_1_input: function width_1_input(row) {
-      row.width_2 = row.width_3 = row.width_1;
-      this.calculate_avg_width(row);
+    width_1_input: function width_1_input(row, index) {
+      row.wash_data[index].width_2 = row.wash_data[index].width_3 = row.wash_data[index].width_1;
+      this.calculate_avg_width(row, index);
     },
-    calculate_avg_width: function calculate_avg_width(row) {
+    calculate_avg_width: function calculate_avg_width(row, index) {
       var avg = 0;
-      avg = parseFloat(row.width_1 ? row.width_1 : 0) + parseFloat(row.width_2 ? row.width_2 : 0) + parseFloat(row.width_3 ? row.width_3 : 0);
+      avg = parseFloat(row.wash_data[index].width_1 ? row.wash_data[index].width_1 : 0) + parseFloat(row.wash_data[index].width_2 ? row.wash_data[index].width_2 : 0) + parseFloat(row.wash_data[index].width_3 ? row.wash_data[index].width_3 : 0);
       avg = parseFloat(avg / 3).toFixed(2);
-      row.avg_width = avg;
+      row.wash_data[index].avg_width = avg;
       var shrinkageGroup = 0;
-      shrinkageGroup = (parseFloat(avg) - parseFloat(row.before_wash_width ? row.before_wash_width : 0)) / parseFloat(row.before_wash_width ? row.before_wash_width : 0) * 100;
-      row.shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+      shrinkageGroup = (parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0) * 100;
+      row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
     },
     save: function save(event) {
       event.preventDefault();
@@ -184008,7 +184083,7 @@ var render = function render() {
           if ($event.target.composing) return;
           _vm.$set(pi_info_data, "imp_value", $event.target.value);
         }, function ($event) {
-          return _vm.calculateTotalImpValue(_vm.pi_information);
+          return _vm.calculateTotalImpValue(_vm.pi_information, pi_info_data);
         }]
       }
     })]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("input", {
@@ -184037,7 +184112,7 @@ var render = function render() {
           if ($event.target.composing) return;
           _vm.$set(pi_info_data, "qty", $event.target.value);
         }, function ($event) {
-          return _vm.calculatePiInfo(_vm.pi_information);
+          return _vm.calculatePiImpQty(_vm.pi_information, pi_info_data);
         }]
       }
     })])]);
@@ -186385,7 +186460,7 @@ var render = function render() {
           if ($event.target.composing) return;
           _vm.$set(pi_info_data, "imp_value", $event.target.value);
         }, function ($event) {
-          return _vm.calculateTotalImpValue(_vm.pi_information);
+          return _vm.calculateTotalImpValue(_vm.pi_information, pi_info_data);
         }]
       }
     })]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(pi_info_data.pre_imp_qty) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0)) + "\n                                        ")]), _vm._v(" "), _c("td", [_c("input", {
@@ -186413,7 +186488,7 @@ var render = function render() {
           if ($event.target.composing) return;
           _vm.$set(pi_info_data, "qty", $event.target.value);
         }, function ($event) {
-          return _vm.calculatePiInfo(_vm.pi_information);
+          return _vm.calculatePiImpQty(_vm.pi_information, pi_info_data);
         }]
       }
     })])]);
@@ -335960,7 +336035,35 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("\n                                                                    Supplier Length (Yds./Mtr.)\n                                                                ")]), _vm._v(" "), _c("th", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.filter_supplier_length[parseInt(_vm.selected_index_item)],
+        expression: "filter_supplier_length[parseInt(selected_index_item)]"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "aliceblue"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_supplier_length",
+        autocomplete: "off",
+        placeholder: "Supplier Length (Yds./Mtr.)",
+        readonly: Object.keys(item.rolls).length == 0
+      },
+      domProps: {
+        value: _vm.filter_supplier_length[parseInt(_vm.selected_index_item)]
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.filter_supplier_length, parseInt(_vm.selected_index_item), $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
         width: "110px"
@@ -336301,7 +336404,35 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("\n                                                                    Supplier Length (Yds./Mtr.)\n                                                                ")]), _vm._v(" "), _c("th", {
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.filter_supplier_length[parseInt(_vm.selected_index_item)],
+        expression: "filter_supplier_length[parseInt(selected_index_item)]"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        background: "aliceblue"
+      },
+      attrs: {
+        type: "text",
+        name: "filter",
+        id: "filter_supplier_length",
+        autocomplete: "off",
+        placeholder: "Supplier Length (Yds./Mtr.)",
+        readonly: Object.keys(item.rolls).length == 0
+      },
+      domProps: {
+        value: _vm.filter_supplier_length[parseInt(_vm.selected_index_item)]
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.filter_supplier_length, parseInt(_vm.selected_index_item), $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("th", {
       staticClass: "text-center bg-primary",
       staticStyle: {
         width: "110px"
@@ -342189,11 +342320,71 @@ var render = function render() {
     attrs: {
       id: "modal-title-right"
     }
-  }, [_vm._v(_vm._s(_vm.invoice_no) + " - " + _vm._s(_vm.clr_name) + " - \n                    "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
+  }, [_vm._v(_vm._s(_vm.invoice_no) + "\n                    - " + _vm._s(_vm.clr_name) + " -\n                    "), typeof _vm.pi_list[0] !== "undefined" ? _c("span", {
     staticStyle: {
       "font-size": "1.2em"
     }
-  }, [_vm._v("\n                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                    ")]) : _vm._e()]), _vm._v(" "), _c("button", {
+  }, [_vm._v("\n                        " + _vm._s(_vm.pi_list[0].art_name) + "\n                    ")]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.number_of_wash,
+      expression: "number_of_wash"
+    }],
+    staticClass: "form-control text-center",
+    attrs: {
+      type: "number",
+      id: "number_of_wash",
+      autocomplete: "off",
+      placeholder: "Number OF Wash",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.number_of_wash
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.number_of_wash = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "number_of_wash"
+    }
+  }, [_vm._v("Number OF Wash")])]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary mx-1",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.no_of_wash_generate(1);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-arrow-up",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.no_of_wash_generate(-1);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-arrow-down",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button",
@@ -342211,7 +342402,26 @@ var render = function render() {
     }
   }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
-  }, [_vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
+  }, [!_vm.loader ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "pull-right mb-1"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: "/store_inventory/inspection/fabric-inspection-excel?gate_in_id=" + _vm.item.gate_in_id + "&ref_clr_name=" + _vm.item.ref_clr_name + "&reference_clr_id=" + _vm.item.reference_clr_id + "&reference_clr_code=" + _vm.item.reference_clr_code,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])])])]) : _vm._e(), _vm._v(" "), _vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
     staticClass: "w-100 table-responsive",
     staticStyle: {
       height: "calc(100vh - 150px)"
@@ -342223,7 +342433,220 @@ var render = function render() {
     }
   }, [_c("thead", {
     staticClass: "sticky-top"
-  }, [_vm._m(1), _vm._v(" "), _c("tr", [_c("th", {
+  }, [_c("tr", [_c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "20px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Sl NO\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Sup Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Supplier Length (Yds.)\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Style | Order\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        PO No\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        PI No\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Actual Width\n                                    ")]), _vm._v(" "), _vm._l(_vm.number_of_wash, function (wash_index) {
+    return _c("th", {
+      key: wash_index,
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col",
+        colspan: "12"
+      }
+    }, [_vm._v("\n                                        Wash " + _vm._s(wash_index) + "\n                                    ")]);
+  }), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        After Color\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Shrinkage Group\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Shade\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Remarks\n                                    ")])], 2), _vm._v(" "), _c("tr", [_vm._l(_vm.number_of_wash, function (wash_index) {
+    return [_c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px",
+        position: "static"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Before Wash Length\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px",
+        position: "static"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Length 1\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px",
+        position: "static"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Length 2\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px",
+        position: "static"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Length 3\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Before Wash Width\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Width 1\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Width 2\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Width 3\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Avg Length\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Avg Width\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Shrinkage Length\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v("\n                                            Shrinkage Width\n                                        ")])];
+  })], 2), _vm._v(" "), _c("tr", [_c("th", {
     staticClass: "text-center bg-primary",
     attrs: {
       scope: "col"
@@ -342260,6 +342683,166 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
+    attrs: {
+      scope: "col"
+    }
+  }), _vm._v(" "), _vm._l(_vm.number_of_wash, function (wash_index) {
+    return [_c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.common_before_wash_length[wash_index - 1],
+        expression: "common_before_wash_length[wash_index - 1]"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        type: "number",
+        id: "common-before-wash-length",
+        name: "common-before-wash-length"
+      },
+      domProps: {
+        value: _vm.common_before_wash_length[wash_index - 1]
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.common_before_wash_length, wash_index - 1, $event.target.value);
+        }, function ($event) {
+          return _vm.common_before_wash_length_calc(wash_index - 1);
+        }]
+      }
+    })]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.common_before_wash_width[wash_index - 1],
+        expression: "common_before_wash_width[wash_index - 1]"
+      }],
+      staticClass: "form-control text-center bg-white",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        type: "number",
+        id: "common-before-wash-width",
+        name: "common-before-wash-width"
+      },
+      domProps: {
+        value: _vm.common_before_wash_width[wash_index - 1]
+      },
+      on: {
+        input: [function ($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.common_before_wash_width, wash_index - 1, $event.target.value);
+        }, function ($event) {
+          return _vm.common_before_wash_width_calc(wash_index - 1);
+        }]
+      }
+    })]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
+    })];
+  }), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
     attrs: {
       scope: "col"
     }
@@ -342271,41 +342854,6 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.common_before_wash_length,
-      expression: "common_before_wash_length"
-    }],
-    staticClass: "form-control text-center bg-white",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      type: "text",
-      id: "common-before-wash-length",
-      name: "common-before-wash-length"
-    },
-    domProps: {
-      value: _vm.common_before_wash_length
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.common_before_wash_length = $event.target.value;
-      }, function ($event) {
-        return _vm.common_before_wash_length_calc();
-      }]
-    }
-  })]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
   }), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     staticStyle: {
@@ -342322,130 +342870,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.common_before_wash_width,
-      expression: "common_before_wash_width"
-    }],
-    staticClass: "form-control text-center bg-white",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      type: "text",
-      id: "common-before-wash-width",
-      name: "common-before-wash-width"
-    },
-    domProps: {
-      value: _vm.common_before_wash_width
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.common_before_wash_width = $event.target.value;
-      }, function ($event) {
-        return _vm.common_before_wash_width_calc();
-      }]
-    }
-  })]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  })])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inspection_data, function (row, index) {
+  })], 2)]), _vm._v(" "), _c("tbody", _vm._l(_vm.inspection_data, function (row, index) {
     var _row$roll_no, _row$sup_roll_no;
     return _c("tr", {
       key: index
@@ -342553,12 +342978,6 @@ var render = function render() {
         value: row.act_width
       },
       on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "act_width", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_length(row);
-        }],
         keydown: [function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
           return _vm.focusPrevious($event, row, 1);
@@ -342571,402 +342990,408 @@ var render = function render() {
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
           if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 1);
+          return _vm.focusRight($event, row, 1, "-0");
         }, function ($event) {
           if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
           if ("button" in $event && $event.button !== 0) return null;
           return _vm.focusLeft($event, row, 1);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.before_wash_length ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.before_wash_length,
-        expression: "row.before_wash_length"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "before-wash-length_".concat(index),
-        name: "before-wash-length_".concat(index)
-      },
-      domProps: {
-        value: row.before_wash_length
-      },
-      on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "before_wash_length", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_length(row);
         }],
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 2);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 2);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 2);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 2);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 2);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.length_1 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.length_1,
-        expression: "row.length_1"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "length-1_".concat(index),
-        name: "length-1_".concat(index)
-      },
-      domProps: {
-        value: row.length_1
-      },
-      on: {
-        input: [function ($event) {
+        input: function input($event) {
           if ($event.target.composing) return;
-          _vm.$set(row, "length_1", $event.target.value);
-        }, function ($event) {
-          return _vm.length_1_input(row);
-        }],
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 3);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 3);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 3);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 3);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 3);
-        }]
+          _vm.$set(row, "act_width", $event.target.value);
+        }
       }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.length_2 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.length_2,
-        expression: "row.length_2"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "length-2_".concat(index),
-        name: "length-2_".concat(index)
-      },
-      domProps: {
-        value: row.length_2
-      },
-      on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "length_2", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_length(row);
+    })]), _vm._v(" "), _vm._l(row.wash_data, function (wash, w_i) {
+      return [_c("td", {
+        "class": wash.before_wash_length ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.before_wash_length,
+          expression: "wash.before_wash_length"
         }],
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 4);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 4);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 4);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 4);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 4);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.length_3 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.length_3,
-        expression: "row.length_3"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "length-3_".concat(index),
-        name: "length-3_".concat(index)
-      },
-      domProps: {
-        value: row.length_3
-      },
-      on: {
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 5);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 5);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 5);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 5);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 5);
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "before-wash-length-".concat(w_i, "_").concat(index),
+          name: "before-wash-length-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.before_wash_length
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "before_wash_length", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_length(row, w_i);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 2);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 2);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 2);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 2, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 2);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.length_1 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.length_1,
+          expression: "wash.length_1"
         }],
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "length_3", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_length(row);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.before_wash_width ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.before_wash_width,
-        expression: "row.before_wash_width"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "before-wash-width_".concat(index),
-        name: "before-wash-width_".concat(index)
-      },
-      domProps: {
-        value: row.before_wash_width
-      },
-      on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "before_wash_width", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_width(row);
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "length-1-".concat(w_i, "_").concat(index),
+          name: "length-1-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.length_1
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "length_1", $event.target.value);
+          }, function ($event) {
+            return _vm.length_1_input(row, w_i);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 3);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 3);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 3);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 3, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 3, "-" + w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.length_2 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.length_2,
+          expression: "wash.length_2"
         }],
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 6);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 6);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 6);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 6);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 6);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.width_1 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.width_1,
-        expression: "row.width_1"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "width-1_".concat(index),
-        name: "width-1_".concat(index)
-      },
-      domProps: {
-        value: row.width_1
-      },
-      on: {
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "width_1", $event.target.value);
-        }, function ($event) {
-          return _vm.width_1_input(row);
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "length-2-".concat(w_i, "_").concat(index),
+          name: "length-2-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.length_2
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "length_2", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_length(row, w_i);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 4);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 4);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 4);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 4, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 4, "-" + w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.length_3 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.length_3,
+          expression: "wash.length_3"
         }],
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 7);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 7);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 7);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 7);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 7);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.width_2 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.width_2,
-        expression: "row.width_2"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "width-2_".concat(index),
-        name: "width-2_".concat(index)
-      },
-      domProps: {
-        value: row.width_2
-      },
-      on: {
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 8);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 8);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 8);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 8);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 8);
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "length-3-".concat(w_i, "_").concat(index),
+          name: "length-3-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.length_3
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 5, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 5, "-" + w_i);
+          }],
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "length_3", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_length(row, w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.before_wash_width ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.before_wash_width,
+          expression: "wash.before_wash_width"
         }],
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "width_2", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_width(row);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      "class": row.width_3 ? "" : "table-danger"
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: row.width_3,
-        expression: "row.width_3"
-      }],
-      staticClass: "form-control text-center bg-white",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        type: "text",
-        id: "width-3_".concat(index),
-        name: "width-3_".concat(index)
-      },
-      domProps: {
-        value: row.width_3
-      },
-      on: {
-        keydown: [function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
-          return _vm.focusPrevious($event, row, 9);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
-          return _vm.focusNext($event, row, 9);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
-          return _vm.focusNext($event, row, 9);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
-          if ("button" in $event && $event.button !== 2) return null;
-          return _vm.focusRight($event, row, 9);
-        }, function ($event) {
-          if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
-          if ("button" in $event && $event.button !== 0) return null;
-          return _vm.focusLeft($event, row, 9);
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "before-wash-width-".concat(w_i, "_").concat(index),
+          name: "before-wash-width-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.before_wash_width
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "before_wash_width", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_width(row, w_i);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 6);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 6);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 6);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 6, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 6, "-" + w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.width_1 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.width_1,
+          expression: "wash.width_1"
         }],
-        input: [function ($event) {
-          if ($event.target.composing) return;
-          _vm.$set(row, "width_3", $event.target.value);
-        }, function ($event) {
-          return _vm.calculate_avg_width(row);
-        }]
-      }
-    })]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      "class": row.avg_length ? "" : "table-danger"
-    }, [_vm._v("\n                                        " + _vm._s(row.avg_length) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      "class": row.avg_width ? "" : "table-danger"
-    }, [_vm._v("\n                                        " + _vm._s(row.avg_width) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      "class": row.shrinkage_length ? "" : "table-danger"
-    }, [_vm._v("\n                                        " + _vm._s(row.shrinkage_length) + "\n                                    ")]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
-      "class": row.shrinkage_width ? "" : "table-danger"
-    }, [_vm._v("\n                                        " + _vm._s(row.shrinkage_width) + "\n                                    ")]), _vm._v(" "), _c("td", {
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "width-1-".concat(w_i, "_").concat(index),
+          name: "width-1-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.width_1
+        },
+        on: {
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "width_1", $event.target.value);
+          }, function ($event) {
+            return _vm.width_1_input(row, w_i);
+          }],
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 7);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 7);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 7);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 7, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 7, "-" + w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.width_2 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.width_2,
+          expression: "wash.width_2"
+        }],
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "width-2-".concat(w_i, "_").concat(index),
+          name: "width-2-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.width_2
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 8);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 8);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 8);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 8, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 8, "-" + w_i);
+          }],
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "width_2", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_width(row, w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": wash.width_3 ? "" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: wash.width_3,
+          expression: "wash.width_3"
+        }],
+        staticClass: "form-control text-center bg-white",
+        staticStyle: {
+          width: "110px"
+        },
+        attrs: {
+          type: "text",
+          id: "width-3-".concat(w_i, "_").concat(index),
+          name: "width-3-".concat(w_i, "_").concat(index)
+        },
+        domProps: {
+          value: wash.width_3
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, row, 9);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, row, 9);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, row, 9);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, row, 9, "-" + w_i);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, row, 9, "-" + w_i);
+          }],
+          input: [function ($event) {
+            if ($event.target.composing) return;
+            _vm.$set(wash, "width_3", $event.target.value);
+          }, function ($event) {
+            return _vm.calculate_avg_width(row, w_i);
+          }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": wash.avg_length ? "" : "table-danger"
+      }, [_vm._v("\n                                            " + _vm._s(wash.avg_length) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": wash.avg_width ? "" : "table-danger"
+      }, [_vm._v("\n                                            " + _vm._s(wash.avg_width) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": wash.shrinkage_length ? "" : "table-danger"
+      }, [_vm._v("\n                                            " + _vm._s(wash.shrinkage_length) + "\n                                        ")]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": wash.shrinkage_width ? "" : "table-danger"
+      }, [_vm._v("\n                                            " + _vm._s(wash.shrinkage_width) + "\n                                        ")])];
+    }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       "class": row.after_clr_id ? "" : "table-danger"
     }, [_c("v-select", {
@@ -343125,8 +343550,8 @@ var render = function render() {
           _vm.$set(row, "remarks", $event.target.value);
         }
       }
-    })])]);
-  }), 0)])])]), _vm._v(" "), _vm._m(2)]), _vm._v(" "), _c("div", {
+    })])], 2);
+  }), 0)])])]), _vm._v(" "), _vm._m(1)]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -343155,7 +343580,7 @@ var render = function render() {
     staticClass: "fa fa-spinner fa-spin"
   }) : _c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save\n                ")])])])])]);
+  }), _vm._v("\n                    Save\n                ")])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -343199,193 +343624,6 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("tr", [_c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "20px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Sl NO\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Sup Roll No.\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Supplier Length (Yds.)\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                       Style | Order\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        PO No\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        PI No\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Actual Width\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Before Wash Length\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Length 1\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Length 2\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Length 3\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Before Wash Width\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Width 1\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Width 2\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Width 3\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Avg Length\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Avg Width\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Shrinkage Length\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Shrinkage Width\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        After Color\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Shrinkage Group\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Shade\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("\n                                        Remarks\n                                    ")])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -357185,9 +357423,29 @@ var render = function render() {
         }, [_vm._v(_vm._s(item.styleStatus))])];
       }
     }, {
-      key: "item.smv_status",
+      key: "item.stl_smv",
       fn: function fn(_ref4) {
         var item = _ref4.item;
+        return [_c("td", {
+          staticStyle: {
+            border: "thin solid rgba(0,0,0,.12)",
+            "text-align": "center"
+          },
+          on: {
+            click: function click($event) {
+              return _vm.get_operation_wise_smv(item);
+            }
+          }
+        }, [_c("a", {
+          attrs: {
+            href: "#"
+          }
+        }, [_vm._v(_vm._s(item.stl_smv == null ? 0 : item.stl_smv))])])];
+      }
+    }, {
+      key: "item.smv_status",
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("td", {
           "class": item.stl_smv == 0 || item.stl_smv == null ? "bg-danger" : "bg-success",
           staticStyle: {
@@ -357199,8 +357457,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -386327,7 +386585,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,tr>td[data-v-79998db9]:first-child {\r\n  position: sticky;\r\n  left: 0;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),tr>td[data-v-79998db9]:nth-child(2) {\r\n  position: sticky;\r\n  left: 42px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),tr>td[data-v-79998db9]:nth-child(3) {\r\n  position: sticky;\r\n  left: 136px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),tr>td[data-v-79998db9]:nth-child(4) {\r\n  position: sticky;\r\n  left: 217px;\r\n  z-index: 999;\r\n  background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4)\r\n{\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
+exports.push([module.i, "\n.bt-1[data-v-79998db9] {\r\n    border-top: 1px solid #000;\r\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered>tbody>tr>td[data-v-79998db9] {\r\n    border: 1px solid #000;\n}\n.bb-2[data-v-79998db9] {\r\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-79998db9] {\r\n    border-bottom: 1px solid #000;\r\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-79998db9] {\r\n    margin-left: 10px !important;\r\n    font-family: \"Z003\";\r\n    font-size: 20px !important;\n}\n.br-2[data-v-79998db9] {\r\n    border-right: 3px solid #000;\r\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-79998db9] {\r\n    height: 800px !important;\r\n    min-height: 800px !important;\n}\n.modal-footer[data-v-79998db9] {\r\n    position: sticky;\r\n    bottom: 0;\r\n    background-color: inherit;\r\n    /* [1] */\r\n    z-index: 1055;\r\n    /* [2] */\n}\nspan[data-v-79998db9] {\r\n    font-size: 12px;\n}\n.roll_table tr>th[data-v-79998db9]:first-child,\r\ntr>td[data-v-79998db9]:first-child {\r\n    position: sticky;\r\n    left: 0;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(2),\r\ntr>td[data-v-79998db9]:nth-child(2) {\r\n    position: sticky;\r\n    left: 42px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(3),\r\ntr>td[data-v-79998db9]:nth-child(3) {\r\n    position: sticky;\r\n    left: 136px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr>th[data-v-79998db9]:nth-child(4),\r\ntr>td[data-v-79998db9]:nth-child(4) {\r\n    position: sticky;\r\n    left: 217px;\r\n    z-index: 999;\r\n    background: white;\n}\n.roll_table tr:hover td[data-v-79998db9]:first-child,\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(2),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(3),\r\n.roll_table tr:hover td[data-v-79998db9]:nth-child(4) {\r\n    background: #deefbc !important;\n}\r\n\r\n/* .roll_table tr:nth-child(odd) td {\r\n   background: white;\r\n}\r\n\r\n.roll_table tr:nth-child(even) td {\r\n   background: white;\r\n} */\r\n", ""]);
 
 // exports
 

@@ -13,7 +13,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        // return $this->dailyProductionUpdate();
+        return $this->orderWiseItem();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
@@ -444,7 +444,7 @@ class TestController extends Controller
         $buyer = buyer_by_id();
         $opr = operation_by_id();
         $getBOM = DB::table('mr_order_bom_costing_booking as bom')
-            ->select('stl.stl_no', 'o.order_id', 'o.order_code', 'o.order_qty', 'o.order_year', 'o.order_month', 'o.unit_id', 'o.mr_buyer_b_id', 'bom.mr_cat_item_id', 'bom.item_description', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.precost_unit_price', 'bom.precost_value')
+            ->select('stl.stl_no', 'o.order_id', 'o.order_code', 'o.order_qty', 'o.order_year', 'o.order_month', 'o.unit_id', 'o.mr_buyer_b_id', 'bom.mr_cat_item_id', 'bom.item_description', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.precost_unit_price', 'bom.precost_value', 'bom.mr_material_category_mcat_id')
             ->leftJoin('mr_order_entry as o', 'bom.order_id', 'o.order_id')
             ->leftJoin('mr_style as stl', 'o.mr_style_stl_id', 'stl.stl_id')
             ->orderBy('bom.order_id', 'asc')
@@ -502,6 +502,15 @@ class TestController extends Controller
                 $thisTotal = ($thisUnit + $thisUnit * ($items->extra_percent / 100)) * $items->consumption;
                 $fileNo = isset($sales_contract[$ordKey]->file_no) ? $sales_contract[$ordKey]->file_no : '';
                 $salesContract = isset($sales_contract[$ordKey]->lc_contract_no) ? $sales_contract[$ordKey]->lc_contract_no : '';
+                $itemCategory = $items->mr_material_category_mcat_id;
+                $categoryName = 'Fabric';
+                if($itemCategory == '1'){
+                    $categoryName = 'Fabric';
+                }elseif($itemCategory == '2'){
+                    $categoryName = 'Sewing Accessories';
+                }elseif($itemCategory == '3'){
+                    $categoryName = 'Finishing Accessories';
+                }
                 $data[] = array(
                     'File No' => $fileNo,
                     'Sales Contract' => $salesContract,
@@ -509,7 +518,8 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
-                    'Item Name' => $getItem[$items->mr_cat_item_id]->item_name,
+                    'Item Category' => $categoryName,
+                    'Item Name' => $getItem[$items->mr_cat_item_id]->item_name??'',
                     'UOM' => $items->uom,
                     'Consumption' => $items->consumption,
                     'Extra (%)' => $items->extra_percent,
@@ -527,6 +537,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => $opr[$spOpr->mr_operation_opr_id]->opr_name,
                     'UOM' => $spOpr->uom,
                     'Consumption' => 1,
@@ -544,6 +555,7 @@ class TestController extends Controller
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,
                 'Order Qty' => $orderQty,
+                'Item Category' => '',
                 'Item Name' => 'Testing Cost',
                 'UOM' => '',
                 'Consumption' => '',
@@ -560,6 +572,7 @@ class TestController extends Controller
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,
                 'Order Qty' => $orderQty,
+                'Item Category' => '',
                 'Item Name' => 'CM Cost',
                 'UOM' => '',
                 'Consumption' => '',
@@ -578,6 +591,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Commercial Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -597,6 +611,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Inspection Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -616,6 +631,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Freight Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -635,6 +651,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Courier Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -654,6 +671,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Certificate Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -673,6 +691,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'Common HO Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -692,6 +711,7 @@ class TestController extends Controller
                     'Style No' => $styleNo,
                     'Order Code' => $orderNo,
                     'Order Qty' => $orderQty,
+                    'Item Category' => '',
                     'Item Name' => 'TC Cost',
                     'UOM' => '',
                     'Consumption' => '',
@@ -709,6 +729,7 @@ class TestController extends Controller
                 'Style No' => $styleNo,
                 'Order Code' => $orderNo,
                 'Order Qty' => $orderQty,
+                'Item Category' => '',
                 'Item Name' => '',
                 'UOM' => '',
                 'Consumption' => '',

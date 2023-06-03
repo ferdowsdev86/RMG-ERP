@@ -5,14 +5,19 @@
         $q->price = $q->price != '' ? $q->price :$q->greige_unit_price;
         $q->qty = $q->qty != '' ? $q->qty :$q->pi_qty;
         $q->pi_value = $q->pi_value != '' ? $q->pi_value :$q->greige_pi_value;
-        if ($buyer_id == 47){
-            $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
-        }else{
-            $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
-            if(isset($color[$q->clr_id])){
-                $q->pi_clr_name = isset($color[$q->clr_id]->clr_addt_name) && $color[$q->clr_id]->clr_addt_name != '' ? $color[$q->clr_id]->clr_addt_name : $color[$q->clr_id]->clr_name;
+        if(isset($q->clr_id) && $q->clr_id != ''){
+            if ($buyer_id == 47){
+                $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
+            }else{
+                $q->pi_clr_name = $color[$q->clr_id]->clr_name ?? '';
+                if(isset($color[$q->clr_id])){
+                    $q->pi_clr_name = isset($color[$q->clr_id]->clr_addt_name) && $color[$q->clr_id]->clr_addt_name != '' ? $color[$q->clr_id]->clr_addt_name : $color[$q->clr_id]->clr_name;
+                }
             }
+        }else {
+            $q->pi_clr_name = $color[$q->material_clr_id]->clr_name ?? '';
         }
+    
 
         return $q;
     });
@@ -157,8 +162,10 @@ $i =1;
                                         @endif 
                                     @endif  
                                     
-                                    
-                                
+                                @else 
+                                    @if (isset($pi->material_clr_id))   
+                                    {{ $color[$pi->material_clr_id]->clr_name??'' }}
+                                    @endif
                                 @endif
                                 
                             </td>  

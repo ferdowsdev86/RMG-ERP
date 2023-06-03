@@ -12,6 +12,8 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('floors', 'DailyLineTargetSetupController@floors');
     $router->get('floor-lines', 'DailyLineTargetSetupController@floorLines');
 
+    $router->get('date-wise-floors', 'DailyLineTargetSetupController@getDateWiseFloors');
+
     $router->get('style-wise-color/{id}', 'DailyLineTargetSetupController@styleWiseColorInfo');
     $router->get('style/{id}', 'DailyLineTargetSetupController@getStyles');
     $router->post('colors-qty', 'DailyLineTargetSetupController@getPoQtyColorWise');
@@ -40,6 +42,11 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     
    //color wise report
    $router->get('color_wise_report', 'DailyProductionListController@colorWiseReport');
+
+   //cutting production report 
+   $router->resource('cutting_production_report', 'CuttingProductionReportController');
+   $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
+  
 
 
 });

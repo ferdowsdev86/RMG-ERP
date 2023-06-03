@@ -1454,7 +1454,7 @@ export default {
                     { sl: 15, name: "cm" },
                     { sl: 16, name: "wsh" },
                     { sl: 17, name: "wash_type" },
-                    { sl: 18, name: "fob" },
+                    { sl: 18, name: "unit_price_po" },
                     { sl: 19, name: "smv" },
                     { sl: 20, name: "month" },
                     { sl: 21, name: "year" },

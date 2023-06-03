@@ -33,13 +33,18 @@ class PoService
                 'size_color_file' => 'required|mimes:xlsx,pdf',
                 'purchase_order_file' => 'required|mimes:xlsx,pdf',
             ]);
+        } elseif($request->b_id == '68'){
+            if (count($request->size_color_file) == 0) {
+                $result['message'] = "File Not Found!";
+                return $result;
+            }
         } else {
             $validator = Validator::make($request->all(), [
                 'size_color_file' => 'required|mimes:xlsx,pdf',
             ]);
         }
 
-        if ($validator->fails()) {
+        if (isset($validator) && $validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
                 $result['message'] = $message;
             }
@@ -48,50 +53,113 @@ class PoService
 
         try {
             $input = $request->all();
-            // dd($input);
-            if ($request->file('size_color_file')) {
-
-                $extension = $request->size_color_file->getClientOriginalExtension();
-                if (in_array($extension, ['pdf', 'PDF'])) {
+            if($request->b_id == '68'){
+                $data['type'] = 'error';
+                for ($i=0; $i < count($request->size_color_file); $i++) { 
+                    $size_file = $request->size_color_file[$i];
+                    $extension = $size_file->getClientOriginalExtension();
+                    if (!in_array($extension, ['pdf', 'PDF'])) {
+                        $result['message'] = "File format extension issue";
+                        return $result;
+                    }
+                    // 
                     $parser = new \Smalot\PdfParser\Parser();
-                    $pdf = $parser->parseFile($request->file('size_color_file'));
+                    $pdf = $parser->parseFile($size_file);
                     $pages = $pdf->getPages();
-
-                    if ($input['b_id'] == 68) {
-                        // purchase order file
-                        return $this->levisSizeBreakDownFormat($pages, $request);
-                    } else if ($input['b_id'] == 47) {
-                        return $this->hnmSizeBreakDownFormat($pages, $request);
-                    } else if ($input['b_id'] == 51) {
-                        if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
-                            $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
-                        }else{
-                            $path = '/usr/bin/pdftotext';
+                    $checkMultiPo = [];
+                    $poData = [];
+                    if (strpos($pages[0]->getText(), 'Purchase Order #') !== false) {
+                        $multiPo = [];
+                        foreach ($pages as $key => $value) {
+                            $getPoExplode = explode('Purchase Order # ', $value->getText());
+                            $poNo = substr($getPoExplode[1], 0, strpos($getPoExplode[1], "Brand"));
+                            $poNo = preg_replace('/([\r\n\t])/', '', $poNo);
+                            $poData[] = [
+                                'key' => $key,
+                                'po' => $poNo
+                            ];
+                            $multiPo[] = $poNo;
                         }
-                        $texts = (new Pdf($path))
-                            ->setPdf($request->file('size_color_file'))
-                            ->text();
-                        return $this->ovsSizeBreakDownFormat($texts, $request);
-                    } else {
-                        $result['message'] = 'This layout is under construction, please PO Save Manual!';
+                        if(count($multiPo) > 0){
+                            $checkMultiPo = array_unique($multiPo)??[];
+                        }
                     }
-                } else if (in_array($extension, ['xlsx', 'xls', 'XLSX', 'XLS'])) {
-                    $importSheets = Excel::toArray(new PoFileImport, request()->file('size_color_file'));
-
-                    if ($input['b_id'] == 44) {
-                        // purchase order file
-                        return $this->jcpSizeBreakDownFormat($importSheets, $request);
-                    } else if ($input['b_id'] == 49) {
-                        // purchase order file
-                        return $this->gstarSizeBreakDownFormat($importSheets, $request);
+                    if(count($checkMultiPo) < 2){
+                        $data = $this->levisSizeBreakDownFormat($pages, $request, 'single', $size_file);
+                        if($data['type'] == 'error'){
+                            return $data;
+                        }
+                    }else{
+                        $groupPo = collect($poData)->groupBy('po', true);
+                        $fname = implode('-',$checkMultiPo) . '-size-color-breakdown.' . pathinfo($size_file->getClientOriginalName(), PATHINFO_EXTENSION);
+                        $fileLocationPath = $this->fileSore($size_file, $fname);
+                        foreach ($groupPo as $key => $value) {
+                            $pagesData = [];
+                            foreach ($value as $key1 => $ind) {
+                                if(isset($ind['key'])){
+                                    $pagesData[] = $pages[$ind['key']];
+                                }
+                            }
+                            if(count($pagesData) > 0){
+                                $pagesData = array_values($pagesData);
+                                $data = $this->levisSizeBreakDownFormat($pagesData, $request, 'combine', $fileLocationPath);
+                                if($data['type'] == 'error'){
+                                    return $data;
+                                }
+                            }
+                        }
                     }
-
-                } else {
-                    $result['message'] = 'This extension format is under construction, please PO Save Manual!';
                 }
+                if($data['type'] == 'error'){
+                    $data['message'] = 'Something wrong, please try again!';
+                }
+                
+                return $data;
+            }else{
+                if ($request->file('size_color_file')) {
+                    $extension = $request->size_color_file->getClientOriginalExtension();
+                    if (in_array($extension, ['pdf', 'PDF'])) {
+                        $parser = new \Smalot\PdfParser\Parser();
+                        $pdf = $parser->parseFile($request->file('size_color_file'));
+                        $pages = $pdf->getPages();
 
+                        if ($input['b_id'] == 68) {
+                            // purchase order file
+                            return $this->levisSizeBreakDownFormat($pages, $request, 'single');
+                        } else if ($input['b_id'] == 47) {
+                            return $this->hnmSizeBreakDownFormat($pages, $request);
+                        } else if ($input['b_id'] == 51) {
+                            if(url()->to('/') == 'http://localhost:8000' || url()->to('/') == 'http://127.0.0.1:8000'){
+                                $path = 'c:/Program Files/Git/mingw64/bin/pdftotext';
+                            }else{
+                                $path = '/usr/bin/pdftotext';
+                            }
+                            $texts = (new Pdf($path))
+                                ->setPdf($request->file('size_color_file'))
+                                ->text();
+                            return $this->ovsSizeBreakDownFormat($texts, $request);
+                        } else {
+                            $result['message'] = 'This layout is under construction, please PO Save Manual!';
+                        }
+                    } else if (in_array($extension, ['xlsx', 'xls', 'XLSX', 'XLS'])) {
+                        $importSheets = Excel::toArray(new PoFileImport, request()->file('size_color_file'));
+
+                        if ($input['b_id'] == 44) {
+                            // purchase order file
+                            return $this->jcpSizeBreakDownFormat($importSheets, $request);
+                        } else if ($input['b_id'] == 49) {
+                            // purchase order file
+                            return $this->gstarSizeBreakDownFormat($importSheets, $request);
+                        }
+
+                    } else {
+                        $result['message'] = 'This extension format is under construction, please PO Save Manual!';
+                    }
+                }else{
+                    $result['message'] = 'File Not found, Please choose file and process again';
+                }
             }
-
+            
             return $result;
 
         } catch (\Exception $e) {
@@ -163,7 +231,7 @@ class PoService
      * @return Levi's
      */
 
-    public function levisSizeBreakDownFormat($pages, $request)
+    public function levisSizeBreakDownFormat($pages, $request, $category, $resquestFile=null)
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
@@ -188,8 +256,6 @@ class PoService
                 $sizeBreakdown['carton_qty'] = $summery['value']['carton_qty']??0;
                 $summery['value']['selling_fob'] = $summery['value']['carton_qty'] > 0?$summery['value']['selling_fob']/$summery['value']['carton_qty']:$summery['value']['selling_fob'];
             }
-            
-
         } else if (strpos($pages[0]->getText(), 'Empresa') !== false && strpos($pages[0]->getText(), 'Cópia de') !== false) {
             // size breakdown for details table
             $sizeBreakdown = $this->levEmpresaSizeBreakdown($pages);
@@ -216,7 +282,6 @@ class PoService
                     $summery['value']['clr_id'] = $colorId;
                     $summery['value']['color_code'] = $colorCodeExpl[1];
                 }
-                
             }  
 
             $sizeBreakdown['carton_qty'] = $sizeBreakdown['carton_qty']??0;
@@ -230,8 +295,13 @@ class PoService
             }
         }
         $input = $request->all();
-        $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
-        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        if(isset($resquestFile) && $category == 'combine'){
+            $input['files']['size color breakdown'] = $resquestFile;
+        }else{
+            $resquestFile = $resquestFile != null?$resquestFile:$request->file("size_color_file");
+            $fname = $summery['value']['po_no'] . '-size-color-breakdown.' . pathinfo($resquestFile->getClientOriginalName(), PATHINFO_EXTENSION);
+            $input['files']['size color breakdown'] = $this->fileSore($resquestFile, $fname);
+        }
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;

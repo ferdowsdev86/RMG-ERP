@@ -460,8 +460,10 @@ class CartonController extends Controller
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
-            if ($item_name == 'Zipper' || $item_name == 'Hidden Zipper') {
-                foreach ($request->data as $acc_data) {
+            
+            foreach ($request->data as $acc_data) {
+                if(in_array($acc_data['item_name'],['Zipper','Hidden Zipper','Drawcord','Draw Cord']))
+                {
                     foreach ($acc_data['size_details'] as $color) {
                         foreach ($color['tape'] as $tape) {
                             foreach ($tape['sizes'] as $size) {
@@ -491,9 +493,8 @@ class CartonController extends Controller
                             }
                         }
                     }
-                }
-            } elseif ($item_name == 'Thread') {
-                foreach ($request->data as $acc_data) {
+                }elseif(in_array($acc_data['item_name'],['Thread','D-core']))
+                {
                     foreach ($acc_data['size_details'] as $color) {
                         foreach ($color['shades'] as $shade) {
                             foreach ($shade['texes'] as $tex) {
@@ -503,7 +504,7 @@ class CartonController extends Controller
                                     'gate_in_details_id' => $acc_data['id'],
                                     'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                                     'import_child_pi_id' => $tex['id'],
-                                    'cm_pi_size_details_id' => $tex['cm_pi_size_details_id'],
+                                    // 'cm_pi_size_details_id' => $tex['cm_pi_size_details_id'],
                                     'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
                                     'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
                                     'type' => 2,
@@ -526,9 +527,7 @@ class CartonController extends Controller
                             }
                         }
                     }
-                }
-            } else {
-                foreach ($request->data as $acc_data) {
+                }else{
                     if (count($acc_data['size_details']) > 0) {
                         foreach ($acc_data['size_details'] as $size) {
                             $poId = '';
@@ -541,7 +540,7 @@ class CartonController extends Controller
                                     'gate_in_details_id' => $acc_data['id'],
                                     'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
                                     'import_child_pi_id' => $size['id'],
-                                    'cm_pi_size_details_id' => $size['cm_pi_size_details_id'],
+                                    // 'cm_pi_size_details_id' => $size['cm_pi_size_details_id'],
                                     'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
                                     'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
                                     'type' => 4,
@@ -568,7 +567,7 @@ class CartonController extends Controller
                             'import_master_id' => $request->import_master['id'],
                             'gate_in_details_id' => $acc_data['id'],
                             'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
-                            'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'],
+                            // 'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'],
                             'import_child_details_id' => $acc_data['import_child_details_id'],
                             'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
                             'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
@@ -586,6 +585,133 @@ class CartonController extends Controller
                     }
                 }
             }
+            // dd($st_acc_data);
+            // if ($item_name == 'Zipper' || $item_name == 'Hidden Zipper') {
+            //     foreach ($request->data as $acc_data) {
+            //         foreach ($acc_data['size_details'] as $color) {
+            //             foreach ($color['tape'] as $tape) {
+            //                 foreach ($tape['sizes'] as $size) {
+            //                     $st_acc_data[] = [
+            //                         'import_master_id' => $request->import_master['id'],
+            //                         'gate_in_details_id' => $acc_data['id'],
+            //                         'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+            //                         'import_child_pi_id' => $size['id'],
+            //                         'cm_pi_zipper_details_id' => $size['cm_pi_zipper_details_id'],
+            //                         'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+            //                         'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+            //                         'type' => 1,
+            //                         'clr_id' => $color['clr_id'],
+            //                         'tape_id' => $tape['tape_id'],
+            //                         'order_id' => $size['order_id'],
+            //                         'po_id' => collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $color['clr_id'])->pluck('po_id')->first() ?? '',
+            //                         'stl_id' => $getOrdStl[$size['order_id']] ?? '',
+            //                         'size_length' => $size['size_length'],
+            //                         'qty' => $size['pi_qty'],
+            //                         'receive_qty' => $size['receive_qty'],
+            //                         'pi_uom_id' => $size['uom'],
+            //                         'depends_on' => $size['depends_on'],
+            //                         'garments_qty' => $size['garment_qty'],
+            //                         'consumption' => $size['consumption'],
+            //                         'created_at' => date('Y-m-d H:i:s'),
+            //                     ];
+            //                 }
+            //             }
+            //         }
+            //     }
+            // } elseif ($item_name == 'Thread') {
+            //     foreach ($request->data as $acc_data) {
+            //         foreach ($acc_data['size_details'] as $color) {
+            //             foreach ($color['shades'] as $shade) {
+            //                 foreach ($shade['texes'] as $tex) {
+
+            //                     $st_acc_data[] = [
+            //                         'import_master_id' => $request->import_master['id'],
+            //                         'gate_in_details_id' => $acc_data['id'],
+            //                         'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+            //                         'import_child_pi_id' => $tex['id'],
+            //                         'cm_pi_size_details_id' => $tex['cm_pi_size_details_id'],
+            //                         'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+            //                         'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+            //                         'type' => 2,
+            //                         'qty' => $tex['pi_qty'],
+            //                         'receive_qty' => $tex['receive_qty'],
+            //                         'clr_id' => $color['clr_id'],
+            //                         'shade_id' => $shade['shade_id'],
+            //                         'brand' => $tex['brand_id'],
+            //                         'tex_id' => $tex['tex_id'],
+            //                         'order_id' => $tex['order_id'],
+            //                         'po_id' => collect($purchaseOrd)->where('order_id', $tex['order_id'])->where('clr_id', $color['clr_id'])->pluck('po_id')->first() ?? '',
+            //                         'stl_id' => $getOrdStl[$tex['order_id']] ?? '',
+            //                         'pi_uom_id' => $tex['uom'],
+            //                         'depends_on' => $tex['depends_on'],
+            //                         'garments_qty' => $tex['garment_qty'],
+            //                         'consumption' => $tex['consumption'],
+            //                         'remarks' => $shade['remarks'],
+            //                         'created_at' => date('Y-m-d H:i:s'),
+            //                     ];
+            //                 }
+            //             }
+            //         }
+            //     }
+            // } else {
+            //     foreach ($request->data as $acc_data) {
+            //         if (count($acc_data['size_details']) > 0) {
+            //             foreach ($acc_data['size_details'] as $size) {
+            //                 $poId = '';
+            //                 if (isset($size['id'])) {
+            //                     if (isset($size['clr_id']) && (int) $size['clr_id'] > 0) {
+            //                         $poId = collect($purchaseOrd)->where('order_id', $size['order_id'])->where('clr_id', $size['clr_id'])->pluck('po_id')->first() ?? '';
+            //                     }
+            //                     $st_acc_data[] = [
+            //                         'import_master_id' => $request->import_master['id'],
+            //                         'gate_in_details_id' => $acc_data['id'],
+            //                         'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+            //                         'import_child_pi_id' => $size['id'],
+            //                         'cm_pi_size_details_id' => $size['cm_pi_size_details_id'],
+            //                         'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+            //                         'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+            //                         'type' => 4,
+            //                         'qty' => $size['pi_qty'],
+            //                         'order_id' => $size['order_id'],
+            //                         'po_id' => $poId,
+            //                         'stl_id' => $getOrdStl[$size['order_id']] ?? '',
+            //                         'size_id' => $size['mr_product_size_id'],
+            //                         'receive_qty' => $size['receive_qty'],
+            //                         'pi_uom_id' => $size['uom'],
+            //                         'depends_on' => $size['depends_on'],
+            //                         'garments_qty' => $size['garment_qty'],
+            //                         'consumption' => $size['consumption'],
+            //                         'created_at' => date('Y-m-d H:i:s'),
+            //                     ];
+            //                 }
+            //             }
+            //         } else {
+            //             $poId = '';
+            //             if (isset($acc_data['clr_id']) && (int) $acc_data['clr_id'] > 0) {
+            //                 $poId = collect($purchaseOrd)->where('order_id', $acc_data['order_id'])->where('clr_id', $acc_data['clr_id'])->pluck('po_id')->first() ?? '';
+            //             }
+            //             $st_acc_data[] = [
+            //                 'import_master_id' => $request->import_master['id'],
+            //                 'gate_in_details_id' => $acc_data['id'],
+            //                 'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
+            //                 'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'],
+            //                 'import_child_details_id' => $acc_data['import_child_details_id'],
+            //                 'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
+            //                 'st_acc_inspection_id' => $acc_data['acc_inspection_id'],
+            //                 'type' => 3,
+            //                 'qty' => $acc_data['pi_qty'],
+            //                 'receive_qty' => $acc_data['receive_qty'],
+            //                 'pi_uom_id' => $acc_data['uom'],
+            //                 'order_id' => $acc_data['order_id'],
+            //                 'po_id' => $poId,
+            //                 'stl_id' => $getOrdStl[$acc_data['order_id']] ?? '',
+            //                 'garments_qty' => $acc_data['garment_qty'],
+            //                 'consumption' => $acc_data['consumption'],
+            //                 'created_at' => date('Y-m-d H:i:s'),
+            //             ];
+            //         }
+            //     }
+            // }
 
             if (count($st_acc_data) > 0) {
                 foreach ($st_acc_data as $value) {
@@ -625,7 +751,7 @@ class CartonController extends Controller
                             'import_child_pi_id' => $value['import_child_pi_id'],
                             'mr_cat_item_id' => $value['mr_cat_item_id'],
                             'st_acc_inspection_id' => $value['st_acc_inspection_id'],
-                            'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
+                            // 'cm_pi_size_details_id' => $value['cm_pi_size_details_id'],
                             'type' => 2,
                         ])->first();
                         if ($st_acc) {
@@ -647,30 +773,27 @@ class CartonController extends Controller
                         }
                     } elseif ($value['type'] == 3) {
 
-                        // $result = StAccessoriesDetail::updateOrCreate([
-                        //     'gate_in_id' => $value['gate_in_id'],
-                        //     'gate_in_details_id' => $value['gate_in_details_id'],
-                        //     'import_child_details_id' => $value['import_child_details_id'],
-                        //     'mr_cat_item_id' => $value['mr_cat_item_id'],
-                        //     'st_acc_inspection_id' => $value['st_acc_inspection_id'],
-                        //     'cm_pi_zipper_details_id' => $value['cm_pi_zipper_details_id'],
-                        //     'type' => 3,
-                        // ], $value);
-                        // if ($result) {
-                        //     $counter++;
-                        // }
+                        $result = StAccessoriesDetails::updateOrCreate([
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'import_child_details_id' => $value['import_child_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 3,
+                        ], $value);
+                        if ($result) {
+                            $counter++;
+                        }
                     } else {
-                        // $result = StAccessoriesDetail::updateOrCreate([
-                        //     'gate_in_id' => $value['gate_in_id'],
-                        //     'gate_in_details_id' => $value['gate_in_details_id'],
-                        //     'import_child_pi_id' => $value['import_child_pi_id'],
-                        //     'mr_cat_item_id' => $value['mr_cat_item_id'],
-                        //     'st_acc_inspection_id' => $value['st_acc_inspection_id'],
-                        //     'type' => 4,
-                        // ], $value);
-                        // if ($result) {
-                        //     $counter++;
-                        // }
+                        $result = StAccessoriesDetails::updateOrCreate([
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'import_child_pi_id' => $value['import_child_pi_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 4,
+                        ], $value);
+                        if ($result) {
+                            $counter++;
+                        }
                     }
                 }
             }

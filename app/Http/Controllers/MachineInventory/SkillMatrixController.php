@@ -63,10 +63,11 @@ class SkillMatrixController extends Controller
                 ->get();
 
  
-   
+    
         $data['machines'] = DB::table('mbm_ie.machine_library')->select('id','machine_short_name')->get();
         $data['operations'] = DB::table('mbm_ie.operation_list')->select('id','operation_name')->get();
         $data['hr_designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->get();
+        $data['designation'] = DB::table('hr_designation')->select('hr_designation_id','hr_designation_name')->whereIn('hr_designation_id', [298,374,398,414])->pluck('hr_designation_name','hr_designation_id');
         $data['hr_section'] = DB::table('hr_section')->select('hr_section_id','hr_section_name')->get();
         $data['hr_subsection'] = DB::table('hr_subsection')->select('hr_subsec_id','hr_subsec_name')->get();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->whereIn('hr_unit_id', auth()->user()->unit_permissions())->get();
@@ -574,7 +575,7 @@ class SkillMatrixController extends Controller
             $data['designation'] = DB::table('hr_designation')
                                 ->select('hr_designation_id','hr_designation_name')
                                 //->where('hr_designation_grade', $point->grade_point)
-                                ->whereIn('hr_designation_id', [299,363,369,423])
+                                ->whereIn('hr_designation_id', [298,374,398,414])
                                 ->get();
                               
            

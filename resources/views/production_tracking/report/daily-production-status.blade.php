@@ -140,7 +140,7 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->hour??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->shortQty??'' }}</td>
-                    <td style="border: 1px solid black; text-align: center;">{{$styleData->targetEfficiency??''}}</td>
+                    <td style="border: 1px solid black; text-align: center;">{{$styleData->targetEfficiency??''}}%</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->average??''}}%</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->countDay == 0 ? 1 : $styleData->countDay??''}}</td>
                     @if($key3==0)

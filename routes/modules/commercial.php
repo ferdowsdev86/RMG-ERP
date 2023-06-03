@@ -39,6 +39,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::get('import/btb_list/amendment_cancel_letter/{btb_id}', 'Commercial\Import\BTB\BTBController@amendment_cancel_letter');
 
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
+        Route::get('lc_list', 'BTBController@lc_list');
         Route::get('file_list/{search_text}', 'BTBController@file_list');
         Route::get('file_information/{file_id}', 'BTBController@file_information');
         Route::post('store', 'BTBController@store');
@@ -187,29 +188,15 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('show/{id}', 'CashIncentiveController@show');
     Route::get('edit/{id}', 'CashIncentiveController@edit');
     Route::post('update', 'CashIncentiveController@update');
-    Route::get('invoice-list/{file_id}/{incentive_type}', 'CashIncentiveController@invoice_list');
+    Route::get('invoice-list/{file_no}/{incentive_type}', 'CashIncentiveController@invoice_list');
     Route::get('percentage-list', 'CashIncentiveController@incentive_percentage_list');
     Route::get('percentage-list-data', 'CashIncentiveController@incentive_percentage_list_data');
-    Route::get('form_kha/{id}', 'CashIncentiveController@form_kha');
-    Route::get('form_gha/{id}', 'CashIncentiveController@form_gha');
-    Route::get('form_gha1/{id}', 'CashIncentiveController@form_gha1');
-    Route::get('form_one_percent_kha/{id}', 'CashIncentiveController@form_one_percent_kha');
+    Route::get('report-data/{id}', 'CashIncentiveController@report_data');
+    Route::get('download-excel', 'CashIncentiveController@download_excel');
+    Route::get('others-report', 'CashIncentiveController@others_report');
+    Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
 });
 
-Route::group(['prefix' => 'commercial/oracle-cash-incentive', 'namespace' => 'Commercial\CashIncentive'], function () {
-    Route::get('entry', 'OracleCashIncentiveController@create');
-    Route::post('store', 'OracleCashIncentiveController@store');
-    Route::get('show/{id}', 'OracleCashIncentiveController@show');
-    Route::get('edit/{id}', 'OracleCashIncentiveController@edit');
-    Route::post('update', 'OracleCashIncentiveController@update');
-    Route::get('invoice-list/{file_id}/{incentive_type}', 'OracleCashIncentiveController@invoice_list');
-    Route::get('percentage-list', 'OracleCashIncentiveController@incentive_percentage_list');
-    Route::get('percentage-list-data', 'OracleCashIncentiveController@incentive_percentage_list_data');
-
-    Route::get('report-data/{id}', 'OracleCashIncentiveController@report_data');
-    Route::get('download-excel', 'OracleCashIncentiveController@download_excel');
-    Route::get('others-report', 'OracleCashIncentiveController@others_report');
-});
 /*-------shipment status--------*/
 
 /*----------- Asset Data Entry Routes -------------------*/

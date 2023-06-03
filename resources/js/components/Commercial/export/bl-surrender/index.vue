@@ -404,7 +404,7 @@
             },
 
             update() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
                 } else if (this.fields.date === "" || this.fields.date === null) {
                     $.notify("Please select date", "error");
@@ -412,7 +412,7 @@
                     $.notify("Please Insert Type", "error");
                 } else if (this.fields.export_forwarder_id === "" || this.fields.export_forwarder_id === null) {
                     $.notify("Please Insert Export Forwarder", "error");
-                }else {
+                } else {
                     this.save_btn_loading = true;
                     try {
                         axios.post("/commercial/export/bl_surrender/update", this.fields).then((response) => {
@@ -436,7 +436,7 @@
             },
 
             save() {
-                if (!this.fields.invoices.length === 0) {
+                if (this.fields.invoices.length === 0) {
                     $.notify("Please Insert Invoice", "error");
                 } else if (this.fields.date === "" || this.fields.date === null) {
                     $.notify("Please select date", "error");

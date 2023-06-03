@@ -1829,7 +1829,7 @@ class ChalanController extends Controller
             $pi_ids = DB::table('mbmcomm.btb_child_pi as a')
                 ->leftJoin('mbmcomm.btb_child as b', 'a.btb_child_id', 'b.id')
                 ->where('b.amend_reason', '!=', 'Cancel')
-                ->where('a.status', 0)
+                ->where('a.status','!=', 1)
                 ->where('a.btb_master_id', $request->btb_id)->pluck('a.cm_pi_master_id')->toArray();
             $pi = DB::table('cm_pi_master as a')
                 ->select('a.pi_no', 'a.id')
@@ -2089,7 +2089,7 @@ class ChalanController extends Controller
                             }
                         }
                     }
-                } elseif (($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper') && ($item->depends_on != '0')) {
+                } elseif (($item->item_name == 'Zipper' || $item->item_name == 'Hidden Zipper' || $item->item_name == 'Drawcord') && ($item->depends_on != '0')){
                     $new_item = new \StdClass();
                     $new_item = clone $item;
                     $size_dtls = isset($zipper_details[$new_item->cm_pi_details_id]) ? $zipper_details[$new_item->cm_pi_details_id] : [];

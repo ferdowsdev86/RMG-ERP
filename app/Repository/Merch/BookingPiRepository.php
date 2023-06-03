@@ -149,7 +149,9 @@ class BookingPiRepository
 
     public function storePiMaster($value)
     {
-
+        if(isset($value['pi_no'])){
+            $value['pi_no'] = trim($value['pi_no']);
+        }
         $id = CmPiMaster::insertGetId($value);
         return $id;
     }

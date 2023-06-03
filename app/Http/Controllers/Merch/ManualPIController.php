@@ -160,7 +160,6 @@ class ManualPIController extends Controller
                     $b->total_booking_qty = 0;//Arman
 
                     unset($b->item_group);
-                    // $b->details = $s;
                     $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor){
                         if($bd->booking_ref_id != null && $bd->greige_booking_status == '1'){
                             $greigeData = DB::table('mr_booking')
@@ -976,6 +975,9 @@ class ManualPIController extends Controller
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
+            if(isset($input->pi_no)){
+                $input->pi_no = trim($input->pi_no);
+            }
             if(CmPiMaster::where('pi_no',$input->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";
@@ -1193,7 +1195,7 @@ class ManualPIController extends Controller
                             }else if($bookingdetail->depends_on == '3'){
                                 foreach ($bookItemdetails->orderPo as $key => $po) {
                                     foreach ($po->poSize as $key => $value) {
-                                        if(!empty($value->unit_consumption) && !empty($value->booking_price) && !empty($value->booking_qty))
+                                        if(!empty($value->booking_consumption) && !empty($value->booking_unit_price) && !empty($value->booking_qty) && $value->booking_qty > 0)
                                         {
                                             $poids[] = $value->po_id;
                                             DB::table('mr_booking_details')
@@ -1213,18 +1215,18 @@ class ManualPIController extends Controller
                                             ->insert([
                                                 'cm_pi_master_id'=>$pi_master_id,
                                                 'cm_pi_details_id'=>$pi_details_id,
-                                                'garment_qty' => $po->qty,
-                                                'po_id' => $po->po_id,
+                                                'garment_qty' => $value->qty,
+                                                'po_id' => $value->po_id,
                                                 'clr_id' => $po->clr_id,
-                                                'size_id' => $po->mr_product_size_id,
-                                                'bk_unit_consumption' => $po->booking_consumption,
-                                                'pi_unit_consumption' => $po->booking_consumption,
-                                                'bk_unit_price' =>  $po->booking_unit_price,
-                                                'pi_price' =>  $po->booking_unit_price,
-                                                'bk_qty' => $po->booking_qty,
-                                                'pi_qty' => $po->booking_qty,
-                                                'bk_value' => number_format($po->booking_unit_price * $po->booking_qty,2,'.',''),
-                                                'pi_value' => number_format($po->booking_unit_price * $po->booking_qty,2,'.',''),
+                                                'size_id' => $value->mr_product_size_id,
+                                                'bk_unit_consumption' => $value->booking_consumption,
+                                                'pi_unit_consumption' => $value->booking_consumption,
+                                                'bk_unit_price' =>  $value->booking_unit_price,
+                                                'pi_price' =>  $value->booking_unit_price,
+                                                'bk_qty' => $value->booking_qty,
+                                                'pi_qty' => $value->booking_qty,
+                                                'bk_value' => number_format($value->booking_unit_price * $value->booking_qty,2,'.',''),
+                                                'pi_value' => number_format($value->booking_unit_price * $value->booking_qty,2,'.',''),
                                                 'created_at' => date('Y-m-d H:i:s'),
                                             ]);
                                         }
@@ -1234,6 +1236,7 @@ class ManualPIController extends Controller
                             }
                         }
                     }
+
                     if(isset($bookItemdetails->orderPo)){
                         $po_ids = collect($bookItemdetails->orderPo)->pluck('po_id')->all();
                         DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
@@ -1256,7 +1259,6 @@ class ManualPIController extends Controller
                 $poids = array_filter(array_unique($poids));
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
             }
-
             $result['type'] = 'success';
             $result['url'] = url('merch/proforma_invoice');
             $result['message'] = "Booking create successfully!";

@@ -61,7 +61,7 @@
                                         </td>
                                       </tr>
                                       <tr>
-                                          <td style="text-transform:uppercase;">(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ {{ item.sales_contract_text }} 4% NEW MARKET ({{ item.sc_code }})</td>
+                                          <td style="text-transform:uppercase;">(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ {{ item.sales_contract_text }} ({{ item.sc_code }})</td>
                                       </tr>
                                       <tr><td style="height:20px;"></td></tr>
                                       <tr>
@@ -185,14 +185,14 @@
                                   <tbody>
                                       <tr  v-for="(invoice,i) in item.invoices" :key="i">
                                           <td style="text-align:center;border-right:0;vertical-align: top !important;">{{ i+1 }}</td>
-                                          <td style="text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.gdes }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.qty_pcs }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.dest }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.value).toFixed(2) }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.vsl_sail }}</td>
-                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.expno }}</td>
-                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.ram).toFixed(2) }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;vertical-align: top !important;">{{ invoice.rdt }}</td>
+                                          <td style="text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.goods_description }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.invoice_qty }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.country }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.vslsail }}</td>
+                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.export_number }}</td>
+                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;vertical-align: top !important;">{{ invoice.rcvdt }}</td>
                                       </tr>
                                       <tr>
                                           <td colspan="2" style="text-align:right;border:0;">Total</td>
@@ -232,10 +232,10 @@
                                   <tbody>
                                       <tr  v-for="(invoice,i) in item.invoices" :key="i">
                                           <td style="text-align:center;border-right:">{{ i+1 }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:">{{ parseFloat(invoice.ram).toFixed(2) }}</td>
-                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.actual_fread_amo > 0 ? parseFloat(invoice.actual_fread_amo).toFixed(2) : 0 }}</td>
-                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.insurance_charge > 0 ? parseFloat(invoice.insurance_charge).toFixed(2) : 0 }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:">${{ parseFloat(invoice.net_fob).toFixed(2) }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:">{{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
+                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.fread_amount > 0 ? parseFloat(invoice.fread_amount).toFixed(2) : 0 }}</td>
+                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.insurance_amount > 0 ? parseFloat(invoice.insurance_amount).toFixed(2) : 0 }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:">${{ parseFloat(invoice.net_fob_value).toFixed(2) }}</td>
                                           <td style="text-align:right;text-transform:uppercase;border-left:0;">{{ invoice.incentive_value }}</td>
                                       </tr>
                                       <tr>

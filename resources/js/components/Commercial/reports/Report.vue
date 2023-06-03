@@ -1777,6 +1777,9 @@
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BL SURRENDER DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL NO</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>SHIPPING BILL DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK SUB. DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>PAYMENT DUE DATE</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>STATEMENT DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK BILL NO</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BILL AMOUNT ($)</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>REALISED AMOUNT ($)</b></td>
@@ -1798,6 +1801,9 @@
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.bl_surrender_date }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.ship_bill_no }}</td>
                                                         <td style="text-align:center;white-space: nowrap;">{{ invoice.ship_bill_date }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ invoice.bank_sub_date }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ invoice.payment_due_date }}</td>
+                                                        <td style="white-space: nowrap;text-align:center;">{{ invoice.statement_date }}</td>
                                                         <td style="white-space: nowrap;">{{ invoice.bank_bill_no }}</td>
                                                         <td style="text-align:right;white-space: nowrap;">{{ invoice.value }}</td>
                                                         <td style="text-align:right;white-space: nowrap;">{{ invoice.ram }}</td>
@@ -3891,7 +3897,7 @@ export default {
             resultData: [],
             getData: [],
             numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob','discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','insurance_charge','fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate'],
-            center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date','exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date','assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date','courier_date','doc_sub_to_buyer','payment_sub_date','bl_surrender_date','bank_sub_date','rdt'],
+            center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date','exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date','assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date','courier_date','doc_sub_to_buyer','payment_sub_date','bl_surrender_date','bank_sub_date','rdt','payment_due_date'],
             sort: {
                 field: "",
                 format: "text",

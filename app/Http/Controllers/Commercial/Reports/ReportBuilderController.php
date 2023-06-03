@@ -1959,6 +1959,9 @@ class ReportBuilderController extends Controller
                 DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
                 DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
                 DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date"),
+                DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
+                DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as payment_due_date"),
+                DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as statement_date"),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as carton_qty"),
             )
             ->when(isset($input['file_id']) && !empty($input['file_id']),function($q) use ($input){
@@ -2051,6 +2054,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.payment_inv_sd_date,'%d-%b-%y') as payment_sub_date"),
             DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date"),
             DB::raw("DATE_FORMAT(e.assessment_date,'%d-%b-%y') as assessment_date"),
+            DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as payment_due_date"),
             DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as statement_date")
             )
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){

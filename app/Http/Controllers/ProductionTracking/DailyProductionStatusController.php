@@ -199,7 +199,8 @@ class DailyProductionStatusController extends Controller
                $p->shortQty = $p->out_qty-$target->plan_target;
                //$p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
               // $p->average = $target->number_worker!=0? number_format((float)((((float)$p->out_qty* (float)$p->stl_smv)/((int)$target->number_worker*60))*100), 2, '.', ''):0;
-              $p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+               
+              $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$target->line_Style_smv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
             //   $wantedEfficiency = $target->line_Style_smv > 0?$target->line_Style_smv/100:0.8;
             //   $p->targetEfficiency = $p->stl_smv!=0 ?number_format((float)((((int)$target->number_worker*(float)$target->hour*60)/(float)$p->stl_smv)*$wantedEfficiency), 2, '.', ''):0;
           
@@ -213,9 +214,8 @@ class DailyProductionStatusController extends Controller
                 return $p;
             });
 
-            
-
-            $prodData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+         
+            $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
@@ -230,8 +230,9 @@ class DailyProductionStatusController extends Controller
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
-                });
-            });
+                })->values();
+
+            })->values();
           
             $data['value'] = $prodData;
             $data['type'] = 'success';
@@ -427,7 +428,9 @@ class DailyProductionStatusController extends Controller
 
             // dd($detailsProData, $getTarget);
 
-            $dailyProductionStatusData = collect($getTarget)->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
+         
+
+            $dailyProductionStatusData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
                 
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
@@ -442,8 +445,9 @@ class DailyProductionStatusController extends Controller
                     $l->total_in_qty = collect($l->value)->sum('totalInQty')??0;
                     $l->total_out_qty = collect($l->value)->sum('totalOutQty')??0;
                     return $l;
-                });
-            });
+                })->values();
+
+            })->values();
             
          $data['type'] = 'success';
         

@@ -981,7 +981,7 @@ class StyleController extends Controller
 
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
-                        if($user->employee->as_unit_id==$request->ie_unit){
+                        if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
                             $user->notify(
                                 (new NotifyWithEmail($data))->delay(
                                     now()->addSeconds(2)
@@ -2295,7 +2295,7 @@ class StyleController extends Controller
 
             if (!$users->isEmpty()) {
                 foreach ($users as $user) {
-                    if($user->employee->as_unit_id==$request->ie_unit){
+                    if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
                         $user->notify(
                             (new NotifyWithEmail($notift_data))->delay(
                                 now()->addSeconds(2)
@@ -4516,7 +4516,7 @@ class StyleController extends Controller
 
                 if (!$users->isEmpty()) {
                     foreach ($users as $user) {
-                        if($user->employee->as_unit_id==$request->ie_unit){
+                        if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
                             $user->notify(
                                 (new NotifyWithEmail($notift_data))->delay(
                                     now()->addSeconds(2)

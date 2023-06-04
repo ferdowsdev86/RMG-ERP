@@ -335,6 +335,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');
+        Route::get('buyer-address/{buyer_id}/{country_id}', 'ExportEntry\ExportEntryController@buyer_address');
         Route::get('po_list/{type}/{search_text}', 'ExportEntry\ExportEntryController@po_list');
         Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
         Route::get('file_information/{type}/{file_id}', 'ExportEntry\ExportEntryController@file_information');

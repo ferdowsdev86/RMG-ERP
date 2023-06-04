@@ -52,8 +52,13 @@ class PackingController extends Controller
             $color_by_id = material_color_by_id();
             $data['colors'] = $color_by_id;
             $uom_by_id = uom_by_id();
+
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($color_by_id, $import_pi_article, $import_master, $uom_by_id) {
-                $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)->where('clr_id', $q->clr_id)->where('cm_pi_master_id', $q->cm_pi_master_id)->where('mr_cat_item_id', $q->mr_cat_item_id)->where('art_name', '!=', null);
+                $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)
+                ->where('clr_id', $q->clr_id)
+                ->where('cm_pi_master_id', $q->cm_pi_master_id)
+                ->where('mr_cat_item_id', $q->mr_cat_item_id);
+                // ->where('art_name', '!=', null);
                 $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
 
 

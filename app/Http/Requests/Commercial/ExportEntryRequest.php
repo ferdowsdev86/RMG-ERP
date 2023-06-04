@@ -29,6 +29,7 @@ class ExportEntryRequest extends CustomFormRequest
             "notify_party_id" => 'required',
             "mr_port_id" => 'required',
             "port_of_loading" => 'required',
+            "buyer_address_id" => 'required',
         ];
         $this->messages = [
             "file_id.required" => "This is required",

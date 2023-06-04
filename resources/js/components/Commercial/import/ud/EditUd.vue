@@ -252,10 +252,7 @@
                                                                                         <td class="text-center">{{item.imp_qty}}</td>
                                                                                         <td class="text-right">{{item.imp_value}}</td>
                                                                                         <td class="text-center">
-                                                                                            <button type="button"  data-toggle="tooltip"
-                                                                                        data-placement="top"
-                                                                                        title="Remove"
-                                                                                        data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k)">
+                                                                                            <button type="button" class="btn btn-xs btn-danger" @click="removeAmendPi(amend,l,k)">
                                                                                         <i class="ace-icon fa fa-trash"> </i>
                                                                                         </button>
                                                                                         </td>

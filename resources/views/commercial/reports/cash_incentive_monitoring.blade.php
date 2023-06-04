@@ -14,14 +14,14 @@
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BUYER</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BANK</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>CODE</b></td>
-        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE</b></td>
-        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RIM VALUE</b></td>
-        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>NET FOB VALUE</b></td>
+        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INVOICE VALUE ($)</b></td>
+        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>RIM VALUE ($)</b></td>
+        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>NET FOB VALUE ($)</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE (%)</b></td>
-        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE AMOUNT</b></td>
+        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>INCENTIVE AMOUNT ($)</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>BANK SUB. DATE</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>WORK IN PROCESS</b></td>
-        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>CERTIFICATE AMOUNT</b></td>
+        <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>CERTIFICATE AMOUNT (BDT)</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>FUND CREDIT DATE</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>AUDIT FIRM</b></td>
         <td class="bg-primary" style="text-align:center;white-space: nowrap;border:1px solid black;"><b>JOB STATUS</b></td>
@@ -35,11 +35,11 @@
                 <td rowspan="{{$file->rowspan}}" style="vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;">{{ $file->buyer }}</td>
                 <td rowspan="{{$file->rowspan}}" style="vertical-align: top !important;text-align:center;white-space: nowrap;border:1px solid black;">{{ $file->bank }}</td>
                 <td style="white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->code }}</td>
-                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_invoice_value }}</td>
-                <td style="white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_rim_value }}</td>
-                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_net_fob_value }}</td>
+                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_invoice_value }}</td>
+                <td style="white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_rim_value }}</td>
+                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_net_fob_value }}</td>
                 <td style="white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->incentive_type }}</td>
-                <td style="white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_incentive_value }}</td>
+                <td style="white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_incentive_value }}</td>
                 <td style="white-space: nowrap;text-align: center;border:1px solid black;">{{ $incentive->bs_dt }}</td>
                 <td rowspan="{{$file->rowspan}}" style="vertical-align: top !important;border:1px solid black;" >
                     <ul style="list-style:none;margin:0;display:flex;flex-direction:column;">
@@ -47,7 +47,7 @@
                         <li style="text-align:center;"><span style="float:left;">4%:</span>{{ $file->incentive_four_under_process }}</li>
                     </ul>
                 </td>
-                <td style="text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;border:1px solid black;">BDT {{ $incentive->rcv_amount_bdt }}</td>
+                <td style="text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;border:1px solid black;">{{ $incentive->rcv_amount_bdt }}</td>
                 <td style="text-align:center;white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->fc_dt }}</td>
                 <td style="white-space: nowrap;border:1px solid black;">{{ $incentive->afn }}</td>
                 <td style="text-align:center;white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->status }}</td>
@@ -56,13 +56,13 @@
             @else
             <tr>
                 <td style="white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->code }}</td>
-                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_invoice_value }}</td>
-                <td style="white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_rim_value }}</td>
-                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_net_fob_value }}</td>
+                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_invoice_value }}</td>
+                <td style="white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_rim_value }}</td>
+                <td style="text-align:center;white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_net_fob_value }}</td>
                 <td style="white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->incentive_type }}</td>
-                <td style="white-space: nowrap;text-align: right;border:1px solid black;">${{ $incentive->total_incentive_value }}</td>
+                <td style="white-space: nowrap;text-align: right;border:1px solid black;">{{ $incentive->total_incentive_value }}</td>
                 <td style="white-space: nowrap;text-align: center;border:1px solid black;">{{ $incentive->bs_dt }}</td>
-                <td style="text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;border:1px solid black;">BDT {{ $incentive->rcv_amount_bdt }}</td>
+                <td style="text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;border:1px solid black;">{{ $incentive->rcv_amount_bdt }}</td>
                 <td style="text-align:center;white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->fc_dt }}</td>
                 <td style="white-space: nowrap;border:1px solid black;">{{ $incentive->afn }}</td>
                 <td style="text-align:center;white-space: nowrap;text-align:center;border:1px solid black;">{{ $incentive->status }}</td>
@@ -73,13 +73,13 @@
     @endforeach
     <tr>
         <td colspan="4" style="text-align:center;border:1px solid black;"><b>TOTAL</b></td>
-        <td style="text-align: right;border:1px solid black;"><b>${{ $data['total_invoice_value'] }}</b></td>
-        <td style="text-align: right;border:1px solid black;"><b>${{ $data['total_rim_value'] }}</b></td>
-        <td style="text-align: right;border:1px solid black;"><b>${{ $data['total_net_fob_value'] }}</b></td>
+        <td style="text-align: right;border:1px solid black;"><b>{{ $data['total_invoice_value'] }}</b></td>
+        <td style="text-align: right;border:1px solid black;"><b>{{ $data['total_rim_value'] }}</b></td>
+        <td style="text-align: right;border:1px solid black;"><b>{{ $data['total_net_fob_value'] }}</b></td>
         <td style="border:1px solid black;"></td>
-        <td style="text-align: right;border:1px solid black;"><b>${{ $data['total_incentive_value'] }}</b></td>
+        <td style="text-align: right;border:1px solid black;"><b>{{ $data['total_incentive_value'] }}</b></td>
         <td style="border:1px solid black;" colspan="2"></td>
-        <td style="text-align: right;border:1px solid black;"><b>BDT {{ $data['total_rcv_amount_bdt'] }}</b></td>
+        <td style="text-align: right;border:1px solid black;"><b>{{ $data['total_rcv_amount_bdt'] }}</b></td>
         <td style="border:1px solid black;" colspan="4"></td>
     </tr>
 </table>

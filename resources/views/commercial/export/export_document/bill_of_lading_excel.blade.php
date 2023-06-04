@@ -329,7 +329,7 @@
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">
-                {{$po->po_no}}
+                {{$po->sl_no ? $po->po_no.'-'.$po->sl_no : $po->po_no}}
             </td>
             <td colspan="1" rowspan="1"
                 style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;">

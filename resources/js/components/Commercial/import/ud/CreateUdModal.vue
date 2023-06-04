@@ -130,18 +130,22 @@
                                                         <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
                                                             <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
                                                             <td class="text-center">{{ uom.item_name }}</td>
-                                                            <td class="text-center">{{ uom.garments_qty }}</td>
+                                                            <!-- <td class="text-center">{{ uom.garments_qty }}</td>
                                                             <td class="text-center">{{ uom.consumption }}</td>
                                                             <td class="text-center">{{ uom.imp_qty }}</td>
-                                                            <td class="text-right">{{ uom.imp_value }}</td>
+                                                            <td class="text-right">{{ uom.imp_value }}</td> -->
+                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.garments_qty }}</td>
+                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
+                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
+                                                            <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
                                                         </tr>
-                                                        <tr :key="i+'_'+item.item_name">
+                                                        <!-- <tr :key="i+'_'+item.item_name">
                                                             <td colspan="2" class="font-weight-bold">Total</td>
                                                             <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
                                                             <td class="text-center font-weight-bold">{{ item.consumption }}</td>
                                                             <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
                                                             <td class="text-right font-weight-bold">{{ item.imp_value }}</td>
-                                                        </tr>
+                                                        </tr> -->
                                                     </template>
 
                                                 </template>
@@ -199,7 +203,7 @@
                     <div class="row">
                         <div class="col-md-6"><h6>Pi Info</h6></div>
                         <div class="col-md-6 text-right">
-                            <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button>
+                            <!-- <button type="button" class="btn btn-sm btn-success"  v-if="Object.values(piData).length > 0" @click="pi_select_dialog = true"><i class="fa fa-th-list"></i></button> -->
                         </div>
                     </div>
                 </div>
@@ -221,6 +225,7 @@
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI Qty</th>
                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Value</th>
+                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
                                     </thead>
                                     <tbody>
                                         <template v-if="Object.values(fields.pi_items).length > 0">
@@ -237,10 +242,18 @@
                                                 <td class="text-center">{{item.consumption}}</td>
                                                 <td class="text-center">{{item.imp_qty}}</td>
                                                 <td class="text-right">{{item.imp_value}}</td>
+                                                <td class="text-center">
+                                                    <button type="button"  data-toggle="tooltip"
+                                                data-placement="top"
+                                                title="Remove"
+                                                data-original-title="Remove" class="btn btn-xs btn-danger" @click="removeAmendPi(k)">
+                                                <i class="ace-icon fa fa-trash"> </i>
+                                                </button>
+                                                </td>
                                             </tr>
                                         </template>
                                         <template v-else>
-                                            <tr><td colspan="12" class="text-center text-danger">No Data Found</td></tr>
+                                            <tr><td colspan="13" class="text-center text-danger">No Data Found</td></tr>
                                         </template>
                                     </tbody>
                             </table>
@@ -453,10 +466,10 @@
                                         <td></td>
                                     </tr>
                                     <template v-if="Object.values(piList).length > 0">
-                                        <tr v-for="(item, k) in piList" :key="k">
+                                        <tr v-for="(item, k) in piList" :key="k" :style="item.disabled ? 'background:#ffaba9;' : ''">
                                             <td class="text-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                    <input type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
+                                                    <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem()" />
                                                     <label class="custom-control-label" :for="'item-check-' + (k+1)"></label>
                                                 </div>
                                             </td>
@@ -716,20 +729,6 @@ export default {
   computed: {
     piList() {
             let resultArray = this.piData;
-            // if (this.searchValue != "" && this.searchValue) {
-            //     resultArray = resultArray.filter((item) => {
-            //         return (
-            //             item.pi_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.bl_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.lc_number?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.amend_no?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.order_code?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.item_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.category?.toLowerCase().includes(this.searchValue.toLowerCase().trim()) ||
-            //             item.uom_name?.toLowerCase().includes(this.searchValue.toLowerCase().trim())
-            //         );
-            //     });
-            // }
             resultArray = resultArray.filter((item) => {
                 return Object.keys(this.search_conditions).every(key => {
                     return item[key].toLowerCase().includes(this.search_conditions[key].toLowerCase().trim());
@@ -764,6 +763,11 @@ export default {
       this.qtyAndConsumptionAvgCalculation();
       this.uniqueItemsOnChange();
     },
+    removeAmendPi(k)
+    {
+        this.fields.pi_items.splice(k, 1);
+        this.summary();
+    },
     selectItem() {
         let total_checked = 0;
         let pi_data = [];
@@ -777,9 +781,12 @@ export default {
         });
         if (total_checked > 0) {
             this.pi_search_loading = true;
-            this.fields.pi_items = [];
+            // this.fields.pi_items = [];
             this.fields.summary = [];
-            this.fields.pi_items = pi_data;
+            Object.values(pi_data).forEach((item) => {
+                this.fields.pi_items.push(item);
+            });
+            // this.fields.pi_items = pi_data;
             this.summary();
         }else{
             $.notify('Please checked at least one data','error');
@@ -900,7 +907,7 @@ export default {
           .then((response) => {
             this.pi_search_loading = false;
             this.piData = Object.values(response.data.pi_data);
-            // this.checkPIAll();
+            this.checkPrevPIAll();
             this.pi_dialog = false;
             this.foc_dialog = false;
             this.pi_select_dialog = true;
@@ -913,6 +920,47 @@ export default {
           });
 
       }
+    },
+    checkPrevPIAll() {
+        this.pi_all_check = false;
+        let count = 0;
+        if (this.piList.length > 0) {
+
+            if(this.fields.pi_items.length > 0)
+            {
+                Object.values(this.fields.pi_items).forEach((amend_item) => {
+                    Object.values(this.piList).forEach((item) => {
+                        if((parseInt(amend_item.amend_no) === parseInt(item.amend_no)) && (parseInt(amend_item.btb_master_id) === parseInt(item.btb_master_id)) && (parseInt(amend_item.cm_pi_master_id) === parseInt(item.cm_pi_master_id))
+                        && (parseInt(amend_item.cm_pi_details_id) === parseInt(item.cm_pi_details_id)))
+                        {
+                            item.disabled = true;
+                        }
+                    });
+                });
+            }
+
+            Object.values(this.piList).forEach((item) => {
+                if(item.disabled)
+                {
+                    item.checked = false;
+                    count++;
+                }else{
+                    item.checked = false;
+                    item.disabled = false;
+                }
+            });
+                
+            if(this.piList.length === count)
+            {
+                this.pi_all_check = true;
+            }
+        } else {
+            Object.values(this.piList).forEach((item) => {
+                item.checked = false;
+            });
+        }
+        
+        // this.calculateTotalQty();
     },
     slectFileNo() {
         this.fields.lc= [];
@@ -1036,11 +1084,17 @@ export default {
       this.pi_all_check = !this.pi_all_check;
       if (this.piList.length > 0 && this.pi_all_check === true) {
         Object.values(this.piList).forEach((item) => {
-          item.checked = true;
+            if(!item.disabled)
+            {
+                item.checked = true;
+            }
         });
       } else {
         Object.values(this.piList).forEach((item) => {
-          item.checked = false;
+            if(!item.disabled)
+            {
+                item.checked = false;
+            }
         });
       }
       this.calculateTotalQty();

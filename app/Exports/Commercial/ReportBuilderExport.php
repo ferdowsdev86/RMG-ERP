@@ -9,10 +9,18 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
-class ReportBuilderExport implements FromView, WithHeadingRow, WithEvents
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
+class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder, WithColumnFormatting
 {
     use Exportable;
-
+    public $data = [];
+    protected $page_type;
     public function __construct($data, $page_type)
     {
         $this->data = $data;
@@ -51,6 +59,32 @@ class ReportBuilderExport implements FromView, WithHeadingRow, WithEvents
     public function headingRow(): int
     {
         return 3;
+    }
+
+
+    public function bindValue(Cell $cell, $value)
+    {
+        if (is_numeric($value)) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+            return true;
+        }
+        return parent::bindValue($cell, $value);
+    }
+
+    public function columnFormats(): array
+    {
+        if($this->data['input']['report_type'] == 'cash_incentive_monitoring'){
+            return [
+                        'E' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'F' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                        'G' => NumberFormat::FORMAT_CURRENCY_USD_SIMPLE,
+                    ];
+        }else{
+            return [
+                // 'F' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            ];
+        }
+        
     }
 
     public function registerEvents(): array

@@ -411,7 +411,7 @@
                                             <div class="row">
                                                 <div class="col-sm-6">
                                                     <div class="form-group has-float-label mb-0">
-                                                        <input type="text" id="sewing_smv" name="operation_smv[]"
+                                                        <input type="text" id="sewing_smv" name="operation_smv[]" readonly
                                                             placeholder="Enter Value"
                                                             class=" form-control smv-calculate" autocomplete="off"
                                                             required="number" required-allowing="float" />
@@ -427,6 +427,19 @@
                                                             required-allowing="float" readonly />
                                                         <label for="total_smv">Total SMV </label>
                                                     </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 pl-0 mt-2">
+                                                <div class="form-group has-float-label select-search-group has-required">
+                                                    <select name="ie_unit" id="ie_unit" class="form-control capitalize select-search select2-hidden-accessible"
+                                                        data-select2-id="ie_unit" tabindex="-1" aria-hidden="true" required>
+                                                        <option value="">Select Please </option>
+                                                        @foreach ($unit as $u)
+                                                        <option value="{{ $u['hr_unit_id'] }}" {{ $user->as_unit_id==$u['hr_unit_id']?'selected':'' }}>{{
+                                                            $u['hr_unit_short_name'] }} </option>
+                                                        @endforeach
+                                                    </select>
+                                                    <label for="ie_unit">IE Unit</label>
                                                 </div>
                                             </div>
                                             <hr>
@@ -1294,10 +1307,10 @@
                         data +=
                         '<div class="col text-center pr-2 pl-0"><div class="form-group has-float-label"><input type="text" id="opsmv_' +
                         $(this).val() +
-                        '" name="operation_smv[]" placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
+                        '" name="operation_smv[]" readonly placeholder="SMV" class=" form-control smv-calculate" autocomplete="off"  />';
                         data += '<label for="opsmv_' + $(this).val() + '"> ' + $(this).data(
                             'name') + ' </label>';
-                        data += '<input type="hidden" name="smv_opr_id[]" value="' + $(this).val() +
+                        data += '<input type="hidden" readonly name="smv_opr_id[]" value="' + $(this).val() +
                             '">';
                         data += '</div></div>';
                     }

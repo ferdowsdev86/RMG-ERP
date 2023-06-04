@@ -29,10 +29,10 @@
                                     </div>
                                     <table class="table table-bordered table-sm">
                                         <thead>
-                                            <th class="font-weight-bold text-center">Unit</th>
-                                            <th class="font-weight-bold text-center">Buyer</th>
-                                            <th class="font-weight-bold text-center">Sales Contract NO.</th>
-                                            <th class="font-weight-bold text-center">Value</th>
+                                            <th class="bg-primary font-weight-bold text-center">Unit</th>
+                                            <th class="bg-primary font-weight-bold text-center">Buyer</th>
+                                            <th class="bg-primary font-weight-bold text-center">Sales Contract NO.</th>
+                                            <th class="bg-primary font-weight-bold text-center">Value</th>
                                         </thead>
                                         <tbody>
                                             <template  v-if="Object.values(fields.sales_contracts).length > 0">
@@ -64,8 +64,8 @@
                                     </div>
                                     <table class="table table-bordered table-sm mt-2">
                                         <thead>
-                                            <th class="font-weight-bold text-center">ILC NO.</th>
-                                            <th class="font-weight-bold text-center">Value</th>
+                                            <th class="bg-primary font-weight-bold text-center">ILC NO.</th>
+                                            <th class="bg-primary font-weight-bold text-center">Value</th>
                                         </thead>
                                         <tbody>
                                             <template  v-if="Object.values(item.btb_lcs).length > 0">
@@ -88,102 +88,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Start :: UD Total Summary -->
-                        <div class="panel-body p-0">
-                            <div class="row">
-                                <div class="col form-horizontal">
-                                    <ul class="nav nav-pills mb-2 mt-2 d-flex" id="pills-tab" role="tablist">
-                                        <li class="nav-item">
-                                            <a data-toggle="tab" class="amend-active-tav nav-link active" role="tab" aria-controls="home" aria-selected="true" href="#tab_fabric">Fabric Summary</a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a data-toggle="tab" class="amend-active-tav nav-link" role="tab" aria-controls="home" aria-selected="true" href="#tab_accessories">Accessories Summary</a>
-                                        </li>
-                                    </ul>
-                                    <hr />
-                                    <div class="tabbable">
-                                        <div class="tab-content no-border">
-                                            <div id="tab_fabric" class="tab-pane in active">
-                                                <div class="col-md-12">
-                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
-                                                        <thead>
-
-                                                            <th class="text-center">UOM</th>
-                                                            <th class="text-center">Item</th>
-                                                            <th class="text-center">Garment Qty</th>
-                                                            <th class="text-center">Consumption</th>
-                                                            <th class="text-center">Fabric Qty</th>
-                                                            <th class="text-center">Total Value</th>
-                                                        </thead>
-                                                        <tbody>
-                                                            <template v-if="fields.summary['Fabric']">
-                                                                <template v-for="(item,i) in fields.summary['Fabric'].cat_items">
-                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                        <td v-if="j===0" :rowspan="item.rowspan">{{ item.uom_name }}</td>
-                                                                        <td class="text-center">{{ uom.item_name }}</td>
-                                                                        <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                        <td class="text-center">{{ uom.consumption }}</td>
-                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                        <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
-                                                                    </tr>
-                                                                    <tr :key="i+'_'+item.item_name">
-                                                                        <td colspan="2" class="font-weight-bold">Total</td>
-                                                                        <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
-                                                                        <td class="text-center font-weight-bold">{{ item.consumption }}</td>
-                                                                        <td class="text-center font-weight-bold">{{ item.imp_qty }}</td>
-                                                                        <td class="text-right font-weight-bold">{{ parseFloat(item.imp_value).toFixed(2) }}</td>
-                                                                    </tr>
-                                                                </template>
-
-                                                            </template>
-
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-
-                                            </div>
-                                            <div id="tab_accessories" class="tab-pane">
-                                                <div class="col-md-12">
-                                                    <table class="table table-bordered c-table table-sm" cellpadding="0" cellspacing="0" border="0">
-                                                        <thead>
-                                                            <th class="text-center">Item</th>
-                                                            <th class="text-center">UOM</th>
-                                                            <th class="text-center">Garment Qty</th>
-                                                            <th class="text-center">Total Qty</th>
-                                                            <th class="text-center">Total Value</th>
-                                                        </thead>
-                                                        <tbody>
-                                                            <template v-if="fields.summary['Accessories']">
-                                                                <template v-for="(item,i) in fields.summary['Accessories'].cat_items">
-                                                                    <tr v-for="(uom,j) in item.item_uoms" :key="i+'_'+j">
-                                                                        <td v-if="j === 0" :rowspan="item.rowspan">{{ item.item_name }}</td>
-                                                                        <td class="text-center">{{ uom.uom_name }}</td>
-                                                                        <td class="text-center">{{ uom.garments_qty }}</td>
-                                                                        <td class="text-center">{{ uom.imp_qty }}</td>
-                                                                        <td class="text-right">{{ parseFloat(uom.imp_value).toFixed(2) }}</td>
-                                                                    </tr>
-                                                                    <!-- <tr :key="i+'_'+'2'">
-                                                                        <td colspan="2" class="font-weight-bold">Total</td>
-                                                                        <td class="font-weight-bold text-center">{{ item.garments_qty }}</td>
-                                                                        <td class="font-weight-bold text-center">{{ item.imp_qty }}</td>
-                                                                        <td class="font-weight-bold text-right">{{ item.imp_value }}</td>
-                                                                    </tr>
-                                                                    <tr :key="i+'_'+'3'"><td colspan="5" style="height:20px;"></td></tr> -->
-                                                                </template>
-
-                                                            </template>
-
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- End :: UD Total SUmmary -->
 
                         <!-- Start :: UD Amend -->
                         <div class="row">

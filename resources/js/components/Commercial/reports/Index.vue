@@ -563,7 +563,8 @@
                                     fields.report_type !== 'btb_certificate' &&
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
-                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history' && fields.report_type !== 'file_wise_import_monitoring'
+                                && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
+                                 && fields.report_type !== 'file_wise_import_monitoring' && fields.report_type !== 'cash_incentive_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -1817,21 +1818,22 @@ export default {
                         { sl: 50, name: "bl_surrender_date" },
                         { sl: 51, name: "bank_sub_date" },
                         { sl: 52, name: "bank_bill_no" },
-                        { sl: 53, name: "statement_date" },
-                        { sl: 54, name: "freight_charge_bdt" },
-                        { sl: 55, name: "freight_exc_rate" },
-                        { sl: 56, name: "freight_charge_usd" },
-                        { sl: 57, name: "insurance_no" },
-                        { sl: 58, name: "insurance_charge_bdt" },
-                        { sl: 59, name: "insurance_exc_rate" },
-                        { sl: 60, name: "insurance_charge_usd" },
-                        { sl: 61, name: "ram" },
-                        { sl: 62, name: "fc_amount" },
-                        { sl: 63, name: "cd_amount" },
-                        { sl: 64, name: "fcy_amount" },
-                        { sl: 65, name: "fcc_charge" },
-                        { sl: 66, name: "ex_rate" },
-                        { sl: 67, name: "rdt" },
+                        { sl: 53, name: "payment_due_date" },
+                        { sl: 54, name: "statement_date" },
+                        { sl: 55, name: "freight_charge_bdt" },
+                        { sl: 56, name: "freight_exc_rate" },
+                        { sl: 57, name: "freight_charge_usd" },
+                        { sl: 58, name: "insurance_no" },
+                        { sl: 59, name: "insurance_charge_bdt" },
+                        { sl: 60, name: "insurance_exc_rate" },
+                        { sl: 61, name: "insurance_charge_usd" },
+                        { sl: 62, name: "ram" },
+                        { sl: 63, name: "fc_amount" },
+                        { sl: 64, name: "cd_amount" },
+                        { sl: 65, name: "fcy_amount" },
+                        { sl: 66, name: "fcc_charge" },
+                        { sl: 67, name: "ex_rate" },
+                        { sl: 68, name: "rdt" },
                     ];
                 this.fields.columns = this.availableColumn;
             }

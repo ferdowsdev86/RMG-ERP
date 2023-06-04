@@ -101,8 +101,12 @@ class ExportEntryController extends Controller
         DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
         DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date"),
         'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
         DB::raw("COALESCE(b.short_code,leanb.short_code) as lean_bank"),
-        DB::raw("COALESCE(bb.short_code,buyerb.short_code) as buyer_bank"),'byr.b_id','byr.b_shortname as buyer','c.cnt_name as country','e.total_invoice_qty','e.total_invoice_value',
+        DB::raw("COALESCE(bb.short_code,buyerb.short_code) as buyer_bank"),
+        'byr.b_id','byr.b_name','c.cnt_name','byr.b_shortname as buyer','c.cnt_name as country',
+        'e.total_invoice_qty','e.total_invoice_value',
         DB::raw("(CASE WHEN (e.invoice_date IS NOT NULL AND e.ex_factory_date IS NULL) THEN 'DM' WHEN (e.ex_factory_date IS NOT NULL AND e.vessel_sail IS NULL) THEN 'XF' 
         WHEN (e.vessel_sail IS NOT NULL AND e.payment_inv_sd_date IS NULL) THEN 'XBD' WHEN (e.payment_inv_sd_date IS NOT NULL AND e.dad_status = 2) THEN 'SFP' ELSE NULL END)
          as invoice_stage"),'e.status')
@@ -2113,7 +2117,6 @@ class ExportEntryController extends Controller
              'byr.b_name as buyer_name','lb.bank_name', 'bb.bank_name as buyer_bank_name','cp.id as elc_id','cp.elc_no', 'cp.elc_date')
             ->first();
         }
-
         $invoice = DB::table('mbmcomm.export_master')->where('invoice_no','like',"%{$file_data->unit_name}%")->orderByDesc('id')->first();
         $invoice_no = $file_data->unit_name.'-'.substr($file_data->file_no,2,4).'-'.substr(date('Y'),2,3).'0001';
         if($invoice)
@@ -2374,6 +2377,13 @@ class ExportEntryController extends Controller
             ->orderBy('file_no', 'asc')
             ->get();
         return response()->json($files);
+    }
+
+    public function buyer_address(int $buyer_id,int $country_id)
+    {
+        $address = DB::table('buyer_addresses')->select('id','address')->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        return response()->json($address);
+
     }
 
     public function update_sanmar_cwd_data(Request $request)

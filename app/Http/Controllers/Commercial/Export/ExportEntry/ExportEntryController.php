@@ -97,9 +97,9 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
-        DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
-        DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date"),
+        ->select('e.*',DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
+        DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
+        DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
         'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
         DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
         DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),

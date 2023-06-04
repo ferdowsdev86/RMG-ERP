@@ -23259,7 +23259,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, {
           title: "Invoice Date",
           type: "text",
-          key: "invoice_date",
+          key: "invdate",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -23273,7 +23273,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, {
           title: "Exp Date",
           type: "text",
-          key: "exp_date",
+          key: "expdate",
           isVisible: true,
           orderable: true,
           textAlign: 'center'
@@ -23287,7 +23287,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         }, {
           title: "SC/LC Date",
           type: "text",
-          key: "elc_date",
+          key: "elcdate",
           isVisible: true,
           orderable: true,
           textAlign: 'center'

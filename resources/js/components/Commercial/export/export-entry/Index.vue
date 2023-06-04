@@ -2329,7 +2329,7 @@ export default {
                     {
                         title: "Invoice Date",
                         type: "text",
-                        key: "invoice_date",
+                        key: "invdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -2346,7 +2346,7 @@ export default {
                     {
                         title: "Exp Date",
                         type: "text",
-                        key: "exp_date",
+                        key: "expdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -2362,7 +2362,7 @@ export default {
                     {
                         title: "SC/LC Date",
                         type: "text",
-                        key: "elc_date",
+                        key: "elcdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

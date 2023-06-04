@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        // return $this->bonusArea();
         return "";
     }
 
@@ -3822,22 +3822,14 @@ class TestXYZController extends Controller
 
     public function bonusArea()
     {
-        $month = '11';
-        $year = '2021';
+        $month = '05';
+        $year = '2023';
         // $data = array(
         //     '16F075016L' => array('amount' => '11424'),
         // );
-        $ruleId = 7;
+        $ruleId = 26;
         $associateId = [
-            '17D065044K',
-            '09G000097A',
-            '16G101393N',
-            '18G101413N',
-            '17G101425N',
-            '16G101433N',
-            '16G101450N',
-            '12G000381A',
-            '19G000525A',
+            '22D000709A',
         ];
         $data = DB::table('hr_bonus_sheet')
             ->select('associate_id', 'net_payable as amount')
@@ -3863,7 +3855,7 @@ class TestXYZController extends Controller
         foreach ($data as $key => $a) {
             $currentBasic = $getBenefit[$key]->ben_basic ?? 0;
             $remaining = ((int) $currentBasic - ((int) $a->amount + 10));
-
+            // dd($remaining);
             if ($remaining > 0) {
                 $master = SalaryAdjustMaster::firstOrNew([
                     'associate_id' => $key,
@@ -3873,7 +3865,7 @@ class TestXYZController extends Controller
                 $master->save();
                 $insert[] = [
                     'salary_adjust_master_id' => $master->id,
-                    'date' => '2021-07-01',
+                    'date' => '2023-05-01',
                     'type' => 4,
                     'amount' => number_format((float) $remaining, 2, '.', ''),
                     'comment' => 'Bonus Area',

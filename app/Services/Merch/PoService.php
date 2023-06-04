@@ -344,8 +344,10 @@ class PoService
                     $headExlopdePrice = explode('EA(Carton)', $remNewLine);
                 }else{
                     $headExlopdePrice = explode('EA', $getRegularInfo);
+                    if(count($headExlopdePrice) > 2){
+                        $headExlopdePrice = explode('EA ', $getRegularInfo);
+                    }
                 }
-                // $headExlopdePrice = explode('EA', $getRegularInfo);
                 if(count($headExlopdePrice) > 0){
                     $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
                     $priceSection = array_values($priceHeadIndex);

@@ -336,7 +336,7 @@ class ExportDocumentController extends Controller
                     'd.po_type',
                     'e.hs_code',
                     'd.clr_id',
-                    'f.clr_name'
+                    'f.clr_name','a.sl_no'
                 )
                 ->where('a.export_master_id', $id)
                 ->get();
@@ -673,7 +673,7 @@ class ExportDocumentController extends Controller
                 'a.carton_qty',
                 'a.gross_weight',
                 'b.po_no',
-                'c.booking_no'
+                'c.booking_no','a.sl_no'
             )
             ->where('a.export_master_id', $id)
             ->get();

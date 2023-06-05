@@ -601,6 +601,7 @@
                         <table class="table table-sm table-bordered table-hover" style="display: table">
                             <thead>
                                 <tr class="sticky-top" style="background: aliceblue">
+                                    <th scope="col">Style</th>
                                     <th scope="col">Item</th>
                                     <th scope="col">Description</th>
                                     <th scope="col">Color</th>
@@ -613,11 +614,14 @@
                             </thead>
                             <tbody>
                                 <tr v-if="fields.foc_data.length == 0">
-                                    <td colspan="5" style="text-align: center">
+                                    <td colspan="9" style="text-align: center">
                                         No Foc Data Found
                                     </td>
                                 </tr>
                                 <tr v-for="(foc_d, foc_i) in fields.foc_data" v-if="foc_d.check">
+                                    <td>
+                                        {{ foc_d.stl_no }}
+                                    </td>
                                     <td>
                                         {{ foc_d.item_name }}
                                     </td>
@@ -922,6 +926,7 @@
                                             <input type="checkbox" v-if="fields.foc_data.length > 0"
                                                 v-model="fields.all_foc_checked" @change="all_foc_checked" />
                                         </th>
+                                        <th scope="col">Style</th>
                                         <th scope="col">Item</th>
                                         <th scope="col">Description</th>
                                         <th scope="col">Color</th>
@@ -934,7 +939,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-if="fields.foc_data.length == 0">
-                                        <td colspan="9" style="text-align: center">
+                                        <td colspan="10" style="text-align: center">
                                             No Booking Data Found
                                         </td>
                                     </tr>
@@ -942,6 +947,9 @@
                                         <td style="text-align: center;">
                                             <input type="checkbox" v-model="foc_d.check"
                                                 @change="calculateFocInfo(foc_d)" />
+                                        </td>
+                                        <td>
+                                            {{ foc_d.stl_no }}
                                         </td>
                                         <td>
                                             {{ foc_d.item_name }}

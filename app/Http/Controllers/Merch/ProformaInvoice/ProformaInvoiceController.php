@@ -2103,8 +2103,6 @@ class ProformaInvoiceController extends Controller
                 //                }
                 $getDetails = $query->get();
             }
-
-            // dd($request->export);
             if (
                 $request->export != "mesaurementPdf" &&
                 $request->export != "mesaurementExcel" &&
@@ -2115,7 +2113,6 @@ class ProformaInvoiceController extends Controller
                 $getDetails = collect($getDetails)->chunk(10);
             }
         }
-        // dd($getDetails);
         $styleWash = $data["styleWash"];
         $poNo = $data["poNo"];
         $garment_exfactory_date = $data["garment_exfactory_date"];

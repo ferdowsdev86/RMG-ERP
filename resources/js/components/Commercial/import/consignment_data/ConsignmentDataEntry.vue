@@ -352,16 +352,15 @@
                                     id="doc_recv_date" autocomplete="off" />
                                 <label for="doc_recv_date">Non Nego Rcvd Date :</label>
                             </div>
-                            <div class="form-group has-float-label" v-if="inputField.lc_status == 'Local'" >
+                            <div class="form-group has-float-label" v-if="inputField.lc_status == 'Local'">
                                 <input type="date" v-model="inputField.delivery" class="form-control" autocomplete="off"
-                                    style="background: darkorange; border-color: navy;"  />
+                                    style="background: darkorange; border-color: navy;" />
                                 <label for="delivery" data-toggle="tooltip" data-placement="top"
                                     style="color: black!important; background: white;">Delivery
                                     <i class="fa fa-question-circle-o" aria-hidden="true"></i></label>
                             </div>
                             <div class="form-group has-float-label">
-                                <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..."
-                                    style="
+                                <textarea id="comments" v-model="inputField.comments" placeholder="Enter Comments..." style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
                                                 height: 35px;
@@ -814,10 +813,7 @@
                                     </thead>
 
                                     <tbody>
-                                        <tr v-for="(
-                                                                                                    pi_info_data, index
-                                                                                                ) in pi_information"
-                                            :key="index">
+                                        <tr v-for="(pi_info_data, index) in pi_information" :key="index">
                                             <td>
                                                 <input type="checkbox" id="check" v-model="pi_info_data.check"
                                                     :value="false" @change="calculatePiInfo(pi_information)" />
@@ -871,7 +867,8 @@
                                                 {{ pi_info_data.pi_value }}
                                             </td>
                                             <td>
-                                                <input type="number" @input="calculateTotalImpValue(pi_information)"
+                                                <input type="number"
+                                                    @input="calculateTotalImpValue(pi_information, pi_info_data)"
                                                     v-model="pi_info_data.imp_value" class="p-0 form-control"
                                                     style="width: 60px;    text-align: center;" autocomplete="off"
                                                     :readonly="pi_info_data.check ? false : true" />
@@ -887,7 +884,8 @@
                                                     parseInt(pi_info_data.qty ? pi_info_data.qty : 0) }}
                                             </td>
                                             <td>
-                                                <input type="number" @input="calculatePiInfo(pi_information)"
+                                                <input type="number"
+                                                    @input="calculatePiImpQty(pi_information, pi_info_data)"
                                                     v-model="pi_info_data.qty" class="p-0 form-control" autocomplete="off"
                                                     style="width: 60px;    text-align: center;"
                                                     :readonly="pi_info_data.check ? false : true" />
@@ -1143,9 +1141,9 @@ export default {
             // this.pi_input.inv_date = pi_data.inv_date;
             this.check_all_pi = true;
             this.pi_input.pi_no = pi_data.pi_no;
-            this.pi_input.u_price = pi_data.u_price;
-            this.pi_input.f_qty = pi_data.f_qty;
-            this.pi_input.pi_qty = pi_data.pi_qty;
+            this.pi_input.u_price = parseFloat(pi_data.u_price).toFixed(2);
+            this.pi_input.f_qty = parseFloat(pi_data.f_qty).toFixed(2);
+            this.pi_input.pi_qty = parseFloat(pi_data.pi_qty).toFixed(2);
             this.pi_input.value = pi_data.value;
             this.pi_input.total_inv_value = pi_data.total_inv_value;
 
@@ -1207,11 +1205,11 @@ export default {
                         // inv_no: this.pi_input.inv_no.trim(),
                         // inv_date: this.pi_input.inv_date,
                         pi_no: this.pi_input.pi_no,
-                        f_qty: this.pi_input.f_qty,
+                        f_qty: parseFloat(this.pi_input.f_qty).toFixed(2),
                         value: this.pi_input.value,
                         total_inv_value: this.pi_input.total_inv_value,
-                        u_price: this.pi_input.u_price,
-                        pi_qty: this.pi_input.pi_qty,
+                        u_price: parseFloat(this.pi_input.u_price).toFixed(2),
+                        pi_qty: parseFloat(this.pi_input.pi_qty).toFixed(2),
                         final_pi_info: final_pi_info,
                     });
                     this.totalPiQty();
@@ -1282,13 +1280,13 @@ export default {
                     this.inputField.pi[this.pi_field_edit_index].pi_no =
                         this.pi_input.pi_no;
                     this.inputField.pi[this.pi_field_edit_index].f_qty =
-                        this.pi_input.f_qty;
+                        parseFloat(this.pi_input.f_qty).toFixed(2);
                     this.inputField.pi[this.pi_field_edit_index].value =
                         this.pi_input.value;
                     this.inputField.pi[this.pi_field_edit_index].u_price =
-                        this.pi_input.u_price;
+                        parseFloat(this.pi_input.u_price).toFixed(2);
                     this.inputField.pi[this.pi_field_edit_index].pi_qty =
-                        this.pi_input.pi_qty;
+                        parseFloat(this.pi_input.pi_qty).toFixed(2);
                     this.inputField.pi[
                         this.pi_field_edit_index
                     ].total_inv_value = this.pi_input.total_inv_value;
@@ -1701,11 +1699,22 @@ export default {
 
             }
             this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
-            this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-            this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+            this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+            this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
 
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
+        },
+        calculatePiImpQty(pi_information, pi_info_data) {
+            let remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+                parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+                parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
+            if (remaining_qty < 0) {
+                $.notify('QTY must be less than or equal To PI Qty', 'error');
+                pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+                    parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
+            }
+            this.calculatePiInfo(pi_information);
         },
         calculatePiInfo(pi_information) {
             let u_price = 0;
@@ -1751,17 +1760,24 @@ export default {
                 }
             });
             this.pi_input.u_price = u_price == 0 ? "" : parseFloat(u_price).toFixed(2);
-            this.pi_input.pi_qty = pi_qty == 0 ? "" : pi_qty;
-            this.pi_input.f_qty = f_qty == 0 ? "" : f_qty;
+            this.pi_input.pi_qty = pi_qty == 0 ? "" : parseFloat(pi_qty).toFixed(2);
+            this.pi_input.f_qty = f_qty == 0 ? "" : parseFloat(f_qty).toFixed(2);
 
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);
             this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
         },
-        calculateTotalImpValue(pi_information) {
+        calculateTotalImpValue(pi_information, pi_info_data) {
+            
+            let value = (pi_info_data.qty * pi_info_data.pi_unit_price);
+            if (value < pi_info_data.imp_value) {
+                $.notify('Imp Value must be less than or equal To PI Value', 'error');
+                pi_info_data.imp_value = value;
+            }
+
             let total_inv_value = 0;
             Object.values(pi_information).forEach(function (val) {
                 if (val.check) {
-                    total_inv_value += parseFloat(val.imp_value);
+                    total_inv_value += val.imp_value ? parseFloat(val.imp_value) : 0;
                 }
             });
             this.pi_input.value = total_inv_value == 0 ? "" : parseFloat(total_inv_value).toFixed(2);

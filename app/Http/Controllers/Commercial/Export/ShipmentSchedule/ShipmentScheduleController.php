@@ -144,8 +144,11 @@ class ShipmentScheduleController extends Controller
 				WHEN b.order_month = "12" THEN "December"
                 ELSE "" 
                 END) as order_month'),
-                'wsh.unit_price as wash')
+                'wsh.unit_price as wash','elc.elc_no')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->leftJoin('contract_pi_orders as cpo', 'a.mr_order_entry_order_id', '=', 'cpo.order_id')
+            ->leftJoin('contract_pi as cpi', 'cpo.contract_pi_id', '=', 'cpi.id')
+            ->leftJoin('mbmcomm.elc as elc', 'cpi.elc_id', '=', 'elc.id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
             ->leftJoin('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')

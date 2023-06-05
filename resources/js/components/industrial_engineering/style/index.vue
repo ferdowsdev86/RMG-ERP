@@ -25,12 +25,12 @@
                                     <template #item.styleStatus="{ item }">
                                         <td :class="item.backgroundColor">{{ item.styleStatus }}</td>
                                     </template>
-                                    <!-- <template #item.stl_smv="{ item }">
+                                    <template #item.stl_smv="{ item }">
                                         <td style="border: thin solid rgba(0,0,0,.12); text-align: center;"
                                             @click="get_operation_wise_smv(item)"><a href="#">{{
                                                 item.stl_smv == null ? 0 : item.stl_smv
                                             }}</a></td>
-                                    </template> -->
+                                    </template>
                                     <template #item.smv_status="{ item }">
                                         <td style="border: thin solid rgba(0,0,0,.12); text-align: center; white-space: nowrap;"
                                             :class="(item.stl_smv == 0 || item.stl_smv == null) ? 'bg-danger' : 'bg-success'">
@@ -100,7 +100,8 @@
                                     </th>
                                     <th scope="col" class="w-50">
                                         <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
-                                            class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'" />
+                                            class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
+                                            :readonly="selectedOrderId != null ? true : false" />
                                     </th>
 
                                 </tr>
@@ -113,6 +114,19 @@
                                         <label for="total_smv">Total SMV</label>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="row" style="justify-content: space-around;">
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <input type="number" v-model="production_smv" class="form-control text-center"
+                                            id="production_smv" />
+                                        <label for="production_smv">Production SMV</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="selectedOrderId != null"
+                                style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
+                                <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
                             </div>
                         </div>
                     </v-container>
@@ -144,7 +158,9 @@ export default {
             operation: null,
             selected_style_id: null,
             selectedIndex: null,
+            selectedOrderId: null,
             total_smv: null,
+            production_smv: null,
             loader: true,
             search: null,
             headers: [
@@ -306,32 +322,34 @@ export default {
 
         },
         get_operation_wise_smv(item) {
-            if (item.order_id != null) {
-                $.notify("Already Order Placed!", "error");
-            } else {
-                this.dialog = true;
-                this.dialog_title = item.stl_no;
-                this.operation = null;
-                this.loader = true;
-                this.selected_style_id = item.stl_id;
-                this.selectedIndex = this.tableData.indexOf(item);
-                this.total_smv = item.stl_smv;
-                axios
-                    .get(
-                        "/industrial_engineering/style/get_operation_wise_smv",
-                        {
-                            params: {
-                                style_id: item.stl_id,
-                            },
-                        }
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.operation = response.data.value;
-                            this.loader = false;
-                        }
-                    });
-            }
+            // if (item.order_id != null) {
+            //     $.notify("Already Order Placed!", "error");
+            // } else {
+            this.dialog = true;
+            this.dialog_title = item.stl_no;
+            this.operation = null;
+            this.loader = true;
+            this.selected_style_id = item.stl_id;
+            this.selectedIndex = this.tableData.indexOf(item);
+            this.total_smv = item.stl_smv;
+            this.production_smv = item.production_smv;
+            this.selectedOrderId = item.order_id;
+            axios
+                .get(
+                    "/industrial_engineering/style/get_operation_wise_smv",
+                    {
+                        params: {
+                            style_id: item.stl_id,
+                        },
+                    }
+                )
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.operation = response.data.value;
+                        this.loader = false;
+                    }
+                });
+            // }
 
 
         },
@@ -349,11 +367,12 @@ export default {
                     .post(
                         "/industrial_engineering/style/store_operation_cost/" +
                         this.selected_style_id,
-                        this.operation
+                        { operation: this.operation, production_smv: this.production_smv }
                     )
                     .then(function (response) {
                         if (response.data.type === "success") {
                             self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
+                            self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
                             self.dialog = false;
                         }
 

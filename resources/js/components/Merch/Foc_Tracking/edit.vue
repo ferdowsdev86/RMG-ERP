@@ -47,14 +47,23 @@
                                                 </v-select>
                                                 <label for="buyer">Buyer</label>
                                             </div>
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="contract_id"
+                                                    v-model="inputField.contract_id" :options="contract"
+                                                    label="lc_contract_no" :reduce="(contract) => contract.id"
+                                                    placeholder="Choose Contract..."
+                                                    :disabled="(inputField.buyer && inputField.unit) ? false : true">
+                                                </v-select>
+                                                <label for="contract_id">Sales Contract</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
                                             <div class="form-group has-float-label">
                                                 <input type="text" v-model="inputField.courier_no" class="form-control"
                                                     id="courier_no" placeholder="Courier No" />
                                                 <label for="courier_no">Courier No/BL/AWB:</label>
                                             </div>
-                                        </div>
-                                        <div class="col-3">
-                                            <div class="form-group has-required has-float-label">
+                                            <!-- <div class="form-group has-required has-float-label">
                                                 <vue-autosuggest v-model="inputField.stl_no" :suggestions="filteredOptions"
                                                     @focus="focusMe" @click="clickHandler" @input="onInputChange"
                                                     @selected="onSelected" :get-suggestion-value="getSuggestionValue"
@@ -66,22 +75,13 @@
                                                     </div>
                                                 </vue-autosuggest>
                                                 <label for="autosuggest__input">Style No.</label>
-                                            </div>
+                                            </div> -->
                                             <!-- <div class="form-group has-required has-float-label">
                                                 <input type="text" v-model="inputField.contract_no" class="form-control"
                                                     id="contract_no" placeholder="contract_no"
                                                     :readonly="(exist_sales_contract == false && inputField.contract_source == 'Buyer') ? false : true" />
                                                 <label for="contract_no">Contract No:</label>
                                             </div> -->
-                                            <div class="form-group has-required has-float-label">
-                                                <v-select class="select-data" id="contract_id"
-                                                    v-model="inputField.contract_id" :options="contract"
-                                                    label="lc_contract_no" :reduce="(contract) => contract.id"
-                                                    placeholder="Choose Contract..."
-                                                    :disabled="(inputField.buyer && inputField.unit) ? false : true">
-                                                </v-select>
-                                                <label for="contract_id">Sales Contract</label>
-                                            </div>
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group has-required has-float-label">
@@ -116,15 +116,48 @@
                                     </div>
                                     <hr>
                                     <div class="row">
-                                        <div class="px-3 w-100 table-responsive"
-                                            style="min-height: calc(100vh - 345px); z-index: 0">
+                                        <div class="col-sm-12">
+                                            <div class="submit-invoice invoice-save-btn pull-right">
+                                                <button class="btn btn-xs btn-outline-success" @click="add_style_item">
+                                                    <i class="ace-icon fa fa-plus"></i>Add
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row  border" v-for="(style_item, style_index) in inputField.style"
+                                        :key="style_index">
+                                        <div class="d-flex flex-row justify-content-between w-100">
+                                            <div class="p-2">
+                                                <div class="form-group has-required has-float-label">
+                                                    <vue-autosuggest v-model="style_item.stl_no"
+                                                        :suggestions="filteredOptions" @focus="focusMe"
+                                                        @click="clickHandler(style_index)" @input="onInputChange"
+                                                        @selected="onSelected" :get-suggestion-value="getSuggestionValue"
+                                                        :input-props="{ id: 'autosuggest__input', class: 'form-control', disabled: inputField.buyer == null ? true : false, placeholder: 'Choose Style...' }">
+                                                        <div slot-scope="{suggestion}"
+                                                            style="display: flex; align-items: center;">
+                                                            <div style="{ display: 'flex', color: 'navyblue'}">
+                                                                {{ suggestion.item.stl_no }}</div>
+                                                        </div>
+                                                    </vue-autosuggest>
+                                                    <label for="autosuggest__input">Style No.</label>
+                                                </div>
+                                            </div>
+                                            <div class="p-2">
+                                                <button class="btn btn-xs btn-outline-danger"
+                                                    @click="remove_style_item(style_index)">
+                                                    <i class="ace-icon fa fa-trash"></i>Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="px-3 w-100">
                                             <table class="table table-hover table-sm table-bordered"
                                                 style="text-align: center">
                                                 <thead>
                                                     <tr>
                                                         <th scope="col" style="width: 50px">
                                                             <button class="btn btn-xs btn-outline-success"
-                                                                @click="addItemRow">
+                                                                @click="addItemRow(style_item)">
                                                                 <i class="ace-icon fa fa-plus"></i>
                                                             </button>
                                                         </th>
@@ -140,10 +173,10 @@
                                                 </thead>
 
                                                 <tbody>
-                                                    <tr v-for="(item, index) in inputField.items" :key="index">
+                                                    <tr v-for="(item, index) in style_item.items" :key="index">
                                                         <td>
                                                             <button class="btn btn-xs btn-outline-danger"
-                                                                @click="removeItemRow(index)">
+                                                                @click="removeItemRow(style_item, index)">
                                                                 <i class="ace-icon fa fa-trash">
                                                                 </i>
                                                             </button>
@@ -242,9 +275,10 @@ export default {
                 contract_source: null,
                 courier_no: null,
                 contract_id: null,
+                style: [],
                 items: [],
             },
-
+            selected_index: 0,
             selected: {},
             suggestions: [],
             exist_sales_contract: true,
@@ -274,17 +308,21 @@ export default {
                     this.items = Object.values(response.data.items);
                     this.uom = Object.values(response.data.uom);
                     this.color = Object.values(response.data.color);
-                    this.inputField.items = Object.values(response.data.foc_items);
+                    this.inputField.style = Object.values(response.data.foc_items);
                     this.loader = false;
                 }
             });
     },
     computed: {
         filteredOptions() {
+            let stl_no = '';
+            if (typeof this.inputField.style[this.selected_index] != 'undefined') {
+                stl_no = this.inputField.style[this.selected_index].stl_no;
+            }
             return [
                 {
                     data: this.suggestions.filter(option => {
-                        return option.stl_no.toLowerCase().indexOf(this.inputField.stl_no.toLowerCase()) > -1;
+                        return option.stl_no.toLowerCase().indexOf(stl_no.toLowerCase()) > -1;
                     })
                 }
             ];
@@ -294,12 +332,13 @@ export default {
     props: ["data"],
 
     methods: {
-        clickHandler(item) {
+        clickHandler(style_index) {
+            this.selected_index = style_index;
             // event fired when clicking on the input
         },
         onSelected(item) {
             this.selected = item.item;
-            this.inputField.stl_no = item.item.stl_no;
+            this.inputField.style[this.selected_index].stl_no = item.item.stl_no;
         },
         onInputChange(text) {
             // event fired when the input changes
@@ -317,7 +356,10 @@ export default {
         onChangeBuyer() {
             this.inputField.contract_no = "";
             this.inputField.contract_source = null;
-            this.inputField.stl_no = "";
+            // this.inputField.stl_no = "";
+            this.inputField.style.forEach((val) => {
+                val.stl_no = '';
+            });
             this.selected = {};
             this.suggestions = [];
             this.exist_sales_contract = true;
@@ -392,8 +434,8 @@ export default {
                 this.inputField.contract_no += (this.today_date.getMonth() + 1).toString().padStart(2, "0") + '/' + this.today_date.getFullYear();
             }
         },
-        addItemRow() {
-            this.inputField.items.push({
+        addItemRow(style_item) {
+            style_item.items.push({
                 item_id: null,
                 color_id: null,
                 article_id: null,
@@ -404,8 +446,8 @@ export default {
                 description: null,
             });
         },
-        removeItemRow(index) {
-            this.inputField.items.splice(index, 1);
+        removeItemRow(style_item, index) {
+            style_item.items.splice(index, 1);
         },
         itemSet(item) {
             let item_mcat_id = null;
@@ -431,14 +473,44 @@ export default {
         calculateItemValue(item) {
             item.value = (parseFloat(item.unit_price) * parseFloat(item.qty)).toFixed(2);
         },
+        add_style_item() {
+            this.inputField.style.push({
+                stl_no: "",
+                items: [{
+                    item_id: null,
+                    color_id: null,
+                    article_id: null,
+                    unit_price: null,
+                    qty: null,
+                    uom_id: null,
+                    value: null,
+                    description: null,
+                }],
+            });
+        },
+        remove_style_item(style_index) {
+            this.inputField.style.splice(style_index, 1);
+        },
         update(e) {
+            let style_empty = false;
+            let item_empty_found = false;
+            this.inputField.style.forEach((val) => {
+                if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
+                    style_empty = true;
+                }
+                if (val.items.length == 0) {
+                    item_empty_found = true;
+                }
+            });
             if (!this.inputField.buyer) {
                 $.notify("Buyer is required!", "error");
             } else if (!this.inputField.supplier) {
                 $.notify("Supplier is required!", "error");
-            } else if (this.inputField.stl_no == null || this.inputField.stl_no == "" || this.inputField.stl_no.trim().length == "") {
-                $.notify("Style No. is required!", "error");
-            } else if (!this.inputField.unit) {
+            }
+            // else if (this.inputField.stl_no == null || this.inputField.stl_no == "" || this.inputField.stl_no.trim().length == "") {
+            //     $.notify("Style No. is required!", "error");
+            // } 
+            else if (!this.inputField.unit) {
                 $.notify("Unit is required!", "error");
             } else if (!this.inputField.contract_id) {
                 $.notify("Contract is required!", "error");
@@ -446,7 +518,14 @@ export default {
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");
             // } 
-            else if (Object.values(this.inputField.items).length == 0) {
+            // else if (Object.values(this.inputField.items).length == 0) {
+            //     $.notify("Please select At least one Item!", "error");
+            // } 
+            else if (this.inputField.style.length == 0) {
+                $.notify("Please select At least one style and Item", "error");
+            } else if (style_empty) {
+                $.notify("Style No. is required!", "error");
+            } else if (item_empty_found) {
                 $.notify("Please select At least one Item!", "error");
             } else {
                 e.preventDefault();

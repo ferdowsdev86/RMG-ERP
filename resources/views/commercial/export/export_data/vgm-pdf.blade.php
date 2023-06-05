@@ -111,7 +111,9 @@
           
             @foreach($export_po as $key=>$export_po_data)
             <tr>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->po_no}}</td>
+           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">
+            {{$export_po_data->sl_no ? $export_po_data->po_no.'-'.$export_po_data->sl_no : $export_po_data->po_no}}
+           </td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->booking_no}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->gross_weight}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">  <input type="checkbox" id="actual1" name="actual1" value="actual"><label for="actual1"> 1-actual</label>

@@ -1723,8 +1723,9 @@ class InitialInventoryController extends Controller
             $counter = 0;
             $item_name = $request->data[0]['item_name'];
             $st_acc_data = [];
-            if ($item_name == 'Zipper' || $item_name == 'Hidden Zipper') {
-                foreach ($request->data as $acc_data) {
+            foreach ($request->data as $acc_data) {
+                if(in_array($acc_data['item_name'],['Zipper','Hidden Zipper','Drawcord','Draw Cord']))
+                {
                     foreach ($acc_data['size_details'] as $color) {
                         foreach ($color['tape'] as $tape) {
                             foreach ($tape['sizes'] as $size) {
@@ -1754,9 +1755,7 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
-                }
-            } elseif ($item_name == 'Thread') {
-                foreach ($request->data as $acc_data) {
+                }elseif(in_array($acc_data['item_name'],['Thread','D-core'])){
                     foreach ($acc_data['size_details'] as $color) {
                         foreach ($color['shades'] as $shade) {
                             foreach ($shade['texes'] as $tex) {
@@ -1789,10 +1788,7 @@ class InitialInventoryController extends Controller
                             }
                         }
                     }
-                }
-
-            } else {
-                foreach ($request->data as $acc_data) {
+                }else{
                     if (count($acc_data['size_details']) > 0) {
                         foreach ($acc_data['size_details'] as $size) {
                             $poId = '';
@@ -1849,7 +1845,9 @@ class InitialInventoryController extends Controller
                         ];
                     }
                 }
+                
             }
+
 
             if (count($st_acc_data) > 0) {
                 foreach ($st_acc_data as $value) {
@@ -1917,30 +1915,30 @@ class InitialInventoryController extends Controller
                         }
                     } elseif ($value['type'] == 3) {
 
-                        // $result = StAccessoriesDetail::updateOrCreate([
-                        //     'gate_in_id' => $value['gate_in_id'],
-                        //     'gate_in_details_id' => $value['gate_in_details_id'],
-                        //     'import_child_details_id' => $value['import_child_details_id'],
-                        //     'mr_cat_item_id' => $value['mr_cat_item_id'],
-                        //     'st_acc_inspection_id' => $value['st_acc_inspection_id'],
-                        //     'cm_pi_zipper_details_id' => $value['cm_pi_zipper_details_id'],
-                        //     'type' => 3,
-                        // ], $value);
-                        // if ($result) {
-                        //     $counter++;
-                        // }
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'import_child_details_id' => $value['import_child_details_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            // 'cm_pi_zipper_details_id' => $value['cm_pi_zipper_details_id'],
+                            'type' => 3,
+                        ], $value);
+                        if ($result) {
+                            $counter++;
+                        }
                     } else {
-                        // $result = StAccessoriesDetail::updateOrCreate([
-                        //     'gate_in_id' => $value['gate_in_id'],
-                        //     'gate_in_details_id' => $value['gate_in_details_id'],
-                        //     'import_child_pi_id' => $value['import_child_pi_id'],
-                        //     'mr_cat_item_id' => $value['mr_cat_item_id'],
-                        //     'st_acc_inspection_id' => $value['st_acc_inspection_id'],
-                        //     'type' => 4,
-                        // ], $value);
-                        // if ($result) {
-                        //     $counter++;
-                        // }
+                        $result = StAccessoriesDetail::updateOrCreate([
+                            'gate_in_id' => $value['gate_in_id'],
+                            'gate_in_details_id' => $value['gate_in_details_id'],
+                            'import_child_pi_id' => $value['import_child_pi_id'],
+                            'mr_cat_item_id' => $value['mr_cat_item_id'],
+                            'st_acc_inspection_id' => $value['st_acc_inspection_id'],
+                            'type' => 4,
+                        ], $value);
+                        if ($result) {
+                            $counter++;
+                        }
                     }
                 }
             }

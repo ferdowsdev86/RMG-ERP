@@ -159740,6 +159740,8 @@ var render = function render() {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Sales Contract")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
+  }, [_vm._v("ELC No.")]), _vm._v(" "), _c("th", {
+    staticClass: "cursor-pointer text-center"
   }, [_vm._v("File Number")]), _vm._v(" "), _c("th", {
     staticClass: "cursor-pointer text-center"
   }, [_vm._v("Ship Mode")]), _vm._v(" "), _c("th", {
@@ -159874,6 +159876,8 @@ var render = function render() {
     }, [_vm._v(_vm._s(item.rfid_requirement))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.lc_contract_no))]), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_vm._v(_vm._s(item.elc_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.file_no))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -203161,11 +203165,7 @@ var render = function render() {
       }, [_c("button", {
         staticClass: "btn btn-xs btn-danger",
         attrs: {
-          type: "button",
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "Remove",
-          "data-original-title": "Remove"
+          type: "button"
         },
         on: {
           click: function click($event) {
@@ -213582,7 +213582,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-sm-8 report-top-section",
     staticStyle: {
-      "z-index": "9999999"
+      "z-index": "999"
     }
   }, [_vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "dad_transaction" && _vm.fields.report_type !== "fcy_transaction" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "lc" && _vm.fields.report_type !== "lcaf" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" && _vm.fields.report_type !== "ldc" && _vm.fields.report_type !== "budgeting_and_forcasting" && _vm.fields.report_type !== "canada_customs_invoice" && _vm.fields.report_type !== "export_monitoring" ? _c("div", {
     staticClass: "row"

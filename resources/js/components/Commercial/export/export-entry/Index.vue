@@ -275,7 +275,7 @@
                                             <div class="card" style="z-index: 9 !important">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">
-                                                        ELC Information
+                                                        Contract/ELC Information
                                                     </h5>
                                                     <div class="row pt-3">
                                                         <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
@@ -574,9 +574,7 @@
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="
                                                                         fields.country_id
-                                                                    " @input="
-                                                                        getBuyerNotifyParty
-                                                                    " :options="
+                                                                    " @input="getBuyerNotifyParty();buyerAddress();" :options="
                                                                         countries
                                                                     " id="country_id" label="cnt_name" :reduce="
                                                                         (
@@ -743,13 +741,28 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.buyer_address_id"
+                                                                 :options="buyer_address" label="address" :reduce="(address) =>address.id"
+                                                                  id="buyer_address_id" placeholder="Select Address">
+                                                                </v-select>
+                                                                <label for="buyer_address_id">Buyer Address</label>
+                                                                <small v-if="
+                                                                        errors.buyer_address_id
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .buyer_address_id[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered" style="min-height: 335px">
+                                                <div class="card-body bordered" style="min-height: 390px">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
@@ -2268,6 +2281,7 @@ export default {
             viewSanmarReportModal:false,
             viewJCPReportData:{},
             viewJCPReportModal:false,
+            buyer_address:[],
 
             top: "0px",
             left: "0px",
@@ -2315,7 +2329,7 @@ export default {
                     {
                         title: "Invoice Date",
                         type: "text",
-                        key: "invoice_date",
+                        key: "invdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -2332,7 +2346,7 @@ export default {
                     {
                         title: "Exp Date",
                         type: "text",
-                        key: "exp_date",
+                        key: "expdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -2348,7 +2362,7 @@ export default {
                     {
                         title: "SC/LC Date",
                         type: "text",
-                        key: "elc_date",
+                        key: "elcdate",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'
@@ -2428,6 +2442,7 @@ export default {
                     print: "",
                 },
                 filter: {},
+                
             },
         };
     },
@@ -2593,7 +2608,27 @@ export default {
             }
         },
         //End::DataTable
-
+        buyerAddress()
+        {
+            if(this.fields.buyer_id && this.fields.country_id)
+            {
+                axios
+                .get(
+                    `/commercial/export/export-entry/buyer-address/${this.fields.buyer_id}/${this.fields.country_id}`
+                )
+                .then((response) => {
+                    this.buyer_address = response.data;
+                    if(!this.fields.id && response.data.length === 1)
+                    {
+                        this.fields.buyer_address_id = response.data[0].id;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+        },
         viewAZOFreeCertificate(item) {
             this.azoFreeCertificateData = {};
             try {
@@ -2764,6 +2799,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.buyer_address=[];
             this.checkedLC = "";
             this.checkedParty = "";
             this.po_size_group={};
@@ -2813,7 +2849,8 @@ export default {
                 spl_discount_amount: 0,
                 size_group_status:0,
                 po_list: [],
-                io_no:""
+                io_no:"",
+                buyer_address_id:""
 
             };
             this.dialog = true;
@@ -2837,6 +2874,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.buyer_address = [];
             // this.checkedLC = "";
             this.checkedParty = "";
             this.fields.po_list = [];
@@ -2884,6 +2922,7 @@ export default {
             this.fields.spl_discount=0;
             this.fields.size_group_status = 0;
             this.fields.io_no = "";
+            this.fields.buyer_address_id = "";
         },
         invoice_info(contract_id)
         {
@@ -3092,6 +3131,7 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.delivery_addresses = [];
+            this.buyer_address = [];
             this.country_dccodes = [];
             this.shipping_documents = [];
             this.checkedPO = [];
@@ -3142,7 +3182,8 @@ export default {
                 spl_discount:data.spl_discount,
                 size_group_status:data.size_group_status,
                 po_list: [],
-                io_no:data.io_no
+                io_no:data.io_no,
+                buyer_address_id:data.buyer_address_id,
             };
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
@@ -3230,7 +3271,7 @@ export default {
             this.modalTitle = `Edit Invoice No. ${data.invoice_no} Data`;
             this.errors = {};
             this.editIndex = k;
-
+            this.buyerAddress();
             axios.get("/commercial/export/export-entry/edit/" + data.id)
                     .then((response) => {
                         this.checkedPO = response.data.checked_po_list;

@@ -97,9 +97,9 @@ class ExportEntryController extends Controller
         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
         ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*',DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
-        DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
-        DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elc_date"),
+        ->select('e.*',DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invdate"),
+        DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as expdate"),
+        DB::raw("DATE_FORMAT(e.elc_date,'%d-%b-%y') as elcdate"),
         'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
         DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
         DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
@@ -166,26 +166,16 @@ class ExportEntryController extends Controller
                 }
             }
 
-            $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();
-            if(collect($buyer_address)->count() > 0)
-            {
-                $buyer_country_address = collect($buyer_address)->where('country_id',$request->country_id);
-                $buyer_address_id = collect($buyer_country_address)->count() == 1 ? collect($buyer_country_address)->first()->id : collect($buyer_address)->first()->id;
-            }else{
-                $buyer_address_id = "";
-            }
-
             $collection = collect($request->all())->only([
                  "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                 "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                 "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id", "country_dccode_id",
                 "warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge","elc_no","elc_date",
-                "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id"
+                "pli_discount_amount","spl_discount_amount","io_no","file_id","lc_type","buyer_id","buyer_address_id"
             ])->merge([
                 'invoice_no' => $invoice_no,
                 'cm_sales_contract_id' => $request->lc_type == 1 ? $request->elc_id : '',
                 'elc_id' => $request->lc_type == 2 ? $request->elc_id : '',
-                'buyer_address_id' => $buyer_address_id,
                 'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s'),
@@ -479,29 +469,16 @@ class ExportEntryController extends Controller
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->where('id', '<>', $request->id)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
             } else {
+
                 $export = ExportMaster::with('export_po')->findOrFail($request->id);
-                if(empty($export->buyer_address_id))
-                {
-                    $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->get();
-                    if(collect($buyer_address)->count() > 0)
-                    {
-                        $buyer_country_address = collect($buyer_address)->where('country_id',$request->country_id);
-                        $buyer_address_id = collect($buyer_country_address)->count() == 1 ? collect($buyer_country_address)->first()->id : collect($buyer_address)->first()->id;
-                    }else{
-                        $buyer_address_id = "";
-                    }
-                }else{
-                    $buyer_address_id = $export->buyer_address_id;
-                }
 
                 $collection = collect($request->all())->only([
                     "invoice_date", "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address_id",
                     "country_dccode_id","warehouse_address_id","size_group_status","cm_shipping_documents_id","invoice_value","inspection_charge",
-                    "pli_discount_amount","spl_discount_amount","io_no"
+                    "pli_discount_amount","spl_discount_amount","io_no","buyer_address_id"
                 ])->merge([
-                    'buyer_address_id' => $buyer_address_id,
                     'notify_party_contact_id' => rtrim(implode(',', $request->notify_party_contact_id), ','),
                     'updated_by' => auth()->user()->id,
                     'updated_at' => date('Y-m-d H:i:s'),
@@ -2382,6 +2359,10 @@ class ExportEntryController extends Controller
     public function buyer_address(int $buyer_id,int $country_id)
     {
         $address = DB::table('buyer_addresses')->select('id','address')->where([['mr_buyer_id', $buyer_id],['country_id',$country_id]])->get();
+        if($address->isEmpty())
+        {
+            $address = DB::table('buyer_addresses')->select('id','address')->where('mr_buyer_id', $buyer_id)->get();
+        }
         return response()->json($address);
 
     }

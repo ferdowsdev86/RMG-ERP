@@ -2133,7 +2133,7 @@ class ProformaInvoiceController extends Controller
         $itemArtWise = collect($piDetails)->groupBy('item_art', true)
             ->map(function($p){
                 $r = (object)[];
-                $r = array_values($p->toArray())[0];
+                $r = clone array_values($p->toArray())[0];
                 if($r->price != ''){
                     $r->price = collect($p)->avg('price')??0;
                 }else{

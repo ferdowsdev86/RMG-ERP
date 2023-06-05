@@ -138,7 +138,7 @@ $i =1;
                                         @php
                                             $sizeName = $size[$pi->size_id]->mr_product_pallete_name??'';
                                         @endphp
-                                            {{$depends_on == 6 ? explode('x', $size[$pi->size_id]->mr_product_pallete_name)[0] : $sizeName }}
+                                            {{$depends_on == 6 ? explode('x', $sizeName)[0] : $sizeName }}
                                         @else
                                             {{ $pi->assort_size??'' }}
                                         @endif

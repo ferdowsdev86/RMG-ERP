@@ -43,7 +43,7 @@
             </tr>
 
             <tr class="text-center">
-             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">FOR ACCOUNT AND RISK OF:</th>
+             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">FOR ACCOUNT &amp; RISK OF:</th>
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">SHIPPER BANK :</th>
             </tr>
 
@@ -96,7 +96,7 @@
           </tr>  
 
            <tr class="text-center">
-            <th colspan="3" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">MARKS And NO'S</th>
+            <th colspan="3" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">MARKS &amp; NO'S</th>
             <th colspan="7" style=" text-align: center; font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Description of Goods</th>
             <th colspan="2" style=" text-align: center; font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CTN QTY</th>
             <th colspan="2" style=" text-align: center; font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">QTY PCS</th>

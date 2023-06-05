@@ -98944,7 +98944,9 @@ __webpack_require__.r(__webpack_exports__);
       operation: null,
       selected_style_id: null,
       selectedIndex: null,
+      selectedOrderId: null,
       total_smv: null,
+      production_smv: null,
       loader: true,
       search: null,
       headers: [{
@@ -99088,27 +99090,29 @@ __webpack_require__.r(__webpack_exports__);
     },
     get_operation_wise_smv: function get_operation_wise_smv(item) {
       var _this = this;
-      if (item.order_id != null) {
-        $.notify("Already Order Placed!", "error");
-      } else {
-        this.dialog = true;
-        this.dialog_title = item.stl_no;
-        this.operation = null;
-        this.loader = true;
-        this.selected_style_id = item.stl_id;
-        this.selectedIndex = this.tableData.indexOf(item);
-        this.total_smv = item.stl_smv;
-        axios.get("/industrial_engineering/style/get_operation_wise_smv", {
-          params: {
-            style_id: item.stl_id
-          }
-        }).then(function (response) {
-          if (response.data.type === "success") {
-            _this.operation = response.data.value;
-            _this.loader = false;
-          }
-        });
-      }
+      // if (item.order_id != null) {
+      //     $.notify("Already Order Placed!", "error");
+      // } else {
+      this.dialog = true;
+      this.dialog_title = item.stl_no;
+      this.operation = null;
+      this.loader = true;
+      this.selected_style_id = item.stl_id;
+      this.selectedIndex = this.tableData.indexOf(item);
+      this.total_smv = item.stl_smv;
+      this.production_smv = item.production_smv;
+      this.selectedOrderId = item.order_id;
+      axios.get("/industrial_engineering/style/get_operation_wise_smv", {
+        params: {
+          style_id: item.stl_id
+        }
+      }).then(function (response) {
+        if (response.data.type === "success") {
+          _this.operation = response.data.value;
+          _this.loader = false;
+        }
+      });
+      // }
     },
     calculate_total_smv: function calculate_total_smv() {
       var total_smv = 0;
@@ -99120,9 +99124,13 @@ __webpack_require__.r(__webpack_exports__);
     store_operation_cost: function store_operation_cost() {
       if (this.operation != null) {
         var self = this;
-        axios.post("/industrial_engineering/style/store_operation_cost/" + this.selected_style_id, this.operation).then(function (response) {
+        axios.post("/industrial_engineering/style/store_operation_cost/" + this.selected_style_id, {
+          operation: this.operation,
+          production_smv: this.production_smv
+        }).then(function (response) {
           if (response.data.type === "success") {
             self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
+            self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
             self.dialog = false;
           }
           $.notify(response.data.message, response.data.type);
@@ -354403,7 +354411,8 @@ var render = function render() {
       attrs: {
         type: "number",
         id: "opr",
-        placeholder: opr.opr_name + " SMV"
+        placeholder: opr.opr_name + " SMV",
+        readonly: _vm.selectedOrderId != null ? true : false
       },
       domProps: {
         value: opr.opr_smv
@@ -354450,7 +354459,47 @@ var render = function render() {
     attrs: {
       "for": "total_smv"
     }
-  }, [_vm._v("Total SMV")])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_vm._v("Total SMV")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "justify-content": "space-around"
+    }
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.production_smv,
+      expression: "production_smv"
+    }],
+    staticClass: "form-control text-center",
+    attrs: {
+      type: "number",
+      id: "production_smv"
+    },
+    domProps: {
+      value: _vm.production_smv
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.production_smv = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "production_smv"
+    }
+  }, [_vm._v("Production SMV")])])])]), _vm._v(" "), _vm.selectedOrderId != null ? _c("div", {
+    staticStyle: {
+      padding: "4px",
+      "background-color": "#ffffcc",
+      "border-left": "6px solid #ffeb3b"
+    }
+  }, [_c("p", [_c("strong", [_vm._v("Note:")]), _vm._v(" Already Order Placed!.Only Production Smv Update")])]) : _vm._e()])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""

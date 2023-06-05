@@ -294,6 +294,7 @@
                                             <th class="cursor-pointer text-center">Season&nbsp;Code</th>
                                             <th class="cursor-pointer text-center">RFID&nbsp;Requirement</th>
                                             <th class="cursor-pointer text-center">Sales&nbsp;Contract</th>
+                                            <th class="cursor-pointer text-center">ELC No.</th>
                                             <th class="cursor-pointer text-center">File&nbsp;Number</th>
                                             <th class="cursor-pointer text-center">Ship&nbsp;Mode</th>
                                             <th class="cursor-pointer text-center">Inco&nbsp;Term</th>
@@ -354,6 +355,7 @@
                                             <td class="text-center">{{ item.season_code }}</td>
                                             <td class="text-center">{{ item.rfid_requirement }}</td>
                                             <td class="text-center">{{ item.lc_contract_no }}</td>
+                                            <td class="text-center">{{ item.elc_no }}</td>
                                             <td class="text-center">{{ item.file_no }}</td>
                                             <td class="text-center">{{ item.ship_mode }}</td>
                                             <td class="text-center">{{ item.inco_term }}</td>

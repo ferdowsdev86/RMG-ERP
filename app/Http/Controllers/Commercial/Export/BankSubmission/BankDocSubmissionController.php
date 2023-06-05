@@ -262,6 +262,7 @@ class BankDocSubmissionController extends Controller
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
         ->whereNull('bank_doc_sub_id')
+        ->whereNotNull('a.ex_factory_date')
         ->orderBy('a.invoice_no', 'asc')
         ->get();
         return response()->json($invoices);

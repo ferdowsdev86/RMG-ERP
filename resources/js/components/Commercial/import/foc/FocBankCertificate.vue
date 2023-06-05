@@ -42,7 +42,7 @@
                                                 <p> বরাবর,</p>
                                                 <p>ডেপুটি কমিশনার অব কাষ্টমস</p>
                                                 <p>কাষ্টমস হাউজ,</p>
-                                                <p v-if="item.shipping_mode_name == 'Air'">ঢাকা।</p>
+                                                <p v-if="item.shipping_mode_name == 'AIR'">ঢাকা।</p>
                                                 <p v-if="item.shipping_mode_name == 'Sea/Ship'">চট্রগ্রাম।</p>
 
                                                 <h5 class="text-center "><b style="font-size: 20px;">প্রত্যয়ন পত্র</b>

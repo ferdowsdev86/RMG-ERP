@@ -404,6 +404,20 @@
                                                 <div id="show_selected_operations" class="mb-3">
                                                 </div>
                                             </div>
+                                            <div class="row border m-0" style="border-radius: 5px;">
+                                                <div class="col-md-4" style=" color: #9a9a9a !important;">
+                                                    Responsible IE <span style="color: red;">*</span> :
+                                                </div>
+                                                <div class="col-md-8">
+                                                    @foreach ($unit as $u)
+                                                    <div class="custom-control custom-radio custom-control-inline">
+                                                        <input type="radio" id="ie_unit_{{ $u['hr_unit_id'] }}" name="ie_unit" class="custom-control-input" value="{{ $u['hr_unit_id'] }}" style="cursor: pointer;" {{ $user->as_unit_id==$u['hr_unit_id']?'checked':'' }}>
+                                                        <label class="custom-control-label" for="ie_unit_{{ $u['hr_unit_id'] }}" style="cursor: pointer;">
+                                                            {{ $u['hr_unit_short_name'] }} </label>
+                                                    </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
                                             <hr>
                                             <div id="operationWiseSmvField" class="">
                                             </div>
@@ -429,7 +443,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 pl-0 mt-2">
+                                            {{-- <div class="col-sm-6 pl-0 mt-2">
                                                 <div class="form-group has-float-label select-search-group has-required">
                                                     <select name="ie_unit" id="ie_unit" class="form-control capitalize select-search select2-hidden-accessible"
                                                         data-select2-id="ie_unit" tabindex="-1" aria-hidden="true" required>
@@ -441,7 +455,7 @@
                                                     </select>
                                                     <label for="ie_unit">IE Unit</label>
                                                 </div>
-                                            </div>
+                                            </div> --}}
                                             <hr>
                                             <div class="form-group has-float-label  wash d-none">
                                                 <button type="button" class="btn btn-outline-primary btn-sm"

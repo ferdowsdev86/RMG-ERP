@@ -2127,9 +2127,11 @@ class ProformaInvoiceController extends Controller
         // dd($reportType,$getDetails,$piDetails);
         $itemArtWise = collect($piDetails)->map(function($q){
             $art_id = $q->art_id == ''?'0':$q->art_id;
-            $q->item_art = $q->mr_cat_item_id.'-'.$art_id;
+            $clr_id = $q->clr_id == ''?'0':$q->clr_id;
+            $q->item_art = $q->mr_cat_item_id.'-'.$art_id.'-'.$clr_id;
             return $q;
         });
+
         $itemArtWise = collect($piDetails)->groupBy('item_art', true)
             ->map(function($p){
                 $r = (object)[];

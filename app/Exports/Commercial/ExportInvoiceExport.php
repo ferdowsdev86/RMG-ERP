@@ -53,6 +53,7 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
             AfterSheet::class    => function(AfterSheet $event) {
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
+                
                 if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);

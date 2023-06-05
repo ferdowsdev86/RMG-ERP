@@ -2103,8 +2103,6 @@ class ProformaInvoiceController extends Controller
                 //                }
                 $getDetails = $query->get();
             }
-
-            // dd($request->export);
             if (
                 $request->export != "mesaurementPdf" &&
                 $request->export != "mesaurementExcel" &&
@@ -2115,7 +2113,6 @@ class ProformaInvoiceController extends Controller
                 $getDetails = collect($getDetails)->chunk(10);
             }
         }
-        // dd($getDetails);
         $styleWash = $data["styleWash"];
         $poNo = $data["poNo"];
         $garment_exfactory_date = $data["garment_exfactory_date"];
@@ -2128,6 +2125,34 @@ class ProformaInvoiceController extends Controller
         $export = $request->export;
 
         // dd($reportType,$getDetails,$piDetails);
+        $itemArtWise = collect($piDetails)->map(function($q){
+            $art_id = $q->art_id == ''?'0':$q->art_id;
+            $q->item_art = $q->mr_cat_item_id.'-'.$art_id;
+            return $q;
+        });
+        $itemArtWise = collect($piDetails)->groupBy('item_art', true)
+            ->map(function($p){
+                $r = (object)[];
+                $r = array_values($p->toArray())[0];
+                if($r->price != ''){
+                    $r->price = collect($p)->avg('price')??0;
+                }else{
+                    $r->price = collect($p)->avg('greige_unit_price')??0;
+                }
+                $r->price = number_format((float)$r->price, 3, '.', '');
+                if($r->qty != ''){
+                    $r->qty = collect($p)->sum('qty')??0;
+                }else{
+                    $r->qty = collect($p)->sum('pi_qty')??0;
+                }
+                if($r->pi_value != ''){
+                    $r->pi_value = collect($p)->sum('pi_value')??0;
+                }else{
+                    $r->pi_value = collect($p)->sum('greige_pi_value')??0;
+                }
+                $r->pi_value = number_format((float)$r->pi_value, 2, '.', '');
+                return $r;
+            });
         $block_pi_info = null;
         if (isset($pIMaster->first()->block_pi_id)) {
             $block_pi_info = DB::table('cm_pi_master')->where('id', $pIMaster->first()->block_pi_id)->first() ?? null;
@@ -2243,7 +2268,8 @@ class ProformaInvoiceController extends Controller
                         "pi_uom_id",
                         "uom",
                         "pIMaster",
-                        'carton_type'
+                        'carton_type',
+                        'itemArtWise'
                     )
                 )->render();
         }

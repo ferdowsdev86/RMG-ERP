@@ -32,6 +32,10 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
         {
             return view('commercial.export.export_data.kaporal-invoice-excel', compact('export'));
         }
+        // elseif ($export->mr_buyer_b_id == 68)
+        // {
+        //     return view('commercial.export.export_data.levis-invoice-excel', compact('export'));
+        // }
         else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));

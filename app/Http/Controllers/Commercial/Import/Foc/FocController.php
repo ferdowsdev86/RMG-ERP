@@ -185,7 +185,7 @@ class FocController extends Controller
         $uom = uom_by_id();
         $article = article_by_id();
         $color = material_color_by_id();
-        $foc_data = DB::table('mr_foc_item')->where('mr_foc_id', $import_foc_data->mr_foc_id)->get();
+        $foc_data = DB::table('mr_foc_item as a')->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')->select('a.*', 'b.stl_no')->orderBy('a.style_id', 'ASC')->where('a.mr_foc_id', $import_foc_data->mr_foc_id)->get();
         $com_foc_data = DB::table('mbmcomm.import_foc_item')->where('import_foc_id', $foc_id)->get();
         collect($foc_data)->map(function ($q) use ($com_foc_data, $item, $uom, $article, $color) {
             $com_foc = $com_foc_data->where('mr_foc_item_id', $q->id)->first();
@@ -372,6 +372,7 @@ class FocController extends Controller
                         'qty' => $foc_data['qty'] ?? null,
                         'uom_id' => $foc_data['uom_id'] ?? null,
                         'value' => $foc_data['value'] ?? null,
+                        'style_id' => $foc_data['style_id'] ?? null,
                     ]);
                 }
 
@@ -589,6 +590,7 @@ class FocController extends Controller
                             'qty' => $foc_data['qty'] ?? null,
                             'uom_id' => $foc_data['uom_id'] ?? null,
                             'value' => $foc_data['value'] ?? null,
+                            'style_id' => $foc_data['style_id'] ?? null,
                         ]
                     );
                 }
@@ -1024,9 +1026,11 @@ class FocController extends Controller
             $uom = uom_by_id();
             $article = article_by_id();
             $color = material_color_by_id();
-            $mr_foc_item = DB::table('mr_foc_item')
+            $mr_foc_item = DB::table('mr_foc_item as a')
+                ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
+                ->select('a.*', 'b.stl_no')->orderBy('a.style_id', 'ASC')
                 // ->select(DB::raw('@checked := null AS checked'), 'a.*', 'b.item_name', 'c.clr_name', 'd.composition', 'd.construction', 'e.order_code as order_no', DB::raw('@import_qty := null AS import_qty'))
-                ->where('mr_foc_id', $foc_id)
+                ->where('a.mr_foc_id', $foc_id)
                 ->get();
             collect($mr_foc_item)->map(function ($q) use ($item, $uom, $article, $color) {
                 $q->check = false;

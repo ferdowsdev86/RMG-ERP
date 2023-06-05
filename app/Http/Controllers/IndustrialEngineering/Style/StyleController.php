@@ -46,6 +46,7 @@ class StyleController extends Controller
                 "a.bom_status",
                 "a.costing_status",
                 "a.local_agent",
+                "a.production_smv",
                 "b.order_id",
                 "u.name as created_by"
             )->orderBy('a.stl_smv', 'asc')->get();
@@ -191,7 +192,7 @@ class StyleController extends Controller
         DB::beginTransaction();
         $total_smv = 0;
         try {
-            foreach ($request->all() as $opr) {
+            foreach ($request->operation as $opr) {
                 $total_smv += $opr['opr_smv'] ?? 0;
                 DB::table('mr_style_operation_smv')->updateOrInsert(
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
@@ -202,7 +203,7 @@ class StyleController extends Controller
             }
 
             $stl = Style::findOrFail($style_id);
-            $stl->update(['stl_smv' => $total_smv]);
+            $stl->update(['stl_smv' => $total_smv, 'production_smv' => $request->production_smv ?? null]);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
@@ -219,6 +220,7 @@ class StyleController extends Controller
             DB::commit();
 
             $data['stl_smv'] = $total_smv;
+            $data['production_smv'] = $request->production_smv ?? null;
             $data['message'] = 'Successfully SMV update';
             $data['type'] = 'success';
             return $data;

@@ -637,7 +637,7 @@ class SupportController extends Controller
                         $lineId = $value->line_id;
                     }
                     if($lineId != ''){
-                        $floorId = $line[$lineId]['hr_line_floor_id'];
+                        $floorId = $line[$lineId]['hr_line_floor_id']??'';
                     }
                     $res[] = [
                         'Associate ID' => $emp->associate_id,

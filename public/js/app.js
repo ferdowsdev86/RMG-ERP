@@ -32618,11 +32618,14 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
     },
     calculatePiImpQty: function calculatePiImpQty(pi_information, pi_info_data) {
-      var remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
-      if (remaining_qty < 0) {
-        $.notify('QTY must be less than or equal To PI Qty', 'error');
-        pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
-      }
+      // let remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+      //     parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+      //     parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
+      // if (remaining_qty < 0) {
+      //     $.notify('QTY must be less than or equal To PI Qty', 'error');
+      //     pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+      //         parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
+      // }
       this.calculatePiInfo(pi_information);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
@@ -32668,11 +32671,12 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
     calculateTotalImpValue: function calculateTotalImpValue(pi_information, pi_info_data) {
-      var value = pi_info_data.qty * pi_info_data.pi_unit_price;
-      if (value < pi_info_data.imp_value) {
-        $.notify('Imp Value must be less than or equal To PI Value', 'error');
-        pi_info_data.imp_value = value;
-      }
+      // let value = (pi_info_data.qty * pi_info_data.pi_unit_price);
+      // if (value < pi_info_data.imp_value) {
+      //     $.notify('Imp Value must be less than or equal To PI Value', 'error');
+      //     pi_info_data.imp_value = value;
+      // }
+
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {
@@ -33375,11 +33379,14 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.total_inv_value = value == 0 ? "" : parseFloat(value).toFixed(2);
     },
     calculatePiImpQty: function calculatePiImpQty(pi_information, pi_info_data) {
-      var remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) - parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
-      if (remaining_qty < 0) {
-        $.notify('QTY must be less than or equal To PI Qty', 'error');
-        pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) - parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
-      }
+      // let remaining_qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+      //     parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0) -
+      //     parseInt(pi_info_data.qty ? pi_info_data.qty : 0);
+      // if (remaining_qty < 0) {
+      //     $.notify('QTY must be less than or equal To PI Qty', 'error');
+      //     pi_info_data.qty = parseInt(pi_info_data.pi_qty ? pi_info_data.pi_qty : 0) -
+      //         parseInt(pi_info_data.pre_imp_qty ? pi_info_data.pre_imp_qty : 0);
+      // }
       this.calculatePiInfo(pi_information);
     },
     calculatePiInfo: function calculatePiInfo(pi_information) {
@@ -33425,11 +33432,12 @@ __webpack_require__.r(__webpack_exports__);
       this.pi_input.total_inv_value = value == 0 ? "" : value.toFixed(2);
     },
     calculateTotalImpValue: function calculateTotalImpValue(pi_information, pi_info_data) {
-      var value = pi_info_data.qty * pi_info_data.pi_unit_price;
-      if (value < pi_info_data.imp_value) {
-        $.notify('Imp Value must be less than or equal To PI Value', 'error');
-        pi_info_data.imp_value = value;
-      }
+      // let value = (pi_info_data.qty * pi_info_data.pi_unit_price);
+      // if (value < pi_info_data.imp_value) {
+      //     $.notify('Imp Value must be less than or equal To PI Value', 'error');
+      //     pi_info_data.imp_value = value;
+      // }
+
       var total_inv_value = 0;
       Object.values(pi_information).forEach(function (val) {
         if (val.check) {

@@ -7,7 +7,7 @@
                         <i class="las la-plus-circle"></i> Add New
                     </button>
                 </div>
-                
+
 
                 <div class="panel panel-info">
                     <div class="panel-body">
@@ -214,7 +214,7 @@
             </div>
         </div>
         <!-- modal -->
-
+<!--
         <v-dialog v-model="invoiceModal" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
@@ -228,7 +228,27 @@
                     <v-spacer></v-spacer>
                 </v-card-actions>
             </v-card>
-        </v-dialog>
+        </v-dialog> -->
+
+        <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
+                    <h5 class="delete_title font-weight-bold" style="margin:10px auto">Your invoice no. is {{ invoice_no }}</h5>
+                    <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="invoiceModal = false">
+                                <i class="fa fa-times-circle"></i> Close
+                            </button>
+                        </div>
+                </div>
+            </div>
+        </div>
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
@@ -2442,7 +2462,7 @@ export default {
                     print: "",
                 },
                 filter: {},
-                
+
             },
         };
     },
@@ -4471,7 +4491,7 @@ table#app-table tr th {
     color: #fff !important;
 }
 .c-table{
-    
+
 }
 
 table.c-table thead th{

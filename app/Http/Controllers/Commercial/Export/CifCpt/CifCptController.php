@@ -31,7 +31,7 @@ class CifCptController extends Controller
             $q->invoice_no = collect($export)->count() > 0 ? implode(', ',collect($export)->pluck('invoice_no')->all()) : "";
             return $q;
         });
-        
+
         return view('commercial.export.cif_cpt.index', compact('data'));
     }
 
@@ -328,6 +328,7 @@ class CifCptController extends Controller
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
         ->whereNull('a.cif_cpt_master_id')
+        ->whereNotNull('a.ex_factory_date')
         ->orderBy('a.invoice_no', 'asc')
         ->get();
         return response()->json($invoices);

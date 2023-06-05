@@ -321,31 +321,40 @@
             {
                 if (this.invoices.filter((invoice) => parseInt(invoice.id) === parseInt(this.invoice_id)).length > 0) {
                     let invoice = this.invoices.filter((invoice) => { return ( parseInt(invoice.id) == parseInt(this.invoice_id));})[0];
-                    this.fields.invoices.push(invoice);
-                    this.invoice_id = "";
-                    if(parseInt(invoice.ship_mode_id) === 1)
+                    const found = this.fields.invoices.some(inv => inv.id === this.invoice_id);
+                    if(found)
                     {
-                        this.type = 1;
+                        $.notify('This invoices is already enlisted','error');
                     }
-                    if(parseInt(invoice.ship_mode_id) === 2)
+                    if(!found)
                     {
-                        this.type = 2;
-                    }
-                    const headings = [1,2,3,4,5];
-                    Object.values(this.doc_headings).forEach((item) => {
-                    if(headings.includes(parseInt(item.id)))
-                    {
-                        if(parseInt(this.type) === 1 && parseInt(item.id) === 2)
+                        this.fields.invoices.push(invoice);
+                        this.invoice_id = "";
+                        if(parseInt(invoice.ship_mode_id) === 1)
                         {
-                            item.checked = false;
-                        }else if(parseInt(this.type) === 2 && parseInt(item.id) === 5){
-                            item.checked = false;
-                        }else{
-                            item.checked = true;
+                            this.type = 1;
                         }
-                        console.log(this.type+' === '+item.id+' === '+item.checked);
+                        if(parseInt(invoice.ship_mode_id) === 2)
+                        {
+                            this.type = 2;
+                        }
+                        const headings = [1,2,3,4,5];
+                        Object.values(this.doc_headings).forEach((item) => {
+                            if(headings.includes(parseInt(item.id)))
+                            {
+                                if(parseInt(this.type) === 1 && parseInt(item.id) === 2)
+                                {
+                                    item.checked = false;
+                                }else if(parseInt(this.type) === 2 && parseInt(item.id) === 5){
+                                    item.checked = false;
+                                }else{
+                                    item.checked = true;
+                                }
+                                console.log(this.type+' === '+item.id+' === '+item.checked);
+                            }
+                        });
                     }
-                });
+
 
                 }
 

@@ -55,7 +55,7 @@ class InsuranceSubmissionController extends Controller
                         ExportMaster::find($invoice['id'])->update(['insurance_submit_id' => $insuranceSubmission->id,'insurance_serial_no' => $key+1]);
                     }
                 }
-                
+
             }
 
             $exports = DB::table('mbmcomm.export_master')
@@ -85,7 +85,7 @@ class InsuranceSubmissionController extends Controller
         $data['status'] = false;
         DB::beginTransaction();
         try {
-           
+
             $exportMasterArray = DB::table('mbmcomm.export_master')
                 ->where('insurance_submit_id', $request->id)
                 ->pluck('id')
@@ -111,12 +111,12 @@ class InsuranceSubmissionController extends Controller
                         ExportMaster::find($invoice['id'])->update(['insurance_submit_id' => $request->id,'insurance_serial_no' => $key+1]);
                     }
                 }
-                
+
                 if (count($selectDiffArray) > 0) {
                     ExportMaster::whereIn('id', $selectDiffArray)->update(['insurance_submit_id' => null,'insurance_serial_no'=>null]);
                 }
             }
-            
+
             $exports = DB::table('mbmcomm.export_master')
                 ->select('invoice_no', 'insurance_submit_id')
                 ->where('insurance_submit_id', $request->id)
@@ -160,7 +160,7 @@ class InsuranceSubmissionController extends Controller
 
     public function view(int $id)
     {
-        $data = DB::table('mbmcomm.export_master as a') 
+        $data = DB::table('mbmcomm.export_master as a')
             ->leftJoin('mbmcomm.export_insurance_submission as is', 'a.insurance_submit_id', '=', 'is.id')
             ->select(
                 'a.id',
@@ -175,7 +175,7 @@ class InsuranceSubmissionController extends Controller
             ->where('a.insurance_submit_id', $id)
             ->orderBy('a.insurance_serial_no','asc')
             ->get();
-      
+
         return response()->json($data);
     }
 
@@ -193,6 +193,7 @@ class InsuranceSubmissionController extends Controller
             )
             ->where('a.invoice_no', "LIKE", "%{$search_text}%")
             ->whereNull('a.insurance_submit_id')
+            ->whereNotNull('a.ex_factory_date')
             ->orderBy('a.invoice_no', 'asc')
             ->get();
 

@@ -19904,7 +19904,18 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
+        });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+        }
+
         this.invoice_id = "";
         this.setCalculationData();
       }
@@ -20329,7 +20340,18 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
+        });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+        }
+
         this.invoice_id = "";
       }
     },
@@ -20695,7 +20717,18 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
+        });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+        }
+
         this.invoice_id = "";
       }
     },
@@ -20990,7 +21023,18 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
+        });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+        }
+
         this.invoice_id = "";
       }
     },
@@ -21875,31 +21919,41 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
-        this.invoice_id = "";
-
-        if (parseInt(invoice.ship_mode_id) === 1) {
-          this.type = 1;
-        }
-
-        if (parseInt(invoice.ship_mode_id) === 2) {
-          this.type = 2;
-        }
-
-        var headings = [1, 2, 3, 4, 5];
-        Object.values(this.doc_headings).forEach(function (item) {
-          if (headings.includes(parseInt(item.id))) {
-            if (parseInt(_this2.type) === 1 && parseInt(item.id) === 2) {
-              item.checked = false;
-            } else if (parseInt(_this2.type) === 2 && parseInt(item.id) === 5) {
-              item.checked = false;
-            } else {
-              item.checked = true;
-            }
-
-            console.log(_this2.type + ' === ' + item.id + ' === ' + item.checked);
-          }
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
         });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+          this.invoice_id = "";
+
+          if (parseInt(invoice.ship_mode_id) === 1) {
+            this.type = 1;
+          }
+
+          if (parseInt(invoice.ship_mode_id) === 2) {
+            this.type = 2;
+          }
+
+          var headings = [1, 2, 3, 4, 5];
+          Object.values(this.doc_headings).forEach(function (item) {
+            if (headings.includes(parseInt(item.id))) {
+              if (parseInt(_this2.type) === 1 && parseInt(item.id) === 2) {
+                item.checked = false;
+              } else if (parseInt(_this2.type) === 2 && parseInt(item.id) === 5) {
+                item.checked = false;
+              } else {
+                item.checked = true;
+              }
+
+              console.log(_this2.type + ' === ' + item.id + ' === ' + item.checked);
+            }
+          });
+        }
       }
     },
     addMoreHeading: function addMoreHeading() {
@@ -26059,7 +26113,18 @@ __webpack_require__.r(__webpack_exports__);
         var invoice = this.invoices.filter(function (invoice) {
           return parseInt(invoice.id) == parseInt(_this2.invoice_id);
         })[0];
-        this.fields.invoices.push(invoice);
+        var found = this.fields.invoices.some(function (inv) {
+          return inv.id === _this2.invoice_id;
+        });
+
+        if (found) {
+          $.notify('This invoices is already enlisted', 'error');
+        }
+
+        if (!found) {
+          this.fields.invoices.push(invoice);
+        }
+
         this.invoice_id = "";
         this.setCalculationData();
       }

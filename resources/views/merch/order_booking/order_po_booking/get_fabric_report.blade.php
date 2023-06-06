@@ -174,9 +174,7 @@ $totalBooking = 0;
                             @if ($buyer_id != 47)
 
                                 <td>
-                                    @if ($buyer_id != 68)
                                     {{ $booking->construction??'' }}
-                                    @endif
                                 </td>
 
 

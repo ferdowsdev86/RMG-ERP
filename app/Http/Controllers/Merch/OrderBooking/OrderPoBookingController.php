@@ -1229,7 +1229,8 @@ class OrderPoBookingController extends Controller
                     "a.mr_order_bom_costing_booking_id",
                     "h.id"
                 )
-                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id");
+                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id")
+                ->leftJoin("mr_construction as mrc", "i.id", "mrc.mr_article_id");
         }
 
         if ($booking_type == "po_costing") {
@@ -1239,7 +1240,8 @@ class OrderPoBookingController extends Controller
                     "a.mr_order_bom_costing_booking_id",
                     "h.id"
                 )
-                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id");
+                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id")
+                ->leftJoin("mr_construction as mrc", "i.id", "mrc.mr_article_id");
         }
 
         $query->select([
@@ -1276,7 +1278,7 @@ class OrderPoBookingController extends Controller
             "h.bom_term",
             "h.depends_on",
             "i.id as art_id",
-            "i.construction",
+            "mrc.construction_name as construction",
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {
@@ -1318,7 +1320,7 @@ class OrderPoBookingController extends Controller
         // }
 
         $bookingDetails = $query->get();
-       // dd($bookingDetails);
+    //    dd($bookingDetails);
 
         //  $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 

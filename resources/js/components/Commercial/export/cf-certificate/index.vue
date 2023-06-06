@@ -269,7 +269,15 @@
                     let invoice = this.invoices.filter((invoice) => {
                         return parseInt(invoice.id) == parseInt(this.invoice_id);
                     })[0];
-                    this.fields.invoices.push(invoice);
+                    const found = this.fields.invoices.some(inv => inv.id === this.invoice_id);
+                    if(found)
+                    {
+                        $.notify('This invoices is already enlisted','error');
+                    }
+                    if(!found)
+                    {
+                        this.fields.invoices.push(invoice);
+                    }
                     this.invoice_id = "";
                 }
             },

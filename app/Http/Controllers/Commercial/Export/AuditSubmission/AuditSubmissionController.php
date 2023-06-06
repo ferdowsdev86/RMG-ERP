@@ -227,7 +227,7 @@ class AuditSubmissionController extends Controller
 
     public function view(Request $request,int $id)
     {
-       
+
         $data = DB::table('mbmcomm.export_master as a')
         ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', '=', 'b.id')
         ->leftJoin('currencies as cr', 'b.currency_id', '=', 'cr.id')
@@ -425,6 +425,7 @@ class AuditSubmissionController extends Controller
             ->where('a.invoice_no', "LIKE", "%{$search_text}%")
             ->whereIn('a.country_id', [38, 142])
             ->whereNull('a.audit_submit_id')
+            ->whereNotNull('a.ex_factory_date')
             ->orderBy('a.invoice_no', 'asc')
             ->get();
 

@@ -3,7 +3,6 @@
     <div class="col-sm-12 table-responsive">
 <table class="table table-bordered" style="width: 100% !important;">
       <thead>
-      {{-- {{dd($export,$export->notify_party_contacts[0]->name,$export->notify_party_contacts[0])}} --}}
              <tr class="text-center">
                 <th colspan="20" style="text-align: center; font-weight: bold; border-left: 1px solid black; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid white; vertical-align: middle;  font-size: 30px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$export->hr_unit_name}}</th>
             </tr>
@@ -26,7 +25,7 @@
             </tr>
             <tr class="text-center">
              
-             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">S/C NO: {{strtoupper($export->elc_no)}}</th>
+             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CONTRACT NO.: {{strtoupper($export->elc_no)}}</th>
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->elc_date}}</th>
             </tr>
 
@@ -35,9 +34,12 @@
              SUPPLIER NAME:
              {!! str_replace('&','&amp;',$export->notify_party_contacts[0]?$export->notify_party_contacts[0]->address:'') !!}</th>
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
+           
              NEGOTIATING BANK: <br>
              {{strtoupper($export->negotiating_bank)}} <br>
-             {!! str_replace('&','&amp;' ,$export->lc_bank_branch_address) !!}</th>
+             {!! str_replace('&','&amp;' ,$export->lc_bank_branch_address) !!}
+             
+             </th>
             </tr>
 
             <tr class="text-center">
@@ -179,23 +181,6 @@
           <tr class="text-center">
             <th colspan="20" style=" text-align: center; font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">SAY US DOLLARS: {{strtoupper($export->total_invoice_value_in_words)}}</th>
           </tr>
-          <tr class="text-center">
-
-            <th colspan="20" style=" text-align: left; font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:40px;">
-             @if($export->hr_unit_id == 2)
-             The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according to <br>the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ $export->declaration_hscode }}
-                          
-            @elseif ($export->hr_unit_id == 1)
-            The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according to <br>the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" {{ $export->declaration_hscode}}
-                         
-            @elseif ($export->hr_unit_id == 3)
-            The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according to <br>the rules of origin of the  Generalized System of Preferences of European Union and that the origin criterion in "W" {{ $export->declaration_hscode}}
-             @endif
-            </th>
-          </tr>
-
-          
-
             </tbody>
 
 </table>

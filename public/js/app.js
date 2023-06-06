@@ -113488,7 +113488,7 @@ var staticRenderFns = [function () {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Rim Value")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
-  }, [_vm._v("Fread Charge")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Freight Charge")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Insurance Amount")]), _vm._v(" "), _c("td", {
     staticClass: "text-center sticky-head"
@@ -115242,7 +115242,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "z-index": "99 !important"
     }
-  }, [_vm._v("Fread Charge")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Freight Charge")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head2",
     staticStyle: {
       "z-index": "99 !important"
@@ -116626,7 +116626,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       "z-index": "99 !important"
     }
-  }, [_vm._v("Fread Charge")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Freight Charge")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head2",
     staticStyle: {
       "z-index": "99 !important"

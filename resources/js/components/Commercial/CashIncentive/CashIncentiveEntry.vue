@@ -200,7 +200,7 @@
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Vsl Sail</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">RDT</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Rim Value</th>
-                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Fread Charge</th>
+                                        <th class="text-center sticky-head2" style="z-index:99 !important;">Freight Charge</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Insurance Amount</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Net FOB Value</th>
                                         <th class="text-center sticky-head2" style="z-index:99 !important;">Incentive Value</th>

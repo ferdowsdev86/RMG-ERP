@@ -287,7 +287,7 @@
                                                                         <td class="text-center sticky-head">Vsl Sail</td>
                                                                         <td class="text-center sticky-head">RDT</td>
                                                                         <td class="text-center sticky-head">Rim Value</td>
-                                                                        <td class="text-center sticky-head">Fread Charge</td>
+                                                                        <td class="text-center sticky-head">Freight Charge</td>
                                                                         <td class="text-center sticky-head">Insurance Amount</td>
                                                                         <td class="text-center sticky-head">Net FOB Value</td>
                                                                         <td class="text-center sticky-head">Incentive Value</td>

@@ -1048,6 +1048,7 @@ class FocController extends Controller
                 ->get();
             $data['type'] = 'success';
             $data['value'] = $mr_foc_item;
+            $data['foc'] = $mr_foc;
             $data['message'] = 'Successfully booking data found';
             return $data;
         } catch (\Exception $e) {

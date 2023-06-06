@@ -36537,11 +36537,13 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.foc_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
+      this.fields.supplier_sup_id = null;
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
             _this16.fields.foc_data = Object.values(response.data.value);
             _this16.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this16.fields.supplier_sup_id = response.data.foc.supplier_id;
             _this16.foc_dialog = true;
           }
         });
@@ -36807,11 +36809,13 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.foc_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
+      this.fields.supplier_sup_id = null;
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
             _this4.fields.foc_data = Object.values(response.data.value);
             _this4.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this4.fields.supplier_sup_id = response.data.foc.supplier_id;
             _this4.foc_dialog = true;
           }
         });
@@ -191971,7 +191975,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
-    staticClass: "col-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -192004,7 +192008,7 @@ var render = function render() {
   }, [_vm._v("\n                                            FOC No\n                                        ")]), _vm._v(" "), _vm.errors.mr_foc_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.mr_foc_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -192037,12 +192041,12 @@ var render = function render() {
   }, [_vm._v("\n                                            Tracking No\n                                        ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-8"
+    staticClass: "col-md-3"
   }, _vm._l(_vm.fields.sales_contract_wise_file, function (sc_d, sc_i) {
     return _c("div", {
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-2 p-1"
+      staticClass: "col-6 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label"
     }, [_c("input", {
@@ -192074,7 +192078,7 @@ var render = function render() {
     }, [_vm._v("Salse Contact")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2 p-1"
+      staticClass: "col-md-6 p-1"
     }, [_c("div", {
       staticClass: "form-group has-required has-float-label"
     }, [_c("v-select", {
@@ -192105,13 +192109,67 @@ var render = function render() {
     }, [_vm._v("File No.")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)])]);
-  }), 0) : _vm._e()]), _vm._v(" "), _c("hr", {
+  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
+    staticClass: "col-md-3 p-1"
+  }, [_vm._v("\n                                    FOC Certificate issuing Bank\n                                ")]) : _vm._e()]), _vm._v(" "), _c("hr", {
     staticClass: "py-1"
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "supplier_sup_id",
+      options: _vm.suppliers,
+      label: "sup_name",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      placeholder: "Choose Supplier ..."
+    },
+    model: {
+      value: _vm.fields.supplier_sup_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "supplier_sup_id", $$v);
+      },
+      expression: "fields.supplier_sup_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier_sup_id"
+    }
+  }, [_vm._v("\n                                            Supplier Name:\n                                        ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.supplier_sup_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "item_id",
+      options: Object.values(_vm.items),
+      label: "item_name",
+      reduce: function reduce(item) {
+        return item.id;
+      },
+      placeholder: "Choose Item ..."
+    },
+    model: {
+      value: _vm.fields.item_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "item_id", $$v);
+      },
+      expression: "fields.item_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "item_id"
+    }
+  }, [_vm._v("\n                                            Item:\n                                        ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.item_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192123,7 +192181,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "invoice_no"
+      id: "invoice_no",
+      autocomplete: "off"
     },
     domProps: {
       value: _vm.fields.invoice_no
@@ -192140,9 +192199,7 @@ var render = function render() {
     }
   }, [_vm._v("Invoice No.")]), _vm._v(" "), _vm.errors.invoice_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.invoice_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.invoice_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192171,65 +192228,7 @@ var render = function render() {
     }
   }, [_vm._v("Invoice Date")]), _vm._v(" "), _vm.errors.invoice_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.invoice_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "ship_mode_id",
-      options: _vm.shipping_modes,
-      label: "shipping_mode_name",
-      reduce: function reduce(sm) {
-        return sm.id;
-      },
-      placeholder: "Choose Ship Mode ..."
-    },
-    model: {
-      value: _vm.fields.ship_mode_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "ship_mode_id", $$v);
-      },
-      expression: "fields.ship_mode_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship_mode_id"
-    }
-  }, [_vm._v("\n                                            Shipping Mode\n                                        ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "item_id",
-      options: Object.values(_vm.items),
-      label: "item_name",
-      reduce: function reduce(item) {
-        return item.id;
-      },
-      placeholder: "Choose Item ..."
-    },
-    model: {
-      value: _vm.fields.item_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "item_id", $$v);
-      },
-      expression: "fields.item_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "item_id"
-    }
-  }, [_vm._v("\n                                            Item\n                                        ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.item_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.invoice_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192256,11 +192255,9 @@ var render = function render() {
     attrs: {
       "for": "bl_no"
     }
-  }, [_vm._v("B/L No.")]), _vm._v(" "), _vm.errors.bl_no ? _c("small", {
+  }, [_vm._v("MBL No.")]), _vm._v(" "), _vm.errors.bl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192287,11 +192284,9 @@ var render = function render() {
     attrs: {
       "for": "hbl_no"
     }
-  }, [_vm._v("H B/L No.")]), _vm._v(" "), _vm.errors.hbl_no ? _c("small", {
+  }, [_vm._v("HBL No.")]), _vm._v(" "), _vm.errors.hbl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192318,38 +192313,116 @@ var render = function render() {
     attrs: {
       "for": "bl_date"
     }
-  }, [_vm._v("B/L Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
+  }, [_vm._v("MBL/HBL Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v("\n                                    Country of Origin\n                                    "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.data.portList,
+      label: "port_name",
+      reduce: function reduce(port_name) {
+        return port_name.id;
+      },
+      placeholder: "Choose Port of Loading..."
+    },
+    model: {
+      value: _vm.fields.loading_port,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loading_port", $$v);
+      },
+      expression: "fields.loading_port"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "port_name"
+    }
+  }, [_vm._v("Port of Loading")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "supplier_sup_id",
-      options: _vm.suppliers,
-      label: "sup_name",
-      reduce: function reduce(supplier) {
-        return supplier.sup_id;
-      },
-      placeholder: "Choose Supplier ..."
+      id: "uom_id",
+      options: _vm.doc_types,
+      placeholder: "Choose Doc Type ..."
     },
     model: {
-      value: _vm.fields.supplier_sup_id,
+      value: _vm.fields.doc_type,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "supplier_sup_id", $$v);
+        _vm.$set(_vm.fields, "doc_type", $$v);
       },
-      expression: "fields.supplier_sup_id"
+      expression: "fields.doc_type"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "supplier_sup_id"
+      "for": "uom_id"
     }
-  }, [_vm._v("\n                                            Supplier\n                                        ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
+  }, [_vm._v("\n                                            Doc Type:\n                                        ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.supplier_sup_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.doc_type[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.doc_date,
+      expression: "fields.doc_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "doc_date"
+    },
+    domProps: {
+      value: _vm.fields.doc_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "doc_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "doc_date"
+    }
+  }, [_vm._v("FOC Documentary Rcv DT:")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.doc_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "ship_mode_id",
+      options: _vm.shipping_modes,
+      label: "shipping_mode_name",
+      reduce: function reduce(sm) {
+        return sm.id;
+      },
+      placeholder: "Choose Ship Mode ..."
+    },
+    model: {
+      value: _vm.fields.ship_mode_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "ship_mode_id", $$v);
+      },
+      expression: "fields.ship_mode_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship_mode_id"
+    }
+  }, [_vm._v("\n                                            Ship Mode\n                                        ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v("\n                                    Ship co."), _c("br"), _vm._v("\n                                    Freight"), _c("br"), _vm._v("\n                                    Mother Vessel"), _c("br"), _vm._v("\n                                    Voyage No:"), _c("br"), _vm._v("\n                                    Feeder Vessel"), _c("br"), _vm._v("\n                                    Voyage No:"), _c("br"), _vm._v("\n                                    Container\n                                ")]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 p-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -192377,10 +192450,10 @@ var render = function render() {
     attrs: {
       "for": "value"
     }
-  }, [_vm._v("Value")]), _vm._v(" "), _vm.errors.value ? _c("small", {
+  }, [_vm._v("Value:")]), _vm._v(" "), _vm.errors.value ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.value[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-6 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -192405,10 +192478,82 @@ var render = function render() {
     attrs: {
       "for": "currency_id"
     }
-  }, [_vm._v("\n                                            Currency\n                                        ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
+  }, [_vm._v("\n                                                    Currency:\n                                                ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.weight,
+      expression: "fields.weight"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "weight"
+    },
+    domProps: {
+      value: _vm.fields.weight
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "weight", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "weight"
+    }
+  }, [_vm._v("Weight:")]), _vm._v(" "), _vm.errors.weight ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
+  }, [_vm._v("\n                                            CBM:\n                                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields["package"],
+      expression: "fields.package"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "package"
+    },
+    domProps: {
+      value: _vm.fields["package"]
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "package", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "package"
+    }
+  }, [_vm._v("Package QTY:")]), _vm._v(" "), _vm.errors["package"] ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
+  }, [_vm._v("\n                                            UOM:\n                                        ")])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -192438,8 +192583,8 @@ var render = function render() {
     }
   }, [_vm._v("Fab Quantity")]), _vm._v(" "), _vm.errors.quantity ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -192464,128 +192609,39 @@ var render = function render() {
     attrs: {
       "for": "uom_id"
     }
-  }, [_vm._v("\n                                            Fab UOM\n                                        ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
+  }, [_vm._v("\n                                                    Fab UOM\n                                                ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.weight,
-      expression: "fields.weight"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "weight"
-    },
-    domProps: {
-      value: _vm.fields.weight
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "weight", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "weight"
-    }
-  }, [_vm._v("Weight")]), _vm._v(" "), _vm.errors.weight ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields["package"],
-      expression: "fields.package"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "package"
-    },
-    domProps: {
-      value: _vm.fields["package"]
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "package", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "package"
-    }
-  }, [_vm._v("Package")]), _vm._v(" "), _vm.errors["package"] ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "uom_id",
-      options: _vm.doc_types,
-      placeholder: "Choose Doc Type ..."
-    },
-    model: {
-      value: _vm.fields.doc_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "doc_type", $$v);
-      },
-      expression: "fields.doc_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "uom_id"
-    }
-  }, [_vm._v("\n                                            Doc Type\n                                        ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.doc_type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "pt-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.doc_date,
-      expression: "fields.doc_date"
+      value: _vm.fields.bank_sub_date,
+      expression: "fields.bank_sub_date"
     }],
-    staticClass: "form-control",
+    staticClass: "datepicker form-control",
     attrs: {
       type: "date",
-      id: "doc_date"
+      id: "doc_date",
+      autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.doc_date
+      value: _vm.fields.bank_sub_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "doc_date", $event.target.value);
+        _vm.$set(_vm.fields, "bank_sub_date", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Docoument Received Date")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.doc_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v("\n                                    DOC Entry DT: "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192612,11 +192668,68 @@ var render = function render() {
     attrs: {
       "for": "doc_dispatch_date"
     }
-  }, [_vm._v("Doc Dispatch Date")]), _vm._v(" "), _vm.errors.doc_dispatch_date ? _c("small", {
+  }, [_vm._v("Doc Dispatch Date:")]), _vm._v(" "), _vm.errors.doc_dispatch_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.doc_dispatch_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.fac_arrive_date,
+      expression: "fields.fac_arrive_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "fac_arrive_date"
+    },
+    domProps: {
+      value: _vm.fields.fac_arrive_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "fac_arrive_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fac_arrive_date"
+    }
+  }, [_vm._v("ETA/Arv. Date:")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.outer_vsl,
+      expression: "fields.outer_vsl"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "vsl_of_outer",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.outer_vsl
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "outer_vsl", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vsl_of_outer"
+    }
+  }, [_vm._v("Outer DT:")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192645,9 +192758,65 @@ var render = function render() {
     }
   }, [_vm._v("Berth Date")]), _vm._v(" "), _vm.errors.berth_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v("\n                                    Container Unstuff DT."), _c("br"), _vm._v("\n                                    Goods Unstuff DT."), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.noting_date,
+      expression: "fields.noting_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "noting_date"
+    },
+    domProps: {
+      value: _vm.fields.noting_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "noting_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "noting_date"
+    }
+  }, [_vm._v("Noting Date")]), _vm._v(" "), _vm.errors.noting_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.noting_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.assesment_date,
+      expression: "fields.assesment_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "assesment_date"
+    },
+    domProps: {
+      value: _vm.fields.assesment_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "assesment_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "assesment_date"
+    }
+  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192676,8 +192845,10 @@ var render = function render() {
     }
   }, [_vm._v("Examine Date")]), _vm._v(" "), _vm.errors.examine_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -192708,206 +192879,7 @@ var render = function render() {
   }, [_vm._v("Delivery Date")]), _vm._v(" "), _vm.errors.delivery_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.noting_date,
-      expression: "fields.noting_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "noting_date"
-    },
-    domProps: {
-      value: _vm.fields.noting_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "noting_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "noting_date"
-    }
-  }, [_vm._v("Noting Date")]), _vm._v(" "), _vm.errors.noting_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.noting_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.assesment_date,
-      expression: "fields.assesment_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "assesment_date"
-    },
-    domProps: {
-      value: _vm.fields.assesment_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "assesment_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "assesment_date"
-    }
-  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.fac_arrive_date,
-      expression: "fields.fac_arrive_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "fac_arrive_date"
-    },
-    domProps: {
-      value: _vm.fields.fac_arrive_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "fac_arrive_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fac_arrive_date"
-    }
-  }, [_vm._v("Arv. Date")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.data.portList,
-      label: "port_name",
-      reduce: function reduce(port_name) {
-        return port_name.id;
-      },
-      placeholder: "Choose Port of Loading..."
-    },
-    model: {
-      value: _vm.fields.loading_port,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "loading_port", $$v);
-      },
-      expression: "fields.loading_port"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "port_name"
-    }
-  }, [_vm._v("Port of Loading")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.outer_vsl,
-      expression: "fields.outer_vsl"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "vsl_of_outer",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.outer_vsl
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "outer_vsl", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "vsl_of_outer"
-    }
-  }, [_vm._v("Vsl of Outer")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [1, 2, 3],
-      placeholder: "Choose Priority..."
-    },
-    model: {
-      value: _vm.fields.priority,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "priority", $$v);
-      },
-      expression: "fields.priority"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "priority"
-    }
-  }, [_vm._v("Priority")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.bank_sub_date,
-      expression: "fields.bank_sub_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "doc_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.bank_sub_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "bank_sub_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_date"
-    }
-  }, [_vm._v("Bank Sub. Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -192935,7 +192907,7 @@ var render = function render() {
   }, [_vm._v("\n                                            Delivered To\n                                        ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -193299,7 +193271,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: bk_d.import_qty,
-        expression: "\n                                                bk_d.import_qty\n                                            "
+        expression: "bk_d.import_qty\n                                                "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -193364,7 +193336,7 @@ var render = function render() {
           name: "model",
           rawName: "v-model",
           value: fab_d.import_qty,
-          expression: "\n                                                    fab_d.import_qty\n                                                "
+          expression: "fab_d.import_qty\n                                                    "
         }],
         staticClass: "form-control p-0",
         staticStyle: {
@@ -193430,7 +193402,7 @@ var render = function render() {
           name: "model",
           rawName: "v-model",
           value: zip_d.import_qty,
-          expression: "\n                                                    zip_d.import_qty\n                                                "
+          expression: "zip_d.import_qty\n                                                    "
         }],
         staticClass: "form-control p-0",
         staticStyle: {
@@ -193979,7 +193951,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
-    staticClass: "col-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -194012,7 +193984,7 @@ var render = function render() {
   }, [_vm._v("\n                                        FOC No\n                                    ")]), _vm._v(" "), _vm.errors.mr_foc_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.mr_foc_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -194045,12 +194017,12 @@ var render = function render() {
   }, [_vm._v("\n                                        Tracking No\n                                    ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-8"
+    staticClass: "col-md-3"
   }, _vm._l(_vm.fields.sales_contract_wise_file, function (sc_d, sc_i) {
     return _c("div", {
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-2 p-1"
+      staticClass: "col-6 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label"
     }, [_c("input", {
@@ -194082,7 +194054,7 @@ var render = function render() {
     }, [_vm._v("Salse Contact")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2 p-1"
+      staticClass: "col-md-6 p-1"
     }, [_c("div", {
       staticClass: "form-group has-required has-float-label"
     }, [_c("v-select", {
@@ -194111,13 +194083,67 @@ var render = function render() {
     }, [_vm._v("File No.")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)])]);
-  }), 0) : _vm._e()]), _vm._v(" "), _c("hr", {
+  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
+    staticClass: "col-md-3 p-1"
+  }, [_vm._v("\n                                FOC Certificate issuing Bank\n                            ")]) : _vm._e()]), _vm._v(" "), _c("hr", {
     staticClass: "py-1"
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "supplier_sup_id",
+      options: _vm.suppliers,
+      label: "sup_name",
+      reduce: function reduce(supplier) {
+        return supplier.sup_id;
+      },
+      placeholder: "Choose Supplier ..."
+    },
+    model: {
+      value: _vm.fields.supplier_sup_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "supplier_sup_id", $$v);
+      },
+      expression: "fields.supplier_sup_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier_sup_id"
+    }
+  }, [_vm._v("\n                                        Supplier Name:\n                                    ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.supplier_sup_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "item_id",
+      options: _vm.items,
+      label: "item_name",
+      reduce: function reduce(item) {
+        return item.id;
+      },
+      placeholder: "Choose Item ..."
+    },
+    model: {
+      value: _vm.fields.item_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "item_id", $$v);
+      },
+      expression: "fields.item_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "item_id"
+    }
+  }, [_vm._v("\n                                        Item\n                                    ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.item_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194146,9 +194172,7 @@ var render = function render() {
     }
   }, [_vm._v("Invoice No.")]), _vm._v(" "), _vm.errors.invoice_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.invoice_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.invoice_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194177,65 +194201,7 @@ var render = function render() {
     }
   }, [_vm._v("Invoice Date")]), _vm._v(" "), _vm.errors.invoice_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.invoice_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "ship_mode_id",
-      options: _vm.shipping_modes,
-      label: "shipping_mode_name",
-      reduce: function reduce(sm) {
-        return sm.id;
-      },
-      placeholder: "Choose Ship Mode ..."
-    },
-    model: {
-      value: _vm.fields.ship_mode_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "ship_mode_id", $$v);
-      },
-      expression: "fields.ship_mode_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship_mode_id"
-    }
-  }, [_vm._v("\n                                        Shipping Mode\n                                    ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "item_id",
-      options: _vm.items,
-      label: "item_name",
-      reduce: function reduce(item) {
-        return item.id;
-      },
-      placeholder: "Choose Item ..."
-    },
-    model: {
-      value: _vm.fields.item_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "item_id", $$v);
-      },
-      expression: "fields.item_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "item_id"
-    }
-  }, [_vm._v("\n                                        Item\n                                    ")]), _vm._v(" "), _vm.errors.item_id ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.item_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.invoice_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194262,11 +194228,9 @@ var render = function render() {
     attrs: {
       "for": "bl_no"
     }
-  }, [_vm._v("B/L No.")]), _vm._v(" "), _vm.errors.bl_no ? _c("small", {
+  }, [_vm._v("MBL No.")]), _vm._v(" "), _vm.errors.bl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.bl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194293,11 +194257,9 @@ var render = function render() {
     attrs: {
       "for": "hbl_no"
     }
-  }, [_vm._v("H B/L No.")]), _vm._v(" "), _vm.errors.hbl_no ? _c("small", {
+  }, [_vm._v("HBL No.")]), _vm._v(" "), _vm.errors.hbl_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.hbl_no[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194324,38 +194286,116 @@ var render = function render() {
     attrs: {
       "for": "bl_date"
     }
-  }, [_vm._v("B/L Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
+  }, [_vm._v("MBL/HBL Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v("\n                                Country of Origin\n                                "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.portList,
+      label: "port_name",
+      reduce: function reduce(port_name) {
+        return port_name.id;
+      },
+      placeholder: "Choose Port of Loading..."
+    },
+    model: {
+      value: _vm.fields.loading_port,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "loading_port", $$v);
+      },
+      expression: "fields.loading_port"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "port_name"
+    }
+  }, [_vm._v("Port of Loading")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "supplier_sup_id",
-      options: _vm.suppliers,
-      label: "sup_name",
-      reduce: function reduce(supplier) {
-        return supplier.sup_id;
-      },
-      placeholder: "Choose Supplier ..."
+      id: "uom_id",
+      options: _vm.doc_types,
+      placeholder: "Choose Doc Type ..."
     },
     model: {
-      value: _vm.fields.supplier_sup_id,
+      value: _vm.fields.doc_type,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "supplier_sup_id", $$v);
+        _vm.$set(_vm.fields, "doc_type", $$v);
       },
-      expression: "fields.supplier_sup_id"
+      expression: "fields.doc_type"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "supplier_sup_id"
+      "for": "uom_id"
     }
-  }, [_vm._v("\n                                        Supplier\n                                    ")]), _vm._v(" "), _vm.errors.supplier_sup_id ? _c("small", {
+  }, [_vm._v("\n                                        Doc Type\n                                    ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.supplier_sup_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.doc_type[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.doc_date,
+      expression: "fields.doc_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "doc_date"
+    },
+    domProps: {
+      value: _vm.fields.doc_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "doc_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "doc_date"
+    }
+  }, [_vm._v("FOC Documentary Rcv DT:")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.doc_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "ship_mode_id",
+      options: _vm.shipping_modes,
+      label: "shipping_mode_name",
+      reduce: function reduce(sm) {
+        return sm.id;
+      },
+      placeholder: "Choose Ship Mode ..."
+    },
+    model: {
+      value: _vm.fields.ship_mode_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "ship_mode_id", $$v);
+      },
+      expression: "fields.ship_mode_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship_mode_id"
+    }
+  }, [_vm._v("\n                                        Ship Mode\n                                    ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v("\n                                Ship co."), _c("br"), _vm._v("\n                                Freight"), _c("br"), _vm._v("\n                                Mother Vessel"), _c("br"), _vm._v("\n                                Voyage No:"), _c("br"), _vm._v("\n                                Feeder Vessel"), _c("br"), _vm._v("\n                                Voyage No:"), _c("br"), _vm._v("\n                                Container"), _c("br")]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-3 p-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -194383,10 +194423,10 @@ var render = function render() {
     attrs: {
       "for": "value"
     }
-  }, [_vm._v("Value")]), _vm._v(" "), _vm.errors.value ? _c("small", {
+  }, [_vm._v("Value:")]), _vm._v(" "), _vm.errors.value ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.value[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-6 pb-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -194411,10 +194451,82 @@ var render = function render() {
     attrs: {
       "for": "currency_id"
     }
-  }, [_vm._v("\n                                        Currency\n                                    ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
+  }, [_vm._v("\n                                                Currency:\n                                            ")]), _vm._v(" "), _vm.errors.currency_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.currency_id[0]))]) : _vm._e()], 1)])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.weight,
+      expression: "fields.weight"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "weight"
+    },
+    domProps: {
+      value: _vm.fields.weight
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "weight", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "weight"
+    }
+  }, [_vm._v("Weight:")]), _vm._v(" "), _vm.errors.weight ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
+  }, [_vm._v("\n                                        CBM:\n                                    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields["package"],
+      expression: "fields.package"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "package"
+    },
+    domProps: {
+      value: _vm.fields["package"]
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "package", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "package"
+    }
+  }, [_vm._v("Package QTY:")]), _vm._v(" "), _vm.errors["package"] ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
+  }, [_vm._v("\n                                        UOM:\n                                    ")])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6 pr-0 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -194444,8 +194556,8 @@ var render = function render() {
     }
   }, [_vm._v("Fab Quantity")]), _vm._v(" "), _vm.errors.quantity ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.quantity[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6 py-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -194470,128 +194582,39 @@ var render = function render() {
     attrs: {
       "for": "uom_id"
     }
-  }, [_vm._v("\n                                        Fab UOM\n                                    ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
+  }, [_vm._v("\n                                                Fab UOM\n                                            ")]), _vm._v(" "), _vm.errors.uom_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.weight,
-      expression: "fields.weight"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "weight"
-    },
-    domProps: {
-      value: _vm.fields.weight
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "weight", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "weight"
-    }
-  }, [_vm._v("Weight")]), _vm._v(" "), _vm.errors.weight ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields["package"],
-      expression: "fields.package"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "package"
-    },
-    domProps: {
-      value: _vm.fields["package"]
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "package", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "package"
-    }
-  }, [_vm._v("Package")]), _vm._v(" "), _vm.errors["package"] ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      id: "uom_id",
-      options: _vm.doc_types,
-      placeholder: "Choose Doc Type ..."
-    },
-    model: {
-      value: _vm.fields.doc_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "doc_type", $$v);
-      },
-      expression: "fields.doc_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "uom_id"
-    }
-  }, [_vm._v("\n                                        Doc Type\n                                    ")]), _vm._v(" "), _vm.errors.doc_type ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.doc_type[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.uom_id[0]))]) : _vm._e()], 1)])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "pt-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.doc_date,
-      expression: "fields.doc_date"
+      value: _vm.fields.bank_sub_date,
+      expression: "fields.bank_sub_date"
     }],
-    staticClass: "form-control",
+    staticClass: "datepicker form-control",
     attrs: {
       type: "date",
-      id: "doc_date"
+      id: "doc_date",
+      autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.doc_date
+      value: _vm.fields.bank_sub_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "doc_date", $event.target.value);
+        _vm.$set(_vm.fields, "bank_sub_date", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Docoument Received Date")]), _vm._v(" "), _vm.errors.doc_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.doc_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v("\n                                DOC Entry DT: "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194618,11 +194641,68 @@ var render = function render() {
     attrs: {
       "for": "doc_dispatch_date"
     }
-  }, [_vm._v("Doc Dispatch Date")]), _vm._v(" "), _vm.errors.doc_dispatch_date ? _c("small", {
+  }, [_vm._v("Doc Dispatch Date:")]), _vm._v(" "), _vm.errors.doc_dispatch_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.doc_dispatch_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.fac_arrive_date,
+      expression: "fields.fac_arrive_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "fac_arrive_date"
+    },
+    domProps: {
+      value: _vm.fields.fac_arrive_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "fac_arrive_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "fac_arrive_date"
+    }
+  }, [_vm._v("ETA/Arv. Date:")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.outer_vsl,
+      expression: "fields.outer_vsl"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "vsl_of_outer",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.outer_vsl
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "outer_vsl", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vsl_of_outer"
+    }
+  }, [_vm._v("Outer DT:")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194651,9 +194731,65 @@ var render = function render() {
     }
   }, [_vm._v("Berth Date")]), _vm._v(" "), _vm.errors.berth_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v("\n                                Container Unstuff DT."), _c("br"), _vm._v("\n                                Goods Unstuff DT."), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.noting_date,
+      expression: "fields.noting_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "noting_date"
+    },
+    domProps: {
+      value: _vm.fields.noting_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "noting_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "noting_date"
+    }
+  }, [_vm._v("Noting Date")]), _vm._v(" "), _vm.errors.noting_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.noting_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.assesment_date,
+      expression: "fields.assesment_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "assesment_date"
+    },
+    domProps: {
+      value: _vm.fields.assesment_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "assesment_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "assesment_date"
+    }
+  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194682,8 +194818,10 @@ var render = function render() {
     }
   }, [_vm._v("Examine Date")]), _vm._v(" "), _vm.errors.examine_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+  }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -194714,206 +194852,7 @@ var render = function render() {
   }, [_vm._v("Delivery Date")]), _vm._v(" "), _vm.errors.delivery_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.delivery_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.noting_date,
-      expression: "fields.noting_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "noting_date"
-    },
-    domProps: {
-      value: _vm.fields.noting_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "noting_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "noting_date"
-    }
-  }, [_vm._v("Noting Date")]), _vm._v(" "), _vm.errors.noting_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.noting_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.assesment_date,
-      expression: "fields.assesment_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "assesment_date"
-    },
-    domProps: {
-      value: _vm.fields.assesment_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "assesment_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "assesment_date"
-    }
-  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.fac_arrive_date,
-      expression: "fields.fac_arrive_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "fac_arrive_date"
-    },
-    domProps: {
-      value: _vm.fields.fac_arrive_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "fac_arrive_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fac_arrive_date"
-    }
-  }, [_vm._v("Arv. Date")]), _vm._v(" "), _vm.errors.fac_arrive_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.fac_arrive_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.portList,
-      label: "port_name",
-      reduce: function reduce(port_name) {
-        return port_name.id;
-      },
-      placeholder: "Choose Port of Loading..."
-    },
-    model: {
-      value: _vm.fields.loading_port,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "loading_port", $$v);
-      },
-      expression: "fields.loading_port"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "port_name"
-    }
-  }, [_vm._v("Port of Loading")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.outer_vsl,
-      expression: "fields.outer_vsl"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "vsl_of_outer",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.outer_vsl
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "outer_vsl", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "vsl_of_outer"
-    }
-  }, [_vm._v("Vsl of Outer")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [1, 2, 3],
-      placeholder: "Choose Priority..."
-    },
-    model: {
-      value: _vm.fields.priority,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "priority", $$v);
-      },
-      expression: "fields.priority"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "priority"
-    }
-  }, [_vm._v("Priority")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.bank_sub_date,
-      expression: "fields.bank_sub_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "doc_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.bank_sub_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.fields, "bank_sub_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_date"
-    }
-  }, [_vm._v("Bank Sub. Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -194941,7 +194880,7 @@ var render = function render() {
   }, [_vm._v("\n                                        Delivered To\n                                    ")]), _vm._v(" "), _vm.errors.unit_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.unit_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2 p-1"
+    staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -195304,7 +195243,7 @@ var render = function render() {
         name: "model",
         rawName: "v-model",
         value: bk_d.import_qty,
-        expression: "\n                                                bk_d.import_qty\n                                            "
+        expression: "bk_d.import_qty\n                                                "
       }],
       staticClass: "form-control p-0",
       staticStyle: {
@@ -195369,7 +195308,7 @@ var render = function render() {
           name: "model",
           rawName: "v-model",
           value: fab_d.import_qty,
-          expression: "\n                                                    fab_d.import_qty\n                                                "
+          expression: "fab_d.import_qty\n                                                    "
         }],
         staticClass: "form-control p-0",
         staticStyle: {
@@ -195435,7 +195374,7 @@ var render = function render() {
           name: "model",
           rawName: "v-model",
           value: zip_d.import_qty,
-          expression: "\n                                                    zip_d.import_qty\n                                                "
+          expression: "zip_d.import_qty\n                                                    "
         }],
         staticClass: "form-control p-0",
         staticStyle: {

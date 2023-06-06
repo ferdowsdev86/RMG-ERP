@@ -389,9 +389,10 @@ class DailyProductionController extends Controller
                 {
                 $q->wpInQty = $poWiseSumIn[$q->po_id]??0;
                 $q->in_qty = $q->wpInQty;
-                // $q->wp = (int) $q->wpInQty -  $q->out_qty;
-                $q->wp = (int) $q->wpInQty - ((int)$poWiseSumOut[$q->po_id]+(int)$q->out_qty);
-                $q->totalQty = ((int)$poWiseSumOut[$q->po_id]+(int)$q->out_qty)??0;
+                $q->totalQty = $poWiseSumOut[$q->po_id] ??0;
+                $q->wp = (int) $q->wpInQty - (int) $q->totalQty;
+                // $q->wp = (int) $q->wpInQty - ((int)$poWiseSumOut[$q->po_id]+(int)$q->out_qty);
+               
                 }
                 if($status==='In' && $oprId != 1)
                 {

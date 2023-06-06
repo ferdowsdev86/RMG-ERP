@@ -20,7 +20,7 @@ class PiForwardingController extends Controller
     public function index()
     {
         try {
-            $data = DB::table('cm_pi_master as a')
+            $data1 = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
                 ->select([
@@ -39,13 +39,38 @@ class PiForwardingController extends Controller
                 ->where('a.status', 3)
                 ->where('a.c_n_b_approval', 1)
                 ->orderBy('a.id', 'DESC')
-                ->get();
-
-            $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI', 'PI-REVISED'])->groupBy('subject_id')->get();
+                ->get()->toArraY();
+            $data2 = DB::table('cm_pi_master as a')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
+                ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
+                ->select([
+                    'a.id',
+                    'a.pi_no',
+                    'a.mr_supplier_sup_id',
+                    'a.total_pi_qty',
+                    'a.total_pi_value',
+                    'a.pi_category',
+                    'sm.shipping_mode_name as ship_mode',
+                    'a.pi_date',
+                    'a.pi_status',
+                    'a.status',
+                    'b.sup_name as supplier'
+                ])
+                ->where('a.status', 1)
+                ->where('a.c_n_b_approval', 1)
+                ->where('a.pi_category', 'Local')
+                ->whereNull('ic.id')
+                ->orderBy('a.id', 'DESC')
+                ->get()->toArraY();
+            $data = collect(array_merge($data1, $data2))->values();
+            $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI', 'PI-REVISED'])->whereIn('subject_id', $data->pluck('id'))->groupBy('subject_id')->get()->keyBy('subject_id');
 
             $order_ids = DB::table("cm_pi_details")
                 ->select("order_id", "pi_id")
+                ->whereIn('pi_id', $data->pluck('id'))
                 ->get();
+
             $order_ids = collect($order_ids)
                 ->groupBy("pi_id", true)
                 ->map(function ($q) {
@@ -77,17 +102,21 @@ class PiForwardingController extends Controller
                     return $p;
                 });
 
-            $data = collect($data)->map(function ($q) use ($piFile, $order_ids, $sales_contract) {
+            $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->whereIn('cm_pi_master_id', $data->pluck('id'))->get()->keyBy('cm_pi_master_id');
+
+            $data = collect($data)->map(function ($q) use ($piFile, $order_ids, $sales_contract, $btb_child_pi) {
 
                 $q->file_exists = false;
-                if ($piFile->where('subject_id', $q->id)->first()) {
+                if (isset($piFile[$q->id])) {
                     $q->file_exists = true;
                 }
                 $order_id = $order_ids[$q->id] ?? "";
                 $q->sales_contract_no  = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
 
-                $q->btb_status = DB::table('mbmcomm.btb_child_pi')->where('cm_pi_master_id', $q->id)->exists() ? true : false;
-
+                $q->btb_status = false;
+                if (isset($btb_child_pi[$q->id])) {
+                    $q->btb_status = true;
+                }
                 return $q;
             });
             return view('store_inventory.pi.pi_forwarding_list', compact('data'));

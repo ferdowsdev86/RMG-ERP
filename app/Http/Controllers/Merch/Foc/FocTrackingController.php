@@ -108,7 +108,7 @@ class FocTrackingController extends Controller
 
                 if (!isset($style)) {
                     $style = new Style();
-                    $style->stl_no = $request->stl_no;
+                    $style->stl_no = $style_data["stl_no"];
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();
@@ -309,7 +309,7 @@ class FocTrackingController extends Controller
                 if (!isset($style)) {
                     $item = item_by_id();
                     $style = new Style();
-                    $style->stl_no = $request->stl_no;
+                    $style->stl_no = $style_data["stl_no"];
                     $style->mr_buyer_b_id = $request->buyer;
                     $style->created_by = auth()->user()->id;
                     $style->save();

@@ -25,6 +25,9 @@
                         <td style="text-align:center;border: 1px solid #000;"><b>BL SURRENDER DATE</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>SHIPPING BILL NO</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>SHIPPING BILL DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>BANK SUB. DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>PAYMENT DUE DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>STATEMENT DATE</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>BANK BILL NO</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>BILL AMOUNT</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>REALISED AMOUNT</b></td>
@@ -48,6 +51,9 @@
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bl_surrender_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->ship_bill_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->ship_bill_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bank_sub_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->payment_due_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->statement_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->bank_bill_no }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->value }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->ram }}</td>
@@ -67,6 +73,9 @@
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bl_surrender_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->ship_bill_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->ship_bill_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bank_sub_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->payment_due_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->statement_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->bank_bill_no }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->value }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->ram }}</td>

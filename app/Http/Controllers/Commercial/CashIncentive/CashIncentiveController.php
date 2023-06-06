@@ -193,29 +193,24 @@ class CashIncentiveController extends Controller
         ->get();
 
         $already_submitted_invoice_list = CashIncentiveMaster::already_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type);
-        $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type == 1 ? 4 : 1);
+        // $opposite_incentive_submitted_invoice_list = CashIncentiveMaster::opposite_incentive_submitted_invoice_list($ci_master->file_no,$ci_master->incentive_type == 1 ? 4 : 1);
 
-        if(!$opposite_incentive_submitted_invoice_list->isEmpty())
-        {
-            $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function($q){
-                return collect($q)->first();
-            });
-        }else{
-            $invoice_list = collect([]);
-        }
+        // if(!$opposite_incentive_submitted_invoice_list->isEmpty())
+        // {
+        //     $invoice_list = collect($opposite_incentive_submitted_invoice_list)->groupBy('invoice_no')->map(function($q){
+        //         return collect($q)->first();
+        //     });
+        // }else{
+        //     $invoice_list = collect([]);
+        // }
         // dd($invoice_list);
         $oracle_invoice_list = CashIncentiveMaster::oracle_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $erp_invoice_list = CashIncentiveMaster::erp_invoice_list($ci_master->file_no,$ci_master->incentive_type,$already_submitted_invoice_list);
         $invoices = collect($ci_master_invoices)->merge($oracle_invoice_list);
-        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q) use ($invoice_list){
+        $data['invoices'] = collect($invoices)->merge($erp_invoice_list)->sortBy('exp_number')->map(function($q){
             $from_date = new DateTime($q->rdt);
             $to_date = new DateTime(date('Y-m-d'));
             $q->tenor_days = $from_date->diff($to_date)->days;
-            $q->vsl_sail = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->vsl_sail : $q->vsl_sail;
-            $q->rim_value = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rim_value : $q->rim_value;
-            $q->rdt = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->rdt : $q->rdt;
-            $q->fread_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->fread_amount : $q->fread_amount;
-            $q->insurance_amount = isset($invoice_list[$q->invoice_no]) ? $invoice_list[$q->invoice_no]->insurance_amount : $q->insurance_amount;
             return $q;
         })->values();
 

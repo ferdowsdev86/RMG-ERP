@@ -19,7 +19,7 @@
              <tr class="text-center">
                 <th colspan="2" style="text-align: left;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{$headerData['floor_name']}}</th>
-                <th colspan="10" style="text-align: center;font-weight: bold;  vertical-align: middle;"></th>
+                <th colspan="13" style="text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white;"></th>
              
             </tr>
             <tr class="text-center">
@@ -36,6 +36,9 @@
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL CUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">BALANCE TO CUT</th>
                 <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">CUT %</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY INPUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
                
             </tr>
             </thead>
@@ -65,6 +68,12 @@
                 $totalCuttingTotalBalance = 0;
                 $cuttingTotalBalance = 0;
                 $planPercent = 103;
+                $dayInputSewing = 0;
+                $dayInputTotalSewing = 0;
+                $dayInputBalance = 0;
+                $totalDayInputSewing = 0;
+                $totalDayInputTotalSewing = 0;
+                $totalDayInputBalance = 0;
                 $colSpan = [];
             @endphp
             @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
@@ -76,7 +85,6 @@
                         @foreach ($orderWiseData as $poWiseKey => $poWiseData)
                         @foreach ($poWiseData as $poWiseKey2 => $poWiseData2)
                             @php
-
                                 $buyerWiseColSpan++;
                                 $styleWiseColSpan++;
                                 $orderWiseColSpan++;
@@ -124,14 +132,24 @@
 
                                     $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
                                     $cuttingTotal = !empty($cuttingInColor)  ? $cuttingInColor->totalProdQty : 0;
+
+                                    $dayInputSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputSewing : 0;
+                                    $dayInputTotalSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputTotalSewing : 0;
                                    
+                                    $totalDayInputSewing += $dayInputSewing;
+                                    $totalDayInputTotalSewing += $dayInputTotalSewing;
+                                         
                                     $cuttingPercent = number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '');
-                                    $cuttingTotalBalance = (int) $planQty - (int) $cuttingDay;
+                                    $cuttingTotalBalance = (int) $planQty - (int) $cuttingTotal;
                                     $totalCuttingDayQty += $cuttingDay;
                                     $totalCuttingQty += $cuttingTotal;
                                     $totalCuttingQtyPercent += (float) $cuttingPercent;
 
-                                    $totalCuttingTotalBalance +=  $cuttingTotalBalance;
+                                    $totalCuttingTotalBalance += $cuttingTotalBalance;
+
+                                    $dayInputBalance = $cuttingTotal-$dayInputTotalSewing;
+
+                                    $totalDayInputBalance += $dayInputBalance;
 
                                     $inputDay = !empty($sewingInColor) ? $sewingInColor->prod_qty : 0;
                                     $inputTotal = !empty($sewingInColor) ? $sewingInColor->totalProdQty : 0;
@@ -199,13 +217,15 @@
                                     {{-- <td>{{ $poWiseKey }}</td> --}}
 
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $orderQty }}</td>
-                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $planQty  }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $planQty  }}</td>  
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingDay }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotal }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotalBalance }}</td>
                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingPercent }}%</td>
-                                   
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputTotalSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputBalance}}</td>
                              </tr>
                             @endforeach
                         @endforeach
@@ -220,11 +240,13 @@
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingDayQty }}</td>
                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingQty }}</td>
-                 <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingTotalBalance }}</td>
-                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: left;" class="cutting-bg">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingTotalBalance }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
                     %
                 </td>
-               
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputTotalSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputBalance}}</td>
             </tr>
             </tbody>
         </table>

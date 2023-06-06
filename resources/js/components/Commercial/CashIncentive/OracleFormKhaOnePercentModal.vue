@@ -108,12 +108,11 @@
                                           <td style="text-align:right;">{{ parseFloat(invoice.invoice_qty).toFixed(2) }} PCS</td>
                                       </tr>
                                       <tr>
-                                        <td colspan="2" style="text-align:center;"><b>Total</b></td>
+                                        <td colspan="3" style="text-align:center;"><b>Total</b></td>
                                         <td style="text-align:right;"><b>${{ item.total_invoice_value }}</b></td>
                                         <td style="text-align:right;"><b>{{ parseFloat(item.export_qty).toFixed(2) }} PCS</b></td>
-
                                       </tr>
-                                      <tr><td colspan="4" style="height:20px;"></td></tr>
+                                      <tr><td colspan="5" style="height:20px;"></td></tr>
 
                                   </tbody>
                               </table>

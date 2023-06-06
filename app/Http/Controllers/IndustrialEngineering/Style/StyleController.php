@@ -25,11 +25,11 @@ class StyleController extends Controller
         $getSeason = season_by_id();
         $getAgents = agents_by_id();
 
-
         $data = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
+            ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -46,6 +46,7 @@ class StyleController extends Controller
                 "a.bom_status",
                 "a.costing_status",
                 "a.local_agent",
+                "a.production_smv",
                 "b.order_id",
                 "u.name as created_by"
             )->orderBy('a.stl_smv', 'asc')->get();
@@ -191,7 +192,7 @@ class StyleController extends Controller
         DB::beginTransaction();
         $total_smv = 0;
         try {
-            foreach ($request->all() as $opr) {
+            foreach ($request->operation as $opr) {
                 $total_smv += $opr['opr_smv'] ?? 0;
                 DB::table('mr_style_operation_smv')->updateOrInsert(
                     ['mr_style_stl_id' => $style_id ?? null, 'mr_operation_opr_id' => $opr['mr_operation_opr_id'] ?? null],
@@ -202,20 +203,24 @@ class StyleController extends Controller
             }
 
             $stl = Style::findOrFail($style_id);
-            $stl->update(['stl_smv' => $total_smv]);
+            $stl->update(['stl_smv' => $total_smv, 'production_smv' => $request->production_smv ?? null]);
             $notifyData["btn_link"] = url("merch/style/style_profile/" . $style_id);
 
             $notifyData["subject"] = "Style SMV Update. $stl->stl_no";
             $notifyData['body'] = 'This is to inform you that Style No. <b>"' . $stl->stl_no . '"</b> SMV has been Updated by <b>' . auth()->user()->name . '</b>.';
-            $user = User::where("id", $stl->created_by)->first();
-            $user->notify(
-                (new NotifyWithEmail($notifyData))->delay(
-                    now()->addSeconds(2)
-                )
-            );
+            if (isset($stl->created_by)) {
+                $user = User::where("id", $stl->created_by)->first();
+                $user->notify(
+                    (new NotifyWithEmail($notifyData))->delay(
+                        now()->addSeconds(2)
+                    )
+                );
+            }
+
             DB::commit();
 
             $data['stl_smv'] = $total_smv;
+            $data['production_smv'] = $request->production_smv ?? null;
             $data['message'] = 'Successfully SMV update';
             $data['type'] = 'success';
             return $data;

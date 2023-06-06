@@ -194,6 +194,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('report-data/{id}', 'CashIncentiveController@report_data');
     Route::get('download-excel', 'CashIncentiveController@download_excel');
     Route::get('others-report', 'CashIncentiveController@others_report');
+    Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
 });
 
 /*-------shipment status--------*/
@@ -333,6 +334,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::resource('shipping_info', ShippingController::class);
     });
     Route::group(['prefix' => 'export-entry'], function () {
+        Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');
+        Route::get('buyer-address/{buyer_id}/{country_id}', 'ExportEntry\ExportEntryController@buyer_address');
         Route::get('po_list/{type}/{search_text}', 'ExportEntry\ExportEntryController@po_list');
         Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
         Route::get('file_information/{type}/{file_id}', 'ExportEntry\ExportEntryController@file_information');

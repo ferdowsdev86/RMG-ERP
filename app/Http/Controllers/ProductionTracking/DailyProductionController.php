@@ -92,7 +92,6 @@ class DailyProductionController extends Controller
                 ->where('p.mr_operation_type_id','!=',1)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
-
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')
@@ -172,8 +171,10 @@ class DailyProductionController extends Controller
                 {
                 $p->wpInQty = $poWiseSumIn[$p->po_id]??0;
                 $p->in_qty = $p->wpInQty;
-                $p->wp = (int) $p->wpInQty -  $p->out_qty;
-                $p->totalQty = $poWiseSumOut[$p->po_id]??0;
+               // $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                $p->totalQty = (int) $poWiseSumOut[$p->po_id]?? 0 + (int) $p->out_qty?? 0;
+                $p->wp = (int) $p->wpInQty- (int) $p->totalQty;
+            
                 }
 
                 if($status==='In' && $operationId != 1)
@@ -389,8 +390,10 @@ class DailyProductionController extends Controller
                 {
                 $q->wpInQty = $poWiseSumIn[$q->po_id]??0;
                 $q->in_qty = $q->wpInQty;
-                $q->wp = (int) $q->wpInQty -  $q->out_qty;
-                $q->totalQty = $poWiseSumOut[$q->po_id]??0;
+                $q->totalQty = $poWiseSumOut[$q->po_id] ?? 0 + (int)$q->out_qty ??0;
+                $q->wp = (int) $q->wpInQty - (int) $q->totalQty;
+                // $q->wp = (int) $q->wpInQty - ((int)$poWiseSumOut[$q->po_id]+(int)$q->out_qty);
+               
                 }
                 if($status==='In' && $oprId != 1)
                 {

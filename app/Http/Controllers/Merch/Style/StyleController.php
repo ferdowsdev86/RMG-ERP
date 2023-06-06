@@ -108,6 +108,8 @@ class StyleController extends Controller
             "team_name",
             "id"
         );
+        $data['unit'] = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
+        $data['user'] = auth()->user()->employee;
         return view("merch.style.style-create", $data);
     }
 
@@ -530,7 +532,7 @@ class StyleController extends Controller
             "team_name",
             "id"
         );
-
+        $unit = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         $style_id = $id;
         return view(
             "merch.style.style-edit",
@@ -573,7 +575,8 @@ class StyleController extends Controller
                 "mr_teams",
                 "colors",
                 "color",
-                'ordStatus'
+                'ordStatus',
+                'unit'
             )
         );
     }
@@ -942,6 +945,7 @@ class StyleController extends Controller
             "prd_type_id" => "required",
             "gmt_id" => "required",
             "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            'ie_unit' => 'required',
             // 'mr_team_id' => 'required'
         ]);
 
@@ -969,21 +973,23 @@ class StyleController extends Controller
             $data = $this->styleService->styleStore($request);
 
             if ($data['type'] == 'success') {
+                $data["btn_link"] = url("industrial_engineering/style/style_profile/" . $data['stl_id'] . "?view_type=ie_view");
 
-                // $data["btn_link"] = url("industrial_engineering/style/style_profile/" .$data['stl_id'] . "?view_type=ie_view");
+                $data["subject"] = "New Style Create. $request->stl_no";
+                $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
+                $users = User::with(['employee'])->permission("IE Notification for Style Created")->get();
 
-                // $data["subject"] = "New Style Create. $request->stl_no";
-                // $data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
-                // $users = User::permission("IE Notification for Style Created")->get();
-                // if (!$users->isEmpty()) {
-                //     foreach ($users as $user) {
-                //         $user->notify(
-                //             (new NotifyWithEmail($data))->delay(
-                //                 now()->addSeconds(2)
-                //             )
-                //         );
-                //     }
-                // }
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
+                            $user->notify(
+                                (new NotifyWithEmail($data))->delay(
+                                    now()->addSeconds(2)
+                                )
+                            );
+                        }
+                    }
+                }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
                 return redirect("merch/style-costing/$stlId");
@@ -1890,6 +1896,7 @@ class StyleController extends Controller
             //"wash"             => "required|max:20",
             "opr_id.*" => "max:11",
             "sp_machine_id.*" => "max:11",
+            'ie_unit' => 'required',
             // "mr_sample_style.*" => "max:11"
         ]);
 
@@ -2005,6 +2012,7 @@ class StyleController extends Controller
                 "updated_at" => null,
                 "techpack" => $techpackimage,
                 "stl_year" => $request->stl_year,
+                "ie_unit_id" => $request->ie_unit,
             ]);
 
             if (
@@ -2278,6 +2286,25 @@ class StyleController extends Controller
             }
 
             $this->logFileWrite("Style and Style related data Updated", $request->style_id);
+
+            $notift_data["btn_link"] = url("industrial_engineering/style/style_profile/" . $request->style_id . "?view_type=ie_view");
+
+            $notift_data["subject"] = "Style updated. $request->stl_no";
+            $notift_data['body'] = 'This is to inform you that Style No. <b>"' . $request->stl_no . '"</b> has been updated by <b>' . auth()->user()->name . '</b>.';
+            $users = User::with(['employee'])->permission("IE Notification for Style Created")->get();
+
+            if (!$users->isEmpty()) {
+                foreach ($users as $user) {
+                    if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
+                        $user->notify(
+                            (new NotifyWithEmail($notift_data))->delay(
+                                now()->addSeconds(2)
+                            )
+                        );
+                    }
+                }
+            }
+
             toastr()->success('Style Update Successfully');
             DB::commit();
             // return back()->with('success', 'Updated Successful.');
@@ -4045,6 +4072,7 @@ class StyleController extends Controller
             "prd_type_id" => "required",
             "gmt_id" => "required",
             "stl_no" => "required|max:30|unique:mr_style,stl_no,stl_type,mr_buyer_b_id,prd_type_id,mr_season_se_id",
+            'ie_unit' => 'required',
         ]);
         if ($validator->fails()) {
             $failedRules = $validator->failed();
@@ -4137,12 +4165,13 @@ class StyleController extends Controller
             $data->stl_img_link = $stlimg; //Image url
             $data->stl_addedby = !empty(Auth::id()) ? Auth::id() : null;
             $data->updated_by = null;
+            $data->created_by = auth()->user()->id;
             $data->updated_at = null;
             $data->stl_status = 0;
             $data->gender = $request->gender;
             $data->unit_id = $styleToCopy->unit_id;
             $data->techpack = $techpackimage;
-
+            $data->ie_unit_id = $request->ie_unit;
             //dd($data);
 
             if ($data->save()) {
@@ -4478,6 +4507,25 @@ class StyleController extends Controller
                     "Style " . $request->style_id . " copied to ",
                     $stl_id
                 );
+
+                $notift_data["btn_link"] = url("industrial_engineering/style/style_profile/" . $stl_id . "?view_type=ie_view");
+
+                $notift_data["subject"] = "New Style Create. $request->stl_no";
+                $notift_data['body'] = 'This is to inform you that a new Style No. <b>"' . $request->stl_no . '"</b> has been created by <b>' . auth()->user()->name . '</b>.';
+                $users = User::with(['employee'])->permission("IE Notification for Style Created")->get();
+
+                if (!$users->isEmpty()) {
+                    foreach ($users as $user) {
+                        if (isset($user->employee->as_unit_id) && $user->employee->as_unit_id == $request->ie_unit) {
+                            $user->notify(
+                                (new NotifyWithEmail($notift_data))->delay(
+                                    now()->addSeconds(2)
+                                )
+                            );
+                        }
+                    }
+                }
+
                 toastr()->success("Style Copied Successfully!!");
                 return redirect("merch/style/style_list/");
             } else {
@@ -4519,6 +4567,7 @@ class StyleController extends Controller
         $stylelist = Style::groupBy("stl_no")
             ->orderBy("stl_id", "desc")
             ->pluck("stl_no", "stl_id");
+        $unit = unit_by_id()->whereIn('hr_unit_id', [1,2,3]);
         if (!empty($request->style_no)) {
             $id = $request->style_no;
             $buyerList = Buyer::pluck("b_name", "b_id");
@@ -4976,7 +5025,8 @@ class StyleController extends Controller
                     "pdSizeList",
                     "uploaded_techpack",
                     "colors",
-                    "color"
+                    "color",
+                    'unit'
                 )
             );
         } else {

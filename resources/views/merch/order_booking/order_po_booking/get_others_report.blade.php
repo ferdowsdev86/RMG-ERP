@@ -115,9 +115,12 @@ $totalBooking = 0;
                 <td>@if ($booking->greige_size != '')
                     {{$booking->greige_size}}
                     @else
+                        @php
+                            $sizeName = $size[$booking->size_id]->mr_product_pallete_name??'';
+                        @endphp
                         @if (isset($booking->size_id))
-                            @if ($booking->size_id != null && $size[$booking->size_id]->mr_product_pallete_name)
-                            {{$depends_on == 6 ? explode('x', $size[$booking->size_id]->mr_product_pallete_name)[0] : $size[$booking->size_id]->mr_product_pallete_name }}
+                            @if ($booking->size_id != null && $sizeName)
+                            {{$depends_on == 6 ? explode('x', $sizeName)[0] : $sizeName }}
                             @else
                                 {{ $booking->assort_size??'' }}
                             @endif

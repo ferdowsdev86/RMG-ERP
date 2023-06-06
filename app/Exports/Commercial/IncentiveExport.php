@@ -9,7 +9,7 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use  Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
@@ -41,8 +41,9 @@ class IncentiveExport extends DefaultValueBinder implements FromView, WithHeadin
         $fields = $this->data;
         if($this->type == 1){
             return view('commercial.cash-incentive.excel-report',$fields);
+        }else if($this->type == 3){
+            return view('commercial.cash-incentive.line-forwarding-excel-report',$fields);
         }else{
-
             return view('commercial.cash-incentive.other-excel-report',$fields);
         }
     }

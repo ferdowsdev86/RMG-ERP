@@ -130,7 +130,7 @@
                                                             <form>
                                                                 <template v-for="(item, i) in acc_data">
                                                                     <template
-                                                                        v-if="item.item_name == 'Zipper' || item.item_name == 'Hidden Zipper'">
+                                                                        v-if="item.item_name == 'Zipper' || item.item_name == 'Hidden Zipper' || item.item_name == 'Drawcord' || item.item_name == 'Draw Cord'">
 
                                                                         <table
                                                                             class="table table-sm table-bordered table-hover"
@@ -165,10 +165,7 @@
                                                                                         <td colspan="7"
                                                                                             style="vertical-align: top !important;baclground:#ceebee;">
                                                                                             <span
-                                                                                                v-if="item.mr_buyer_b_id === '68'">{{
-                                                                                                    d.clr_name }} | {{ d.pc_nine
-    }}</span> <span v-else>{{
-    d.clr_name }}</span> | PI
+                                                                                                v-if="item.mr_buyer_b_id === '68'">{{ d.clr_name }} | {{ d.pc_nine  }}</span> <span v-else>{{ d.clr_name }}</span> | PI
                                                                                             NO: {{ d.tape[0].sizes[0].pi_no
                                                                                                 ?? null }}</td>
                                                                                     </tr>
@@ -202,21 +199,11 @@
                                                                                         </template>
                                                                                     </template>
                                                                                 </template>
-
                                                                             </tbody>
                                                                         </table>
-                                                                        <!-- <table class="table table-bordered table-sm" :key="i+'_'+1">
-                                                                        <tbody>
-                                                                            <tr>
-                                                                                <td @click="printSlip(item.acc_code)" class="text-center">
-                                                                                    <barcode :value="item.acc_code" tag="svg" :options="{height: 25,width: 0.8,displayValue: false,}"></barcode>
-                                                                                    <p>{{item.acc_code}}</p>
-                                                                                </td>
-                                                                            </tr>
-                                                                        </tbody>
-                                                                    </table> -->
+                                                                      
                                                                     </template>
-                                                                    <template v-else-if="item.item_name == 'Thread'">
+                                                                    <template v-else-if="item.item_name == 'Thread' || item.item_name == 'D-core'">
                                                                         <table
                                                                             class="table table-sm table-bordered table-hover"
                                                                             style="display: table" :key="i">
@@ -319,30 +306,30 @@
                                                                     </table> -->
                                                                     </template>
                                                                     <template v-else>
-                                                                        <template v-if="item.size_details.length">
+                                                                        <template v-if="Object.values(item.size_details).length > 0">
                                                                             <table
                                                                                 class="table table-sm table-bordered table-hover m-0"
                                                                                 style="display: table" :key="i">
-                                                                                <thead v-if="i === 0">
+                                                                                <thead>
                                                                                     <tr class="sticky-top">
-                                                                                        <th scope="col"
+                                                                                        <th width="40%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Item</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="20%" scope="col"
                                                                                             class="bg-primary text-center"
                                                                                             v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">
                                                                                             Color</th>
-                                                                                        <th scope="col"
+                                                                                        <th  width="20%" scope="col"
                                                                                             class="bg-primary text-center"
                                                                                             v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">
                                                                                             Size</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="10%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             UOM</th>
-                                                                                        <th scope="col"
+                                                                                        <th  width="10%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Qty</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="20%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Receive Qty</th>
                                                                                         <!-- <th scope="col" class="bg-primary text-center" width="15%"> Barcode</th> -->
@@ -351,29 +338,28 @@
                                                                                 <tbody>
                                                                                     <tr v-for="(s, sk)  in item.size_details"
                                                                                         :key="sk">
-                                                                                        <td v-if="sk === 0"
+                                                                                        <td width="40%" v-if="sk === 0"
                                                                                             :rowspan="item.rowSpan"
                                                                                             style="vertical-align: top !important;">
                                                                                             {{ item.item_name }}</td>
-                                                                                        <td
+                                                                                        <td width="20%"
                                                                                             v-if="parseInt(item.depends_on) == 1 || parseInt(item.depends_on) == 3">
                                                                                             <template v-if="s.clr_name">
                                                                                                 <span
                                                                                                     v-if="item.mr_buyer_b_id === '68'">{{
-                                                                                                        s.clr_name }} | {{
-        s.pc_nine }}</span>
+                                                                                                        s.clr_name }} | {{s.pc_nine }}</span>
                                                                                                 <span v-else>{{ s.clr_name
                                                                                                 }}</span>
                                                                                             </template>
                                                                                         </td>
-                                                                                        <td class="text-center"
+                                                                                        <td  width="20%" class="text-center"
                                                                                             v-if="parseInt(item.depends_on) == 2 || parseInt(item.depends_on) == 3">
                                                                                             {{ s.size_name }}</td>
-                                                                                        <td class="text-center">
+                                                                                        <td width="10%" class="text-center">
                                                                                             {{ s.uom_name }}</td>
-                                                                                        <td class="text-center">{{ s.pi_qty }}
+                                                                                        <td width="10%" class="text-center">{{ s.pi_qty }}
                                                                                         </td>
-                                                                                        <td
+                                                                                        <td width="20%"
                                                                                             :class="s.receive_qty ? 'table-warning' : 'table-danger'">
                                                                                             <input type="text"
                                                                                                 class="form-control text-center bg-white"
@@ -395,18 +381,18 @@
                                                                             <table
                                                                                 class="table table-sm table-bordered table-hover m-0"
                                                                                 style="display: table" :key="i">
-                                                                                <thead v-if="i === 0">
+                                                                                <thead>
                                                                                     <tr class="sticky-top">
-                                                                                        <th scope="col"
+                                                                                        <th width="40%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Item</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="20%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             UOM</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="20%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Qty</th>
-                                                                                        <th scope="col"
+                                                                                        <th width="20%" scope="col"
                                                                                             class="bg-primary text-center">
                                                                                             Receive Qty</th>
                                                                                         <!-- <th scope="col" class="bg-primary text-center" width="15%"> Barcode</th> -->
@@ -414,12 +400,12 @@
                                                                                 </thead>
                                                                                 <tbody>
                                                                                     <tr>
-                                                                                        <td>{{ item.item_name }}</td>
-                                                                                        <td class="text-center">
+                                                                                        <td  width="40%">{{ item.item_name }}</td>
+                                                                                        <td width="20%" class="text-center">
                                                                                             {{ item.uom_name }}</td>
-                                                                                        <td class="text-center">
+                                                                                        <td width="20%" class="text-center">
                                                                                             {{ item.pi_qty }}</td>
-                                                                                        <td
+                                                                                        <td width="20%"
                                                                                             :class="item.receive_qty ? 'table-warning' : 'table-danger'">
                                                                                             <input type="text"
                                                                                                 class="form-control text-center bg-white"

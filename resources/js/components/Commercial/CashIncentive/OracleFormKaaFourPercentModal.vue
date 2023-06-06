@@ -61,7 +61,7 @@
                                         </td>
                                       </tr>
                                       <tr>
-                                          <td style="text-transform:uppercase;">(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ {{ item.sales_contract_text }} 4% NEW MARKET ({{ item.sc_code }})</td>
+                                          <td style="text-transform:uppercase;">(খ) রপ্তনী ঋনপত্র/চুক্তিপত্র নম্বর,তারিখ ও মূল্য ঃ {{ item.sales_contract_text }} ({{ item.sc_code }})</td>
                                       </tr>
                                       <tr><td style="height:20px;"></td></tr>
                                       <tr>

@@ -32,31 +32,6 @@ class ReportBuilderController extends Controller
     public function index(Request $request)
     {
         $oracleDB = oracle_db();
-    //     DB::beginTransaction();
-    //     $counter = 0;
-    //     try {
-    //         $po_data = collect(DB::table('mr_purchase_order')
-    //         ->select('po_no as po','po_qty as qty','selling_fob as fob',DB::raw("REPLACE(FORMAT(po_qty * selling_fob,2),',','') as value"))
-    //         ->where('po_qty','>',0)
-    //         ->get())->map(function($q){
-    //             return collect($q)->all();
-    //         })->chunk(200)->all();
-
-    //         foreach ($po_data as $key => $value) {
-    //             // dd($value);
-    //             $poData = $oracleDB->table('PO_FOB_VALUE')->insert(collect($value)->all());
-    //             if($poData)
-    //             {
-    //                 $counter++;
-    //             }
-    //         }
-    //         DB::commit();
-    //     } catch (\Throwable $th) {
-    //        DB::rollback();
-    //        dd($th->getMessage());
-    //     }
-    //    dd($counter);
-
         $data['lastSegment'] = request()->segment(count(request()->segments()));
         $data['input'] = $request->all();
         $data['export_report_from_date'] = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
@@ -300,6 +275,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'file_wise_import_monitoring') {
                 $data = $this->file_wise_import_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'cash_incentive_monitoring') {
+                $data = $this->cash_incentive_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1617,6 +1605,113 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function cash_incentive_monitoring_report($input)
+    {
+        $file_id = $input['file_id'];
+
+        $incentive_one_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+        ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+        ->join('cm_file as f', 'em.file_id', 'f.id')
+        ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+        ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','1') as file_incentive"))
+        ->whereNull('em.incentive_1')
+        ->when(!empty($file_id),function($q) use ($file_id){
+            $q->where('em.file_id',$file_id);
+        })
+        ->get();
+        if(!$incentive_one_not_submitted_invoices->isEmpty())
+        {
+            $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
+                return collect($q)->count();
+            });
+        }else{
+            $incentive_one_not_submitted_invoices = collect([]);
+        }
+        $incentive_four_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
+        ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
+        ->join('cm_file as f', 'em.file_id', 'f.id')
+        ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
+        ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','4') as file_incentive"))
+        ->where('des.incentive_type',4)
+        ->whereNull('em.incentive_4')
+        ->when(!empty($file_id),function($q) use ($file_id){
+            $q->where('em.file_id',$file_id);
+        })
+        ->get();
+
+        if(!$incentive_four_not_submitted_invoices->isEmpty())
+        {
+            $incentive_four_not_submitted_invoices = collect($incentive_four_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
+                return collect($q)->count();
+            });
+        }else{
+            $incentive_four_not_submitted_invoices = collect([]);
+        }
+        $incentives = DB::table('mbmcomm.cm_cash_incentive_master as cim')
+        ->leftJoin('cm_file as f','cim.file_id','f.id')
+        ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
+        ->leftJoin('bank as bnk','cim.lean_bank_id','bnk.id')
+        ->select('cim.id','cim.code','cim.total_rim_value','cim.total_fread_value','cim.total_insurance_value','cim.total_net_fob_value',
+        'cim.total_incentive_value','f.file_no','cim.incentive_type',
+        DB::raw("(CASE WHEN bnk.short_code='DBL' THEN 'DBM' WHEN bnk.short_code='HSBC' THEN 'HBC' ELSE bnk.short_code END) as bank"),
+        DB::raw("(CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+        WHEN b.b_shortname = 'H&M' THEN 'HNM'
+        WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+        WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+        WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+        WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+        WHEN b.b_shortname = 'Next' THEN 'NXT'
+         ELSE b.b_shortname END) as buyer"),
+         DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
+          cc.cash_incentive_master_id = cim.id) as total_invoice_value"),
+         DB::raw("(SELECT DATE_FORMAT(cc.vsl_sail,'%d-%b-%y') FROM mbmcomm.cm_cash_incentive_child as cc INNER JOIN mbmcomm.cm_cash_incentive_master as ccm
+         ON cc.cash_incentive_master_id = ccm.id
+         WHERE ccm.file_id = cim.file_id ORDER BY cc.vsl_sail ASC LIMIT 1) as first_shipped_dt"),
+         DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
+         DB::raw("DATE_FORMAT(cim.bs_dt,'%d-%b-%y') as bs_dt"),
+         DB::raw("DATE_FORMAT(cim.cr_dt,'%d-%b-%y') as cr_dt"),
+         DB::raw("DATE_FORMAT(cim.fc_dt,'%d-%b-%y') as fc_dt"),
+         'cim.rcv_amount_bdt','cim.afn',
+         DB::raw("(CASE WHEN cim.status = 1 THEN 'Work In Process' WHEN cim.status = 2 THEN  'At Bank'
+         WHEN cim.status = 3 THEN 'Observation Received' WHEN cim.status = 4 THEN 'Waiting For Certificate' WHEN cim.status = 5 THEN 'Certificate Received' ELSE NULL END) as status")
+        )
+        ->when(!empty($file_id),function($q) use ($file_id){
+            $q->where('cim.file_id',$file_id);
+        })
+        ->orderBy('id','asc')
+        ->get();
+        
+        $data['incentives'] = collect($incentives)->groupBy('file_no')->map(function($q,$file_no) use ($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices){
+            $file = (object)[];
+            $file->file_no = $file_no;
+            $file_data = collect($q)->first();
+            $file->buyer = $file_data->buyer;
+            $file->bank = $file_data->bank;
+            $file->total_invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.',',');
+            $file->total_rim_value = number_format(collect($q)->sum('total_rim_value'),2,'.',',');
+            $file->total_fread_value = number_format(collect($q)->sum('total_fread_value'),2,'.',',');
+            $file->total_insurance_value = number_format(collect($q)->sum('total_insurance_value'),2,'.',',');
+            $file->total_net_fob_value = number_format(collect($q)->sum('total_net_fob_value'),2,'.',',');
+            $file->total_incentive_value = number_format(collect($q)->sum('total_incentive_value'),2,'.',',');
+            $file->total_rcv_amount_bdt = number_format(collect($q)->sum('rcv_amount_bdt'),2,'.',',');
+            $file->incentive_one_under_process = isset($incentive_one_not_submitted_invoices[$file_no.'_1']) ? count($incentive_one_not_submitted_invoices[$file_no.'_1']) : 0;
+            $file->incentive_four_under_process = isset($incentive_four_not_submitted_invoices[$file_no.'_4']) ? count($incentive_four_not_submitted_invoices[$file_no.'_4']) : 0;
+            $file->applied_incentives = collect($q)->values();
+            $file->rowspan = collect($q)->count();
+            return $file;
+        })->values();
+        
+        $data['total_invoice_value'] = number_format(collect($incentives)->sum('total_invoice_value'),2,'.',',');
+        $data['total_rim_value'] = number_format(collect($incentives)->sum('total_rim_value'),2,'.',',');
+        $data['total_fread_value'] = number_format(collect($incentives)->sum('total_fread_value'),2,'.',',');
+        $data['total_insurance_value'] = number_format(collect($incentives)->sum('total_insurance_value'),2,'.',',');
+        $data['total_net_fob_value'] = number_format(collect($incentives)->sum('total_net_fob_value'),2,'.',',');
+        $data['total_incentive_value'] = number_format(collect($incentives)->sum('total_incentive_value'),2,'.',',');
+        $data['total_rcv_amount_bdt'] = number_format(collect($incentives)->sum('rcv_amount_bdt'),2,'.',',');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
     public function export_monitoring_report($input)
     {
         $buyers = DB::select("SELECT b.b_id,b.b_shortname as buyer,
@@ -1864,6 +1959,9 @@ class ReportBuilderController extends Controller
                 DB::raw("DATE_FORMAT(e.invoice_date,'%d-%b-%y') as invoice_date"),
                 DB::raw("DATE_FORMAT(e.exp_date,'%d-%b-%y') as exp_date"),
                 DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date"),
+                DB::raw("DATE_FORMAT(e.bank_sub_date,'%d-%b-%y') as bank_sub_date"),
+                DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as payment_due_date"),
+                DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as statement_date"),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as carton_qty"),
             )
             ->when(isset($input['file_id']) && !empty($input['file_id']),function($q) use ($input){
@@ -1956,6 +2054,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.payment_inv_sd_date,'%d-%b-%y') as payment_sub_date"),
             DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_date"),
             DB::raw("DATE_FORMAT(e.assessment_date,'%d-%b-%y') as assessment_date"),
+            DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as payment_due_date"),
             DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as statement_date")
             )
             ->when(isset($input['export_invoices']) && !empty($input['export_invoices']),function($q) use ($input){

@@ -397,25 +397,7 @@ class UDController extends Controller
         try {
             $file_id = $request->file_id;
             $btb_master_ids = $request->lc;
-            // $amend = $request->amend ?? 0;
-            $sales_contracts_ammends =  collect(DB::table('cm_sales_contract_amend as a')
-            ->leftJoin('cm_sales_contract as sc','a.cm_sales_contract_id','sc.id')
-            ->where('sc.file_no_id',$file_id)
-            ->select('a.amend_no', 'a.cm_sales_contract_id', 'a.id')
-            ->orderBy('a.amend_no', 'desc')
-            ->get())->groupBy('cm_sales_contract_id')->map(function($q){
-                return collect($q)->first()->id;
-            })->values();
 
-            $sales_contact_info = collect(DB::table('cm_sales_contract_order as a')
-            ->leftJoin('cm_sales_contract as c','a.cm_sales_contract_id','c.id')
-            ->select('a.mr_order_entry_order_id as order_id', 'a.cm_sales_contract_id','c.lc_contract_no')
-            ->whereIn('a.cm_sales_contract_amend_id', $sales_contracts_ammends)
-            ->get())->groupBy('order_id')->map(function($q) {
-                return $q->first();
-            });
-
-            $pi_data = collect([]);
             $pi_data = DB::table('cm_pi_details as mpi')
             ->leftJoin('mr_order_entry as o', 'mpi.order_id', 'o.order_id')
             ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
@@ -426,7 +408,7 @@ class UDController extends Controller
             ->leftJoin('mr_cat_item AS i', 'mpi.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_supplier AS sup', 'pi.mr_supplier_sup_id', 'sup.sup_id')
             ->where('mpi.ud_status','0')
-            // ->where('bc.amend_no',$amend)
+            ->where('cpi.status','<>',1)
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
             ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id','mpi.id as cm_pi_details_id','bc.amend_no',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
@@ -434,20 +416,15 @@ class UDController extends Controller
             'mpi.order_id','o.order_code','mpi.mr_cat_item_mcat_id','mpi.garments_qty',
             DB::raw("REPLACE(FORMAT(mpi.pi_qty/mpi.garments_qty,2),',','') AS consumption"),
             DB::raw("REPLACE(FORMAT(mpi.pi_value, 2), ',', '') AS imp_value"),
-            'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
-             ELSE 'Accessories' END AS category"))
+            'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',
+            DB::raw("CASE WHEN mpi.mr_cat_item_mcat_id = '1' THEN 'Fabric'
+             ELSE 'Accessories' END AS category"),'pi.contract_id as sales_contract_id')
             ->orderBy('cpi.btb_master_id','asc')
             ->orderBy('o.order_code','asc')
             ->orderBy('bc.amend_no','asc')
             ->get();
 
-            $pi_data = collect($pi_data)->map(function($q) use ($sales_contact_info){
-                $q->sales_contract_id = isset($sales_contact_info[$q->order_id]) ? $sales_contact_info[$q->order_id]->cm_sales_contract_id : "";
-                // if(!empty($q->sales_contract_id)){
-                //     return $q;
-                // }
-                return $q;
-            })->filter()->values();
+
 
             if($request->has('amend_id'))
             {

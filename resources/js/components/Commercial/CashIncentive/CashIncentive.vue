@@ -186,6 +186,9 @@
                                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="viewOthersReport(item,4)"><i class="text-primary fa fa-file-o bigger-120"></i> <span class="text-black">Bank Forwarding</span>
                                                                 </a>
+                                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="lineForwardingReport(item)"><i class="text-info fa fa-file-o bigger-120"></i> <span class="text-black">Line Forwarding Report</span>
+                                                                </a>
                                                                 <a :href="`/commercial/cash-incentive/others-report?id=${item.id}&&report_type=MATERIAL&&excel=download`" target="_blank" class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                     <i class="text-success fa fa-file-excel-o bigger-120"></i> <span class="text-black">Materials Excel</span>
                                                                 </a>
@@ -284,7 +287,7 @@
                                                                         <td class="text-center sticky-head">Vsl Sail</td>
                                                                         <td class="text-center sticky-head">RDT</td>
                                                                         <td class="text-center sticky-head">Rim Value</td>
-                                                                        <td class="text-center sticky-head">Fread Charge</td>
+                                                                        <td class="text-center sticky-head">Freight Charge</td>
                                                                         <td class="text-center sticky-head">Insurance Amount</td>
                                                                         <td class="text-center sticky-head">Net FOB Value</td>
                                                                         <td class="text-center sticky-head">Incentive Value</td>
@@ -760,6 +763,85 @@
             </div>
         </div>
 
+        <div id="right_modal_item" v-if="lineForwardingReportModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-6 d-flex">
+                                <a class="view prev_btn-job" @click="lineForwardingReportModal = false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ viewData.code }} - Line Forwarding</h5>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <button type="button"
+                                        class="btn btn-sm btn-primary hidden-print mr-3"
+                                        @click="printLineForwardingReport()"
+                                        data-toggle="tooltip"
+                                        data-placement="top"
+                                        title=""
+                                        data-original-title="Print Report"
+                                        style="font-size: 14px;">
+                                        <i class="las la-print"></i>
+                                    </button>
+                                     <a :href="`/commercial/cash-incentive/line-forwarding-report?id=${viewData.id}&&excel=download`"
+                                     target="_blank" class="btn btn-sm btn-info hidden-print" data-toggle="tooltip" data-placement="top" title=""
+                                      data-original-title="Excel Download" style="font-size: 14px">
+                                    <i class="fa fa-file-excel-o"></i>
+                                    </a>
+                            </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" id="printLineForwardingArea" style="padding: 10px 0 0 0;width:100%;">
+                                <div class="container-fluid pt-3">
+                                    <div class="row">
+                                        <div class="col-md-12" style="width:100%;text-align:center;">
+                                            <b style="font-size:18px;text-transform:uppercase;">Line Forwarding</b><br>
+                                            <b>File No.: {{ viewData.file_no }}</b>
+                                        </div>
+                                        <table class="table table-bordered table-sm" style="width:100%;">
+                                            <thead>
+                                                <tr>
+                                                    <td style="text-align:center;font-weight:bold;">SL</td>
+                                                    <td style="text-align:center;font-weight:bold;">Invoice No.</td>
+                                                    <td style="text-align:center;font-weight:bold;">Invoice Dt.</td>
+                                                    <td style="text-align:center;font-weight:bold;">Shipping mode</td>
+                                                    <td style="text-align:center;font-weight:bold;">Forwarder</td>
+                                                    <td style="text-align:center;font-weight:bold;">BL No.</td>
+                                                    <td style="text-align:center;font-weight:bold;">ELC No.</td>
+                                                    <td style="text-align:center;font-weight:bold;">VSL Sail</td>
+                                                    <td style="text-align:center;font-weight:bold;">Shipping Company</td>
+                                                    <td style="text-align:center;font-weight:bold;">Container No.</td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(invoice, i) in viewData.invoices" :key="i">
+                                                    <td style="text-align:center;">{{ i+1 }}</td>
+                                                    <td style="text-align:center;">{{ invoice.invoice_no }}</td>
+                                                    <td style="text-align:center;">{{ invoice.invdt }}</td>
+                                                    <td style="text-align:center;">{{ invoice.shipping_mode }}</td>
+                                                    <td>{{ invoice.forwarder_name }}</td>
+                                                    <td>{{ invoice.bl_no }}</td>
+                                                    <td>{{ invoice.elc_no }}</td>
+                                                    <td style="text-align:center;">{{ invoice.vslsail }}</td>
+                                                    <td>{{ invoice.ship_company_name }}</td>
+                                                    <td>{{ invoice.container_no }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="lineForwardingReportModal = false"><i class="las la-times"></i> Close</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
          <OracleFormKaaFourPercentModal v-if="viewOracleFormKaaFourPercentModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercentModal = false" />
          <OracleFormKaaFourPercent2pModal v-if="viewOracleFormKaaFourPercent2pModal" :item="viewData" @hideModal="viewOracleFormKaaFourPercent2pModal = false" />
          <OracleFormGhaFourPercentModal v-if="viewOracleFormGhaFourPercentModal" :item="viewData" @hideModal="viewOracleFormGhaFourPercentModal = false" />
@@ -804,6 +886,7 @@ data() {
         loading: true,
         viewModal: false,
         othersReportModal: false,
+        lineForwardingReportModal: false,
         viewOracleFormKaaFourPercentModal:false,//4%
         viewOracleFormKaaFourPercent2pModal:false,//4%
         viewOracleFormGhaFourPercentModal:false,//4%
@@ -1115,6 +1198,21 @@ methods: {
             console.log(e);
         }
     },
+    lineForwardingReport(item)
+    {
+        this.viewData = {};
+        try {
+            axios
+                .get(`/commercial/cash-incentive/line-forwarding-report?id=${item.id}&&excel=`)
+                .then((response) => {
+                    this.viewData = response.data;
+                    this.lineForwardingReportModal = true;
+
+                });
+        } catch (e) {
+            console.log(e);
+        }
+    },
     printReport(){
         var base_url = window.location.origin;
         const reports = ['BGMEA LETTER','BANK FORWARDING'];
@@ -1136,11 +1234,19 @@ methods: {
             });
         }
 
-
-
         print.render(document.getElementById("printArea"));
     },
+    printLineForwardingReport() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/import-monitoring.css",
+                ],
+            });
 
+            print.render(document.getElementById("printLineForwardingArea"));
+        },
 }
 };
 </script>

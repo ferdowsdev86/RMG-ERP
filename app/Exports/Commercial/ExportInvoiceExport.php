@@ -23,8 +23,25 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
     public function view(): View
     {
         $export = $this->data;
-        // dd($export);
-        return view('commercial.export.export_data.invoice-excel', compact('export'));
+      
+        if($export->mr_buyer_b_id == 132)
+        {
+            return view('commercial.export.export_data.topten-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 158)
+        {
+            return view('commercial.export.export_data.kaporal-invoice-excel', compact('export'));
+        }
+        // elseif ($export->mr_buyer_b_id == 68)
+        // {
+        //     return view('commercial.export.export_data.levis-invoice-excel', compact('export'));
+        // }
+        else
+        {
+            return view('commercial.export.export_data.invoice-excel', compact('export'));
+        }
+       
+        
     }
 
     // public function headingRow(): int
@@ -40,11 +57,16 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
             AfterSheet::class    => function(AfterSheet $event) {
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
-                $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
+
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
+                }
                 if($export->mr_buyer_b_id == 47)
                 {
                     $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
-                }elseif($export->mr_buyer_b_id == 49)
+                }
+                elseif($export->mr_buyer_b_id == 49)
                 {
                     $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(50);
                     $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(50);
@@ -60,9 +82,21 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                     }else{
                         $event->sheet->getDelegate()->getRowDimension($count_po + 1)->setRowHeight(120);
                     }
-                }elseif($export->mr_buyer_b_id == 51){
+                }
+                elseif($export->mr_buyer_b_id == 51)
+                {
 
-                }else{
+                }
+                elseif($export->mr_buyer_b_id == 158)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                    $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(60);
+                    $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(60);
+                    $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight(40);
+                    $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(65);
+                }
+                
+                else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                     {
                         $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
@@ -75,8 +109,11 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                         $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                     }
                 }
-
-
+                // $event->sheet->getDelegate()->getStyle("A1:A50")->setStyle(array(
+                //     'font' => array(
+                //         'strikethrough' => true,
+                //     )
+                // ));
 
             },
 

@@ -7,146 +7,214 @@
                         <i class="las la-plus-circle"></i> Add New
                     </button>
                 </div>
-                <v-app>
-                    <v-main>
-                        <!-- <v-container> -->
-                        <v-row>
-                            <v-col>
-                                <!-- <v-card> -->
 
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Export Entry List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                            label="Search" single-line hide-details></v-text-field>
-                                    </v-card-title>
-                                </div>
 
-                                <div class="panel-body">
-                                    <div class="col-md-12 report-header">
-                                        <div style="
-                                                text-align: center;
-                                                width: 100%;
-                                            ">
-                                            <h5 style="
-                                                    margin: 0;
-                                                    font-size: 16px;
-                                                ">
-                                                <b>Export Entry List</b>
-                                            </h5>
-                                        </div>
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-sm-12 col-md-10">
+                                <div class="btn-group" role="group">
+                                    <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                        <a v-for="(show_per_page, show_per_page_index) in showPerPage" :key="show_per_page_index" class="dropdown-item" @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
                                     </div>
-                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15"
-                                        :search="search" :class="
-                                            tableClass ? 'v-data-table' : ''
-                                        " class="elevation-2 table table-bordered masterTable">
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) + 1 }}
-                                        </template>
-                                        <template v-slot:item.actions="{ item }" class="hidden-print">
-                                            <div class="btn-group">
-                                                <a type="button" class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-                                                    title="Action">
-                                                    <i class="las la-cog action-icon-group"></i>
-                                                </a>
-                                                <div class="dropdown-menu">
-                                                    <a v-if="parseInt(item.status) === 0 && attributes.invoice_edit" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            editItem(
-                                                                item,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
-                                                            )
-                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                        <span class="text-black">Edit</span>
-                                                    </a>
-                                                    <!-- <a v-if="
-                                                            parseInt(
-                                                                item.status
-                                                            ) === 0
-                                                        " type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            showLockConfirmModal(
-                                                                item,
-                                                                tableData.indexOf(
-                                                                    item
-                                                                )
-                                                            )
-                                                        "><i class="text-red fa fa-lock bigger-120"></i>
-                                                        <span class="text-black">Lock</span>
-                                                    </a> -->
-                                                    <a v-if="attributes.invoice_view" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewItem(item)"><i
-                                                            class="text-success fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">View</span>
-                                                    </a>
-                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 51" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewWeightListReport(item)"><i
-                                                            class="text-info fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">Weight List Report</span>
-                                                    </a>
-                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 56" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewSanmarReport(item)"><i
-                                                            class="text-info fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">All Reports</span>
-                                                    </a>
-                                                    <a v-if="attributes.invoice_view && parseInt(item.b_id) === 44" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewJCPReport(item)"><i
-                                                            class="text-info fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">All Reports</span>
-                                                    </a>
-                                                    <!-- <a v-if="item.b_id=='51'" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            ovsAllReport(
-                                                                item.id
-                                                            )
-                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
-                                                        <span class="text-black">OVS ALL REPORT</span>
-                                                    </a> -->
-                                                    <a v-if="attributes.invoice_edit" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            showUploadFileModal(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
-                                                        <span class="text-black">Upload File</span>
-                                                    </a>
-                                                    <a v-if="attributes.invoice_edit" type="button"
-                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="
-                                                            showLodingAdviceUploadFileModal(
-                                                                item
-                                                            )
-                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
-                                                        <span class="text-black">Loding Advice</span>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </template>
-                                    </v-data-table>
                                 </div>
+                                <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm  ml-2"> <i class="la la-refresh"></i> Refresh </a>
+                            </div>
 
-                                <!-- </v-card> -->
-                            </v-col>
-                        </v-row>
-                        <!-- </v-container> -->
-                    </v-main>
-                </v-app>
+                            <div class="col-sm-12 col-md-2">
+                                <div class="form-group has-search">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
+                            </div>
+                        </div>
+                        <br/>
+                        <template>
+                            <div class="row">
+                                <div class="col-sm-12 col-md-12">
+                                    <div class="table-container">
+                                        <table class="table table-bordered table-sm c-table" id="app-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center table-title" v-for="(column, index) in options.columns" v-if="column.isVisible" :key="index">
+                                                        {{ column.title }}
+
+                                                        <template v-if="column.orderable">
+                                                            <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <loader v-if="options.loader" :columns="options.columns" />
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                    <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                                        <template v-if="column.type === 'sl'">
+                                                            {{ (parseInt(row_index) + parseInt(1)) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'text'">
+                                                                {{ row[column.key] }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'link'">
+                                                            <a :href="column.url">{{ row[column.key] }}</a>
+                                                        </template>
+                                                        <template v-else-if="column.type === 'object'">
+                                                            {{ column.modifier(row[column.key], row) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'component'">
+                                                            <component :is="column.componentName" :value="row[column.key]" />
+                                                        </template>
+
+                                                        <template v-else-if="column.type === 'action'">
+                                                            <div class="btn-group">
+                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" title="Action" @click.prevent="closeAction">
+                                                                    <i class="las la-cog icon-action action-icon-group"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu dropdown-button-menu">
+
+                                                                    <a v-if="parseInt(row.status) === 0 && attributes.invoice_edit" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="
+                                                                            editItem(row, options.responseData.indexOf(row))
+                                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                                        <span class="text-black">Edit</span>
+                                                                    </a>
+                                                                    <!-- <a v-if="
+                                                                            parseInt(
+                                                                                item.status
+                                                                            ) === 0
+                                                                        " type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="
+                                                                            showLockConfirmModal(
+                                                                                item,
+                                                                                tableData.indexOf(
+                                                                                    item
+                                                                                )
+                                                                            )
+                                                                        "><i class="text-red fa fa-lock bigger-120"></i>
+                                                                        <span class="text-black">Lock</span>
+                                                                    </a> -->
+                                                                    <a v-if="attributes.invoice_view" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewItem(row)"><i
+                                                                            class="text-success fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">View</span>
+                                                                    </a>
+                                                                    <a v-if="attributes.invoice_view && parseInt(row.b_id) === 51" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewWeightListReport(row)"><i
+                                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">Weight List Report</span>
+                                                                    </a>
+                                                                    <a v-if="attributes.invoice_view && parseInt(row.b_id) === 56" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewSanmarReport(row)"><i
+                                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">All Reports</span>
+                                                                    </a>
+                                                                    <a v-if="attributes.invoice_view && parseInt(row.b_id) === 44" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="viewJCPReport(row)"><i
+                                                                            class="text-info fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">All Reports</span>
+                                                                    </a>
+                                                                    <!-- <a v-if="item.b_id=='51'" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="
+                                                                            ovsAllReport(
+                                                                                item.id
+                                                                            )
+                                                                        "><i class="text-warning fa fa-file-text bigger-120"></i>
+                                                                        <span class="text-black">OVS ALL REPORT</span>
+                                                                    </a> -->
+                                                                    <a v-if="attributes.invoice_edit" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="
+                                                                            showUploadFileModal(
+                                                                                row
+                                                                            )
+                                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
+                                                                        <span class="text-black">Upload File</span>
+                                                                    </a>
+                                                                    <a v-if="attributes.invoice_edit" type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                        @click="
+                                                                            showLodingAdviceUploadFileModal(
+                                                                                row
+                                                                            )
+                                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
+                                                                        <span class="text-black">Loding Advice</span>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                            <!-- </center> -->
+                                                        </template>
+                                                        <template v-else-if="column.type === 'custom-html'">
+                                                            <span :class="column.className" v-html="column.modifier(row[column.key], row)"></span>
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row row-pagination pt-3" v-if="options.loader === false">
+                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                        <ul class="pagination justify-content-end">
+                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.first)"> <i class="las la-angle-double-left"></i> First </a>
+                                            </li>
+                                            <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.prev)" title="Previous">
+                                                    <i class="las la-angle-left"></i>
+                                                </a>
+                                            </li>
+
+                                            <template v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                                <li class="page-item" :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                        {{ pagination.label }}
+                                                    </a>
+                                                </li>
+                                            </template>
+
+                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" title="Next" @click.prevent="getListData(options.links.next)">
+                                                    <i class="las la-angle-right"></i>
+                                                </a>
+                                            </li>
+                                            <li class="page-item" :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.last)"> Last <i class="las la-angle-double-right"></i> </a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+
+
+                        </template>
+                    </div>
+                </div>
             </div>
         </div>
         <!-- modal -->
-
+<!--
         <v-dialog v-model="invoiceModal" max-width="500px">
             <v-card>
                 <v-card-title class="font-weight-bold text-center">
@@ -160,7 +228,27 @@
                     <v-spacer></v-spacer>
                 </v-card-actions>
             </v-card>
-        </v-dialog>
+        </v-dialog> -->
+
+        <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content text-center" style="width: 500px;margin: 150px auto;">
+                    <h5 class="delete_title font-weight-bold" style="margin:10px auto">Your invoice no. is {{ invoice_no }}</h5>
+                    <div style="border-top: 1px solid #d7dbda;padding: 5px 30px;text-align: center; ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="invoiceModal = false">
+                                <i class="fa fa-times-circle"></i> Close
+                            </button>
+                        </div>
+                </div>
+            </div>
+        </div>
 
         <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
@@ -207,7 +295,7 @@
                                             <div class="card" style="z-index: 9 !important">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">
-                                                        ELC Information
+                                                        Contract/ELC Information
                                                     </h5>
                                                     <div class="row pt-3">
                                                         <div class="col-md-2 col-sm-12 px-1 pt-0 pb-3">
@@ -506,9 +594,7 @@
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="
                                                                         fields.country_id
-                                                                    " @input="
-                                                                        getBuyerNotifyParty
-                                                                    " :options="
+                                                                    " @input="getBuyerNotifyParty();buyerAddress();" :options="
                                                                         countries
                                                                     " id="country_id" label="cnt_name" :reduce="
                                                                         (
@@ -675,13 +761,28 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="fields.buyer_address_id"
+                                                                 :options="buyer_address" label="address" :reduce="(address) =>address.id"
+                                                                  id="buyer_address_id" placeholder="Select Address">
+                                                                </v-select>
+                                                                <label for="buyer_address_id">Buyer Address</label>
+                                                                <small v-if="
+                                                                        errors.buyer_address_id
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .buyer_address_id[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered" style="min-height: 335px">
+                                                <div class="card-body bordered" style="min-height: 390px">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
@@ -2155,138 +2256,7 @@ export default {
             errors: {},
             tableData: [],
             search: "",
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7%",
-                    divider: true,
-                    class: "custom-header font12",
-                },
-                {
-                    text: "File No.",
-                    value: "file_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice No.",
-                    value: "invoice_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice Date",
-                    value: "invoice_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. No.",
-                    value: "exp_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. Date",
-                    value: "exp_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC/Contract No.",
-                    value: "elc_no",
-                    align: "left",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC/Contract Date",
-                    value: "elc_date",
-                    align: "center",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC Bank",
-                    value: "bank_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Buyer",
-                    value: "b_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
-                },
-                {
-                    text: "Country",
-                    value: "cnt_name",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
-                },
-                {
-                    text: "Invoice Qty",
-                    value: "total_invoice_qty",
-                    align: "center",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
-                },
-                {
-                    text: "Invoice Value",
-                    value: "total_invoice_value",
-                    align: "right",
-                    // width: "10%",
-                    filterable: true,
-                    divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "20%",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                    class: "hidden-print font12",
-                },
-            ],
+
             viewData: {},
             weightReportData: {},
             editData: [],
@@ -2330,13 +2300,196 @@ export default {
             viewReportData:{},
             viewSanmarReportModal:false,
             viewJCPReportData:{},
-            viewJCPReportModal:false
+            viewJCPReportModal:false,
+            buyer_address:[],
+
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            dataUrl: window.location.origin + "/commercial/export/export-entry/invoice-list",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "File No.",
+                        type: "text",
+                        key: "file_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "buyer",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Invoice No.",
+                        type: "text",
+                        key: "invoice_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "Invoice Date",
+                        type: "text",
+                        key: "invdate",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Exp No",
+                        type: "text",
+                        key: "exp_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'left'
+                    },
+
+                    {
+                        title: "Exp Date",
+                        type: "text",
+                        key: "expdate",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "SC/LC No",
+                        type: "text",
+                        key: "elc_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'left'
+                    },
+                    {
+                        title: "SC/LC Date",
+                        type: "text",
+                        key: "elcdate",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Country",
+                        type: "text",
+                        key: "country",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Lean Bank",
+                        type: "text",
+                        key: "lean_bank",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Buyer Bank",
+                        type: "text",
+                        key: "buyer_bank",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+
+                    {
+                        title: "Quantity",
+                        type: "text",
+                        key: "total_invoice_qty",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Value",
+                        type: "text",
+                        key: "total_invoice_value",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'right'
+                    },
+                    {
+                        title: "Stage",
+                        type: "text",
+                        key: "invoice_stage",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign:'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 20,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
+                },
+                filter: {},
+
+            },
         };
     },
     props: ["attributes"],
+    mounted() {
+        this.getListData();
 
+    },
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+            this.getListData();
+        },
+        "options.filter.lc_code": function () {
+            this.getListData();
+        },
+        "options.filter.file_id": function () {
+            this.getListData();
+        },
+        "options.filter.buyer_id": function () {
+            this.getListData();
+        },
+    },
     created() {
-        this.tableData = this.attributes.export;
+        // this.tableData = this.attributes.export;
         this.banks = this.attributes.banks;
         this.units = this.attributes.units;
         this.hs_codes = this.attributes.hs_codes;
@@ -2387,10 +2540,114 @@ export default {
     },
 
     methods: {
-        filterLCNumber(item) {
-            return item.lc_number
-                ?.toLowerCase()
-                .includes(this.filterLCNumberInput.toLowerCase());
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
+        buyerAddress()
+        {
+            if(this.fields.buyer_id && this.fields.country_id)
+            {
+                axios
+                .get(
+                    `/commercial/export/export-entry/buyer-address/${this.fields.buyer_id}/${this.fields.country_id}`
+                )
+                .then((response) => {
+                    this.buyer_address = response.data;
+                    if(!this.fields.id && response.data.length === 1)
+                    {
+                        this.fields.buyer_address_id = response.data[0].id;
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
         },
         viewAZOFreeCertificate(item) {
             this.azoFreeCertificateData = {};
@@ -2562,6 +2819,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.buyer_address=[];
             this.checkedLC = "";
             this.checkedParty = "";
             this.po_size_group={};
@@ -2611,7 +2869,8 @@ export default {
                 spl_discount_amount: 0,
                 size_group_status:0,
                 po_list: [],
-                io_no:""
+                io_no:"",
+                buyer_address_id:""
 
             };
             this.dialog = true;
@@ -2635,6 +2894,7 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.buyer_address = [];
             // this.checkedLC = "";
             this.checkedParty = "";
             this.fields.po_list = [];
@@ -2682,6 +2942,7 @@ export default {
             this.fields.spl_discount=0;
             this.fields.size_group_status = 0;
             this.fields.io_no = "";
+            this.fields.buyer_address_id = "";
         },
         invoice_info(contract_id)
         {
@@ -2863,11 +3124,10 @@ export default {
                     this.btnloader = false;
                     $.notify(res.data.message, res.data.type);
                     if (res.data.type === 'success') {
-                        this.filteredData.unshift(res.data.value);
                         this.invoice_no = res.data.value.invoice_no;
                         this.dialog = false;
                         this.invoiceModal = true;
-
+                        this.getListData();
                     } else {
                         this.errors = res.data.errors;
                     }
@@ -2891,6 +3151,7 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.delivery_addresses = [];
+            this.buyer_address = [];
             this.country_dccodes = [];
             this.shipping_documents = [];
             this.checkedPO = [];
@@ -2941,7 +3202,8 @@ export default {
                 spl_discount:data.spl_discount,
                 size_group_status:data.size_group_status,
                 po_list: [],
-                io_no:data.io_no
+                io_no:data.io_no,
+                buyer_address_id:data.buyer_address_id,
             };
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;
@@ -3029,7 +3291,7 @@ export default {
             this.modalTitle = `Edit Invoice No. ${data.invoice_no} Data`;
             this.errors = {};
             this.editIndex = k;
-
+            this.buyerAddress();
             axios.get("/commercial/export/export-entry/edit/" + data.id)
                     .then((response) => {
                         this.checkedPO = response.data.checked_po_list;
@@ -3089,40 +3351,41 @@ export default {
                         this.btnloader = false;
                         $.notify(res.data.message,res.data.type);
                         if (res.data.type === 'success') {
-                            var k = this.editIndex;
-                            this.filteredData[k].invoice_date = res.data.value.invoice_date;
-                            this.filteredData[k].exp_no = res.data.value.exp_no;
-                            this.filteredData[k].exp_date = res.data.value.exp_date;
-                            this.filteredData[k].elc_no = res.data.value.elc_no;
-                            this.filteredData[k].elc_date = res.data.value.elc_date;
-                            this.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
-                            this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
-                            this.filteredData[k].inco_term_id = res.data.value.inco_term_id;
-                            this.filteredData[k].country_id = res.data.value.country_id;
-                            this.filteredData[k].item = res.data.value.item;
-                            this.filteredData[k].fabric_description = res.data.value.fabric_description;
-                            this.filteredData[k].garment_description = res.data.value.garment_description;
-                            this.filteredData[k].mr_port_id = res.data.value.mr_port_id;
-                            this.filteredData[k].total_po_qty = res.data.value.total_po_qty;
-                            this.filteredData[k].total_export_qty = res.data.value.total_export_qty;
-                            this.filteredData[k].total_invoice_qty = res.data.value.total_invoice_qty;
-                            this.filteredData[k].total_invoice_value = res.data.value.total_invoice_value;
-                            this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
-                            this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
-                            this.filteredData[k].size_group_status = res.data.value.size_group_status;
-                            this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
-                            this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
-                            this.filteredData[k].io_no = res.data.value.io_no;
-                            this.filteredData[k].notify_party_id = res.data.value.notify_party_id;
-                            this.filteredData[k].delivery_address_id = res.data.value.delivery_address_id;
-                            this.filteredData[k].invoice_value = res.data.value.invoice_value;
-                            this.filteredData[k].total_discount_amount = res.data.value.total_discount_amount;
-                            this.filteredData[k].pli_discount_amount = res.data.value.pli_discount_amount;
-                            this.filteredData[k].spl_discount_amount = res.data.value.spl_discount_amount;
-                            this.filteredData[k].inspection_charge = res.data.value.inspection_charge;
-                            this.filteredData[k].pli_discount = res.data.value.pli_discount;
-                            this.filteredData[k].spl_discount = res.data.value.spl_discount;
+                            this.getListData();
+                            // var k = this.editIndex;
+                            // this.filteredData[k].invoice_date = res.data.value.invoice_date;
+                            // this.filteredData[k].exp_no = res.data.value.exp_no;
+                            // this.filteredData[k].exp_date = res.data.value.exp_date;
+                            // this.filteredData[k].elc_no = res.data.value.elc_no;
+                            // this.filteredData[k].elc_date = res.data.value.elc_date;
+                            // this.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
+                            // this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
+                            // this.filteredData[k].inco_term_id = res.data.value.inco_term_id;
+                            // this.filteredData[k].country_id = res.data.value.country_id;
+                            // this.filteredData[k].item = res.data.value.item;
+                            // this.filteredData[k].fabric_description = res.data.value.fabric_description;
+                            // this.filteredData[k].garment_description = res.data.value.garment_description;
+                            // this.filteredData[k].mr_port_id = res.data.value.mr_port_id;
+                            // this.filteredData[k].total_po_qty = res.data.value.total_po_qty;
+                            // this.filteredData[k].total_export_qty = res.data.value.total_export_qty;
+                            // this.filteredData[k].total_invoice_qty = res.data.value.total_invoice_qty;
+                            // this.filteredData[k].total_invoice_value = res.data.value.total_invoice_value;
+                            // this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
+                            // this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
                             // this.filteredData[k].size_group_status = res.data.value.size_group_status;
+                            // this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
+                            // this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
+                            // this.filteredData[k].io_no = res.data.value.io_no;
+                            // this.filteredData[k].notify_party_id = res.data.value.notify_party_id;
+                            // this.filteredData[k].delivery_address_id = res.data.value.delivery_address_id;
+                            // this.filteredData[k].invoice_value = res.data.value.invoice_value;
+                            // this.filteredData[k].total_discount_amount = res.data.value.total_discount_amount;
+                            // this.filteredData[k].pli_discount_amount = res.data.value.pli_discount_amount;
+                            // this.filteredData[k].spl_discount_amount = res.data.value.spl_discount_amount;
+                            // this.filteredData[k].inspection_charge = res.data.value.inspection_charge;
+                            // this.filteredData[k].pli_discount = res.data.value.pli_discount;
+                            // this.filteredData[k].spl_discount = res.data.value.spl_discount;
+                            // // this.filteredData[k].size_group_status = res.data.value.size_group_status;
                             this.dialog = false;
                             this.editIndex = "";
                         } else {
@@ -4084,5 +4347,160 @@ export default {
     justify-content: flex-start;
     align-items: center;
     padding-left: 10px;
+}
+.icon-input {
+    position: relative;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
+}
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -50px !important;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+table#app-table th,
+table#app-table td {
+    white-space: nowrap;
+}
+
+table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    /* background: #089bab; */
+}
+
+table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+}
+.custom-label-warning {
+    background: orange !important;
+    color: #fff !important;
+}
+.custom-label-success {
+    background: #2fa360 !important;
+    color: #fff !important;
+}
+.c-table{
+
+}
+
+table.c-table thead th{
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+table.c-table thead th span{
+    position: absolute;
+    right: 0;
 }
 </style>

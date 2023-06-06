@@ -35,8 +35,8 @@ class AttSalTransferController extends Controller
         $table_columns = Schema::getColumnListing('hr_attendance_ceil');
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-04-26'));
-        $endDate = date('Y-m-d', strtotime('2023-04-30'));
+        $startDate = date('Y-m-d', strtotime('2023-05-29'));
+        $endDate = date('Y-m-d', strtotime('2023-05-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getAttendance = AttCEIL::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
@@ -58,7 +58,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '04')
+            ->where('month', '05')
             ->where('unit_id', 2)
             ->get()
             ->toArray();
@@ -74,8 +74,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-04-21'));
-        $endDate = date('Y-m-d', strtotime('2023-04-30'));
+        $startDate = date('Y-m-d', strtotime('2023-05-21'));
+        $endDate = date('Y-m-d', strtotime('2023-05-31'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)

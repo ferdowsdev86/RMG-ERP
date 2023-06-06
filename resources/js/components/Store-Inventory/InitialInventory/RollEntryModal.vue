@@ -62,7 +62,7 @@
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        Supplier Length (Yds./Mtr.)
+                                                                        <input v-model="filter_supplier_length[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_length" class="form-control" autocomplete="off" placeholder="Supplier Length (Yds./Mtr.)" :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
                                                                     </th>
                                                                     <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                     Actual Length
@@ -208,7 +208,7 @@
                                                                         </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        Supplier Length (Yds./Mtr.)
+                                                                        <input v-model="filter_supplier_length[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_length" class="form-control" autocomplete="off" placeholder="Supplier Length (Yds./Mtr.)" :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
                                                                     </th>
                                                                     <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                     Actual Length
@@ -398,6 +398,7 @@ export default {
                 },
             ],
             filter_supplier_roll_no: [],
+            filter_supplier_length: [],
             selected_index_item: 0,
             total_supplier_length: 0,
         };
@@ -413,6 +414,15 @@ export default {
                             ?.toLowerCase()
                             .includes(
                                 this.filter_supplier_roll_no[parseInt(this.selected_index_item)].trim().toLowerCase().trim()
+                            );
+                    });
+                }
+                if (this.filter_supplier_length[parseInt(this.selected_index_item)] && this.filter_supplier_length[parseInt(this.selected_index_item)].trim().lenght != 0) {
+                    filtered_rolls = filtered_rolls.filter((value) => {
+                        return value.inv_yds
+                            ?.toLowerCase()
+                            .includes(
+                                this.filter_supplier_length[parseInt(this.selected_index_item)].trim().toLowerCase().trim()
                             );
                     });
                 }

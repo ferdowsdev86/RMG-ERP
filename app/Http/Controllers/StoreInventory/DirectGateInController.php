@@ -209,7 +209,7 @@ class DirectGateInController extends Controller
     public function getSupplierWisePiData($sup_id)
     {
         try {
-            $data['pi'] = DB::table('cm_pi_master as a')
+            $pi1= DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
                 ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
@@ -219,7 +219,22 @@ class DirectGateInController extends Controller
                 ->where('a.c_n_b_approval', 1)
                 ->where('b.sup_id', $sup_id)
                 ->orderBy('a.id', 'DESC')
-                ->get();
+                ->get()->toArraY();
+            $pi2= DB::table('cm_pi_master as a')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+                ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as d', 'a.ship_mode', 'd.id')
+                ->leftJoin('mbmcomm.import_child as ic', 'a.id', 'ic.cm_pi_master_id')
+                ->leftJoin('users as e', 'a.sent_by', 'e.id')
+                ->select(['a.*', 'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
+                ->where('a.status', 1)
+                ->where('a.pi_category', 'Local')
+                ->whereNull('ic.id')
+                ->where('a.c_n_b_approval', 1)
+                ->where('b.sup_id', $sup_id)
+                ->orderBy('a.id', 'DESC')
+                ->get()->toArraY();
+            $data['pi'] = collect(array_merge($pi1, $pi2))->values();
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             collect($data['pi'])->map(function ($q) use ($unit, $buyer) {

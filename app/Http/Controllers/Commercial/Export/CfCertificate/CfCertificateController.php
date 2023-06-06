@@ -327,6 +327,7 @@ class CfCertificateController extends Controller
         )
         ->where('a.invoice_no', "LIKE", "%{$search_text}%")
         ->whereNull('a.cf_forwarding_id')
+        ->whereNotNull('a.ex_factory_date')
         ->orderBy('a.invoice_no', 'asc')
         ->get();
         return response()->json($invoices);

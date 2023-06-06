@@ -92,7 +92,6 @@ class DailyProductionController extends Controller
                 ->where('p.mr_operation_type_id','!=',1)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
-
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty')

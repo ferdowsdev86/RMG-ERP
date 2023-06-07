@@ -1721,6 +1721,10 @@ class BookingPiService
                             $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty, 2, '.', '');
                             $bd_data->total_book_max_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
                         }
+                        if(\Request::segment(2) == 'booking-place-info' && in_array($bd_data->orderBom->depends_on, [2,3,6]) && !in_array($bd_data->orderBom->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord'])){
+                            $bd_data->total_pi_unit_price = 0.00;
+                            $bd_data->total_pi_value = 0.00;
+                        }
                         $bd_data->total_pi_req_qty = $bd_data->total_book_req_qty;
                         // dd($bd_data);
                     }else{
@@ -1813,7 +1817,6 @@ class BookingPiService
                     }
                 }
             }
-
             $ps->details_id =  $bdetails ?  $bdetails->id : '';
             $ps->tex_count = '';
             $ps->thread_brand = '';
@@ -1838,7 +1841,9 @@ class BookingPiService
             $ps->booking_unit_price = $bdetails ? $bdetails->price : 0;
             $ps->bk_unit_price = $ps->booking_unit_price;
             // policy price
-            // $ps->booking_unit_price = 0;
+            if(\Request::segment(2) == 'booking-place-info'){
+                $ps->booking_unit_price = 0;
+            }
             $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
             $ps->req_qty = (int) round($ps->booking_consumption * $ps->qty);
             if($b->uom == 'Gross'){

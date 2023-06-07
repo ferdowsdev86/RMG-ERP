@@ -379,6 +379,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
     Route::group(['prefix' => 'export-document', 'namespace' => 'ExportDocument'], function () {
         Route::resource('/', 'ExportDocumentController');
+        Route::get('/invoice-list', 'ExportDocumentController@dataTable');
         Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
         Route::get('/bill-of-lading-dsv/{id}', 'ExportDocumentController@billOfLadingDsv');
         Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');

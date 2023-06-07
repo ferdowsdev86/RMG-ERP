@@ -124,6 +124,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
         Route::resource('/', 'FocController');
         Route::get('edit/{id}', 'FocController@edit');
+        Route::get('CountryWisePortData', 'FocController@CountryWisePortData');
         Route::post('update', 'FocController@update');
         Route::get('show/{id}', 'FocController@show');
         Route::get('file-list/{search_text}', 'FocController@file_list');

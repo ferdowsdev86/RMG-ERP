@@ -70,12 +70,12 @@
                           <div class="tab-pane fade show active" id="nav-basic" role="tabpanel" aria-labelledby="nav-basic-tab"> --}}
                             <div class="form-row">
                                 <div class="col-md-2 mb-3">
-                                    <p class="mb-1 font-weight-bold"><label for="sku"><strong>{{ __('SKU') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('sku')? '<span class="text-danger text-capitalize">'. $errors->first('sku').'</span>':'' !!}</p>
+                                    <p class="mb-1 font-weight-bold"><label for="sku"><strong>{{ __('Code') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('sku')? '<span class="text-danger text-capitalize">'. $errors->first('sku').'</span>':'' !!}</p>
                                     @if(auth()->user()->hasRole('Employee'))
                                     {{ $product->sku }}
                                     @else
                                     <div class="input-group input-group-md d-">
-                                        <input type="text" name="sku" id="sku" class="form-control rounded" aria-label="Large" placeholder="{{__('Product SKU')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('sku')?old('sku'):$product->sku }}"  data-sku="{{ old('sku')?old('sku'):$product->sku }}">
+                                        <input type="text" name="sku" id="sku" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Code')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('sku')?old('sku'):$product->sku }}"  data-sku="{{ old('sku')?old('sku'):$product->sku }}">
                                     </div>
                                     @endif
                                 </div>
@@ -86,7 +86,7 @@
                                     {{ $product->name }}
                                     @else
                                     <div class="input-group input-group-md d-">
-                                        <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Product Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name', $product->name) }}">
+                                        <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Item Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name', $product->name) }}">
                                     </div>
                                     @endif
                                 </div>
@@ -111,18 +111,18 @@
                                        </div>
                                    </div> --}}
 
-                                   @if(request()->has('cwip'))
-                                        <div class="col-md-3">
-                                            <p class="mb-1 font-weight-bold"><label for="parent_id"><strong>{{ __('Main Asset') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('parent_id')? '<span class="text-danger text-capitalize">'. $errors->first('parent_id').'</span>':'' !!}</p>
-                                            <div class="select-search-group input-group input-group-md mb-3 d-">
-                                                <select name="parent_id" id="parent_id" class="form-control rounded select2" required onchange="getSubAssetCode()">
-                                                    <option value="0" data-code=''>N/A</option>
-                                                </select>
-                                            </div>
+                                    <div class="col-md-3 ledgers-div asset-div" style="display: none">
+                                        <p class="mb-1 font-weight-bold"><label for="parent_id"><strong>{{ __('Main Asset') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('parent_id')? '<span class="text-danger text-capitalize">'. $errors->first('parent_id').'</span>':'' !!}</p>
+                                        <div class="select-search-group input-group input-group-md mb-3 d-">
+                                            <select name="parent_id" id="parent_id" class="form-control rounded select2" required onchange="getSubAssetCode()">
+                                                <option value="0" data-code=''>N/A</option>
+                                            </select>
                                         </div>
-                                    @endif
+                                    </div>
+                                </div>
 
-                                   <div class="col-md-{{ request()->has('cwip') ? 2 : 3 }} mb-3">
+                                <div class="form-row">
+                                   <div class="col-md-2 mb-3">
                                     <p class="mb-1 font-weight-bold"><label for="supplier"><strong>{{ __('Safety Stock') }}</strong></label> {!! $errors->has('buffer_inventory')? '<span class="text-danger text-capitalize">'. $errors->first('buffer_inventory').'</span>':'' !!}</p>
                                     @if(auth()->user()->hasRole('Employee'))
                                     {{ ($product->relInventorySummary ? $product->relInventorySummary->buffer_inventory : 0) }}
@@ -133,7 +133,7 @@
                                     @endif
                                 </div>
 
-                                <div class="col-md-{{ request()->has('cwip') ? 1 : 3 }}">
+                                <div class="col-md-1">
                                     <p class="mb-1 font-weight-bold"><label for="product_unit_id"><strong>{{ __('UOM') }}<span class="text-danger">&nbsp;*</span></strong></label> 
                                         {!! $errors->has('product_unit_id')? '<span class="text-danger text-capitalize">'. $errors->first('product_unit_id').'</span>':'' !!}</p>
                                         <div class="select-search-group  input-group input-group-md mb-3 d-">
@@ -143,22 +143,22 @@
                                    <div class="col-md-3">
                                     <p class="mb-1 font-weight-bold"><label for="unit_price"><strong>{{ __('Unit Price') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('unit_price')? '<span class="text-danger text-capitalize">'. $errors->first('unit_price').'</span>':'' !!}</p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" name="unit_price" id="unit_price" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Product unit price')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('unit_price', $product->unit_price) }}" >
+                                        <input type="text" name="unit_price" id="unit_price" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Item unit price')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('unit_price', systemDoubleValue($product->unit_price, 2)) }}" >
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <p class="mb-1 font-weight-bold"><label for="tax"><strong>
-                                        {{ __('Tax') }}<span class="text-danger">&nbsp;*</span>
+                                        {{ __('VAT') }}<span class="text-danger">&nbsp;*</span>
                                     </strong></label> {!! $errors->has('tax')? '<span class="text-danger text-capitalize">'. $errors->first('tax').'</span>':'' !!}</p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" name="tax" id="tax" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Product tax')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('tax', $product->tax) }}"
+                                        <input type="text" name="tax" id="tax" class="form-control rounded mask-money" aria-label="Large" placeholder="{{__('Item VAT(%)')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('tax', systemDoubleValue($product->tax, 2)) }}"
                                         >
                                     </div>
                                 </div>
                                 <div class="col-md-3 {{ freezeProduct($product) ? 'd-none' : '' }}">
-                                    <label for="attributes">Product Attributes</label>
+                                    <label for="attributes">Attributes</label>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <select name="productAttributes[]" id="attributes" class="form-control rounded product-attributes" multiple data-placeholder="Choose Product Attributes" onchange="updateAttributes()">
+                                        <select name="productAttributes[]" id="attributes" class="form-control rounded product-attributes" multiple data-placeholder="Choose Item Attributes" onchange="updateAttributes()">
                                             @if(isset($attributes[0]))
                                             @foreach($attributes as $key => $attribute)
                                                 <option value="{{ $attribute->id }}" {{ in_array($attribute->id, $categoryAttributes) && in_array($attribute->id, $productAttributes) ? 'selected' : '' }} {{ !in_array($attribute->id, $categoryAttributes) ? 'hidden' : '' }}>{{ $attribute->name }}</attribute>
@@ -207,7 +207,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-md-12 mt-3">
+                               {{--  <div class="col-md-12 mt-3">
                                     <div class="row pr-3">
                                         <div class="col-md-3">
                                             <label for="inventory_account_id"><strong>{{ request()->has('fixed-assets') ? 'Fixed Asset' : (request()->has('cwip') ? 'CWIP' : 'Inventory') }} Accounts:<span class="text-danger">&nbsp;*</span></strong></label>
@@ -244,6 +244,38 @@
                                             </div>
                                         </div>
                                     </div>
+                                </div> --}}
+
+                                <div class="col-md-12 mt-3">
+                                    <div class="row pr-3">
+                                        <div class="col-md-4 ledgers-div inventory-div">
+                                            <label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_account_id }}">
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 ledgers-div consumption-div">
+                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $product->cogs_account_id }}">
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 ledgers-div asset-div">
+                                            <label for="cwip_asset_account_id"><strong>{{ __('Asset Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <div class="input-group input-group-md mb-3 d-">
+                                                <select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $product->cwip_asset_account_id }}">
+                                                    {!! $chartOfAccountsOptions !!}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
                                 </div>
 
                                 <div class="col-md-12 mb-4 mt-4 fixed-asset-info">
@@ -263,18 +295,26 @@
                                                 </div>
                                                 <div class="col-md-10">
                                                     <div class="row">
-                                                        <div class="col-md-4">
+                                                        {{-- <div class="col-md-4">
                                                             <label for="sales_account_id"><strong>{{ __('Sales Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="sales_account_id" id="sales_account_id" class="form-control select-me rounded" data-selected="{{ $product->sales_account_id }}">
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
-                                                        </div>
+                                                        </div> --}}
                                                         <div class="col-md-4">
-                                                            <label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Cost Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                            <label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                             <div class="input-group input-group-md mb-3 d-">
                                                                 <select name="depreciation_cost_account_id" id="depreciation_cost_account_id" class="form-control select-me rounded" data-selected="{{ $product->depreciation_cost_account_id }}">
+                                                                    {!! $chartOfAccountsOptions !!}
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-4">
+                                                            <label for="inventory_adjustments_account_id"><strong>Accumulated Depreciation Account:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                            <div class="input-group input-group-md mb-3 d-">
+                                                                <select name="inventory_adjustments_account_id" id="inventory_adjustments_account_id" class="form-control select-me rounded" data-selected="{{ $product->inventory_adjustments_account_id }}">
                                                                     {!! $chartOfAccountsOptions !!}
                                                                 </select>
                                                             </div>
@@ -307,6 +347,15 @@
                                                     <label for="rate_multiplier"><strong>Rate Multiplier:</strong></label>
                                                     <input type="text" name="rate_multiplier" id="rate_multiplier" value="{{ $product->rate_multiplier }}" step="0.01" class="form-control mask-money">
                                                 </div>
+                                                <div class="col-md-2">
+                                                    <label for="is_final_asset"><strong>{{ __('Final Asset ? ') }}</strong></label>
+                                                    <div class="input-group input-group-md mb-3 d-">
+                                                        <select name="is_final_asset" id="is_final_asset" class="form-control rounded">
+                                                            <option value="0" {{ $product->is_final_asset == 0 ? 'selected' : '' }}>No</option>
+                                                            <option value="1" {{ $product->is_final_asset == 1 ? 'selected' : '' }}>Yes</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
                                                 {{-- <div class="col-md-2">
                                                     <label for="depreciation_start_date"><strong>Depreciation Start:</strong></label>
                                                     <input type="date" name="depreciation_start_date" id="depreciation_start_date" value="{{ date('Y-m-d', strtotime($product->depreciation_start_date)) }}" class="form-control">
@@ -321,16 +370,8 @@
                             
                           {{-- </div> --}}
                           <div class="col-md-12 pb-5">
-                              @php
-                                $url = url('pms/product-management/product');
-                                if(request()->has('fixed-assets')){
-                                    $url = url('pms/fixed-assets/product').'?fixed-assets';
-                                }elseif(request()->has('cwip')){
-                                    $url = url('pms/cwip/product').'?cwip';
-                                }
-                            @endphp
-                            <a class="btn btn-danger rounded pull-right ml-2" href="{{ $url }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
-                              <button type="submit" class="btn btn-success rounded pull-right save-button"><i class="fa fa-check"></i>&nbsp;Save {{ request()->has('fixed-assets') ? 'Fixed Asset' : (request()->has('cwip') ? 'CWIP' : 'Product') }} Information</button>
+                            <a class="btn btn-danger rounded pull-right ml-2" href="{{ url('pms/product-management/product') }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
+                              <button type="submit" class="btn btn-success rounded pull-right save-button"><i class="fa fa-check"></i>&nbsp;Save Item Information</button>
                           </div>
                         </div>
                     </form>
@@ -534,10 +575,51 @@
             });
 
             getSubAssets();
+
+            updateFinanceSection();
         });
     })(jQuery);
 
     getDepreciationMethodOptions();
+
+    updateFinanceSection();
+    function updateFinanceSection() {
+        var product_type = $('.sub-category').find(':selected').attr('data-product-type');
+        var is_service = $('.sub-category').find(':selected').attr('data-service');
+        $('.ledgers-div').hide();
+
+        if(product_type == 'products'){
+            $('.fixed-asset-info').hide();
+            
+            if(is_service == 1){
+                $('.inventory-div').hide();
+            }else{
+                $('.inventory-div').show();
+            }
+            
+            $('.consumption-div').show();
+            $('.service-div').show();
+            $('.asset-div').hide();
+
+            $('#inventory-title').html('Inventory Account');
+        }else if(product_type == 'fixed_asset'){
+            $('.fixed-asset-info').show();
+            $('.inventory-div').show();
+            $('.consumption-div').hide();
+            $('.service-div').hide();
+            $('.asset-div').hide();
+
+            $('#inventory-title').html('Asset Account');
+        }else if(product_type == 'cwip'){
+            $('.fixed-asset-info').show();
+            $('.inventory-div').show();
+            $('.consumption-div').hide();
+            $('.service-div').hide();
+            $('.asset-div').show();
+
+            $('#inventory-title').html('CWIP Account');
+        }
+    }
 
     // checkFixedAsset();
     // function checkFixedAsset() {

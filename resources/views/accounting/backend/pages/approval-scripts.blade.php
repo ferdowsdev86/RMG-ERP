@@ -29,31 +29,15 @@
                     },
                     success:function (response) {
                         if(response.success){
-                        	location.reload();
+                            toastr.success(response.message);
+                            reloadDatatable();
                         }else{
-                            notifyMe('error', response.message);
+                            toastr.error(response.message);
                             return;
                         }
                     },
                 });
             }
         });
-	}
-
-	function notifyMe(status, error) {
-		swal({
-	        icon: status,
-	        text: error,
-	        dangerMode: true,
-	        buttons: {
-	            cancel: false,
-	            confirm: {
-	                text: "OK",
-	                value: true,
-	                visible: true,
-	                closeModal: true
-	            },
-	        },
-	    });
 	}
 </script>

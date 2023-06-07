@@ -26,16 +26,18 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use DB,Validator,Auth,View;
 use Illuminate\Support\Facades\Mail;
-use PDF,URL, DataTables;
+use PDF, URL, DataTables;
 
 class RequestProposalController extends Controller
 {
-
-     public function headerColumns($value='')
+    public function headerColumns($value='')
     {
         return array(
             ['SL', 'SL'],
             ['reference_no', 'reference_no', 'text-center'],
+            ['requisitions', 'requisitions', 'text-center'],
+            ['products', 'products', 'text-center'],
+            ['suppliers', 'suppliers', 'text-center'],
             ['requisition_date', 'request_date', 'text-center'],
             ['type', 'type', 'text-center'],
             ['created_by', 'created_by', 'text-center'],
@@ -65,11 +67,12 @@ class RequestProposalController extends Controller
                 }
             }, collect($proposals)->toArray())));
 
-            $requestProposals=RequestProposal::with([
-                'defineToSupplier',
-                'requestProposalDetails.product',
+            $requestProposals = RequestProposal::with([
+                'defineToSupplier.supplier',
+                'requestProposalDetails.product.attributes.attributeOption.attribute',
                 'createdBy',
-                'relQuotations'
+                'relQuotations',
+                'requestProposalRequisition.relRequisition'
             ])
             ->whereIn('id', $proposals)
             ->when(!datatableOrdering(), function($query){
@@ -93,6 +96,90 @@ class RequestProposalController extends Controller
                 ->orderColumn('reference_no', function ($query, $order) {
                     return $query->orderBy('reference_no', $order);
                 })
+
+                ->addColumn('requisitions', function($requestProposal){
+                    $requisitions = '';
+
+                    if($requestProposal->requestProposalRequisition->count() > 0){
+                        foreach($requestProposal->requestProposalRequisition as $key => $requisition){
+                            $requisitions .= ($key > 0 ? ', ' : '').'<a href="javascript:void(0)" data-src="'.route('pms.requisition.list.view.show',$requisition->relRequisition->id).'" class="text-primary requisition m-1 rounded showRequistionDetails" onclick="requistionDetails($(this))">'. $requisition->relRequisition->reference_no .'</a>';
+                        }
+                    }
+
+                    return $requisitions;
+                })
+                ->filterColumn('requisitions', function ($query, $keyword) {
+                    $query->whereHas('requestProposalRequisition.relRequisition', function($query) use($keyword){
+                        return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('requisitions', function ($query, $order) {
+                    return pleaseSortMe($query, $order, RequestProposalRequisitions::select('requisitions.reference_no')
+                        ->join('requisitions', 'requisitions.id', '=', 'request_proposal_requisitions.requisition_id')
+                        ->whereColumn('request_proposal_requisitions.request_proposal_id', 'request_proposals.id')
+                        ->take(1)
+                    );
+                })
+
+                ->addColumn('products', function($requestProposal){
+                    $products = '';
+                    if($requestProposal->requestProposalDetails->count() > 0){
+                        foreach($requestProposal->requestProposalDetails as $key => $product){
+                            $products .= ($key > 0 ? ', ' : '').$product->product->name.' '.getProductAttributesFaster($product->product);
+                        }
+                    }
+
+                    return $products;
+                })
+                ->filterColumn('products', function ($query, $keyword) {
+                    return $query->where(function($query) use($keyword){
+                        return $query->where(function($query) use($keyword){
+                            return  $query->whereHas('requestProposalDetails.product', function($query) use($keyword){
+                                return $query->where('name', 'LIKE', '%'.$keyword.'%');
+                            });
+                        })
+                         ->orWhere(function($query) use($keyword){
+                            return $query->whereHas('requestProposalDetails.product.attributes.attributeOption', function ($query) use($keyword) {
+                                $query->where('name', 'LIKE', '%'.$keyword.'%');
+                            })
+                            ->orWhereHas('requestProposalDetails.product.attributes.attributeOption.attribute', function ($query) use($keyword) {
+                                $query->where('name', 'LIKE', '%'.$keyword.'%');
+                            });
+                         });
+                    });
+
+                })
+                ->orderColumn('products', function ($query, $order) {
+                    return pleaseSortMe($query, $order, RequestProposalDetails::select('products.name')
+                        ->join('products', 'products.id', '=', 'request_proposal_details.product_id')
+                        ->whereColumn('request_proposal_details.request_proposal_id', 'request_proposals.id')
+                        ->take(1)
+                    );
+                })
+
+                ->addColumn('suppliers', function($requestProposal){
+                    $suppliers = '';
+                    if($requestProposal->defineToSupplier->count() > 0){
+                        foreach($requestProposal->defineToSupplier as $key => $supplier){
+                            $suppliers .= ($key > 0 ? ', ' : '').$supplier->supplier->name.' ('.$supplier->supplier->code.')';
+                        }
+                    }
+                    return $suppliers;
+                })
+                ->filterColumn('suppliers', function ($query, $keyword) {
+                    $query->whereHas('defineToSupplier.supplier', function($query) use($keyword){
+                        return $query->where('name', 'LIKE', '%'.$keyword.'%')
+                                     ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                    });
+                })
+                ->orderColumn('suppliers', function ($query, $order) {
+                    return pleaseSortMe($query, $order, RequestProposalDefineSupplier::select('supplier.name')
+                        ->join('suppliers', 'suppliers.id', '=', 'request_proposal_define_suppliers.supplier_id')
+                        ->whereColumn('request_proposal_define_suppliers.request_proposal_id', 'request_proposals.id')
+                        ->take(1)
+                    );
+                })
+
                 ->editColumn('requisition_date', function($requestProposal){
                     return date('Y-m-d', strtotime($requestProposal->request_date));
                 })
@@ -140,7 +227,7 @@ class RequestProposalController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['reference_no','requisition_date','created_by', 'actions'])
+                ->rawColumns(['reference_no', 'requisitions', 'requisition_date','created_by', 'actions'])
                 ->make(true);
             }
 
@@ -965,8 +1052,8 @@ class RequestProposalController extends Controller
     {
         $req = Requisition::find($req_id);
         $title = 'Estimate Prepartion';
-        $prefix='RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$req->relUsersList->employee->unit->hr_unit_short_name.'-';
-        $refNo=uniqueCode(14,$prefix,'pms.request_proposals','id');
+        $prefix = 'RP-'.date('y', strtotime(date('Y-m-d'))).'-'.$req->relUsersList->employee->unit->hr_unit_short_name.'-';
+        $refNo = uniqueCode(14,$prefix,'pms.request_proposals','id');
 
         try {
 
@@ -1082,6 +1169,7 @@ class RequestProposalController extends Controller
                 'gross_price'=>$request->gross_price,
                 'status'=>'active',
                 'type'=>'direct-purchase',
+                'delivery_date' => isset($request->delivery_date) ? $request->delivery_date : date('Y-m-d'),
                 'is_approved'=> (auth()->user()->hasRole('Purchase-Employee') ? 'pre-processing' : 'processing'),
                 'supplier_payment_terms_id'=>$request->supplier_payment_terms_id,
                 'quotation_file'=>$quotationFilePath

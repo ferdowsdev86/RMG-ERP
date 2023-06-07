@@ -33,10 +33,10 @@
                     @csrf
                         <div class="row pr-3">
                             <div class="col-md-3 col-sm-12">
-                                <label for="product_id"><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="product_id"><strong>{{ __('Assets') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="product_id" id="product_id" class="form-control rounded" onchange="getBatches()">
-                                        <option value="0">All Products</option>
+                                        <option value="0">All Assets</option>
                                         @if(isset($categories[0]))
                                         @foreach($categories as $key => $category)
                                         <optgroup label="{{ $category->name }}">
@@ -51,7 +51,8 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12">
+                            
+                            {{-- <div class="col-md-3 col-sm-12">
                                 <label for="fixed_asset_batch_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="fixed_asset_batch_id" id="fixed_asset_batch_id" class="form-control rounded">
@@ -64,14 +65,15 @@
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="asset_code" id="asset_code" class="form-control">
                                 </div>
-                            </div>
+                            </div> --}}
+
                             <div class="col-md-3 col-sm-12">
                                 <div class="row">
                                     <div class="col-md-5 col-sm-12">
                                         <label for="year"><strong>Year:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="year" id="year" class="form-control rounded">
-                                                @for($i=2000;$i<=2100;$i++)
+                                                @for($i=2000;$i<=date('Y');$i++)
                                                 <option {{ date('Y') == $i ? 'selected' : '' }}>{{ $i }}</option>
                                                 @endfor
                                             </select>

@@ -28,6 +28,10 @@ use App\Models\MyProject\ProgramProjectType;
 use App\Models\MyProject\ProjectTaskChange;
 use App\Models\MyProject\ProjectWorkingDay;
 use App\Models\MyProject\ProjectHoliday;
+
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Product;
+
 use App\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -743,7 +747,16 @@ class ProjectController extends Controller
             $holidays = getHolidays(true);
             $projectData = $this->generateProjectData(null);
 
-            return view('my_project.backend.pages.ssg-form', compact('title', 'project', 'departments', 'teams', 'projectTypes', 'objectives', 'sponsors', 'boardMembers', 'portfolios', 'programs', 'holidays', 'projectData'));
+            $categories = Category::has('category')
+            ->whereHas('products', function($query){
+                return $query->where('is_final_asset', 1);
+            })->get();
+
+            $finalAssets = Product::with('attributes.attributeOption.attribute')
+            ->where('is_final_asset', 1)
+            ->get();
+
+            return view('my_project.backend.pages.ssg-form', compact('title', 'project', 'departments', 'teams', 'projectTypes', 'objectives', 'sponsors', 'boardMembers', 'portfolios', 'programs', 'holidays', 'projectData', 'categories', 'finalAssets'));
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
@@ -967,6 +980,7 @@ class ProjectController extends Controller
                 $project->approved_by = $request->status ? auth()->user()->id : null;
                 $project->unit_id = $request->unit_id;
                 $project->project_weightage = $request->project_weightage;
+                $project->final_asset_id = $request->final_asset_id;
                 $project->save();
 
                 if (isset($request->scope[0])) {
@@ -1094,7 +1108,16 @@ class ProjectController extends Controller
 
             $projectData = $this->generateProjectData($project, request()->has('section') ? request()->get('section') : 1);
 
-            return view('my_project.backend.pages.ssg-form', compact('title', 'project', 'departments', 'teams', 'projectTypes', 'objectives', 'sponsors', 'boardMembers', 'portfolios', 'programs', 'holidays', 'projectData'));
+            $categories = Category::has('category')
+            ->whereHas('products', function($query){
+                return $query->where('is_final_asset', 1);
+            })->get();
+
+            $finalAssets = Product::with('attributes.attributeOption.attribute')
+            ->where('is_final_asset', 1)
+            ->get();
+
+            return view('my_project.backend.pages.ssg-form', compact('title', 'project', 'departments', 'teams', 'projectTypes', 'objectives', 'sponsors', 'boardMembers', 'portfolios', 'programs', 'holidays', 'projectData', 'categories', 'finalAssets'));
         } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }

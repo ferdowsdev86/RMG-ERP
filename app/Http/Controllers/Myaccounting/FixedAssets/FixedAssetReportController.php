@@ -10,6 +10,7 @@ use App\Models\FixedAssets\FixedAssetBatchItem;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use App\Models\FixedAssets\FixedAssetItemMovement;
 use App\Models\FixedAssets\FixedAssetItemPhysicalStatus;
+use App\Models\FixedAssets\FixedAssetBatchItemDepreciation;
 use App\User;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Product;
@@ -34,13 +35,18 @@ class FixedAssetReportController extends Controller
             ['asset_name', 'asset_name','text-left'],
             ['sub_category', 'sub_category','text-left'],
             ['category', 'category', 'text-left'],
-            ['date_of_purchase', 'date_of_purchase', 'text-center'],
-            ['quantity', 'quantity', 'text-center'],
-            ['depreciation_rate', 'depreciation_rate', 'text-center'],
-            ['depreciation_for_the_year', 'depreciation_for_the_year', 'text-right'],
-            ['accumulated_depreciation', 'accumulated_depreciation', 'text-right'],
-            ['written_down_value', 'written_down_value', 'text-right'],
             ['identification_mark', 'identification_mark', 'text-center'],
+            ['capitalization_date', 'capitalization_date', 'text-center'], 
+            ['opening_cost', 'opening_cost', 'text-right'],
+            ['addition', 'addition', 'text-right'],
+            ['disposal', 'disposal', 'text-right'],
+            ['cost', 'cost', 'text-right'],
+            ['depreciation_rate', 'depreciation_rate', 'text-center'],
+            ['opening_depreciation', 'opening_depreciation', 'text-right'],
+            ['depreciation_for_period', 'depreciation_for_period', 'text-right'],
+            ['depreciation_disposed', 'depreciation_disposed', 'text-right'], 
+            ['accumulated_depreciation', 'accumulated_depreciation', 'text-right'], 
+            ['book_value', 'book_value', 'text-right'],
             ['location', 'location', 'text-center'],
             ['status', 'status', 'text-center'],
         );
@@ -56,47 +62,61 @@ class FixedAssetReportController extends Controller
     {
         $title = 'Fixed Asset Register';
         try {
-            $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.product.productUnit',
-                'batch.requisitionDeliveryItem.product.category.category',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
-                'batch.items',
-                'currentUser.fixedAssetLocation',
-                'depreciations',
-
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
-            ])
-            ->when(!datatableOrdering(), function($query){
-                return $query->orderby('id', 'desc');
-            });
+            $fiscalYear = getActiveFiscalYear();
+            $from = request()->has('from') && strtotime(request()->get('from')) > 0 ? date('Y-m-d', strtotime(request()->get('from'))) : date('Y-m-d', strtotime($fiscalYear->start));
+            $to = request()->has('to') && strtotime(request()->get('to')) > 0 ? date('Y-m-d', strtotime(request()->get('to'))) : date('Y-m-d', strtotime($fiscalYear->end));
 
             if (request()->ajax()) {
+                 $items = FixedAssetBatchItem::with([
+                    'finalAsset.attributes.attributeOption.attribute',
+                    'finalAsset.productUnit',
+                    'finalAsset.category.category',
+                    'batch.items',
+                    'currentUser.fixedAssetLocation',
+                    'depreciations',
+
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                    'batch.goodsReceivedItemsStockIn.assetCostingEntries',
+                ])
+                ->groupBy('asset_code')
+                // ->whereHas('batch', function($query) use($from){
+                //     return $query->where('created_at', '>=', $from);
+                // })
+                ->when(!datatableOrdering(), function($query){
+                    return $query->orderby('id', 'desc');
+                });
+
+                $codes = $items->pluck('asset_code')->toArray();
+                $allBatchItems = FixedAssetBatchItem::whereIn('asset_code', $codes)->get();
+                $allDepreciations = FixedAssetBatchItemDepreciation::with(['batchItem'])
+                ->whereHas('batchItem', function($query) use($codes){
+                    return $query->whereIn('asset_code', $codes);
+                })->get();
+
                 return Datatables::of($items)
                 ->addIndexColumn()
                 ->addColumn('asset_name', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '. getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                    return isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
                 ->filterColumn('asset_name', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                    return $query->whereHas('finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('sub_category', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->category->name) ? $item->batch->requisitionDeliveryItem->product->category->name : '';
+                    return isset($item->finalAsset->category->name) ? $item->finalAsset->category->name : '';
                 })
                 ->filterColumn('sub_category', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.product.category', function ($query) use($keyword) {
+                    return $query->whereHas('finalAsset.category', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('category', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->category->category->name) ? $item->batch->requisitionDeliveryItem->product->category->category->name : '';
+                    return isset($item->finalAsset->category->category->name) ? $item->finalAsset->category->category->name : '';
                 })
                 ->filterColumn('category', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.product.category.category', function ($query) use($keyword) {
+                    return $query->whereHas('finalAsset.category.category', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
@@ -108,16 +128,60 @@ class FixedAssetReportController extends Controller
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('date_of_purchase', function($item){
-                    return date('Y-m-d', strtotime($item->batch->requisitionDeliveryItem->relRequisitionDelivery->created_at));
+                ->addColumn('capitalization_date', function($item){
+                    return date('Y-m-d', strtotime($item->batch->created_at));
                 })
-                ->filterColumn('date_of_purchase', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
+                ->filterColumn('capitalization_date', function ($query, $keyword) {
+                    return $query->whereHas('batch', function ($query) use($keyword) {
                         $query->where('created_at', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('quantity', function($item){
-                    return '1 '.(isset($item->batch->requisitionDeliveryItem->product->productUnit->unit_name) ? $item->batch->requisitionDeliveryItem->product->productUnit->unit_name : '');
+                ->addColumn('opening_cost', function($item) use($from, $to, $allBatchItems, $allDepreciations){
+                    $opening_addition = $allBatchItems->where('asset_code', $item->asset_code)->where('created_at', '<', $from)->sum('asset_value');
+                    $opening_depreciated = $allDepreciations->where('to', '<', $from)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->where('batchItem.is_disposed', 0)
+                    ->sum('amount');
+                    $opening_disposal = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('is_disposed', 1)->where('disposed_at', '<', $from)->sum('asset_value');
+                    return systemMoneyFormat(($opening_addition-$opening_disposal)-$opening_depreciated);
+                })
+                ->addColumn('addition', function($item) use($from, $to, $allBatchItems){
+                    $addition = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('created_at', '>=', $from)
+                    ->where('created_at', '<=', $to)
+                    ->sum('asset_value');
+                    return systemMoneyFormat($addition);
+                })
+                ->addColumn('disposal', function($item) use($from, $to, $allBatchItems){
+                    $disposal = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('is_disposed', 1)
+                    ->where('disposed_at', '>=', $from)
+                    ->where('disposed_at', '<=', $to)
+                    ->sum('asset_value');
+                    return systemMoneyFormat($disposal);
+                })
+                ->addColumn('cost', function($item) use($from, $to, $allBatchItems, $allDepreciations){
+                    $opening_addition = $allBatchItems->where('asset_code', $item->asset_code)->where('created_at', '<', $from)->sum('asset_value');
+                    $opening_depreciated = $allDepreciations->where('to', '<', $from)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->where('batchItem.is_disposed', 0)
+                    ->sum('amount');
+                    $opening_disposal = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('is_disposed', 1)->where('disposed_at', '<', $from)->sum('asset_value');
+
+                    $addition = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('created_at', '>=', $from)
+                    ->where('created_at', '<=', $to)
+                    ->sum('asset_value');
+
+                    $disposal = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('is_disposed', 1)
+                    ->where('disposed_at', '>=', $from)
+                    ->where('disposed_at', '<=', $to)
+                    ->sum('asset_value');
+
+                    return systemMoneyFormat((($opening_addition-$opening_disposal)-$opening_depreciated)+$addition-$disposal);
                 })
                 ->addColumn('depreciation_rate', function($item){
                     return $item->batch->depreciation_rate.'%';
@@ -127,14 +191,41 @@ class FixedAssetReportController extends Controller
                         $query->where('depreciation_rate', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('depreciation_for_the_year', function($item){
-                    return systemMoneyFormat($item->depreciations->where(DB::raw('substr(`date`, 1, 10)'), date('Y'))->sum('amount'));
+                ->addColumn('opening_depreciation', function($item) use($from, $to, $allDepreciations){
+                    $opening_depreciation = $allDepreciations->where('batchItem.asset_code', $item->asset_code)->where('to', '<', $from)
+                    ->sum('amount');
+                    return systemMoneyFormat($opening_depreciation);
                 })
-                ->addColumn('accumulated_depreciation', function($item){
-                    return systemMoneyFormat($item->depreciations->sum('amount'));
+                ->addColumn('depreciation_for_period', function($item) use($from, $to, $allDepreciations){
+                    $opening_depreciation = $allDepreciations->where('batchItem.asset_code', $item->asset_code)->where('to', '<', $from)->sum('amount');
+                    $accumulated_depreciation = $allDepreciations->where('to', '<=', $to)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->sum('amount');
+                    return systemMoneyFormat($accumulated_depreciation-$opening_depreciation);
                 })
-                ->addColumn('written_down_value', function($item){
-                    return systemMoneyFormat(assetValue($item));
+                ->addColumn('depreciation_disposed', function($item) use($from, $to, $allDepreciations){
+                    $accumulated_depreciation = $allDepreciations->where('to', '<=', $to)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->where('batchItem.is_disposed', 1)
+                    ->sum('amount');
+                    return systemMoneyFormat($accumulated_depreciation);
+                })
+                ->addColumn('accumulated_depreciation', function($item) use($to, $allDepreciations){
+                    $accumulated_depreciation = $allDepreciations->where('to', '<=', $to)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->where('batchItem.is_disposed', 0)
+                    ->sum('amount');
+                    return systemMoneyFormat($accumulated_depreciation);
+                })
+                ->addColumn('book_value', function($item) use($to, $allBatchItems, $allDepreciations){
+                    $asset_value = $allBatchItems->where('asset_code', $item->asset_code)
+                    ->where('is_disposed', 0)
+                    ->sum('asset_value');
+                    $accumulated_depreciation = $allDepreciations->where('to', '<=', $to)
+                    ->where('batchItem.asset_code', $item->asset_code)
+                    ->where('batchItem.is_disposed', 0)
+                    ->sum('amount');
+                    return systemMoneyFormat($asset_value-$accumulated_depreciation);
                 })
                 ->addColumn('identification_mark', function($item){
                     return $item->asset_code;
@@ -151,9 +242,189 @@ class FixedAssetReportController extends Controller
 
             $data = [
                 'title' => $title,
+                'from' => $from,
+                'to' => $to,
                 'headerColumns' => $this->asssetRegisterHeaderColumns()
             ];
             return view('accounting.backend.pages.fixedAssets.fixedAssetReports.assetRegister', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    /**
+     * Fixed assets report based on category.
+     * subcategory, product, users and date
+     * @return \Illuminate\Http\Response
+     */
+    public function assetCostBreakdown()
+    {
+        $title = 'Asset Cost Breakdown';
+        try {
+            $fiscalYear = getActiveFiscalYear();
+            $from = request()->has('from') && strtotime(request()->get('from')) > 0 ? date('Y-m-d', strtotime(request()->get('from'))) : date('Y-m-d', strtotime($fiscalYear->start));
+            $to = request()->has('to') && strtotime(request()->get('to')) > 0 ? date('Y-m-d', strtotime(request()->get('to'))) : date('Y-m-d', strtotime($fiscalYear->end));
+
+            $items = FixedAssetBatchItem::with([
+                'finalAsset.attributes.attributeOption.attribute',
+                'finalAsset.productUnit',
+                'finalAsset.category.category',
+                'batch.items',
+                'currentUser.fixedAssetLocation',
+                'depreciations',
+
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                'batch.goodsReceivedItemsStockIn.assetCostingEntries',
+            ])
+            ->groupBy('asset_code')
+            ->get();
+
+            $codes = $items->pluck('asset_code')->toArray();
+            $allBatchItems = FixedAssetBatchItem::whereIn('asset_code', $codes)->get();
+            $allDepreciations = FixedAssetBatchItemDepreciation::with(['batchItem'])
+            ->whereHas('batchItem', function($query) use($codes){
+                return $query->whereIn('asset_code', $codes);
+            })->get();
+
+            $data = [
+                'title' => $title.' ('.$from.' to '.$to.')',
+                'from' => $from,
+                'to' => $to,
+                'items' => $items,
+                'allBatchItems' => $allBatchItems,
+                'allDepreciations' => $allDepreciations,
+            ];
+
+            if(request()->has('report_type') && request()->get('report_type') == 'pdf'){
+                return viewMPDF('accounting.backend.pages.fixedAssets.fixedAssetReports.assetCostBreakdownPDF', $data, $title, $title);
+            }
+
+            if(request()->has('report_type') && request()->get('report_type') == 'report'){
+                return view('accounting.backend.pages.fixedAssets.fixedAssetReports.assetCostBreakdownReport', $data);
+            }
+
+            return view('accounting.backend.pages.fixedAssets.fixedAssetReports.assetCostBreakdown', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    public function categoryWiseAssetRegister()
+    {
+        try{
+            $category_id = request()->has('category_id') ? request()->get('category_id') : 0;
+            $fiscalYear = getActiveFiscalYear();
+            $from = request()->has('from') && strtotime(request()->get('from')) > 0 ? date('Y-m-d', strtotime(request()->get('from'))) : date('Y-m-d', strtotime($fiscalYear->start));
+            $to = request()->has('to') && strtotime(request()->get('to')) > 0 ? date('Y-m-d', strtotime(request()->get('to'))) : date('Y-m-d', strtotime($fiscalYear->end));
+
+            $category = Category::find($category_id);
+
+            $data = [
+                'title' => 'Category wise Asset Register '.(isset($category->id) ? '#'.$category->name.' ('.$category->code.')' : '').' ('.($from.' to '.$to).')',
+                'categories' => Category::has('subCategory.products.fixedAssetBatchItems.finalAsset')->get(),
+                'category_id' => $category_id,
+                'from' => $from,
+                'to' => $to,
+            ];
+            
+            if($category_id > 0){
+                $items = FixedAssetBatchItem::with([
+                    'finalAsset.attributes.attributeOption.attribute',
+                    'finalAsset.productUnit',
+                    'finalAsset.category.category',
+                    'batch.items',
+                    'currentUser.fixedAssetLocation',
+                    'depreciations',
+
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                    'batch.goodsReceivedItemsStockIn.assetCostingEntries',
+                ])
+                ->whereHas('finalAsset.category.category', function($query) use($category_id){
+                    return $query->where('id', $category_id);
+                })
+                ->groupBy('asset_code')
+                // ->whereHas('batch', function($query) use($from){
+                //     return $query->where('created_at', '>=', $from);
+                // })
+                ->get();
+
+                $codes = $items->pluck('asset_code')->toArray();
+                $allBatchItems = FixedAssetBatchItem::whereIn('asset_code', $codes)->get();
+                $allDepreciations = FixedAssetBatchItemDepreciation::with(['batchItem'])
+                ->whereHas('batchItem', function($query) use($codes){
+                    return $query->whereIn('asset_code', $codes);
+                })->get();
+
+                $data['items'] = $items;
+                $data['allBatchItems'] = $allBatchItems;
+                $data['allDepreciations'] = $allDepreciations;
+
+                return viewMPDF('accounting.backend.pages.fixedAssets.fixedAssetReports.categoryWiseAssetRegisterPDF', $data, $data['title'], $data['title'], 'a4', 'L');
+            }
+
+            return view('accounting.backend.pages.fixedAssets.fixedAssetReports.categoryWiseAssetRegister', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
+
+    public function subCategoryWiseAssetRegister()
+    {
+        try{
+            $sub_category_id = request()->has('category_id') ? request()->get('category_id') : 0;
+            $fiscalYear = getActiveFiscalYear();
+            $from = request()->has('from') && strtotime(request()->get('from')) > 0 ? date('Y-m-d', strtotime(request()->get('from'))) : date('Y-m-d', strtotime($fiscalYear->start));
+            $to = request()->has('to') && strtotime(request()->get('to')) > 0 ? date('Y-m-d', strtotime(request()->get('to'))) : date('Y-m-d', strtotime($fiscalYear->end));
+
+            $category = Category::find($sub_category_id);
+
+            $data = [
+                'title' => 'Sub Category wise Asset Register '.(isset($category->id) ? '#'.$category->name.' ('.$category->code.')' : '').((isset($category->id) ? ' #'.$category->category->name.' ('.$category->category->code.')' : '')).' ('.($from.' to '.$to).')',
+                'categories' => Category::has('products.fixedAssetBatchItems.finalAsset')->get(),
+                'sub_category_id' => $sub_category_id,
+                'from' => $from,
+                'to' => $to,
+            ];
+            
+            if($sub_category_id > 0){
+                $items = FixedAssetBatchItem::with([
+                    'finalAsset.attributes.attributeOption.attribute',
+                    'finalAsset.productUnit',
+                    'finalAsset.category.category',
+                    'batch.items',
+                    'currentUser.fixedAssetLocation',
+                    'depreciations',
+
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                    'batch.goodsReceivedItemsStockIn.assetCostingEntries',
+                ])
+                ->whereHas('finalAsset.category', function($query) use($sub_category_id){
+                    return $query->where('id', $sub_category_id);
+                })
+                ->groupBy('asset_code')
+                // ->whereHas('batch', function($query) use($from){
+                //     return $query->where('created_at', '>=', $from);
+                // })
+                ->get();
+
+                $codes = $items->pluck('asset_code')->toArray();
+                $allBatchItems = FixedAssetBatchItem::whereIn('asset_code', $codes)->get();
+                $allDepreciations = FixedAssetBatchItemDepreciation::with(['batchItem'])
+                ->whereHas('batchItem', function($query) use($codes){
+                    return $query->whereIn('asset_code', $codes);
+                })->get();
+
+                $data['items'] = $items;
+                $data['allBatchItems'] = $allBatchItems;
+                $data['allDepreciations'] = $allDepreciations;
+
+                return viewMPDF('accounting.backend.pages.fixedAssets.fixedAssetReports.subCategoryWiseAssetRegisterPDF', $data, $data['title'], $data['title'], 'a4', 'L');
+            }
+
+            return view('accounting.backend.pages.fixedAssets.fixedAssetReports.subCategoryWiseAssetRegister', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -168,14 +439,13 @@ class FixedAssetReportController extends Controller
      {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-center'],
-            ['requisition', 'requisition','text-left'],
-            ['delivery', 'delivery', 'text-left'],
-            ['batch_id', 'batch_id', 'text-left'],
-            ['asset_code', 'asset_code', 'text-left'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-left'],
+            ['batch_id', 'batch_id', 'text-left'], 
+            ['asset_code', 'asset_code', 'text-left'], 
             ['location', 'location', 'text-left'],
             ['user', 'user', 'text-left'],
-            ['using_from', 'using_from', 'text-left'],
+            ['using_from', 'using_from', 'text-left'], 
             ['remarks', 'remarks', 'text-left'],
             ['actions', 'actions', 'text-center'],
         );
@@ -189,16 +459,16 @@ class FixedAssetReportController extends Controller
      */
     public function assetReport()
     {
-
         $title = 'Report - Fixed Asset';
         try {
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
+                'finalAsset.attributes.attributeOption.attribute',
                 'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
                 'users',
                 'currentUser.fixedAssetLocation',
                 'currentUser.user',
             ])
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
@@ -206,28 +476,20 @@ class FixedAssetReportController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($items)
                 ->addIndexColumn()
-                ->addColumn('product', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '. getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($item){
+                    return isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($item){
+                    return isset($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($item){
@@ -275,7 +537,7 @@ class FixedAssetReportController extends Controller
                     if($item->users->count() > 0){
                         $actions.='<a class="btn btn-xs btn-success" onclick="loadHistory('.$item->id .', '. $item->asset_code .')"><i class="las la-file-alt"></i>&nbsp;History</a>';
                     }
-
+                    
                     return $actions;
                 })
                 ->rawColumns(['using_from','actions'])
@@ -372,15 +634,14 @@ class FixedAssetReportController extends Controller
     {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-center'],
-            ['requisition', 'requisition','text-left'],
-            ['delivery', 'delivery', 'text-left'],
-            ['batch_id', 'batch_id', 'text-left'],
-            ['asset_code', 'asset_code', 'text-left'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-left'],
+            ['batch_id', 'batch_id', 'text-left'], 
+            ['asset_code', 'asset_code', 'text-left'], 
             ['cost_centre', 'cost_centre', 'text-left'],
             ['location', 'location', 'text-left'],
             ['user', 'user', 'text-left'],
-            ['using_from', 'using_from', 'text-left'],
+            ['using_from', 'using_from', 'text-left'], 
             ['remarks', 'remarks', 'text-left'],
             ['actions', 'actions', 'text-center'],
         );
@@ -392,11 +653,12 @@ class FixedAssetReportController extends Controller
         $title = 'Report - Cost Centre Wise';
         try {
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
+                'finalAsset.attributes.attributeOption.attribute',
                 'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
                 'users',
                 'currentUser.user.costCentre'
             ])
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
@@ -404,28 +666,20 @@ class FixedAssetReportController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($items)
                 ->addIndexColumn()
-                ->addColumn('product', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '. getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($item){
+                    return isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($item){
+                    return isset($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($item){
@@ -481,7 +735,7 @@ class FixedAssetReportController extends Controller
                     if($item->users->count() > 0){
                         $actions.='<a class="btn btn-xs btn-success" onclick="loadHistory('.$item->id .', '. $item->asset_code .')"><i class="las la-file-alt"></i>&nbsp;History</a>';
                     }
-
+                    
                     return $actions;
                 })
                 ->rawColumns(['using_from','actions'])
@@ -508,14 +762,13 @@ class FixedAssetReportController extends Controller
      {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-left'],
-            ['requisition', 'requisition','text-left'],
-            ['delivery', 'delivery', 'text-left'],
-            ['batch_id', 'batch_id', 'text-center'],
-            ['asset_code', 'asset_code', 'text-center'],
+            ['asset', 'asset','text-left'],
+            ['GRN', 'GRN','text-left'],
+            ['batch_id', 'batch_id', 'text-center'], 
+            ['asset_code', 'asset_code', 'text-center'], 
             ['location', 'location', 'text-left'],
             ['user', 'user', 'text-left'],
-            ['inspector', 'inspector', 'text-left'],
+            ['inspector', 'inspector', 'text-left'], 
             ['date', 'date', 'text-left'],
             ['time', 'time', 'text-center'],
             ['remarks', 'remarks', 'text-center'],
@@ -536,7 +789,7 @@ class FixedAssetReportController extends Controller
         $title = 'Fixed Asset Physical Status Report';
         try {
             $inspections = FixedAssetItemPhysicalStatus::with([
-                'batchItem.batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
+                'batchItem.finalAsset.attributes.attributeOption.attribute',
                 'batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
                 'user',
                 'inspector'
@@ -548,28 +801,20 @@ class FixedAssetReportController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($inspections)
                 ->addIndexColumn()
-                ->addColumn('product', function($inspection){
-                    return isset($inspection->batchItem->batch->requisitionDeliveryItem->product->name)?$inspection->batchItem->batch->requisitionDeliveryItem->product->name .' '. getProductAttributesFaster($inspection->batchItem->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($inspection){
+                    return isset($inspection->batchItem->finalAsset->name) ? $inspection->batchItem->finalAsset->name.' '.getProductAttributesFaster($inspection->batchItem->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('batchItem.finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($inspection){
-                    return isset($inspection->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$inspection->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($inspection){
+                    return isset($inspection->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $inspection->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($inspection){
-                    return isset($inspection->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$inspection->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($inspection){
@@ -651,14 +896,13 @@ class FixedAssetReportController extends Controller
      {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-left'],
-            ['requisition', 'requisition','text-left'],
-            ['delivery', 'delivery', 'text-left'],
-            ['batch_id', 'batch_id', 'text-center'],
-            ['asset_code', 'asset_code', 'text-center'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-center'],
+            ['batch_id', 'batch_id', 'text-center'], 
+            ['asset_code', 'asset_code', 'text-center'], 
             ['requested_by', 'requested_by', 'text-center'],
-            ['location', 'location', 'text-center'],
-            ['move_to', 'move_to', 'text-center'],
+            ['location', 'location', 'text-center'], 
+            ['move_to', 'move_to', 'text-center'], 
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -667,11 +911,10 @@ class FixedAssetReportController extends Controller
     public function postedFAMovementStatusReport()
     {
         $title = 'Posted Fixed Asset Movement Status Report';
-
         try {
             $movements = FixedAssetItemMovement::with([
-                'batchItemUser.batchItem.batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
+                'batchItemUser.batchItem.finalAsset.attributes.attributeOption.attribute',
+                'batchItemUser.batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
                 'batchItemUser.user',
                 'user'
             ])
@@ -682,28 +925,20 @@ class FixedAssetReportController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($movements)
                 ->addIndexColumn()
-                ->addColumn('product', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product->name)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product->name .' '. getProductAttributesFaster($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($movement){
+                    return isset($movement->batchItemUser->batchItem->finalAsset->name) ? $movement->batchItemUser->batchItem->finalAsset->name.' '.getProductAttributesFaster($movement->batchItemUser->batchItem->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('batchItemUser.batchItem.finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($movement){
+                    return isset($movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batchItemUser.batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($movement){
@@ -723,10 +958,7 @@ class FixedAssetReportController extends Controller
                     });
                 })
                 ->addColumn('requested_by', function($movement){
-                    return optional($movement->batchItemUser)->user
-                        ? optional(optional($movement->batchItemUser)->user)->name.' ('.optional(optional($movement->batchItemUser)->user)->phone.')'
-                        : '';
-                    /*return $movement->batchItemUser->user->name.' ('.$movement->batchItemUser->user->phone.')';*/
+                    return $movement->batchItemUser->user->name.' ('.$movement->batchItemUser->user->phone.')';
                 })
                 ->filterColumn('requested_by', function ($query, $keyword) {
                     return $query->whereHas('batchItemUser.user', function ($query) use($keyword) {

@@ -1,8 +1,9 @@
-<input type="hidden" name="fixed_asset_batch_id" value="{{ $fixed_asset_batch_id }}">
+<input type="hidden" name="product_id" value="{{ $product_id }}">
+<input type="hidden" name="asset_code" value="{{ $asset_code }}">
 <table class="table table-bordered table-striped">
 	<thead>
 		<tr>
-			<th style="width: 25%">Product</th>
+			<th style="width: 25%">Asset</th>
 			<th style="width: 7.5%">Batch ID</th>
 			<th style="width: 7.5%">Asset Code</th>
 			<th style="width: 15%">Location</th>
@@ -18,16 +19,14 @@
 		
 		<tr>
 			<td>
-				{{ $item->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributesFaster($item->batch->requisitionDeliveryItem->product) }}
+				{{ $item->finalAsset->name }} {{ getProductAttributesFaster($item->finalAsset) }}
 				<br>
-				Requisition: <strong>{{ $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no }}</strong>
-				<br>
-				Delivery: <strong>{{ $item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no }}</strong>
+				GRN: <strong>{{ $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no }}</strong>
 			</td>
 			<td>{{ $item->batch->batch }}</td>
 			<td>{{ $item->asset_code }}</td>
 			<td>
-				<select name="fixed_asset_location_id[{{ $item->id }}]" class="form-control select2-updated">
+				<select name="fixed_asset_location_id[{{ $item->asset_code }}]" class="form-control select2-updated">
 					@if(!isset($item->currentUser->id))
 					<option value="0">Not Distributed</option>
 					@endif
@@ -37,7 +36,7 @@
 				</select>
 			</td>
 			<td>
-				<select name="user_id[{{ $item->id }}]" class="form-control select2-updated">
+				<select name="user_id[{{ $item->asset_code }}]" class="form-control select2-updated">
 					@if(!isset($item->currentUser->id) || $item->currentUser->user_id == 0)
 					<option value="0">Not Distributed</option>
 					@endif
@@ -47,10 +46,10 @@
 				</select>
 			</td>
 			<td>
-				<input type="date" name="from[{{ $item->id }}]" value="{{ isset($item->currentUser->id) ? $item->currentUser->from : date('Y-m-d') }}" class="form-control">
+				<input type="date" name="from[{{ $item->asset_code }}]" value="{{ isset($item->currentUser->id) ? $item->currentUser->from : date('Y-m-d') }}" class="form-control">
 			</td>
 			<td>
-				<input type="text" name="remarks[{{ $item->id }}]" value="{{ isset($item->currentUser->id) ? $item->currentUser->giving_remarks : '' }}" class="form-control">
+				<input type="text" name="remarks[{{ $item->asset_code }}]" value="{{ isset($item->currentUser->id) ? $item->currentUser->giving_remarks : '' }}" class="form-control">
 			</td>
 			<td class="text-center">
 				@if($item->users->count() > 0)

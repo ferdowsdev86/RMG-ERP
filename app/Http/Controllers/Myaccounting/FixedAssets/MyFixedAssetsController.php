@@ -28,7 +28,7 @@ class MyFixedAssetsController extends Controller
      {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-left'],
+            ['asset', 'asset','text-center'],
             ['batch_id', 'batch_id','text-center'],
             ['asset_code', 'asset_code', 'text-center'],
             ['location', 'location', 'text-left'], 
@@ -48,7 +48,7 @@ class MyFixedAssetsController extends Controller
         $title = 'My Fixed Assets';
 
         $assets = FixedAssetBatchItemUser::with([
-            'batchItem.batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
+            'batchItem.finalAsset.attributes.attributeOption.attribute',
             'movements'
         ])
         ->whereHas('batchItem', function($query){
@@ -64,11 +64,11 @@ class MyFixedAssetsController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($assets)
                 ->addIndexColumn()
-                ->addColumn('product', function($asset){
-                    return isset($asset->batchItem->batch->requisitionDeliveryItem->product->name)?$asset->batchItem->batch->requisitionDeliveryItem->product->name .' '.getProductAttributesFaster($asset->batchItem->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($asset){
+                    return isset($asset->batchItem->finalAsset->name)?$asset->batchItem->finalAsset->name .' '.getProductAttributesFaster($asset->batchItem->finalAsset):'';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('batchItem.finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
@@ -162,10 +162,16 @@ class MyFixedAssetsController extends Controller
             $user->save();
 
             DB::commit();
-            return $this->backWithSuccess("Fixed Items has been Received Successfully.");
+            return response()->json([
+                'success' => true,
+                'message' => "Fixed Items has been Received Successfully."
+            ]);
         }catch (\Throwable $th){
             DB::rollback();
-            return $this->backWithError($th->getMessage());
+            return response()->json([
+                'success' => true,
+                'message' => $th->getMessage()
+            ]);
         }
     }
 
@@ -219,7 +225,6 @@ class MyFixedAssetsController extends Controller
                 'success' => false,
                 'message' => $th->getMessage()
             ]);
-            return $this->backWithError($th->getMessage());
         }
     }
 

@@ -22,6 +22,7 @@ use App\Models\PmsModels\InventoryModels\InventoryDetails;
 use App\Models\PmsModels\InventoryModels\InventoryLogs;
 use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\PmsModels\Accounts\CostCentre;
 use \App\User;
 
 use Illuminate\Http\Request;
@@ -358,7 +359,7 @@ class StoreController extends Controller
 
                     $actions.='<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></button><ul class="dropdown-menu">';
 
-                    if($options['confirm-delivery']){
+                    if($options['confirm-delivery'] && $values->items[0]->product->category->is_service == 0){
                         if(requisitionHasStock($values->id)){
                             $actions .='<li><a href="'.route('pms.store-manage.store-requisition.delivery',$values->id).'" title="Click Here To Confirm Delivery">Confirm Delivery</a></li>';
                         }
@@ -623,7 +624,7 @@ class StoreController extends Controller
                 }
 
                 if($stockQty > 0 && requisitionHasStock($values->id)){
-                    if($options['confirm-delivery']){
+                    if($options['confirm-delivery'] && $values->items[0]->product->category->is_service == 0){
 
                         $nonNotified = $values->items()->doesntHave('notification')->count();
 
@@ -955,7 +956,9 @@ class StoreController extends Controller
                 }
             }
 
-            return view('pms.backend.pages.store.store-inventory-delivery', compact('title','requisitionItems','requisition','refNo'));
+            $costCentres = getCostCentres(true);
+
+            return view('pms.backend.pages.store.store-inventory-delivery', compact('title', 'requisitionItems', 'requisition', 'refNo', 'costCentres'));
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -969,6 +972,7 @@ class StoreController extends Controller
     */
 
     public function confirmDeliverySubmit(Request $request){
+
         $this->validate($request, [
             'delivery_qty'  => "required|array|min:1",
             'delivery_date' => 'required|date',
@@ -979,9 +983,19 @@ class StoreController extends Controller
             return !is_null($deliveryQty);
         }));
 
-
-        if ($countDeliveryItems<=0){
+        if ($countDeliveryItems <= 0){
             return $this->backWithWarning('Please select at least one product for delivery.');
+        }
+
+        if(isset($request->delivery_qty) && is_array($request->delivery_qty)){
+            foreach ($request->delivery_qty as $productId => $qty) {
+                if($qty > 0){
+                    $product = Product::findOrFail($productId);
+                    if(!($product->category->is_fixed_asset == 1 || $product->category->is_cwip == 1) && $request->cost_centre_id[$productId] <= 0){
+                        return $this->backWithWarning('Please select Cost Centre for Item Delivery');
+                    }
+                }
+            }
         }
 
         DB::beginTransaction();
@@ -990,6 +1004,16 @@ class StoreController extends Controller
 
             $requisitionId = $request->requisition_id;
             $requisition = Requisition::findOrFail($requisitionId);
+
+            if($requisition->purchaseOrders->count() > 0){
+                $cost_centre_id = $requisition->purchaseOrders[0]->purchaseOrder->cost_centre_id;
+            }else{
+                $cost_centre_id = CostCentre::where([
+                    'hr_unit_id' => $requisition->relUsersList->employee->as_unit_id,
+                    'hr_department_id' => $requisition->relUsersList->employee->as_department_id,
+                ])->first()->id;
+            }
+
             $project = isset($requisition->projectTask->id);
             $purchaseOrder = PurchaseOrder::whereHas('purchaseOrderRequisitions', function($query) use($requisitionId){
                 return $query->where('requisition_id', $requisitionId);
@@ -1002,6 +1026,10 @@ class StoreController extends Controller
             $requisitionDeliveryItemInput = [];
             foreach ($request->delivery_qty as $productId=>$deliveryQty){
                 if ($deliveryQty > 0 && isset($request->warehouse_id[$productId]) && $request->warehouse_id[$productId] > 0){
+
+                    if(isset($request->cost_centre_id[$productId])){
+                        $cost_centre_id = $request->cost_centre_id[$productId];
+                    }
 
                     //Prepare pre-requisite data.
                     $product = Product::where('id',$productId)->first();
@@ -1038,20 +1066,31 @@ class StoreController extends Controller
                     })
                     ->first()->unit_amount;
 
+                    $requisitionDeliveryItem = RequisitionDeliveryItem::create([
+                        'requisition_delivery_id' => $requisitionDelivery->id,
+                        'warehouse_id' => $request->warehouse_id[$productId],
+                        'product_id' => $productId,
+                        'delivery_qty' => $deliveryQty,
+                    ]);
+
                     if($requisitionItem->product->category->is_fixed_asset == 0 && $requisitionItem->product->category->is_cwip == 0 && !$project && $deliveryQty > 0){
                         array_push($ledgerItems, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_centre_id,
                             'chart_of_account_id' => (isset($requisitionItem->product->cogs_account_id) && $requisitionItem->product->cogs_account_id > 0 ? $requisitionItem->product->cogs_account_id : accountDefaultSettings()['cogs_account']),
                             'debit' => $deliveryQty*$unitPrice,
                             'credit' => 0,
                             'narration' => "Product Delivery :: COGS Debit",
+                            'type' => 'product-delivery',
+                            'source' => $requisitionDeliveryItem->id
                         ]);
                         array_push($ledgerItems, [
-                            'cost_centre_id' => 2,
+                            'cost_centre_id' => $cost_centre_id,
                             'chart_of_account_id' => (isset($requisitionItem->product->inventory_account_id) && $requisitionItem->product->inventory_account_id > 0 ? $requisitionItem->product->inventory_account_id : accountDefaultSettings()['inventory_account']),
                             'debit' => 0,
                             'credit' => $deliveryQty*$unitPrice,
                             'narration' => "Product Delivery :: Inventory Credit",
+                            'type' => 'product-delivery',
+                            'source' => $requisitionDeliveryItem->id
                         ]);
                     }
 
@@ -1062,7 +1101,7 @@ class StoreController extends Controller
                         return $this->backWithWarning('Delivery qty may not grater than store qty for product '.$product->name);
                     }
 
-                    $requisitionModel =Requisition::findOrFail($requisitionId);
+                    $requisitionModel = Requisition::findOrFail($requisitionId);
 
                     $totalRequisitionQty = $requisitionModel->requisitionItems->sum('qc_qty');
 
@@ -1093,9 +1132,10 @@ class StoreController extends Controller
                 }
             }
 
+            /*
             //Push requistion delivery item array in this model
             if(isset($requisitionDeliveryItemInput[0])){
-                RequisitionDeliveryItem::insert($requisitionDeliveryItemInput);
+                // RequisitionDeliveryItem::insert($requisitionDeliveryItemInput);
 
                 $items = RequisitionDeliveryItem::where('requisition_delivery_id', $requisitionDelivery->id)->get();
                 $count = 0;
@@ -1124,7 +1164,7 @@ class StoreController extends Controller
                         if($capitalize && $item->delivery_qty > 0){
                             $batch = FixedAssetBatch::create([
                                 'requisition_delivery_item_id' => $item->id,
-                                'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
+                                'batch' => uniqueCodeWithoutPrefix(8, 'fixed_asset_batches', 'batch'),
 
                                 'depreciation_method_id' => $item->product->depreciation_method_id,
                                 'base_rate' => $item->product->base_rate,
@@ -1147,10 +1187,11 @@ class StoreController extends Controller
                     }
                 }
             }
+            */
 
             if(isset($ledgerItems[0])){
-                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Product Delivery', $ledgerItems, 3);
-                savePOEntry($entry, $purchaseOrder->id, 'product-delivery');
+                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->delivery_date.' '.date('H:i:s'))), 1, '', 'Product Delivery', $ledgerItems, $purchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($purchaseOrder->cost_centre_id));
+                savePOEntry($entry, $purchaseOrder->relQuotation->supplier_id, $purchaseOrder->id, 'product-delivery');
             }
 
             DB::commit();

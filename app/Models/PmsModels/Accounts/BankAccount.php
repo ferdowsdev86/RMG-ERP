@@ -58,6 +58,11 @@ class BankAccount extends Model
         return $this->hasMany(Loan::class);
     }
 
+    public function chequeBooks()
+    {
+        return $this->hasMany(ChequeBook::class);
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

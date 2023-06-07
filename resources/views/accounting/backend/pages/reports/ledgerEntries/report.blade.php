@@ -5,6 +5,8 @@
                 <h5>Ledger statement for <strong>[{{ $account->code }}] {{ $account->name }}</strong> from <strong>{{ date('d-M-Y', strtotime($from)) }}</strong> to <strong>{{ date('d-M-Y', strtotime($to)) }}</strong></h5>
             </td>
         </tr>
+
+        {{--
         <tr>
             <td style="width: 50%" class="pr-3">
                 <table class="table table-bordered">
@@ -21,15 +23,18 @@
                 </table>
             </td>
         </tr>
+        --}}
+
         <tr>
             <td colspan="2">
-                <table class="table table-striped table-hover" cellspacing="0" width="100%">
+                <table class="table table-bordered table-striped table-hover" cellspacing="0" width="100%">
                     <thead>
                         <tr>
                             <th style="width: 8%">Date</th>
-                            <th style="width: 10%">Number</th>
-                            <th style="width: 15%">Ledger</th>
-                            <th style="width: 10%">Type</th>
+                            <th style="width: 7%">Number</th>
+                            <th style="width: 10%">Ledger</th>
+                            <th style="width: 10%">Supplier</th>
+                            <th style="width: 8%">Type</th>
                             <th style="width: 7%" class="text-right">Currency</th>
                             <th style="width: 10%" class="text-right">Debit</th>
                             <th style="width: 10%" class="text-right">Credit</th>
@@ -38,6 +43,10 @@
                          </tr>
                    </thead>
                    <tbody>
+                    @php
+                        $total_debit = 0;
+                        $total_credit = 0;
+                    @endphp
                     @if(isset($entries[0]))
                     @foreach($entries as $key => $entry)
                     @php
@@ -54,26 +63,59 @@
                         if($entry->exchangeRate->currency_id != $currency->id){
                             $exchangeRate = json_decode($entry->exchangeRate->rates, true)[$currency->id]['rate'];
                         }
+
+                        $total_debit += $debit;
+                        $total_credit += $credit;
                     @endphp
                     <tr>
                         <td>{{ $entry->date }}</td>
                         <td>{{ $entry->number }}</td>
                         <td>
-                            <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ') }}</p>
-                            <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ') }}</p>
+                            <a class="text-primary" onclick="getShortDetails($(this))" data-id="{{ $entry->id }}" data-entry-type="{{ $entry->entryType->name }}" data-code="{{ $entry->code }}">
+                                <p>Debit: {{ $entry->items->where('debit_credit', 'D')->pluck('chartOfAccount.code')->implode(', ') }}</p>
+                                <p>Credit: {{ $entry->items->where('debit_credit', 'C')->pluck('chartOfAccount.code')->implode(', ') }}</p>
+                            </a>
+                        </td>
+                        <td>
+                            {{ getEntryVendor($entry) }}
                         </td>
                         <td>{{ $entry->entryType ? $entry->entryType->name : '' }}</td>
                         <td class="text-center">{{ $entry->exchangeRate->currency->code }}</td>
-                        <td class="text-right">{{ $debit > 0 ? $debit : '' }}</td>
-                        <td class="text-right">{{ $credit > 0 ? $credit : '' }}</td>
-                        <td class="text-right">{{ $debit > 0 ? $debit*$exchangeRate : '' }}</td>
-                        <td class="text-right">{{ $credit > 0 ? $credit*$exchangeRate : '' }}</td>
+                        <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit) : '' }}</td>
+                        <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit) : '' }}</td>
+                        <td class="text-right">{{ $debit > 0 ? systemMoneyFormat($debit*$exchangeRate) : '' }}</td>
+                        <td class="text-right">{{ $credit > 0 ? systemMoneyFormat($credit*$exchangeRate) : '' }}</td>
                     </tr>
                     @endforeach
                     @endif
+
+                    <tr>
+                        <td colspan="8" class="text-right"><strong>Total: ({{ $currency->code }})</strong></td>
+                        <td class="text-right"><strong>{{ $total_debit > 0 ? systemMoneyFormat($total_debit) : '' }}</strong></td>
+                        <td class="text-right"><strong>{{ $total_credit > 0 ? systemMoneyFormat($total_credit) : '' }}</strong></td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="8" class="text-right"><strong>Balance: ({{ $currency->code }})</strong></td>
+                        <td class="text-right"><strong>{{ $total_debit-$total_credit > 0 ? systemMoneyFormat($total_debit-$total_credit) : '' }}</strong></td>
+                        <td class="text-right"><strong>{{ $total_debit-$total_credit < 0 ? systemMoneyFormat(($total_debit-$total_credit)*-1) : '' }}</strong></td>
+                    </tr>
                    </tbody>
                 </table>
             </td>
         </tr>
     </tbody>
 </table>
+
+<script type="text/javascript">
+    function getShortDetails(element) {
+        $.dialog({
+            title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
+            content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
+            animation: 'scale',
+            columnClass: 'col-md-12',
+            closeAnimation: 'scale',
+            backgroundDismiss: true
+        });
+    }
+</script>

@@ -13,7 +13,20 @@ class SupplierPayment extends Model
 	protected $table = 'pms.supplier_payments';
 	protected $primaryKey = 'id';
     protected $guarded = [];
-    protected $fillable = ['supplier_id','purchase_order_id','goods_received_note_id','transection_date','transection_type','bill_amount','pay_amount','pay_date','bill_type','status'];
+    protected $fillable = ['supplier_id',
+        'purchase_order_id',
+        'goods_received_note_id',
+        'transection_date',
+        'transection_type',
+        'exchange_rate_id',
+        'bill_number',
+        'bill_amount',
+        'pay_amount',
+        'pay_date',
+        'bill_type',
+        'is_cleared',
+        'status'
+    ];
 
     protected $dates = [
         'created_at', 'updated_at'
@@ -37,6 +50,15 @@ class SupplierPayment extends Model
     public function relGoodsReceivedNote()
     {
         return $this->belongsTo(GoodsReceivedNote::class, 'goods_received_note_id', 'id');
+    }
+
+    public function purchaseOrderAttachment()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Purchase\PurchaseOrderAttachment::class, 'purchase_order_id', 'purchase_order_id');
+    }
+
+    public function exchangeRate(){
+        return $this->belongsTo(\App\Models\PmsModels\Accounts\ExchangeRate::class);
     }
 
     public static function boot(){

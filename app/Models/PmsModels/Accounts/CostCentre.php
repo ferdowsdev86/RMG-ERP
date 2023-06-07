@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CostCentre extends Model
-{   
+{
     use SoftDeletes;
 
-	protected $table = 'cost_centres';
+	protected $table = 'pms.cost_centres';
     protected $primaryKey = 'id';
     protected $guarded = [];
 
@@ -24,6 +24,7 @@ class CostCentre extends Model
         'address',
         'logo',
         'banner',
+        'chart_of_account_id',
         'created_by',
         'updated_by',
     ];
@@ -41,7 +42,7 @@ class CostCentre extends Model
     {
         return $this->belongsTo('App\Models\Hr\Unit', 'hr_unit_id', 'hr_unit_id');
     }
-    
+
     public function department()
     {
         return $this->hasOne('App\Models\Hr\Department', 'hr_department_id', 'hr_department_id');
@@ -56,6 +57,16 @@ class CostCentre extends Model
     public function users()
     {
         return $this->hasMany(\App\User::class);
+    }
+
+    public function purchaseOrders()
+    {
+        return $this->hasMany(\App\Models\PmsModels\Purchase\PurchaseOrder::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->hasOne(ChartOfAccount::class, 'id', 'chart_of_account_id');
     }
 
     public static function boot(){

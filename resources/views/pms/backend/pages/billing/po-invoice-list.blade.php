@@ -100,7 +100,7 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderAttachment;
 
                                         <td class="text-center">
                                             @if($grn->grn_amount > 0)
-                                                @if(checkPoAttachment($purchaseOrder->id, 'po') && checkPoGrnAttachment($purchaseOrder->id,$grn->id))
+                                                @if(checkPoAttachment($purchaseOrder->id, 'po') && checkPoGrnAttachment($purchaseOrder->id, $grn->id) && ($purchaseOrder->gross_price > (poAdvance($purchaseOrder->id)['advance']+$purchaseOrder->relPoAttachment->sum('bill_amount'))))
                                                 <a href="javascript:void(0)" class="btn btn-info btn-xs UploadPOAttachment" data-po-type="{{ isset($purchaseOrder->relQuotation->type)?$purchaseOrder->relQuotation->type:'' }}" data-grn-id="{{ $grn->id }}" grn-amount="{{$grn->grn_amount}}" data-id="{{$grn->id}}" data-currency="{{ isset($purchaseOrder->relQuotation->exchangeRate->currency->code)?$purchaseOrder->relQuotation->exchangeRate->currency->code:'' }}"><i class="las la-upload"></i>Upload
                                                 </a>
                                                 @endif

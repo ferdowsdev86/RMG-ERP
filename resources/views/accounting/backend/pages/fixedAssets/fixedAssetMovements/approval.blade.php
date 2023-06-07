@@ -7,9 +7,8 @@
 		<table class="table table-bordered">
             <thead>
                 <tr>
-                    <th style="width: 15%">Product</th>
-                    <th style="width: 10%">Requisition</th>
-                    <th style="width: 10%">Delivery</th>
+                    <th style="width: 15%">Asset</th>
+                    <th style="width: 10%">GRN</th>
                     <th style="width: 10%">Batch ID</th>
                     <th style="width: 10%">Asset Code</th>
                     <th style="width: 10%">Requested By</th>
@@ -20,9 +19,8 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>{{ $movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributes($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product_id) }}</td>
-                    <td>{{ $movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no }}</td>
-                    <td>{{ $movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no }}</td>
+                    <td>{{ isset($movement->batchItemUser->batchItem->finalAsset->name) ? $movement->batchItemUser->batchItem->finalAsset->name.' '.getProductAttributesFaster($movement->batchItemUser->batchItem->finalAsset) : '' }}</td>
+                    <td>{{ isset($movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '' }}</td>
                     <td>{{ $movement->batchItemUser->batchItem->batch->batch }}</td>
                     <td>{{ $movement->batchItemUser->batchItem->asset_code }}</td>
                     <td>

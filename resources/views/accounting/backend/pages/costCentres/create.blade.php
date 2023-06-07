@@ -76,16 +76,24 @@
                                     <input type="text" name="name" id="name" value="{{ old('name') }}" class="form-control rounded">
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <label for="phone"><strong>{{ __('Phone') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="phone" id="phone" value="{{ old('phone') }}" class="form-control rounded">
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                                 <label for="email"><strong>{{ __('Email') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="email" name="email" id="email" value="{{ old('email') }}" class="form-control rounded">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="chart_of_account_id"><strong>{{ __('Ledger') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <select name="chart_of_account_id" id="chart_of_account_id" class="form-control select-me rounded">
+                                        {!! chartOfAccountsOptions([], accountDefaultSettings()['cogs_account'], 0, getAllGroupAndLedgers()) !!}
+                                    </select>
                                 </div>
                             </div>
                         </div>

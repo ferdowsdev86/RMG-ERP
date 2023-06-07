@@ -43,6 +43,10 @@ class ExchangeRate extends Model
         return $this->hasMany(Entry::class);
     }
 
+    public function fiscalYearClosing(){
+        return $this->hasMany(FiscalYearClosing::class, 'exchange_rate_id', 'id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

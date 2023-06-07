@@ -14,6 +14,8 @@ use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\FixedAssets\FixedAssetLocation;
 use App\Models\FixedAssets\FixedAssetHistory;
+use App\Models\FixedAssets\FixedAssetBatch;
+use App\Models\FixedAssets\FixedAssetBatchItem;
 use Illuminate\Support\Facades\Mail;
 use DB, Auth, DataTables;
 
@@ -45,7 +47,6 @@ class GRNStockInController extends Controller
         try {
             if (request()->ajax()) {
                 $userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
-
                 $items = GoodsReceivedNote::with([
                     'relPurchaseOrder',
                     'relGoodsReceivedItems.relGoodsReceivedItemStockIn'
@@ -64,9 +65,9 @@ class GRNStockInController extends Controller
                 })
                 ->when(!datatableOrdering(), function($query){
                     return $query->orderby('updated_at', 'desc');
-            });
+                });
 
-                $options=[
+                $options = [
                     'grn-stock-in-list'=>auth()->user()->hasPermissionTo('grn-stock-in-list'),
                 ];
 
@@ -153,6 +154,7 @@ class GRNStockInController extends Controller
         return array(
             ['SL', 'SL'],
             ['PO_reference', 'PO_reference', 'text-center'],
+            ['GRN_reference', 'GRN_reference', 'text-center'],
             ['gate_in_reference', 'gate_in_reference', 'text-center'],
             ['gate_in_date', 'gate_in_date', 'text-center'],
             ['gate_in_qty', 'gate_in_qty', 'text-right'],
@@ -184,6 +186,9 @@ class GRNStockInController extends Controller
                 ->whereHas('relGoodsReceivedItems.relGoodsReceivedItemStockIn', function($query){
                     return $query->where('is_grn_complete', 'yes');
                 })
+                ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+                    return $query->where('is_service', 0);
+                })
                 ->when(!datatableOrdering(), function($query){
                     return $query->orderby('updated_at', 'desc');
                 });
@@ -203,6 +208,15 @@ class GRNStockInController extends Controller
                         return pleaseSortMe($query, $order, PurchaseOrder::select('purchase_orders.reference_no')
                             ->whereColumn('purchase_orders.id', 'goods_received_notes.purchase_order_id')
                         );
+                    })
+                    ->addColumn('GRN_reference', function($grn){
+                        return '<a class="text-success" href="'.url('pms/grn-slip/'.$grn->id).'" target="_blank">'.$grn->grn_reference_no.'</a>';
+                    })
+                    ->filterColumn('GRN_reference', function ($query, $keyword) {
+                        return $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
+                    })
+                    ->orderColumn('GRN_reference', function ($query, $order) {
+                        return $query->orderby('grn_reference_no', $order);
                     })
                     ->addColumn('gate_in_reference', function($grn){
                         return '<a href="javascript:void(0)" class="btn btn-link" onclick="showGRNPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate-In Details">'.$grn->reference_no.'
@@ -247,7 +261,7 @@ class GRNStockInController extends Controller
                     ->addColumn('slip', function($grn){
                         return '<a class="btn btn-success btn-xs" href="'.url('pms/grn-slip/'.$grn->id).'" target="_blank"><i class="la la-print"></i></a>';
                     })
-                    ->rawColumns(['PO_reference', 'gate_in_reference', 'received_status', 'slip'])
+                    ->rawColumns(['PO_reference', 'GRN_reference', 'gate_in_reference', 'received_status', 'slip'])
                     ->make(true);
             }
 
@@ -318,10 +332,9 @@ class GRNStockInController extends Controller
             'challan_file' => 'image|mimes:jpeg,jpg,png,gif,pdf|nullable|max:5048',
         ]);
 
-         DB::beginTransaction();
-         $grn = GoodsReceivedNote::find($request->goods_received_note_id);
-
-         try {
+        DB::beginTransaction();
+        $grn = GoodsReceivedNote::find($request->goods_received_note_id);
+        try {
             $purchase_order_id = [];
             $stockIns = [];
             $credit = 0;
@@ -382,16 +395,66 @@ class GRNStockInController extends Controller
 
 
             $entry = $this->runLedgerQueries($stockIns, $grn);
-
             if(isset($purchase_order_id[0]) && $entry['success']){
                 foreach($purchase_order_id as $key => $po_id){
                     \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
+                        'supplier_id' => PurchaseOrder::findOrFail($po_id)->relQuotation->supplier_id,
                         'purchase_order_id' => $po_id,
                         'type' => 'grn',
                         'entry_id' => $entry['entry']->id,
                     ],[
                         'updated_at' => date('Y-m-d H:i:s')
                     ]);
+                }
+            }
+
+            if(isset($stockIns[0])){
+                $project = isset($grn->relPurchaseOrder->purchaseOrderRequisitions[0]->requisition->projectTask->id);
+                foreach($stockIns as $key => $stock_in_id){
+                    $stockIn = GoodsReceivedItemStockIn::where('id', $stock_in_id)->where('is_grn_complete', 'yes')->first();
+                    $capitalize = true;
+                    if($project){
+                        if($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1){
+                            $capitalize = false;
+                        }
+                    }else{
+                        if($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 0){
+                            $capitalize = false;
+                        }
+                    }
+
+                    // return [
+                    //     'project' => $project,
+                    //     'is_cwip' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_cwip == 1),
+                    //     'is_fixed_asset' => ($stockIn->relGoodsReceivedItems->relProduct->category->is_fixed_asset == 1),
+                    //     'capitalize' => $capitalize,
+                    // ];
+
+                    // dd($capitalize);
+
+                    if($capitalize && $stockIn->received_qty > 0){
+                        $batch = FixedAssetBatch::create([
+                            'goods_received_items_stock_in_id' => $stockIn->id,
+                            'batch' => uniqueCodeWithoutPrefix(8, 'pms.fixed_asset_batches', 'batch'),
+
+                            'depreciation_method_id' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_method_id,
+                            'base_rate' => $stockIn->relGoodsReceivedItems->relProduct->base_rate,
+                            'rate_multiplier' => $stockIn->relGoodsReceivedItems->relProduct->rate_multiplier,
+                            'depreciation_rate' => $stockIn->relGoodsReceivedItems->relProduct->depreciation_rate,
+                            'is_yearly' => $stockIn->relGoodsReceivedItems->relProduct->is_yearly,
+                            'years' => $stockIn->relGoodsReceivedItems->relProduct->years,
+                            'is_onetime' => $stockIn->relGoodsReceivedItems->relProduct->is_onetime,
+                            'depreciation_start_date' => date('Y-m-d', strtotime($stockIn->updated_at)),
+                        ]);
+                        if($batch){
+                            for($i=1;$i<=$stockIn->received_qty;$i++){
+                                FixedAssetBatchItem::create([
+                                    'fixed_asset_batch_id' => $batch->id,
+                                    'asset_code' => $batch->batch.'-'.$i,
+                                ]);
+                            }
+                        }
+                    }
                 }
             }
 
@@ -413,102 +476,58 @@ class GRNStockInController extends Controller
 
     public function runLedgerQueries($ids, $grn)
     {
-        try {
-            $product_units = DB::table("pms.product_units")->pluck('unit_name','id');
-            $cost_centers = DB::table("pms.cost_centres")->pluck('code','id');
-            $hr_departments = DB::table("hr_department")->pluck('hr_department_name','hr_department_id');
-            $stockIns = GoodsReceivedItemStockIn::with(['relGoodsReceivedItems','relWarehouse','relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute'])->whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
+        $stockIns = GoodsReceivedItemStockIn::whereIn('id', $ids)->where('is_grn_complete', 'yes')->get();
+        $items = [];
+        if(isset($stockIns[0])){
+            foreach($stockIns as $key => $item){
+                $cost_centre_id = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id;
 
-            $items = [];
-            $oracle_items = [];
-            if(isset($stockIns[0])){
-                foreach($stockIns as $key => $item){
-
-
-                    $requisitions = $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->purchaseOrderRequisitions;
-
-                    $account_code = DB::table('pms.chart_of_accounts')->where('id',((isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account'])))->value('code');
-                    if(collect($requisitions)->count() > 0)
-                    {
-                        foreach ($requisitions as $requisition) {
-
-                            $department_id = $requisition->requisition->relUsersList->employee->as_department_id;
-
-                            $requisition_data = $requisition->requisition;
-
-                            $requisition_item = collect($requisition->requisition->requisitionItems)->where('product_id',$item->relGoodsReceivedItems->product_id)->first();
-                            if(!empty($requisition_item) && $requisition_item->qc_qty > 0){
-                                $oracle_items[] = [
-                                    'grn_id' => $grn->id,
-                                    'unit' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->unit->hr_unit_short_name == 'CEIL' ? 'CEG' : $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->unit->hr_unit_short_name,
-                                    'indent_no' => $requisition_data->reference_no,
-                                    'item_name' => (isset($item->relGoodsReceivedItems->relProduct->name)?$item->relGoodsReceivedItems->relProduct->name:'').' '.getProductAttributesFaster($item->relGoodsReceivedItems->relProduct),
-                                    'indent_quantity' => $requisition_item->purchase_qty ?? 0,
-                                    'qty_unit' => isset($requisition_item->product) ? (isset($product_units[$requisition_item->product->product_unit_id]) ? $product_units[$requisition_item->product->product_unit_id] : '') : '',
-                                    'receive_quantity' => $requisition_item->qc_qty ?? 0,
-                                    'supplier' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->relQuotation->relSuppliers->name,
-                                    'challan_number' => $grn->challan,
-                                    'challan_date' => $grn->received_date,
-                                    'grn' => $grn->grn_reference_no,
-                                    'input_date' => date('Y-m-d'),
-                                    'entry_by' => auth()->user()->name,
-                                    'purchase_order_number' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->reference_no,
-                                    'purchase_order_master_id' => $grn->purchase_order_id,
-                                    'ap_status' => 'A',
-                                    'po_rate' => $item->unit_amount,
-                                    'po_amount' => $item->total_amount,
-                                    'item_code' => $requisition_item->product->sku ?? '',
-                                    'head_code' => $account_code,
-                                    'item_type' => 'PARCH',
-                                    'cost_center_code' => isset($cost_centers[$item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id]) ? $cost_centers[$item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->cost_centre_id] : '',
-                                    'bill_date' => '',
-                                    'bill_number' => '',
-                                    'department_name' => isset($hr_departments[$department_id]) ? $hr_departments[$department_id] : '',
-                                    'supplier_code' => $item->relGoodsReceivedItems->relGoodsReceivedNote->relPurchaseOrder->relQuotation->relSuppliers->code,
-                                ];
-                            }
+                $debit_account = accountDefaultSettings()['inventory_account'];
+                if(isset($item->relGoodsReceivedItems->relProduct->id)){
+                    if($item->relGoodsReceivedItems->relProduct->is_service == 1){
+                        $debit_account = accountDefaultSettings()['cogs_account'];
+                        if($item->relGoodsReceivedItems->relProduct->cogs_account_id > 0){
+                            $debit_account = $item->relGoodsReceivedItems->relProduct->cogs_account_id;
+                        }
+                    }else{
+                        if($item->relGoodsReceivedItems->relProduct->inventory_account_id > 0){
+                            $debit_account = $item->relGoodsReceivedItems->relProduct->inventory_account_id;
                         }
                     }
-
-                    array_push($items, [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => (isset($item->relGoodsReceivedItems->relProduct->inventory_account_id) && $item->relGoodsReceivedItems->relProduct->inventory_account_id > 0 ? $item->relGoodsReceivedItems->relProduct->inventory_account_id : accountDefaultSettings()['inventory_account']),
-                        'debit' => $item->total_amount-$item->discount,
-                        'credit' => 0,
-                        'narration' => 'GRN :: Inventory Debit',
-                    ]);
-
-                    array_push($items, [
-                        'cost_centre_id' => 2,
-                        // 'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
-                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-                        'debit' => 0,
-                        'credit' => $item->total_amount,
-                        'narration' => 'GRN :: GR/IR Credit',
-                    ]);
-
-                    // array_push($items, [
-                    //     'cost_centre_id' => 2,
-                    //     'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id : accountDefaultSettings()['supplier_payable_discount_account']),
-                    //     'debit' => $item->discount,
-                    //     'credit' => 0,
-                    //     'narration' => 'GRN :: Supplier Discount Payable Debit',
-                    // ]);
                 }
-            }
 
-            // dd($oracle_items);
-            $oracleDB = oracle_db();
-            foreach ($oracle_items as $value) {
+                array_push($items, [
+                    'cost_centre_id' => $cost_centre_id,
+                    'chart_of_account_id' => $debit_account,
+                    'debit' => $item->total_amount,
+                    'credit' => 0,
+                    'narration' => 'GRN :: Inventory Debit',
+                    'type' => 'grn',
+                    'source' => $item->id
+                ]);
 
-                $oracleDB->table('purhase_payable_erp')->insert($value);
+                array_push($items, [
+                    'cost_centre_id' => $cost_centre_id,
+                    // 'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
+                    'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                    'debit' => 0,
+                    'credit' => $item->total_amount,
+                    'narration' => 'GRN :: GR/IR Credit',
+                    'type' => 'grn',
+                    'source' => $item->id
+                ]);
+
+                // array_push($items, [
+                //     'cost_centre_id' => 2,
+                //     'chart_of_account_id' => (isset($item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id) && $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id > 0 ? $item->relPurchaseOrder->relQuotation->relSuppliers->payable_discount_id : accountDefaultSettings()['supplier_payable_discount_account']),
+                //     'debit' => $item->discount,
+                //     'credit' => 0,
+                //     'narration' => 'GRN :: Supplier Discount Payable Debit',
+                // ]);
             }
-            return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id);
-        } catch (\Throwable $th) {
-           dd($th->getMessage());
         }
 
-
+        return saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $items, $grn->relPurchaseOrder->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($grn->relPurchaseOrder->cost_centre_id));
     }
 
     public function grnSlip($id)

@@ -32,9 +32,9 @@
                     
                     <div class="row pr-3">
                         <div class="col-md-3 col-sm-12">
-                            <label for="purchase_order_id"><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <label for="purchase_order_id"><strong>{{ __('Purchase Orders') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                             <div class="input-group input-group-md mb-3 d-">
-                                <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="getDeliveries()">
+                                <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="getStocks()">
                                     @if(isset($purchaseOrders[0]))
                                     @foreach($purchaseOrders as $key => $purchaseOrder)
                                         <option value="{{ $purchaseOrder->id }}">{{ $purchaseOrder->reference_no }} ({{ date('Y-m-d', strtotime($purchaseOrder->po_date)) }})</option>
@@ -43,10 +43,10 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-6 col-sm-12">
-                            <label for="requisition_delivery_id"><strong>{{ __('Deliveries') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                        <div class="col-md-3 col-sm-12">
+                            <label for="goods_received_items_stock_in_id"><strong>{{ __('GRN') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                             <div class="input-group input-group-md mb-3 d-">
-                                <select name="requisition_delivery_id" id="requisition_delivery_id" class="form-control rounded">
+                                <select name="goods_received_items_stock_in_id" id="goods_received_items_stock_in_id" class="form-control rounded">
                                     
                                 </select>
                             </div>
@@ -88,16 +88,16 @@
 
 @section('page-script')
 <script type="text/javascript">
-    getDeliveries();
-    function getDeliveries(){
+    getStocks();
+    function getStocks(){
         var purchase_order_id = $('#purchase_order_id').val();
         $.ajax({
-            url: "{{ url('accounting/asset-history-report/create') }}?action=deliveries&purchase_order_id="+$('#purchase_order_id').val(),
+            url: "{{ url('accounting/asset-history-report/create') }}?action=stocks&purchase_order_id="+$('#purchase_order_id').val(),
             type: 'GET',
             data: {},
         })
         .done(function(response) {
-            $('#requisition_delivery_id').html(response);
+            $('#goods_received_items_stock_in_id').html(response);
         });
     }
 
@@ -105,7 +105,7 @@
         $('.button-row').hide();
         $('.items').html('<h3 class="text-center"><strong>Please wait...</strong></h3>');
         $.ajax({
-            url: "{{ url('accounting/asset-history-report/create') }}?action=items&purchase_order_id="+$('#purchase_order_id').val()+"&requisition_delivery_id="+$('#requisition_delivery_id').val(),
+            url: "{{ url('accounting/asset-history-report/create') }}?action=items&purchase_order_id="+$('#purchase_order_id').val()+"&goods_received_items_stock_in_id="+$('#goods_received_items_stock_in_id').val(),
             type: 'GET',
             data: {},
         })

@@ -7,6 +7,7 @@
         font-weight: 600;
     }
 </style>
+@include('yajra.css')
 @endsection
 @section('main-content')
 <div class="main-content">
@@ -56,72 +57,9 @@
                         </div>
                     </div>
                 </form>
-
-                <div class="row">
-                    <div class="col-md-12">
-                        <table class="table table-bordered">
-                            <thead>
-                                <tr>
-                                   <th colspan="5" class="text-center">Transaction Information</th>
-                                   <th colspan="3" class="text-center">Transaction Amount</th>
-                                   <th colspan="3" class="text-center">Reconciliation</th>
-                               </tr>
-                                <tr>
-                                   <th style="width: 7.5%">{{__('Date')}}</th>
-                                   <th style="width: 10%">{{__('Receipt Number')}}</th>
-                                   <th style="width: 5%">{{__('Type')}}</th>
-                                   <th style="width: 10%">{{__('Source')}}</th>
-                                   <th style="width: 15%">{{__('Narration')}}</th>
-                                   <th style="width: 5%">{{__('Currency')}}</th>
-                                   <th style="width: 7.5%">{{__('Debit')}}</th>
-                                   <th style="width: 7.5%">{{__('Credit')}}</th>
-                                   <th style="width: 7.5%">{{__('Date')}}</th>
-                                   <th style="width: 15%">{{__('By')}}</th>
-                                   <th style="width: 10%">{{__('At')}}</th>
-                               </tr>
-                           </thead>
-                           <tbody>
-                            @if(isset($entryItems[0]))
-                            @foreach($entryItems as $key => $item)
-                            <tr>
-                                <td>{{ $item->entry->date }}</td>
-                                <td>{{ $item->entry->number }}</td>
-                                <td class="text-center">
-                                    {{ $item->entry->entryType ? $item->entry->entryType->name : '' }}
-                                </td>
-                                <td class="text-center">
-                                    {{ $item->entry->purchaseOrder ? ucwords(str_replace('-', ' ', $item->entry->purchaseOrder->type)) : '' }}
-                                </td>
-                                <td>{{ $item->narration }}</td>
-                                <td class="text-center">{{ $item->entry->exchangeRate->currency->code }}</td>
-                                <td class="text-right debit">
-                                    {{ $item->debit_credit == 'D' ? $item->amount : '' }}
-                                </td>
-                                <td class="text-right credit">
-                                    {{ $item->debit_credit == 'C' ? $item->amount : '' }}
-                                </td>
-                                <td class="text-center">
-                                    {{ $item->reconciliation_date }}
-                                </td>
-                                <td class="text-center">
-                                    {{ isset(\App\User::find($item->updated_by)->name) ? \App\User::find($item->updated_by)->name.' ('.\App\User::find($item->updated_by)->phone.')' : '' }}
-                                </td>
-                                <td>{{ date('Y-m-d g:i a', strtotime($item->updated_at)) }}</td>
-                            </tr>
-                            @endforeach
-                            @endif
-                            <tr>
-                                <td colspan="6" class="text-right"><strong>Total:</strong></td>
-                                <td class="text-right"><strong id="total-debit">{{ $entryItems->where('debit_credit', 'D')->sum('amount') }}</strong></td>
-                                <td class="text-right"><strong id="total-credit">{{ $entryItems->where('debit_credit', 'C')->sum('amount') }}</strong></td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                           </tbody>
-                        </table>
-                    </div>
-                </div>
+            </div>
+            <div class="panel panel-info mt-2 p-3">
+                @include('yajra.datatable')
             </div>
         </div>
     </div>
@@ -129,7 +67,5 @@
 @endsection
 
 @section('page-script')
-<script type="text/javascript">
-    
-</script>
+@include('yajra.js')
 @endsection

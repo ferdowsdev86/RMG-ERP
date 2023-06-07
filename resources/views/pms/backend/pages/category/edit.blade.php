@@ -69,7 +69,8 @@
 							" method="post">
 							@csrf
 							@method('PUT')
-							
+							<input type="hidden" name="product_type" id="product_type" value="{{ $category->is_fixed_asset == 1 ? 'fixed_asset' : ($category->is_cwip == 1 ? 'cwip' : 'products') }}">
+							<input type="hidden" name="is_service" id="is_service" value="{{ $category->is_service }}">
 							<div class="row">
 								<div class="col-md-3">
 									<p class="mb-1 font-weight-bold"><label for="code"><strong>{{ __('Code') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('code')? '<span class="text-danger text-capitalize">'. $errors->first('code').'</span>':'' !!}</p>
@@ -94,19 +95,6 @@
 									</div>
 								</div>
 
-								{{-- <div class="col-md-2">
-									<p class="mb-1 font-weight-bold"><label for="is_fixed_asset">{{ __('Fixed Asset') }}:</label> {!! $errors->has('is_fixed_asset')? '<span class="text-danger text-capitalize">'. $errors->first('is_fixed_asset').'</span>':'' !!}</p>
-									<div class="select-search-group input-group input-group-md mb-3 d-">
-										<select name="is_fixed_asset" id="is_fixed_asset" class="form-control select2 types" onchange="checkFixedAsset()">
-											<option value="0" {{ $category->is_fixed_asset == 0 ? 'selected' : ''  }}>No</option>
-											<option value="1" {{ $category->is_fixed_asset == 1 ? 'selected' : ''  }}>Yes</option>
-										</select>
-									</div>
-								</div> --}}
-
-								<input type="hidden" name="is_fixed_asset" id="is_fixed_asset" value="{{$category->is_fixed_asset}}">
-								<input type="hidden" name="is_cwip" id="is_cwip" value="{{$category->is_cwip}}">
-
 								@if($departments->count() > 0)
 								<div class="col-md-12">
 									<p class="mb-1 font-weight-bold"><label for="parent"><strong>{{ __('Departments') }}</strong>:</label> {!! $errors->has('hr_department_id')? '<span class="text-danger text-capitalize">'. $errors->first('hr_department_id').'</span>':'' !!}</p>
@@ -124,40 +112,32 @@
 
 								<div class="col-md-12 mt-4">
                                     <div class="row pr-3">
-                                        <div class="col-md-3">
-                                            <label for="inventory_account_id"><strong>{{ request()->has('fixed-assets') ? 'Fixed Asset' : (request()->has('cwip') ? 'CWIP' : 'Inventory') }} Accounts:<span class="text-danger">&nbsp;*</span></strong></label>
-                                            <div class="input-group input-group-md mb-3 d-">
-                                                <select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $category->inventory_account_id }}">
-                                                    {!! $chartOfAccountsOptions !!}
-                                                </select>
-                                            </div>
-                                        </div>
-                                        @if(!request()->has('fixed-assets') && !request()->has('cwip'))
-                                        <div class="col-md-3">
-                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                            <div class="input-group input-group-md mb-3 d-">
-                                                <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $category->cogs_account_id }}">
-                                                    {!! $chartOfAccountsOptions !!}
-                                                </select>
-                                            </div>
-                                        </div>
-                                        @endif
-										<div class="col-md-3">
-											<label for="cwip_asset_account_id"><strong>{{ __('CWIP to Asset Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <div class="col-md-4 ledgers-div inventory-div">
+											<label for="inventory_account_id"><strong><span id="inventory-title">Inventory Accounts</span>:<span class="text-danger">&nbsp;*</span></strong></label>
+											<div class="input-group input-group-md mb-3 d-">
+												<select name="inventory_account_id" id="inventory_account_id" class="form-control select-me rounded" data-selected="{{ $category->inventory_account_id }}">
+													{!! $chartOfAccountsOptions !!}
+												</select>
+											</div>
+										</div>
+
+										<div class="col-md-4 ledgers-div consumption-div">
+											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+											<div class="input-group input-group-md mb-3 d-">
+												<select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $category->cogs_account_id }}">
+													{!! $chartOfAccountsOptions !!}
+												</select>
+											</div>
+										</div>
+
+										<div class="col-md-4 ledgers-div asset-div">
+											<label for="cwip_asset_account_id"><strong>{{ __('Asset Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
 											<div class="input-group input-group-md mb-3 d-">
 												<select name="cwip_asset_account_id" id="cwip_asset_account_id" class="form-control select-me rounded" data-selected="{{ $category->cwip_asset_account_id }}">
 													{!! $chartOfAccountsOptions !!}
 												</select>
 											</div>
 										</div>
-                                        <div class="col-md-3">
-                                            <label for="inventory_adjustments_account_id"><strong>{{ request()->has('fixed-assets') ? 'Fixed Asset' : (request()->has('cwip') ? 'CWIP' : '') }} Adjustments Account:<span class="text-danger">&nbsp;*</span></strong></label>
-                                            <div class="input-group input-group-md mb-3 d-">
-                                                <select name="inventory_adjustments_account_id" id="inventory_adjustments_account_id" class="form-control select-me rounded" data-selected="{{ $category->inventory_adjustments_account_id }}">
-                                                    {!! $chartOfAccountsOptions !!}
-                                                </select>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
 
@@ -172,16 +152,16 @@
 	                                        	</div>
 	                                        	<div class="col-md-10">
 	                                        		<div class="row">
-	                                        			<div class="col-md-4">
+	                                        			{{-- <div class="col-md-4">
 															<label for="sales_account_id"><strong>{{ __('Sales Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
 															<div class="input-group input-group-md mb-3 d-">
 																<select name="sales_account_id" id="sales_account_id" class="form-control select-me rounded" data-selected="{{ $category->sales_account_id }}">
 																	{!! $chartOfAccountsOptions !!}
 																</select>
 															</div>
-														</div>
+														</div> --}}
 														<div class="col-md-4">
-															<label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Cost Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+															<label for="depreciation_cost_account_id"><strong>{{ __('Depreciation Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
 															<div class="input-group input-group-md mb-3 d-">
 																<select name="depreciation_cost_account_id" id="depreciation_cost_account_id" class="form-control select-me rounded" data-selected="{{ $category->depreciation_cost_account_id }}">
 																	{!! $chartOfAccountsOptions !!}
@@ -189,7 +169,15 @@
 															</div>
 														</div>
 														<div class="col-md-4">
-															<label for="depreciation_disposal_account_id"><strong>{{ __('Depreciation Disposal Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+															<label for="inventory_adjustments_account_id"><strong>Accumulated Depreciation Account:<span class="text-danger">&nbsp;*</span></strong></label>
+															<div class="input-group input-group-md mb-3 d-">
+																<select name="inventory_adjustments_account_id" id="inventory_adjustments_account_id" class="form-control select-me rounded" data-selected="{{ $category->inventory_adjustments_account_id }}">
+																	{!! $chartOfAccountsOptions !!}
+																</select>
+															</div>
+														</div>
+														<div class="col-md-4">
+															<label for="depreciation_disposal_account_id"><strong>{{ __('Disposal Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
 															<div class="input-group input-group-md mb-3 d-">
 																<select name="depreciation_disposal_account_id" id="depreciation_disposal_account_id" class="form-control select-me rounded" data-selected="{{ $category->depreciation_disposal_account_id }}">
 																	{!! $chartOfAccountsOptions !!}
@@ -204,15 +192,7 @@
 								</div>
 
 								<div class="col-md-12">
-									@php
-                                        $url = url('pms/product-management/category');
-                                        if(request()->has('fixed-assets')){
-                                            $url = url('pms/fixed-assets/category').'?fixed-assets';
-                                        }elseif(request()->has('cwip')){
-                                            $url = url('pms/cwip/category').'?cwip';
-                                        }
-                                    @endphp
-									<a class="btn btn-danger rounded pull-right " href="{{ $url }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
+									<a class="btn btn-danger rounded pull-right " href="{{ url('pms/product-management/category') }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
 									<button type="submit" class="btn btn-success rounded pull-right mr-3"><i class="la la-save"></i>&nbsp;{{ __('Save Category') }}</button>
 								</div>
 							</div>
@@ -233,13 +213,43 @@
         });
     });
 
-    // checkFixedAsset();
-    // function checkFixedAsset() {
-    // 	if($('#is_fixed_asset').val() == 1 || $('#is_cwip').val() == 1){
-    // 		$('.fixed-asset-info').show();
-    // 	}else{
-    // 		$('.fixed-asset-info').hide();
-    // 	}
-    // }
+    updateFinanceSection();
+    function updateFinanceSection() {
+    	var product_type = $('#product_type').val();
+    	var is_service = $('#is_service').val();
+    	$('.ledgers-div').hide();
+
+    	if(product_type == 'products'){
+    		$('.fixed-asset-info').hide();
+    		
+    		if(is_service == 1){
+    			$('.inventory-div').hide();
+    		}else{
+    			$('.inventory-div').show();
+    		}
+    		
+    		$('.consumption-div').show();
+    		$('.service-div').show();
+    		$('.asset-div').hide();
+
+    		$('#inventory-title').html('Inventory Account');
+    	}else if(product_type == 'fixed_asset'){
+    		$('.fixed-asset-info').show();
+    		$('.inventory-div').show();
+    		$('.consumption-div').hide();
+    		$('.service-div').hide();
+    		$('.asset-div').hide();
+
+    		$('#inventory-title').html('Asset Account');
+    	}else if(product_type == 'cwip'){
+    		$('.fixed-asset-info').show();
+    		$('.inventory-div').show();
+    		$('.consumption-div').hide();
+    		$('.service-div').hide();
+    		$('.asset-div').show();
+
+    		$('#inventory-title').html('CWIP Account');
+    	}
+    }
 </script>
 @endsection

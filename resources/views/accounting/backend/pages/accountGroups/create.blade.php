@@ -56,7 +56,7 @@
                             <div class="col-md-2">
                                 <label for="code"><strong>{{ __('Group Code') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="code" id="code" value="{{ old('code') }}" class="form-control rounded">
+                                    <input type="text" name="code" id="code" value="{{ old('code') }}" class="form-control rounded" readonly>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -108,7 +108,7 @@
     getCode();
     function getCode() {
         $.ajax({
-            url: '{{ url('accounting/account-groups') }}/'+$('#parent_id').val()+"?getCode="+$('#parent_id').val(),
+            url: '{{ url('accounting/account-groups') }}/'+$('#parent_id').val(),
             type: 'GET',
             data: {},
         })

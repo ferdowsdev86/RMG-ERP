@@ -85,7 +85,7 @@
 
                             @if(isset($bankAccount->id))
                             <div class="row mb-3">
-                                <div class="col-md-7">
+                                <div class="col-md-9">
                                     <div class="row mb-3">
                                         <div class="col-md-6">
                                             <div class="row">
@@ -121,20 +121,10 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-5">
-                                    <div class="row">
-                                        <div class="col-md-5">
-                                            <div class="form-group">
-                                                <label for="bank_balance"><strong>Bank Balance</strong></label>
-                                                <input type="number" name="bank_balance" id="bank_balance" value="0.00" step="any" min="0" class="form-control text-right" style="font-weight: bold" onchange="calculateReconcilliation()" onkeyup="calculateReconcilliation()">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-7">
-                                            <div class="form-group">
-                                                <label for="file"><strong>Upload Bank Statement (.xlsx)</strong></label>
-                                                <input type="file" name="file" id="file" class="form-control">
-                                            </div>
-                                        </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="file"><strong>Upload Bank Statement (.xlsx)</strong></label>
+                                        <input type="file" name="file" id="file" class="form-control">
                                     </div>
                                 </div>
                             </div>
@@ -212,7 +202,12 @@
                         </div>
                         <div class="col-md-12">
                             <div class="row">
-                                <div class="col-md-3 offset-md-9">
+                                <div class="col-md-3 offset-md-6 pt-2">
+                                    <select name="cost_centre_id" class="form-control cost_centre_id select2">
+                                        {!! $costCentres !!}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <button class="btn mt-2 btn-block btn-md btn-success pull-right mb-4" type="submit" id="reconcilliation-button"><i class="la la-check"></i>&nbsp;Process Bank Reconcilliation</button>
                                     </div>

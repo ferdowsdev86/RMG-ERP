@@ -145,6 +145,12 @@
                                                 <table class="table table-bordered ">
                                                     <tbody>
                                                         <tr>
+                                                            <th width="30%">Final Asset</th>
+                                                            <td>
+                                                                {{ isset($project->finalAsset->name) ? $project->finalAsset->name.' '.getProductAttributesFaster($project->finalAsset) : '' }}
+                                                            </th>
+                                                        </tr>
+                                                        <tr>
                                                             <th width="30%">Lead Department</th>
                                                             <td>{{isset($project->leadDepartments->hr_department_name)?$project->leadDepartments->hr_department_name:''}}
                                                             </th>

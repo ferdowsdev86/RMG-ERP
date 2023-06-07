@@ -105,8 +105,8 @@
   <body>
     <htmlpageheader name="page-header">
       <div class="row mb-3 print-header">
-        <div class="col-md-6" style="width: 50%;float:left;padding-top: 135px">
-          <h2><strong>{{ $title }} ({{ $currency->code }})</strong></h2>
+        <div class="col-md-6" style="width: 100%;float:left;padding-top: 135px">
+          <h2><strong>{{ $title }} ({{ request()->get('from') }} to {{ request()->get('to') }}) ({{ $currency->code }})</strong></h2>
         </div>
         {{-- <div class="col-md-6 text-right" style="width: 50%;float:left;padding-top: 50px">
           @if(!empty($purchaseOrder->Unit->hr_unit_logo) && file_exists(public_path($purchaseOrder->Unit->hr_unit_logo)))
@@ -168,7 +168,8 @@
     <div class="container">
       <table class="table table-bordered">
          <tr>
-            <td style="width: 40%;font-size: 12px !important"><strong>Ledger</strong></td>
+            <td style="width: 10%;font-size: 12px !important"><strong>Code</strong></td>
+            <td style="width: 30%;font-size: 12px !important"><strong>Ledger</strong></td>
             <td style="width: 15%;font-size: 12px !important" class="text-right"><strong>Opening</strong></td>
             <td style="width: 15%;font-size: 12px !important" class="text-right"><strong>Debit</strong></td>
             <td style="width: 15%;font-size: 12px !important" class="text-right"><strong>Credit</strong></td>

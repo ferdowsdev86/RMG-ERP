@@ -25,24 +25,22 @@ class ProductController extends Controller
     {
         $rows =  array(
             ['SL', 'SL'],
-            ['category', 'category'],
-            ['sub_category', 'sub_category'],
-            ['sku', 'sku', 'text-center'],
+            ['product_type', 'product_type', 'text-center'],
+            ['category', 'category', 'text-center'],
+            ['sub_category', 'sub_category', 'text-center'],
+            ['code', 'code', 'text-center'],
             ['name', 'name', 'text-center'],
             ['attributes', 'attributes', 'text-center'],
             ['product_unit', 'product_unit', 'text-center'],
             ['unit_price', 'unit_price', 'text-center'],
             ['added_by', 'added_by', 'text-center'],
-            ['main_asset', 'main_asset', 'text-center'],
-            ['sub_asset', 'sub_asset', 'text-center'],
+            // ['main_asset', 'main_asset', 'text-center'],
+            // ['sub_asset', 'sub_asset', 'text-center'],
+            ['final_asset', 'final_asset', 'text-center'],
+            ['service', 'service', 'text-center'],
             ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
-
-        if (!request()->has('cwip')) {
-            unset($rows[9]);
-            unset($rows[10]);
-        }
 
         return $rows;
     }
@@ -60,10 +58,7 @@ class ProductController extends Controller
             $products = Product::with([
                 'productUnit', 'category.category', 'attributes.attributeOption.attribute', 'creator', 'mainAsset.attributes.attributeOption.attribute', 'subAssets.attributes.attributeOption.attribute', 'requisitionItem'
             ])
-            ->whereHas('category', function($query){
-                return $query->where('is_fixed_asset', request()->has('fixed-assets'))
-                             ->where('is_cwip', request()->has('cwip'));
-            })
+            ->has('category')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sku', 'desc');
             });
@@ -77,6 +72,9 @@ class ProductController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($products)
                     ->addIndexColumn()
+                    ->addColumn('product_type', function ($product){
+                        return $product->category->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($product->category->category->is_cwip == 1 ? 'CWIP' : 'Products');
+                    })
                     ->addColumn('category', function($product){
                         return isset($product->category->category->name) ? $product->category->category->name : '';
                     })
@@ -100,6 +98,15 @@ class ProductController extends Controller
                     })
                     ->orderColumn('sub_category', function ($query, $order) {
                         return pleaseSortMe($query, $order, Category::select('name')->whereColumn('categories.id', 'products.category_id'));
+                    })
+                    ->addColumn('code', function($product){
+                        return $product->sku;
+                    })
+                    ->filterColumn('code', function ($query, $keyword) {
+                        return $query->where('sku', 'LIKE', '%'.$keyword.'%');
+                    })
+                    ->orderColumn('code', function ($query, $order) {
+                        return $query->orderby('sku', $order);
                     })
                     ->addColumn('attributes', function($product){
                         return getProductAttributesFaster($product);
@@ -175,16 +182,22 @@ class ProductController extends Controller
                             $query->where('name', 'LIKE', '%'.$keyword.'%');
                         });
                     })
+                    ->addColumn('final_asset', function($product){
+                        return $product->is_final_asset == 1 ?  '<a class="btn btn-xs btn-success">Yes</a>' : '<a class="btn btn-xs btn-dark">No</a>';
+                    })
+                    ->addColumn('service', function ($product){
+                        return $product->is_service == 1 ? '<a class="btn btn-success btn-xs">Yes</a>' : '<a class="btn btn-dark btn-xs">No</a>';
+                    })
                     ->editColumn('status', function($product) use($options){
                         $status = '';
                         if($product->status == 'pending'){
-                            if($options['Purchase-Department'] || auth()->user()->hasRole('Super Admin')){
+                            if($options['Purchase-Department']){
                                 $status .= '<a class="btn btn-xs btn-warning"  onclick="toggleProduct($(this))" data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Pending</a>';
                             }else{
                                 $status .= '<a class="btn btn-xs btn-warning"  data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Pending</a>';
                             }
                         }elseif ($product->status == 'approved') {
-                            if($options['Purchase-Department'] || auth()->user()->hasRole('Super Admin')){
+                            if($options['Purchase-Department']){
                                 $status .= '<a class="btn btn-xs btn-success"  onclick="toggleProduct($(this))" data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Approved</a>';
                             }else{
                                 $status .= '<a class="btn btn-xs btn-success"  data-product-id="'.$product->id.'" data-status="'. $product->status .'" style="cursor: pointer">Approved</a>';
@@ -214,7 +227,7 @@ class ProductController extends Controller
 
                         return $actions;
                     })
-                    ->rawColumns(['status', 'actions'])
+                    ->rawColumns(['status', 'actions', 'final_asset', 'service'])
                     ->make(true);
             }
 
@@ -238,7 +251,7 @@ class ProductController extends Controller
     {
         try {
             $prefix = 'P-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
-            $sku = uniqueCode(14,$prefix,'pms.products','id');
+            $sku = uniqueCode(14, $prefix, 'pms.products', 'id');
 
             $data = [
                 'title' => 'New Product',
@@ -300,6 +313,8 @@ class ProductController extends Controller
             unset($inputs['_method']);
             unset($inputs['supplier']);
             unset($inputs['buffer_inventory']);
+
+            $inputs['is_service'] = Category::findOrFail($request->category_id)->is_service;
 
             $product = Product::create($inputs);
             $product->suppliers()->sync($suppliers);
@@ -426,13 +441,11 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
-
         $product = Product::with([
             'attributes.attributeOption.attribute',
             'suppliers'
         ])->findOrFail($id);
-
-        if(freezeProduct($product)){
+        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
             return $this->backWithError("Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!");
         }
 
@@ -499,7 +512,7 @@ class ProductController extends Controller
             'inventory_adjustments_account_id' => ['required'],
         ]);
 
-        if(freezeProduct($product)){
+        if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){
             return response()->json([
                 'success' => false,
                 'message' => "Product #".$product->name." ".getProductAttributesFaster($product)." Cannot Be Edited!"
@@ -585,18 +598,11 @@ class ProductController extends Controller
             updateSupplierProducts(12);
             DB::commit();
 
-            $url = 'pms/product-management/product';
-            if($product->category->is_fixed_asset == 1){
-                $url = 'pms/fixed-assets/product?fixed-assets';
-            }elseif($product->category->is_cwip == 1){
-                $url = 'pms/cwip/product?cwip';
-            }
-
             session()->flash('alert-type', 'success');
             session()->flash('message', 'Product has been updated successfully');
             return response()->json([
                 'success' => true,
-                'url' => url($url)
+                'url' => url('pms/product-management/product')
             ]);
         }catch (\Throwable $th){
             DB::rollback();

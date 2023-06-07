@@ -23,7 +23,7 @@
 		@foreach($products as $key => $product)
 		@php
 			$assets = $items->filter(function ($item, $key) use($product) {
-			    return $item->batch->requisitionDeliveryItem->product_id == $product->id;
+			    return $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->product_id == $product->id;
 			});
 			$assets->all();
 		@endphp
@@ -33,7 +33,7 @@
 			@if($key == 0)
 			@php
 				$subAssets = $items->filter(function ($item, $key) use($product) {
-				    return $item->batch->requisitionDeliveryItem->product->parent_id == $product->id;
+				    return $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->parent_id == $product->id;
 				});
 				$subAssets->all();
 
@@ -45,10 +45,21 @@
 			    $total_price += $assetValue;
 				$total_depreciated += $depreciated;
 				$total_current_value += $current_value;
+
+				$sub_asset_value = 0;
+				if($subAssets->count() > 0){
+					foreach($subAssets as $key => $subAsset){
+					    $sub_asset_value += assetValue($subAsset)-$subAsset->depreciations->sum('amount');
+					}
+				}
 			@endphp
 			<tr>
-				<td rowspan="{{ $subAssets->count()+1 }}">{{ $asset->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributesFaster($asset->batch->requisitionDeliveryItem->product) }}</td>
-				<td>{{ $asset->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributesFaster($asset->batch->requisitionDeliveryItem->product) }}</td>
+				<td rowspan="{{ $subAssets->count()+1 }}">
+					{{ isset($asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name) ? $asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name.' '.getProductAttributesFaster($asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct) : '' }}
+				</td>
+				<td>
+					{{ isset($asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name) ? $asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name.' '.getProductAttributesFaster($asset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct) : '' }}
+				</td>
 				<td>{{ $asset->batch->batch }}</td>
 				<td>{{ $asset->asset_code }}</td>
 				<td>
@@ -58,13 +69,13 @@
 					{{ isset($asset->currentUser->user->name) ? $asset->currentUser->user->name.' ('.$asset->currentUser->user->phone.')' : '' }}
 				</td>
 				<td class="text-right">
-					{{ $assetValue }}
+					{{ systemMoneyFormat($assetValue) }}
 				</td>
 				<td class="text-right">
-					{{ $depreciated }}
+					{{ systemMoneyFormat($depreciated) }}
 				</td>
 				<td class="text-right" rowspan="{{ $subAssets->count()+1 }}">
-					{{ $current_value }}
+					{{ systemMoneyFormat($current_value+$sub_asset_value) }}
 				</td>
 			</tr>
 
@@ -82,18 +93,22 @@
 					$total_current_value += $current_value;
 				@endphp
 					<tr>
-						<td>{{ $subAsset->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributesFaster($subAsset->batch->requisitionDeliveryItem->product) }}</td>
+						<td>
+							{{ isset($subAsset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name) ? $subAsset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct->name.' '.getProductAttributesFaster($subAsset->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relProduct) : '' }}
+						</td>
 						<td>{{ $subAsset->batch->batch }}</td>
 						<td>{{ $subAsset->asset_code }}</td>
-						<td>{{ isset($subAsset->currentUser->user->name) ? $subAsset->currentUser->user->name.' ('.$subAsset->currentUser->user->phone.')' : '' }}</td>
-						<td class="text-right">
-							{{ $assetValue }}
+						<td>
+							{{ isset($asset->currentUser->fixedAssetLocation->name) ? $asset->currentUser->fixedAssetLocation->name : '' }}
+						</td>
+						<td>
+							{{ isset($subAsset->currentUser->user->name) ? $subAsset->currentUser->user->name.' ('.$subAsset->currentUser->user->phone.')' : '' }}
 						</td>
 						<td class="text-right">
-							{{ $depreciated }}
+							{{ systemMoneyFormat($assetValue) }}
 						</td>
 						<td class="text-right">
-							{{ $current_value }}
+							{{ systemMoneyFormat($depreciated) }}
 						</td>
 					</tr>
 				@endforeach
@@ -103,10 +118,10 @@
 			@endif
 
 			<tr>
-				<td class="text-right" colspan="5"><strong>Total:</strong></td>
-				<td class="text-right"><strong>{{ $total_price }}</strong></td>
-				<td class="text-right"><strong>{{ $total_depreciated }}</strong></td>
-				<td class="text-right"><strong>{{ $total_current_value }}</strong></td>
+				<td class="text-right" colspan="6"><strong>Total:</strong></td>
+				<td class="text-right"><strong>{{ systemMoneyFormat($total_price) }}</strong></td>
+				<td class="text-right"><strong>{{ systemMoneyFormat($total_depreciated) }}</strong></td>
+				<td class="text-right"><strong>{{ systemMoneyFormat($total_current_value) }}</strong></td>
 				<td></td>
 			</tr>
 			<tr>

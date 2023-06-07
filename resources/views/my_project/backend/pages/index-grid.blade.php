@@ -41,7 +41,7 @@ div[role="progressbar"] {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background:
+  background: 
     radial-gradient(closest-side, white 80%, transparent 0 99.9%, white 0),
     conic-gradient(var(--fg) calc(var(--pgPercentage) * 1%), var(--bg) 0)
     ;
@@ -604,7 +604,7 @@ function searchProject(element) {
                 show = false;
             }
          }
-
+         
          if(show){
             $(this).show();
          }else{

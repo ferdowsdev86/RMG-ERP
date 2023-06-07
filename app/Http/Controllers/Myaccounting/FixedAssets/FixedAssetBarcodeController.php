@@ -20,10 +20,7 @@ class FixedAssetBarcodeController extends Controller
     public function index()
     {
         $title = 'Fixed Asset Barcodes';
-        $categories = Category::has('products.requisitionDeliveryItem.batches.items')
-        // ->where(function($query){
-        //     return $query->where('is_fixed_asset', 1)->orWhere('is_cwip', 1);
-        // })
+        $categories = Category::has('products.goodsReceivedItems.relGoodsReceivedItemStockIn.batches.items')
         ->get();
         try {
             $data = [
@@ -33,7 +30,7 @@ class FixedAssetBarcodeController extends Controller
                     'attributes.attributeOption.attribute'
                 ])
                 ->whereIn('category_id', $categories->pluck('id')->toArray())
-                ->has('requisitionDeliveryItem.batches.items')
+                ->has('fixedAssetBatchItems')
                 ->get(),
             ];
             return view('accounting.backend.pages.fixedAssets.printBarcode.index', $data);
@@ -46,13 +43,13 @@ class FixedAssetBarcodeController extends Controller
     {
         $data = [
             'batches' => FixedAssetBatch::with([
-                'requisitionDeliveryItem.relRequisitionDelivery.relRequisition'
+                'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote.relPurchaseOrder.purchaseOrderRequisitions'
             ])
             ->whereHas('items', function($query){
                 return $query->where('is_disposed', 0);
             })
-            ->whereHas('requisitionDeliveryItem', function($query){
-                return $query->where('product_id', request()->get('product_id'));
+            ->whereHas('items', function($query){
+                return $query->where('final_asset_id', request()->get('product_id'));
             })
             ->get(),
         ];
@@ -67,14 +64,21 @@ class FixedAssetBarcodeController extends Controller
     public function show($id)
     {
         try {
-            $batch = FixedAssetBatch::with([
+            $batches = FixedAssetBatch::with([
                 'requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders',
                 'items'
-            ])->findOrFail($id);
-            $title = 'Print Barcodes for Batch #'.$batch->batch;
+            ])
+            ->whereHas('items', function($query){
+                return $query->where('final_asset_id', request()->get('product_id'));
+            })
+            ->when($id > 0, function($query) use($id){
+                return $query->where('id', $id);
+            })
+            ->get();
+            $title = 'Print Barcodes for Batches #'.$batches->pluck('batch')->implode(', ');
             $data = [
                 'title' => $title,
-                'batch' => $batch,
+                'batches' => $batches,
             ];
             return viewMPDF('accounting.backend.pages.fixedAssets.printBarcode.barcodes', $data, $title, $title);
         }catch (\Throwable $th){

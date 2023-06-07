@@ -15,7 +15,7 @@ use \App\Models\PmsModels\Accounts\BankReconciliationStatement;
 use App\Imports\Accounting\BankStatementImport;
 use Maatwebsite\Excel\Facades\Excel;
 
-use App,DB;
+use App, DB;
 use Illuminate\Support\Facades\Auth;
 
 class ReconcileBankAccountController extends Controller
@@ -23,7 +23,7 @@ class ReconcileBankAccountController extends Controller
     public function index()
     {
         $title = 'Reconcile Bank Account';
-        
+
         try {
             $bankAccount = BankAccount::with([
                 'currency'
@@ -41,6 +41,7 @@ class ReconcileBankAccountController extends Controller
             $data = [
                 'title' => $title,
                 'bankAccounts' => BankAccount::with(['currency'])->get(),
+                'costCentres' => getCostCentres(),
                 'bankAccount' => $bankAccount,
                 'accounts' => $accounts,
                 'date' => $date,
@@ -96,7 +97,7 @@ class ReconcileBankAccountController extends Controller
 
     public function create()
     {
-        
+
     }
 
     public function store(Request $request)
@@ -108,9 +109,10 @@ class ReconcileBankAccountController extends Controller
             'entries.*' => 'required',
             'debits' => 'required',
             'credits' => 'required',
-            'bank_balance' => 'required',
+            // 'bank_balance' => 'required',
             'bank_charges' => 'required',
-            'file' => 'required|mimes:xlsx, xls'
+            // 'file' => 'required|mimes:xlsx, xls',
+            'cost_centre_id' => 'required'
         ]);
 
         DB::beginTransaction();
@@ -121,11 +123,13 @@ class ReconcileBankAccountController extends Controller
             $bookBalance = $this->bookBalance($request->date, $accounts)['balance'];
             $exchange_rate_id = getExchangeRates($bankAccount->currency_id, $request->date, date('H:i:s'))['rate']->id;
 
-            $sheets = Excel::toArray(new BankStatementImport, $request->file);
             $data = [];
-            if(isset($sheets[0])){
-                foreach($sheets as $sheet){
-                    $data = collect($sheet)->whereNotNull('receipt_number')->keyBy('receipt_number')->toArray();
+            if($request->hasFile('file')){
+                $sheets = Excel::toArray(new BankStatementImport, $request->file);
+                if(isset($sheets[0])){
+                    foreach($sheets as $sheet){
+                        $data = collect($sheet)->whereNotNull('receipt_number')->keyBy('receipt_number')->toArray();
+                    }
                 }
             }
 
@@ -144,12 +148,11 @@ class ReconcileBankAccountController extends Controller
                 ]);
             }
 
-            $entries = Entry::whereIn('number', array_keys($data))
+            $entries = Entry::where('date', '<=', $request->date)
             ->whereHas('items', function($query) use($accounts){
                 return $query->whereNull('reconciliation_date')
                              ->whereIn('chart_of_account_id', $accounts);
             })
-            ->where('date', '<=', $request->date)
             ->get();
 
             $reconciling_entries = [];
@@ -161,7 +164,7 @@ class ReconcileBankAccountController extends Controller
                     $debit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'D')->whereNull('reconciliation_date')->sum('amount');
                     $credit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'C')->whereNull('reconciliation_date')->sum('amount');
 
-                    if($data[$entry->number]['debit'] == $credit && $data[$entry->number]['credit'] == $debit){
+                    if(isset($data[$entry->number]) && $data[$entry->number]['debit'] == $credit && $data[$entry->number]['credit'] == $debit){
                         array_push($reconciling_entries, $entry->id);
                         $total_debit += $debit;
                         $total_credit += $credit;
@@ -170,7 +173,15 @@ class ReconcileBankAccountController extends Controller
                     }
                 }
             }
-            
+
+            // return [
+            //     'bookBalance' => $bookBalance,
+            //     'reconciling_entries' => $reconciling_entries,
+            //     'pending_entries' => $pending_entries,
+            //     'total_debit' => $total_debit,
+            //     'total_credit' => $total_credit,
+            // ];
+
             // $rec_debit = 0;
             // $rec_credit = 0;
             // foreach($request->entries as $key => $entry_id){
@@ -214,20 +225,20 @@ class ReconcileBankAccountController extends Controller
 
                 if($request->bank_interest_earned > 0){
                     $items = array([
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $request->cost_centre_id,
                         'chart_of_account_id' => $bankAccount->chart_of_account_id,
                         'debit' => $request->bank_interest_earned,
                         'credit' => 0,
                         'narration' => 'Bank Reconcilliation :: Bank Interest Earned :: Bank Account Debit',
                     ],[
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $request->cost_centre_id,
                         'chart_of_account_id' => accountDefaultSettings()['bank_interest_account'],
                         'debit' => 0,
                         'credit' => $request->bank_interest_earned,
                         'narration' => 'Bank Reconcilliation :: Bank Interest Earned :: Revenue Credit',
                     ]);
 
-                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bank Reconcilliation :: Bank Interest Earned', $items, $exchange_rate_id);
+                    $entry = saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($request->date.' '.date('H:i:s'))), 1, '', 'Bank Reconcilliation :: Bank Interest Earned', $items, $exchange_rate_id, 0, 0, 0, getCostCentreCompany($request->cost_centre_id));
                     if($entry['success']){
                         EntryItem::where('entry_id', $entry['entry']->id)
                         ->where('chart_of_account_id', $bankAccount->chart_of_account_id)
@@ -241,19 +252,19 @@ class ReconcileBankAccountController extends Controller
 
                 if($request->bank_charges > 0){
                     $items = array([
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $request->cost_centre_id,
                         'chart_of_account_id' => $bankAccount->bank_charges_account,
                         'debit' => $request->bank_charges,
                         'credit' => 0,
                         'narration' => 'Bank Reconcilliation :: Bank Charges Payment :: Bank Charges Debit',
                     ],[
-                        'cost_centre_id' => 2,
+                        'cost_centre_id' => $request->cost_centre_id,
                         'chart_of_account_id' => $bankAccount->chart_of_account_id,
                         'debit' => 0,
                         'credit' => $request->bank_charges,
                         'narration' => 'Bank Reconcilliation :: Bank Charges Payment :: Bank Account Credit',
                     ]);
-                    $entry = saveLedgerEntries(4, date('Y-m-d H:i:s'), 1, '', 'Bank Reconcilliation :: Bank Charges Payment', $items, $exchange_rate_id);
+                    $entry = saveLedgerEntries(4, date('Y-m-d H:i:s', strtotime($request->date.' '.date('H:i:s'))), 1, '', 'Bank Reconcilliation :: Bank Charges Payment', $items, $exchange_rate_id, 0, 0, 0, getCostCentreCompany($request->cost_centre_id));
                     if($entry['success']){
                         EntryItem::where('entry_id', $entry['entry']->id)
                         ->where('chart_of_account_id', $bankAccount->chart_of_account_id)
@@ -278,14 +289,19 @@ class ReconcileBankAccountController extends Controller
                     'book_balance' => $bookBalance,
                     'bank_interest_earned' => $request->bank_interest_earned,
                     'bank_interest_earned_narration' => $request->bank_interest_earned_narration,
-                    'bank_balance' => $request->bank_balance,
+                    'bank_balance' => $bookBalance+$request->bank_interest_earned-$request->bank_charges,
                     'reconciling_amount' => $rec_amount,
                     'bank_charges' => $request->bank_charges,
                     'bank_charges_narration' => $request->bank_charges_narration,
                     'difference' => $diff,
-                    'reconciling_entries' => json_encode($request->entries),
+                    'reconciling_entries' => json_encode($reconciling_entries),
                     'pending_entries' => json_encode($pending_entries),
                 ]);
+
+                // return [
+                //     'reconciling_entries' => $reconciling_entries,
+                //     'pending_entries' => $pending_entries,
+                // ];
 
                 DB::commit();
                 session()->flash('message', "Bank Reconcilliation completed successfully with reference #".$code);

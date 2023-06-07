@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers\Myaccounting;
 
+use App;
 use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Accounts\AccountGroup;
+use App\Models\PmsModels\Accounts\BankAccount;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\CurrencyType;
+use DataTables;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-
-use \App\Models\PmsModels\Accounts\BankAccount;
-use \App\Models\PmsModels\Accounts\AccountGroup;
-use \App\Models\PmsModels\Accounts\ChartOfAccount;
-use \App\Models\PmsModels\Accounts\CurrencyType;
-
-use App, DB, DataTables;
-use Illuminate\Support\Facades\Auth;
 
 class BankAccountsController extends Controller
 {
@@ -27,7 +26,7 @@ class BankAccountsController extends Controller
             ['bank_address', 'bank_address', 'text-center'],
             ['currency', 'currency', 'text-center'],
             ['ledger', 'ledger', 'text-center'],
-            ['charges_account', 'charges_account', 'text-center'],
+            // ['charges_account', 'charges_account', 'text-center'],
             ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
@@ -59,7 +58,7 @@ class BankAccountsController extends Controller
                         );
                     })
                     ->addColumn('ledger', function ($bankAccount) {
-                        return '['.$bankAccount->chartOfAccount->code.'] '.$bankAccount->chartOfAccount->name;
+                        return isset($bankAccount->chartOfAccount->code) ? '['.$bankAccount->chartOfAccount->code.'] '.$bankAccount->chartOfAccount->name : '';
                     })
                     ->filterColumn('ledger', function ($query, $keyword) {
                         return $query->whereHas('chartOfAccount', function ($query) use ($keyword) {
@@ -74,7 +73,7 @@ class BankAccountsController extends Controller
                         );
                     })
                     ->addColumn('charges_account', function ($bankAccount) {
-                        return '['.$bankAccount->bankChargesAccount->code.'] '.$bankAccount->bankChargesAccount->name;
+                        return isset($bankAccount->bankChargesAccount->code) ? '['.$bankAccount->bankChargesAccount->code.'] '.$bankAccount->bankChargesAccount->name : '';
                     })
                     ->filterColumn('charges_account', function ($query, $keyword) {
                         return $query->whereHas('bankChargesAccount', function ($query) use ($keyword) {
@@ -139,7 +138,7 @@ class BankAccountsController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|unique:bank_accounts',
+            'code' => 'required|unique:pms.bank_accounts',
             'type' => 'required',
             'name' => 'required',
             'number' => 'required',
@@ -153,19 +152,20 @@ class BankAccountsController extends Controller
             'currency_id' => ['required'],
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try{
             $bank_account = BankAccount::create($request->all());
             reviewStatus($bank_account);
 
             $ledgerGroup = $this->getLedgerGroup($bank_account);
             saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
-            saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
-            \DB::commit();
+            // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
+
+            DB::commit();
             return $this->redirectBackWithSuccess("Bank Account has been created successfully", 'accounting.bank-accounts.create');
         }catch (\Throwable $th){
-            \DB::rollBack();
+            DB::rollBack();
             return $this->backWithError($th->getMessage());
         }
     }
@@ -229,7 +229,7 @@ class BankAccountsController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'code' => 'required|unique:bank_accounts,code,'.$id,
+            'code' => 'required|unique:pms.bank_accounts,code,'.$id,
             'type' => 'required',
             'name' => 'required',
             'number' => 'required',
@@ -243,7 +243,7 @@ class BankAccountsController extends Controller
             'currency_id' => ['required'],
         ]);
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
         try{
             $bank_account = BankAccount::find($id);
             $bank_account->fill($request->all());
@@ -252,7 +252,7 @@ class BankAccountsController extends Controller
 
             $ledgerGroup = $this->getLedgerGroup($bank_account);
             saveGLForObjects($bank_account, $bank_account->chartOfAccount, $request, 'chart_of_account_id', $ledgerGroup);
-            saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
+            // saveGLForObjects($bank_account, $bank_account->bankChargesAccount, $request, 'bank_charges_account', $ledgerGroup);
 
             \DB::commit();
             return $this->redirectBackWithSuccess("Bank Account has been updated successfully", 'accounting.bank-accounts.index');

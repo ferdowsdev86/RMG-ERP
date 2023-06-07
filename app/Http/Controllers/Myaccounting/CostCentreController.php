@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Models\PmsModels\Accounts\Company;
 use App\Models\PmsModels\Accounts\CostCentre;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\Hr\Unit;
 use App\Models\Hr\Department;
 
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use DataTables;
 
 class CostCentreController extends Controller
-{   
+{
 
     public function headerColumns($value='')
     {
@@ -24,10 +25,11 @@ class CostCentreController extends Controller
             ['code', 'code','text-left'],
             ['name', 'name','text-left'],
             ['company', 'company', 'text-left'],
-            ['unit', 'unit', 'text-center'], 
+            ['unit', 'unit', 'text-center'],
             ['department', 'department', 'text-left'],
-            ['logo', 'logo', 'text-center'], 
-            ['banner', 'banner', 'text-center'], 
+            ['logo', 'logo', 'text-center'],
+            ['banner', 'banner', 'text-center'],
+            ['ledger', 'ledger', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
 
@@ -40,7 +42,7 @@ class CostCentreController extends Controller
         $company_id = request()->has('company_id')?request()->get('company_id'):0;
         $hr_unit_id = request()->has('hr_unit_id')?request()->get('hr_unit_id'):0;
         $hr_department_id = request()->has('hr_department_id')?request()->get('hr_department_id'):0;
-        
+
         $options = [
             'cost-centre-profile'=>auth()->user()->hasPermissionTo('cost-centre-profile'),
             'cost-centre-edit'=>auth()->user()->hasPermissionTo('cost-centre-edit'),
@@ -103,6 +105,23 @@ class CostCentreController extends Controller
                         return    '<img src="'.asset($costCentre->banner).'" style="max-height: 15px">';
                     }
                 })
+
+                ->addColumn('ledger', function ($costCentre) {
+                    return '['.$costCentre->chartOfAccount->code.'] '.$costCentre->chartOfAccount->name;
+                })
+                ->filterColumn('ledger', function ($query, $keyword) {
+                    return $query->whereHas('chartOfAccount', function ($query) use ($keyword) {
+                        $query->where('code', 'LIKE', '%' . $keyword . '%')
+                              ->orWhere('name', 'LIKE', '%' . $keyword . '%');
+                    });
+                })
+                ->orderColumn('ledger', function ($query, $order) {
+                    return pleaseSortMe($query, $order, ChartOfAccount::select('chart_of_accounts.name')
+                        ->whereColumn('chart_of_accounts.id', 'bank_accounts.chart_of_account_id')
+                        ->take(1)
+                    );
+                })
+
                 ->addColumn('actions', function($costCentre) use($options){
                     $actions = '';
 
@@ -169,6 +188,7 @@ class CostCentreController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'chart_of_account_id' => 'required',
             'company_id' => 'required',
             'hr_unit_id' => 'required',
             'hr_department_id' => 'required',
@@ -208,10 +228,10 @@ class CostCentreController extends Controller
              DB::rollback();
             return $this->backWithError('Sorry!!. This Unit & Department have already been added. Try another combination.');
         }
-        
+
     }
 
-   
+
 
     public function show($id)
     {
@@ -226,7 +246,7 @@ class CostCentreController extends Controller
             $company = Company::find(request()->get('company_id'));
             $prefix = $company->code.'-';
             $prefix_length = strlen($prefix);
-            $max = DB::table('cost_centres')->where('company_id', request()->get('company_id'))->count();
+            $max = DB::table('pms.cost_centres')->where('company_id', request()->get('company_id'))->count();
             $new = (int)($max);
             $new++;
             $number_of_zero = 4-strlen($new);
@@ -259,6 +279,7 @@ class CostCentreController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
+            'chart_of_account_id' => 'required',
             'company_id' => 'required',
             'name' => 'required',
             'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
@@ -369,7 +390,7 @@ class CostCentreController extends Controller
         $company = Company::find($id);
         $prefix = $company->code.'-';
         $prefix_length = strlen($prefix);
-        $max = DB::table('cost_centres')->where('company_id', $id)->count();
+        $max = DB::table('pms.cost_centres')->where('company_id', $id)->count();
         $new = (int)($max);
         $new++;
         $number_of_zero = 4-strlen($new);

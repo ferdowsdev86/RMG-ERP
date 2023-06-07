@@ -152,6 +152,8 @@
         </htmlpagefooter>
         
         <div class="container">
+            @if(isset($batches[0]))
+            @foreach($batches as $key => $batch)
             <div class="row">
                 <div style="width: 100%">
                     @if($batch->items->count() > 0)
@@ -171,6 +173,8 @@
                     @endif
                 </div>
             </div>
+            @endforeach
+            @endif
         </div>
     </body>
 </html>                                                                                                                                                                                                                             

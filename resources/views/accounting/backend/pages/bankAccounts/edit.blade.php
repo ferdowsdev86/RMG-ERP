@@ -105,19 +105,19 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <div class="col-md-5">
+                                            <div class="col-md-3">
                                                 <label for="number"><strong>{{ __('Account Number') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <input type="text" name="number" id="number" value="{{ old('number', $bankAccount->number) }}" class="form-control rounded">
                                                 </div>
                                             </div>
-                                            <div class="col-md-7">
+                                            <div class="col-md-4">
                                                 <label for="name"><strong>{{ __('Account Name') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <input type="text" name="name" id="name" value="{{ old('name', $bankAccount->name) }}" class="form-control rounded">
                                                 </div>
                                             </div>
-                                            <div class="col-md-12">
+                                            <div class="col-md-5">
                                                 <label for="bank_name"><strong>{{ __('Bank Name') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                                 <div class="input-group input-group-md mb-3 d-">
                                                     <input list="banks" name="bank_name" id="bank_name" class="form-control" value="{{ old('bank_name', $bankAccount->bank_name)}}">
@@ -149,22 +149,26 @@
                                             'account' => $bankAccount->chartOfAccount
                                         ])
                                     </div>
-                                    <div class="col-md-12">
+                                    <div class="col-md-12 text-right pt-5">
+                                        <a class="btn btn-dark btn-md mt-2" href="{{ url('accounting/bank-accounts') }}"><i class="la la-times"></i>&nbsp;Cancel</a>
+                                        <button type="submit" class="btn btn-success btn-md mt-2"><i class="la la-save"></i>&nbsp;Update Bank Accounts</button>
+                                    </div>
+                                    {{-- <div class="col-md-12">
                                         @include('ledger', [
                                             'text' => "Bank Charges Ledger",
                                             'field' => 'bank_charges_account',
                                             'account' => $bankAccount->bankChargesAccount
                                         ])
-                                    </div>
+                                    </div> --}}
                                 </div>
                             </div>
                         </div>
-                        <div class="row mt-2">
+                        {{-- <div class="row mt-2">
                             <div class="col-md-12 text-right">
                                 <a class="btn btn-dark btn-md" href="{{ url('accounting/bank-accounts') }}"><i class="la la-times"></i>&nbsp;Cancel</a>
                                 <button type="submit" class="btn btn-success btn-md"><i class="la la-save"></i>&nbsp;Update Bank Accounts</button>
                             </div>
-                        </div>
+                        </div> --}}
                     </form>
                 </div>
             </div>

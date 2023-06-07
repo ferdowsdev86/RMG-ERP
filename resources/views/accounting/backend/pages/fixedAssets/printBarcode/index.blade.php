@@ -49,15 +49,15 @@
                             </div>
                         </div>
                         <div class="col-md-6 col-sm-12">
-                            <label for="fixed_asset_batch_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <label for="final_asset_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                             <div class="input-group input-group-md mb-3 d-">
-                                <select name="fixed_asset_batch_id" id="fixed_asset_batch_id" class="form-control rounded">
+                                <select name="final_asset_id" id="final_asset_id" class="form-control rounded">
                                     
                                 </select>
                             </div>
                         </div>
                         <div class="col-md-2 col-sm-12 pt-4">
-                            <button type="button" class="btn btn-success btn-md mr-2 mt-2 btn-block" onclick="window.open('{{ url('accounting/print-fixed-asset-barcodes') }}/'+$('#fixed_asset_batch_id').val(), '_blank')"><i class="la la-print"></i>&nbsp;Print Asset Barcodes</button>
+                            <button type="button" class="btn btn-success btn-md mr-2 mt-2 btn-block" onclick="window.open('{{ url('accounting/print-fixed-asset-barcodes') }}/'+$('#final_asset_id').val()+'?product_id='+$('#product_id').val(), '_blank')"><i class="la la-print"></i>&nbsp;Print Asset Barcodes</button>
                         </div>
                     </div>
                 </div>
@@ -78,7 +78,7 @@
             data: {},
         })
         .done(function(response) {
-            $('#fixed_asset_batch_id').html(response);
+            $('#final_asset_id').html(response);
         });
     }
 </script>

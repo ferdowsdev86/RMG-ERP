@@ -15,6 +15,8 @@ use App\User;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Product;
 
+use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
+
 use App,DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,9 +28,14 @@ class AssetHistoryReportController extends Controller
         try {
             $data = [
                 'title' => $title,
-                'purchaseOrders' => PurchaseOrder::whereHas('purchaseOrderRequisitions.requisition.relRequisitionDelivery.relDeliveryItems.product.category', function($query){
-                    return $query->where('is_fixed_asset', 1)->orWhere('is_cwip', 1);
+                'purchaseOrders' => PurchaseOrder::where('is_closed', 0)
+                ->where(function($query){
+                    return $query->whereHas('relPurchaseOrderItems.relProduct.category', function($query){
+                        return $query->where('is_cwip', 1);
+                    })
+                    ->orWhereHas('purchaseOrderRequisitions.requisition.projectTask');
                 })
+                ->has('relGoodsReceivedItemStockIn.batches')
                 ->get(),
             ];
             return view('accounting.backend.pages.fixedAssets.assetHistoryReports.index', $data);
@@ -39,42 +46,47 @@ class AssetHistoryReportController extends Controller
 
     public function create()
     {
-        if(request()->get('action') == 'deliveries'){
+        if(request()->get('action') == 'stocks'){
             $data = [
-                'deliveries' => RequisitionDelivery::whereHas('relRequisition.purchaseOrders', function($query){
-                    return $query->where('purchase_order_id', request()->get('purchase_order_id'));
+                'stocks' => GoodsReceivedItemStockIn::where('purchase_order_id', request()->get('purchase_order_id'))
+                ->where(function($query){
+                    return $query->whereHas('relGoodsReceivedItems.relProduct.category', function($query){
+                        return $query->where('is_cwip', 1);
+                    });
                 })
+                ->has('batches')
                 ->get(),
             ];
-            return view('accounting.backend.pages.fixedAssets.assetHistoryReports.deliveries', $data);
+            return view('accounting.backend.pages.fixedAssets.assetHistoryReports.stocks', $data);
         }elseif(request()->get('action') == 'items'){
 
             $items = FixedAssetBatchItem::with([
                 'batch.items',
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.productUnit',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.category.category',
+
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                'batch.goodsReceivedItemsStockIn.assetCostingEntries',
+
                 'depreciations',
                 'currentUser.user',
-
-
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
             ])
-            ->when(request()->get('fixed_asset_batch_id') > 0, function($query){
-                return $query->where('fixed_asset_batch_id', request()->get('fixed_asset_batch_id'));
+            ->whereHas('batch', function($query){
+                return $query->where('goods_received_items_stock_in_id', request()->get('goods_received_items_stock_in_id'));
             })
-            ->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders', function($query){
+            ->whereHas('batch.goodsReceivedItemsStockIn', function($query){
                 return $query->where('purchase_order_id', request()->get('purchase_order_id'));
             })->get();
 
             $itemArray = $items->pluck('id')->toArray();
-            $productArray = array_values(array_unique($items->pluck('batch.requisitionDeliveryItem.product_id')->toArray()));
+            $productArray = array_values(array_unique($items->pluck('batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.product_id')->toArray()));
             $products = Product::whereIn('id', $productArray)
             ->whereHas('category', function($query){
                 return $query->where('is_fixed_asset', 1)->orWhere('is_cwip', 1);
             })
-            ->where('parent_id', 0)
+            // ->where('parent_id', 0)
             ->get();
 
             $data = [

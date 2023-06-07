@@ -21,7 +21,7 @@ class FixedAssetDistributionsController extends Controller
     public function index()
     {
         $title = 'Fixed Asset Distributions';
-        $categories = Category::has('products.requisitionDeliveryItem.batches.items')
+        $categories = Category::has('products.fixedAssetBatchItems')
         ->get();
         try {
             $data = [
@@ -31,7 +31,7 @@ class FixedAssetDistributionsController extends Controller
                     'attributes.attributeOption.attribute'
                 ])
                 ->whereIn('category_id', $categories->pluck('id')->toArray())
-                ->has('requisitionDeliveryItem.batches.items')
+                ->has('fixedAssetBatchItems')
                 ->get(),
             ];
             return view('accounting.backend.pages.fixedAssets.fixedAssetDistributions.index', $data);
@@ -45,13 +45,13 @@ class FixedAssetDistributionsController extends Controller
         if(request()->get('action') == 'batches'){
             $data = [
                 'batches' => FixedAssetBatch::with([
-                    'requisitionDeliveryItem.relRequisitionDelivery.relRequisition'
+                    'goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote.relPurchaseOrder.purchaseOrderRequisitions'
                 ])
                 ->whereHas('items', function($query){
                     return $query->where('is_disposed', 0);
                 })
-                ->whereHas('requisitionDeliveryItem', function($query){
-                    return $query->where('product_id', request()->get('product_id'));
+                ->whereHas('items', function($query){
+                    return $query->where('final_asset_id', request()->get('product_id'));
                 })
                 ->get(),
             ];
@@ -59,14 +59,20 @@ class FixedAssetDistributionsController extends Controller
         }elseif(request()->get('action') == 'items'){
 
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
-                'users', 'currentUser'
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
+                'users', 'currentUser',
+                'finalAsset.attributes.attributeOption.attribute'
             ])
-            ->where('fixed_asset_batch_id', request()->get('fixed_asset_batch_id'))
+            ->when(request()->get('product_id') > 0, function($query){
+                return $query->where('final_asset_id', request()->get('product_id'));
+            })
+            ->when(request()->get('fixed_asset_batch_id') > 0, function($query){
+                return $query->where('fixed_asset_batch_id', request()->get('fixed_asset_batch_id'));
+            })
             ->when(!empty(request()->get('asset_code')), function($query){
                 return $query->where('asset_code', request()->get('asset_code'));
             })
+            ->groupBy('asset_code')
             ->where('is_disposed', 0)
             ->get();
 
@@ -74,7 +80,8 @@ class FixedAssetDistributionsController extends Controller
                 'users' => User::all(),
                 'items' => $items,
                 'fixedAssetLocations' => FixedAssetLocation::all(),
-                'fixed_asset_batch_id' => request()->get('fixed_asset_batch_id')
+                'product_id' => request()->get('product_id'),
+                'asset_code' => request()->get('asset_code')
             ];
             return view('accounting.backend.pages.fixedAssets.fixedAssetDistributions.items', $data);
         }
@@ -84,12 +91,24 @@ class FixedAssetDistributionsController extends Controller
     {
         DB::beginTransaction();
         try{
-            $items = FixedAssetBatchItem::where('fixed_asset_batch_id', $request->fixed_asset_batch_id)
+            $items = FixedAssetBatchItem::with([
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
+                'users', 'currentUser',
+                'finalAsset.attributes.attributeOption.attribute'
+            ])
+            ->when($request->product_id > 0, function($query) use($request){
+                return $query->where('final_asset_id', $request->product_id);
+            })
+            ->when(!empty($request->asset_code), function($query) use($request){
+                return $query->where('asset_code', $request->asset_code);
+            })
             ->where('is_disposed', 0)
             ->get();
+
+
             if(isset($items[0])){
                 foreach($items as $key => $item){
-                    if($request->fixed_asset_location_id[$item->id] > 0){
+                    if($request->fixed_asset_location_id[$item->asset_code] > 0){
                         $currentUser = FixedAssetBatchItemUser::where([
                             'fixed_asset_batch_item_id' => $item->id,
                             'is_taken' => 0
@@ -97,32 +116,32 @@ class FixedAssetDistributionsController extends Controller
 
                         $new = true;
                         if(isset($currentUser->id)){
-                            if($currentUser->fixed_asset_location_id == $request->fixed_asset_location_id[$item->id] && $currentUser->user_id == $request->user_id[$item->id]){
+                            if($currentUser->fixed_asset_location_id == $request->fixed_asset_location_id[$item->asset_code] && $currentUser->user_id == $request->user_id[$item->asset_code]){
                                 $new = false;
-                                $currentUser->giving_remarks = $request->remarks[$item->id];
+                                $currentUser->giving_remarks = $request->remarks[$item->asset_code];
                                 $currentUser->save();
                             }
                         }
 
                         if($new){
                             if(isset($currentUser->id)){
-                                $currentUser->to = date('Y-m-d', strtotime(date('Y-m-d', strtotime($request->from[$item->id])).' -1 days'));
+                                $currentUser->to = date('Y-m-d', strtotime(date('Y-m-d', strtotime($request->from[$item->asset_code])).' -1 days'));
                                 $currentUser->is_taken = 1;
-                                $currentUser->taken_remarks = $request->remarks[$item->id];
+                                $currentUser->taken_remarks = $request->remarks[$item->asset_code];
                                 $currentUser->save();
                             }
 
                             FixedAssetBatchItemUser::create([
                                 'fixed_asset_batch_item_id' => $item->id,
-                                'fixed_asset_location_id' => $request->fixed_asset_location_id[$item->id],
-                                'user_id' => $request->user_id[$item->id],
-                                'from' => $request->from[$item->id],
-                                'giving_remarks' => $request->remarks[$item->id],
+                                'fixed_asset_location_id' => $request->fixed_asset_location_id[$item->asset_code],
+                                'user_id' => $request->user_id[$item->asset_code],
+                                'from' => $request->from[$item->asset_code],
+                                'giving_remarks' => $request->remarks[$item->asset_code],
                             ]);
 
-                            if($request->user_id[$item->id] > 0){
+                            if($request->user_id[$item->asset_code] > 0){
                                 $messages = '<span class="notification-links" data-title="Fixed Asset Distribution">A New Fixed Asset with Asset code #'.$item->asset_code.' has been given to you.</span>';
-                                CreateOrUpdateNotification('', $request->user_id[$item->id], $messages, 'unread', '', '');
+                                CreateOrUpdateNotification('', $request->user_id[$item->asset_code], $messages, 'unread', '', '');
                             }
                         }
                     }

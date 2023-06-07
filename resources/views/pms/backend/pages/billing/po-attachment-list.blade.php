@@ -135,7 +135,7 @@
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <!-- Modal body -->
-                <form action="{{route('pms.billing-audit.po.invoice.approved')}}" method="POST">
+                <form action="{{route('pms.billing-audit.po.invoice.approved')}}" method="POST" id="po-invoice-form">
                     @csrf
                     <div class="modal-body">
 
@@ -150,7 +150,7 @@
                     </div>
                     <!-- Modal footer -->
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-primary" id="po-invoice-button"><i class="la la-check"></i>&nbsp;Submit</button>
                     </div>
                 </form>
             </div>
@@ -161,6 +161,34 @@
     @section('page-script')
     @include('yajra.js')
     <script>
+        $(document).ready(function() {
+            var form = $('#po-invoice-form');
+            var button = $('#po-invoice-button');
+            var content = button.html();
+
+            form.submit(function(event) {
+                event.preventDefault();
+
+                button.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: form.attr('method'),
+                    dataType: 'json',
+                    data: form.serializeArray(),
+                })
+                .done(function(response) {
+                    button.html(content).prop('disabled', false);
+                    if(response.success){
+                        reloadDatatable();
+                        toastr.success(response.message);
+                        $('#PurchaseOrderAttachmentModal').modal('hide');
+                    }else{
+                        toastr.error(response.message);
+                    }
+                });
+            });
+        });
+
         function changeStatus(element){
             let billType = element.attr('bill-type');
             let poId = element.attr('po-id');

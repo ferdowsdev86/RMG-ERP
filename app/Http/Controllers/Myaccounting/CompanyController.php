@@ -106,8 +106,8 @@ class CompanyController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|unique:companies',
-            'name' => 'required|unique:companies',
+            'code' => 'required|unique:pms.companies',
+            'name' => 'required|unique:pms.companies',
             'owner_name' => 'required',
             'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
             'email' => 'required',
@@ -161,8 +161,8 @@ class CompanyController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'code' => 'required|unique:companies,code,'.$id,
-            'name' => 'required|unique:companies,name,'.$id,
+            'code' => 'required|unique:pms.companies,code,'.$id,
+            'name' => 'required|unique:pms.companies,name,'.$id,
             'owner_name' => 'required',
             'phone' => ['required', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
             'email' => 'required',

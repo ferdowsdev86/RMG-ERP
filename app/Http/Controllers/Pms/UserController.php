@@ -51,7 +51,7 @@ class UserController extends Controller
 
         return $array;
     }
-    
+
     /**
      * Display a listing of the resource.
      *
@@ -154,7 +154,7 @@ class UserController extends Controller
                         $actions = '<a href="javascript:void(0)" onclick="return showUserDetails('.$user->id.')" class="btn btn-info btn-xs mb-2"><i class="la la-eye" title="Click to view details"></i></a>
                                     <a href="'.route('pms.admin.users.edit', $user->id).'" class="btn btn-warning btn-xs mb-2"><i class="la la-pencil-square" title="Click to Edit"></i></a>
                                     <a class="btn btn-xs btn-danger mb-2" onclick="deleteFromCRUD($(this))" data-src="'.route('pms.admin.users.destroy', $user->id).'"><i class="la la-trash"></i></a>';
-                        
+
                         return $actions;
                     })
                     ->rawColumns(['actions'])
@@ -249,7 +249,7 @@ class UserController extends Controller
                     })
                     ->addColumn('actions', function($user){
                         $actions = '<a class="btn btn-xs btn-success" href="'.url('pms/admin/restore-user/'.$user->id).'"><i class="la la-check"></i>&nbsp;Restore</a>';
-                        
+
                         return $actions;
                     })
                     ->rawColumns(['actions'])
@@ -414,24 +414,46 @@ class UserController extends Controller
                 }
             }
 
+            //$headIds=[];
+
             if(isset($request->user_unit_id[0])){
                 foreach($request->user_unit_id as $key => $hr_unit_id){
                     if(isset($request->user_section_id[0])){
                         foreach($request->user_section_id as $key => $hr_section_id){
-                            UserPriority::create([
-                                'user_id' => $user->id,
-                                'hr_unit_id' => $hr_unit_id,
-                                'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
-                                'hr_section_id' => $hr_section_id,
-                            ]);
+
+                            $hr_department_id = Section::find($hr_section_id)->hr_section_department_id;
+                            //$department_head_id = getDepartmentHeadInfo($hr_unit_id,$hr_department_id);
+
+                            // if($department_head_id>0){
+                            //     array_push($headIds,$department_head_id);
+                            // }else{
+                                UserPriority::create([
+                                    'user_id' => $user->id,
+                                    'hr_unit_id' => $hr_unit_id,
+                                    'hr_department_id' => $hr_department_id,
+                                    'hr_section_id' => $hr_section_id,
+                                ]);
+                            // }
                         }
                     }
                 }
             }
 
+            // if (!empty($headIds)) {
+
+            //     $userData = User::whereIn('id', $headIds)->with('employee')->get();
+            //     $name ='';
+            //     foreach($userData as $data){
+            //         $name .= $data->employee->unit->hr_unit_name.'('. $data->employee->department->hr_department_name.'), ';
+            //     }
+
+            //     $message = "This departments (".$name.") already have a department-head";
+            //     return $this->backWithError($message);
+            // }
+
             DB::commit();
-            
-             return $this->redirectBackWithSuccess('User created successfully','pms.admin.users.index');
+
+            return $this->redirectBackWithSuccess('User created successfully','pms.admin.users.index');
         }catch (\Exception $e){
             DB::rollback();
             return $this->backWithError($e->getMessage());
@@ -578,21 +600,44 @@ class UserController extends Controller
             //     }
             // }
 
+            //$headIds=array();
+
             UserPriority::where('user_id', $user->id)->delete();
             if(isset($request->user_unit_id[0])){
                 foreach($request->user_unit_id as $key => $hr_unit_id){
                     if(isset($request->user_section_id[0])){
                         foreach($request->user_section_id as $key => $hr_section_id){
-                            UserPriority::create([
-                                'user_id' => $user->id,
-                                'hr_unit_id' => $hr_unit_id,
-                                'hr_department_id' => Section::find($hr_section_id)->hr_section_department_id,
-                                'hr_section_id' => $hr_section_id,
-                            ]);
+
+                            $hr_department_id = Section::find($hr_section_id)->hr_section_department_id;
+                            // $department_head_id = getDepartmentHeadInfo($hr_unit_id,$hr_department_id);
+
+                            // if($department_head_id>0){
+                            //     array_push($headIds,$department_head_id);
+                            // }else{
+                                UserPriority::create([
+                                    'user_id' => $user->id,
+                                    'hr_unit_id' => $hr_unit_id,
+                                    'hr_department_id' => $hr_department_id,
+                                    'hr_section_id' => $hr_section_id,
+                                ]);
+                            // }
                         }
                     }
                 }
             }
+
+
+            // if (!empty($headIds)) {
+
+            //     $userData = User::whereIn('id', $headIds)->with('employee')->get();
+            //     $name ='';
+            //     foreach($userData as $data){
+            //         $name .= $data->employee->unit->hr_unit_name.'('. $data->employee->department->hr_department_name.'), ';
+            //     }
+
+            //     $message = "This departments (".$name.") already have a department-head";
+            //     return $this->backWithError($message);
+            // }
 
             DB::commit();
             return $this->redirectBackWithSuccess('User Data Update successfully','pms.admin.users.index');
@@ -737,7 +782,7 @@ class UserController extends Controller
                     'exists_ser' => $user,
                     'status' => 400,
                 ], 400);
-            } 
+            }
         }catch (\Throwable $th) {
             return response()->json($th->getMessage(), 406);
         }

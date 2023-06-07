@@ -26,9 +26,9 @@ use Illuminate\Support\Facades\Request;
               <li class="top-nav-btn">
 
                 @if(request()->has('fixed-assets'))
-                    <a href="{{ url('pms/fixed-assets/product/create') }}?fixed-assets" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add Fixed Assets"> <i class="las la-plus"></i>Add</i></a>
+                    <a href="{{ url('pms/fixed-assets/product/create') }}?fixed-assets" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add Fixed Assets"> <i class="las la-plus"></i>Add</a>
                 @elseif(request()->has('cwip'))
-                    <a href="{{ url('pms/cwip/product/create') }}?cwip" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add Fixed Assets"> <i class="las la-plus"></i>Add</i></a>
+                    <a href="{{ url('pms/cwip/product/create') }}?cwip" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add Fixed Assets"> <i class="las la-plus"></i>Add</a>
                 @else
                      <a href="{{ url('pms/product-management/product/create') }}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Add Product"> <i class="las la-plus">&nbsp;Add</i></a>
                 @endif

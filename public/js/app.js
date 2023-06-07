@@ -31065,6 +31065,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     update: function update(data) {
+      this.editModal = false;
       this.getListData();
     },
     viewBTB: function viewBTB(data) {

@@ -22,7 +22,7 @@ class AdvanceCategoryController extends Controller
             ['code', 'code','text-left'],
             ['name', 'name','text-left'],
             ['group', 'group', 'text-left'],
-            ['ledger', 'ledger', 'text-left'], 
+            ['ledger', 'ledger', 'text-left'],
             ['description', 'description', 'text-left'],
             ['actions', 'actions', 'text-center']
         );
@@ -65,7 +65,7 @@ class AdvanceCategoryController extends Controller
                         $query->where('name', 'LIKE', '%'.$keyword.'%')->orwhere('code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                
+
                 ->addColumn('actions', function($advanceCategory) use($options){
                     $actions = '';
 
@@ -104,7 +104,7 @@ class AdvanceCategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|unique:advance_categories',
+            'code' => 'required|unique:pms.advance_categories',
             'name' => 'required',
             'chart_of_account_id' => 'required',
         ]);
@@ -119,7 +119,7 @@ class AdvanceCategoryController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -135,7 +135,7 @@ class AdvanceCategoryController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'code' => 'required|unique:advance_categories,code,'.$id,
+            'code' => 'required|unique:pms.advance_categories,code,'.$id,
             'name' => 'required',
             'chart_of_account_id' => 'required',
         ]);

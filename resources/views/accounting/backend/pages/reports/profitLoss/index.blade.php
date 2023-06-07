@@ -24,76 +24,73 @@
         </div>
 
         <div class="page-content">
-            <div class="panel panel-info mt-2 p-2">
-               <div id="accordion">
-                  <div class="card">
-                    <div class="card-header bg-primary p-0" id="headingOne">
-                      <h5 class="mb-0">
-                        <button class="btn btn-link" data-toggle="collapse" data-target="#filter" aria-expanded="true" aria-controls="filter">
-                          <h5 class="text-white"><strong><i class="las la-chevron-circle-right"></i>&nbsp;Filters</strong></h5>
-                        </button>
-                      </h5>
-                    </div>
-
-                    <div id="filter" class="collapse {{ !request()->has('from') ? 'show' : '' }}" aria-labelledby="headingOne" data-parent="#accordion">
-                      <div class="card-body">
+            <div class="row">
+                <div class="col-md-8 offset-md-2">
+                    <div class="panel panel-info mt-2 p-2">
                         <form action="{{ url('accounting/profit-loss') }}" method="get" accept-charset="utf-8" id="report-form">
-                        <input type="hidden" name="report_type" id="report_type" value="report">
+                            <input type="hidden" name="report_type" id="report_type" value="report">
                             <div class="row">
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label for="currency_id"><strong>Currency</strong></label>
-                                        <select name="currency_id" id="currency_id" class="form-control">
-                                            @if(isset($currencyTypes[0]))
-                                            @foreach($currencyTypes as $key => $currencyType)
-                                            <optgroup label="{{ $currencyType->name }}">
-                                                @if($currencyType->currencies->count() > 0)
-                                                @foreach($currencyType->currencies as $key => $currency)
-                                                    <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label for="company_id"><strong>Company</strong></label>
+                                            <select name="company_id" id="company_id" class="form-control">
+                                                @if(isset($companies[0]))
+                                                @foreach($companies as $key => $company)
+                                                    <option value="{{ $company->id }}">[{{ $company->code }}] {{ $company->name }}</option>
                                                 @endforeach
                                                 @endif
-                                            </optgroup>
-                                            @endforeach
-                                            @endif
-                                        </select>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="fiscal_year_id"><strong>Fiscal Year</strong></label>
+                                            <select name="fiscal_year_id" id="fiscal_year_id" class="form-control">
+                                                @if(isset($fiscalYears[0]))
+                                                @foreach($fiscalYears as $key => $fiscalYear)
+                                                    <option value="{{ $fiscalYear->id }}">{{ $fiscalYear->title }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($fiscalYear->start)).' to '.date('d-M-y', strtotime($fiscalYear->end)) }})</option>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="currency_id"><strong>Reporting Currency</strong></label>
+                                            <select name="currency_id" id="currency_id" class="form-control">
+                                                @if(isset($currencyTypes[0]))
+                                                @foreach($currencyTypes as $key => $currencyType)
+                                                <optgroup label="{{ $currencyType->name }}">
+                                                    @if($currencyType->currencies->count() > 0)
+                                                    @foreach($currencyType->currencies as $key => $currency)
+                                                        <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
+                                                    @endforeach
+                                                    @endif
+                                                </optgroup>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label for="from"><strong>Start Date</strong></label>
-                                        <input type="date" name="from" id="from" value="{{ date('Y-01-01') }}" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="form-group">
-                                        <label for="to"><strong>End Date</strong></label>
-                                        <input type="date" name="to" id="to" value="{{ date('Y-12-31') }}" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-md-6 pt-4">
+                                <div class="col-md-12">
                                     @can('profit-loss-excel')
                                         @include('accounting.backend.pages.reports.buttons', [
-                                            'url' => url('accounting/profit-loss?from='.request()->get('from').'&to='.request()->get('to')),
-                                            'title' => $title
+                                            'title' => "Profit Loss from ".date('M jS, y', strtotime($fiscalYear->start))." to ".date('M jS, y', strtotime($fiscalYear->end)),
+                                            'url' => url('accounting/profit-loss'),
                                         ])
                                     @endcan
                                 </div>
                             </div>
                         </form>
-                      </div>
                     </div>
-                  </div>
-                </div>
-            </div>
 
-            <div class="panel panel-info mt-2 p-2">
-                <div class="row">
-                    <div class="col-md-12 report-view export-table" style="display: none">
+                    <div class="panel panel-info mt-2 p-2">
+                        <div class="row">
+                            <div class="col-md-12 report-view export-table" style="display: none">
 
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 </div>
 @endsection

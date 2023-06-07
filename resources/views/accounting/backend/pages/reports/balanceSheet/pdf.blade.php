@@ -167,34 +167,32 @@
     <div class="container">
       <table class="table table-bordered">
         <tr>
-          <td style="width:  100% !important;border: none !important;vertical-align: top !important">
-            <table>
-              <tr>
-                <td style="width: 70%;padding: 10px 10px 10px 10px !important">
-                  <h5 style="font-size: 16px;"><strong>{{ $assetGroups->pluck('name')->implode(', ') }}</strong></h5>
-                </td>
-                <td style="width: 30%;padding: 10px 10px 10px 10px !important" class="text-right">
-                  <h5 style="font-size: 16px;"><strong>Amount ({{ $currency->code }})</strong></h5>
-                </td>
-              </tr>
-              {!! $assets !!}
-            </table>
+          <td style="width: 20%;padding: 10px 10px 10px 10px !important">
+            <h5 style="font-size: 16px;"><strong>Codes</strong></h5>
           </td>
-          <td style="width:  100% !important;border: none !important;vertical-align: top !important">
-            <table>
-              <tr>
-                <tr>
-                  <td style="width: 70%;padding: 10px 10px 10px 10px !important">
-                    <h5 style="font-size: 16px;"><strong>{{ $liabilityGroups->pluck('name')->implode(', ') }}</strong></h5>
-                  </td>
-                  <td style="width: 30%;padding: 10px 10px 10px 10px !important" class="text-right">
-                    <h5 style="font-size: 16px;"><strong>Amount ({{ $currency->code }})</strong></h5>
-                  </td>
-                </tr>
-                {!! $liabilities !!}
-              </tr>
-            </table>
+          <td style="width: 50%;padding: 10px 10px 10px 10px !important">
+            <h5 style="font-size: 16px;"><strong>{{ $assetGroups->pluck('name')->implode(', ') }}</strong></h5>
           </td>
+          <td style="width: 30%;padding: 10px 10px 10px 10px !important" class="text-right">
+            <h5 style="font-size: 16px;"><strong>Amount ({{ $currency->code }})</strong></h5>
+          </td>
+        </tr>
+        {!! $assets !!}
+      </table>
+      <table class="table table-bordered">
+        <tr>
+          <tr>
+            <td style="width: 20%;padding: 10px 10px 10px 10px !important">
+              <h5 style="font-size: 16px;"><strong>Codes</strong></h5>
+            </td>
+            <td style="width: 50%;padding: 10px 10px 10px 10px !important">
+              <h5 style="font-size: 16px;"><strong>{{ $liabilityGroups->pluck('name')->implode(', ') }}</strong></h5>
+            </td>
+            <td style="width: 30%;padding: 10px 10px 10px 10px !important" class="text-right">
+              <h5 style="font-size: 16px;"><strong>Amount ({{ $currency->code }})</strong></h5>
+            </td>
+          </tr>
+          {!! $liabilities !!}
         </tr>
       </table>
     </div>

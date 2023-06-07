@@ -90,6 +90,24 @@
     </div>
 
     <div class="col-md-12 mb-3">
+        <label for="final_asset_id"><strong>Final Asset</strong> <strong class="text-danger">*</strong></label>
+        <div class="input-group input-group-md mb-3 d-">
+            <select name="final_asset_id" id="final_asset_id" class="form-control category">
+                <option value="{{ null }}">Choose Final Asset</option>
+                @if(isset($categories[0]))
+                @foreach($categories as $category)
+                <optgroup label="{{ $category->name.' ('.$category->code.') ('.($category->is_fixed_asset == 1 ? 'Fixed Assets' : 'CWIP').')' }}">
+                    @foreach($finalAssets->where('category_id', $category->id) as $key => $finalAsset)
+                        <option value="{{ $finalAsset->id }}" {{ $project ? ($project->final_asset_id == $finalAsset->id ? 'selected' : '') : '' }}>{{ $finalAsset->name }} {{ getProductAttributesFaster($finalAsset) }}</option>
+                    @endforeach
+                 </optgroup>
+                @endforeach
+                @endif
+            </select>
+        </div>
+    </div>
+
+    <div class="col-md-12 mb-3">
         <label for="project_objective"><strong>Project Objective</strong> <strong class="text-danger">*</strong></label>
         <textarea name="project_objective" id="project_objective" data-input="recommended" valid-title="Project Objective" class="form-control" style="resize: none" rows="3">{{ $project ? $project->project_objective : '' }}</textarea>
     </div>

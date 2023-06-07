@@ -14,8 +14,26 @@ class GoodsReceivedNote extends Model
 
     protected $guarded = [];
     const REFNO=100;
-    protected $fillable = ['purchase_order_id','reference_no','grn_reference_no','total_price','discount','vat','gross_price','received_status','is_sent_to_accounts','is_supplier_rating','challan','challan_file','received_date','delivery_by','receive_by','note','created_by','updated_by'];
-
+    protected $fillable = [
+        'purchase_order_id',
+        'reference_no',
+        'grn_reference_no',
+        'total_price',
+        'discount',
+        'vat',
+        'gross_price',
+        'received_status',
+        'is_sent_to_accounts',
+        'is_supplier_rating',
+        'challan',
+        'challan_file',
+        'received_date',
+        'delivery_by',
+        'receive_by',
+        'note',
+        'created_by',
+        'updated_by'
+    ];
     protected $dates = [
         'created_at', 'updated_at'
     ];

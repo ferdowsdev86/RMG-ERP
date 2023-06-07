@@ -7,6 +7,7 @@
         font-weight: 600;
     }
 </style>
+@include('yajra.css')
 @endsection
 @section('main-content')
 <div class="main-content">
@@ -56,52 +57,9 @@
                         </div>
                     </div>
                 </form>
-
-                <div class="row">
-                    <div class="col-md-12">
-                        <table class="table table-bordered">
-                            <thead>
-                                <tr>
-                                   <th style="width: 5%">Reference</th>
-                                   <th style="width: 8%">Date</th>
-                                   <th style="width: 5%">Currency</th>
-                                   <th style="width: 9%">Last Reconciled Balance</th>
-                                   <th style="width: 9%">Bank Interest Earned</th>
-                                   <th style="width: 9%">Reconciling Amount</th>
-                                   <th style="width: 9%">Bank Charges</th>
-                                   <th style="width: 9%">Difference</th>
-                                   <th style="width: 9%">Closing Balance</th>
-                                   <th style="width: 9%">By</th>
-                                   <th style="width: 9%">At</th>
-                                </tr>
-                           </thead>
-                           <tbody>
-                            @if(isset($statements[0]))
-                            @foreach($statements as $key => $statement)
-                            <tr>
-                                <td>
-                                    <a href="{{ url('accounting/bank-reconciliation-statements/'.$statement->id) }}" target="_blank">{{ $statement->code }}</a>
-                                </td>
-                                <td>{{ $statement->date }}</td>
-                                <td class="text-center">{{ $statement->bankAccount->currency->code }}</td>
-                                <td class="text-right">{{ $statement->book_balance }}</td>
-                                <td class="text-right">{{ $statement->bank_interest_earned }}</td>
-                                <td class="text-right">{{ $statement->reconciling_amount }}</td>
-                                <td class="text-right">{{ $statement->bank_charges }}</td>
-                                <td class="text-right">{{ $statement->difference }}</td>
-                                <td class="text-right">{{ $statement->bank_balance }}</td>
-
-                                <td class="text-center">
-                                    {{ isset($statement->creator->id) ? $statement->creator->name.' ('.$statement->creator->phone.')' : '' }}
-                                </td>
-                                <td>{{ date('Y-m-d g:i a', strtotime($statement->created_at)) }}</td>
-                            </tr>
-                            @endforeach
-                            @endif
-                           </tbody>
-                        </table>
-                    </div>
-                </div>
+            </div>
+            <div class="panel panel-info mt-2 p-3">
+                @include('yajra.datatable')
             </div>
         </div>
     </div>
@@ -109,7 +67,5 @@
 @endsection
 
 @section('page-script')
-<script type="text/javascript">
-    
-</script>
+@include('yajra.js')
 @endsection

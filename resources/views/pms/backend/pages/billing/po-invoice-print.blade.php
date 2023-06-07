@@ -187,7 +187,7 @@ $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['suppl
 													</tr>
 												</tbody>
 											</table>
-											In word: <strong>{{ inWordBn($purchaseOrder->gross_price) }} only</strong>
+											In word: <strong>{{ inWordBn($purchaseOrder->gross_price, $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds) }} only</strong>
 										</div>
 										
 										<div class="form-group">

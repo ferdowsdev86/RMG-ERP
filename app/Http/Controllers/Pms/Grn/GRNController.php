@@ -58,6 +58,9 @@ class GRNController extends Controller
                     'relPurchaseOrder.relPurchaseOrderItems',
                     'relGoodsReceivedItems'
                 ])
+                ->whereHas('relPurchaseOrder.purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+                    return $query->where('is_service', 0);
+                })
                 ->when(!auth()->user()->hasRole('Gate Permission'), function($query){
                     return $query->when(auth()->user()->hasRole('Department-Head') && !auth()->user()->hasRole('Store-Manager'), function($query){
                         return $query->whereHas('relPurchaseOrder.purchaseOrderRequisitions', function($query){
@@ -317,7 +320,11 @@ class GRNController extends Controller
         ]);
 
         if($request->type == "in"){
-            $order = PurchaseOrder::where('reference_no', $request->po_reference)->first();
+            $order = PurchaseOrder::whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+                return $query->where('is_service', 0);
+            })
+            ->where('reference_no', $request->po_reference)
+            ->first();
             if(isset($order->id)){
                 return redirect('pms/grn/grn-list/create/'.$order->id);
             }
@@ -350,6 +357,9 @@ class GRNController extends Controller
                 'relPurchaseOrderItems.relProduct.attributes.attributeOption.attribute',
                 'relQuotation.relSuppliers'
             ])
+            ->whereHas('purchaseOrderRequisitions.requisition.requisitionItems.product', function($query){
+                return $query->where('is_service', 0);
+            })
             ->where([
                 'id' => $id,
                 'is_send' => 'yes'

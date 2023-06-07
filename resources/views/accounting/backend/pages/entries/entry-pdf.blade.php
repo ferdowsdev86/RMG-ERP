@@ -17,7 +17,9 @@
                 <tbody>
                     <tr>
                         <td style="border-top: none !important">Code:</td>
-                        <td style="border-top: none !important">Receipt Number:</td>
+                        @if($entry->number != $entry->code)
+                        <td style="border-top: none !important">Reference:</td>
+                        @endif
                         <td style="border-top: none !important">Date:</td>
                         /* <td style="border-top: none !important">Tag:</td> */
                         <td style="border-top: none !important">Fiscal Year:</td>
@@ -26,9 +28,11 @@
                         <td style="border-top: none !important">
                             <strong>{{ $entry->code }}</strong>
                         </td>
+                        @if($entry->number != $entry->code)
                         <td style="border-top: none !important">
                             <strong>{{ $entry->number }}</strong>
                         </td>
+                        @endif
                         <td style="border-top: none !important">
                             <strong>{{ $entry->date }}</strong>
                         </td>
@@ -59,7 +63,9 @@
                         @foreach($entry->items as $key => $item)
                         <tr>
                             <td>{{ $item->costCentre ? '['.$item->costCentre->code.'] '.$item->costCentre->name : '' }}</td>
-                            <td>{{ $item->chartOfAccount ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}</td>
+                            <td>
+                                {{ $item->chartOfAccount ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }} {!! transactionVendor($item) ? '('.transactionVendor($item).')' : '' !!}
+                            </td>
                             <td class="text-right">{{ $item->debit_credit == "D" ? $item->amount : '' }}</td>
                             <td class="text-right">{{ $item->debit_credit == "C" ? $item->amount : '' }}</td>
                             {{-- <td>{{ $item->narration }}</td> --}}

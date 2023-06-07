@@ -18,6 +18,8 @@ class EntryItem extends Model
         'debit_credit',
         'reconciliation_date',
         'narration',
+        'type',
+        'source',
         'deleted_at',
     ];
 
@@ -38,6 +40,11 @@ class EntryItem extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    public function editor()
+    {
+        return $this->hasOne(\App\User::class, 'id', 'updated_by');
     }
 
     public static function boot(){

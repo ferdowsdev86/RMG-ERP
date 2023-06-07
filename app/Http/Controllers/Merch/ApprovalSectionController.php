@@ -18,7 +18,7 @@ class ApprovalSectionController extends Controller
             ->get();
         $getData = collect($query)->map(function($q){
             $notiEx = explode(',', $q->notified_id);
-            if(auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)){
+            if((auth()->user()->canany([$q->permission]) && in_array(auth()->user()->id, $notiEx)) || auth()->user()->hasRole('Super Admin')){
                 return $q;
             }
         })->filter();

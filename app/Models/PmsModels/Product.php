@@ -2,10 +2,24 @@
 
 namespace App\Models\PmsModels;
 
+use App\User;
+use App\Models\PmsModels\Brand;
+use App\Models\PmsModels\Category;
+use App\Models\PmsModels\Suppliers;
+use App\Models\PmsModels\ProductUnit;
+use App\Models\PmsModels\ProductModel;
+use Illuminate\Database\Eloquent\Model;
+use App\Models\PmsModels\RequisitionItem;
+use App\Models\PmsModels\ProductAttribute;
+use App\Models\FixedAssets\AssetCostingEntry;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\FixedAssets\DepreciationMethod;
+use App\Models\FixedAssets\FixedAssetBatchItem;
+use App\Models\PmsModels\Grn\GoodsReceivedItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\RequisitionDeliveryItem;
 use App\Models\PmsModels\InventoryModels\InventoryDetails;
 use App\Models\PmsModels\InventoryModels\InventorySummary;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
@@ -150,10 +164,21 @@ class Product extends Model
         return $this->hasOne(\App\User::class, 'id', 'created_by');
     }
 
+    public function goodsReceivedItems()
+    {
+        return $this->hasMany(\App\Models\PmsModels\Grn\GoodsReceivedItem::class, 'product_id', 'id');
+    }
+
     public function assetCostingEntries()
     {
         return $this->hasMany(\App\Models\FixedAssets\AssetCostingEntry::class);
     }
+
+    public function fixedAssetBatchItems()
+    {
+        return $this->hasMany(\App\Models\FixedAssets\FixedAssetBatchItem::class, 'final_asset_id', 'id');
+    }
+
 
     public static function boot(){
         parent::boot();

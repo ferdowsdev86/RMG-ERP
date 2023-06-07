@@ -127,11 +127,10 @@
                                                 @if($key===0)
                                                     <td class="text-center"
                                                         rowspan="{{ $deliverables->count() }}">{!!
-                                systemDoubleValue(($consumedBudget / $project->budget) * 100,2) !!} (%)
+                                systemDoubleValue(($consumedBudget > 0 && $project->budget > 0 ? ($consumedBudget / $project->budget) : 0) * 100, 2) !!} (%)
                                                     </td>
                                                     <td class="text-center"
-                                                        rowspan="{{ $deliverables->count() }}"> {!! systemDoubleValue(100 - (floatval($consumedBudget /
-                                    floatval($project->budget)) * 100),2) !!} (%)
+                                                        rowspan="{{ $deliverables->count() }}"> {!! systemDoubleValue(100 - (floatval(($consumedBudget > 0 && $project->budget > 0 ? ($consumedBudget / $project->budget) : 0)) * 100),2) !!} (%)
                                                     </td>
                                                 @endif
                                             </tr>
@@ -211,9 +210,9 @@
                                         <tbody>
                                         @foreach($deliverables as $key => $deliverable)
                                             @php
-                                                $plannedDay= ((strtotime($deliverable->end_at) -
+                                                $plannedDay = ((strtotime($deliverable->end_at) -
                                                     strtotime($deliverable->start_at))/ (24*60*60))+1;
-                                                $passedDay= (round((time() - strtotime($deliverable->start_at))/ (24*60*60))+1) > 0?
+                                                $passedDay = (round((time() - strtotime($deliverable->start_at))/ (24*60*60))+1) > 0?
                                                 (round((time()- strtotime($deliverable->start_at))/ (24*60*60))+1):0;
 
                                                 $remainingDay=(((strtotime($deliverable->end_at) -
@@ -230,7 +229,7 @@
 
                                                 <td class="text-center">{!! $passedDay !!}</td>
                                                 <td class="text-center">{!! $remainingDay !!}</td>
-                                                <td class="text-center">{!! round(($passedDay/$plannedDay)*100>0?100-(($passedDay/$plannedDay)*100):100)!!}
+                                                <td class="text-center">{!! round(($passedDay > 0 && $plannedDay > 0 ? ($passedDay/$plannedDay) : 0)*100>0?100-(($passedDay/$plannedDay)*100):100)!!}
                                                     (%)
                                                 </td>
                                                 <td class="text-center">{!! $remainingWorks==100? $remainingWorks: systemDoubleValue($remainingWorks,2) !!}

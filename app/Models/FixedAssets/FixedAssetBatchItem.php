@@ -13,7 +13,9 @@ class FixedAssetBatchItem extends Model
     protected $guarded = [];
     protected $fillable = [
         'fixed_asset_batch_id',
+        'final_asset_id',
         'asset_code',
+        'asset_value',
 
         'is_disposed',
         'disposal_type',
@@ -33,6 +35,11 @@ class FixedAssetBatchItem extends Model
     public function batch()
     {
         return $this->hasOne(FixedAssetBatch::class, 'id', 'fixed_asset_batch_id');
+    }
+
+    public function finalAsset()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Product::class, 'id', 'final_asset_id');
     }
 
     public function users()

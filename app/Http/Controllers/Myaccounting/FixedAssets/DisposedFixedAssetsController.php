@@ -26,13 +26,14 @@ class DisposedFixedAssetsController extends Controller
             ['SL', 'SL'],
             ['asset', 'asset'],
             ['currency', 'currency', 'text-center'],
-            ['purchase_price', 'purchase_price', 'text-right'],
+            ['cost', 'cost', 'text-right'],
             ['depreciated', 'depreciated', 'text-right'],
             ['book_value', 'book_value', 'text-right'],
             ['disposal_type', 'disposal_type', 'text-center'],
             ['disposal_date', 'disposal_date', 'text-center'],
             ['disposal_amount', 'disposal_amount', 'text-right'],
-            ['gain_or_loss', 'gain_or_loss', 'text-right'],
+            ['gain', 'gain', 'text-right'],
+            ['loss', 'loss', 'text-right'],
             ['remarks', 'remarks'],
         );
     }
@@ -41,15 +42,16 @@ class DisposedFixedAssetsController extends Controller
     {
         try {
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
-                'users.user','batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate',
+                'batch.items',
+                'depreciations',
 
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
+                'finalAsset.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                'batch.goodsReceivedItemsStockIn.assetCostingEntries',
             ])
             ->where('is_disposed', 1)
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('updated_at', 'desc');
             });
@@ -59,27 +61,36 @@ class DisposedFixedAssetsController extends Controller
                 ->addIndexColumn()
                 ->addColumn('asset', function($item){
                     return '<ul class="mb-0 pl-3">
-                        <li><strong>Product: </strong>'.(isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name:'').' '.getProductAttributesFaster($item->batch->requisitionDeliveryItem->product).'</li>
+                        <li><strong>Product: </strong>'.(isset($item->finalAsset->name)?$item->finalAsset->name:'').' '.getProductAttributesFaster($item->finalAsset).'</li>
                         <li><strong>Batch: </strong>'.(isset($item->batch->batch)?$item->batch->batch:'').'</li>
                         <li><strong>Asset Code: </strong>'.$item->asset_code.'</li>
                     </ul>';
                 })
                 ->addColumn('currency', function($item){
-                    return $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchangeRate->currency->code;
+                    return $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchangeRate->currency->code;
                 })
                 ->filterColumn('currency', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
                         $query->where('code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('purchase_price', function($item){
-                    return systemMoneyFormat(assetValue($item));
+                ->addColumn('cost', function($item){
+                    return systemMoneyFormat(FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value'));
                 })
                 ->addColumn('depreciated', function($item){
-                    return systemMoneyFormat($item->depreciations->sum('amount'));
+                    $depreciated = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->sum('amount');
+                    return systemMoneyFormat($depreciated);
                 })
                 ->addColumn('book_value', function($item){
-                    return systemMoneyFormat(assetValue($item)-$item->depreciations->sum('amount'));
+                    $cost = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value');
+                    $depreciated = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->sum('amount');
+                    return systemMoneyFormat($cost-$depreciated);
                 })
                 ->editColumn('disposal_type', function($item){
                     return ucwords($item->disposal_type);
@@ -88,14 +99,47 @@ class DisposedFixedAssetsController extends Controller
                     return $item->disposed_at;
                 })
                 ->editColumn('disposal_amount', function($item){
-                    return systemMoneyFormat($item->disposal_amount);
+                    return systemMoneyFormat(FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('disposal_amount'));
                 })
-                ->addColumn('gain_or_loss', function($item){
-                    $assetValue = assetValue($item);
+                ->addColumn('gain', function($item){
+                    $cost = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value');
+                    $depreciated = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->sum('amount');
+                    $disposal_amount = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('disposal_amount');
 
-                    $depreciated = $item->depreciations->sum('amount');
-                    $gain_loss = $assetValue-($depreciated+$item->disposal_amount);
-                    return '<span class="'.($item->gain_loss == 'gain' ? 'text-success' : 'text-danger').'">'.(($gain_loss) < 0 ? ($gain_loss)*(-1) : ($gain_loss)).'</span>';
+                    $total_due = $cost-($depreciated+$disposal_amount);
+
+                    $asset_gain_loss = 'equal';
+                    if($total_due > 0){
+                        $asset_gain_loss = 'loss';
+                    }
+                    if($total_due < 0){
+                        $asset_gain_loss = 'gain';
+                    }
+
+                    return $asset_gain_loss == 'gain' ? systemMoneyFormat(($total_due) < 0 ? ($total_due)*(-1) : ($total_due)) : '';
+                })
+                ->addColumn('loss', function($item){
+                    $cost = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value');
+                    $depreciated = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->sum('amount');
+                    $disposal_amount = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('disposal_amount');
+
+                    $total_due = $cost-($depreciated+$disposal_amount);
+
+                    $asset_gain_loss = 'equal';
+                    if($total_due > 0){
+                        $asset_gain_loss = 'loss';
+                    }
+                    if($total_due < 0){
+                        $asset_gain_loss = 'gain';
+                    }
+
+                    return $asset_gain_loss == 'loss' ? systemMoneyFormat(($total_due) < 0 ? ($total_due)*(-1) : ($total_due)) : '';
                 })
                 ->addColumn('remarks', function($item){
                     return $item->disposal_remarks;

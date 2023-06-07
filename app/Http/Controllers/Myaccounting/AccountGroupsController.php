@@ -34,7 +34,7 @@ class AccountGroupsController extends Controller
         $request->validate([
             'parent_id' => 'required',
             'account_class_id' => 'required',
-            'code' => 'required|unique:account_groups',
+            'code' => 'required|unique:pms.account_groups',
             'name' => 'required',
             'group_code_starts_at' => 'required',
             'group_code_ends_at' => 'required',
@@ -57,7 +57,9 @@ class AccountGroupsController extends Controller
     public function show($id)
     {
         if(request()->has('group_id')){
-            $group = AccountGroup::find(request()->get('group_id'));
+            $group = AccountGroup::with([
+                'childrenGroups'
+            ])->find(request()->get('group_id'));
             if($group->parent_id == $id){
                 return $group->code;
             }
@@ -65,8 +67,8 @@ class AccountGroupsController extends Controller
 
         $group = AccountGroup::find($id);
         if(isset($group->id)){
-            if($group->childrenGroups()->count() > 0){
-                return AccountGroup::where('parent_id', $group->id)->orderBy('id', 'desc')->first()->group_code_ends_at+1;
+            if($group->childrenGroups->count() > 0){
+                return AccountGroup::where('parent_id', $group->id)->orderBy('id', 'desc')->first()->code+1;
             }else{
                 return $group->group_code_starts_at > 0 ? $group->group_code_starts_at : '';
             }
@@ -97,7 +99,7 @@ class AccountGroupsController extends Controller
         $request->validate([
             'parent_id' => 'required',
             'account_class_id' => 'required',
-            'code' => 'required|unique:account_groups,code,'.$id,
+            'code' => 'required|unique:pms.account_groups,code,'.$id,
             'name' => 'required',
             'group_code_starts_at' => 'required',
             'group_code_ends_at' => 'required',

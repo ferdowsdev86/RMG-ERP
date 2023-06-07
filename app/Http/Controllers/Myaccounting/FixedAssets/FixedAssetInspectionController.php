@@ -21,13 +21,12 @@ class FixedAssetInspectionController extends Controller
     public function headerColumns($value=''){
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-center'],
-            ['requisition', 'requisition','text-center'],
-            ['delivery', 'delivery','text-center'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-center'],
             ['batch_id', 'batch_id','text-center'],
             ['asset_code', 'asset_code', 'text-center'],
-            ['current_location', 'current_location', 'text-center'], 
-            ['current_user', 'current_user', 'text-center'], 
+            ['current_location', 'current_location', 'text-center'],
+            ['current_user', 'current_user', 'text-center'],
             ['options', 'options', 'text-center'],
         );
         return $rows;
@@ -37,11 +36,12 @@ class FixedAssetInspectionController extends Controller
     {
         try {
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
+                'finalAsset.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
                 'users.user', 'currentUser.user'
             ])
             ->where('is_disposed', 0)
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
@@ -49,45 +49,35 @@ class FixedAssetInspectionController extends Controller
             if (request()->ajax()) {
                 return DataTables::of($items)
                 ->addIndexColumn()
-                ->addColumn('product', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '.getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($item){
+                    return isset($item->finalAsset->name) ? optional($item->finalAsset)->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('batch.finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($item){
+                    return isset($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? optional($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote)->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($item){
-                    return isset($item->batch->batch)?$item->batch->batch:'';
+                    return isset($item->batch->batch) ? optional($item->batch)->batch:'';
                 })
                 ->filterColumn('batch_id', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch', function ($query) use($keyword) {
+                    return $query->whereHas('batch', function ($query) use($keyword) {
                         $query->where('batch', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('asset_code', function($item){
-                    return isset($item->asset_code)?$item->asset_code:'';
+                    return isset($item->asset_code) ? $item->asset_code : '';
                 })
                 ->filterColumn('asset_code', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem', function ($query) use($keyword) {
-                        $query->where('asset_code', 'LIKE', '%'.$keyword.'%');
-                    });
+                    return $query->where('asset_code', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('current_location', function($item){
                     return view('accounting.backend.pages.fixedAssets.physicalInspections.location', [
@@ -217,9 +207,9 @@ class FixedAssetInspectionController extends Controller
     {
         $data = [
             'item' => FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'currentUser.user',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition'
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
+                'users.user', 'currentUser.user'
             ])->findOrFail($id),
         ];
         return view('accounting.backend.pages.fixedAssets.physicalInspections.inspect', $data);

@@ -25,12 +25,13 @@ class SupplierLedgerController extends Controller
     {
         $rows =  array(
             ['SL', 'SL'],
-            ['date', 'date'],
-            ['type', 'type'],
+            ['supplier', 'supplier', 'text-center'],
+            ['date', 'date', 'text-center'],
+            ['type', 'type', 'text-center'],
             ['payment_details', 'payment_details', 'text-left'],
-            ['notes', 'notes', 'text-left'], 
+            ['notes', 'notes', 'text-left'],
             ['opening_balance', 'opening_balance', 'text-right'],
-            ['debit', 'debit', 'text-right'], 
+            ['debit', 'debit', 'text-right'],
             ['credit', 'credit', 'text-right'],
             ['closing_balance', 'closing_balance', 'text-right']
         );
@@ -50,7 +51,7 @@ class SupplierLedgerController extends Controller
             $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : null;
             $selected_supplier = Suppliers::find($supplier_id);
 
-            $suppliers = Suppliers::where('status', 'Active')->has('supplierLedgers')->get(['id', 'name']);
+            $suppliers = Suppliers::where('status', 'Active')->has('supplierLedgers')->get(['id', 'name', 'code']);
 
             $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)
             ->whereBetween('date', [$from_date, $to_date]);
@@ -59,8 +60,23 @@ class SupplierLedgerController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($ledgers)
                 ->addIndexColumn()
+                ->addColumn('supplier', function($values){
+                    return $values->supplier->name.' ('.$values->supplier->code.')';
+                })
+                ->filterColumn('supplier', function ($query, $keyword) {
+                    return $query->whereHas('supplier', function ($query) use ($keyword) {
+                        $query->where('name', 'LIKE', '%' . $keyword . '%')
+                              ->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                    });
+                })
+                ->orderColumn('supplier', function ($query, $order) {
+                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
+                        ->whereColumn('suppliers.id', 'supplier_ledgers.supplier_id')
+                        ->take(1)
+                    );
+                })
                 ->editColumn('date', function($values){
-                    return date('d-M-Y', strtotime($values->date));
+                    return date('Y-m-d', strtotime($values->date));
                 })
                 ->addColumn('type', function($values){
                     return isset(paymentTypes()[$values->payment_type]) ? paymentTypes()[$values->payment_type]['name'] : '';
@@ -68,18 +84,17 @@ class SupplierLedgerController extends Controller
                 ->filterColumn('type', function ($query, $keyword) {
                     return $query->where('payment_type', 'LIKE', '%'.$keyword.'%');
                 })
-                
                 ->editColumn('opening_balance', function($values){
-                    return systemDoubleValue($values->opening_balance, 2);
+                    return systemMoneyFormat($values->opening_balance);
                 })
                 ->editColumn('debit', function($values){
-                    return systemDoubleValue($values->debit, 2);
+                    return systemMoneyFormat($values->debit);
                 })
                 ->editColumn('credit', function($values){
-                    return systemDoubleValue($values->credit, 2);
+                    return systemMoneyFormat($values->credit);
                 })
                 ->editColumn('closing_balance', function($values){
-                    return systemDoubleValue($values->closing_balance, 2);
+                    return systemMoneyFormat($values->closing_balance);
                 })
                 ->rawColumns(['date','opening_balance','debit','credit','closing_balance'])
                 ->make(true);

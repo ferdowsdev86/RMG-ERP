@@ -332,7 +332,7 @@ $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? tru
 					@endif
 				</tbody>
 			</table>
-			<strong>In word</strong>: <strong>{{ inWordBn((($sumOfPrice-$discountAmount)+$vatAmount)) }} only</strong>
+			<strong>In word</strong>: <strong>{{ inWordBn((($sumOfPrice-$discountAmount)+$vatAmount), $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds) }} only</strong>
 			<br>
 			<br>
 

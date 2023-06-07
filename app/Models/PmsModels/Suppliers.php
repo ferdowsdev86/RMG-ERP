@@ -127,6 +127,17 @@ class Suppliers extends Model
         return $this->hasMany(SupplierCurrency::class, 'supplier_id', 'id');
     }
 
+    public function purchaseOrderEntries()
+    {
+        return $this->hasMany(\App\Models\PmsModels\Purchase\PurchaseOrderEntry::class, 'supplier_id', 'id');
+    }
+
+    public function assetCostingEntries()
+    {
+        return $this->hasMany(\App\Models\FixedAssets\AssetCostingEntry::class, 'supplier_id', 'id');
+    }
+
+
 
     public static function boot(){
         parent::boot();

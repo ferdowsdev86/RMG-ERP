@@ -25,7 +25,7 @@
                     @can('entry-create')
                         @if(isset($entryTypes[0]))
                         @foreach($entryTypes as $key => $entryType)
-                            <a class="btn btn-sm btn-success pull-right ml-2" href="{{ url('accounting/entries/create?type='.$entryType->label) }}" style="float: right"><i class="las la-plus-circle"></i>&nbsp;{{ $entryType->name }}</a>
+                            <a class="btn btn-sm btn-success pull-right ml-2" style="float: right" data-toggle="modal" data-target="#companyModal" onclick="$('#type').val('{{ $entryType->label }}')"><i class="las la-plus-circle"></i>&nbsp;{{ $entryType->name }}</a>
                         @endforeach
                         @endif
                     @endcan
@@ -40,6 +40,30 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="companyModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <input type="hidden" name="type" id="type" value="">
+                <div class="form-group">
+                    <label for="company_id"><strong>Choose Company</strong></label>
+                    <select name="company_id" id="company_id" class="form-control">
+                        @if($companies->count() > 0)
+                        @foreach($companies as $key => $company)
+                            <option value="{{ $company->id }}">[{{ $company->code }}] {{ $company->name }}</option>
+                        @endforeach
+                        @endif
+                    </select>
+                </div>
+                <div class="form-group text-right">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal"><i class="la la-times"></i>&nbsp;Close</button>
+                    <button type="button" class="btn btn-success" onclick="window.open('{{ url('accounting/entries/create') }}?type='+$('#type').val()+'&company='+$('#company_id').val(), '_parent')">Proceed&nbsp;<i class="las la-arrow-alt-circle-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('page-script')
@@ -47,7 +71,7 @@
 <script type="text/javascript">
     function getShortDetails(element) {
         $.dialog({
-            title: (element.attr('data-entry-type'))+" Entry #"+(element.attr('data-code')),
+            title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
             content: "url:{{ url('accounting/entries') }}/"+(element.attr('data-id'))+"?short-details",
             animation: 'scale',
             columnClass: 'col-md-12',

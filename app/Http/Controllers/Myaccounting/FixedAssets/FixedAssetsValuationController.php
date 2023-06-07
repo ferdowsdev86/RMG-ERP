@@ -21,6 +21,7 @@ class FixedAssetsValuationController extends Controller
     public function headerColumns($value=''){
         $rows =  array(
             ['SL', 'SL'],
+            ['asset', 'asset','text-center'],
             ['batch_id', 'batch_id','text-center'],
             ['asset_code', 'asset_code', 'text-center'],
             ['current_location', 'current_location', 'text-center'],
@@ -39,16 +40,18 @@ class FixedAssetsValuationController extends Controller
         try {
             $items = FixedAssetBatchItem::with([
                 'batch.items',
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
+                'finalAsset.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency',
                 'depreciations',
                 'currentUser.user',
 
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relPurchaseOrderItems',
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.relQuotationItems',
+                'batch.goodsReceivedItemsStockIn.assetCostingEntries',
             ])
             ->where('is_disposed', 0)
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
@@ -56,11 +59,11 @@ class FixedAssetsValuationController extends Controller
             if (request()->ajax()) {
                 return DataTables::of($items)
                 ->addIndexColumn()
-                ->addColumn('product', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '.getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($item){
+                    return isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
@@ -97,15 +100,15 @@ class FixedAssetsValuationController extends Controller
                     });
                 })
                 ->addColumn('currency', function($item){
-                    return $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchangeRate->currency->code;
+                    return $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchangeRate->currency->code;
                 })
                 ->filterColumn('currency', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
                         $query->where('code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('purchase_price', function($item){
-                    return systemMoneyFormat(assetValue($item));
+                    return systemMoneyFormat(FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value'));
                 })
                 ->addColumn('depreciation_starts', function($item){
                     return $item->batch->depreciation_start_date;
@@ -116,22 +119,27 @@ class FixedAssetsValuationController extends Controller
                     });
                 })
                 ->addColumn('total_depreciation', function($item){
-                    return systemMoneyFormat($item->depreciations->when(request()->has('from') && strtotime(request()->get('from')) > 0, function($query){
-                        return $query->where('from', '>=', request()->get('from'));
+                    $amount = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
                     })
-                    ->when(request()->has('to') && strtotime(request()->get('to')) > 0, function($query){
-                        return $query->where('to', '<=', request()->get('to'));
-                    })->sum('amount'));
-                })
-                ->addColumn('book_value', function($item){
-                    $depreciations = $item->depreciations->when(request()->has('from') && strtotime(request()->get('from')) > 0, function($query){
+                    ->when(request()->has('from') && strtotime(request()->get('from')) > 0, function($query){
                         return $query->where('from', '>=', request()->get('from'));
                     })
                     ->when(request()->has('to') && strtotime(request()->get('to')) > 0, function($query){
                         return $query->where('to', '<=', request()->get('to'));
                     })->sum('amount');
+                    return systemMoneyFormat($amount);
+                })
+                ->addColumn('book_value', function($item){
+                    $asset_value = FixedAssetBatchItem::where('asset_code', $item->asset_code)->sum('asset_value');
+                    $depreciations = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->when(request()->has('to') && strtotime(request()->get('to')) > 0, function($query){
+                        return $query->where('to', '<=', request()->get('to'));
+                    })->sum('amount');
 
-                    return systemMoneyFormat(assetValue($item)-$depreciations);
+                    return systemMoneyFormat($asset_value-$depreciations);
                 })
                 ->rawColumns([])
                 ->make(true);
@@ -166,7 +174,7 @@ class FixedAssetsValuationController extends Controller
             $items = FixedAssetBatchItem::with([
                     'batch.items',
                     'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                    'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
+                    'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency',
                     'depreciations'
                 ])
                 ->where('is_disposed', 0)

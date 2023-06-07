@@ -9,95 +9,77 @@ use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Commercial\BillOfLadingExport;
 use App\Exports\Commercial\BillOfLadingDsvExport;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class ExportDocumentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+    }
+
     public function index()
     {
-        $data['export'] = DB::table('mbmcomm.export_master as e')
+        $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
+        return view('commercial.export.export_document.index', compact('data'));
+    }
+
+    public function dataTable(Request $request){
+        $query = DB::table('mbmcomm.export_master as e')
             ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
             ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
             ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-            ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-            ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-            ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
-            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-            ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+            ->leftJoin('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
             ->select(
                 'e.*',
                 'f.file_no',
                 'f.id as file_id',
-                DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
-                DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
-                DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
-                DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
-                DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),
-                'c.cnt_name'
+                'byr.b_id',
+                'byr.b_name','byr.b_shortname',
+                'c.cnt_name',
+                DB::raw("DATE_FORMAT(e.cus_noting,'%d-%b-%y') as cus_noting_dt"),
+                DB::raw("DATE_FORMAT(e.assessment_date,'%d-%b-%y') as assessment_dt"),
+                DB::raw("DATE_FORMAT(e.examine_date,'%d-%b-%y') as examine_dt"),
+                DB::raw("DATE_FORMAT(e.exp_release_date,'%d-%b-%y') as exp_release_dt"),
+                DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_factory_dt"),
+                DB::raw("DATE_FORMAT(e.shipping_bill_date,'%d-%b-%y') as shipping_bill_dt"),
+                DB::raw("DATE_FORMAT(e.lc_receive_date,'%d-%b-%y') as lc_receive_dt"),
+                DB::raw("DATE_FORMAT(e.bl_date,'%d-%b-%y') as bl_dt"),
+                DB::raw("DATE_FORMAT(e.bl_release_date,'%d-%b-%y') as bl_release_dt"),
+                DB::raw("DATE_FORMAT(e.bl_surrender_date,'%d-%b-%y') as bl_surrender_dt")
             )
-            ->orderByDesc('e.id')
-            ->get();
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('e.invoice_no', 'like', "%{$request->search}%")
+                    ->orWhere('e.exp_no', 'like', "%{$request->search}%")
+                    ->orWhere('e.elc_no', 'like', "%{$request->search}%")
+                    ->orWhere('f.file_no', 'like', "%{$request->search}%")
+                    ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                    ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
+                    ->orWhere('c.cnt_name', 'like', "%{$request->search}%");
+                });
+            })
+            ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderByDesc('e.id');
+            });
 
-        $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
-        return view('commercial.export.export_document.index', compact('data'));
+            if ($request->per_page == 'All' && $query->count() > 0) {
+                $per_page = $query->count();
+            } else if ($request->per_page == 'All' && $query->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $request->per_page;
+            }
+
+            $query = $query->paginate($per_page);
+
+            return new QueryBuilderBaseDataTableCollection($query);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $data['type'] = 'error';

@@ -9,7 +9,7 @@
            </ul>
         </div>
         <div class="col-lg-6 text-right">
-            Design & developed for <a>MBM group</a> By <a href="https://bizzsol.com.bd/">Bizz Solution</a>.
+            Copyright 2018 - {{date('Y')}} <a>MBM Group</a> All Rights Reserved.
         </div>
      </div>
   </div>

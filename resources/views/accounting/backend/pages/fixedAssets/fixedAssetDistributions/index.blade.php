@@ -32,7 +32,7 @@
                     
                         <div class="row pr-3">
                             <div class="col-md-3 col-sm-12">
-                                <label for="product_id"><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="product_id"><strong>{{ __('Assets') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="product_id" id="product_id" class="form-control rounded" onchange="getBatches()">
                                         @if(isset($categories[0]))
@@ -49,14 +49,14 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12">
+                            {{-- <div class="col-md-6 col-sm-12">
                                 <label for="fixed_asset_batch_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="fixed_asset_batch_id" id="fixed_asset_batch_id" class="form-control rounded">
                                         
                                     </select>
                                 </div>
-                            </div>
+                            </div> --}}
                             <div class="col-md-2 col-sm-12">
                                 <label for="asset_code"><strong>{{ __('Asset Code') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
@@ -125,7 +125,7 @@
         $('.button-row').hide();
         $('.items').html('<h3 class="text-center"><strong>Please wait...</strong></h3>');
         $.ajax({
-            url: "{{ url('accounting/fixed-asset-distributions/create') }}?action=items&fixed_asset_batch_id="+$('#fixed_asset_batch_id').val()+"&asset_code="+$('#asset_code').val(),
+            url: "{{ url('accounting/fixed-asset-distributions/create') }}?action=items&fixed_asset_batch_id="+$('#fixed_asset_batch_id').val()+"&asset_code="+$('#asset_code').val()+"&product_id="+$('#product_id').val(),
             type: 'GET',
             data: {},
         })

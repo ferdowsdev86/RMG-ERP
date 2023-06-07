@@ -34,7 +34,7 @@
                             <div class="col-md-3 col-sm-12">
                                 <label for="purchase_order_id"><strong>{{ __('Purchase orders') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="getDeliveries()">
+                                    <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="getStocks()">
                                         <option value="0">Choose a Purchase order</option>
                                         @if(isset($purchaseOrders[0]))
                                         @foreach($purchaseOrders as $key => $purchaseOrder)
@@ -45,18 +45,18 @@
                                 </div>
                             </div>
                             <div class="col-md-3 col-sm-12">
-                                <label for="requisition_delivery_id"><strong>{{ __('Deliveries') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="goods_received_items_stock_in_id"><strong>{{ __('GRN') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <select name="requisition_delivery_id" id="requisition_delivery_id" class="form-control rounded">
+                                    <select name="goods_received_items_stock_in_id" id="goods_received_items_stock_in_id" class="form-control rounded">
                                         
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-2 col-sm-12 pt-4">
-                                <button type="button" class="mt-2 btn btn-success btn-md btn-block" onclick="getItems()"><i class="fa fa-search"></i>&nbsp;Search</button>
+                                <button type="button" class="mt-2 btn btn-success btn-md btn-block" onclick="getCosts()"><i class="fa fa-search"></i>&nbsp;Search</button>
                             </div>
                         </div>
-                    <form action="{{ route('accounting.cwip-to-asset.store') }}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
+                    <form action="{{ route('accounting.cwip-to-asset.store') }}" method="post" accept-charset="utf-8" enctype="multipart/form-data" id="cwip-form">
                     @csrf
                         <div class="row pr-3">
                             <div class="col-md-12 items">
@@ -92,45 +92,30 @@
 
 @section('page-script')
 <script type="text/javascript">
-    getDeliveries();
-    function getDeliveries(){
+    getStocks();
+    function getStocks(){
         var purchase_order_id = $('#purchase_order_id').val();
         $.ajax({
-            url: "{{ url('accounting/cwip-to-asset/create') }}?action=deliveries&purchase_order_id="+$('#purchase_order_id').val(),
+            url: "{{ url('accounting/cwip-to-asset/create') }}?action=stocks&purchase_order_id="+$('#purchase_order_id').val(),
             type: 'GET',
             data: {},
         })
         .done(function(response) {
-            $('#requisition_delivery_id').html(response);
+            $('#goods_received_items_stock_in_id').html(response);
              $('.items').html('');
         });
     }
 
-    function getItems() {
+    function getCosts() {
         $('.items').html('<h3 class="text-center"><strong>Please wait...</strong></h3>');
         $.ajax({
-            url: "{{ url('accounting/cwip-to-asset/create') }}?action=items&purchase_order_id="+$('#purchase_order_id').val()+"&requisition_delivery_id="+$('#requisition_delivery_id').val(),
+            url: "{{ url('accounting/cwip-to-asset/create') }}?action=items&purchase_order_id="+$('#purchase_order_id').val()+"&goods_received_items_stock_in_id="+$('#goods_received_items_stock_in_id').val(),
             type: 'GET',
             data: {},
         })
         .done(function(response) {
             $('.items').html(response);
             calculateTotal();
-        });
-    }
-
-    function showCostDetails(requisition_delivery_item_id, product_id) {
-        $.ajax({
-            url: "{{ url('accounting/cwip-to-asset') }}/"+requisition_delivery_item_id,
-            type: 'GET',
-            dataType: 'json',
-            data: {},
-        })
-        .done(function(response) {
-            var modal = $('#modal');
-            modal.find('.modal-title').html(response.title);
-            modal.find('.modal-body').html(response.body);
-            modal.modal('show');
         });
     }
 
@@ -151,6 +136,21 @@
         $('#total-asset-value').html(parseFloat(asset_value).toFixed(2));
 
         $('.mask-money').maskMoney();
+    }
+
+    function showCostDetails(id) {
+        $.ajax({
+            url: "{{ url('accounting/cwip-to-asset') }}/"+id,
+            type: 'GET',
+            dataType: 'json',
+            data: {},
+        })
+        .done(function(response) {
+            var modal = $('#modal');
+            modal.find('.modal-title').html(response.title);
+            modal.find('.modal-body').html(response.body);
+            modal.modal('show');
+        });
     }
 </script>
 @endsection

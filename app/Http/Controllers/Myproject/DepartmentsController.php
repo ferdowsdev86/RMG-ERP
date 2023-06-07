@@ -58,7 +58,7 @@ class DepartmentsController extends Controller
                         return $query->orderBy('hr_department_code', $order);
                     })
                     ->addColumn('department_min_range', function ($department) {
-                        return $department->hr_department_min_range;
+                        return systemMoneyFormat($department->hr_department_min_range);
                     })
                     ->filterColumn('department_min_range', function ($query, $keyword) {
                         $query->where('hr_department_min_range', 'LIKE', '%' . $keyword . '%');
@@ -67,7 +67,7 @@ class DepartmentsController extends Controller
                         return $query->orderBy('hr_department_min_range', $order);
                     })
                     ->addColumn('department_max_range', function ($department) {
-                        return $department->hr_department_max_range;
+                        return systemMoneyFormat($department->hr_department_max_range);
                     })
                     ->filterColumn('department_max_range', function ($query, $keyword) {
                         $query->where('hr_department_max_range', 'LIKE', '%' . $keyword . '%');

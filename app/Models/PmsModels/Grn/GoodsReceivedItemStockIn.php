@@ -30,7 +30,6 @@ class GoodsReceivedItemStockIn extends Model
         'total_amount',
         'is_grn_complete'
     ];
-
     protected $dates = [
         'created_at', 'updated_at'
     ];
@@ -54,7 +53,15 @@ class GoodsReceivedItemStockIn extends Model
     {
         return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id', 'id');
     }
+    public function batches()
+    {
+        return $this->hasMany(\App\Models\FixedAssets\FixedAssetBatch::class, 'goods_received_items_stock_in_id', 'id');
+    }
 
+    public function assetCostingEntries()
+    {
+        return $this->hasMany(\App\Models\FixedAssets\AssetCostingEntry::class, 'goods_received_items_stock_in_id', 'id');
+    }
     public static function boot(){
         parent::boot();
         static::creating(function($query){

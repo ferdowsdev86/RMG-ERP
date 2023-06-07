@@ -15,6 +15,7 @@ use App\Models\PmsModels\Product;
 use \App\Models\PmsModels\Accounts\BankAccount;
 use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
+use \App\Models\PmsModels\Accounts\CostCentre;
 
 use App,DB;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +25,9 @@ class FixedAssetDisposalController extends Controller
     public function index()
     {
         $title = 'Fixed Asset Disposal';
-        $categories = Category::has('products.requisitionDeliveryItem.batches.items')
+        $categories = Category::whereHas('products.fixedAssetBatchItems', function($query){
+            return $query->where('is_disposed', 0);
+        })
         ->get();
         try {
             $data = [
@@ -34,7 +37,9 @@ class FixedAssetDisposalController extends Controller
                     'attributes.attributeOption.attribute'
                 ])
                 ->whereIn('category_id', $categories->pluck('id')->toArray())
-                ->has('requisitionDeliveryItem.batches.items')
+                ->whereHas('fixedAssetBatchItems', function($query){
+                    return $query->where('is_disposed', 0);
+                })
                 ->get(),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
             ];
@@ -48,14 +53,11 @@ class FixedAssetDisposalController extends Controller
     {
         if(request()->get('action') == 'batches'){
             $data = [
-                'batches' => FixedAssetBatch::with([
-                    'requisitionDeliveryItem.relRequisitionDelivery.relRequisition'
-                ])
-                ->whereHas('items', function($query){
+                'batches' => FixedAssetBatch::whereHas('items', function($query){
                     return $query->where('is_disposed', 0);
                 })
                 ->when(request()->get('product_id') > 0, function($query){
-                    return $query->whereHas('requisitionDeliveryItem', function($query){
+                    return $query->whereHas('goodsReceivedItemsStockIn.relGoodsReceivedItems', function($query){
                         return $query->where('product_id', request()->get('product_id'));
                     });
                 })
@@ -64,30 +66,36 @@ class FixedAssetDisposalController extends Controller
             return view('accounting.backend.pages.fixedAssets.fixedAssetDisposal.batches', $data);
         }elseif(request()->get('action') == 'items'){
 
-            $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
-                'depreciations',
-                'currentUser.user',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
+            $finalAssets = FixedAssetBatchItem::with([
+
             ])
-            ->when(request()->get('fixed_asset_batch_id') > 0, function($query){
-                return $query->where('fixed_asset_batch_id', request()->get('fixed_asset_batch_id'));
+            ->when(request()->get('product_id') > 0, function($query){
+                return $query->where('final_asset_id', request()->get('product_id'));
             })
-            ->when(!empty(request()->get('asset_code')), function($query){
-                return $query->where('asset_code', request()->get('asset_code'));
+            ->when(request()->get('asset_code') > 0, function($query){
+                return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
             })
-            ->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate', function($query){
-                return $query->where('currency_id', request()->get('currency_id'));
+            ->where('is_disposed', 0)
+            ->groupBy('asset_code')
+            ->get();
+
+            $items = FixedAssetBatchItem::with([
+
+            ])
+            ->when(request()->get('product_id') > 0, function($query){
+                return $query->where('final_asset_id', request()->get('product_id'));
+            })
+            ->when(request()->get('asset_code') > 0, function($query){
+                return $query->where('asset_code', 'LIKE', '%'.request()->get('asset_code').'%');
             })
             ->where('is_disposed', 0)
             ->get();
 
             $data = [
+                'product_id' => request()->get('product_id'),
                 'currency_id' => request()->get('currency_id'),
+                'asset_code' => request()->get('asset_code'),
+                'finalAssets' => $finalAssets,
                 'items' => $items,
             ];
 
@@ -97,107 +105,158 @@ class FixedAssetDisposalController extends Controller
 
     public function store(Request $request)
     {
+        if(in_array($request->payment_type, ['cheque', 'fund-transfer'])){
+            $request->validate([
+                'payment_details' => 'required'
+            ]);
+        }
+        
         DB::beginTransaction();
         try{
             $journalEntries = [];
-            $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.relRequisitionDelivery',
-                'batch.items',
-                'depreciations',
 
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relPurchaseOrderItems',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.relQuotationItems',
-                'batch.requisitionDeliveryItem.assetCostingEntries',
-            ])
-            ->whereIn('id', $request->items)
-            ->where('is_disposed', 0)
+            $finalAssets = FixedAssetBatchItem::where('is_disposed', 0)
+            ->whereIn('asset_code', $request->assets)
+            ->groupBy('asset_code')
             ->get();
-            if(isset($items[0])){
-                foreach($items as $key => $item){
-                    $gain_loss = 'equal';
+            $date = date('Y-m-d');
 
-                    $assetValue = assetValue($item);
-                    
-                    $depriciatedAmount = $item->depreciations->sum('amount');
+            if(isset($finalAssets[0])){
+                foreach($finalAssets as $key => $finalAsset){
+                    $items = FixedAssetBatchItem::where('is_disposed', 0)
+                    ->where('asset_code', $finalAsset->asset_code)
+                    ->get();
+                    $total_asset_value = 0;
+                    $total_depriciated_amount = 0;
+                    $total_due = 0;
+                    if(isset($items[0])){
+                        foreach($items as $key => $item){
 
-                    $due = systemDoubleValue($assetValue-($depriciatedAmount+$request->disposal_amount[$item->id]), 2);
+                            $assetValue = assetValue($item);
+                            $total_asset_value += $assetValue;
+                            
+                            $depriciatedAmount = $item->depreciations->sum('amount');
+                            $total_depriciated_amount += $depriciatedAmount;
 
-                    if($due > 0){
-                        $gain_loss = 'loss';
+                            $disposal_amount = ($request->disposal_amount[$item->asset_code] > 0 && $items->count() > 0 ? ($request->disposal_amount[$item->asset_code]/$items->count()) : 0);
+
+                            $due = systemDoubleValue($assetValue-($depriciatedAmount+$disposal_amount), 2);
+                            $total_due += $due;
+
+                            $gain_loss = 'equal';
+                            if($due > 0){
+                                $gain_loss = 'loss';
+                            }
+                            if($due < 0){
+                                $gain_loss = 'gain';
+                            }
+
+                            $item->is_disposed = 1;
+                            $item->disposal_type = $request->disposal_type[$item->asset_code];
+                            $item->disposal_amount = systemDoubleValue($disposal_amount, 2);
+                            $item->gain_loss = $gain_loss;
+                            $item->disposal_remarks = $request->remarks[$item->asset_code];
+                            $item->disposed_at = $request->disposed_at[$item->asset_code];
+                            $item->disposed_by = auth()->user()->id;
+                            $item->save();
+
+                            $date = $request->disposed_at[$item->asset_code];
+                        }
                     }
 
-                    if($due < 0){
-                        $gain_loss = 'gain';
+                    $asset_gain_loss = 'equal';
+                    if($total_due > 0){
+                        $asset_gain_loss = 'loss';
+                    }
+                    if($total_due < 0){
+                        $asset_gain_loss = 'gain';
                     }
 
-                    $item->is_disposed = 1;
-                    $item->disposal_type = $request->disposal_type[$item->id];
-                    $item->disposal_amount = systemDoubleValue($request->disposal_amount[$item->id], 2);
-                    $item->gain_loss = $gain_loss;
-                    $item->disposal_remarks = $request->remarks[$item->id];
-                    $item->disposed_at = $request->disposed_at[$item->id];
-                    $item->disposed_by = auth()->user()->id;
-                    $item->save();
+                    if(isset($finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->cost_centre_id)){
+                        $cost_centre_id = $finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->cost_centre_id;
+                    }else{
+                        $cost_centre_id = CostCentre::where('hr_unit_id', $finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->hr_unit_id)
+                        ->whereIn('hr_department_id', $finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->purchaseOrderRequisitions->pluck('hr_department_id')->toArray())->first()->id;
+                    }
 
-                    $journalEntries[$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchange_rate_id][] = [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => (isset($item->relGoodsReceivedItems->product->inventory_adjustments_account_id) && $item->relGoodsReceivedItems->product->inventory_adjustments_account_id > 0 ? $item->relGoodsReceivedItems->product->inventory_adjustments_account_id : accountDefaultSettings()['fixed_asset_adjustment_account']),
-                        'debit' => systemDoubleValue($depriciatedAmount, 2),
+                    $accountDefaultSettings = accountDefaultSettings();
+
+                    $journalEntries[$finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchange_rate_id][] = [
+                        'cost_centre_id' => $cost_centre_id,
+                        'chart_of_account_id' => (isset($finalAsset->finalAsset->inventory_adjustments_account_id) && $finalAsset->finalAsset->inventory_adjustments_account_id > 0 ? $finalAsset->finalAsset->inventory_adjustments_account_id : $accountDefaultSettings['inventory_adjustments_account']),
+                        'debit' => systemDoubleValue($total_depriciated_amount, 2),
                         'credit' => 0,
-                        'narration' => 'Fixed Asset Disposal Adjustment Debit ',
+                        'narration' => 'Fixed Asset Accumulated Depreciation Debit ',
+                        'type' => 'disposal',
+                        'source' => $finalAsset->asset_code
                     ];
 
-                    $journalEntries[$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchange_rate_id][] = [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => (isset($item->batch->requisitionDeliveryItem->product->inventory_account_id) && $item->batch->requisitionDeliveryItem->product->inventory_account_id > 0 ? $item->batch->requisitionDeliveryItem->product->inventory_account_id : accountDefaultSettings()['fixed_asset_account']),
+                    $asset_ledger = $accountDefaultSettings['cwip_asset_account'];
+                    if($finalAsset->finalAsset->category->is_fixed_asset == 1){
+                        $asset_ledger = (isset($finalAsset->finalAsset->inventory_account_id) && $finalAsset->finalAsset->inventory_account_id > 0 ? $finalAsset->finalAsset->inventory_account_id : $accountDefaultSettings['fixed_asset_account']);
+                    }elseif($finalAsset->finalAsset->category->is_cwip == 1){
+                        $asset_ledger = (isset($finalAsset->finalAsset->cwip_asset_account_id) && $finalAsset->finalAsset->cwip_asset_account_id > 0 ? $finalAsset->finalAsset->cwip_asset_account_id : $accountDefaultSettings['cwip_asset_account']);
+                    }else{
+                        $asset_ledger = (isset($finalAsset->finalAsset->inventory_account_id) && $finalAsset->finalAsset->inventory_account_id > 0 ? $finalAsset->finalAsset->inventory_account_id : $accountDefaultSettings['inventory_account']);
+                    }
+
+                    $journalEntries[$finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchange_rate_id][] = [
+                        'cost_centre_id' => $cost_centre_id,
+                        'chart_of_account_id' => $asset_ledger,
                         'debit' => 0,
-                        'credit' => systemDoubleValue($assetValue, 2),
+                        'credit' => systemDoubleValue($total_asset_value, 2),
                         'narration' => 'Fixed Asset Disposal Credit',
+                        'type' => 'disposal',
+                        'source' => $finalAsset->asset_code
                     ];
 
-                    if($request->disposal_amount[$item->id] > 0){
+                    if($request->disposal_amount[$finalAsset->asset_code] > 0){
                         $debit = $request->chart_of_account_id;
                         if($request->payment_type == 'cash'){
-                            $debit = accountDefaultSettings()['cash_in_hand_account'];
-                        }elseif($request->payment_type == 'cheque'){
+                            $debit = $accountDefaultSettings['cash_in_hand_account'];
+                        }elseif($request->payment_type == 'cheque' || $request->payment_type == 'fund-transfer'){
                             $bankAccount = BankAccount::find($request->bank_account_id);
                             if(isset($bankAccount->chart_of_account_id) && $bankAccount->chart_of_account_id > 0){
                                 $debit = $bankAccount->chart_of_account_id;
                             }else{
-                                $debit = accountDefaultSettings()['bank_account'];
+                                $debit = $accountDefaultSettings['bank_account'];
                             }
                         }
 
-                        $journalEntries[$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchange_rate_id][] = [
-                            'cost_centre_id' => 2,
+                        $journalEntries[$finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchange_rate_id][] = [
+                            'cost_centre_id' => $cost_centre_id,
                             'chart_of_account_id' => $debit,
-                            'debit' => systemDoubleValue($request->disposal_amount[$item->id], 2),
+                            'debit' => systemDoubleValue($request->disposal_amount[$finalAsset->asset_code], 2),
                             'credit' => 0,
                             'narration' => 'Fixed Asset Disposal :: '.ucwords(str_replace('-', ' ', $request->payment_type)).' Debit',
+                            'type' => 'disposal',
+                            'source' => $finalAsset->asset_code
                         ];
                     }
 
-                    if($due != 0){
-                        $journalEntries[$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchange_rate_id][] = [
-                            'cost_centre_id' => 2,
-                            'chart_of_account_id' => (isset($item->batch->requisitionDeliveryItem->product->depreciation_disposal_account_id) && $item->batch->requisitionDeliveryItem->product->depreciation_disposal_account_id > 0 ? $item->batch->requisitionDeliveryItem->product->depreciation_disposal_account_id : accountDefaultSettings()['depreciation_disposal_account']),
-                            'debit' => systemDoubleValue(($due > 0 ? $due : 0), 2),
-                            'credit' => systemDoubleValue(($due < 0 ? $due*(-1) : 0), 2),
-                            'narration' => 'Fixed Asset Disposal '.ucwords($gain_loss).' '.($due > 0 ? 'Debit' : 'Credit'),
+                    if($total_due != 0){
+                        $journalEntries[$finalAsset->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchange_rate_id][] = [
+                            'cost_centre_id' => $cost_centre_id,
+                            'chart_of_account_id' => (isset($finalAsset->finalAsset->depreciation_disposal_account_id) && $finalAsset->finalAsset->depreciation_disposal_account_id > 0 ? $finalAsset->finalAsset->depreciation_disposal_account_id : $accountDefaultSettings['depreciation_disposal_account']),
+                            'debit' => systemDoubleValue(($total_due > 0 ? $total_due : 0), 2),
+                            'credit' => systemDoubleValue(($total_due < 0 ? $total_due*(-1) : 0), 2),
+                            'narration' => 'Fixed Asset Disposal '.ucwords($asset_gain_loss).' '.($total_due > 0 ? 'Debit' : 'Credit'),
+                            'type' => 'disposal',
+                            'source' => $finalAsset->asset_code
                         ];
                     }
                 }
 
                 if(is_array($journalEntries) && count($journalEntries) > 0){
                     foreach($journalEntries as $exchange_rate_id => $entries){
-                        saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Fixed Asset Disposal', $entries, $exchange_rate_id);
+                        saveLedgerEntries(5, date('Y-m-d H:i:s', strtotime($date.' '.date('H:i:s'))), 1, '', $request->narration, $entries, $exchange_rate_id, 0, 0, 0, getCostCentreCompany($cost_centre_id));
                     }
                 }
-
 
                 DB::commit();
                 return $this->backWithSuccess("Fixed Items has been disposed Successfully.");
             }
+
             return $this->backWithError("Please choose some Fixed Asset Items for Disposal.");
         }catch (\Throwable $th){
             DB::rollback();

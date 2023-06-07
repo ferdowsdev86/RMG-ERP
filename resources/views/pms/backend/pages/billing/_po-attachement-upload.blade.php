@@ -22,9 +22,13 @@
             @endphp
                 @if($po->relGoodReceiveNote->count() > 0)
                     @foreach($po->relGoodReceiveNote as $key=>$grn)
-                        @php 
+                    @php
+                        $poAttachment = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::where('purchase_order_id', $po->id)->where('goods_received_note_id', $grn->id)->where('bill_type','grn')->whereIn('status', ['approved'])->first();
+                    @endphp
+                    @if(!isset($poAttachment->id))
+                    @php 
                         $billAmount += $grn->grn_amount;
-                        @endphp
+                    @endphp
                         <tr>
                             <td>
                                 <a href="javascript:void(0)" class="btn btn-link showPODetails" data-src="{{route('pms.grn.grn-process.show',$grn->id)}}" data-title="GRN Details">{{$grn->reference_no}}
@@ -47,6 +51,7 @@
                             <td class="text-center">Not Updated Yet</td>
                             <td class="capitalize text-center">{{$grn->received_status}}</td>
                         </tr>
+                    @endif
                     @endforeach
                 @endif
                 <tr>

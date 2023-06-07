@@ -12,18 +12,27 @@ use \App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
+use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
 
-function getCostCentres(){
+function getCostCentres($ledger = false, $company_id = 0){
     $companies = Company::has('costCentres')
     ->with([
         'costCentres'
-    ])->get();
-    $costCentres = '<option selected value="" data-company-id="">Choose Cost Centre</option>';
+    ])
+    ->when($company_id > 0, function($query) use($company_id){
+        return $query->where('id', $company_id);
+    })
+    ->get();
+
+    $costCentres = ($company_id > 0 ? '' : '<option selected value="" data-company-id="">Choose Cost Centre</option>');
     if(isset($companies[0])){
         foreach($companies as $key => $company){
             $costCentres .= '<optgroup label="['.$company->code.'] '.$company->name.'">';
             foreach($company->costCentres as $key => $costCentre){
-                $costCentres .= '<option value="'.$costCentre->id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                $show = ($ledger ? (isset($costCentre->chartOfAccount->id) ? true : false) : true);
+                if($show){
+                    $costCentres .= '<option value="'.$costCentre->id.'"  data-company-id="'.$costCentre->company_id.'">&nbsp;&nbsp;['.$costCentre->code.'] '.$costCentre->name.'</option>';
+                }
             }
             $costCentres .= '</optgroup>';
         }
@@ -41,6 +50,16 @@ function accountDefaultSettings(){
         if(!in_array($value, ['id', 'created_by', 'updated_by', 'created_at', 'updated_at'])){
             $data[$value] = isset($settings->{$value}) ? $settings->{$value} : 0;
         }
+    }
+    return $data;
+}
+
+function unrealizedCurrencyEventSettings(){
+    $settings = UnrealizedCurrencyEventSetting::find(1);
+    $array = \Schema::getColumnListing('unrealized_currency_event_settings');
+    $data = [];
+    foreach($array as $key => $value){
+        $data[$value] = in_array($value, ['asset_ledgers', 'liability_ledgers']) ? json_decode($settings->$value, true) : $settings->$value;
     }
     return $data;
 }
@@ -83,15 +102,15 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
             if($level >= $step){
-                $childrenGroups = $all['groups']->where('parent_id', $group->id);
-                $accounts = $all['accounts']->where('account_group_id', $group->id);
+                $childrenGroups = $all['groups']->where('parent_id', $group->id)->sortBy('code');
+                $accounts = $all['accounts']->where('account_group_id', $group->id)->sortBy('code');
                 $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) ? false : true;
                 $approval = view('accounting.backend.pages.approval',['object' => $group, 'table' => 'account_groups'])->render();
                 if(isset($group->parent->id) && $group->parent->is_approved != 'approved'){
                     $approval = '';
                 }
 
-                $data .= '<tr class="group-'.$group->id.' levels level-'.($step+1).'">
+                $data .= '<tr class="group-'.$group->id.' levels level-'.($step+1).' coa" data-code="'.$group->code.'" data-name="'.$group->name.'">
                                 <td><strong>'.spaces($step).$group->code.'</strong></td>
                                 <td><strong>'.spaces($step).$group->name.'</strong></td>
                                 <td class="text-center" style="text-align: center"><strong>['.($childrenGroups->count() > 0 ? ($group->group_code_starts_at.'-'.$group->group_code_ends_at) : ($group->coa_code_starts_at.'-'.$group->coa_code_ends_at)).']</strong></td>
@@ -115,8 +134,8 @@ function accountGroups($groups = 0, $step = 0, $actions = true, $level = 1, $all
 
                 if($accounts->count() > 0){
                     foreach($accounts as $key => $account){
-                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'pms.chart_of_accounts'])->render() : '');
-                        $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).'">
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
+                        $data .= '<tr class="account-'.$account->id.' levels level-'.($step+1).' coa" data-code="'.$account->code.'" data-name="'.$account->name.'">
                                     <td>'.spaces($step, 1).$account->code.'</td>
                                     <td>'.spaces($step, 1).$account->name.'</td>
                                     <td class="text-center" style="text-align: center"></td>
@@ -161,8 +180,8 @@ function accountGroupTree($groups = 0, $step = 0, $actions = true, $level = 1, $
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
             if($level >= $step){
-                $childrenGroups = $all['groups']->where('parent_id', $group->id);
-                $accounts = $all['accounts']->where('account_group_id', $group->id);
+                $childrenGroups = $all['groups']->where('parent_id', $group->id)->sortBy('code');
+                $accounts = $all['accounts']->where('account_group_id', $group->id)->sortBy('code');
                 $options = "";
                 $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $accounts->count() > 0)) ? false : true;
                 $approval = view('accounting.backend.pages.approval',['object' => $group, 'table' => 'account_groups'])->render();
@@ -175,7 +194,7 @@ function accountGroupTree($groups = 0, $step = 0, $actions = true, $level = 1, $
                 if($accounts->count() > 0){
                     $data .= '<ul>';
                     foreach($accounts as $key => $account){
-                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'pms.chart_of_accounts'])->render() : '');
+                        $approval = ($group->is_approved == 'approved' ? view('accounting.backend.pages.approval',['object' => $account, 'table' => 'chart_of_accounts'])->render() : '');
                         $data .= '<li>['.$account->code.'] '.$account->name.'</li>';
                     }
                     $data .= '</ul>';
@@ -194,7 +213,6 @@ function accountGroupTree($groups = 0, $step = 0, $actions = true, $level = 1, $
 
     return $data;
 }
-
 // function getGroupCode($id){
 //     $group = AccountGroup::find($id);
 //     $prefix = (isset($group->id) ? $group->code : '');
@@ -272,9 +290,19 @@ function getAccounts($account_group_id){
     return ChartOfAccount::where('account_group_id', $account_group_id)->get();
 }
 
-function ledgerOpeningBalance($group, $account, $currency_id = 1){
+function ledgerOpeningBalance($group, $account, $currency_id = 1, $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $rate = ($currency_id != $account->exchangeRate->currency_id ? exchangeRate($account->exchangeRate, $currency_id) : 1);
-    return actualValue($group->accountClass, $account->type, $account->opening_balance*$rate);
+    $opening_balance = actualValue($group->accountClass, $account->type, $account->opening_balance*$rate);
+
+    $carryForwardedAmount = 0;
+    if(isset($carryForwarded[0]) && $carryForwarded->where('chart_of_account_id', $account->id)->count() > 0){
+        foreach($carryForwarded->where('chart_of_account_id', $account->id) as $key => $carry){
+            $rate = ($currency_id != $carry->fiscalYearClosing->exchangeRate->currency_id ? exchangeRate($carry->fiscalYearClosing->exchangeRate, $currency_id) : 1);
+            $carryForwardedAmount += $carry->carry_forwarding_amount*$rate;
+        }
+    }
+
+    return $opening_balance+$carryForwardedAmount;
 }
 
 function actualValue($class, $type, $amount = 0){
@@ -286,17 +314,22 @@ function actualValue($class, $type, $amount = 0){
 function isPositive($class, $type){
     $positive = false;
     if($type == "D"){
-        $positive = ($class->is_debit_positive == 1 ? true : false);
+        $positive = true;
+        // $positive = ($class->is_debit_positive == 1 ? true : false);
     }elseif($type == "C"){
-        $positive = ($class->is_credit_positive == 1 ? true : false);
+        $positive = false;
+        // $positive = ($class->is_credit_positive == 1 ? true : false);
     }
 
     return $positive;
 }
 
-function ledgerBalance($group, $account, $type, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = []){
+function ledgerBalance($group, $account, $type, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
 
-    $items = $entryItems->where('chart_of_account_id', $account->id)->where('debit_credit', $type);
+    $items = $entryItems->where('entry.date', '>=', $from)
+    ->where('entry.date', '<=', $to)
+    ->where('chart_of_account_id', $account->id)
+    ->where('debit_credit', $type);
     $items = $items->filter(function ($entity, $key) use($currency_id) {
         return isset($entity->entry->exchangeRate->currency_id) && $entity->entry->exchangeRate->currency_id == $currency_id;
     });
@@ -318,7 +351,10 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
         foreach($exchangeRates as $key => $exchangeRate){
             $rate = (isset(json_decode($exchangeRate->rates, true)[$currency_id]['rate']) ? json_decode($exchangeRate->rates, true)[$currency_id]['rate'] : 1);
 
-            $itemAmounts = $entryItems->where('chart_of_account_id', $account->id)->where('debit_credit', $type);
+            $itemAmounts = $entryItems->where('entry.date', '>=', $from)
+            ->where('entry.date', '<=', $to)
+            ->where('chart_of_account_id', $account->id)
+            ->where('debit_credit', $type);
             $itemAmounts = $itemAmounts->filter(function ($entity, $key) use($exchangeRate) {
                 return isset($entity->entry->exchange_rate_id) && $entity->entry->exchange_rate_id == $exchangeRate->id;
             });
@@ -332,32 +368,32 @@ function ledgerBalance($group, $account, $type, $from = false, $to = false, $cur
     return actualValue($group->accountClass, $type, $amount);
 }
 
-function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = []){
+function ledgerClosingBalance($group, $account, $from = false, $to = false, $currency_id = 1, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::find($fiscal_year_id);
     $opening_balance = 0;
     $debit = 0;
     $credit = 0;
     if(isset($account->id)){
-        $opening_balance = ledgerOpeningBalance($group, $account, $currency_id);
-        $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all);
-        $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all);
+        $opening_balance = ledgerOpeningBalance($group, $account, $currency_id, $company_id, $fiscal_year_id, $carryForwarded);
+
+        $opening_debit = ledgerBalance($group, $account, 'D', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $opening_credit = ledgerBalance($group, $account, 'C', $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+
+        $debit = ledgerBalance($group, $account, 'D', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+        $credit = ledgerBalance($group, $account, 'C', $from, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
     }
 
     return [
-        'opening_balance' => $opening_balance,
+        'opening_balance' => $opening_balance+$opening_debit+$opening_credit,
         'debit' => $debit,
         'credit' => $credit,
-        'balance' => $debit+$credit+$opening_balance,
+        'balance' => $debit+$credit+($opening_balance+$opening_debit+$opening_credit),
     ];
 }
 
-function getGroupAmount($group, $accounts, $type, $positive, $currency_id, $exchangeRates = [], $all = []){
+function getGroupAmount($group, $accounts, $type, $currency_id, $exchangeRates = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $array = $all['accounts']->whereIn('id', $accounts)
     ->where('type', $type);
-
-    $array = $array->filter(function ($entity, $key) use($group, $positive) {
-        return $group->accountClass->is_debit_positive == $positive;
-    });
-    $array->all();
 
     $array = $array->filter(function ($entity, $key) use($currency_id) {
         return $entity->exchangeRate->currency_id == $currency_id;
@@ -366,20 +402,17 @@ function getGroupAmount($group, $accounts, $type, $positive, $currency_id, $exch
 
     $amount = $array->sum('opening_balance');
 
-    $exchangeAmount = getGroupExchangeRateAmount($group, $accounts, $type, $positive, $currency_id, $exchangeRates, $all);
+    $amount = ($type == 'D' ? $amount : $amount*(-1));
+
+    $exchangeAmount = getGroupExchangeRateAmount($group, $accounts, $type, $currency_id, $exchangeRates, $all, $company_id, $fiscal_year_id, $carryForwarded);
 
     return $amount+$exchangeAmount;
 }
 
-function getGroupExchangeRateAmount($group, $accounts, $type, $positive, $currency_id, $exchangeRates = [], $all = []){
+function getGroupExchangeRateAmount($group, $accounts, $type, $currency_id, $exchangeRates = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $total_amount = 0;
     $exchangeRates = $exchangeRates->filter(function ($entity, $key) use($group, $type) {
         return $group->chartOfAccounts->where('type', $type)->count() > 0;
-    });
-    $exchangeRates->all();
-
-    $exchangeRates = $exchangeRates->filter(function ($entity, $key) use($group, $positive) {
-        return $group->accountClass->is_debit_positive == $positive;
     });
     $exchangeRates->all();
 
@@ -391,28 +424,34 @@ function getGroupExchangeRateAmount($group, $accounts, $type, $positive, $curren
             ->where('type', $type)
             ->where('exchange_rate_id', $exchangeRate->id);
 
-            $array = $array->filter(function ($entity, $key) use($group, $positive) {
-                return $group->accountClass->is_debit_positive == $positive;
-            });
-            $array->all();
-
             $amount = $array->sum('opening_balance');
 
-            $total_amount += (($amount*$rate)*-1);
+            $total_amount += ($amount*$rate);
         }
     }
+
+    $total_amount = ($type == 'D' ? $total_amount : $total_amount*(-1));
 
     return $total_amount;
 }
 
-function groupOpeningBalance($group, $currency_id = 1, $accounts = [], $exchangeRates = [], $all = []){
-    $debit_positive = getGroupAmount($group, $accounts, 'D', 1, $currency_id, $exchangeRates, $all);
-    $debit_negative = getGroupAmount($group, $accounts, 'D', 0, $currency_id, $exchangeRates, $all)*(-1);
+function groupOpeningBalance($group, $currency_id = 1, $accounts = [], $exchangeRates = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $debit = getGroupAmount($group, $accounts, 'D', $currency_id, $exchangeRates, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $credit = getGroupAmount($group, $accounts, 'C', $currency_id, $exchangeRates, $all, $company_id, $fiscal_year_id, $carryForwarded);
 
-    $credit_positive = getGroupAmount($group, $accounts, 'C', 1, $currency_id, $exchangeRates, $all);
-    $credit_negative = getGroupAmount($group, $accounts, 'C', 0, $currency_id, $exchangeRates, $all)*(-1);
+    $carryForwardedAmount = 0;
+    if(isset($accounts[0])){
+        foreach ($accounts as $key => $account) {
+            if($carryForwarded->where('chart_of_account_id', $account)->count() > 0){
+                $carry = $carryForwarded->where('chart_of_account_id', $account)->first();
 
-    return $debit_positive+$debit_negative+$credit_positive+$credit_negative;
+                $rate = ($currency_id != $carry->fiscalYearClosing->exchangeRate->currency_id ? exchangeRate($carry->fiscalYearClosing->exchangeRate, $currency_id) : 1);
+                $carryForwardedAmount += $carry->carry_forwarding_amount*$rate;
+            }
+        }
+    }
+
+    return $debit+$credit+$carryForwardedAmount;
 }
 
 function getAllAccounts($account_group_id, $accounts = [], $all = []){
@@ -433,7 +472,7 @@ function getAllAccounts($account_group_id, $accounts = [], $all = []){
     return $accounts;
 }
 
-function groupBalance($group, $type, $from = false, $to = false, $currency_id = 1, $accounts = [], $exchangeRates = [], $entryItems = [], $all = []){
+function groupBalance($group, $type, $from = false, $to = false, $currency_id = 1, $accounts = [], $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
 
     $items = $entryItems->whereIn('chart_of_account_id', $accounts)->where('debit_credit', $type);
     $items = $items->filter(function ($entity, $key) use($currency_id) {
@@ -473,13 +512,13 @@ function groupBalance($group, $type, $from = false, $to = false, $currency_id = 
     return actualValue($group->accountClass, $type, $amount);
 }
 
-function groupClosingBalance($group, $from = false, $to = false, $currency_id = 1, $accounts = [], $exchangeRates = [], $entryItems = [], $all = []){
+function groupClosingBalance($group, $from = false, $to = false, $currency_id = 1, $accounts = [], $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $accounts = call_user_func_array('array_merge', getAllAccounts($group->id, [], $all) ?: [[]]);
     $accounts = array_merge($accounts, $all['accounts']->where('account_group_id', $group->id)->pluck('id')->toArray());
 
-    $opening_balance = groupOpeningBalance($group, $currency_id, $accounts, $exchangeRates, $all);
-    $debit = groupBalance($group, 'D', $from, $to, $currency_id, $accounts, $exchangeRates, $entryItems, $all);
-    $credit = groupBalance($group, 'C', $from, $to, $currency_id, $accounts, $exchangeRates, $entryItems, $all);
+    $opening_balance = groupOpeningBalance($group, $currency_id, $accounts, $exchangeRates, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $debit = groupBalance($group, 'D', $from, $to, $currency_id, $accounts, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $credit = groupBalance($group, 'C', $from, $to, $currency_id, $accounts, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
 
     return [
         'opening_balance' => $opening_balance,
@@ -533,7 +572,7 @@ function bankAccountTypes($key = false){
     return ($key && array_key_exists($key, $accountTypes) ? $accountTypes[$key] : $accountTypes);
 }
 
-function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = []){
+function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $groups = collect($all['groups']->where('parent_id', $group->id))->sortBy('code');
 
     $data = '';
@@ -545,7 +584,7 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
 
             $data .= '<tr class="group-'.$group->id.'">
                             <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
-                            <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all)['balance']).'</strong></td>
+                            <td style="text-align: right"><strong>'.systemMoneyFormat(groupClosingBalance($group, $from, $to, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</strong></td>
                        </tr>';
 
 
@@ -553,17 +592,12 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
                 foreach($chartOfAccounts as $key => $account){
                     $data .= '<tr class="account-'.$account->id.'">
                                 <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$from.'&to='.$to).'" target="_blank">' : '').spaces($step, 1).'['.$account->code.'] '.$account->name.($link ? '</a>' : '').'</td>
-                                <td class="amount" style="text-align: right">'.systemMoneyFormat(ledgerClosingBalance($group, $account, false, $to, $currency_id, $exchangeRates, $entryItems, $all)['balance']).'</td>
+                                <td class="amount" style="text-align: right">'.systemMoneyFormat(ledgerClosingBalance($group, $account, false, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded)['balance']).'</td>
                             </tr>';
-
-                    // $data .= '<tr class="account-'.$account->id.'">
-                    //             <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$from.'&to='.$to).'" target="_blank">' : '').spaces($step, 1).'['.$account->code.'] '.$account->name.($link ? '</a>' : '').'</td>
-                    //             <td class="amount" style="text-align: right"></td>
-                    //         </tr>';
                 }
             }
             if($childrenGroups->count() > 0){
-                $data .= balanceSheet($group, $from, $to, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all);
+                $data .= balanceSheet($group, $from, $to, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
             }
         }
     }
@@ -571,7 +605,21 @@ function balanceSheet($group, $from, $to, $currency_id = 1, $step = 0, $link = t
     return $data;
 }
 
-function trialbalance($group, $start, $end, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = []){
+function balanceSheetLedger($account, $from, $to, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $balance = ledgerClosingBalance($account->accountGroup, $account, false, $to, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $data = '<tr class="account-'.$account->id.'">
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$from.'&to='.$to).'" target="_blank">' : '').$account->code.($link ? '</a>' : '').'</td>
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$from.'&to='.$to).'" target="_blank">' : '').$account->name.($link ? '</a>' : '').'</td>
+        <td class="amount" style="text-align: right">'.systemMoneyFormat($balance['balance']).'</td>
+    </tr>';
+
+    return [
+        'balance' => $balance['balance'],
+        'data' => $data,
+    ];
+}
+
+function trialbalance($group, $start, $end, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $groups = collect($all['groups']->where('parent_id', $group->id))->sortBy('code');
 
     $data = '';
@@ -580,38 +628,55 @@ function trialbalance($group, $start, $end, $currency_id = 1, $step = 0, $link =
         $chartOfAccounts = $all['accounts']->where('account_group_id', $group->id);
         $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) ? false : true;
 
-        $group_opening = groupClosingBalance($group, false, $start, $currency_id, [], $exchangeRates, $entryItems, $all);
-        $group_closing = groupClosingBalance($group, $start, $end, $currency_id, [], $exchangeRates, $entryItems, $all);
+        $group_balance = groupClosingBalance($group, $start, $end, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         $data .= '<tr class="group-'.$group->id.'">
-                        <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
-                        <td class="opening_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_opening['balance']).'</strong></td>
-                        <td class="debit_column" style="text-align: right"><strong>'.systemMoneyFormat($group_closing['debit']).'</strong></td>
-                        <td class="credit_column" style="text-align: right"><strong>'.systemMoneyFormat($group_closing['credit']).'</strong></td>
-                        <td class="closing_balance_column" style="text-align: right"><strong>'.systemMoneyFormat(($group_opening['balance']+$group_closing['balance'])).'</strong></td>
+                        <td><strong>'.$group->code.'</strong></td>
+                        <td><strong>'.$group->name.'</strong></td>
+                        <td class="opening_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['opening_balance']).'</strong></td>
+                        <td class="debit_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['debit']).'</strong></td>
+                        <td class="credit_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['credit']).'</strong></td>
+                        <td class="closing_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['balance']).'</strong></td>
                    </tr>';
 
         if($chartOfAccounts->count() > 0){
             foreach($chartOfAccounts as $key => $account){
-                $ledger_opening = ledgerClosingBalance($group, $account, false, $start, $currency_id, $exchangeRates, $entryItems, $all);
-                $ledger_closing = ledgerClosingBalance($group, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all);
+                $ledger_balance = ledgerClosingBalance($group, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
                 $data .= '<tr class="account-'.$account->id.'">
-                            <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').spaces($step, 1).'['.$account->code.'] '.$account->name.($link ? '</a>' : '').'</td>
-                            <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_opening['balance']).'</td>
-                            <td class="debit_column" style="text-align: right">'.systemMoneyFormat($ledger_closing['debit']).'</td>
-                            <td class="credit_column" style="text-align: right">'.systemMoneyFormat($ledger_closing['credit']).'</td>
-                            <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat(($ledger_opening['balance']+$ledger_closing['balance'])).'</td>
+                            <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->code.($link ? '</a>' : '').'</td>
+                            <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->name.($link ? '</a>' : '').'</td>
+                            <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['opening_balance']).'</td>
+                            <td class="debit_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['debit']).'</td>
+                            <td class="credit_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['credit']).'</td>
+                            <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['balance']).'</td>
                         </tr>';
             }
         }
         if($childrenGroups->count() > 0){
-            $data .= trialbalance($group, $start, $end, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all);
+            $data .= trialbalance($group, $start, $end, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         }
     }
 
     return $data;
 }
 
-function trialbalanceOnlyClosingBalance($group, $start, $end, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = []){
+function trialbalanceLedger($account, $start, $end, $currency_id = 1, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $ledger_balance = ledgerClosingBalance($account->accountGroup, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $data = '<tr class="account-'.$account->id.'">
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->code.($link ? '</a>' : '').'</td>
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->name.($link ? '</a>' : '').'</td>
+        <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['opening_balance']).'</td>
+        <td class="debit_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['debit']).'</td>
+        <td class="credit_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['credit']).'</td>
+        <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['balance']).'</td>
+    </tr>';
+
+    return [
+        'balance' => $ledger_balance,
+        'data' => $data,
+    ];
+}
+
+function trialbalanceOnlyClosingBalance($group, $start, $end, $currency_id = 1, $step = 0, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
     $groups = collect($all['groups']->where('parent_id', $group->id))->sortBy('code');
 
     $data = '';
@@ -620,51 +685,90 @@ function trialbalanceOnlyClosingBalance($group, $start, $end, $currency_id = 1, 
         $chartOfAccounts = $all['accounts']->where('account_group_id', $group->id);
         $delete = (!isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) || (isset($group->parent->id) && ($childrenGroups->count() > 0 || $chartOfAccounts->count() > 0)) ? false : true;
 
-        $group_opening = groupClosingBalance($group, false, $start, $currency_id, [], $exchangeRates, $entryItems, $all);
-        $group_closing = groupClosingBalance($group, $start, $end, $currency_id, [], $exchangeRates, $entryItems, $all);
+        $group_balance = groupClosingBalance($group, $start, $end, $currency_id, [], $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         $data .= '<tr class="group-'.$group->id.'">
                         <td><strong>'.spaces($step).'['.$group->code.'] '.$group->name.'</strong></td>
-                        <td class="opening_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_opening['balance']).'</strong></td>
-                        <td class="closing_balance_column" style="text-align: right"><strong>'.systemMoneyFormat(($group_opening['balance']+$group_closing['balance'])).'</strong></td>
+                        <td class="opening_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['opening_balance']).'</strong></td>
+                        <td class="closing_balance_column" style="text-align: right"><strong>'.systemMoneyFormat($group_balance['balance']).'</strong></td>
                    </tr>';
 
         if($chartOfAccounts->count() > 0){
             foreach($chartOfAccounts as $key => $account){
-                $ledger_opening = ledgerClosingBalance($group, $account, false, $start, $currency_id, $exchangeRates, $entryItems, $all);
-                $ledger_closing = ledgerClosingBalance($group, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all);
+                $ledger_balance = ledgerClosingBalance($group, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
                 $data .= '<tr class="account-'.$account->id.'">
                             <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').spaces($step, 1).'['.$account->code.'] '.$account->name.($link ? '</a>' : '').'</td>
-                            <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_opening['balance']).'</td>
-                            <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat(($ledger_opening['balance']+$ledger_closing['balance'])).'</td>
+                            <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['opening_balance']).'</td>
+                            <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['balance']).'</td>
                         </tr>';
             }
         }
         if($childrenGroups->count() > 0){
-            $data .= trialbalanceOnlyClosingBalance($group, $start, $end, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all);
+            $data .= trialbalanceOnlyClosingBalance($group, $start, $end, $currency_id, $step+1, $link, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
         }
     }
 
     return $data;
 }
 
-function reviewStatus($object){
+function trialbalanceOnlyClosingBalanceLedger($account, $start, $end, $currency_id = 1, $link = true, $exchangeRates = [], $entryItems = [], $all = [], $company_id = 0, $fiscal_year_id = 0, $carryForwarded = []){
+    $ledger_balance = ledgerClosingBalance($account->accountGroup, $account, $start, $end, $currency_id, $exchangeRates, $entryItems, $all, $company_id, $fiscal_year_id, $carryForwarded);
+    $data = '<tr class="account-'.$account->id.'">
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->code.($link ? '</a>' : '').'</td>
+        <td>'.($link ? '<a href="'.url('accounting/ledger-statement?chart_of_account_id='.$account->id.'&from='.$start.'&to='.$end).'" target="_blank">' : '').$account->name.($link ? '</a>' : '').'</td>
+        <td class="opening_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['opening_balance']).'</td>
+        <td class="closing_balance_column" style="text-align: right">'.systemMoneyFormat($ledger_balance['balance']).'</td>
+    </tr>';
+
+    return [
+        'balance' => $ledger_balance,
+        'data' => $data,
+    ];
+}
+
+function reviewStatus($object, $user = false){
+    $prepared_by = (isset($object->prepared_by) && !empty($object->prepared_by) ? $object->prepared_by : auth()->user()->id);
+
     $is_reviewed = (!empty($object->is_reviewed) ? $object->is_reviewed : 'pending');
+    $reviewed_by = (isset($object->reviewed_by) && !empty($object->reviewed_by) ? $object->reviewed_by : 0);
+
     $is_assessed = (!empty($object->is_assessed) ? $object->is_assessed : 'pending');
+    $assessed_by = (isset($object->assessed_by) && !empty($object->assessed_by) ? $object->assessed_by : 0);
+
     $is_approved = (!empty($object->is_approved) ? $object->is_approved : 'pending');
+    $approved_by = (isset($object->approved_by) && !empty($object->approved_by) ? $object->approved_by : 0);
 
-    if(auth()->user()->hasRole('Accounts-Reviewer')){
+    if(auth()->user()->hasPermissionTo('transaction-review')){
         $is_reviewed = 'approved';
+        $reviewed_by = auth()->user()->id;
+
+        $is_assessed = 'approved';
+        $assessed_by = auth()->user()->id;
     }
 
-    if(auth()->user()->hasRole('Accounts-Assessment')){
+    if(auth()->user()->hasPermissionTo('transaction-assessment')){
         $is_reviewed = 'approved';
+        $reviewed_by = auth()->user()->id;
+
         $is_assessed = 'approved';
+        $assessed_by = auth()->user()->id;
     }
 
-    if(auth()->user()->hasRole('Accounts')){
+    if(auth()->user()->hasPermissionTo('transaction-approval')){
         $is_reviewed = 'approved';
+        $reviewed_by = auth()->user()->id;
+
         $is_assessed = 'approved';
+        $assessed_by = auth()->user()->id;
+
         $is_approved = 'approved';
+        $approved_by = auth()->user()->id;
+    }
+
+    if($user){
+        $object->prepared_by = $prepared_by;
+        $object->reviewed_by = $reviewed_by;
+        $object->assessed_by = $assessed_by;
+        $object->approved_by = $approved_by;
     }
 
     $object->is_reviewed = $is_reviewed;
@@ -673,12 +777,31 @@ function reviewStatus($object){
     $object->save();
 }
 
-function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0){
+function getCostCentreCompany($id){
+    $costCentre = \App\Models\PmsModels\Accounts\CostCentre::find($id);
+    return isset($costCentre->company_id) ? $costCentre->company_id : 0;
+}
+
+function getActiveFiscalYear($company_id = 0){
+    return \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+        return $query->where('company_id', ($company_id == 0 ? (isset(auth()->user()->costCentre->company_id) ? auth()->user()->costCentre->company_id : 0) : $company_id));
+    })
+    ->first();
+}
+
+function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0){
+    if($company_id == 0){
+        $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
+    }
+
     if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
-        // \DB::beginTransaction();
-        // try{
+        \DB::beginTransaction();
+        try{
             $entryType = \App\Models\PmsModels\Accounts\EntryType::findOrFail($entry_type_id);
-            $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::where('closed', 0)->orderBy('id', 'desc')->first();
+            $fiscalYear = \App\Models\PmsModels\Accounts\FiscalYear::whereDoesntHave('fromFiscalYearClosing', function($query) use($company_id){
+                return $query->where('company_id', $company_id);
+            })
+            ->first();
             $code = entryUniqueCode(strlen($entryType->prefix)+12, $entryType->prefix.'-'.date('ymd', strtotime($datetime)).'-', 'pms.entries', 'code');
 
             $entry = \App\Models\PmsModels\Accounts\Entry::create([
@@ -695,9 +818,10 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                 'is_advance' => $is_advance,
                 'advance_category_id' => $advance_category_id,
                 'notes' => (empty($notes) ? $code : $notes),
+                'is_manual' => $is_manual,
             ]);
 
-            reviewStatus($entry);
+            reviewStatus($entry, true);
 
             foreach($items as $key => $item){
                 if($item['debit'] > 0 || $item['credit'] > 0){
@@ -708,29 +832,33 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
                         'amount' => ($item['debit'] > 0 ? $item['debit'] : $item['credit']),
                         'debit_credit' => ($item['debit'] > 0 ? 'D' : 'C'),
                         'narration' => isset($item['narration']) ? $item['narration'] : '',
+                        'type' => isset($item['type']) ? $item['type'] : '',
+                        'source' => isset($item['source']) ? $item['source'] : '',
                     ]);
                 }
             }
 
-            $reviewer = \App\User::role('Accounts-Reviewer')->first();
-            if(isset($reviewer->id)){
-                $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
-                CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+            if($entry->is_reviewed == 'pending'){
+                $reviewer = \App\User::role('Accounts-Reviewer')->first();
+                if(isset($reviewer->id)){
+                    $message = '<span class="notification-links" data-title="Waiting for Review">A New '.$entryType->name.' Entry with code #'.$entry->code.' has been submitted and waiting for review</span>';
+                    CreateOrUpdateNotification('', $reviewer->id, $message, 'unread', 'accounting-review');
+                }
             }
 
-            // DB::commit();
+            DB::commit();
             return [
                 'success' => true,
                 'message' => "Entry Has been saved successfully.",
                 'entry' => $entry
             ];
-        // }catch (\Throwable $th){
-        //     \DB::rollback();
-        //     return [
-        //         'success' => false,
-        //         'message' => $th->getMessage()
-        //     ];
-        // }
+        }catch (\Throwable $th){
+            \DB::rollback();
+            return [
+                'success' => false,
+                'message' => $th->getMessage()
+            ];
+        }
     }
 
     return [
@@ -739,7 +867,7 @@ function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, 
     ];
 }
 
-function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '', $bank_account_id = 0, $supplier_payment_id = 0){
+function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type = 'cash', $payment_details = '', $notes = '', $bank_account_id = 0, $supplier_payment_id = 0, $exchange_rate_id = false){
     $opening_balance = supplierOpeningBalance($supplier_id);
     $closing_balance = ((($debit*-1)+$credit))+$opening_balance['balance'];
 
@@ -747,6 +875,7 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'supplier_id' => $supplier_id,
         'supplier_payment_id' => $supplier_payment_id,
         'date' => $date,
+        'exchange_rate_id' => $exchange_rate_id,
         'opening_balance' => $opening_balance['balance'],
         'debit' => $debit,
         'credit' => $credit,
@@ -754,25 +883,26 @@ function saveSupplierLedger($supplier_id, $date, $debit, $credit, $payment_type 
         'payment_type' => $payment_type,
         'payment_details' => $payment_details,
         'notes' => $notes,
-        'bank_account_id' => $bank_account_id
+        'bank_account_id' => $bank_account_id,
     ]);
 }
 
 function saveGLForObjects($parent, $object, $request, $field, $account_group_id){
+    $systemCurrency = systemCurrency();
     if(!empty($request->ledger_name[$field])){
         if(isset($object->id)){
             $object->name = $request->ledger_name[$field];
             $object->type = $request->ledger_type[$field];
-            $object->exchange_rate_id = getExchangeRates(systemCurrency()->id, date('Y-m-d'), date('H:i:s'))['rate']->id;
+            $object->exchange_rate_id = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'))['rate']->id;
             $object->opening_balance = $request->opening_balance[$field];
             $object->save();
         }else{
             $object = ChartOfAccount::create([
                 'account_group_id' => $account_group_id,
-                'code' => uniqueCodeWithoutPrefix(4,'pms.chart_of_accounts','code'),
+                'code' => uniqueCodeWithoutPrefix(4, 'pms.chart_of_accounts', 'code'),
                 'name' => $request->ledger_name[$field],
                 'type' => $request->ledger_type[$field],
-                'exchange_rate_id' => getExchangeRates(systemCurrency()->id, date('Y-m-d'), date('H:i:s'))['rate']->id,
+                'exchange_rate_id' => getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'))['rate']->id,
                 'opening_balance' => $request->opening_balance[$field],
                 'notes' => $request->ledger_name[$field],
             ]);
@@ -797,7 +927,7 @@ function calculateDepreciationAmount($item, $from, $to){
 
     $date1 = new \DateTime($from);
     $date2 = new \DateTime($to);
-    $days  = $date2->diff($date1)->format('%a');
+    $days  = $date2->diff($date1)->format('%a')+1;
 
     $amount = $days*$perDay;
 
@@ -806,33 +936,30 @@ function calculateDepreciationAmount($item, $from, $to){
     return systemDoubleValue($amount > $due ? $due : $amount);
 }
 
+// function calculateAssetValue($item){
+//     $unit_price = 0;
+//     $vat_percentage = 0;
+
+//     $purchaseOrderItem = $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relPurchaseOrderItems->where('product_id', $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->product_id)->first();
+//     if(isset($purchaseOrderItem->id)){
+//         $unit_price = $purchaseOrderItem->unit_price;
+//     }
+
+//     $quotationsItem = $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->relQuotationItems->where('product_id', $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->product_id)->first();
+//     if(isset($quotationsItem->id)){
+//         $vat_percentage = $quotationsItem->vat_percentage;
+//     }
+
+//     $price = ($unit_price+($vat_percentage > 0 ? $unit_price*($vat_percentage/100) : 0));
+
+//     $costings = $item->batch->goodsReceivedItemsStockIn->assetCostingEntries->sum('cost');
+//     $cost = ($costings > 0 ? $costings/$item->batch->items->count() : 0);
+
+//     return $price+$cost;
+// }
+
 function assetValue($item){
-    $po_id = 0;
-    $unit_price = 0;
-    $vat_percentage = 0;
-
-    $purchaseOrders = $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders;
-    if($purchaseOrders->count() > 0){
-        foreach ($purchaseOrders as $purchaseOrder) {
-            $purchaseOrderItem = $purchaseOrder->purchaseOrder->relPurchaseOrderItems->where('product_id', $item->batch->requisitionDeliveryItem->product_id)->first();
-            if(isset($purchaseOrderItem->id)){
-                $po_id = $purchaseOrderItem->po_id;
-                $unit_price = $purchaseOrderItem->unit_price;
-            }
-
-            $quotationsItem = $purchaseOrder->purchaseOrder->relQuotation->relQuotationItems->where('product_id', $item->batch->requisitionDeliveryItem->product_id)->first();
-            if(isset($quotationsItem->id)){
-                $vat_percentage = $quotationsItem->vat_percentage;
-            }
-        }
-    }
-
-    $price = ($unit_price+($vat_percentage > 0 ? $unit_price*($vat_percentage/100) : 0));
-
-    $costings = $item->batch->requisitionDeliveryItem->assetCostingEntries->sum('cost');
-    $cost = ($costings > 0 ? $costings/$item->batch->items->count() : 0);
-
-    return $price+$cost;
+    return $item->asset_value;
 }
 
 function entryItemCodes($entry, $type){
@@ -843,9 +970,10 @@ function systemDoubleValue($value, $digits = 4){
     return sprintf('%.'.$digits.'f', floor($value*10000*($value>0?1:-1))/10000*($value>0?1:-1));
 }
 
-function savePOEntry($entry, $po_id, $type){
+function savePOEntry($entry, $supplier_id, $po_id, $type){
     if($entry['success']){
         PurchaseOrderEntry::updateOrCreate([
+            'supplier_id' => $supplier_id,
             'purchase_order_id' => $po_id,
             'type' => $type,
             'entry_id' => $entry['entry']->id,
@@ -885,7 +1013,7 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
                     $rates[$this_currency_id] = [
                         'currency' => $this_currency,
                         'rate' => $this_rate['rate'],
-                        'description' => $this_rate['rate']
+                        'description' => $this_rate['description']
                     ];
                 }
             }
@@ -911,13 +1039,8 @@ function systemCurrency($currency_id = 0, $accountDefaultSettings = false){
 }
 
 function exchangeRate($exchangeRate, $currency_id){
-    $rate = getExchangeRates($exchangeRate->currency_id, false, false, $exchangeRate->id);
-    $rates = (is_array($rate['rates']) ? $rate['rates'] : json_decode($rate['rates'], true));
-    if(isset($rates[$currency_id]['rate'])){
-        return $rates[$currency_id]['rate'];
-    }
-
-    return 1;
+    $rates = json_decode($exchangeRate->rates, true);
+    return isset($rates[$currency_id]['rate']) ? $rates[$currency_id]['rate'] : 1;
 }
 
 function loanCycles(){
@@ -966,16 +1089,129 @@ function FixedAssetBatchItemUserData($item)
     ])->orderBy('from', 'desc')->first();
 }
 
-function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datetime = false, $source = '', $type = '', $debit_credit = 'C', $amount = 0){
+function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datetime = false, $source = '', $type = '', $cheque_number = '', $debit_credit = 'C', $amount = 0, $narration = ''){
     ChequeRegister::updateOrCreate([
         'bank_account_id' => $bank_account_id,
         'entry_id' => $entry_id,
         'supplier_ledger_id' => $supplier_ledger_id,
     ], [
+        'cheque_number' => $cheque_number,
         'datetime' => $datetime ? $datetime : date('Y-m-d H:i:s'),
         'source' => $source,
         'type' => $type,
         'debit_credit' => $debit_credit,
         'amount' => $amount,
+        'narration' => $narration,
     ]);
+
+    \App\Models\PmsModels\Accounts\ChequeBookPageEntry::updateOrCreate([
+        'cheque_book_page_id' => \App\Models\PmsModels\Accounts\ChequeBookPage::where('page_number', $cheque_number)->first()->id,
+        'entry_id' => $entry_id
+    ]);
+}
+
+function transactionSource($item){
+    $source = '';
+    try{
+        if(isset($item->type) && !empty($item->type)){
+            $data = [];
+            if($item->type == 'grn'){
+                $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
+            }elseif($item->type == 'product-delivery'){
+                $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
+            }elseif($item->type == 'po-bill'){
+                $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
+            }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
+                $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
+            }elseif($item->type == 'asset-cost-entry'){
+                $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
+            }elseif($item->type == 'cwip-to-asset'){
+                $model = \App\Models\FixedAssets\FixedAssetBatch::findOrFail($item->source);
+            }elseif($item->type == 'final-asset'){
+                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+            }elseif($item->type == 'depreciation'){
+                $sources = isset(json_decode($item->source, true)['asset_code']) ? json_decode($item->source, true) : [
+                    'asset_code' => '',
+                    'from' => '',
+                    'to' => '',
+                ];
+                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $sources['asset_code'])->first();
+                $data['sources'] = $sources;
+
+            }elseif($item->type == 'disposal'){
+                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+            }
+
+            $data['model'] = $model;
+
+            $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
+        }
+    } catch (\Throwable $th) {
+        $source = false;
+    }
+
+    return $source;
+}
+
+function transactionVendor($item){
+    $vendor = false;
+    $accountDefaultSettings = accountDefaultSettings();
+    $coa = [$accountDefaultSettings['vat_payable'], $accountDefaultSettings['tax_payable']];
+    try{
+        if(isset($item->type) && !empty($item->type)){
+            if($item->type == 'po-bill'){
+                $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
+                array_push($coa, $model->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                array_push($coa, $model->relPurchaseOrder->relQuotation->relSuppliers->advance_account_id > 0 ? $model->relPurchaseOrder->relQuotation->relSuppliers->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+                if(in_array($item->chart_of_account_id, $coa)){
+                    $vendor = '<br>['.$model->relPurchaseOrder->relQuotation->relSuppliers->code .'] '.$model->relPurchaseOrder->relQuotation->relSuppliers->name;
+                }
+            }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
+                $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
+                array_push($coa, $model->relSupplier->payable_account_id > 0 ? $model->relSupplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                array_push($coa, $model->relSupplier->advance_account_id > 0 ? $model->relSupplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+                if(in_array($item->chart_of_account_id, $coa)){
+                    $vendor = '<br>['.$model->relSupplier->code.'] '.$model->relSupplier->name;
+                }
+            }elseif($item->type == 'asset-cost-entry'){
+                $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
+                array_push($coa, $model->purchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $model->purchaseOrder->relQuotation->relSuppliers->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
+                array_push($coa, $model->purchaseOrder->relQuotation->relSuppliers->advance_account_id > 0 ? $model->purchaseOrder->relQuotation->relSuppliers->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
+                if(in_array($item->chart_of_account_id, $coa)){
+                    $vendor = $model->supplier ? '<br>['.$model->supplier->code.'] '.$model->supplier->name : ('<br>['.$model->purchaseOrder->relQuotation->relSuppliers->code.'] '.$model->purchaseOrder->relQuotation->relSuppliers->name);
+                }
+            }
+        }
+    } catch (\Throwable $th) {
+
+    }
+
+    return $vendor;
+}
+
+function getEntryVendor($entry){
+    $supplier = '';
+    if(isset($entry->purchaseOrder->id)){
+        if(isset($entry->purchaseOrder->supplier->id)){
+            $supplier = $entry->purchaseOrder->supplier->name.' ('.$entry->purchaseOrder->supplier->code.')';
+        }else{
+            $supplier = $entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->name.' ('.$entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->code.')';
+        }
+    }
+    return $supplier;
+}
+
+
+function entryCompanies($entry){
+    $companies = [];
+    if($entry->items->count() > 0){
+        foreach($entry->items as $key => $item){
+            $company = '['.$item->costCentre->company->code.'] '.$item->costCentre->company->name;
+            if(!in_array($company, $companies)){
+                array_push($companies, $company);
+            }
+        }
+    }
+
+    return implode(', ', $companies);
 }

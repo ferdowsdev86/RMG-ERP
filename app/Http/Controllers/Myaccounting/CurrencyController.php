@@ -89,9 +89,9 @@ class CurrencyController extends Controller
     {
         $request->validate([
             'currency_type_id' => 'required',
-            'code' => 'required|unique:currencies',
-            'name' => 'required|unique:currencies',
-            'symbol' => 'required|unique:currencies',
+            'code' => 'required|unique:pms.currencies',
+            'name' => 'required|unique:pms.currencies',
+            'symbol' => 'required|unique:pms.currencies',
             'hundreds' => 'required',
             'country' => 'required',
         ]);
@@ -109,7 +109,7 @@ class CurrencyController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -127,9 +127,9 @@ class CurrencyController extends Controller
     {
         $request->validate([
             'currency_type_id' => 'required',
-            'code' => 'required|unique:currencies,code,'.$id,
-            'name' => 'required|unique:currencies,name,'.$id,
-            'symbol' => 'required|unique:currencies,symbol,'.$id,
+            'code' => 'required|unique:pms.currencies,code,'.$id,
+            'name' => 'required|unique:pms.currencies,name,'.$id,
+            'symbol' => 'required|unique:pms.currencies,symbol,'.$id,
             'hundreds' => 'required',
             'country' => 'required',
         ]);

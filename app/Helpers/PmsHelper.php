@@ -50,10 +50,10 @@ function getMergedRequisisionID($condition1, $condition2){
 
 function getTypeWiseRequisistionCount($type='')
 {
-	return Requisition::when(isset(Auth::user()->employee->as_department_id),
+	return Requisition::when(isset(Auth()->user()->employee->as_department_id),
 		function($query){
 			return $query->whereHas('relUsersList.employee',function($query){
-				return $query->where('as_department_id',Auth::user()->employee->as_department_id);
+				return $query->where('as_department_id',Auth()->user()->employee->as_department_id);
 			});
 		})
 	->where('status',$type)
@@ -95,8 +95,8 @@ function categoryOptions($subCategories, $chosen = 0, $step = 0, $is_fixed_asset
 		$allSubCategories = Category::with([
 			'category', 'subCategory',
 		])
-		->where('is_fixed_asset', $is_fixed_asset)
-		->where('is_cwip', $is_cwip)
+		// ->where('is_fixed_asset', $is_fixed_asset)
+		// ->where('is_cwip', $is_cwip)
 		->orderBy('code')->get();
 		$allCategoryAttributes = \App\Models\PmsModels\CategoryAttribute::all();
 
@@ -117,9 +117,8 @@ function categoryOptions($subCategories, $chosen = 0, $step = 0, $is_fixed_asset
 			}
 			$attributes = implode(',', $attributes);
 			$attributeOptions = implode(',', $attributeOptions);
-
-			$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'" data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'" cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'" is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'" sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'" depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'">'.spaces($step).$subCategory->name.'</option>';
 			$subCategories = $allSubCategories->where('parent_id', $subCategory->id);
+			$data .=    '<option value="'.$subCategory->id.'" '.($chosen == $subCategory->id ? 'selected' : '').' '.($subCategory->subCategory->count() > 0 ? 'disabled' : '').' data-attributes="'.$attributes.'" data-attribute-options="'.$attributeOptions.'" inventory_account_id="'.$subCategory->inventory_account_id.'" cwip_asset_account_id="'.$subCategory->cwip_asset_account_id.'" cogs_account_id="'.$subCategory->cogs_account_id.'" inventory_adjustments_account_id="'.$subCategory->inventory_adjustments_account_id.'" is_fixed_asset="'.$subCategory->is_fixed_asset.'" is_cwip="'.$subCategory->is_cwip.'" depreciation_rate="'.$subCategory->depreciation_rate.'" sales_account_id="'.$subCategory->sales_account_id.'" depreciation_cost_account_id="'.$subCategory->depreciation_cost_account_id.'" depreciation_disposal_account_id="'.$subCategory->depreciation_disposal_account_id.'" data-product-type="'.($subCategory->is_fixed_asset == 1 ? 'fixed_asset' : ($subCategory->is_cwip == 1 ? 'cwip' : 'products')).'" data-service="'.($subCategory->is_service).'">'.spaces($step).$subCategory->name.' '.($subCategories->count() > 0 ? '('.($subCategory->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->is_cwip == 1 ? 'CWIP' : 'Products')).')' : '').'</option>';
 			if($subCategories->count() > 0){
 				$data .= categoryOptions($subCategories, $chosen, $step+1, $is_fixed_asset, $is_cwip, $allSubCategories, $allCategoryAttributes);
 			}
@@ -175,7 +174,7 @@ function unitName($id){
 }
 
 function unreadNotification(){
-	return Notification::where('user_id',auth::user()->id)
+	return Notification::where('user_id',auth()->user()->id)
 	->where('type','unread')
 	->orderBy('id', 'desc')
 	->get();
@@ -427,7 +426,7 @@ function uniqueCodeWithoutPrefix($length,$table,$field){
 	$new=(int)($max);
 	$new++;
 	$number_of_zero=$length-strlen($new);
-	$zero=str_repeat("0", abs($number_of_zero));
+	$zero=str_repeat("0", $number_of_zero < 0 ? 0 : $number_of_zero);
 	$made_id=$zero.$new;
 	return $made_id;
 }
@@ -532,9 +531,7 @@ function supplierReceivedTerm(){
 
 function supplierCriteria($supplier)
 {
-    $model = SupplierRatings::query()->first();
-    $data = array_keys($model->getOriginal());
-	/*$data = Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');*/
+	$data = Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');
 	$deleteDefault = [0,1,9,10,11,12,13,14,15,16];
 	$keys = array_diff(array_keys($data),$deleteDefault);
 	$columns = [];
@@ -558,9 +555,7 @@ function supplierCriteria($supplier)
 }
 
 function supplierCriteriaColumns(){
-    $model = SupplierRatings::query()->first();
-    $data = array_keys($model->getOriginal());
-	/*$data = \Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');*/
+	$data = \Illuminate\Support\Facades\Schema::getColumnListing('supplier_rattings');
 
 	$deleteDefault = [0,1,9,10,11,12,13,14,15,16,17,18, 19];
 	$keys = array_diff(array_keys($data),$deleteDefault);
@@ -573,12 +568,7 @@ function supplierCriteriaColumns(){
 }
 
 function supplierOpeningBalance($supplier_id, $date = null){
-	$query = \App\Models\PmsModels\SupplierLedgers::whereHas('relSupplierPayment', function($query) use($supplier_id){
-		$query->where('supplier_id', $supplier_id);
-	})
-	->when(!empty($date), function($query) use($date){
-		$query->where('date', '<', $date);
-	});
+	$query = \App\Models\PmsModels\SupplierLedgers::where('supplier_id', $supplier_id);
 
 	return [
 		'debit' => $query->sum('debit'),
@@ -671,15 +661,15 @@ function getManagerInfo($roles_name,$unit_id=null)
 
 	if(in_array($roles_name,$superPermission)){
 		$users=User::when(!empty($unit_id),function ($query) use($unit_id){
-			return $query->whereHas('employee', function ($query) use($unit_id){
-				return $query->where('as_unit_id',$unit_id);
+			return $query->whereHas('priorities', function ($query) use($unit_id){
+				return $query->where('hr_unit_id', $unit_id);
 			});
 		})->get();
 	}else{
-		$users=User::when(isset(auth::user()->employee->as_unit_id),function ($query){
-			return $query->whereHas('employee', function ($query){
-				return $query->where('as_unit_id',auth::user()->employee->as_unit_id)
-				->where('as_department_id',auth::user()->employee->as_department_id);
+		$users=User::when(isset(auth()->user()->employee->as_unit_id),function ($query){
+			return $query->whereHas('priorities', function ($query){
+				return $query->where('hr_unit_id', auth()->user()->employee->as_unit_id)
+				->where('hr_department_id', auth()->user()->employee->as_department_id);
 			});
 		})->get();
 	}
@@ -700,10 +690,10 @@ function getManagerInfo($roles_name,$unit_id=null)
 
 function getDepartmentHeadInfo($unit_id, $department_id)
 {
-	$users = User::whereHas('employee', function ($query) use($unit_id, $department_id){
+	$users = User::whereHas('priorities', function ($query) use($unit_id, $department_id){
 			return $query->where([
-				'as_unit_id' => $unit_id,
-				'as_department_id' => $department_id,
+				'hr_unit_id' => $unit_id,
+				'hr_department_id' => $department_id,
 			]);
 	})->get();
 
@@ -1022,15 +1012,15 @@ function latestProductPriceUpdate($productId,$unitPrice){
 
 function includeUsers(){
 	$userUnits = auth()->user()->priorities->pluck('hr_unit_id')->toArray();
-	$userDepartments = auth()->user()->priorities->pluck('hr_department_id')->unique()->toArray();
-	$userSections = auth()->user()->priorities->pluck('hr_section_id')->unique()->toArray();
+	$userDepartments = auth()->user()->priorities->pluck('hr_department_id')->toArray();
+	$userSections = auth()->user()->priorities->pluck('hr_section_id')->toArray();
 
 	if(auth()->user()->hasRole('Department-Head')){
 		return \App\User::whereNotIn('id', [auth()->user()->id])
 		->whereHas('employee',function($query) use($userUnits, $userDepartments, $userSections){
 			return $query->whereIn('as_unit_id', $userUnits)
 			->whereIn('as_department_id', $userDepartments);
-		// ->whereIn('as_section_id', $userSections);
+			// ->whereIn('as_section_id', $userSections);
         })
 		->whereDoesntHave('modelHasRoles.role', function($query){
 			return $query->whereIn('name', ['Department-Head', 'SBU Head', 'Management']);
@@ -1224,25 +1214,39 @@ function projectHolidays($project, $from = false, $to = false){
 	return $days;
 }
 
-function paymentTypes(){
-	return [
+function paymentTypes($ap = false){
+	$types = [
 		'cash' => [
 			'name' => "Cash",
+			'title' => "Payment Details",
 			'placeholder' => "Write Payment Details",
 		],
 		'cheque' => [
 			'name' => "Cheque",
-			'placeholder' => "Write cheque Number",
+			'title' => "Cheque Number",
+			'placeholder' => "No Cheque Available!",
 		],
 		'fund-transfer' => [
 			'name' => "Fund Transfer (RTGS)",
+			'title' => "RTGS Number",
 			'placeholder' => "Write RTGS Reference Number",
 		],
 		'others-gl' => [
 			'name' => "Others (Choose GL)",
-			'placeholder' => "Write Payment Details",
+			'title' => "Narration",
+			'placeholder' => "Write a Narration",
 		],
 	];
+
+	if($ap){
+		$types['supplier-payable'] = [
+			'name' => "Supplier Payable",
+			'title' => "Invoice",
+			'placeholder' => "Write Invoice number",
+		];
+	}
+
+	return $types;
 }
 
 function poAdvance($po_id){
@@ -1621,4 +1625,17 @@ function updateSupplierProducts($supplier_id){
 	        DB::table('pms.products_supplier')->insert($array);
 	    }
 	}
+}
+
+function getPODueAmount($purchaseOrder){
+	$advanceBooked = \App\Models\PmsModels\SupplierPayment::doesntHave('relSupplierLedgers')
+	->where('purchase_order_id', $purchaseOrder->id)
+    ->where('supplier_id', $purchaseOrder->relQuotation->supplier_id)
+	->where('bill_type', 'po-advance')
+	->sum('pay_amount');
+    $paid = \App\Models\PmsModels\SupplierLedgers::whereHas('relSupplierPayment', function($query) use($purchaseOrder){
+        return $query->where('purchase_order_id', $purchaseOrder->id)
+                     ->where('supplier_id', $purchaseOrder->relQuotation->supplier_id);
+    })->sum('debit');
+    return systemDoubleValue($purchaseOrder->gross_price-($advanceBooked+$paid), 2);
 }

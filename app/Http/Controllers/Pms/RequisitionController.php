@@ -73,9 +73,7 @@ class RequisitionController extends Controller
             ->get();
 
             $requisitions = Requisition::with(['items','items.product.category.category'])
-            ->when(isset(auth()->user()->employee->as_department_id), function($query){
-                return $query->where('author_id', Auth::user()->id);
-            })
+            ->where('author_id', auth()->user()->id)
             ->when(strtotime($from)>0, function($query) use($from){
                 return $query->whereDate('requisition_date', '>=', $from);
             })
@@ -347,6 +345,13 @@ class RequisitionController extends Controller
         }
 
         try {
+            $task = null;
+            if(request()->has('task-id')){
+                $task = ProjectTask::with([
+                    'subDeliverable.deliverable.project'
+                ])->findOrFail(request()->get('task-id'));
+            }
+
             $categoryId = CategoryDepartment::when(isset(auth()->user()->employee->as_department_id), function($query){
                 return $query->where('hr_department_id', auth()->user()->employee->as_department_id);
             })->pluck('category_id')->toArray();
@@ -382,29 +387,23 @@ class RequisitionController extends Controller
             $prefix = 'RQ-'.date('y', strtotime(date('Y-m-d'))).'-'.auth()->user()->employee->unit->hr_unit_short_name.'-';
             $refNo = uniqueCode(16,$prefix,'pms.requisitions','id');
 
-            $projects = [];
-            $tasks = ProjectTask::with([
-                'subDeliverable.deliverable.project'
-            ])
-            ->where('user_id', auth()->user()->id)
-            ->get();
-            if(isset($tasks[0])){
-                foreach ($tasks as $task){
-                    $projects[] = $task->subDeliverable->deliverable->project;
-                }
-            }
+            // $projects = [];
+            // $tasks = ProjectTask::with([
+            //     'subDeliverable.deliverable.project'
+            // ])
+            // ->where('user_id', auth()->user()->id)
+            // ->get();
+            // if(isset($tasks[0])){
+            //     foreach ($tasks as $task){
+            //         $projects[] = $task->subDeliverable->deliverable->project;
+            //     }
+            // }
 
-            $projects = Project::whereIn("id", array_keys(collect($projects)->groupBy('id')->toArray()))->get();
+            // $projects = Project::whereIn("id", array_keys(collect($projects)->groupBy('id')->toArray()))->get();
+
             $unitId = isset(auth()->user()->employee->as_unit_id)?auth()->user()->employee->as_unit_id:null;
 
-            $task = null;
-            if(request()->has('task-id')){
-                $task = ProjectTask::with([
-                    'subDeliverable.deliverable.project'
-                ])->findOrFail(request()->get('task-id'));
-            }
-
-            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition','refNo','categories','fixedAssetCategories','cwipCategories','projects','unitId','task'));
+            return view('pms.backend.pages.requisitions.create', compact('title', 'requisition', 'refNo', 'categories', 'fixedAssetCategories', 'cwipCategories', 'unitId', 'task'));
         }catch (Throwable $th){
             return $this->backWithError($th->getMessage());
         }
@@ -449,6 +448,7 @@ class RequisitionController extends Controller
         ->whereHas('category', function($query){
             return $query->where('parent_id', request()->get('parent_id'));
         })
+        ->where('is_final_asset', 0)
         ->whereIn('category_id', $categoryIds);
 
         if (isset($request->products_id)){
@@ -503,7 +503,6 @@ class RequisitionController extends Controller
 
     public function store(Request $request, $edit = false)
     {
-//        dd($request->all(), Auth::user()->id);
         $request->validate([
             'remarks' => 'required',
             'product_id' => 'required',
@@ -904,6 +903,7 @@ class RequisitionController extends Controller
     public function requisitionListView()
     {
         try {
+
             $title = 'User Requisition List';
             $status = request()->has('status') ? request()->get('status') : -1;
             $from = request()->has('from') ? request()->get('from') : date('Y-m-01');

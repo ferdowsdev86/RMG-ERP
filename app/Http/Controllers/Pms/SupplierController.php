@@ -502,7 +502,6 @@ class SupplierController extends Controller
             $supplier->products()->sync($request->products);
             $supplier->currencies()->sync($request->currencies);
 
-
             if (isset($request->payment_term_id[0])) {
                 foreach ($request->payment_term_id as $key => $payment_term_id){
                     $parent = SupplierPaymentTerm::where([
@@ -623,7 +622,9 @@ class SupplierController extends Controller
                     'category.category',
                     'attributes.attributeOption.attribute',
                 ])->whereIn('id', $supplier->products->pluck('id')->toArray())->get(),
-                'freezeSupplier' => freezeSupplier($supplier)
+                'freezeSupplier' => freezeSupplier($supplier),
+                'getAllGroupAndLedgers' => getAllGroupAndLedgers(),
+                'accountDefaultSettings' => accountDefaultSettings()
             ];
             return view('pms.backend.pages.suppliers.edit', $data);
         }catch (\Throwable $th){
@@ -943,6 +944,7 @@ class SupplierController extends Controller
         }
 
         if(request()->has('form-type') && request()->get('form-type') == "ledgers"){
+            /*
             $validator = \Validator::make($request->all(), [
                 'ledger_name' => ['required'],
                 'ledger_type' => ['required'],
@@ -957,10 +959,33 @@ class SupplierController extends Controller
             DB::beginTransaction();
             try {
                 $accountDefaultSettings = accountDefaultSettings();
-                saveGLForObjects($supplier, $supplier->payableAccount, $request, 'payable_account_id', $accountDefaultSettings['supplier_payable']);
-                saveGLForObjects($supplier, $supplier->payablePurchaseAccount, $request, 'payable_purchase_id', $accountDefaultSettings['supplier_payable_purchase']);
-                saveGLForObjects($supplier, $supplier->payableDiscountAccount, $request, 'payable_discount_id', $accountDefaultSettings['supplier_payable_discount']);
-                saveGLForObjects($supplier, $supplier->advanceAccount, $request, 'advance_account_id', $accountDefaultSettings['supplier_advance']);
+                // saveGLForObjects($supplier, $supplier->payableAccount, $request, 'payable_account_id', $accountDefaultSettings['supplier_payable']);
+                // saveGLForObjects($supplier, $supplier->payablePurchaseAccount, $request, 'payable_purchase_id', $accountDefaultSettings['supplier_payable_purchase']);
+                // saveGLForObjects($supplier, $supplier->payableDiscountAccount, $request, 'payable_discount_id', $accountDefaultSettings['supplier_payable_discount']);
+                // saveGLForObjects($supplier, $supplier->advanceAccount, $request, 'advance_account_id', $accountDefaultSettings['supplier_advance']);
+
+                DB::commit();
+            }catch (\Throwable $th){
+                DB::rollback();
+                return $this->backWithError($th->getMessage());
+            }
+            */
+
+            $validator = \Validator::make($request->all(), [
+                'payable_account_id' => ['required'],
+                'advance_account_id' => ['required'],
+            ]);
+
+            if (!$validator->passes()) {
+                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                ;
+            }
+
+            DB::beginTransaction();
+            try {
+                $supplier->payable_account_id = $request->payable_account_id;
+                $supplier->advance_account_id = $request->advance_account_id;
+                $supplier->save();
 
                 DB::commit();
             }catch (\Throwable $th){
@@ -1038,6 +1063,7 @@ class SupplierController extends Controller
             'contactPersonAfterSales' => SupplierContactPerson::where(['supplier_id' => $id, 'type' => 'after-sales'])->first(),
             'bankAccount' => SupplierBankAccount::where(['supplier_id' => $id])->first(),
             'logs' => SupplierLog::where('supplier_id', $id)->orderBy('id', 'desc')->get(),
+            'accountDefaultSettings' => accountDefaultSettings(),
         ];
 
         if(request()->has('view')){

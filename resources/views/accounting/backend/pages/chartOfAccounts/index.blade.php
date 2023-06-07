@@ -28,7 +28,7 @@
 
         <div class="page-content">
             <div class="row" style="margin-top: -15px">
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <div class="row pl-3">
                         <div class="col-md-12 pt-0">
                             @include('accounting.backend.pages.reports.buttons', [
@@ -40,7 +40,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6 pt-3">
+                <div class="col-md-4 pt-3">
+                    <div class="form-group" id="search-div" style="display: none">
+                        <input type="text" name="search" id="search" placeholder="Search Chart of Accounts here..." class="form-control" onkeyup="searchCOA($(this))" onchange="searchCOA($(this))">
+                    </div>
+                </div>
+                <div class="col-md-4 pt-3">
                     <a class="btn btn-sm btn-info pull-right ml-2 show-ledger-details" onclick="showLedgerDetails()"><i class="las la-plus-square"></i>&nbsp;Ledger Details</a>
                     <a class="btn btn-sm btn-danger pull-right ml-2 hide-ledger-details" style="display: none" onclick="hideLedgerDetails()"><i class="las la-minus-square"></i>&nbsp;Ledger Details</a>  
 
@@ -163,6 +168,8 @@
         $('.hide-ledger-details').show();
         $('.chart-of-accounts-tree').hide('slow');
         $('.chart-of-accounts-details').show('slow');
+        
+        $('#search-div').show('slow');
     }
 
     function hideLedgerDetails() {
@@ -170,6 +177,23 @@
         $('.show-ledger-details').show();
         $('.chart-of-accounts-tree').show('slow');
         $('.chart-of-accounts-details').hide('slow');
+
+        $('#search-div').hide('slow');
+    }
+
+    function searchCOA(element) {
+        var search = element.val().trim().toLowerCase();
+
+        $.each($('.coa'), function(index, val) {
+            var code = $(this).attr('data-code').trim().toLowerCase();
+            var name = $(this).attr('data-name').trim().toLowerCase();
+
+            if(code.indexOf(search) !== -1 || name.indexOf(search) !== -1){
+                $(this).show();
+            }else{
+                $(this).hide();
+            }
+        });
     }
 </script>
 @endsection

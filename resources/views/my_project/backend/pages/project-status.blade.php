@@ -169,7 +169,7 @@
                                         data-role="{{ route('my_project.project-report', $project->id) }}" 
                                         @endif
                                         @can('project-manage-gantt-chart')
-                                        data-chart="{{ route('my_project.gantt-chart', $project->id) }}?weekly"
+                                        data-chart="{{ route('my_project.gantt-chart', $project->id) }}?monthly"
                                         @endif 
                                         @can('project-manage-file-upload')
                                         data-excel-import="{{ route('my_project.project.import', $project->id) }}"

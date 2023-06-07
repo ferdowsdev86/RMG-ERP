@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Commercial\Import;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Port;
 use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Commercial\Setup\ShippingCompany;
 use DB;
 
 class FocEntryController extends Controller
@@ -63,11 +65,15 @@ class FocEntryController extends Controller
             $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
             $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get();
             $data['currencies'] = DB::table('currencies')->select('id', 'currency_name')->get();
-            $data['portList'] = Port::with('country')->get();
-            collect($data['portList'])->map(function ($q) {
-                $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
-                return $q;
-            });
+            $data['portList'] = [];
+            $data['countryList'] = Country::select('cnt_name', 'cnt_id')->get();
+            $data['shipping_company'] = ShippingCompany::get();
+            $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+            //  Port::with('country')->get();
+            // collect($data['portList'])->map(function ($q) {
+            //     $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+            //     return $q;
+            // });
             $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
             $data['units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as unit_name')->get();
 

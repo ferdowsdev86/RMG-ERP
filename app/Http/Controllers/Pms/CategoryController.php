@@ -24,7 +24,9 @@ class CategoryController extends Controller
             ['code', 'code'],
             ['name', 'name'],
             ['department', 'department'],
+            ['product_type', 'product_type', 'text-center'],
             ['type', 'type', 'text-center'],
+            ['service', 'service', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
     }
@@ -46,9 +48,7 @@ class CategoryController extends Controller
             ->with(['category', 'departmentsList', 'departmentsList.department'])
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('code', 'desc');
-            })
-            ->where('is_fixed_asset', $is_fixed_asset)
-            ->where('is_cwip', $is_cwip);
+            });
 
             if (request()->ajax()) {
                 return Datatables::of($categories)
@@ -74,8 +74,14 @@ class CategoryController extends Controller
                         ->take(1)
                     );
                 })
+                ->addColumn('product_type', function ($category){
+                    return $category->is_fixed_asset == 1 ? 'Fixed Asset' : ($category->is_cwip == 1 ? 'CWIP' : 'Products');
+                })
                 ->editColumn('type', function ($category){
                     return ucwords($category->type);
+                })
+                ->addColumn('service', function ($category){
+                    return $category->is_service == 1 ? '<a class="btn btn-success btn-xs">Yes</a>' : '<a class="btn btn-dark btn-xs">No</a>';
                 })
                 ->addColumn('actions', function($category){
                     $actions = '';
@@ -90,7 +96,7 @@ class CategoryController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['department', 'actions'])
+                ->rawColumns(['department', 'actions', 'service'])
                 ->make(true);
             }
 
@@ -134,18 +140,28 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', 'unique:pms.categories'],
+            'code' => ['required', 'string', 'max:255', 'unique:categories'],
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:255'],
             'parent' => ['nullable', 'integer'],
             'hr_department_id' => ['required'],
-            'is_fixed_asset' => 'required',
-            'is_cwip' => 'required'
+            'product_type' => 'required',
             // 'requisition_type_id' => ['required', 'integer'],
         ]);
 
         try {
             $inputs = $request->all();
+            if($request->product_type == 'products'){
+                $inputs['is_fixed_asset'] = 0;
+                $inputs['is_cwip'] = 0;
+            }elseif($request->product_type == 'fixed_asset'){
+                $inputs['is_fixed_asset'] = 1;
+                $inputs['is_cwip'] = 0;
+            }elseif($request->product_type == 'cwip'){
+                $inputs['is_fixed_asset'] = 0;
+                $inputs['is_cwip'] = 1;
+            }
+
             unset($inputs['_token']);
             unset($inputs['_method']);
 
@@ -156,14 +172,7 @@ class CategoryController extends Controller
 
             //return $this->redirectBackWithSuccess('Category created successfully','pms.product-management.category.index');
 
-            $url = 'pms/product-management/category';
-            if($category->is_fixed_asset == 1){
-                $url = 'pms/fixed-assets/category?fixed-assets';
-            }elseif($category->is_cwip == 1){
-                $url = 'pms/cwip/category?cwip';
-            }
-
-            return $this->urlRedirectBack('Category created successfully', $url,'success');
+            return $this->urlRedirectBack('Category created successfully', 'pms/product-management/category', 'success');
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -250,12 +259,10 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', Rule::unique('pms.categories')->ignore($category->id)],
+            'code' => ['required', 'string', 'max:255', Rule::unique('categories')->ignore($category->id)],
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:255'],
             'parent_id' => ['nullable', 'integer'],
-            'is_fixed_asset' => 'required',
-            'is_cwip' => 'required'
             // 'requisition_type_id' => ['required', 'integer'],
         ]);
         try {
@@ -278,14 +285,7 @@ class CategoryController extends Controller
 
             //return $this->redirectBackWithSuccess('Category updated successfully','pms.product-management.category.index');
 
-            $url = 'pms/product-management/category';
-            if($category->is_fixed_asset == 1){
-                $url = 'pms/fixed-assets/category?fixed-assets';
-            }elseif($category->is_cwip == 1){
-                $url = 'pms/cwip/category?cwip';
-            }
-
-            return $this->urlRedirectBack('Category updated successfully',  $url, 'success');
+            return $this->urlRedirectBack('Category updated successfully',  'pms/product-management/category', 'success');
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());

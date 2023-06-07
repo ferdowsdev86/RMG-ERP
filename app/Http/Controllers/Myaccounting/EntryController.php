@@ -35,8 +35,9 @@ class EntryController extends Controller
     {
         return array(
             ['SL', 'SL'], 
+            ['company', 'company', 'text-center'],
             ['date', 'date', 'text-center'],
-            ['receipt', 'receipt', 'text-center'],
+            ['reference', 'reference', 'text-center'],
             ['debit_ledger', 'debit_ledger', 'text-center'], 
             ['credit_ledger', 'credit_ledger', 'text-center'], 
             ['source', 'source', 'text-center'],
@@ -55,7 +56,9 @@ class EntryController extends Controller
             $entries = Entry::with([
                 'purchaseOrder',
                 'exchangeRate.currency',
-                'items.chartOfAccount','entryType'
+                'items.chartOfAccount',
+                'entryType',
+                'items.costCentre.company'
             ])
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
@@ -64,13 +67,20 @@ class EntryController extends Controller
             if (request()->ajax()) {
                 return DataTables::of($entries)
                 ->addIndexColumn()
-                ->addColumn('receipt', function($entry){
-                    return  $entry->number;
+                ->addColumn('company', function($entry){
+                    return entryCompanies($entry);
                 })
-                ->filterColumn('receipt', function ($query, $keyword) {
+                ->addColumn('reference', function($entry){
+                    if(auth()->user()->hasPermissionTo('entry-view')){
+                        return '<a class="text-primary" target="_blank" href="'.url('accounting/entries/'.$entry->id).'">'.$entry->number.'</a>';
+                    }
+
+                    return $entry->number;
+                })
+                ->filterColumn('reference', function ($query, $keyword) {
                     return $query->where('number', 'LIKE', '%'.$keyword.'%');
                 })
-                ->orderColumn('receipt', function ($query, $order) {
+                ->orderColumn('reference', function ($query, $order) {
                     return $query->orderby('number', $order);
                 })
                 ->addColumn('debit_ledger', function($entry){
@@ -172,18 +182,19 @@ class EntryController extends Controller
                         'table' => 'entries'
                     ])->render();
 
-                    if(auth()->user()->hasPermissionTo('entry-view')){
-                        $actions .= '<a class="btn btn-xs btn-primary mt-1 mb-1" target="_blank" href="'.url('accounting/entries/'.$entry->id).'"><i class="lar la-eye"></i>&nbsp;Transactions</a>';
+                    if(auth()->user()->hasPermissionTo('reverse-finance-posting') && $entry->is_manual == 1 && $entry->is_reversed == 0){
+                        $actions .= '<a class="btn btn-xs btn-danger mt-1 mb-1" href="'.url('accounting/entries/'.$entry->id.'?reverse').'"><i class="las la-retweet"></i>&nbsp;Reverse</a>';
                     }
 
                     return $actions;
                 })
-                ->rawColumns(['debit_ledger', 'credit_ledger', 'options'])
+                ->rawColumns(['reference', 'debit_ledger', 'credit_ledger', 'options'])
                 ->make(true);
             }
 
             return view('accounting.backend.pages.entries.index', [
                 'title' => $title,
+                'companies' => Company::has('costCentres')->get(),
                 'entryTypes' => EntryType::all(),
                 'headerColumns' => $this->headerColumns()
             ]);
@@ -194,76 +205,104 @@ class EntryController extends Controller
 
     public function create()
     {
-        $entryType = EntryType::where('label', request()->get('type'))->first();
-        if(!isset($entryType->id)){
-            return redirect('accounting/entries');
+        try{
+            $company = Company::where('id', request()->get('company'))->first();
+            if(!isset($company->id)){
+                return redirect('accounting/entries');
+            }
+
+            $entryType = EntryType::where('label', request()->get('type'))->first();
+            if(!isset($entryType->id)){
+                return redirect('accounting/entries');
+            }
+
+            $purchaseOrders = [];
+            if(request()->get('type') == "payment"){
+                $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
+            }
+
+            $accountDefaultSettings = accountDefaultSettings();
+            $data = [
+                'title' => 'New '.$entryType->name.' Entry',
+                'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
+                ->where([
+                    'approved_by' => 'management-approved',
+                    'status' => 'Active'
+                ])->get(),
+                'accountDefaultSettings' => $accountDefaultSettings,
+                'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
+                'company' => $company,
+                'entryType' => $entryType,
+                'tags' => Tag::all(),
+                'fiscalYear' => getActiveFiscalYear($company->id),
+                'currencyTypes' => CurrencyType::with(['currencies'])->get(),
+                'costCentres' => getCostCentres(true, $company->id),
+                'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
+                'purchaseOrders' => $purchaseOrders,
+                'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
+                    return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
+                })->get(),
+                'advanceCategories' => AdvanceCategory::all()
+            ];
+
+            return view('accounting.backend.pages.entries.create', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
         }
-
-        $purchaseOrders = [];
-        if(request()->get('type') == "payment"){
-            $purchaseOrders = PurchaseOrder::where('is_closed', 0)->get();
-        }
-
-        $accountDefaultSettings = accountDefaultSettings();
-        $data = [
-            'title' => 'New '.$entryType->name.' Entry',
-            'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
-            ->where([
-                'approved_by' => 'management-approved',
-                'status' => 'Active'
-            ])->get(),
-            'accountDefaultSettings' => $accountDefaultSettings,
-            'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
-            'entryType' => $entryType,
-            'tags' => Tag::all(),
-            'fiscalYear' => FiscalYear::where('closed', 0)->first(),
-            'currencyTypes' => CurrencyType::with(['currencies'])->get(),
-            'costCentres' => getCostCentres(),
-            'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
-            'code' => entryUniqueCode(strlen($entryType->prefix)+12,$entryType->prefix.'-'.date('ymd').'-','pms.entries','code'),
-            'purchaseOrders' => $purchaseOrders,
-            'suppliers' => Suppliers::whereHas('relQuotations.relPurchaseOrder', function($query) use($purchaseOrders){
-                return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
-            })->get(),
-            'advanceCategories' => AdvanceCategory::all()
-        ];
-
-        return view('accounting.backend.pages.entries.create', $data);
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|unique:entries',
-            'number' => 'required|unique:entries',
             'cost_centre_id' => 'required',
             'cost_centre_id.*' => 'required',
             'chart_of_account_id' => 'required',
             'chart_of_account_id.*' => 'required',
-            // 'form_type' => 'required',
         ]);
 
+        $is_manual = 1;
+
         if(isset($request->form_type) && $request->form_type == 'with_po'){
+            $is_manual = 0;
             $request->validate([
                 'supplier_id' => 'required',
                 'purchase_order_id' => 'required',
-                'is_advance' => 'required'
+                /*'is_advance' => 'required',*/
+                'advance_category_id' => 'required',
             ]);
 
+            /*
             if($request->is_advance == 1){
                 $request->validate([
                     'advance_category_id' => 'required',
                 ]);
-            }else{
-               $due_amount = $this->getDueAmount($request->purchase_order_id);
-               if($due_amount < $this->amount($request)['debit']){
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Total Transaction Amount cannot be greater than Due Amount of ".$due_amount 
-                    ]);
-               } 
+            }*/
+
+            $due_amount = $this->getDueAmount($request->purchase_order_id);
+            if($due_amount < $this->amount($request)['debit']){
+                return response()->json([
+                    'success' => false,
+                    'message' => "Total Transaction Amount cannot be greater than Due Amount of ".$due_amount
+                ]);
             }
         }
+
+        /*
+        if(isset($request->form_type) && $request->form_type == 'without_po'){
+            if($request->wp_supplier_id > 0){
+                $is_manual = 0;
+                $request->validate([
+                    'is_advance' => 'required',
+                    'advance_category_id' => 'required',
+                ]);
+
+                if($request->is_advance == 1){
+                    $request->validate([
+                        'advance_category_id' => 'required',
+                    ]);
+                }
+            }
+        }*/
 
         if($this->amount($request)['debit'] <= 0 || $this->amount($request)['credit'] <= 0){
             return response()->json([
@@ -291,38 +330,58 @@ class EntryController extends Controller
                         'credit' => $request->credit[$key],
                         'amount' => ($request->debit[$key] > 0 ? $request->debit[$key] : $request->credit[$key]),
                         'debit_credit' => ($request->debit[$key] > 0 ? 'D' : 'C'),
-                        // 'narration' => $request->narration[$key],
                     ]);
                 }
             }
 
             $entryType = EntryType::where('label', request()->get('type'))->first();
-            $entry = saveLedgerEntries($entryType->id, $request->date.' '.$request->time, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, $request->date, $request->time)['rate']->id, $request->is_advance, $request->advance_category_id);
+            $company = Company::where('id', request()->get('company'))->first();
+            $entry = saveLedgerEntries($entryType->id, $request->datetime, 1, $request->number, $request->notes, $items, getExchangeRates($request->currency_id, date('Y-m-d', strtotime($request->datetime)), date('H:i:s', strtotime($request->datetime)))['rate']->id, 1, $request->advance_category_id, $is_manual, $company->id);
 
             if(isset($entry['success']) && $entry['success']){
                 if(isset($request->form_type) && $request->form_type == 'with_po'){
+                    $purchaseOrder = PurchaseOrder::findOrFail($request->purchase_order_id);
                     $payment = SupplierPayment::create([
                         'supplier_id' => $request->supplier_id,
                         'purchase_order_id' => $request->purchase_order_id,
-                        'transection_date' => $request->date,
+                        'transection_date' => date('Y-m-d', strtotime($request->datetime)),
                         'transection_type' => 'purchase',
+                        'exchange_rate_id' => $purchaseOrder->relQuotation->exchange_rate_id,
+                        'bill_number' => $purchaseOrder->reference_no,
                         'bill_amount' => 0,
                         'pay_amount' => $this->amount($request)['debit'],
-                        'pay_date' => $request->date,
-                        'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),
+                        'pay_date' => date('Y-m-d', strtotime($request->datetime)),
+                        /*'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),*/
+                        'bill_type' => 'po-advance',
                         'status' => 'pending' 
                     ]);
 
                     $paymentInfo = $this->checkPaymentType($request);
-                    saveSupplierLedger($request->supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id);
-                    savePOEntry($entry, $request->purchase_order_id, ($request->is_advance == 1 ? 'advance' : 'supplier-payment'));
+                    $supplierLedger = saveSupplierLedger($request->supplier_id, date('Y-m-d', strtotime($request->datetime)), $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->notes, $paymentInfo['bank_account_id'], $payment->id, $purchaseOrder->relQuotation->exchange_rate_id);
+                    /*savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, ($request->is_advance == 1 ? 'advance' : 'supplier-payment'));*/
+                    savePOEntry($entry, $request->supplier_id, $request->purchase_order_id, 'advance');
+
+                    if($paymentInfo['payment_type'] == 'cheque'){
+                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, $request->datetime, 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
+                    }
+                }elseif(isset($request->form_type) && $request->form_type == 'without_po'){
+                    /*
+                    $paymentInfo = $this->checkPaymentType($request);
+                    $supplierLedger = saveSupplierLedger($request->wp_supplier_id, $request->date, $this->amount($request)['debit'], 0, $paymentInfo['payment_type'], $request->notes, $request->noets, $paymentInfo['bank_account_id']);
+
+                    if($paymentInfo['payment_type'] == 'cheque'){
+                        saveCheque($paymentInfo['bank_account_id'], $entry['entry']->id, $supplierLedger->id, date('Y-m-d H:i:s', strtotime($request->date.' '.$request->time)), 'supplier-payment', $paymentInfo['payment_type'], $entry['entry']->number, 'C', $this->amount($request)['debit']);
+                    }
+                    */
                 }
                 
                 DB::commit();
-                session()->flash('alert-type', 'success');
-                session()->flash('message', $entry['message']);
                 return response()->json([
                     'success' => true,
+                    'message' => $entry['message'],
+                    'id' => $entry['entry']->id,
+                    'code' => $entry['entry']->code,
+                    'entry_type' => $entry['entry']->entryType->name,
                 ]);
             }else{
                 DB::rollback();
@@ -363,6 +422,12 @@ class EntryController extends Controller
 
     public function show($id)
     {
+        if(request()->has('source')){
+            return view('accounting.backend.pages.entries.source', [
+                'item' => EntryItem::findOrFail($id)
+            ]);
+        }
+        
         if(request()->has('get-purchase-orders')){
             $orders = PurchaseOrder::when($id > 0, function($query) use($id){
                 return $query->whereHas('relQuotation', function($query) use($id){
@@ -370,7 +435,7 @@ class EntryController extends Controller
                 });
             })->get();
             $accountDefaultSettings = accountDefaultSettings();
-            $purchaseOrders = '<option value="" data-debit-account="'.$accountDefaultSettings['supplier_advance_account'].'" data-credit-account="'.$accountDefaultSettings['supplier_advance_account'].'" data-gross-amount="'.systemDoubleValue(0, 2).'" data-paid-amount="'.systemDoubleValue(0, 2).'" data-due-amount="'.systemDoubleValue(0, 2).'" data-supplier-id="">Choose Purchase order</option>';
+            $purchaseOrders = '<option value="0" data-debit-account="'.$accountDefaultSettings['supplier_advance_account'].'" data-credit-account="'.$accountDefaultSettings['supplier_advance_account'].'" data-gross-amount="'.systemDoubleValue(0, 2).'" data-paid-amount="'.systemDoubleValue(0, 2).'" data-due-amount="'.systemDoubleValue(0, 2).'" data-supplier-id="">Choose Purchase order</option>';
             if(isset($orders[0])){
                 foreach($orders as $key => $order){
                     $supplier = $order->relQuotation->relSuppliers;
@@ -396,13 +461,23 @@ class EntryController extends Controller
         ])->findOrFail($id);
         $systemCurrency = systemCurrency();
         $data = [
-            'title' => $entry->entryType->name.' Entry #'.$entry->code,
+            'title' => $entry->entryType->name.' Voucher #'.$entry->code,
             'entry' => $entry,
             'currency' => $entry->exchangeRate->currency->code,
             'systemCurrency' => $systemCurrency,
             'same' => ($entry->exchangeRate->currency_id == $systemCurrency->id ? true : false),
             'exchangeRate' => exchangeRate($entry->exchangeRate, $systemCurrency->id),
         ];
+
+        if(request()->has('reverse')){
+            if($entry->is_manual == 0 || $entry->is_reversed == 1){
+                session()->flash('alert-type', 'error');
+                session()->flash('message', 'This Transaction cannot be reversed!');
+                return redirect('accounting/entries');
+            }
+
+            return view('accounting.backend.pages.entries.reverse', $data);
+        }
 
         if(request()->has('short-details')){
             return view('accounting.backend.pages.entries.short-details', $data);
@@ -425,7 +500,7 @@ class EntryController extends Controller
         $data = [
             'title' => 'Edit '.$entry->entryType->name.' Entry #'.$entry->code,
             'tags' => Tag::all(),
-            'fiscalYear' => FiscalYear::where('closed', 0)->first(),
+            'fiscalYear' => getActiveFiscalYear($entry->items[0]->costCentre->company_id),
             'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
             'entry' => $entry,
             'costCentres' => getCostCentres()
@@ -436,9 +511,61 @@ class EntryController extends Controller
 
     public function update(Request $request, $id)
     {
+        if(request()->has('reverse')){
+            $entry = Entry::findOrFail($id);
+            if($entry->is_manual == 0 || $entry->is_reversed == 1){
+                return response()->json([
+                    'success' => false,
+                    'message' => "This Transaction cannot be reversed!"
+                ]);
+            }
+
+            DB::beginTransaction();
+            try{
+                $items = [];
+                if($entry->items->count() > 0){
+                    foreach($entry->items as $key => $item){
+                        array_push($items, [
+                            'cost_centre_id' => $item->cost_centre_id,
+                            'chart_of_account_id' => $item->chart_of_account_id,
+                            'debit' => ($item->debit_credit == 'C' ? $item->amount : 0),
+                            'credit' => ($item->debit_credit == 'D' ? $item->amount : 0),
+                            'amount' => $item->amount,
+                            'debit_credit' => ($item->debit_credit == 'C' ? 'D' : 'C'),
+                            'narration' => $item->narration,
+                        ]);
+                    }
+                }
+
+                $newEntry = saveLedgerEntries($entry->entry_type_id, $entry->date.' '.$entry->time, 1, $entry->number, $request->notes, $items, $entry->exchange_rate_id, $entry->is_advance, $entry->advance_category_id, $entry->is_manual, $entry->items[0]->costCentre->company_id);
+
+                if(isset($newEntry['success']) && $newEntry['success']){
+                    $entry->is_reversed = 1;
+                    $entry->save();
+
+                    DB::commit();
+                    return response()->json([
+                        'success' => true,
+                    ]);
+                }else{
+                    DB::rollback();
+                    return response()->json([
+                        'success' => false,
+                        'message' => $newEntry['message']
+                    ]);
+                }
+            }catch (\Throwable $th){
+                DB::rollback();
+                return response()->json([
+                    'success' => false,
+                    'message' => $th->getMessage()
+                ]);
+            }
+        }
+
         $request->validate([
-            'code' => 'required|unique:entries,code,'.$id,
-            'number' => 'required|unique:entries,number,'.$id,
+            // 'code' => 'required|unique:entries,code,'.$id,
+            // 'number' => 'required|unique:entries,number,'.$id,
             'cost_centre_id' => 'required',
             'cost_centre_id.*' => 'required',
             'chart_of_account_id' => 'required',
@@ -469,7 +596,7 @@ class EntryController extends Controller
             $entry->credit = $this->amount($request)['credit'];
             $entry->notes = $request->notes;
             $entry->save();
-            reviewStatus($entry);
+            reviewStatus($entry, true);
 
             if(isset($request->chart_of_account_id[0])){
                 EntryItem::where('entry_id', $id)->delete();
@@ -528,9 +655,6 @@ class EntryController extends Controller
     public function getDueAmount($purchase_order_id)
     {
         $purchaseOrder = PurchaseOrder::find($purchase_order_id);
-        $paid = SupplierLedgers::whereHas('relSupplierPayment', function($query) use($purchase_order_id){
-            return $query->where('purchase_order_id', $purchase_order_id);
-        })->sum('debit');
-        return systemDoubleValue($purchaseOrder->gross_price-$paid, 2);
+        return getPODueAmount($purchaseOrder);
     }
 }

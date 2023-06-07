@@ -51,7 +51,7 @@
                                                     <option {{ $projectTask->status === 'pending'?'selected':'' }} value="pending">Pending</option>
                                                     <option {{ $projectTask->status === 'done'?'selected':'' }} value="done">Done</option>
                                                 </select>
-                                                @else
+                                                @elseif(!auth()->user()->hasRole('Super Admin'))
 {{--                                                    $projectTask->user_id === auth()->user()->id--}}
                                                 @if($projectTask->user_id == auth()->user()->id)
                                                     <select data-action="{{ route('my_project.insert-action',$projectTask->id) }}"  class="form-control taskActionBtn">

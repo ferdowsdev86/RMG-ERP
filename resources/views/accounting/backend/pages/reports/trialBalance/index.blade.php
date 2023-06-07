@@ -31,61 +31,85 @@
         </div>
 
         <div class="page-content">
-            <div class="panel panel-info mt-2 p-2">
-                <form action="{{ url('accounting/trial-balance') }}" method="get" accept-charset="utf-8" id="report-form">
-                <input type="hidden" name="report_type" id="report_type" value="report">
-                    <div class="row">
-                        <div class="col-md-4">
+            <div class="row">
+                <div class="col-md-10 offset-md-1">
+                    <div class="panel panel-info mt-2 p-2">
+                        <form action="{{ url('accounting/trial-balance') }}" method="get" accept-charset="utf-8" id="report-form">
+                            <input type="hidden" name="report_type" id="report_type" value="report">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <h5>
-                                        Trial Balance from <strong>{{ date('M jS, y', strtotime($fiscalYear->start)) }}</strong> to <strong>{{ date('M jS, y', strtotime($fiscalYear->end)) }}</strong>
-                                    </h5>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <div class="form-group pt-2">
-                                        <label>
-                                            <input type="checkbox" onchange="checkColumns($(this))" class="opening_balance" value="1" checked>&nbsp;Opening Balance
-                                        </label>
-                                        &nbsp;&nbsp;
-                                        <label>
-                                            <input type="checkbox" onchange="checkColumns($(this))" class="debit" value="1" checked>&nbsp;Debit
-                                        </label>
-                                        &nbsp;&nbsp;
-                                        <label>
-                                            <input type="checkbox" onchange="checkColumns($(this))" class="credit" value="1" checked>&nbsp;Credit
-                                        </label>
-                                        &nbsp;&nbsp;
-                                        <label>
-                                            <input type="checkbox" onchange="checkColumns($(this))" class="closing_balance" value="1" checked>&nbsp;Closing Balance
-                                        </label>
-                                        &nbsp;&nbsp;
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-8">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <div class="form-group pt-2 mt-1">
-                                        <select name="currency_id" id="currency_id" class="form-control">
-                                            @if(isset($currencyTypes[0]))
-                                            @foreach($currencyTypes as $key => $currencyType)
-                                            <optgroup label="{{ $currencyType->name }}">
-                                                @if($currencyType->currencies->count() > 0)
-                                                @foreach($currencyType->currencies as $key => $currency)
-                                                    <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <label for="company_id"><strong>Company</strong></label>
+                                            <select name="company_id" id="company_id" class="form-control">
+                                                @if(isset($companies[0]))
+                                                @foreach($companies as $key => $company)
+                                                    <option value="{{ $company->id }}">[{{ $company->code }}] {{ $company->name }}</option>
                                                 @endforeach
                                                 @endif
-                                            </optgroup>
-                                            @endforeach
-                                            @endif
-                                        </select>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="fiscal_year_id"><strong>Fiscal Year</strong></label>
+                                            <select name="fiscal_year_id" id="fiscal_year_id" class="form-control" onchange="getDates()">
+                                                @if(isset($fiscalYears[0]))
+                                                @foreach($fiscalYears as $key => $fiscalYear)
+                                                    <option value="{{ $fiscalYear->id }}" data-start="{{ date('Y-m-d', strtotime($fiscalYear->start)) }}" data-end="{{ date('Y-m-d', strtotime($fiscalYear->end)) }}">{{ $fiscalYear->title }}&nbsp;|&nbsp;{{ date('d-M-y', strtotime($fiscalYear->start)).' to '.date('d-M-y', strtotime($fiscalYear->end)) }})</option>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label for="from"><strong>From</strong></label>
+                                            <input type="date" name="from" id="from" class="form-control">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label for="to"><strong>To</strong></label>
+                                            <input type="date" name="to" id="to" class="form-control">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="currency_id"><strong>Reporting Currency</strong></label>
+                                            <select name="currency_id" id="currency_id" class="form-control">
+                                                @if(isset($currencyTypes[0]))
+                                                @foreach($currencyTypes as $key => $currencyType)
+                                                <optgroup label="{{ $currencyType->name }}">
+                                                    @if($currencyType->currencies->count() > 0)
+                                                    @foreach($currencyType->currencies as $key => $currency)
+                                                        <option value="{{ $currency->id }}" {{ $accountDefaultSettings['currency_id'] == $currency->id ? 'selected' : '' }}>&nbsp;&nbsp;{{ $currency->name }} ({{ $currency->code }}&nbsp;|&nbsp;{{ $currency->symbol }})</option>
+                                                    @endforeach
+                                                    @endif
+                                                </optgroup>
+                                                @endforeach
+                                                @endif
+                                            </select>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="row">
+                                                <div class="col-md-12 mt-2">
+                                                    <div class="form-group text-center">
+                                                        <label>
+                                                            <input type="checkbox" onchange="checkColumns($(this))" class="opening_balance" value="1" checked>&nbsp;Opening Balance
+                                                        </label>
+                                                        &nbsp;&nbsp;
+                                                        <label>
+                                                            <input type="checkbox" onchange="checkColumns($(this))" class="debit" value="1" checked>&nbsp;Debit
+                                                        </label>
+                                                        &nbsp;&nbsp;
+                                                        <label>
+                                                            <input type="checkbox" onchange="checkColumns($(this))" class="credit" value="1" checked>&nbsp;Credit
+                                                        </label>
+                                                        &nbsp;&nbsp;
+                                                        <label>
+                                                            <input type="checkbox" onchange="checkColumns($(this))" class="closing_balance" value="1" checked>&nbsp;Closing Balance
+                                                        </label>
+                                                        &nbsp;&nbsp;
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-8">
+                                <div class="col-md-12">
                                     @can('trial-balance-excel')
                                         @include('accounting.backend.pages.reports.buttons', [
                                             'title' => "Trial Balance from ".date('M jS, y', strtotime($fiscalYear->start))." to ".date('M jS, y', strtotime($fiscalYear->end)),
@@ -94,18 +118,22 @@
                                     @endcan
                                 </div>
                             </div>
-                        </div>
+                        </form>
                     </div>
-                </form>
-                <div class="row">
-                    <div class="col-md-12 report-view export-table" style="display: none">
-                        
+                    <div class="panel panel-info mt-2 p-2">
+                        <div class="row">
+                            <div class="col-md-12 report-view export-table" style="display: none">
+                                
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            
         </div>
     </div>
 </div>
+
 <script type="text/javascript">
     function checkColumns(element) {
         $.each(element.parent().parent().find('input'), function(index, val) {

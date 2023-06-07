@@ -2127,7 +2127,13 @@ class ProformaInvoiceController extends Controller
         // dd($reportType,$getDetails,$piDetails);
         $itemArtWise = collect($piDetails)->map(function($q){
             $art_id = $q->art_id == ''?'0':$q->art_id;
-            $clr_id = $q->clr_id == ''?'0':$q->clr_id;
+            if(isset($q->clr_id)){
+                $clr_id = $q->clr_id == ''?'0':$q->clr_id;
+            }elseif(isset($q->material_clr_id)){
+                $clr_id = $q->material_clr_id == ''?'0':$q->material_clr_id;
+            }else{
+                $clr_id = '0';
+            }
             $q->item_art = $q->mr_cat_item_id.'-'.$art_id.'-'.$clr_id;
             return $q;
         });
@@ -2136,18 +2142,18 @@ class ProformaInvoiceController extends Controller
             ->map(function($p){
                 $r = (object)[];
                 $r = clone array_values($p->toArray())[0];
-                if($r->price != ''){
+                if(isset($r->price) && $r->price != ''){
                     $r->price = collect($p)->avg('price')??0;
                 }else{
                     $r->price = collect($p)->avg('greige_unit_price')??0;
                 }
                 $r->price = number_format((float)$r->price, 3, '.', '');
-                if($r->qty != ''){
+                if(isset($r->qty) && $r->qty != ''){
                     $r->qty = collect($p)->sum('qty')??0;
                 }else{
                     $r->qty = collect($p)->sum('pi_qty')??0;
                 }
-                if($r->pi_value != ''){
+                if(isset($r->pi_value) && $r->pi_value != ''){
                     $r->pi_value = collect($p)->sum('pi_value')??0;
                 }else{
                     $r->pi_value = collect($p)->sum('greige_pi_value')??0;

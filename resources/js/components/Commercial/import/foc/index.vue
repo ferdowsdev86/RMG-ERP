@@ -260,7 +260,7 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body py-2" style="padding-top: 20px">
+                    <div class="modal-body py-2" style="padding-top: 20px; margin-bottom: 70px;">
                         <div class="container-fluid">
                             <div class="row" v-if="loader">
                                 <div class="col">
@@ -316,9 +316,9 @@
                                             }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-3" v-if="fields.sales_contract_wise_file.length">
+                                    <div class="col-md-6" v-if="fields.sales_contract_wise_file.length">
                                         <div class="row" v-for="(sc_d, sc_i) in fields.sales_contract_wise_file">
-                                            <div class="col-6 p-1">
+                                            <div class="col-md-3 p-1">
                                                 <div class="form-group has-float-label">
                                                     <input type="text" class="form-control" id="sales_contract"
                                                         v-model="sc_d.contract_no" readonly>
@@ -330,7 +330,7 @@
                                                         }}</small>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6 p-1">
+                                            <div class="col-md-3 p-1">
                                                 <div class="form-group has-required has-float-label">
                                                     <v-select v-model="sc_d.file_id" :filterable="false" :options="files"
                                                         label="file_no" :reduce="file => file.id" id="file_no"
@@ -347,10 +347,14 @@
                                                         }}</small>
                                                 </div>
                                             </div>
+                                            <div class="col-md-6 p-1">
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control" id="bank"
+                                                        v-model="sc_d.bank_name" readonly>
+                                                    <label for="bank">FOC Certificate issuing Bank</label>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-3 p-1" v-if="fields.sales_contract_wise_file.length">
-                                        FOC Certificate issuing Bank
                                     </div>
                                 </div>
                                 <hr class="py-1">
@@ -416,11 +420,17 @@
                                                 errors.bl_date[0]
                                             }}</small>
                                         </div>
-                                        Country of Origin
                                         <div class="form-group has-float-label">
-                                            <v-select class="select-data" v-model="fields.loading_port"
-                                                :options="data.portList" label="port_name"
-                                                :reduce="(port_name) => port_name.id"
+                                            <v-select class="select-data" v-model="fields.country"
+                                                :options="data.countryList" label="cnt_name"
+                                                :reduce="(cnt_name) => cnt_name.cnt_id" @input="getCountryWisePortData"
+                                                placeholder="Choose Country..."></v-select>
+
+                                            <label for="country"> Country of Origin </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <v-select class="select-data" v-model="fields.loading_port" :options="port_list"
+                                                label="port_name" :reduce="(port_name) => port_name.id"
                                                 placeholder="Choose Port of Loading..."></v-select>
 
                                             <label for="port_name">Port of Loading</label>
@@ -449,7 +459,8 @@
                                         </div>
                                         <div class="form-group has-required has-float-label">
                                             <v-select id="ship_mode_id" class="select-data" v-model="fields.ship_mode_id"
-                                                :options="shipping_modes" label="shipping_mode_name" :reduce="(sm) => sm.id"
+                                                @input="selectedShipMode" :options="shipping_modes"
+                                                label="shipping_mode_name" :reduce="(sm) => sm.id"
                                                 placeholder="Choose Ship Mode ..."></v-select>
 
                                             <label for="ship_mode_id">
@@ -459,13 +470,50 @@
                                                 errors.ship_mode_id[0]
                                             }}</small>
                                         </div>
-                                        Ship co.<br>
-                                        Freight<br>
-                                        Mother Vessel<br>
-                                        Voyage No:<br>
-                                        Feeder Vessel<br>
-                                        Voyage No:<br>
-                                        Container
+                                        <div class="form-group has-float-label">
+                                            <v-select class="select-data" v-model="fields.ship_co_id"
+                                                :options="data.shipping_company" label="short_name"
+                                                :reduce="(short_name) => short_name.id"
+                                                placeholder="Choose Ship. Co..."></v-select>
+                                            <label for="ship_co">Ship. Co.</label>
+                                        </div>
+                                        <div class="form-group  has-float-label">
+                                            <v-select class="select-data" v-model="fields.freight"
+                                                :options="['Collect', 'Prepaid']"
+                                                placeholder="Choose Freight..."></v-select>
+
+                                            <label for="freight"> Freight </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <v-select class="select-data" v-model="fields.mother_vessel"
+                                                :options="data.vesselList" label="vessel_name"
+                                                :reduce="(vessel_name) => vessel_name.id"
+                                                placeholder="Choose Mother Vessel..."></v-select>
+
+                                            <label for="vessel_name">
+                                                {{ selected_ship_mode == 'AIR' ? 'Airline' : 'Mother Vessel' }}
+                                            </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="mother_voyage_no" v-model="fields.mother_voyage_no"
+                                                class="form-control" autocomplete="off" />
+                                            <label for="mother_voyage_no">
+                                                {{ selected_ship_mode == 'AIR' ? 'Flight No.' : 'Mother voyage No.' }}
+                                            </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <v-select class="select-data" v-model="fields.feeder_vessel"
+                                                :options="data.vesselList" label="vessel_name"
+                                                :reduce="(vessel_name) => vessel_name.id"
+                                                placeholder="Choose Feeder Vessel..."></v-select>
+
+                                            <label for="vessel_name"> Feeder Vessel </label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="text" v-model="fields.feeder_voyage_no" class="form-control"
+                                                autocomplete="off" />
+                                            <label for="res_no">Feeder voyage No.</label>
+                                        </div>
                                     </div>
                                     <div class="col-md-3  p-1">
                                         <div class="row">
@@ -507,7 +555,11 @@
                                                 </div>
                                             </div>
                                             <div class="col-6 py-0">
-                                                CBM:
+                                                <div class="form-group has-float-label">
+                                                    <input type="text" class="form-control" id="cbm" v-model="fields.cbm">
+                                                    <label for="cbm">CBM:</label>
+                                                    <small v-if="errors.cbm" class="text-danger">{{ errors.cbm[0] }}</small>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="row">
@@ -522,7 +574,15 @@
                                                 </div>
                                             </div>
                                             <div class="col-6 py-0">
-                                                UOM:
+                                                <div class="form-group  has-float-label">
+                                                    <v-select id="package_uom_id" class="select-data"
+                                                        v-model="fields.package_uom_id" :options="uoms" label="uom_name"
+                                                        :reduce="(uom) => uom.id" placeholder="Choose UOM ..."></v-select>
+
+                                                    <label for="package_uom_id">
+                                                        UOM:
+                                                    </label>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="row" v-if="fields.item_id == 1 || fields.item_id == 3">
@@ -558,7 +618,12 @@
                                                 <label for="doc_date">Bank Submitted DT:</label>
                                             </div>
                                         </div>
-                                        DOC Entry DT: <br>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="fields.doc_entry_date"
+                                                class="datepicker form-control" id="doc_entry_date" autocomplete="off"
+                                                readonly />
+                                            <label for="doc_entry_date">Doc Entry Date :</label>
+                                        </div>
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="doc_dispatch_date"
                                                 v-model="fields.doc_dispatch_date">
@@ -590,8 +655,16 @@
                                                 errors.berth_date[0]
                                             }}</small>
                                         </div>
-                                        Container Unstuff DT.<br>
-                                        Goods Unstuff DT.<br>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="fields.container_unstuff_date" class="form-control"
+                                                autocomplete="off" />
+                                            <label for="container_unstuff_date">Container Unstuff Date</label>
+                                        </div>
+                                        <div class="form-group has-float-label">
+                                            <input type="date" v-model="fields.goods_unstuff_date" class="form-control"
+                                                autocomplete="off" />
+                                            <label for="goods_unstuff_date">Goods Unstuff Date</label>
+                                        </div>
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="noting_date"
                                                 v-model="fields.noting_date">
@@ -603,7 +676,7 @@
                                         <div class="form-group has-float-label">
                                             <input type="date" class="form-control" id="assesment_date"
                                                 v-model="fields.assesment_date">
-                                            <label for="assesment_date">Assesment Date</label>
+                                            <label for="assesment_date">Assessment Date</label>
                                             <small v-if="errors.assesment_date" class="text-danger">{{
                                                 errors.assesment_date[0]
                                             }}</small>
@@ -616,6 +689,45 @@
                                                 errors.examine_date[0]
                                             }}</small>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-hover table-sm table-bordered" style="text-align: center">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col" style="width: 50px">
+                                                        <button class="btn btn-xs btn-outline-success"
+                                                            @click="addContainerRow">
+                                                            <i class="ace-icon fa fa-plus"></i>
+                                                        </button>
+                                                    </th>
+                                                    <th scope="col">Container</th>
+                                                    <th scope="col">Size</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr v-for="(container_data, index) in fields.container" :key="index">
+                                                    <td>
+                                                        <button class="btn btn-xs btn-outline-danger"
+                                                            @click="removeContainerRow(index)">
+                                                            <i class="ace-icon fa fa-trash">
+                                                            </i>
+                                                        </button>
+                                                    </td>
+
+                                                    <td>
+                                                        <input type="text" v-model="container_data.container_name"
+                                                            class="form-control" autocomplete="off" />
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="container_data.container_size"
+                                                            class="form-control" autocomplete="off" />
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                                 <div class="row">
@@ -669,15 +781,6 @@
                                             }}</small>
                                         </div>
                                     </div>
-
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" class="form-control" id="cbm" v-model="fields.cbm">
-                                            <label for="cbm">CBM</label>
-                                            <small v-if="errors.cbm" class="text-danger">{{ errors.cbm[0] }}</small>
-                                        </div>
-                                    </div>
-
                                     <div class="col-md-2 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="date" v-model="fields.shipment_date"
@@ -685,26 +788,7 @@
                                             <label for="doc_date">Shipment Date</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-float-label">
-                                            <v-select class="select-data" v-model="fields.feeder_vessel"
-                                                :options="data.vesselList" label="vessel_name"
-                                                :reduce="(vessel_name) => vessel_name.id"
-                                                placeholder="Choose Feeder Vessel..."></v-select>
-
-                                            <label for="vessel_name"> Feeder Vessel </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 p-1">
-                                        <div class="form-group has-float-label">
-                                            <v-select class="select-data" v-model="fields.mother_vessel"
-                                                :options="data.vesselList" label="vessel_name"
-                                                :reduce="(vessel_name) => vessel_name.id"
-                                                placeholder="Choose Mother Vessel..."></v-select>
-
-                                            <label for="vessel_name"> Mother Vessel </label>
-                                        </div>
-                                    </div>
+                                    
                                     <div class="col-md-3 p-1">
                                         <div class="form-group has-float-label">
                                             <input type="text" v-model="fields.shipped_by" class="form-control" />
@@ -769,23 +853,6 @@
                                             <label for="value">Vessel Berth</label>
                                         </div>
                                     </div>
-
-                                    <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <input type="date" v-model="fields.container_unstaff_date" class="form-control"
-                                                autocomplete="off" />
-                                            <label for="container_unstaff_date">Container Unstaff Date</label>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <input type="date" v-model="fields.goods_unstaff_date" class="form-control"
-                                                autocomplete="off" />
-                                            <label for="goods_unstaff_date">Goods Unstaff Date</label>
-                                        </div>
-                                    </div>
-
                                 </div> -->
                             </div>
                         </div>
@@ -1034,16 +1101,16 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                @click="focEntryModal = false">
-                                <i class="las la-times"></i> Close
-                            </button>
-                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                @click="modalType === 'Add' ? save() : update()">
-                                <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
-                            </button>
-                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            @click="focEntryModal = false">
+                            <i class="las la-times"></i> Close
+                        </button>
+                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                            @click="modalType === 'Add' ? save() : update()">
+                            <i class="las la-check"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1574,6 +1641,8 @@ export default {
             booking_dialog: false,
             foc_dialog: false,
             filter_booking_id: "",
+            port_list: [],
+            selected_ship_mode: null,
         };
     },
 
@@ -1627,6 +1696,22 @@ export default {
 
     },
     methods: {
+        addContainerRow() {
+            this.fields.container.push({
+                container_name: "",
+                container_size: "",
+            });
+        },
+        removeContainerRow(index) {
+            this.fields.container.splice(index, 1);
+        },
+        selectedShipMode() {
+            this.selected_ship_mode = null;
+            if (this.fields.ship_mode_id != null && this.fields.ship_mode_id != '') {
+                let result = Object.values(this.shipping_modes).find(({ id }) => id == this.fields.ship_mode_id);
+                this.selected_ship_mode = result.shipping_mode_name;
+            }
+        },
         filterIlcNbr(item) {
             return item.lc_number
                 ?.toLowerCase()
@@ -1744,20 +1829,51 @@ export default {
                 sg_no: '',
                 sg_date: '',
                 vsl_berth: '',
-                // container_unstaff_date:'',
-                // goods_unstaff_date:'',
+                country: '',
+                ship_co_id: '',
+                freight: '',
+                mother_voyage_no: '',
+                feeder_voyage_no: '',
+                package_uom_id: '',
+                doc_entry_date: new Date().toISOString().slice(0, 10),
+                container_unstuff_date: '',
+                goods_unstuff_date: '',
                 po_list: [],
                 booking_data: [],
                 foc_data: [],
                 sales_contract_wise_file: [],
                 all_checked: false,
                 all_foc_checked: false,
+                container: [],
             };
             this.modalType = 'Add';
             this.focEntryModal = true;
             this.modalTitle = 'FOC Form';
             this.errors = {};
             this.editIndex = '';
+        },
+        getCountryWisePortData() {
+            this.fields.loading_port = "";
+            if (this.fields.country) {
+                axios
+                    .get(
+                        "/commercial/import/foc/CountryWisePortData",
+                        {
+                            params: { cnt_id: this.fields.country },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            if (response.data.value.length == 0) {
+                                $.notify(
+                                    "This country has no port information!",
+                                    "error"
+                                );
+                            }
+                            this.port_list = response.data.value;
+                        }
+                    });
+            }
         },
         save() {
             if (((this.fields.booking_id == '' || this.fields.booking_id == null) && this.fields.mr_foc_id) || ((this.fields.mr_foc_id == '' || this.fields.mr_foc_id == null) && this.fields.booking_id)) {
@@ -1820,6 +1936,13 @@ export default {
                 shipment_date: item.shipment_date,
                 feeder_vessel: item.feeder_vessel,
                 mother_vessel: item.mother_vessel,
+                country: parseInt(item.country),
+                ship_co_id: parseInt(item.ship_co_id),
+                freight: item.freight,
+                mother_voyage_no: item.mother_voyage_no,
+                feeder_voyage_no: item.feeder_voyage_no,
+                package_uom_id: item.package_uom_id,
+                doc_entry_date: item.doc_entry_date,
                 loading_port: parseInt(item.loading_port),
                 shipped_by: item.shipped_by,
                 doc_recv_date: item.doc_recv_date,
@@ -1831,18 +1954,19 @@ export default {
                 sg_no: item.sg_no,
                 sg_date: item.sg_date,
                 vsl_berth: item.vsl_berth,
-                // container_unstaff_date:item.container_unstaff_date,
-                // goods_unstaff_date:item.goods_unstaff_date,
+                container_unstuff_date: item.container_unstuff_date,
+                goods_unstuff_date: item.goods_unstuff_date,
                 po_list: [],
                 booking_data: [],
                 foc_data: [],
+                container: [],
                 sales_contract_wise_file: [],
                 all_checked: false,
                 all_foc_checked: false,
             };
             this.filter_booking_id = "";
 
-
+            this.selectedShipMode();
             axios.get(`/commercial/import/foc/edit/file/${item.id}/sales-contract-list`)
                 .then(response => {
                     if (response.data.type == 'success') {
@@ -1853,6 +1977,8 @@ export default {
                         this.fields.booking_data = response.data.booking_list ? Object.values(response.data.booking_list) : [];
                         this.fields.foc_data = response.data.foc_data ? Object.values(response.data.foc_data) : [];
                         this.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+                        this.fields.container = Object.values(response.data.container);
+                        this.port_list = response.data.port_list;
                     } else {
                         $.notify('No Sales Contract Data Found', 'error');
                     }
@@ -1921,6 +2047,15 @@ export default {
                         this.filteredData[k].sg_no = res.data.value.sg_no;
                         this.filteredData[k].sg_date = res.data.value.sg_date;
                         this.filteredData[k].vsl_berth = res.data.value.vsl_berth;
+                        this.filteredData[k].country = res.data.value.country;
+                        this.filteredData[k].ship_co_id = res.data.value.ship_co_id;
+                        this.filteredData[k].freight = res.data.value.freight;
+                        this.filteredData[k].mother_voyage_no = res.data.value.mother_voyage_no;
+                        this.filteredData[k].feeder_voyage_no = res.data.value.feeder_voyage_no;
+                        this.filteredData[k].package_uom_id = res.data.value.package_uom_id;
+                        this.filteredData[k].doc_entry_date = res.data.value.doc_entry_date;
+                        this.filteredData[k].container_unstuff_date = res.data.value.container_unstuff_date;
+                        this.filteredData[k].goods_unstuff_date = res.data.value.goods_unstuff_date;
 
                         this.focEntryModal = false;
                         this.editIndex = "";

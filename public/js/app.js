@@ -36043,7 +36043,9 @@ __webpack_require__.r(__webpack_exports__);
       all_files: [],
       booking_dialog: false,
       foc_dialog: false,
-      filter_booking_id: ""
+      filter_booking_id: "",
+      port_list: [],
+      selected_ship_mode: null
     };
   },
   props: ["data"],
@@ -36094,30 +36096,36 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    addContainerRow: function addContainerRow() {
+      this.fields.container.push({
+        container_name: "",
+        container_size: ""
+      });
+    },
+    removeContainerRow: function removeContainerRow(index) {
+      this.fields.container.splice(index, 1);
+    },
+    selectedShipMode: function selectedShipMode() {
+      var _this2 = this;
+      this.selected_ship_mode = null;
+      if (this.fields.ship_mode_id != null && this.fields.ship_mode_id != '') {
+        var result = Object.values(this.shipping_modes).find(function (_ref) {
+          var id = _ref.id;
+          return id == _this2.fields.ship_mode_id;
+        });
+        this.selected_ship_mode = result.shipping_mode_name;
+      }
+    },
     filterIlcNbr: function filterIlcNbr(item) {
       var _item$lc_number;
       return (_item$lc_number = item.lc_number) === null || _item$lc_number === void 0 ? void 0 : _item$lc_number.toLowerCase().includes(this.filterIlcNbrInput.toLowerCase());
     },
     onSearchBooking: function onSearchBooking(search, loading) {
-      var _this2 = this;
-      if (search.length) {
-        loading(true);
-        axios.get("/commercial/import/foc/booking-list/".concat(search)).then(function (response) {
-          _this2.bookings = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this2.errors = true;
-        })["finally"](function () {
-          loading(false);
-        });
-      }
-    },
-    onSearchFoc: function onSearchFoc(search, loading) {
       var _this3 = this;
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/foc/get_foc_items/".concat(search)).then(function (response) {
-          _this3.foc_items = response.data;
+        axios.get("/commercial/import/foc/booking-list/".concat(search)).then(function (response) {
+          _this3.bookings = response.data;
         })["catch"](function (error) {
           console.log(error);
           _this3.errors = true;
@@ -36126,8 +36134,22 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    getFileData: function getFileData() {
+    onSearchFoc: function onSearchFoc(search, loading) {
       var _this4 = this;
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/import/foc/get_foc_items/".concat(search)).then(function (response) {
+          _this4.foc_items = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this4.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    getFileData: function getFileData() {
+      var _this5 = this;
       this.fields.booking_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.sales_contract_id = null;
@@ -36138,15 +36160,15 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.invoice_date = '';
       axios.get("/commercial/import/foc/file/".concat(this.fields.file_id, "/sales-contract-list")).then(function (response) {
         if (response.data.sc_list.length > 0) {
-          _this4.fields.invoice_no = response.data.invoice_no;
-          _this4.fields.invoice_date = response.data.invoice_date;
-          _this4.sc_list = response.data.sc_list;
+          _this5.fields.invoice_no = response.data.invoice_no;
+          _this5.fields.invoice_date = response.data.invoice_date;
+          _this5.sc_list = response.data.sc_list;
         } else {
           $.notify('No Sales Contract Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this5.errors = true;
       });
     },
     addItem: function addItem() {
@@ -36201,14 +36223,22 @@ __webpack_require__.r(__webpack_exports__);
         sg_no: '',
         sg_date: '',
         vsl_berth: '',
-        // container_unstaff_date:'',
-        // goods_unstaff_date:'',
+        country: '',
+        ship_co_id: '',
+        freight: '',
+        mother_voyage_no: '',
+        feeder_voyage_no: '',
+        package_uom_id: '',
+        doc_entry_date: new Date().toISOString().slice(0, 10),
+        container_unstuff_date: '',
+        goods_unstuff_date: '',
         po_list: [],
         booking_data: [],
         foc_data: [],
         sales_contract_wise_file: [],
         all_checked: false,
-        all_foc_checked: false
+        all_foc_checked: false,
+        container: []
       };
       this.modalType = 'Add';
       this.focEntryModal = true;
@@ -36216,17 +36246,35 @@ __webpack_require__.r(__webpack_exports__);
       this.errors = {};
       this.editIndex = '';
     },
+    getCountryWisePortData: function getCountryWisePortData() {
+      var _this6 = this;
+      this.fields.loading_port = "";
+      if (this.fields.country) {
+        axios.get("/commercial/import/foc/CountryWisePortData", {
+          params: {
+            cnt_id: this.fields.country
+          }
+        }).then(function (response) {
+          if (response.data.type === "success") {
+            if (response.data.value.length == 0) {
+              $.notify("This country has no port information!", "error");
+            }
+            _this6.port_list = response.data.value;
+          }
+        });
+      }
+    },
     save: function save() {
-      var _this5 = this;
+      var _this7 = this;
       if ((this.fields.booking_id == '' || this.fields.booking_id == null) && this.fields.mr_foc_id || (this.fields.mr_foc_id == '' || this.fields.mr_foc_id == null) && this.fields.booking_id) {
         axios.post("/commercial/import/foc", this.fields).then(function (res) {
           if (res.data.type === 'success') {
-            _this5.filteredData.unshift(res.data.value);
+            _this7.filteredData.unshift(res.data.value);
             $.notify(res.data.message, res.data.type);
-            _this5.focEntryModal = false;
+            _this7.focEntryModal = false;
           } else {
             console.log(res.data.errors, 'error');
-            _this5.errors = res.data.errors;
+            _this7.errors = res.data.errors;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -36236,7 +36284,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     edit: function edit(item, index) {
-      var _this6 = this;
+      var _this8 = this;
       this.loader = true;
       this.sc_list = [];
       this.errors = {};
@@ -36275,6 +36323,13 @@ __webpack_require__.r(__webpack_exports__);
         shipment_date: item.shipment_date,
         feeder_vessel: item.feeder_vessel,
         mother_vessel: item.mother_vessel,
+        country: parseInt(item.country),
+        ship_co_id: parseInt(item.ship_co_id),
+        freight: item.freight,
+        mother_voyage_no: item.mother_voyage_no,
+        feeder_voyage_no: item.feeder_voyage_no,
+        package_uom_id: item.package_uom_id,
+        doc_entry_date: item.doc_entry_date,
         loading_port: parseInt(item.loading_port),
         shipped_by: item.shipped_by,
         doc_recv_date: item.doc_recv_date,
@@ -36286,30 +36341,34 @@ __webpack_require__.r(__webpack_exports__);
         sg_no: item.sg_no,
         sg_date: item.sg_date,
         vsl_berth: item.vsl_berth,
-        // container_unstaff_date:item.container_unstaff_date,
-        // goods_unstaff_date:item.goods_unstaff_date,
+        container_unstuff_date: item.container_unstuff_date,
+        goods_unstuff_date: item.goods_unstuff_date,
         po_list: [],
         booking_data: [],
         foc_data: [],
+        container: [],
         sales_contract_wise_file: [],
         all_checked: false,
         all_foc_checked: false
       };
       this.filter_booking_id = "";
+      this.selectedShipMode();
       axios.get("/commercial/import/foc/edit/file/".concat(item.id, "/sales-contract-list")).then(function (response) {
         if (response.data.type == 'success') {
-          _this6.bookings = Object.values(response.data.booking);
-          _this6.foc_items = Object.values(response.data.foc_items);
-          _this6.files = Object.values(response.data.files);
-          _this6.fields.booking_data = response.data.booking_list ? Object.values(response.data.booking_list) : [];
-          _this6.fields.foc_data = response.data.foc_data ? Object.values(response.data.foc_data) : [];
-          _this6.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+          _this8.bookings = Object.values(response.data.booking);
+          _this8.foc_items = Object.values(response.data.foc_items);
+          _this8.files = Object.values(response.data.files);
+          _this8.fields.booking_data = response.data.booking_list ? Object.values(response.data.booking_list) : [];
+          _this8.fields.foc_data = response.data.foc_data ? Object.values(response.data.foc_data) : [];
+          _this8.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+          _this8.fields.container = Object.values(response.data.container);
+          _this8.port_list = response.data.port_list;
         } else {
           $.notify('No Sales Contract Data Found', 'error');
         }
       })["catch"](function (error) {
         console.log(error);
-        _this6.errors = true;
+        _this8.errors = true;
       });
       this.modalType = 'Edit';
       this.focEntryModal = true;
@@ -36318,58 +36377,67 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.fields.sales_contract_id);
     },
     update: function update() {
-      var _this7 = this;
+      var _this9 = this;
       axios.post("/commercial/import/foc/update", this.fields).then(function (res) {
         if (res.data.type == 'success') {
-          var k = _this7.editIndex;
-          _this7.filteredData[k].id = res.data.value.id;
-          _this7.filteredData[k].file_id = res.data.value.file_id;
-          _this7.filteredData[k].file_no = res.data.value.file_no;
-          _this7.filteredData[k].invoice_no = res.data.value.invoice_no;
-          _this7.filteredData[k].invoice_date = res.data.value.invoice_date;
-          _this7.filteredData[k].sales_contract_id = res.data.value.sales_contract_id;
-          _this7.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
-          _this7.filteredData[k].item_id = res.data.value.item_id;
-          _this7.filteredData[k].unit_id = res.data.value.unit_id;
-          _this7.filteredData[k].challan_no = res.data.value.challan_no;
-          _this7.filteredData[k].bl_no = res.data.value.bl_no;
-          _this7.filteredData[k].hbl_no = res.data.value.hbl_no;
-          _this7.filteredData[k].bl_date = res.data.value.bl_date;
-          _this7.filteredData[k].supplier_sup_id = res.data.value.supplier_sup_id;
-          _this7.filteredData[k].value = res.data.value.value;
-          _this7.filteredData[k].currency_id = res.data.value.currency_id;
-          _this7.filteredData[k].quantity = res.data.value.quantity;
-          _this7.filteredData[k].uom_id = res.data.value.uom_id;
-          _this7.filteredData[k].weight = res.data.value.weight;
-          _this7.filteredData[k]["package"] = res.data.value["package"];
-          _this7.filteredData[k].doc_type = res.data.value.doc_type;
-          _this7.filteredData[k].doc_date = res.data.value.doc_date;
-          _this7.filteredData[k].doc_dispatch_date = res.data.value.doc_dispatch_date;
-          _this7.filteredData[k].berth_date = res.data.value.berth_date;
-          _this7.filteredData[k].noting_date = res.data.value.noting_date;
-          _this7.filteredData[k].examine_date = res.data.value.examine_date;
-          _this7.filteredData[k].assesment_date = res.data.value.assesment_date;
-          _this7.filteredData[k].delivery_date = res.data.value.delivery_date;
-          _this7.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
-          _this7.filteredData[k].cbm = res.data.value.cbm;
-          _this7.filteredData[k].shipment_date = res.data.value.shipment_date;
-          _this7.filteredData[k].feeder_vessel = res.data.value.feeder_vessel;
-          _this7.filteredData[k].mother_vessel = res.data.value.mother_vessel;
-          _this7.filteredData[k].loading_port = res.data.value.loading_port;
-          _this7.filteredData[k].shipped_by = res.data.value.shipped_by;
-          _this7.filteredData[k].doc_recv_date = res.data.value.doc_recv_date;
-          _this7.filteredData[k].outer_vsl = res.data.value.outer_vsl;
-          _this7.filteredData[k].priority = res.data.value.priority;
-          _this7.filteredData[k].bank_sub_date = res.data.value.bank_sub_date;
-          _this7.filteredData[k].eta_ctg = res.data.value.eta_ctg;
-          _this7.filteredData[k].orig_s_g = res.data.value.orig_s_g;
-          _this7.filteredData[k].sg_no = res.data.value.sg_no;
-          _this7.filteredData[k].sg_date = res.data.value.sg_date;
-          _this7.filteredData[k].vsl_berth = res.data.value.vsl_berth;
-          _this7.focEntryModal = false;
-          _this7.editIndex = "";
+          var k = _this9.editIndex;
+          _this9.filteredData[k].id = res.data.value.id;
+          _this9.filteredData[k].file_id = res.data.value.file_id;
+          _this9.filteredData[k].file_no = res.data.value.file_no;
+          _this9.filteredData[k].invoice_no = res.data.value.invoice_no;
+          _this9.filteredData[k].invoice_date = res.data.value.invoice_date;
+          _this9.filteredData[k].sales_contract_id = res.data.value.sales_contract_id;
+          _this9.filteredData[k].ship_mode_id = res.data.value.ship_mode_id;
+          _this9.filteredData[k].item_id = res.data.value.item_id;
+          _this9.filteredData[k].unit_id = res.data.value.unit_id;
+          _this9.filteredData[k].challan_no = res.data.value.challan_no;
+          _this9.filteredData[k].bl_no = res.data.value.bl_no;
+          _this9.filteredData[k].hbl_no = res.data.value.hbl_no;
+          _this9.filteredData[k].bl_date = res.data.value.bl_date;
+          _this9.filteredData[k].supplier_sup_id = res.data.value.supplier_sup_id;
+          _this9.filteredData[k].value = res.data.value.value;
+          _this9.filteredData[k].currency_id = res.data.value.currency_id;
+          _this9.filteredData[k].quantity = res.data.value.quantity;
+          _this9.filteredData[k].uom_id = res.data.value.uom_id;
+          _this9.filteredData[k].weight = res.data.value.weight;
+          _this9.filteredData[k]["package"] = res.data.value["package"];
+          _this9.filteredData[k].doc_type = res.data.value.doc_type;
+          _this9.filteredData[k].doc_date = res.data.value.doc_date;
+          _this9.filteredData[k].doc_dispatch_date = res.data.value.doc_dispatch_date;
+          _this9.filteredData[k].berth_date = res.data.value.berth_date;
+          _this9.filteredData[k].noting_date = res.data.value.noting_date;
+          _this9.filteredData[k].examine_date = res.data.value.examine_date;
+          _this9.filteredData[k].assesment_date = res.data.value.assesment_date;
+          _this9.filteredData[k].delivery_date = res.data.value.delivery_date;
+          _this9.filteredData[k].fac_arrive_date = res.data.value.fac_arrive_date;
+          _this9.filteredData[k].cbm = res.data.value.cbm;
+          _this9.filteredData[k].shipment_date = res.data.value.shipment_date;
+          _this9.filteredData[k].feeder_vessel = res.data.value.feeder_vessel;
+          _this9.filteredData[k].mother_vessel = res.data.value.mother_vessel;
+          _this9.filteredData[k].loading_port = res.data.value.loading_port;
+          _this9.filteredData[k].shipped_by = res.data.value.shipped_by;
+          _this9.filteredData[k].doc_recv_date = res.data.value.doc_recv_date;
+          _this9.filteredData[k].outer_vsl = res.data.value.outer_vsl;
+          _this9.filteredData[k].priority = res.data.value.priority;
+          _this9.filteredData[k].bank_sub_date = res.data.value.bank_sub_date;
+          _this9.filteredData[k].eta_ctg = res.data.value.eta_ctg;
+          _this9.filteredData[k].orig_s_g = res.data.value.orig_s_g;
+          _this9.filteredData[k].sg_no = res.data.value.sg_no;
+          _this9.filteredData[k].sg_date = res.data.value.sg_date;
+          _this9.filteredData[k].vsl_berth = res.data.value.vsl_berth;
+          _this9.filteredData[k].country = res.data.value.country;
+          _this9.filteredData[k].ship_co_id = res.data.value.ship_co_id;
+          _this9.filteredData[k].freight = res.data.value.freight;
+          _this9.filteredData[k].mother_voyage_no = res.data.value.mother_voyage_no;
+          _this9.filteredData[k].feeder_voyage_no = res.data.value.feeder_voyage_no;
+          _this9.filteredData[k].package_uom_id = res.data.value.package_uom_id;
+          _this9.filteredData[k].doc_entry_date = res.data.value.doc_entry_date;
+          _this9.filteredData[k].container_unstuff_date = res.data.value.container_unstuff_date;
+          _this9.filteredData[k].goods_unstuff_date = res.data.value.goods_unstuff_date;
+          _this9.focEntryModal = false;
+          _this9.editIndex = "";
         } else {
-          _this7.errors = res.data.errors;
+          _this9.errors = res.data.errors;
         }
         $.notify(res.data.message, res.data.type);
       })["catch"](function (err) {
@@ -36377,84 +36445,84 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     viewFoc: function viewFoc(item) {
-      var _this8 = this;
+      var _this10 = this;
       this.focViewData = {};
       try {
         axios.get("/commercial/import/foc/show/" + item.id).then(function (response) {
-          _this8.focViewData = response.data;
+          _this10.focViewData = response.data;
           console.log(response.data.booking_data);
-          _this8.focViewBookingData = Object.values(response.data.booking_data);
-          _this8.focViewModal = true;
+          _this10.focViewBookingData = Object.values(response.data.booking_data);
+          _this10.focViewModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocCertificate: function viewFocCertificate(item) {
-      var _this9 = this;
+      var _this11 = this;
       this.focCertificateData = {};
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this9.focCertificateData = response.data;
-          _this9.focCertificateModal = true;
+          _this11.focCertificateData = response.data;
+          _this11.focCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBankCertificate: function viewFocBankCertificate(item) {
-      var _this10 = this;
+      var _this12 = this;
       this.focBankCertificateData = {};
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this10.focBankCertificateData = response.data;
-          _this10.focBankCertificateModal = true;
+          _this12.focBankCertificateData = response.data;
+          _this12.focBankCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocDocsCertificate: function viewFocDocsCertificate(item) {
-      var _this11 = this;
+      var _this13 = this;
       this.focDocsCertificateData = {};
       try {
         axios.get("/commercial/import/foc/certificate/" + item.id).then(function (response) {
-          _this11.focDocsCertificateData = response.data;
-          _this11.focDocsCertificateModal = true;
+          _this13.focDocsCertificateData = response.data;
+          _this13.focDocsCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewFocBGMEACertificate: function viewFocBGMEACertificate(item) {
-      var _this12 = this;
+      var _this14 = this;
       this.focBGMEACertificateData = {};
       try {
         axios.get("/commercial/import/foc/bgmea_certificate/" + item.id).then(function (response) {
-          _this12.focBGMEACertificateData = response.data;
-          _this12.focBGMEACertificateModal = true;
+          _this14.focBGMEACertificateData = response.data;
+          _this14.focBGMEACertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     viewUDCertificate: function viewUDCertificate(item) {
-      var _this13 = this;
+      var _this15 = this;
       this.udCertificateData = {};
       try {
         axios.get("/commercial/import/foc/ud-certificate/" + item.id).then(function (response) {
-          _this13.udCertificateData = response.data;
-          _this13.udCertificateModal = true;
+          _this15.udCertificateData = response.data;
+          _this15.udCertificateModal = true;
         });
       } catch (e) {
         console.log(e);
       }
     },
     uploadFiles: function uploadFiles(item) {
-      var _this14 = this;
+      var _this16 = this;
       axios.get("/commercial/import/foc/getFiles/" + item.id).then(function (response) {
         if (response.data.type === "success") {
-          _this14.all_files = response.data.value;
+          _this16.all_files = response.data.value;
         }
       });
       $("#files").val(null);
@@ -36518,22 +36586,22 @@ __webpack_require__.r(__webpack_exports__);
     //     }
     // },
     get_booking_list: function get_booking_list() {
-      var _this15 = this;
+      var _this17 = this;
       this.fields.booking_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_checked = false;
       if (this.fields.booking_id) {
         axios.get("/commercial/import/foc/get_booking_list/" + this.fields.booking_id).then(function (response) {
           if (response.data.type == 'success') {
-            _this15.fields.booking_data = Object.values(response.data.value);
-            _this15.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this15.booking_dialog = true;
+            _this17.fields.booking_data = Object.values(response.data.value);
+            _this17.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this17.booking_dialog = true;
           }
         });
       }
     },
     get_foc_list: function get_foc_list() {
-      var _this16 = this;
+      var _this18 = this;
       this.fields.foc_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_foc_checked = false;
@@ -36541,10 +36609,10 @@ __webpack_require__.r(__webpack_exports__);
       if (this.fields.mr_foc_id) {
         axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
           if (response.data.type == 'success') {
-            _this16.fields.foc_data = Object.values(response.data.value);
-            _this16.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this16.fields.supplier_sup_id = response.data.foc.supplier_id;
-            _this16.foc_dialog = true;
+            _this18.fields.foc_data = Object.values(response.data.value);
+            _this18.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this18.fields.supplier_sup_id = response.data.foc.supplier_id;
+            _this18.foc_dialog = true;
           }
         });
       }
@@ -36694,7 +36762,11 @@ __webpack_require__.r(__webpack_exports__);
       doc_types: ['Email', 'Original', 'Others', 'Shipment Advice', 'Non negotiable', 'Partial'],
       portList: [],
       units: [],
+      countryList: [],
+      shipping_company: [],
+      vesselList: [],
       errors: {},
+      selected_ship_mode: null,
       booking_dialog: false,
       filter_booking_id: "",
       foc_dialog: false,
@@ -36734,11 +36806,21 @@ __webpack_require__.r(__webpack_exports__);
         booking_data: [],
         foc_data: [],
         all_checked: false,
-        all_foc_checked: false
-        // cbm: '',
+        all_foc_checked: false,
+        country: '',
+        ship_co_id: '',
+        freight: '',
+        mother_vessel: '',
+        mother_voyage_no: '',
+        feeder_vessel: '',
+        feeder_voyage_no: '',
+        cbm: '',
+        package_uom_id: '',
+        doc_entry_date: new Date().toISOString().slice(0, 10),
+        container_unstuff_date: '',
+        goods_unstuff_date: '',
+        container: []
         // shipment_date: '',
-        // feeder_vessel: '',
-        // mother_vessel: '',
         // shipped_by: '',
         // doc_recv_date: '',
         // eta_ctg: '',
@@ -36746,8 +36828,6 @@ __webpack_require__.r(__webpack_exports__);
         // sg_no: '',
         // sg_date: '',
         // vsl_berth: '',
-        // // container_unstaff_date:'',
-        // // goods_unstaff_date:'',
         // po_list: [],
       }
     };
@@ -36772,6 +36852,9 @@ __webpack_require__.r(__webpack_exports__);
         _this.portList = Object.values(response.data.portList);
         _this.uoms = Object.values(response.data.uoms);
         _this.units = Object.values(response.data.units);
+        _this.countryList = Object.values(response.data.countryList);
+        _this.shipping_company = Object.values(response.data.shipping_company);
+        _this.vesselList = Object.values(response.data.vesselList);
         _this.loader = false;
       }
     });
@@ -36790,43 +36873,50 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["foc_item_data"],
   methods: {
-    onSearchFoc: function onSearchFoc(search, loading) {
+    addContainerRow: function addContainerRow() {
+      this.fields.container.push({
+        container_name: "",
+        container_size: ""
+      });
+    },
+    removeContainerRow: function removeContainerRow(index) {
+      this.fields.container.splice(index, 1);
+    },
+    selectedShipMode: function selectedShipMode() {
       var _this3 = this;
-      if (search.length) {
-        loading(true);
-        axios.get("/commercial/import/foc/get_foc_items/".concat(search)).then(function (response) {
-          _this3.foc_items = response.data;
-        })["catch"](function (error) {
-          console.log(error);
-          _this3.errors = true;
-        })["finally"](function () {
-          loading(false);
+      this.selected_ship_mode = null;
+      if (this.fields.ship_mode_id != null && this.fields.ship_mode_id != '') {
+        var result = Object.values(this.shipping_modes).find(function (_ref) {
+          var id = _ref.id;
+          return id == _this3.fields.ship_mode_id;
         });
+        this.selected_ship_mode = result.shipping_mode_name;
       }
     },
-    get_foc_list: function get_foc_list() {
+    getCountryWisePortData: function getCountryWisePortData() {
       var _this4 = this;
-      this.fields.foc_data = [];
-      this.fields.sales_contract_wise_file = [];
-      this.fields.all_foc_checked = false;
-      this.fields.supplier_sup_id = null;
-      if (this.fields.mr_foc_id) {
-        axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
-          if (response.data.type == 'success') {
-            _this4.fields.foc_data = Object.values(response.data.value);
-            _this4.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this4.fields.supplier_sup_id = response.data.foc.supplier_id;
-            _this4.foc_dialog = true;
+      this.fields.loading_port = "";
+      if (this.fields.country) {
+        axios.get("/commercial/import/foc/CountryWisePortData", {
+          params: {
+            cnt_id: this.fields.country
+          }
+        }).then(function (response) {
+          if (response.data.type === "success") {
+            if (response.data.value.length == 0) {
+              $.notify("This country has no port information!", "error");
+            }
+            _this4.portList = response.data.value;
           }
         });
       }
     },
-    onSearchBooking: function onSearchBooking(search, loading) {
+    onSearchFoc: function onSearchFoc(search, loading) {
       var _this5 = this;
       if (search.length) {
         loading(true);
-        axios.get("/commercial/import/foc/booking-list/".concat(search)).then(function (response) {
-          _this5.bookings = response.data;
+        axios.get("/commercial/import/foc/get_foc_items/".concat(search)).then(function (response) {
+          _this5.foc_items = response.data;
         })["catch"](function (error) {
           console.log(error);
           _this5.errors = true;
@@ -36835,17 +36925,48 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    get_booking_list: function get_booking_list() {
+    get_foc_list: function get_foc_list() {
       var _this6 = this;
+      this.fields.foc_data = [];
+      this.fields.sales_contract_wise_file = [];
+      this.fields.all_foc_checked = false;
+      this.fields.supplier_sup_id = null;
+      if (this.fields.mr_foc_id) {
+        axios.get("/commercial/import/foc/get_foc_list/" + this.fields.mr_foc_id).then(function (response) {
+          if (response.data.type == 'success') {
+            _this6.fields.foc_data = Object.values(response.data.value);
+            _this6.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this6.fields.supplier_sup_id = response.data.foc.supplier_id;
+            _this6.foc_dialog = true;
+          }
+        });
+      }
+    },
+    onSearchBooking: function onSearchBooking(search, loading) {
+      var _this7 = this;
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/import/foc/booking-list/".concat(search)).then(function (response) {
+          _this7.bookings = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this7.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    get_booking_list: function get_booking_list() {
+      var _this8 = this;
       this.fields.booking_data = [];
       this.fields.sales_contract_wise_file = [];
       this.fields.all_checked = false;
       if (this.fields.booking_id) {
         axios.get("/commercial/import/foc/get_booking_list/" + this.fields.booking_id).then(function (response) {
           if (response.data.type == 'success') {
-            _this6.fields.booking_data = Object.values(response.data.value);
-            _this6.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
-            _this6.booking_dialog = true;
+            _this8.fields.booking_data = Object.values(response.data.value);
+            _this8.fields.sales_contract_wise_file = Object.values(response.data.sales_contract_wise_file);
+            _this8.booking_dialog = true;
           }
         });
       }
@@ -36864,7 +36985,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     store: function store(e) {
-      var _this7 = this;
+      var _this9 = this;
       if ((this.fields.booking_id == '' || this.fields.booking_id == null) && this.fields.mr_foc_id || (this.fields.mr_foc_id == '' || this.fields.mr_foc_id == null) && this.fields.booking_id) {
         axios.post("/commercial/import/foc", this.fields).then(function (res) {
           if (res.data.type === 'success') {
@@ -36875,7 +36996,7 @@ __webpack_require__.r(__webpack_exports__);
             window.location.href = window.location.origin + '/commercial/import/foc';
           } else {
             console.log(res.data.errors, 'error');
-            _this7.errors = res.data.errors;
+            _this9.errors = res.data.errors;
           }
         })["catch"](function (err) {
           console.log(err);
@@ -191964,7 +192085,8 @@ var render = function render() {
   }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body py-2",
     staticStyle: {
-      "padding-top": "20px"
+      "padding-top": "20px",
+      "margin-bottom": "70px"
     }
   }, [_c("div", {
     staticClass: "container-fluid"
@@ -192041,12 +192163,12 @@ var render = function render() {
   }, [_vm._v("\n                                            Tracking No\n                                        ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-md-3"
+    staticClass: "col-md-6"
   }, _vm._l(_vm.fields.sales_contract_wise_file, function (sc_d, sc_i) {
     return _c("div", {
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-6 p-1"
+      staticClass: "col-md-3 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label"
     }, [_c("input", {
@@ -192078,7 +192200,7 @@ var render = function render() {
     }, [_vm._v("Salse Contact")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-6 p-1"
+      staticClass: "col-md-3 p-1"
     }, [_c("div", {
       staticClass: "form-group has-required has-float-label"
     }, [_c("v-select", {
@@ -192108,10 +192230,38 @@ var render = function render() {
       }
     }, [_vm._v("File No.")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")] ? _c("small", {
       staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)])]);
-  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_vm._v("\n                                    FOC Certificate issuing Bank\n                                ")]) : _vm._e()]), _vm._v(" "), _c("hr", {
+    }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+      staticClass: "col-md-6 p-1"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: sc_d.bank_name,
+        expression: "sc_d.bank_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "bank",
+        readonly: ""
+      },
+      domProps: {
+        value: sc_d.bank_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(sc_d, "bank_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "bank"
+      }
+    }, [_vm._v("FOC Certificate issuing Bank")])])])]);
+  }), 0) : _vm._e()]), _vm._v(" "), _c("hr", {
     staticClass: "py-1"
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
@@ -192315,12 +192465,38 @@ var render = function render() {
     }
   }, [_vm._v("MBL/HBL Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v("\n                                    Country of Origin\n                                    "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      options: _vm.data.portList,
+      options: _vm.data.countryList,
+      label: "cnt_name",
+      reduce: function reduce(cnt_name) {
+        return cnt_name.cnt_id;
+      },
+      placeholder: "Choose Country..."
+    },
+    on: {
+      input: _vm.getCountryWisePortData
+    },
+    model: {
+      value: _vm.fields.country,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "country", $$v);
+      },
+      expression: "fields.country"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "country"
+    }
+  }, [_vm._v(" Country of Origin ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.port_list,
       label: "port_name",
       reduce: function reduce(port_name) {
         return port_name.id;
@@ -192404,6 +192580,9 @@ var render = function render() {
       },
       placeholder: "Choose Ship Mode ..."
     },
+    on: {
+      input: _vm.selectedShipMode
+    },
     model: {
       value: _vm.fields.ship_mode_id,
       callback: function callback($$v) {
@@ -192417,7 +192596,150 @@ var render = function render() {
     }
   }, [_vm._v("\n                                            Ship Mode\n                                        ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v("\n                                    Ship co."), _c("br"), _vm._v("\n                                    Freight"), _c("br"), _vm._v("\n                                    Mother Vessel"), _c("br"), _vm._v("\n                                    Voyage No:"), _c("br"), _vm._v("\n                                    Feeder Vessel"), _c("br"), _vm._v("\n                                    Voyage No:"), _c("br"), _vm._v("\n                                    Container\n                                ")]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.data.shipping_company,
+      label: "short_name",
+      reduce: function reduce(short_name) {
+        return short_name.id;
+      },
+      placeholder: "Choose Ship. Co..."
+    },
+    model: {
+      value: _vm.fields.ship_co_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "ship_co_id", $$v);
+      },
+      expression: "fields.ship_co_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship_co"
+    }
+  }, [_vm._v("Ship. Co.")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: ["Collect", "Prepaid"],
+      placeholder: "Choose Freight..."
+    },
+    model: {
+      value: _vm.fields.freight,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "freight", $$v);
+      },
+      expression: "fields.freight"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "freight"
+    }
+  }, [_vm._v(" Freight ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.data.vesselList,
+      label: "vessel_name",
+      reduce: function reduce(vessel_name) {
+        return vessel_name.id;
+      },
+      placeholder: "Choose Mother Vessel..."
+    },
+    model: {
+      value: _vm.fields.mother_vessel,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "mother_vessel", $$v);
+      },
+      expression: "fields.mother_vessel"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vessel_name"
+    }
+  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Airline" : "Mother Vessel") + "\n                                        ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.mother_voyage_no,
+      expression: "fields.mother_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "mother_voyage_no",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.mother_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "mother_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mother_voyage_no"
+    }
+  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.data.vesselList,
+      label: "vessel_name",
+      reduce: function reduce(vessel_name) {
+        return vessel_name.id;
+      },
+      placeholder: "Choose Feeder Vessel..."
+    },
+    model: {
+      value: _vm.fields.feeder_vessel,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "feeder_vessel", $$v);
+      },
+      expression: "fields.feeder_vessel"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vessel_name"
+    }
+  }, [_vm._v(" Feeder Vessel ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.feeder_voyage_no,
+      expression: "fields.feeder_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.feeder_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "feeder_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "res_no"
+    }
+  }, [_vm._v("Feeder voyage No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "row"
@@ -192515,7 +192837,36 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0"
-  }, [_vm._v("\n                                            CBM:\n                                        ")])]), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cbm,
+      expression: "fields.cbm"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cbm"
+    },
+    domProps: {
+      value: _vm.fields.cbm
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "cbm", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cbm"
+    }
+  }, [_vm._v("CBM:")]), _vm._v(" "), _vm.errors.cbm ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.cbm[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-6 pr-0 py-0"
@@ -192550,7 +192901,31 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0"
-  }, [_vm._v("\n                                            UOM:\n                                        ")])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "package_uom_id",
+      options: _vm.uoms,
+      label: "uom_name",
+      reduce: function reduce(uom) {
+        return uom.id;
+      },
+      placeholder: "Choose UOM ..."
+    },
+    model: {
+      value: _vm.fields.package_uom_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "package_uom_id", $$v);
+      },
+      expression: "fields.package_uom_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "package_uom_id"
+    }
+  }, [_vm._v("\n                                                    UOM:\n                                                ")])], 1)])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-6 pr-0 py-0"
@@ -192641,7 +193016,36 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v("\n                                    DOC Entry DT: "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.doc_entry_date,
+      expression: "fields.doc_entry_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "doc_entry_date",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.doc_entry_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "doc_entry_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "doc_entry_date"
+    }
+  }, [_vm._v("Doc Entry Date :")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192758,7 +193162,61 @@ var render = function render() {
     }
   }, [_vm._v("Berth Date")]), _vm._v(" "), _vm.errors.berth_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v("\n                                    Container Unstuff DT."), _c("br"), _vm._v("\n                                    Goods Unstuff DT."), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.container_unstuff_date,
+      expression: "fields.container_unstuff_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.container_unstuff_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "container_unstuff_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "container_unstuff_date"
+    }
+  }, [_vm._v("Container Unstuff Date")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.goods_unstuff_date,
+      expression: "fields.goods_unstuff_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.goods_unstuff_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "goods_unstuff_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "goods_unstuff_date"
+    }
+  }, [_vm._v("Goods Unstuff Date")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -192814,7 +193272,7 @@ var render = function render() {
     attrs: {
       "for": "assesment_date"
     }
-  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
+  }, [_vm._v("Assessment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
@@ -192846,6 +193304,92 @@ var render = function render() {
   }, [_vm._v("Examine Date")]), _vm._v(" "), _vm.errors.examine_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-6"
+  }, [_c("table", {
+    staticClass: "table table-hover table-sm table-bordered",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "50px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-outline-success",
+    on: {
+      click: _vm.addContainerRow
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus"
+  })])]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Container")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Size")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.container, function (container_data, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [_c("button", {
+      staticClass: "btn btn-xs btn-outline-danger",
+      on: {
+        click: function click($event) {
+          return _vm.removeContainerRow(index);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: container_data.container_name,
+        expression: "container_data.container_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: container_data.container_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(container_data, "container_name", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: container_data.container_size,
+        expression: "container_data.container_size"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: container_data.container_size
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(container_data, "container_size", $event.target.value);
+        }
+      }
+    })])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-3 p-1"
@@ -193019,7 +193563,7 @@ var render = function render() {
     }
   }, [_vm._v("\n                                        No Foc Data Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.fields.foc_data, function (foc_d, foc_i) {
     return foc_d.check ? _c("tr", [_c("td", [_vm._v("\n                                        " + _vm._s(foc_d.stl_no) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.item_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.color_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.article_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.unit_price) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.qty) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.uom_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(foc_d.value) + "\n                                    ")])]) : _vm._e();
-  })], 2)])]) : _vm._e(), _vm._v(" "), _c("div", {
+  })], 2)])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -193034,7 +193578,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Close\n                        ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Close\n                    ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary btn-sm text-white",
     attrs: {
       type: "button",
@@ -193047,7 +193591,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _vm.fields.booking_id ? _c("v-dialog", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update") + "\n                    ")])])])])]) : _vm._e(), _vm._v(" "), _vm.fields.booking_id ? _c("v-dialog", {
     staticStyle: {
       "z-index": "1111"
     },
@@ -194017,12 +194561,12 @@ var render = function render() {
   }, [_vm._v("\n                                        Tracking No\n                                    ")]), _vm._v(" "), _vm.errors.booking_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.booking_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-md-3"
+    staticClass: "col-md-6"
   }, _vm._l(_vm.fields.sales_contract_wise_file, function (sc_d, sc_i) {
     return _c("div", {
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-6 p-1"
+      staticClass: "col-md-3 p-1"
     }, [_c("div", {
       staticClass: "form-group has-float-label"
     }, [_c("input", {
@@ -194054,7 +194598,7 @@ var render = function render() {
     }, [_vm._v("Salse Contact")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")] ? _c("small", {
       staticClass: "text-danger"
     }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".sales_contract_id")][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-6 p-1"
+      staticClass: "col-md-3 p-1"
     }, [_c("div", {
       staticClass: "form-group has-required has-float-label"
     }, [_c("v-select", {
@@ -194082,10 +194626,38 @@ var render = function render() {
       }
     }, [_vm._v("File No.")]), _vm._v(" "), _vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")] ? _c("small", {
       staticClass: "text-danger"
-    }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)])]);
-  }), 0) : _vm._e(), _vm._v(" "), _vm.fields.sales_contract_wise_file.length ? _c("div", {
-    staticClass: "col-md-3 p-1"
-  }, [_vm._v("\n                                FOC Certificate issuing Bank\n                            ")]) : _vm._e()]), _vm._v(" "), _c("hr", {
+    }, [_vm._v(_vm._s(_vm.errors["sales_contract_wise_file.".concat(sc_i, ".file_id")][0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+      staticClass: "col-md-6 p-1"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label"
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: sc_d.bank_name,
+        expression: "sc_d.bank_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "bank",
+        readonly: ""
+      },
+      domProps: {
+        value: sc_d.bank_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(sc_d, "bank_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "bank"
+      }
+    }, [_vm._v("FOC Certificate issuing Bank")])])])]);
+  }), 0) : _vm._e()]), _vm._v(" "), _c("hr", {
     staticClass: "py-1"
   }), _vm._v(" "), _c("div", {
     staticClass: "row"
@@ -194288,7 +194860,33 @@ var render = function render() {
     }
   }, [_vm._v("MBL/HBL Date")]), _vm._v(" "), _vm.errors.bl_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v("\n                                Country of Origin\n                                "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.bl_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.countryList,
+      label: "cnt_name",
+      reduce: function reduce(cnt_name) {
+        return cnt_name.cnt_id;
+      },
+      placeholder: "Choose Country..."
+    },
+    on: {
+      input: _vm.getCountryWisePortData
+    },
+    model: {
+      value: _vm.fields.country,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "country", $$v);
+      },
+      expression: "fields.country"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "country"
+    }
+  }, [_vm._v(" Country of Origin ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -194377,6 +194975,9 @@ var render = function render() {
       },
       placeholder: "Choose Ship Mode ..."
     },
+    on: {
+      input: _vm.selectedShipMode
+    },
     model: {
       value: _vm.fields.ship_mode_id,
       callback: function callback($$v) {
@@ -194390,7 +194991,150 @@ var render = function render() {
     }
   }, [_vm._v("\n                                        Ship Mode\n                                    ")]), _vm._v(" "), _vm.errors.ship_mode_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v("\n                                Ship co."), _c("br"), _vm._v("\n                                Freight"), _c("br"), _vm._v("\n                                Mother Vessel"), _c("br"), _vm._v("\n                                Voyage No:"), _c("br"), _vm._v("\n                                Feeder Vessel"), _c("br"), _vm._v("\n                                Voyage No:"), _c("br"), _vm._v("\n                                Container"), _c("br")]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.ship_mode_id[0]))]) : _vm._e()], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.shipping_company,
+      label: "short_name",
+      reduce: function reduce(short_name) {
+        return short_name.id;
+      },
+      placeholder: "Choose Ship. Co..."
+    },
+    model: {
+      value: _vm.fields.ship_co_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "ship_co_id", $$v);
+      },
+      expression: "fields.ship_co_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship_co"
+    }
+  }, [_vm._v("Ship. Co.")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: ["Collect", "Prepaid"],
+      placeholder: "Choose Freight..."
+    },
+    model: {
+      value: _vm.fields.freight,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "freight", $$v);
+      },
+      expression: "fields.freight"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "freight"
+    }
+  }, [_vm._v(" Freight ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.vesselList,
+      label: "vessel_name",
+      reduce: function reduce(vessel_name) {
+        return vessel_name.id;
+      },
+      placeholder: "Choose Mother Vessel..."
+    },
+    model: {
+      value: _vm.fields.mother_vessel,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "mother_vessel", $$v);
+      },
+      expression: "fields.mother_vessel"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vessel_name"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Airline" : "Mother Vessel") + "\n                                    ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.mother_voyage_no,
+      expression: "fields.mother_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "mother_voyage_no",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.mother_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "mother_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "mother_voyage_no"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.vesselList,
+      label: "vessel_name",
+      reduce: function reduce(vessel_name) {
+        return vessel_name.id;
+      },
+      placeholder: "Choose Feeder Vessel..."
+    },
+    model: {
+      value: _vm.fields.feeder_vessel,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "feeder_vessel", $$v);
+      },
+      expression: "fields.feeder_vessel"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vessel_name"
+    }
+  }, [_vm._v(" Feeder Vessel ")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.feeder_voyage_no,
+      expression: "fields.feeder_voyage_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.feeder_voyage_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "feeder_voyage_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "res_no"
+    }
+  }, [_vm._v("Feeder voyage No.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "row"
@@ -194488,7 +195232,36 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.weight[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0"
-  }, [_vm._v("\n                                        CBM:\n                                    ")])]), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.cbm,
+      expression: "fields.cbm"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "cbm"
+    },
+    domProps: {
+      value: _vm.fields.cbm
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "cbm", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "cbm"
+    }
+  }, [_vm._v("CBM:")]), _vm._v(" "), _vm.errors.cbm ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.cbm[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-6 pr-0 py-0"
@@ -194523,7 +195296,31 @@ var render = function render() {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors["package"][0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6 py-0"
-  }, [_vm._v("\n                                        UOM:\n                                    ")])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "package_uom_id",
+      options: _vm.uoms,
+      label: "uom_name",
+      reduce: function reduce(uom) {
+        return uom.id;
+      },
+      placeholder: "Choose UOM ..."
+    },
+    model: {
+      value: _vm.fields.package_uom_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "package_uom_id", $$v);
+      },
+      expression: "fields.package_uom_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "package_uom_id"
+    }
+  }, [_vm._v("\n                                                UOM:\n                                            ")])], 1)])]), _vm._v(" "), _vm.fields.item_id == 1 || _vm.fields.item_id == 3 ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-6 pr-0 py-0"
@@ -194614,7 +195411,36 @@ var render = function render() {
     attrs: {
       "for": "doc_date"
     }
-  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v("\n                                DOC Entry DT: "), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Bank Submitted DT:")])])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.doc_entry_date,
+      expression: "fields.doc_entry_date"
+    }],
+    staticClass: "datepicker form-control",
+    attrs: {
+      type: "date",
+      id: "doc_entry_date",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.doc_entry_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "doc_entry_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "doc_entry_date"
+    }
+  }, [_vm._v("Doc Entry Date :")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194731,7 +195557,61 @@ var render = function render() {
     }
   }, [_vm._v("Berth Date")]), _vm._v(" "), _vm.errors.berth_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v("\n                                Container Unstuff DT."), _c("br"), _vm._v("\n                                Goods Unstuff DT."), _c("br"), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.berth_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.container_unstuff_date,
+      expression: "fields.container_unstuff_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.container_unstuff_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "container_unstuff_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "container_unstuff_date"
+    }
+  }, [_vm._v("Container Unstuff Date")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.goods_unstuff_date,
+      expression: "fields.goods_unstuff_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.goods_unstuff_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "goods_unstuff_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "goods_unstuff_date"
+    }
+  }, [_vm._v("Goods Unstuff Date")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -194787,7 +195667,7 @@ var render = function render() {
     attrs: {
       "for": "assesment_date"
     }
-  }, [_vm._v("Assesment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
+  }, [_vm._v("Assessment Date")]), _vm._v(" "), _vm.errors.assesment_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.assesment_date[0]))]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
@@ -194819,6 +195699,92 @@ var render = function render() {
   }, [_vm._v("Examine Date")]), _vm._v(" "), _vm.errors.examine_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.examine_date[0]))]) : _vm._e()])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-6"
+  }, [_c("table", {
+    staticClass: "table table-hover table-sm table-bordered",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "50px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-outline-success",
+    on: {
+      click: _vm.addContainerRow
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus"
+  })])]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Container")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Size")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.fields.container, function (container_data, index) {
+    return _c("tr", {
+      key: index
+    }, [_c("td", [_c("button", {
+      staticClass: "btn btn-xs btn-outline-danger",
+      on: {
+        click: function click($event) {
+          return _vm.removeContainerRow(index);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: container_data.container_name,
+        expression: "container_data.container_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: container_data.container_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(container_data, "container_name", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: container_data.container_size,
+        expression: "container_data.container_size"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: container_data.container_size
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(container_data, "container_size", $event.target.value);
+        }
+      }
+    })])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-3 p-1"

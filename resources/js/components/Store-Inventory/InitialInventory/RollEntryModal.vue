@@ -545,8 +545,8 @@ export default {
             }*/
 
             if (index < inputs.length) {
-                if (column == '4') {
-                    inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+                if (column == '5') {
+                    inputs[index + 5] ? inputs[index + 5].focus() : $.notify('No more roll are exist !', 'error');
                 } else {
                     const current_input = event.target.name
                     const current_input_prefix = current_input.split('_')[0]

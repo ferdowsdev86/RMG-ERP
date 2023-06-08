@@ -402,8 +402,12 @@
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Delay code</th>
                                         <th class="capitalize cursor-pointer text-center">Remarks</th>
-                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
-                                        <th class="capitalize cursor-pointer text-center">Per Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">
+                                            <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
+                                        </th>
+                                        <th class="capitalize cursor-pointer text-center">
+                                            <input v-model="common_carton_qty" @input="change_carton_qty" type="text" name="carton_qty" id="carton_qty" class="form-control" autocomplete="off"  placeholder="Per Carton Qty" :readonly="tableData.length == 0" style="width: 100px;"/>
+                                        </th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>
                                         <th class="capitalize cursor-pointer text-center">DC&nbsp;Code&nbsp;/&nbsp;Plant</th>
@@ -547,6 +551,8 @@ export default {
     name: "TransferShipmentSchedule",
     data() {
         return {
+            common_carton_qty: null,
+            common_carton_size: null,
             loader:false,
             isCheckAll: false,
             dialogConfirm: false,
@@ -667,6 +673,16 @@ export default {
     },
 
     methods: {
+        change_carton_qty() {
+            this.tableData.forEach(val => {
+                val.carton_qty = this.common_carton_qty;
+            });
+        },
+        change_carton_size() {
+            this.tableData.forEach(val => {
+                val.carton_size = this.common_carton_size;
+            });
+        },
         checkAll(){
             this.isCheckAll = !this.isCheckAll;
             this.po_id = [];

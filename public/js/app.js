@@ -81841,6 +81841,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "TransferShipmentSchedule",
   data: function data() {
     return {
+      common_carton_qty: null,
+      common_carton_size: null,
       loader: false,
       isCheckAll: false,
       dialogConfirm: false,
@@ -81951,8 +81953,20 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    checkAll: function checkAll() {
+    change_carton_qty: function change_carton_qty() {
       var _this2 = this;
+      this.tableData.forEach(function (val) {
+        val.carton_qty = _this2.common_carton_qty;
+      });
+    },
+    change_carton_size: function change_carton_size() {
+      var _this3 = this;
+      this.tableData.forEach(function (val) {
+        val.carton_size = _this3.common_carton_size;
+      });
+    },
+    checkAll: function checkAll() {
+      var _this4 = this;
       this.isCheckAll = !this.isCheckAll;
       this.po_id = [];
       this.total_qty = 0;
@@ -81960,8 +81974,8 @@ __webpack_require__.r(__webpack_exports__);
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
           if (item.request_status === '0' || item.sent_commercial === '2') {
-            _this2.po_id.push(item.po_id);
-            _this2.total_qty += parseInt(item.po_qty);
+            _this4.po_id.push(item.po_id);
+            _this4.total_qty += parseInt(item.po_qty);
             item.checked = "1";
           }
         });
@@ -81973,7 +81987,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     updateCheckall: function updateCheckall() {
-      var _this3 = this;
+      var _this5 = this;
       this.total_qty = 0;
       if (this.po_id.length === this.tableDataList.length) {
         this.isCheckAll = true;
@@ -81982,9 +81996,9 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (this.po_id.length > 0) {
         Object.values(this.tableDataList).forEach(function (item) {
-          if (_this3.po_id.includes(item.po_id)) {
+          if (_this5.po_id.includes(item.po_id)) {
             item.checked = "1";
-            _this3.total_qty += parseInt(item.po_qty);
+            _this5.total_qty += parseInt(item.po_qty);
           } else {
             item.checked = "0";
           }
@@ -82038,7 +82052,7 @@ __webpack_require__.r(__webpack_exports__);
       $("#requestModal").modal('show');
     },
     filter: function filter() {
-      var _this4 = this;
+      var _this6 = this;
       var flag = false;
       var query = $.param(this.search_params);
       if (this.search_params.buyer.length > 0) {
@@ -82065,9 +82079,9 @@ __webpack_require__.r(__webpack_exports__);
         this.isCheckAll = false;
         axios.post('/merch/transfer-shipment-schedule/report-data', this.search_params).then(function (response) {
           if (response.data.type === 'success') {
-            _this4.tableData = response.data.value;
-            _this4.loader = false;
-            _this4.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this4.search_params.report_type;
+            _this6.tableData = response.data.value;
+            _this6.loader = false;
+            _this6.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this6.search_params.report_type;
             setTimeout(function () {
               $('html, body').animate({
                 scrollTop: $("#shipmentSchedule").offset().top
@@ -82078,22 +82092,22 @@ __webpack_require__.r(__webpack_exports__);
           }
         })["catch"](function (error) {
           console.log(error);
-          _this4.errors = true;
+          _this6.errors = true;
         });
       }
     },
     buyerFilter: function buyerFilter() {
-      var _this5 = this;
+      var _this7 = this;
       axios.post("/merch/transfer-shipment-schedule/buyer-fliter", this.search_params).then(function (response) {
-        _this5.brandsList = response.data.brands;
-        _this5.stylesList = response.data.styles;
-        _this5.ordersList = response.data.orders;
-        _this5.poList = response.data.po_list;
-        _this5.createdList = response.data.created_list;
+        _this7.brandsList = response.data.brands;
+        _this7.stylesList = response.data.styles;
+        _this7.ordersList = response.data.orders;
+        _this7.poList = response.data.po_list;
+        _this7.createdList = response.data.created_list;
       });
     },
     sendToCommercial: function sendToCommercial() {
-      var _this6 = this;
+      var _this8 = this;
       var flag = 0;
       if (this.search_params.report_type === 1 && this.search_params.reason === null) {
         flag = 1;
@@ -82106,11 +82120,11 @@ __webpack_require__.r(__webpack_exports__);
         }).then(function (response) {
           // console.log(response.data)
           if (response.data.status === true) {
-            _this6.tableData = [];
-            _this6.po_id = [];
-            _this6.dialogConfirm = false;
-            _this6.isCheckAll = false;
-            _this6.search_params = {
+            _this8.tableData = [];
+            _this8.po_id = [];
+            _this8.dialogConfirm = false;
+            _this8.isCheckAll = false;
+            _this8.search_params = {
               unit: [],
               buyer: [],
               brand: [],
@@ -82119,18 +82133,18 @@ __webpack_require__.r(__webpack_exports__);
               po_no: [],
               created_id: []
             };
-            _this6.searchOrder = "", _this6.searchStyle = "", _this6.searchBrand = "", _this6.searchPO = "", _this6.searchSalesContract = "";
+            _this8.searchOrder = "", _this8.searchStyle = "", _this8.searchBrand = "", _this8.searchPO = "", _this8.searchSalesContract = "";
             $(".close").click();
             location.reload();
           } else {
-            _this6.errors = response.data.errors;
-            console.log(_this6.errors);
-            _this6.dialogConfirm = false;
+            _this8.errors = response.data.errors;
+            console.log(_this8.errors);
+            _this8.dialogConfirm = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         })["catch"](function (error) {
           console.log(error);
-          _this6.errors = true;
+          _this8.errors = true;
         });
       }
     }
@@ -306597,9 +306611,65 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.common_carton_size,
+      expression: "common_carton_size"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "text",
+      name: "carton_size",
+      id: "carton_size",
+      autocomplete: "off",
+      placeholder: "Carton Size",
+      readonly: _vm.tableData.length == 0
+    },
+    domProps: {
+      value: _vm.common_carton_size
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.common_carton_size = $event.target.value;
+      }, _vm.change_carton_size]
+    }
+  })]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.common_carton_qty,
+      expression: "common_carton_qty"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "text",
+      name: "carton_qty",
+      id: "carton_qty",
+      autocomplete: "off",
+      placeholder: "Per Carton Qty",
+      readonly: _vm.tableData.length == 0
+    },
+    domProps: {
+      value: _vm.common_carton_qty
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.common_carton_qty = $event.target.value;
+      }, _vm.change_carton_qty]
+    }
+  })]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Month")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"

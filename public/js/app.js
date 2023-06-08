@@ -89423,6 +89423,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }, {
         column: 4,
         input_id_prefix: 'inv-yds'
+      }, {
+        column: 5,
+        input_id_prefix: 'lot-no'
       }],
       filter_supplier_roll_no: [],
       filter_supplier_length: [],
@@ -89509,11 +89512,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     focusNext: function focusNext(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
-      if (column == '4') {
-        if (roll.roll_no && this.wantAllPrint === false) {
-          this.printSlip(roll.roll_no, roll);
-        }
-      }
+      // if (column == '4') {
+      //     if (roll.roll_no && this.wantAllPrint === false) {
+      //         this.printSlip(roll.roll_no, roll);
+      //     }
+      // }
 
       /*if (index < inputs.length) {
           if (column == '3') {
@@ -89524,8 +89527,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }*/
 
       if (index < inputs.length) {
-        if (column == '4') {
-          inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+        if (column == '5') {
+          inputs[index + 5] ? inputs[index + 5].focus() : $.notify('No more roll are exist !', 'error');
         } else {
           var current_input = event.target.name;
           var current_input_prefix = current_input.split('_')[0];
@@ -334577,6 +334580,14 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
+    }, [_vm._v("\n                                                                    LOT NO\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.get_roll_item, function (roll, i) {
       var _roll$roll_no;
       return _c("tr", {
@@ -334757,6 +334768,48 @@ var render = function render() {
             if ("button" in $event && $event.button !== 0) return null;
             return _vm.focusLeft($event, roll, 4);
           }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.lot_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.lot_no,
+          expression: "roll.lot_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "lot-no_".concat(i),
+          name: "lotNo".concat(item.ref_code, "_").concat(i)
+        },
+        domProps: {
+          value: roll.lot_no
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(roll, "lot_no", $event.target.value);
+          }
         }
       })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",
@@ -334946,6 +334999,14 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
+    }, [_vm._v("\n                                                                    LOT NO\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.get_roll_item, function (roll, i) {
       var _roll$roll_no2;
       return _c("tr", {
@@ -335126,6 +335187,48 @@ var render = function render() {
             if ("button" in $event && $event.button !== 0) return null;
             return _vm.focusLeft($event, roll, 4);
           }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.lot_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.lot_no,
+          expression: "roll.lot_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "lot-no_".concat(i),
+          name: "lotNo".concat(item.color.clr_name, "_").concat(i)
+        },
+        domProps: {
+          value: roll.lot_no
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(roll, "lot_no", $event.target.value);
+          }
         }
       })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",

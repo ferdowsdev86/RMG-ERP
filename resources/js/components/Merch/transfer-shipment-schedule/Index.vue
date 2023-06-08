@@ -406,7 +406,7 @@
                                             <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">
-                                            <input v-model="common_carton_qty" @input="change_carton_qty" type="text" name="carton_qty" id="carton_qty" class="form-control" autocomplete="off"  placeholder="Per Carton Qty" :readonly="tableData.length == 0" style="width: 100px;"/>
+                                            <input v-model="common_carton_qty" @input="change_carton_qty" type="text" name="carton_qty" id="carton_qty" class="form-control" autocomplete="off"  placeholder="Per Carton Qty" :readonly="tableData.length == 0" style="width: 110px;"/>
                                         </th>
                                         <th class="capitalize cursor-pointer text-center">Month</th>
                                         <th class="capitalize cursor-pointer text-center">Year</th>

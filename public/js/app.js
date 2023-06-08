@@ -306821,7 +306821,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     staticStyle: {
-      width: "100px"
+      width: "110px"
     },
     attrs: {
       type: "text",

@@ -1647,6 +1647,7 @@ export default {
         },
         update(data)
         {
+            this.editModal = false;
             this.getListData();
         },
         viewBTB(data)

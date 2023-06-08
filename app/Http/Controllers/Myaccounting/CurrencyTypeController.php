@@ -67,7 +67,7 @@ class CurrencyTypeController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|unique:currency_types',
+            'name' => 'required|unique:pms.currency_types',
         ]);
 
         DB::beginTransaction();
@@ -83,7 +83,7 @@ class CurrencyTypeController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -99,7 +99,7 @@ class CurrencyTypeController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|unique:currency_types,name,'.$id,
+            'name' => 'required|unique:pms.currency_types,name,'.$id,
         ]);
 
         DB::beginTransaction();

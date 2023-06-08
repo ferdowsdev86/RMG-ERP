@@ -25,11 +25,13 @@ class SubCategoryController extends Controller
     public function headerColumns($value='')
     {
         return array(
-            ['SL', 'SL'],
-            ['main_category', 'main_category'],
-            ['code', 'code'],
-            ['name', 'name'],
+            ['SL', 'SL', 'text-center'],
+            ['product_type', 'product_type', 'text-center'],
+            ['main_category', 'main_category', 'text-center'],
+            ['code', 'code', 'text-center'],
+            ['name', 'name', 'text-center'],
             ['attributes', 'attributes'],
+            ['service', 'service', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
     }
@@ -48,8 +50,8 @@ class SubCategoryController extends Controller
 
             $categories = Category::has('category')
             ->with(['category', 'attributes.attribute'])
-            ->where('is_fixed_asset', $is_fixed_asset)
-            ->where('is_cwip', $is_cwip)
+            // ->where('is_fixed_asset', $is_fixed_asset)
+            // ->where('is_cwip', $is_cwip)
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('parent_id', 'desc');
             });
@@ -58,6 +60,12 @@ class SubCategoryController extends Controller
                 $attributeOptions = AttributeOption::all();
                 return Datatables::of($categories)
                 ->addIndexColumn()
+                ->addColumn('product_type', function($subCategory){
+                    return $subCategory->category->is_fixed_asset == 1 ? 'Fixed Asset' : ($subCategory->category->is_cwip == 1 ? 'CWIP' : 'Products');
+                })
+                ->addColumn('service', function ($category){
+                    return $category->is_service == 1 ? '<a class="btn btn-success btn-xs">Yes</a>' : '<a class="btn btn-dark btn-xs">No</a>';
+                })
                 ->addColumn('main_category', function($subCategory){
                     return isset($subCategory->category->name)?$subCategory->category->name:'';
                 })
@@ -108,7 +116,7 @@ class SubCategoryController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['attributes', 'actions'])
+                ->rawColumns(['attributes', 'actions', 'service'])
                 ->make(true);
             }
 
@@ -132,17 +140,15 @@ class SubCategoryController extends Controller
      */
     public function create()
     {
-
         $title = "Sub Category Create";
         $categories = Category::with([
             'category', 'departmentsList'
         ])
         ->doesntHave('category')
-        ->where('is_fixed_asset',request()->has('fixed-assets'))
-        ->where('is_cwip',request()->has('cwip'))
+        // ->where('is_fixed_asset',request()->has('fixed-assets'))
+        // ->where('is_cwip',request()->has('cwip'))
         ->orderby('code', 'asc')
         ->get();
-
         $requisitions = RequisitionType::all();
         $departments= Department::all();
         $code = uniqueCode(7,'CT-','pms.categories','id');
@@ -240,6 +246,7 @@ class SubCategoryController extends Controller
             $parent = Category::find($request->parent_id);
             $category->is_fixed_asset = $parent->is_fixed_asset;
             $category->is_cwip = $parent->is_cwip;
+            $category->is_service = $parent->is_service;
             $category->save();
 
             $departments = CategoryDepartment::where('category_id', $request->parent_id)->pluck('hr_department_id')->toArray();
@@ -325,7 +332,6 @@ class SubCategoryController extends Controller
                 ->with([
                     'departmentsList', 'category'
                 ])
-                ->where('is_fixed_asset', request()->has('fixed-assets'))
                 ->orderby('code', 'asc')
                 ->get(),
                 'departments' => Department::all(),
@@ -372,14 +378,7 @@ class SubCategoryController extends Controller
 
             $category->department()->sync($departments);
 
-            $url = url('pms/product-management/sub-category');
-            if($parent->is_fixed_asset == 1){
-                $url = url('pms/fixed-assets/sub-category').'?fixed-assets';
-            }elseif($parent->is_cwip == 1){
-                $url = url('pms/cwip/sub-category').'?cwip';
-            }
-
-            return $this->urlRedirectBack('Sub Category updated successfully', $url, 'success');
+            return $this->urlRedirectBack('Sub Category updated successfully', url('pms/product-management/sub-category'), 'success');
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());

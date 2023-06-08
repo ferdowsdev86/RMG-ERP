@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use DataTables;
 
 class FiscalYearsController extends Controller
-{   
+{
 
     /**
      * Set global data table headers.
@@ -26,7 +26,7 @@ class FiscalYearsController extends Controller
             ['title', 'title',],
             ['start', 'start','text-center'],
             ['end', 'end', 'text-center'],
-            ['status', 'status', 'text-center'],
+            // ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -49,16 +49,16 @@ class FiscalYearsController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($fiscalYears)
                 ->addIndexColumn()
-                
+
                 ->addColumn('status', function($year) use($options){
                     $statuss='';
 
                     if($year->closed == 1){
-                        $statuss.='<a class="btn btn-sm btn-danger" href="'. url('accounting/fiscal-years/'.$year->id) .'"><i class="la la-ban"></i>&nbsp;Closed</a>';
+                        $statuss.='<a class="btn btn-xs btn-danger"><i class="la la-ban"></i>&nbsp;Closed</a>';
                     }else{
-                        $statuss .='<a class="btn btn-sm btn-success" href="'.url('accounting/fiscal-years/'.$year->id) .'"><i class="la la-check"></i>&nbsp;Active</a>';
+                        $statuss .='<a class="btn btn-xs btn-success"><i class="la la-check"></i>&nbsp;Active</a>';
                     }
-                    
+
                     return $statuss;
                 })
                 ->addColumn('actions', function($year) use($options){
@@ -99,7 +99,7 @@ class FiscalYearsController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required|unique:fiscal_years',
+            'title' => 'required|unique:pms.fiscal_years',
             'start' => 'required',
             'end' => 'required',
         ]);
@@ -146,7 +146,7 @@ class FiscalYearsController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'title' => 'required|unique:fiscal_years,title,'.$id,
+            'title' => 'required|unique:pms.fiscal_years,title,'.$id,
             'start' => 'required',
             'end' => 'required',
         ]);

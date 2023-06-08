@@ -181,7 +181,7 @@
                                     $receiveQty = $gateOut->received_qty;
                                     $totalReceiveQty += $receiveQty;
 
-                                    $item = PurchaseOrderItem::wih([
+                                    $item = PurchaseOrderItem::with([
                                         'relProduct.productUnit',
                                         'relProduct.category.category',
                                         'relProduct.attributes.attributeOption.attribute',

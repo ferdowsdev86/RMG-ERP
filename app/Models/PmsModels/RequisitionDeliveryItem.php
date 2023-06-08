@@ -34,6 +34,11 @@ class RequisitionDeliveryItem extends Model
         return $this->hasMany(\App\Models\FixedAssets\AssetCostingEntry::class, 'requisition_delivery_item_id', 'id');
     }
 
+    public function warehouse()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Warehouses::class, 'id', 'warehouse_id');
+    }
+
     //define static boot/register for created_by & updated_by
     public static function boot(){
         parent::boot();

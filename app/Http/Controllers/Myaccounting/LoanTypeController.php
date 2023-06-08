@@ -38,7 +38,7 @@ class LoanTypeController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|unique:loan_types',
+            'name' => 'required|unique:pms.loan_types',
         ]);
 
         DB::beginTransaction();
@@ -54,7 +54,7 @@ class LoanTypeController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -70,7 +70,7 @@ class LoanTypeController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|unique:loan_types,name,'.$id,
+            'name' => 'required|unique:pms.loan_types,name,'.$id,
         ]);
 
         DB::beginTransaction();

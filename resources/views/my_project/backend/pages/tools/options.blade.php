@@ -20,7 +20,7 @@
 </a>
 
 @can('project-manage-gantt-chart')
-<a href="{{ route('my_project.gantt-chart', $project->id) }}?weekly"
+<a href="{{ route('my_project.gantt-chart', $project->id) }}?monthly"
     data-toggle="tooltip" title="Project Gantt Chart"
     class="btn btn-xs mb-1 btn-primary text-white">
     <i class="las la-project-diagram"></i>

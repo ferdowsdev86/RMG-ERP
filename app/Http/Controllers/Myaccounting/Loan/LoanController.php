@@ -54,7 +54,7 @@ class LoanController extends Controller
                             $actions .= '<a class="btn btn-xs btn-primary mr-1" href="'.url('accounting/loans/'.$loan->id.'/edit').'"><i class="la la-edit"></i></a>
                                     <a class="btn btn-xs btn-danger" onclick="deleteFromCRUD($(this))" data-src="'.route('accounting.loans.destroy', $loan->id).'"><i class="la la-trash"></i></a>';
                         }
-                        
+
                         return $actions;
                     })
                     ->rawColumns(['loan_type', 'actions'])
@@ -84,7 +84,7 @@ class LoanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code' => 'required|unique:loans',
+            'code' => 'required|unique:pms.loans',
             'loan_type_id' => 'required',
             'bank_account_id' => 'required',
             'name' => 'required',
@@ -106,7 +106,7 @@ class LoanController extends Controller
         DB::beginTransaction();
         try{
             $loan = Loan::create($request->except(['attachments']));
-            
+
             $attachments = [];
             if($request->hasfile('attachments')){
                 foreach($request->file('attachments') as $file){
@@ -118,7 +118,7 @@ class LoanController extends Controller
             $loan->save();
 
             DB::commit();
-            
+
             session()->flash('message', "Loan has been saved successfully");
             session()->flash('alert-type', 'success');
             return response()->json([
@@ -135,7 +135,7 @@ class LoanController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -157,7 +157,7 @@ class LoanController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'code' => 'required|unique:loans,code,'.$id,
+            'code' => 'required|unique:pms.loans,code,'.$id,
             'loan_type_id' => 'required',
             'bank_account_id' => 'required',
             'name' => 'required',

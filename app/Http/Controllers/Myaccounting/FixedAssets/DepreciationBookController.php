@@ -21,9 +21,8 @@ class DepreciationBookController extends Controller
     public function headerColumns($value=''){
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-center'],
-            ['requisition', 'requisition','text-center'],
-            ['delivery', 'delivery','text-center'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-center'],
             ['batch_id', 'batch_id','text-center'],
             ['asset_code', 'asset_code', 'text-center'],
             ['depreciation_rate', 'depreciation_rate', 'text-right'], 
@@ -40,8 +39,11 @@ class DepreciationBookController extends Controller
         try {
 
             $items = FixedAssetBatchItem::with([
-                'batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency',
+                'finalAsset.attributes.attributeOption.attribute',
+                'batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
+                'users.user', 'currentUser.user',
+
+                'batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency',
                 'depreciations'
             ])
             ->when(strtotime($from) > 0 && strtotime($to) > 0, function($query) use($from, $to){
@@ -49,6 +51,7 @@ class DepreciationBookController extends Controller
                     return $query->where('from', $from)->where('to', $to);
                 });
             })
+            ->groupBy('asset_code')
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('id', 'desc');
             });
@@ -56,35 +59,27 @@ class DepreciationBookController extends Controller
             if (request()->ajax()) {
                 return DataTables::of($items)
                 ->addIndexColumn()
-                ->addColumn('product', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->product->name)?$item->batch->requisitionDeliveryItem->product->name .' '.getProductAttributesFaster($item->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($item){
+                    return isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($item){
+                    return isset($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-                ->addColumn('delivery', function($item){
-                    return isset($item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($item){
                     return isset($item->batch->batch)?$item->batch->batch:'';
                 })
                 ->filterColumn('batch_id', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch', function ($query) use($keyword) {
+                    return $query->whereHas('batch', function ($query) use($keyword) {
                         $query->where('batch', 'LIKE', '%'.$keyword.'%');
                     });
                 })
@@ -92,9 +87,7 @@ class DepreciationBookController extends Controller
                     return isset($item->asset_code)?$item->asset_code:'';
                 })
                 ->filterColumn('asset_code', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem', function ($query) use($keyword) {
-                        $query->where('asset_code', 'LIKE', '%'.$keyword.'%');
-                    });
+                    return $query->where('asset_code', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('depreciation_rate', function($item){
                     return $item->batch->depreciation_rate.'%';
@@ -105,17 +98,21 @@ class DepreciationBookController extends Controller
                     });
                 })
                 ->addColumn('currency', function($item){
-                    return $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->purchaseOrders[0]->purchaseOrder->relQuotation->exchangeRate->currency->code;
+                    return $item->batch->goodsReceivedItemsStockIn->relPurchaseOrder->relQuotation->exchangeRate->currency->code;
                 })
                 ->filterColumn('currency', function ($query, $keyword) {
-                    return $query->whereHas('batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition.purchaseOrders.purchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
+                    return $query->whereHas('batch.goodsReceivedItemsStockIn.relPurchaseOrder.relQuotation.exchangeRate.currency', function ($query) use($keyword) {
                         $query->where('code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('amount', function($item) use($from, $to){
-                    return systemMoneyFormat($item->depreciations->when(strtotime($from) > 0 && strtotime($to) > 0, function($query) use($from, $to){
+                    $amount = FixedAssetBatchItemDepreciation::whereHas('batchItem', function($query) use($item){
+                        return $query->where('asset_code', $item->asset_code);
+                    })
+                    ->when(strtotime($from) > 0 && strtotime($to) > 0, function($query) use($from, $to){
                         return $query->where('from', $from)->where('to', $to);
-                    })->sum('amount'));
+                    })->sum('amount');
+                    return systemMoneyFormat($amount);
                 })
                 ->rawColumns([])
                 ->make(true);

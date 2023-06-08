@@ -52,6 +52,15 @@ class ChartOfAccount extends Model
         return $this->hasMany(BankAccount::class, 'chart_of_account_id', 'id');
     }
 
+    public function costCentres()
+    {
+        return $this->hasMany(CostCentre::class, 'chart_of_account_id', 'id');
+    }
+
+    public function fiscalYearClosingLedgers(){
+        return $this->hasMany(FiscalYearClosingLedger::class, 'chart_of_account_id', 'id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

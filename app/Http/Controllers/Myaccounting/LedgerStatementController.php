@@ -15,6 +15,7 @@ use \App\Models\PmsModels\Accounts\EntryItem;
 use \App\Models\PmsModels\Accounts\CurrencyType;
 use \App\Models\PmsModels\Accounts\Currency;
 use \App\Models\PmsModels\Accounts\ExchangeRate;
+use \App\Models\PmsModels\Accounts\FiscalYearClosingLedger;
 
 use App,DB;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,56 @@ class LedgerStatementController extends Controller
         $currency_id = request()->has('currency_id') ? request()->get('currency_id') : 0;
         $from = request()->has('from') ? request()->get('from') : date('Y-m-01');
         $to = request()->has('to') ? request()->get('to') : date('Y-m-t');
+        $account = ChartOfAccount::find($chart_of_account_id);
+        $entries = [];
+        $opening_balance = 0;
+        if(request()->has('chart_of_account_id')){
+            $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();
+            $all = getAllGroupAndLedgers();
+            $activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);
+
+            $entryItems = EntryItem::with([
+                'entry.exchangeRate'
+            ])
+            ->whereHas('entry', function($query) use($fiscalYear){
+                return $query->where('date', '>=', $fiscalYear->start);
+            })
+            ->whereHas('entry', function($query) use($from){
+                return $query->where('date', '<=', $from);
+            })
+            ->whereHas('entry', function($query) use($activeFiscalYear){
+                return $query->where('fiscal_year_id', $activeFiscalYear->id);
+            })
+            ->get();
+
+            $carryForwarded = FiscalYearClosingLedger::with([
+                'fiscalYearClosing.exchangeRate',
+                'chartOfAccount'
+            ])
+            ->whereHas('FiscalYearClosing', function($query) use($activeFiscalYear){
+                return $query->where('to_fiscal_year_id', $activeFiscalYear->id);
+            })->get();
+
+            $exchangeRates = ExchangeRate::where('currency_id', '!=', $currency_id)
+            ->whereHas('entries.items', function($query) use($entryItems){
+                return $query->whereIn('id', $entryItems->pluck('id')->toArray());
+            })
+            ->get();
+
+            $opening_balance = ledgerClosingBalance($account->accountGroup, $account, $fiscalYear->start, date('Y-m-d', strtotime($from.' -1 days')), $currency_id, $exchangeRates, $entryItems, $all, auth()->user()->costCentre->company_id, $activeFiscalYear->id);
+
+            $entries = Entry::with([
+                'entryType',
+                'items.chartOfAccount.accountGroup.accountClass',
+                'exchangeRate.currency'
+            ])
+            ->whereBetween('date', [$from, $to])
+            ->whereHas('items', function($query) use($chart_of_account_id){
+                return $query->where('chart_of_account_id', $chart_of_account_id);
+            })
+            ->get();
+        }
+
         try {
             $data = [
                 'title' => $title,
@@ -36,23 +87,15 @@ class LedgerStatementController extends Controller
                 'from' => $from,
                 'to' => $to,
                 'accountDefaultSettings' => accountDefaultSettings(),
-                'account' => ChartOfAccount::find($chart_of_account_id),
+                'account' => $account,
+                'opening_balance' => $opening_balance,
                 'currency' => Currency::find($currency_id),
                 'currencyTypes' => CurrencyType::with(['currencies'])->get(),
-                'entries' => Entry::with([
-                    'entryType',
-                    'items.chartOfAccount.accountGroup.accountClass',
-                    'exchangeRate.currency'
-                ])
-                ->whereBetween('date', [$from, $to])
-                ->whereHas('items', function($query) use($chart_of_account_id){
-                    return $query->where('chart_of_account_id', $chart_of_account_id);
-                })
-                ->get(),
+                'entries' => $entries,
             ];
 
             if(request()->has('report_type') && request()->get('report_type') == 'pdf'){
-                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title);
+                return viewMPDF('accounting.backend.pages.reports.ledgerStatements.pdf', $data, $title, $title, 'a4', 'L');
             }
 
             if(request()->has('report_type') && request()->get('report_type') == 'report'){

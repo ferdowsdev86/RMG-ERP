@@ -38,16 +38,16 @@
 							<div class="col-md-12 mb-4">
 								<form action="{{ url('pms/accounts/supplier-ledgers') }}" method="get" accept-charset="utf-8">
 									<div class="row">
-										<div class="col-md-3 col-sm-6">
+										<div class="col-md-2 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="from_date">{{ __('From Date') }}:</label></p>
 											<div class="input-group input-group-md mb-3 d-">
-												<input type="text" name="from_date" id="from_date" class="form-control rounded search-datepicker" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $from_date }}" readonly>
+												<input type="date" name="from_date" id="from_date" class="form-control rounded" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $from_date }}">
 											</div>
 										</div>
-										<div class="col-md-3 col-sm-6">
+										<div class="col-md-2 col-sm-6">
 											<p class="mb-1 font-weight-bold"><label for="to_date">{{ __('To Date') }}:</label></p>
 											<div class="input-group input-group-md mb-3 d-">
-												<input type="text" name="to_date" id="to_date" class="form-control search-datepicker rounded" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $to_date }}" readonly>
+												<input type="date" name="to_date" id="to_date" class="form-control rounded" aria-label="Large" aria-describedby="inputGroup-sizing-sm" required value="{{ $to_date }}">
 											</div>
 										</div>
 
@@ -84,11 +84,14 @@
 								</h4>
 								<hr>
 							</div>
-							@endif
 
 							<div class="col-md-12 mb-4">
-								@include('yajra.datatable')
+								@include('yajra.datatable', [
+									'title' => 'Ledger of '.$selected_supplier->name.'   |   '.date('F jS Y', strtotime($from_date)).' to '.date('F jS Y', strtotime($to_date))
+								])
 							</div>
+							@endif
+							
 						</div>
 					</div>
 				</div>

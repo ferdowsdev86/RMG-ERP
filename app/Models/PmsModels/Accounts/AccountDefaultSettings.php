@@ -46,7 +46,16 @@ class AccountDefaultSettings extends Model
         'bank_interest_account',
         'bank_charges_account',
 
+        'vat_payable',
+        'tax_payable',
+
         'currency_id',
+        'currency_carry_account',
+        'currency_gain_loss_account',
+
+        'balance_sheet_items',
+        'profit_loss_items',
+        'retained_earnings',
 
         'created_by',
         'updated_by',

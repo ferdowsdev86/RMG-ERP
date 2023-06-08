@@ -32,7 +32,7 @@
     </a>
     
     @if(auth()->user()->hasPermissionTo('project-manage-gantt-chart'))
-    <a class="dropdown-item" href="{{ url('pms/gantt-chart/'.$project->id.'?weekly') }}">
+    <a class="dropdown-item" href="{{ url('pms/gantt-chart/'.$project->id.'?monthly') }}">
         <i class="las la-chart-bar"></i>&nbsp;Gantt Chart
     </a>
     @endif

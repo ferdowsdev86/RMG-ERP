@@ -11,6 +11,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderAttachment;
 use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Quotations;
+use App\Models\PmsModels\Accounts\CostCentre;
 use DB;
 use Auth;
 use App, DataTables;
@@ -18,21 +19,21 @@ use App, DataTables;
 
 class CashApprovalController extends Controller
 {
-   public function headerColumns($value='')
-   {
-    return array(
-        ['SL', 'SL'], 
-        ['po_date', 'po_date', 'text-center'],
-        ['reference_no', 'reference_no', 'text-center'],
-        ['supplier', 'supplier', 'text-left'], 
-        ['quotation_ref_no', 'quotation_ref_no', 'text-center'],
-        ['total_price', 'total_price', 'text-left'], 
-        ['vat', 'vat', 'text-center'],
-        ['gross_price', 'gross_price', 'text-center'],
-        ['status', 'cash_status', 'text-center'],
-        ['actions', 'actions', 'text-center action']
-    );
-}
+    public function headerColumns($value='')
+    {
+        return array(
+            ['SL', 'SL'],
+            ['po_date', 'po_date', 'text-center'],
+            ['reference_no', 'reference_no', 'text-center'],
+            ['supplier', 'supplier', 'text-left'],
+            ['quotation_ref_no', 'quotation_ref_no', 'text-center'],
+            ['total_price', 'total_price', 'text-left'],
+            ['vat', 'vat', 'text-center'],
+            ['gross_price', 'gross_price', 'text-center'],
+            ['status', 'cash_status', 'text-center'],
+            ['actions', 'actions', 'text-center action']
+        );
+    }
     /**
      * Display a listing of the resource.
      *
@@ -54,7 +55,7 @@ class CashApprovalController extends Controller
             })
             ->whereHas('relQuotation',function ($query){
                 return $query->where('type','direct-purchase')->where('status','active')
-                             ->where('is_approved','approved')->where('is_po_generate','yes');
+                ->where('is_approved','approved')->where('is_po_generate','yes');
             })
             ->when(!empty($cash_status), function($query) use($cash_status){
                 return $query->where('cash_status', $cash_status);
@@ -70,7 +71,6 @@ class CashApprovalController extends Controller
                 $options = [
                     'po-cash-permission' => auth()->user()->hasPermissionTo('po-cash-permission')
                 ];
-
                 return Datatables::of($purchaseOrder)
                 ->addIndexColumn()
                 ->editColumn('po_date', function($values){
@@ -128,7 +128,7 @@ class CashApprovalController extends Controller
                     $status = '';
                     if ($values->cash_status=='approved') {
                         $status .='<button title="Approved" class="btn btn-xs btn-primary mr-1"><i class="las la-check"></i></button>';
-                        
+
                     }elseif($values->cash_status=='pending'){
                         $status .='<button title="Pending"  class="btn btn-xs btn-warning mr-1"><i class="las la-clock"></i></button>';
                     }else{
@@ -156,7 +156,11 @@ class CashApprovalController extends Controller
                 ->make(true);
             }
 
-            return view('pms.backend.pages.cash-approval.po-cash-approval', ['title'=>$title,'cash_status'=>$cash_status,'headerColumns'=>$this->headerColumns()]);
+            return view('pms.backend.pages.cash-approval.po-cash-approval', [
+                'title' => $title,
+                'cash_status' => $cash_status,
+                'headerColumns' => $this->headerColumns()
+            ]);
 
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -170,7 +174,20 @@ class CashApprovalController extends Controller
      */
     public function create()
     {
-        //
+        try{
+            $purchaseOrder = PurchaseOrder::findOrFail(request()->get('purchase_order_id'));
+            return view('pms.backend.pages.cash-approval.approval', [
+                'purchase_order_id' => request()->get('purchase_order_id'),
+                'po_cash_status' => request()->get('po_cash_status'),
+                'purchaseOrder' => $purchaseOrder,
+                'costCentres' => CostCentre::where([
+                    'hr_unit_id' => $purchaseOrder->hr_unit_id,
+                    'hr_department_id' => $purchaseOrder->purchaseOrderRequisitions[0]->requisition->relUsersList->employee->as_department_id,
+                ])->get(),
+            ]);
+        } catch (\Throwable $th){
+            return $th->getMessage();
+        }
     }
 
     /**
@@ -181,14 +198,14 @@ class CashApprovalController extends Controller
      */
     public function store(Request $request)
     {
-         $is_send = ($request->cash_status=='pending' || $request->cash_status=='halt')?'no':'yes';
+        $is_send = ($request->cash_status=='pending' || $request->cash_status=='halt')?'no':'yes';
 
-         $purchaseOrder = PurchaseOrder::whereHas('relQuotation',function ($query){
+        $purchaseOrder = PurchaseOrder::whereHas('relQuotation',function ($query){
             $query->where('type','direct-purchase')->where('status','active')
             ->where('is_approved','approved')->where('is_po_generate','yes');
         })
-         ->where('id',$request->id)
-         ->first();
+        ->where('id',$request->id)
+        ->first();
 
         DB::beginTransaction();
         try {
@@ -197,29 +214,30 @@ class CashApprovalController extends Controller
                     'is_send'=>$is_send,
                     'cash_status' => $request->cash_status,
                     'cash_note' => $request->cash_note,
-                ]); 
-                //Notification
+                    'cost_centre_id' => isset($request->cost_centre_id) ? $request->cost_centre_id : $purchaseOrder->cost_centre_id,
+                ]);
+
                 $message = '<span class="notification-links" data-src="'.route('pms.quotation.quotations.cs.proposal.details',$purchaseOrder->id).'" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'.Cash '.ucfirst($request->cash_status).' By Accounts.</span>';
 
-                // if($request->cash_status=='approved'){
-                //     CreateOrUpdateNotification('',getManagerInfo('Gate Permission',$purchaseOrder->hr_unit_id),$message,'unread','send-to-gate-manager');
-                // }
-                
                 CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','sent-to-purchase');
 
-                
-
-                //data commit
                 DB::commit();
-                return $this->backWithSuccess('Successfully Updated');
+                return response()->json([
+                    'success' => true,
+                    'message' => "Cash Approval action has been done successfully."
+                ]);
             }
-            return $this->backWithError('Sorry!! PO Not Found!');
-
+            return response()->json([
+                'success' => false,
+                'message' => 'Sorry!! Purchase Order Not Found!'
+            ]);
         }catch (\Throwable $th){
             DB::rollback();
-            return $this->backWithError($th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
+            ]);
         }
-
     }
 
     /**

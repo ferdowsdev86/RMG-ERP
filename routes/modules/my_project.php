@@ -88,7 +88,7 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
 
     Route::get('project-detail/{project}', 'ProjectController@showProjectTable')
         ->name('detail');
-        
+
     Route::get('project-preview/{project}', 'ProjectController@projectPreview')
         ->name('project-preview');
 
@@ -134,7 +134,7 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
         ->middleware('permission:task-manage-delete');
 
     Route::get('task/view/{task}', 'ProjectController@showTaskOnModal')->name('task.view');
-    
+
     //task change request
     Route::get('modal-show-task-change-request/{projectTask}','ProjectTaskChangeRequestController@modalShow')
         ->name('task.change.request')
@@ -149,7 +149,7 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
 
     Route::post('task-change-request-update/{id}', 'ProjectController@updateChangeRequest')
         ->name('task-change-request-update');
-    
+
     //task redo request
     Route::get('modal-show-task-redo/{projectTask}', 'ProjectController@taskRedoModalShow')
          ->name('task.redo.action')
@@ -228,13 +228,13 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
     Route::post('my-project/{project_board_id}/approve', 'ProjectController@approve');
     Route::post('my-project/{project_board_id}/deny', 'ProjectController@deny');
 
-    
+
     Route::get('close-list/{project_id}/acknowledge', 'ProjectController@closedProjectAcknowledment')
         ->middleware('permission:project-manage-close-ack');
 
     Route::post('close-list/{project_id}/acknowledge', 'ProjectController@acknowledge')
         ->middleware('permission:project-manage-close-ack');
-    
+
     Route::post('my-project/{project_id}/details', 'ProjectController@details');
 
     Route::post('my-project/{project_id}/gantt-chart-update-messages', 'ProjectController@ganttChartUpdateMessages');
@@ -291,7 +291,7 @@ Route::prefix('pms')->namespace('Myproject')->as('my_project.')->group(function 
         project-objective-delete');
 
     Route::get('get-portfolio-date/{id}', 'ProgramsController@portfolio');
-    
+
     Route::get('getProgram/{id?}', 'ProjectController@getProgram');
     Route::get('getTypes/{id?}', 'ProjectController@getTypes');
 

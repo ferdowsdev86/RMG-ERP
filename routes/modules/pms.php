@@ -1,6 +1,4 @@
 <?php
-
-
 Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' => 'auth'], function(){
 
     Route::get('/', 'DashboardController@index')->name('dashboard');
@@ -55,7 +53,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::post('/supplier/{log_id}/delete-supplier-log', 'SupplierController@deleteSupplierLog');
 
 
-    Route::prefix('/requisition')->as('requisition.')->group(function (){ 
+    Route::prefix('/requisition')->as('requisition.')->group(function (){
 
         Route::resource('type', 'Requisition\RequisitionTypeController');
         Route::resource('/requisition', 'RequisitionController')->middleware('permission:requisition-list|requisition-create|requisition-edit|requisition-delete');
@@ -354,7 +352,7 @@ Route::resource('/product-models','ProductModelController');//->middleware('perm
         Route::get('/sub-category/{id}/edit', 'SubCategoryController@edit')->middleware('permission:cwip-sub-categories');
 
         Route::get('/product','ProductController@index')
-        ->middleware('permission:cwip-product');
+        ->middleware('permission:cwip-products');
         Route::get('/product/create', 'ProductController@create')->middleware('permission:cwip-product');
         Route::get('/product/{id}/edit', 'ProductController@edit')->middleware('permission:cwip-product');
         Route::get('/product/{id}/get-sub-assets','ProductController@getSubAssets');
@@ -478,6 +476,7 @@ Route::resource('/product-models','ProductModelController');//->middleware('perm
         ]);
 
         Route::get('unit-wise-requisition/{hrUnitId}/{quotationId}','QuotationController@unitWiseRequisition');
+        Route::post('get-cost-centres','QuotationController@getCostCentres');
         Route::post('requisition-wise-item-qty','QuotationController@requisitionWiseItemsQty');
         Route::post('complete-quotation','QuotationController@completeQuotation');
 
@@ -604,7 +603,9 @@ Route::prefix('grn')->as('grn.')->group(function (){
         'as'=>'po-wise-grn-list.purchaseOrderListAgainstGrn',
         'uses'=>'Grn\GRNController@purchaseOrderListAgainstGrn'
     ]);
-    Route::resource('grn-process','Grn\GRNController')->middleware('permission:grn-list|grn-add|grn-edit|grn-delete|grn-search|billing-wise-po-attachment-list|upload-po-attachment');
+
+    Route::resource('grn-process','Grn\GRNController')
+        ->middleware('permission:grn-list|grn-add|grn-edit|grn-delete|grn-search|billing-wise-po-attachment-list|upload-po-attachment');
 
     Route::post('grn-process-search',[
         'as'=>'grn-process.search',
@@ -615,6 +616,12 @@ Route::prefix('grn')->as('grn.')->group(function (){
     Route::resource('gate-out', 'Grn\GateOutController');
     Route::resource('gate-out-list', 'Grn\GateOutListController')
     ->middleware('permission:gate-out-list');
+
+    Route::resource('service-confirmation', 'ServiceConfirmationController')
+    ->middleware('permission:service-confirmation');
+
+    Route::resource('confirmed-services', 'ConfirmedServicesController')
+    ->middleware('permission:confirmed-services');
 });
 
 //GRN stock in controller

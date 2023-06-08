@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Mail;
 use DB, Auth, DataTables;
 
 class BillingController extends Controller
-{   
+{
     /**
     * Display a listing of the resource.
     *
@@ -38,16 +38,16 @@ class BillingController extends Controller
             ['reference_no', 'reference_no', 'text-left'],
             ['po_qty', 'po_qty', 'text-center'],
             ['grn_qty', 'grn_qty', 'text-center'],
-            ['currency', 'currency', 'text-left'],
+            ['currency', 'currency', 'text-center'],
             ['po_amount', 'po_amount', 'text-center'],
             ['advance_amount', 'advance_amount', 'text-center'],
             ['grn_amount', 'grn_amount', 'text-center'],
             ['bill_amount', 'bill_amount', 'text-center'],
             ['bill_no', 'bill_no', 'text-center'],
-            ['status', 'status', 'text-left'],
-            ['attachment', 'attachment', 'text-left'],
-            ['invoice', 'invoice', 'text-left'],
-            ['vat', 'vat', 'text-left'],
+            ['status', 'status', 'text-center'],
+            ['attachment', 'attachment', 'text-center'],
+            ['invoice', 'invoice', 'text-center'],
+            ['vat', 'vat', 'text-center'],
             ['actions', 'actions', 'text-center action']
         );
     }
@@ -143,19 +143,19 @@ class BillingController extends Controller
                     return $poAdvance['advance'];
                 })
                 ->addColumn('grn_amount', function($values){
-                    $grnTotalAmount = $values->relGoodsReceivedItemStockIn()->where('is_grn_complete','yes')->sum('total_amount');
+                    $grnTotalAmount = $values->relGoodsReceivedItemStockIn->where('is_grn_complete','yes')->sum('total_amount');
                     return systemMoneyFormat($grnTotalAmount);
                 })
                 ->addColumn('bill_amount', function($values){
                     if(isset($values->relPoAttachment[0])){
-                        $grnTotalAmount = $values->relPoAttachment()->sum('bill_amount');
+                        $grnTotalAmount = $values->relPoAttachment->sum('bill_amount');
                         return ($grnTotalAmount > 0) ? systemMoneyFormat($grnTotalAmount)  : 'Not Updated Yet';
                     }
                     return 'Not Updated Yet';
                 })
                 ->addColumn('bill_no', function($values){
                     if(isset($values->relPoAttachment[0])){
-                        $poAttachment = $values->relPoAttachment()->where('bill_type','po')->first();
+                        $poAttachment = $values->relPoAttachment->where('bill_type','po')->first();
                         return isset($poAttachment->bill_number) ? $poAttachment->bill_number : '';
                     }
                     return 'Not Uploaded Yet';
@@ -176,7 +176,7 @@ class BillingController extends Controller
                         $it['grn_qty'] = $it->relGoodsReceivedItems->sum('qty');
                     });
                     $total_grn_qty = $values->relGoodReceiveNote->sum('grn_qty');
-                    
+
                     $statuss ='';
                     if($values->relPurchaseOrderItems->sum('qty') == $total_grn_qty??0){
                         $statuss .='<button class="btn btn-default">Full Received</button>';
@@ -186,13 +186,14 @@ class BillingController extends Controller
                     return $statuss;
                 })
                 ->addColumn('attachment', function($values){
+                    // if(checkPoAttachment($values->id, "po") && ($values->gross_price > (poAdvance($values->id)['advance']+$values->relPoAttachment->sum('bill_amount')))){
                     if(checkPoAttachment($values->id, "po")){
                         return '<a href="javascript:void(0)" onclick="UploadPOAttachment($(this))" class="btn btn-info btn-xs UploadPOAttachment" data-id="'.$values->id.'"><i class="las la-upload"></i></a>';
                     }
                 })
                 ->addColumn('invoice', function($values){
                     if(isset($values->relPoAttachment[0])){
-                        $poAttachment=$values->relPoAttachment()->where('bill_type','po')->first();
+                        $poAttachment=$values->relPoAttachment->where('bill_type','po')->first();
                         if(!empty($poAttachment->invoice_file)){
                             return '<a href="'.asset($poAttachment->invoice_file).'" target="__blank" class="btn btn-success btn-xs"><i class="las la-file-invoice"></i></a>';
                         }
@@ -200,7 +201,7 @@ class BillingController extends Controller
                 })
                 ->addColumn('vat', function($values){
                     if(isset($values->relPoAttachment[0])){
-                        $poAttachment = $values->relPoAttachment()->where('bill_type','po')->first();
+                        $poAttachment = $values->relPoAttachment->where('bill_type','po')->first();
                         if(!empty($poAttachment->vat_challan_file)){
                             return '<a href="'.asset($poAttachment->vat_challan_file).'" target="__blank"  class="btn btn-success btn-xs" title="Click here to view vat chalan"><i class="las la-money-check-alt"></i></a>';
                         }
@@ -215,7 +216,7 @@ class BillingController extends Controller
                     $actions.='<li><a target="__blank" href="'.route('pms.billing-audit.po.invoice.print',$values->id).'"><i class="las la-print"></i> Print</a></li>';
 
                     if(isset($values->relPoAttachment[0])){
-                        $poAttachment = $values->relPoAttachment()->where('bill_type','po')->first();
+                        $poAttachment = $values->relPoAttachment->where('bill_type','po')->first();
 
                         if(!empty($poAttachment->status) &&  !empty($poAttachment->remarks)){
 
@@ -298,13 +299,11 @@ public function poInvoiceList($id)
                 ->sum('total_amount');
 
                 $grn['poAttachment']=PurchaseOrderAttachment::where('purchase_order_id',$purchaseOrder->id)
-                ->where('goods_received_note_id',$grn->id)
+                ->where('goods_received_note_id', $grn->id)
                 ->where('bill_type','grn')
                 ->first();
             }
         }
-
-            //dd($purchaseOrder );
 
         return view('pms.backend.pages.billing.po-invoice-list',compact('title', 'purchaseOrder', 'currency'));
     }catch(\Throwable $th){
@@ -393,18 +392,18 @@ public function bPOheaderColumns($value='')
         ['SL', 'SL'],
         ['po_date', 'po_date', 'text-left','width:10%'],
         ['supplier', 'supplier', 'text-left'],
-        ['reference_no', 'reference_no', 'text-left'],
+        ['reference_no', 'reference_no', 'text-center'],
         ['po_qty', 'po_qty', 'text-center'],
         ['grn_qty', 'grn_qty', 'text-center'],
-        ['currency', 'currency', 'text-left'],
+        ['currency', 'currency', 'text-center'],
         ['po_amount', 'po_amount', 'text-center'],
         ['advance_amount', 'advance_amount', 'text-center'],
         ['grn_amount', 'grn_amount', 'text-center'],
         ['bill_amount', 'bill_amount', 'text-center'],
-        ['status', 'status', 'text-left'],
-        ['invoice', 'invoice', 'text-left'],
-        ['vat', 'vat', 'text-left'],
-        ['approved', 'approved', 'text-left','width:15%!important'],
+        ['status', 'status', 'text-center'],
+        ['invoice', 'invoice', 'text-center'],
+        ['vat', 'vat', 'text-center'],
+        ['approved', 'approved', 'text-center','width:15%!important'],
         ['actions', 'actions', 'text-center action']
     );
 }
@@ -412,7 +411,7 @@ public function billingPOAttachmentList()
 {
     try{
 
-        $title="Billing Attachment List";
+        $title = "Billing Attachment List";
 
         $purchase_order = PurchaseOrder::with([
             'relGoodReceiveNote.relGoodsReceivedItems',
@@ -422,7 +421,11 @@ public function billingPOAttachmentList()
             'relPurchaseOrderItems',
             'relPoAttachment'
         ])
-        ->where('is_send','yes')->whereHas('relGoodReceiveNote',function ($query){
+        ->where('is_send', 'yes')
+        ->whereHas('relPoAttachment', function($query){
+            return $query->whereIn('bill_type', ['po', 'grn']);
+        })
+        ->whereHas('relGoodReceiveNote',function ($query){
             $query->whereRaw('purchase_orders.id=goods_received_notes.purchase_order_id');
         })
         ->when(request()->has('from_date') && !empty(request()->get('from_date')), function($query){
@@ -513,8 +516,8 @@ public function billingPOAttachmentList()
                 return systemMoneyFormat($grnTotalAmount);
             })
             ->addColumn('bill_amount', function($values){
-                if(isset($values->relPoAttachment[0])){
-                    $grnTotalAmount = $values->relPoAttachment->sum('bill_amount');
+                if($values->relPoAttachment->where('bill_type', 'po')->count() > 0){
+                    $grnTotalAmount = $values->relPoAttachment->where('bill_type', 'po')->sum('bill_amount');
                     return ($grnTotalAmount > 0) ? systemMoneyFormat($grnTotalAmount)  : 'Not Updated Yet';
                 }
                 return 'Not Updated Yet';
@@ -557,11 +560,11 @@ public function billingPOAttachmentList()
                     ->where('bill_type', 'po')
                     ->where('status', 'approved');
                 })->count();
-                $approve = '';
+                $approve = '<div style="width: 100px">';
                 $poAttachment = $values->relPoAttachment->where('bill_type','po');
 
-                if ($ledgers == 0 && isset($poAttachment[0]->id)) {
-                    if(isset($poAttachment[0]->status) && $poAttachment[0]->status === 'approved'){
+                if ($ledgers == 0 && $poAttachment->count() > 0) {
+                    if(isset($poAttachment->first()->status) && $poAttachment->first()->status === 'approved'){
                         $approve .= '<a class="btn btn-xs btn-success" title="Approved"><i class="la la-check"></i></a>';
                     }else{
                         $approve .= '<div class="form-group"><select class="changeStatus form-control" onchange="changeStatus($(this))" style="width: 100%" bill-type="po" po-id="'.$values->id.'" id="changeStatus'.$values->id.'">';
@@ -575,6 +578,8 @@ public function billingPOAttachmentList()
 
                 $approve .= '<a target="__blank" href="'.route('pms.billing-audit.po.history',$values->id).'" class="btn btn-warning btn-xs" title="History"><i class="las la-user-clock"></i></a>';
 
+
+                $approve .= '<div>';
                 return $approve;
             })
             ->addColumn('actions', function($values){
@@ -745,7 +750,7 @@ public function billingPOAdvaneList()
     * @return \Illuminate\Http\Response
     */
     public function billingAttachmentSubmit(Request $request)
-    {   
+    {
         $this->validate($request, [
             'purchase_order_id'  => "required|max:100",
             'bill_amount'  => "required|max:100",
@@ -759,26 +764,24 @@ public function billingPOAdvaneList()
         }
 
         $bill_amount = doubleval(str_replace(',','',$request->bill_amount));
-    //dd($bill_amount);
-    //begain transaction
         DB::beginTransaction();
         try{
 
             if ($model->relQuotation->type=='direct-purchase') {
                 $this->updateDirectPurchasePrice($request);
 
-    // $grn_amount = GoodsReceivedItemStockIn::where('purchase_order_id',$request->purchase_order_id)->where('is_grn_complete','yes')->sum('sub_total');
+                // $grn_amount = GoodsReceivedItemStockIn::where('purchase_order_id',$request->purchase_order_id)->where('is_grn_complete','yes')->sum('sub_total');
 
-    // if ($bill_amount > $grn_amount){
-    //     return $this->backWithError('Your input amount is greater then GRN amount.');
-    // }
+                // if ($bill_amount > $grn_amount){
+                //     return $this->backWithError('Your input amount is greater then GRN amount.');
+                // }
             }else{
 
-    // $grn_amount = GoodsReceivedItemStockIn::where('purchase_order_id',$request->purchase_order_id)->where('is_grn_complete','yes')->sum('total_amount');
+                // $grn_amount = GoodsReceivedItemStockIn::where('purchase_order_id',$request->purchase_order_id)->where('is_grn_complete','yes')->sum('total_amount');
 
-    // if ($bill_amount > $grn_amount){
-    //     return $this->backWithError('Your input amount is greater then GRN amount.');
-    // }
+                // if ($bill_amount > $grn_amount){
+                //     return $this->backWithError('Your input amount is greater then GRN amount.');
+                // }
             }
 
 
@@ -788,15 +791,15 @@ public function billingPOAdvaneList()
             $exising_attachment=PurchaseOrderAttachment::where(['purchase_order_id'=>$request->purchase_order_id,'bill_type'=>'po'])->whereIn('status', ['pending', 'halt'])->first();
 
             if ($request->hasFile('invoice_file') || $request->hasFile('vat_challan_file'))
-            {   
+            {
 
                 if (isset($exising_attachment) && !empty($exising_attachment->invoice_file)) {
                     if(file_exists(public_path($exising_attachment->invoice_file))){
-                        unlink(public_path($exising_attachment->invoice_file));   
+                        unlink(public_path($exising_attachment->invoice_file));
                     }
 
                     if(file_exists(public_path($exising_attachment->vat_challan_file))){
-                        unlink(public_path($exising_attachment->vat_challan_file));   
+                        unlink(public_path($exising_attachment->vat_challan_file));
                     }
                 }
 
@@ -841,11 +844,13 @@ public function billingPOAdvaneList()
                 [
                     'supplier_id' => $model->relQuotation->supplier_id,
                     'purchase_order_id' => $request->purchase_order_id,
-                    'bill_type' => 'po'
+                    'bill_type' => 'po',
+                    'bill_number' => $request->bill_number
                 ],
                 [
                     'transection_date' => date('Y-m-d H:i:s'),
                     'transection_type' => 'purchase',
+                    'exchange_rate_id' => $model->relQuotation->exchange_rate_id,
                     'bill_amount' => $bill_amount,
                 ]
             );
@@ -937,7 +942,7 @@ public function billingPOAdvaneList()
                         'discount' => $grnDiscount,
                         'vat' => $grnVat,
                         'gross_price' => $grnGrossTotal,
-                    ]);   
+                    ]);
                 }
 
             }
@@ -1012,16 +1017,16 @@ public function billingPOAdvaneList()
             $vat_challan_file='';
 
             if ($request->hasFile('invoice_file') || $request->hasFile('vat_challan_file'))
-            {   
+            {
                 $exising_attachment=PurchaseOrderAttachment::where(['purchase_order_id'=>$request->purchase_order_id,'goods_received_note_id'=>$request->goods_received_note_id,'bill_type'=>'grn'])->whereIn('status',['pending','halt'])->first();
 
                 if (isset($exising_attachment) && !empty($exising_attachment->invoice_file)) {
                     if(file_exists(public_path($exising_attachment->invoice_file))){
-                        unlink(public_path($exising_attachment->invoice_file));   
+                        unlink(public_path($exising_attachment->invoice_file));
                     }
 
                     if(file_exists(public_path($exising_attachment->vat_challan_file))){
-                        unlink(public_path($exising_attachment->vat_challan_file));   
+                        unlink(public_path($exising_attachment->vat_challan_file));
                     }
                 }
 
@@ -1073,6 +1078,8 @@ public function billingPOAdvaneList()
                 $supplier_payment->goods_received_note_id = $request->goods_received_note_id;
                 $supplier_payment->transection_date = date('Y-m-d h:i:s');
                 $supplier_payment->transection_type = 'purchase';
+                $supplier_payment->bill_number = $request->bill_number;
+                $supplier_payment->exchange_rate_id = $model->relQuotation->exchange_rate_id;
                 $supplier_payment->bill_amount = $bill_amount;
                 $supplier_payment->bill_type = "grn";
                 $supplier_payment->save();
@@ -1103,7 +1110,7 @@ public function billingPOAdvaneList()
     }
 
     public function billingUpdateAction(Request $request)
-    {   
+    {
         $id = $request->po_id;
         $billType = $request->bill_type;
         $status = $request->status;
@@ -1121,7 +1128,6 @@ public function billingPOAdvaneList()
                 'remarks' => $request->remarks
             ]);
 
-    //start supplier payment update
             if ($status == 'pending') {
                 $auditStatus = 'pending';
                 $purchaseMessage="Billing status updated to pending";
@@ -1142,9 +1148,8 @@ public function billingPOAdvaneList()
                 'status' => $auditStatus
             ]);
 
-    //end supplier payment update
 
-            $model = PurchaseOrder::where('id',$id)->first();
+            $model = PurchaseOrder::findOrFail($id);
 
             if ($status == 'approved') {
 
@@ -1160,23 +1165,35 @@ public function billingPOAdvaneList()
                 })
                 ->sum('bill_amount');
 
+                $poBill = PurchaseOrderAttachment::where('purchase_order_id', $id)
+                ->when(!empty($grnId), function($query) use($grnId){
+                    return $query->where('goods_received_note_id', $grnId);
+                })
+                ->where('bill_type', $billType)
+                ->first();
+
                 $array = array([
-                    'cost_centre_id' => 2,
+                    'cost_centre_id' => $model->cost_centre_id,
                     'chart_of_account_id' => accountDefaultSettings()['grir_account'],
                     'debit' => $amount,
                     'credit' => 0,
                     'narration' => 'Bill Approval :: GR/IR Debit',
+                    'type' => 'po-bill',
+                    'source' => $poBill->id
                 ],[
-                    'cost_centre_id' => 2,
+                    'cost_centre_id' => $model->cost_centre_id,
                     'chart_of_account_id' => (isset($model->relQuotation->relSuppliers->payable_account_id) && $model->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
                     'debit' => 0,
                     'credit' => $amount,
                     'narration' => 'Bill Approval :: Supplier Payable Credit',
+                    'type' => 'po-bill',
+                    'source' => $poBill->id
                 ]);
 
-                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $array, $model->relQuotation->exchange_rate_id);
+                $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $array, $model->relQuotation->exchange_rate_id, 0, 0, 0, getCostCentreCompany($model->cost_centre_id));
                 if($entry['success']){
                     \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
+                        'supplier_id' => $model->relQuotation->supplier_id,
                         'purchase_order_id' => $model->id,
                         'type' => 'bill-approval',
                         'entry_id' => $entry['entry']->id,
@@ -1184,7 +1201,7 @@ public function billingPOAdvaneList()
                         'updated_at' => date('Y-m-d H:i:s')
                     ]);
 
-                    saveSupplierLedger($model->relQuotation->supplier_id, date('Y-m-d'), 0, $amount, '', '', 'Bill Approval :: Supplier Payable Credit');
+                    saveSupplierLedger($model->relQuotation->supplier_id, date('Y-m-d'), 0, $amount, '', '', 'Bill Approval :: Supplier Payable Credit', 0, 0, $model->relQuotation->exchange_rate_id);
                 }
     //GR/IR Process
 
@@ -1198,16 +1215,26 @@ public function billingPOAdvaneList()
 
             DB::commit();
 
-            return $this->backWithSuccess('Billing Invoice updated successfully');
+            if(!empty($grnId)){
+                session()->flash('alert-type', 'success');
+                session()->flash('message', "Billing Invoice updated successfully");
+            }
 
+            return response()->json([
+                'success' => true,
+                'message' => "Billing Invoice updated successfully"
+            ]);
         }catch (\Throwable $th){
             DB::rollback();
-            return $this->backWithError($th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
+            ]);
         }
     }
 
     public function poAdvanceUpdateAction (Request $request)
-    {   
+    {
         $id = $request->po_id;
         $billType = $request->bill_type;
         $status = $request->status;
@@ -1218,7 +1245,6 @@ public function billingPOAdvaneList()
             ->where('bill_type', $billType)
             ->update([
                 'status' => $status,
-                // 'remarks' => $request->remarks
             ]);
 
             //start supplier payment update
@@ -1237,39 +1263,6 @@ public function billingPOAdvaneList()
             $model = PurchaseOrder::where('id',$id)->first();
 
             if ($status == 'audited') {
-
-            //GR/IR Process
-            // $amount = poAdvance($model->id)['advance'];
-
-            // $array = array([
-            //     'cost_centre_id' => 2,
-            //     'chart_of_account_id' => accountDefaultSettings()['grir_account'],
-            //     'debit' => $amount,
-            //     'credit' => 0,
-            //     'narration' => 'Advance Approval :: GR/IR Debit',
-            // ],[
-            //     'cost_centre_id' => 2,
-            //     'chart_of_account_id' => (isset($model->relQuotation->relSuppliers->payable_account_id) && $model->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relQuotation->relSuppliers->payable_account_id : accountDefaultSettings()['supplier_payable_account']),
-            //     'debit' => 0,
-            //     'credit' => $amount,
-            //     'narration' => 'Advance Approval :: Supplier Payable Credit',
-            // ]);
-
-            // $entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Advance Approval', $array, 3);
-            // if($entry['success']){
-            //     \App\Models\PmsModels\Purchase\PurchaseOrderEntry::updateOrCreate([
-            //         'purchase_order_id' => $model->id,
-            //         'type' => 'advance',
-            //         'entry_id' => $entry['entry']->id,
-            //     ],[
-            //         'updated_at' => date('Y-m-d H:i:s')
-            //     ]);
-
-            //     saveSupplierLedger($model->relQuotation->supplier_id, date('Y-m-d'), 0, $amount, '', '', 'Advance Approval :: Supplier Payable Credit');
-            // }
-            //GR/IR Process
-
-
                 $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$model->id).'?view" data-title="Purchase Order Details">Reference No:'.$model->reference_no.'. Waiting for Payments.</span>';
                 CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
             }
@@ -1278,12 +1271,16 @@ public function billingPOAdvaneList()
             CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','send-to-purchase','');
 
             DB::commit();
-
-            return $this->backWithSuccess('Advance Status updated successfully');
-
+            return response()->json([
+                'success' => true,
+                'message' => 'Advance Status updated successfully'
+            ]);
         }catch (\Throwable $th){
             DB::rollback();
-            return $this->backWithError($th->getMessage());
+            return response()->json([
+                'success' => true,
+                'message' => $th->getMessage()
+            ]);
         }
     }
 

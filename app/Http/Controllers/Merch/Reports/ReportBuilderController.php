@@ -196,6 +196,8 @@ class ReportBuilderController extends Controller
                 $data = $this->piDetailsReportData($input);
             } elseif ($input['report_type'] == 'shipment_schedule') {
                 $data = $this->shipmentScheduleReport($input);
+            } elseif ($input['report_type'] == 'shipment_plan') {
+                $data = $this->shipmentPlanReport($input);
             } elseif ($input['report_type'] == 'po_cutting_sheet') {
                 $data = $this->poCuttingSheetReport($input);
                 $result['input'] = $input;
@@ -252,7 +254,7 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'pi_details') {
+            if ($input['report_type'] == 'shipment_schedule' || $input['report_type'] == 'order_details' || $input['report_type'] == 'pcd_incorrect' || $input['report_type'] == 'style_details' || $input['report_type'] == 'order_po_details' || $input['report_type'] == 'pi_details' || $input['report_type'] == 'shipment_plan') {
                 $getData = $data;
             } else {
                 $getData = $this->getFilterAll($input, $data);
@@ -313,7 +315,7 @@ class ReportBuilderController extends Controller
             // dd(count($result['total_order']));
 
             $urldata = http_build_query($input) . "\n";
-            if ($input['report_type'] != 'capacity_utilization' && $input['report_type'] != 'tna') {
+            if (!in_array($input['report_type'], ['capacity_utilization', 'tna', 'shipment_plan'])) {
                 $input['columns'] = collect($input['columns'])->sortBy('sl');
             }
             $result['data'] = $getData;
@@ -742,7 +744,7 @@ class ReportBuilderController extends Controller
                 // ->whereNotIn('a.order_code', $monthlyOracleOrders)
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
-                ->whereIn('a.order_type', [1,3])
+                // ->whereIn('a.order_type', [1,3])
                 // ->when(count($unit) > 0, function ($q) use ($unit) {
                 //     $q->whereIn('e.hr_unit_short_name', $unit);
                 // })
@@ -1623,6 +1625,7 @@ class ReportBuilderController extends Controller
                     'f.br_name as brand',
                     'a.po_qty as color_qty',
                     'a.po_ex_fty as final_inspection_date',
+                    'a.priority_flag',
                     DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
                     DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
                     DB::raw('(CASE 
@@ -1649,20 +1652,20 @@ class ReportBuilderController extends Controller
                     DB::raw("IFNULL(wsh.unit_price,'N/A') as wash"),
                     // DB::raw('null as wsh'),
                     \DB::raw('(CASE
-            WHEN b.order_month = "1" THEN "Jan"
-            WHEN b.order_month = "2" THEN "Feb"
-            WHEN b.order_month = "3" THEN "Mar"
-            WHEN b.order_month = "4" THEN "Apr"
-            WHEN b.order_month = "5" THEN "May"
-            WHEN b.order_month = "6" THEN "Jun"
-            WHEN b.order_month = "7" THEN "Jul"
-            WHEN b.order_month = "8" THEN "Aug"
-            WHEN b.order_month = "9" THEN "Sep"
-            WHEN b.order_month = "10" THEN "Oct"
-            WHEN b.order_month = "11" THEN "Nov"
-            WHEN b.order_month = "12" THEN "Dec"
-            ELSE 0
-            END) AS month'),
+                    WHEN b.order_month = "1" THEN "Jan"
+                    WHEN b.order_month = "2" THEN "Feb"
+                    WHEN b.order_month = "3" THEN "Mar"
+                    WHEN b.order_month = "4" THEN "Apr"
+                    WHEN b.order_month = "5" THEN "May"
+                    WHEN b.order_month = "6" THEN "Jun"
+                    WHEN b.order_month = "7" THEN "Jul"
+                    WHEN b.order_month = "8" THEN "Aug"
+                    WHEN b.order_month = "9" THEN "Sep"
+                    WHEN b.order_month = "10" THEN "Oct"
+                    WHEN b.order_month = "11" THEN "Nov"
+                    WHEN b.order_month = "12" THEN "Dec"
+                    ELSE 0
+                    END) AS month'),
                     // DB::raw('substring(b.order_year,3,2) as year')
                 )
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
@@ -1764,6 +1767,7 @@ class ReportBuilderController extends Controller
                     $q->lc_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
                     $q->file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
                     $q->created_by = $users[$q->created_by]??'';
+                    $q->delay_code = $q->priority_flag=='1'?'D8':'Blank';
                     return $q;
                 });
 
@@ -1833,6 +1837,100 @@ class ReportBuilderController extends Controller
         }
         // dd($orderListData);
         return $orderListData;
+    }
+
+    public function shipmentPlanReport($input)
+    {
+        // dd($input);
+        $unit = unit_by_id();
+        $prodType = product_type_by_id();
+        $buyer = buyer_by_id();
+        $from_date = '';
+        $to_date = '';
+        if ($input['date_type'] == 'month') {
+            if ($input['year_month'] != '') {
+                $year_month = $input['year_month'];
+                $from_date = date('Y-m-d', strtotime($year_month.'-01'));
+                $to_date = date('Y-m-t', strtotime($from_date));
+            }
+        }else{
+            if (isset($input['from_date']) && $input['from_date'] != '' && isset($input['to_date']) && $input['to_date'] != '') {
+                $from_date = date('Y-m-d', strtotime($input['from_date']));
+                $to_date = date('Y-m-d', strtotime($input['to_date']));
+            }
+        }
+        $oracleOrderList = collect([]);
+        $getData = DB::table('mr_order_entry as o')
+            ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+                $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
+            })
+            ->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
+                $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
+            })
+            ->where('o.order_qty', '>', 0)
+            ->get();
+        $getData = collect($getData)->map(function($q)use($unit, $prodType, $buyer){
+            $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'];
+            $q->prod_name = $prodType[$q->prd_type_id]->prd_type_name;
+            $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname;
+            $q->group = $q->mr_buyer_b_id.'-'.$q->stl_id.'-'.$q->prd_type_id;
+            if($q->buyer_name == 'LEVIS'){
+                $q->b_sl = 100;
+            }else if($q->buyer_name == 'JCP'){
+                $q->b_sl = 99;
+            }else if($q->buyer_name == 'H&M'){
+                $q->b_sl = 98;
+            }else if($q->buyer_name == 'G-STAR'){
+                $q->b_sl = 97;
+            }else if($q->buyer_name == 'OVS'){
+                $q->b_sl = 96;
+            }else if($q->buyer_name == 'BOR'){
+                $q->b_sl = 95;
+            }else if($q->buyer_name == 'PPJ'){
+                $q->b_sl = 94;
+            }else if($q->buyer_name == 'SANMAR'){
+                $q->b_sl = 93;
+            }else{
+                $q->b_sl = 1;
+            }
+            return $q;
+        })->sortByDesc('b_sl');
+        if(count($input['unit'])>0){
+            $getData = collect($getData)->whereIn('unit_name', $input['unit'])->sortByDesc('b_sl');
+        }
+        $dates = array();
+        $fromDate = strtotime($from_date);
+        $endDate = strtotime($to_date);
+        // 86400 sec = 24 hrs = 60*60*24 = 1 day
+        for ($currentDate = $fromDate; $currentDate <= $endDate; $currentDate += (86400)) {                             
+            $dates[] = date('Y-m-d', $currentDate);
+        }
+        $weeks = array_chunk($dates, 7);
+        $getOrder = collect($getData)->groupBy('mr_buyer_b_id', true)
+            ->map(function($b, $bk)use($weeks, $buyer){
+                $groupWise = (object)[];
+                $groupWise->items = collect($b)->groupBy('group', true)
+                ->map(function($q)use($weeks){
+                    $p = (object)[];
+                    $p = array_values($q->toArray())[0];
+                    $p->total_qty = $q->sum('order_qty')??0;
+                    $p->weeks = collect($weeks)->map(function($w)use($q){
+                        $s_date = $w[0];
+                        $e_date = end($w);
+                        return collect($q)->whereBetween('order_delivery_date', [$s_date, $e_date])->sum('order_qty')??0;
+                    });
+                    return $p;
+                });
+                $groupWise->b_qty = collect($b)->sum('order_qty')??0;
+                $totalCount = collect($groupWise->items)->count()??1;
+                $groupWise->count = $totalCount + 2;
+                $groupWise->b_name = $buyer[$bk]->b_shortname;
+                return $groupWise;
+            });
+        // dd($getOrder);
+        return ['values'=>$getOrder, 'weeks'=>$weeks];
     }
 
     public function poCuttingSheetReport($input)

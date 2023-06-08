@@ -60,14 +60,13 @@ $getBuyer = buyer_by_id();
         </div>
     </div>
 </div>
-<br>
 <hr>
 <div class="wrapper center-block">
     <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
         <div class="panel panel-default">
             <div class="panel-heading active" role="tab" id="headingOne">
                 <h4 class="panel-title">
-                    Bom & Costing Information
+                    BOM & Costing Information
                 </h4>
             </div>
             <div id="collapseOne" class="@if (!isset($pagesize)) panel-collapse collapse in @endif"
@@ -76,7 +75,7 @@ $getBuyer = buyer_by_id();
                     <div class="row">
                         <div class="col-sm-12">
                             <table id="bomCostingTable" class="custom-font-table table table-bordered table-responsive"
-                                width="100%">
+                                width="100%" style="max-height: calc(100vh - 200px);">
                                 <thead>
                                     <tr>
                                         <th width="10%">Main Category</th>
@@ -84,21 +83,21 @@ $getBuyer = buyer_by_id();
 
                                         <th width="10%">Item Description</th>
                                         <th width="10%">Supplier</th>
-                                        <th width="10%">Article No/ Item Code</th>
+                                        <!-- <th width="10%">Article No</th> -->
                                         <th width="10%">Color/ Shade</th>
                                         <th width="10%">Size / Width</th>
-                                        <th width="10%">Thread Brand</th>
+                                        <!-- <th width="10%">Thread Brand</th> -->
 
                                         <th width="10%">Composition</th>
                                         <th width="10%">Construction</th>
 
-                                        <th width="10%">Consumption</th>
+                                        <th width="10%">Con.</th>
                                         <th width="10%">Extra (%)</th>
-                                        <th width="10%">UoM</th>
+                                        <th width="10%">UOM</th>
                                         <th width="10%">Terms</th>
-                                        <th width="10%">FOB</th>
+                                        <!-- <th width="10%">FOB</th>
                                         <th width="10%">L/C</th>
-                                        <th width="10%">Freight</th>
+                                        <th width="10%">Freight</th> -->
                                         <th width="10%">Unit Price</th>
                                         <th width="10%">Total Price</th>
                                     </tr>
@@ -110,7 +109,6 @@ $getBuyer = buyer_by_id();
                                         @if ($other_cost->agent_fob != 0)
                                             @if (count($poCatMcatFabs) > 0)
                                                 <tr>
-
                                                     @php
                                                     $netFab = 0; @endphp
                                                     @foreach ($poCatMcatFabs as $poCatMcat)
@@ -129,15 +127,15 @@ $getBuyer = buyer_by_id();
                                                         <td width="80">
                                                             {{ $poCatMcat['sup_name'] }}
                                                         </td>
-                                                        <td width="80">
+                                                        <!-- <td width="80">
                                                             {{ $poCatMcat['art_name'] }}
-                                                        </td>
+                                                        </td> -->
                                                         <td width="80">
                                                             {{ $poCatMcat['clr_name'] }}
                                                         </td>
                                                         <td>{{ $poCatMcat['size'] }}</td>
-                                                        <td>{{ $poCatMcat['thread_brand'] }}
-                                                        </td>
+                                                        <!-- <td>{{ $poCatMcat['thread_brand'] }}
+                                                        </td> -->
 
                                                         <td>{{ $poCatMcat['composition'] }}
                                                         </td>
@@ -152,12 +150,12 @@ $getBuyer = buyer_by_id();
                                                             {{ $poCatMcat['uom'] }}</td>
                                                         <td>{{ $poCatMcat['bom_term'] }}
                                                         </td>
-                                                        <td>{{ $poCatMcat['precost_fob'] }}
+                                                        <!-- <td>{{ $poCatMcat['precost_fob'] }}
                                                         </td>
                                                         <td>{{ $poCatMcat['precost_lc'] }}
                                                         </td>
                                                         <td>{{ $poCatMcat['precost_freight'] }}
-                                                        </td>
+                                                        </td> -->
                                                         <td>{{ $thisUnit }}</td>
                                                         <th>{{ $thisTotal }}</th>
                                                 </tr>
@@ -165,7 +163,7 @@ $getBuyer = buyer_by_id();
                                             <tr>
                                             </tr>
                                             <tr>
-                                                <th colspan="18" class="text-center"> Total
+                                                <th colspan="13" class="text-center"> Total
                                                     Fabric Price
                                                 </th>
                                                 <th>{{ $netFab }}</th>
@@ -190,15 +188,15 @@ $getBuyer = buyer_by_id();
                                                     </td>
                                                     <td width="80">
                                                         {{ $poCatMcat['sup_name'] }}</td>
-                                                    <td width="80">
-                                                        {{ $poCatMcat['art_name'] }}</td>
+                                                    <!-- <td width="80">
+                                                        {{ $poCatMcat['art_name'] }}</td> -->
                                                     <td width="80">
                                                         {{ $poCatMcat['clr_name'] }}</td>
                                                     <td>
                                                         {{ $poCatMcat['size'] }}</td>
-                                                    <td>
+                                                    <!-- <td>
                                                         {{ $poCatMcat['thread_brand'] }}
-                                                    </td>
+                                                    </td> -->
 
                                                     <td>
                                                         {{ $poCatMcat['composition'] }}
@@ -217,14 +215,14 @@ $getBuyer = buyer_by_id();
                                                         {{ $poCatMcat['uom'] }}</td>
                                                     <td>
                                                         {{ $poCatMcat['bom_term'] }}</td>
-                                                    <td>
+                                                    <!-- <td>
                                                         {{ $poCatMcat['precost_fob'] }}
                                                     </td>
                                                     <td>
                                                         {{ $poCatMcat['precost_lc'] }}</td>
                                                     <td>
                                                         {{ $poCatMcat['precost_freight'] }}
-                                                    </td>
+                                                    </td> -->
                                                     <td>
                                                         {{ $thisUnit }} </td>
                                                     <th>{{ $thisTotal }}</th>
@@ -233,8 +231,8 @@ $getBuyer = buyer_by_id();
                                         <tr>
                                         </tr>
                                         <tr>
-                                            <th colspan="18" class="text-center"> Total
-                                                Sweing Accessories Price
+                                            <th colspan="13" class="text-center"> Total
+                                                Sewing Accessories Price
                                             </th>
                                             <th>{{ $netSwings }}</th>
                                         </tr>
@@ -256,12 +254,12 @@ $getBuyer = buyer_by_id();
                                                 </td>
                                                 <td width="80">{{ $poCatMcat['sup_name'] }}
                                                 </td>
-                                                <td width="80">{{ $poCatMcat['art_name'] }}
-                                                </td>
+                                                <!-- <td width="80">{{ $poCatMcat['art_name'] }}
+                                                </td> -->
                                                 <td width="80">{{ $poCatMcat['clr_name'] }}
                                                 </td>
                                                 <td>{{ $poCatMcat['size'] }}</td>
-                                                <td>{{ $poCatMcat['thread_brand'] }}</td>
+                                                <!-- <td>{{ $poCatMcat['thread_brand'] }}</td> -->
 
                                                 <td>{{ $poCatMcat['composition'] }}</td>
                                                 <td>{{ $poCatMcat['construction'] }}</td>
@@ -270,10 +268,10 @@ $getBuyer = buyer_by_id();
                                                 <td>{{ $poCatMcat['extra_percent'] }}</td>
                                                 <td width="80">{{ $poCatMcat['uom'] }}</td>
                                                 <td>{{ $poCatMcat['bom_term'] }}</td>
-                                                <td>{{ $poCatMcat['precost_fob'] }}</td>
+                                                <!-- <td>{{ $poCatMcat['precost_fob'] }}</td>
                                                 <td>{{ $poCatMcat['precost_lc'] }}</td>
                                                 <td>{{ $poCatMcat['precost_freight'] }}
-                                                </td>
+                                                </td> -->
                                                 <td>{{ $thisUnit }} </td>
                                                 <th>{{ $thisTotal }}</th>
                                         </tr>
@@ -281,8 +279,8 @@ $getBuyer = buyer_by_id();
                                     <tr>
                                     </tr>
                                     <tr>
-                                        <th colspan="18" class="text-center"> Total
-                                            Finising Price
+                                        <th colspan="13" class="text-center"> Total
+                                            Finishing Price
                                         </th>
                                         <th>{{ $netFinishing }}</th>
                                     </tr>
@@ -290,14 +288,14 @@ $getBuyer = buyer_by_id();
                                     @if (count($special_operations) > 0)
                                         @foreach ($special_operations as $special_operation)
                                             <tr>
-                                                <td colspan='10' class='text-center'>
+                                                <td colspan='8' class='text-center'>
                                                     {{ $special_operation->opr_name }}</td>
                                                 <td>1</td>
                                                 <td>0</td>
                                                 <td>
                                                     {{ $special_operation->uom }}
                                                 </td>
-                                                <td colspan='4'></td>
+                                                <td></td>
                                                 <td>
                                                     {{ $special_operation->unit_price }}
                                                 </td>
@@ -308,12 +306,12 @@ $getBuyer = buyer_by_id();
                                         @endforeach
                                     @endif
                                     <tr>
-                                        <td colspan="10" class="text-center">Testing Cost
+                                        <td colspan="8" class="text-center">Testing Cost
                                         </td>
                                         <td class="consumption">1</td>
                                         <td>0</td>
                                         <td>Piece</td>
-                                        <td colspan="4"></td>
+                                        <td></td>
                                         <td>
                                             {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
                                         </td>
@@ -322,12 +320,12 @@ $getBuyer = buyer_by_id();
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="10" class="text-center">CM
+                                        <td colspan="8" class="text-center">CM
                                         </td>
                                         <td class="consumption">1</td>
                                         <td>0</td>
                                         <td>Piece</td>
-                                        <td colspan="4"></td>
+                                        <td></td>
                                         <td>
                                             {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
                                         </td>
@@ -336,12 +334,12 @@ $getBuyer = buyer_by_id();
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="10" class="text-right">
-                                            Commertial Cost
+                                        <td colspan="8" class="text-right">
+                                            Commercial Cost
                                         </td>
                                         <td>
                                         </td>
-                                        <td colspan="6" class="text-left"></td>
+                                        <td colspan="3" class="text-left"></td>
                                         <td>
                                             {{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}
                                         </td>
@@ -350,20 +348,20 @@ $getBuyer = buyer_by_id();
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th colspan="18" class="text-center">Net FOB
+                                        <th colspan="13" class="text-center">Net FOB
                                         </th>
                                         <th>
                                             {{ isset($other_cost->net_fob) ? $other_cost->net_fob : '' }}
                                         </th>
                                     </tr>
                                     <tr>
-                                        <td colspan="10" class="text-right">
-                                            Buyer Commision
+                                        <td colspan="8" class="text-right">
+                                            Buyer Commission
                                         </td>
                                         <td>
                                             {{ isset($other_cost->buyer_comission_percent) ? $other_cost->buyer_comission_percent : '' }}
                                         </td>
-                                        <td colspan="6" class="text-left">
+                                        <td colspan="3" class="text-left">
                                             %
                                         </td>
                                         <td>
@@ -376,21 +374,21 @@ $getBuyer = buyer_by_id();
                                             {{ $buyer_comm }}
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <!-- <tr>
                                         <th colspan="18" class="text-center">Buyer FOB
                                         </th>
                                         <th>
                                             {{ isset($other_cost->buyer_fob) ? $other_cost->buyer_fob : '' }}
                                         </th>
-                                    </tr>
+                                    </tr> -->
                                     <tr>
-                                        <td colspan="10" class="text-right">
-                                            Agent Commision
+                                        <td colspan="8" class="text-right">
+                                            Agent Commission
                                         </td>
                                         <td>
                                             {{ isset($other_cost->agent_comission_percent) ? $other_cost->agent_comission_percent : '' }}
                                         </td>
-                                        <td colspan="6" class="text-left">
+                                        <td colspan="3" class="text-left">
                                             %
                                         </td>
                                         <td>
@@ -403,15 +401,15 @@ $getBuyer = buyer_by_id();
                                             {{ $agent_comm }}
                                         </td>
                                     </tr>
-                                    <tr>
+                                    <!-- <tr>
                                         <th colspan="18" class="text-center">Agent FOB
                                         </th>
                                         <th>
                                             {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                                         </th>
-                                    </tr>
+                                    </tr> -->
                                     <tr>
-                                        <th colspan="18" class="text-center">Total FOB
+                                        <th colspan="13" class="text-center">Total FOB
                                         </th>
                                         <th>
                                             {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
@@ -419,7 +417,7 @@ $getBuyer = buyer_by_id();
                                     </tr>
                                 @else
                                     <tr>
-                                        <td colspan="19">
+                                        <td colspan="13">
                                             <h4 class="text-center">No
                                                 Costing found for this
                                                 style</h4>
@@ -428,9 +426,9 @@ $getBuyer = buyer_by_id();
                                     @endif
                                 @else
                                     <tr>
-                                        <td colspan="19">
+                                        <td colspan="13">
                                             <h4 class="text-center">No
-                                                Bom & Costing found for this
+                                                BOM & Costing found for this
                                                 PO</h4>
                                         </td>
                                     </tr>
@@ -447,7 +445,7 @@ $getBuyer = buyer_by_id();
 </div>
 
 <!-- Warning :: Never delete this below section. This section only show in approval process details view -->
-<div class="col-md-12 pt-5 text-right" id="approval-btn">
+<div class="col-md-12 pt-2 text-right" id="approval-btn">
 
 </div>
 </div>

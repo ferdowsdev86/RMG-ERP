@@ -270,7 +270,7 @@
                     <td colspan="5" rowspan="2"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
-                      DELIVERY ADDRESS:<br>
+                      DELIVERY ADDRESS: 
                        {!! Str::upper(str_replace('&','&amp;' ,$export->delivery_address)) !!}
                     </td>
                 </tr>
@@ -278,7 +278,7 @@
                     <td colspan="4"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
-                        NOTIFY PARTY:<br>
+                        NOTIFY PARTY:
                        {!! Str::upper(str_replace('&','&amp;' ,$export->np_address)) !!}
                     </td>
                 </tr>
@@ -306,7 +306,7 @@
                 </tr>
 
                 <tr>
-                    <td colspan="5"
+                    <td colspan="4"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         NOTIFY PARTY: <br>

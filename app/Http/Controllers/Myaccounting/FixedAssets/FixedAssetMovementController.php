@@ -17,20 +17,19 @@ use App,DB, DataTables;
 use Illuminate\Support\Facades\Auth;
 
 class FixedAssetMovementController extends Controller
-{   
+{
      public function headerColumns($value='')
      {
         $rows =  array(
             ['SL', 'SL'],
-            ['product', 'product','text-left'],
-            ['requisition', 'requisition','text-left'],
-            ['delivery', 'delivery','text-left'],
+            ['asset', 'asset','text-center'],
+            ['GRN', 'GRN','text-center'],
             ['batch_id', 'batch_id','text-center'],
             ['asset_code', 'asset_code', 'text-center'],
-            ['requested_by', 'requested_by', 'text-left'], 
-            ['location', 'location', 'text-left'], 
-            ['move_to', 'move_to', 'text-left'], 
-            ['remarks', 'remarks', 'text-center'], 
+            ['requested_by', 'requested_by', 'text-center'],
+            ['location', 'location', 'text-center'],
+            ['move_to', 'move_to', 'text-center'],
+            ['remarks', 'remarks', 'text-center'],
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -41,9 +40,8 @@ class FixedAssetMovementController extends Controller
         $title = 'Fixed Asset Movements';
         try {
             $movements= FixedAssetItemMovement::with([
-                'batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery',
-                'batchItemUser.batchItem.batch.requisitionDeliveryItem.product.attributes.attributeOption.attribute',
-                'batchItemUser.batchItem.batch',
+                'batchItemUser.batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
+                'batchItemUser.batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote',
                 'batchItemUser.user',
                 'user'
             ])
@@ -57,33 +55,24 @@ class FixedAssetMovementController extends Controller
             if (request()->ajax()) {
                 return Datatables::of($movements)
                 ->addIndexColumn()
-                ->addColumn('product', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product->name)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product->name .' '.getProductAttributesFaster($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->product):'';
+                ->addColumn('asset', function($movement){
+                    return isset($movement->batchItemUser->batchItem->finalAsset) ? optional($movement->batchItemUser->batchItem->finalAsset)->name.' '.getProductAttributesFaster($movement->batchItemUser->batchItem->finalAsset) : '';
                 })
-                ->filterColumn('product', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.product', function ($query) use($keyword) {
+                ->filterColumn('asset', function ($query, $keyword) {
+                    return $query->whereHas('batchItemUser.batchItem.finalAsset', function ($query) use($keyword) {
                         $query->where('name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
-                ->addColumn('requisition', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no:'';
+                ->addColumn('GRN', function($movement){
+                    return isset($movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? optional($movement->batchItemUser->batchItem->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote)->grn_reference_no : '';
                 })
-                ->filterColumn('requisition', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery.relRequisition', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
-                    });
-                })
-
-                ->addColumn('delivery', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no)?$movement->batchItemUser->batchItem->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no:'';
-                })
-                ->filterColumn('delivery', function ($query, $keyword) {
-                    return $query->whereHas('batchItemUser.batchItem.batch.requisitionDeliveryItem.relRequisitionDelivery', function ($query) use($keyword) {
-                        $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                ->filterColumn('GRN', function ($query, $keyword) {
+                    return $query->whereHas('batchItemUser.batchItem.batch.goodsReceivedItemsStockIn.relGoodsReceivedItems.relGoodsReceivedNote', function ($query) use($keyword) {
+                        $query->where('grn_reference_no', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->addColumn('batch_id', function($movement){
-                    return isset($movement->batchItemUser->batchItem->batch->batch)?$movement->batchItemUser->batchItem->batch->batch:'';
+                    return isset($movement->batchItemUser->batchItem->batch->batch) ? optional($movement->batchItemUser->batchItem->batch)->batch:'';
                 })
                 ->filterColumn('batch_id', function ($query, $keyword) {
                     return $query->whereHas('batchItemUser.batchItem.batch', function ($query) use($keyword) {
@@ -91,7 +80,7 @@ class FixedAssetMovementController extends Controller
                     });
                 })
                 ->addColumn('asset_code', function($movement){
-                    return isset($movement->batchItemUser->batchItem->asset_code)?$movement->batchItemUser->batchItem->asset_code:'';
+                    return isset($movement->batchItemUser->batchItem->asset_code) ? optional( $movement->batchItemUser->batchItem)->asset_code:'';
                 })
                 ->filterColumn('asset_code', function ($query, $keyword) {
                     return $query->whereHas('batchItemUser.batchItem', function ($query) use($keyword) {
@@ -99,7 +88,7 @@ class FixedAssetMovementController extends Controller
                     });
                 })
                 ->addColumn('requested_by', function($movement){
-                    return  $movement->batchItemUser->user->name.' ('.$movement->batchItemUser->user->phone.')';
+                    return isset($movement->batchItemUser->user) ? optional($movement->batchItemUser->user)->name.' ('.($movement->batchItemUser->user)->phone.')' : '';
                 })
                 ->filterColumn('requested_by', function ($query, $keyword) {
                     return $query->whereHas('batchItemUser.user', function ($query) use($keyword) {
@@ -108,7 +97,7 @@ class FixedAssetMovementController extends Controller
                     });
                 })
                 ->addColumn('location', function($movement){
-                    return $movement->fixedAssetLocation ? $movement->fixedAssetLocation->name : '';
+                    return $movement->fixedAssetLocation ? optional($movement->fixedAssetLocation)->name : '';
                 })
                 ->filterColumn('location', function ($query, $keyword) {
                     return $query->whereHas('fixedAssetLocation', function ($query) use($keyword) {
@@ -116,7 +105,7 @@ class FixedAssetMovementController extends Controller
                     });
                 })
                 ->addColumn('move_to', function($movement){
-                    return $movement->user ? $movement->user->name.' ('.$movement->user->phone.')' : '';
+                    return $movement->user ? optional($movement->user)->name.' ('.optional($movement->user)->phone.')' : '';
                 })
                 ->filterColumn('move_to', function ($query, $keyword) {
                     return $query->whereHas('user', function ($query) use($keyword) {

@@ -26,6 +26,23 @@
 
         <div class="page-content">
             <div class="panel panel-info mt-2 p-3">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="bank_account_id"><strong>Choose Bank Account</strong></label>
+                            <select name="bank_account_id" id="bank_account_id" class="form-control this-page-select2" onchange="window.open('{{ url('accounting/cheque-register') }}?bank_account_id='+$('#bank_account_id').val(), '_parent')">
+                                <option value="0">Choose a Bank Account</option>
+                                @isset($bankAccounts[0])
+                                @foreach($bankAccounts as $key => $bankAccount)
+                                    <option value="{{ $bankAccount->id }}" {{ request()->get('bank_account_id') == $bankAccount->id ? 'selected' : '' }}>{{ $bankAccount->name }} ({{$bankAccount->number}}) ({{ $bankAccount->currency ? $bankAccount->currency->code : '' }})</option>
+                                @endforeach
+                                @endif
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-info mt-2 p-3">
                 @include('yajra.datatable')
             </div>
         </div>
@@ -38,12 +55,61 @@
 <script type="text/javascript">
     function getShortDetails(element) {
         $.dialog({
-            title: (element.attr('data-entry-type'))+" Transaction #"+(element.attr('data-code')),
+            title: (element.attr('data-entry-type'))+" Voucher #"+(element.attr('data-code')),
             content: "url:{{ url('accounting/cheque-register') }}/"+(element.attr('data-id'))+"?short-details",
             animation: 'scale',
             columnClass: 'col-md-12',
             closeAnimation: 'scale',
             backgroundDismiss: true
+        });
+    }
+
+    function editNarration(element) {
+        var content = element.html();
+        $.confirm({
+            title: 'Update Narration',
+            content: '<hr class="mt-0 pt-0">' +
+            '<form action="" class="formName">' +
+                '<div class="form-group">' +
+                    '<label><strong>Narration</strong></label>' +
+                    '<textarea placeholder="Write Narration Here..." class="narration form-control" style="min-height: 200px;max-height: 400px">'+(element.attr('data-narration'))+'</textarea>'+
+                '</div>' +
+            '</form>',
+            buttons: {
+                cancel: function () {
+                    //close
+                },
+                update: {
+                    text: 'Update',
+                    btnClass: 'btn-blue',
+                    action: function () {
+                        var narration = this.$content.find('.narration').val();
+
+                        element.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
+
+                        $.ajax({
+                            url: "{{ url('accounting/cheque-register') }}",
+                            type: 'POST',
+                            dataType: 'json',
+                            data: {
+                                _token: "{{ csrf_token() }}",
+                                id: element.attr('data-cheque-id'),
+                                narration: narration,
+                            },
+                        })
+                        .done(function(response) {
+                            if(response.success){
+                                toastr.success(response.message);
+                                reloadDatatable();
+                            }else{
+                                toastr.error(response.message);
+                            }
+
+                            element.html(content).prop('disabled', false);
+                        });
+                    }
+                }
+            }
         });
     }
 </script>

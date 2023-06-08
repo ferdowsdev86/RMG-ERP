@@ -71,7 +71,7 @@ class TagsController extends Controller
                 'headerColumns' => $this->headerColumns(),
             ];
 
-          
+
             return view('accounting.backend.pages.tags.index', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());
@@ -90,7 +90,7 @@ class TagsController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required|unique:tags',
+            'title' => 'required|unique:pms.tags',
             'color' => 'required',
             'background' => 'required',
         ]);
@@ -105,7 +105,7 @@ class TagsController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -121,7 +121,7 @@ class TagsController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'title' => 'required|unique:tags,title,'.$id,
+            'title' => 'required|unique:pms.tags,title,'.$id,
             'color' => 'required',
             'background' => 'required',
         ]);

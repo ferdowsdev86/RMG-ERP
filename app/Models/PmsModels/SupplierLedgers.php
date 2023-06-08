@@ -46,6 +46,11 @@ class SupplierLedgers extends Model
         return $this->belongsTo(BankAccount::class, 'id', 'bank_account_id');
     }
 
+    public function exchangeRate(){
+        return $this->belongsTo(\App\Models\PmsModels\Accounts\ExchangeRate::class);
+    }
+
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

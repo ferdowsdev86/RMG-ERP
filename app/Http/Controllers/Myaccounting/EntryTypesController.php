@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use DataTables;
 
 class EntryTypesController extends Controller
-{   
+{
 
      /**
      * Set global data table headers.
@@ -26,9 +26,9 @@ class EntryTypesController extends Controller
             ['label', 'label',],
             ['name', 'name'],
             ['description', 'description', 'text-left'],
-            ['prefix', 'prefix', 'text-center'], 
+            ['prefix', 'prefix', 'text-center'],
             ['suffix', 'suffix', 'text-center'],
-            ['restriction', 'restriction', 'text-left'], 
+            ['restriction', 'restriction', 'text-left'],
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -91,7 +91,7 @@ class EntryTypesController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'label' => 'required|unique:entry_types',
+            'label' => 'required|unique:pms.entry_types',
             'name' => 'required',
             'description' => 'required',
         ]);
@@ -106,7 +106,7 @@ class EntryTypesController extends Controller
 
     public function show($id)
     {
-        
+
     }
 
     public function edit($id)
@@ -122,7 +122,7 @@ class EntryTypesController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'label' => 'required|unique:entry_types,label,'.$id,
+            'label' => 'required|unique:pms.entry_types,label,'.$id,
             'name' => 'required',
             'description' => 'required',
         ]);

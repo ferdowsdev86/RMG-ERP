@@ -175,27 +175,30 @@
                         <td><strong>Currency</strong></td>
                         <td><strong>Amount</strong></td>
                     </tr>
+                    @php
+                        $entries = \App\Models\PmsModels\Accounts\Entry::whereIn('id', json_decode($statement->pending_entries, true))->get();
+                    @endphp
                     <tr>
                         <td style="width: 70%">Balance as per Bank Book, {{ date('F j, Y', strtotime($statement->date)) }}</td>
-                        <td style="width: 10%" class="text-center" rowspan="10">{{ $statement->bankAccount->currency->code }}</td>
-                        <td style="width: 20%" class="text-right">{{ systemDoubleValue($statement->book_balance, 2) }}</td>
+                        <td style="width: 10%" class="text-center" rowspan="{{ $entries->count() > 0 ? 12+$entries->count() : 10 }}">{{ $statement->bankAccount->currency->code }}</td>
+                        <td style="width: 20%" class="text-right">{{ systemMoneyFormat($statement->book_balance) }}</td>
                     </tr>
 
                     <tr>
                         <td style="width: 70%">Reconciling Amount </td>
                         <td style="width: 20%" class="text-right">
-                            {{ systemDoubleValue($statement->reconciling_amount, 2) }}
+                            {{ systemMoneyFormat($statement->reconciling_amount) }}
                         </td>
                     </tr>
 
                     <tr>
                         <td style="width: 70%">Interest Earned</td>
-                        <td style="width: 20%" class="text-right">{{ systemDoubleValue($statement->bank_interest_earned, 2) }}</td>
+                        <td style="width: 20%" class="text-right">{{ systemMoneyFormat($statement->bank_interest_earned) }}</td>
                     </tr>
                     <tr>
                         <td></td>
                         <td class="text-right">
-                            <strong>{{ systemDoubleValue($statement->bank_interest_earned+$statement->reconciling_amount, 2) }}</strong>
+                            <strong>{{ systemMoneyFormat($statement->bank_interest_earned+$statement->book_balance) }}</strong>
                         </td>
                     </tr>
                     <tr>
@@ -203,12 +206,42 @@
                         <td>&nbsp;</td>
                     </tr>
                     <tr>
-                        <td style="width: 70%">Deduction: NFS Check</td>
+                        <td style="width: 70%">Deduction:</td>
                         <td style="width: 20%" class="text-right"></td>
                     </tr>
+                    @if(isset($entries[0]))
+                    <tr>
+                        <td style="width: 70%">Outstanding Checks :</td>
+                        <td style="width: 20%" class="text-right"></td>
+                    </tr>
+                        @php
+                            $total_debit = 0;
+                            $total_credit = 0;
+                        @endphp
+                        @foreach($entries as $key => $entry)
+                        @php
+                            $debit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'D')->whereNull('reconciliation_date')->sum('amount');
+                            $credit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'C')->whereNull('reconciliation_date')->sum('amount');
+
+                            $total_debit += $debit;
+                            $total_credit += $credit;
+                        @endphp
+                        <tr>
+                            <td style="width: 70%">{{ $entry->number }}</td>
+                            <td style="width: 20%" class="text-right">{{ systemMoneyFormat($debit-($credit*-1)) }}</td>
+                        </tr>
+                        @endforeach
+
+                        <tr>
+                            <td style="width: 70%" style="text-align: right"><strong>Sub Total</strong></td>
+                            <td style="width: 20%" class="text-right">
+                                <strong>{{ systemMoneyFormat($total_debit-($total_credit*-1)) }}</strong>
+                            </td>
+                        </tr>
+                    @endif
                     <tr>
                         <td style="width: 70%">Service Charges</td>
-                        <td style="width: 20%" class="text-right">{{ systemDoubleValue($statement->bank_charges, 2) }}</td>
+                        <td style="width: 20%" class="text-right">{{ systemMoneyFormat($statement->bank_charges) }}</td>
                     </tr>
                     <tr>
                         <td style="width: 70%">Error on Cheque</td>
@@ -217,18 +250,24 @@
                     <tr>
                         <td></td>
                         <td class="text-right">
-                            <strong>{{ systemDoubleValue($statement->bank_charges, 2) }}</strong>
+                            <strong>{{ systemMoneyFormat($statement->bank_charges) }}</strong>
                         </td>
                     </tr>
                     <tr>
                         <td style="width: 70%"><strong>Closing Bank Balance</strong></td>
                         <td style="width: 20%" class="text-right">
-                            <strong>{{ systemDoubleValue($statement->bank_balance, 2) }}</strong>
+                            <strong>{{ systemMoneyFormat($statement->bank_balance) }}</strong>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
+            @php
+                $entries = \App\Models\PmsModels\Accounts\Entry::whereIn('id', json_decode($statement->reconciling_entries, true))->get();
+                $total_debit = 0;
+                $total_credit = 0;
+            @endphp
+            @if(isset($entries[0]))
             <h3>Reconciled Transactions</h3>
             <table class="table table-bordered">
                 <tbody>
@@ -239,12 +278,6 @@
                         <td><strong>Credit</strong></td>
                     </tr>
 
-                    @php
-                        $entries = \App\Models\PmsModels\Accounts\Entry::whereIn('id', json_decode($statement->reconciling_entries, true))->get();
-                        $total_debit = 0;
-                        $total_credit = 0;
-                    @endphp
-                    @if(isset($entries[0]))
                     @foreach($entries as $key => $entry)
                     @php
                         $debit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'D')->whereNotNull('reconciliation_date')->sum('amount');
@@ -271,11 +304,16 @@
                         </td>
                     </tr>
                     @endforeach
-                    @endif
-
                 </tbody>
             </table>
+            @endif
 
+            @php
+                $entries = \App\Models\PmsModels\Accounts\Entry::whereIn('id', json_decode($statement->pending_entries, true))->get();
+                $total_debit = 0;
+                $total_credit = 0;
+            @endphp
+            @if(isset($entries[0]))
             <h3>Pending Transactions</h3>
             <table class="table table-bordered">
                 <tbody>
@@ -285,13 +323,7 @@
                         <td><strong>Debit</strong></td>
                         <td><strong>Credit</strong></td>
                     </tr>
-
-                    @php
-                        $entries = \App\Models\PmsModels\Accounts\Entry::whereIn('id', json_decode($statement->pending_entries, true))->get();
-                        $total_debit = 0;
-                        $total_credit = 0;
-                    @endphp
-                    @if(isset($entries[0]))
+                    
                     @foreach($entries as $key => $entry)
                     @php
                         $debit = $entry->items->whereIn('chart_of_account_id', $accounts)->where('debit_credit', 'D')->whereNull('reconciliation_date')->sum('amount');
@@ -318,10 +350,11 @@
                         </td>
                     </tr>
                     @endforeach
-                    @endif
 
                 </tbody>
             </table>
+            @endif
+
         </div>
     </body>
 </html>                                                                                                                                                                                                                             

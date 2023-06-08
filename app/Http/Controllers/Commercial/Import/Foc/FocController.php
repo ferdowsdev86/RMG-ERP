@@ -11,6 +11,9 @@ use App\Http\Requests\Commercial\FocFormRequest;
 use App\Models\Commercial\Port;
 use Illuminate\Support\Facades\File;
 use App\Models\Commercial\ImportFocBooking;
+use App\Models\Merch\Country;
+use App\Models\Commercial\Setup\ShippingCompany;
+
 
 class FocController extends Controller
 {
@@ -50,11 +53,14 @@ class FocController extends Controller
         $data['uoms'] = DB::table("uom")->select('id', 'measurement_short_name as uom_name')->get();
         $data['current_date'] = date('Y-m-d');
         $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
-        $data['portList'] = Port::with('country')->get();
-        collect($data['portList'])->map(function ($q) {
-            $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
-            return $q;
-        });
+        $data['countryList'] = Country::select('cnt_name', 'cnt_id')->get();
+        $data['portList'] = [];
+        $data['shipping_company'] = ShippingCompany::get();
+        // Port::with('country')->get();
+        // collect($data['portList'])->map(function ($q) {
+        //     $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+        //     return $q;
+        // });
 
         $data['files'] = DB::table('cm_file')
             ->select('id', 'file_no',)
@@ -64,7 +70,26 @@ class FocController extends Controller
             ->get();
         return view('commercial/import/foc/index', compact('data'));
     }
+    public function CountryWisePortData(Request $request)
+    {
+        try {
+            $portList = Port::with('country')->where('cnt_id', $request->cnt_id)->get();
+            collect($portList)->map(function ($q) {
+                $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+                return $q;
+            });
+            // $portList = DB::table('mr_port')->where('cnt_id', $request->cnt_id)->select('port_name', 'id')->get();
+            // $data['port_list'] = DB::table('mr_port')->where('cnt_id', $request->cnt_id)->select('port_name', 'id')->first();
 
+            $data['value'] = $portList;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
     public function file_list(string $search_text)
     {
         $files = DB::table('cm_file as f')
@@ -115,9 +140,10 @@ class FocController extends Controller
         $booking_list = $booking_data['value'] ?? null;
         $contract_ids = explode(',', $import_foc_data->sales_contract_id);
         $file_ids = explode(',', $import_foc_data->file_id);
-        $sales_contract_wise_file = DB::table('cm_sales_contract')
-            ->whereIn('id', $contract_ids)
-            ->select('id as sales_contract_id',  'lc_contract_no as contract_no')
+        $sales_contract_wise_file = DB::table('cm_sales_contract as a')
+            ->leftJoin('bank as bnk', 'a.lc_open_bank_id', '=', 'bnk.id')
+            ->whereIn('a.id', $contract_ids)
+            ->select('a.id as sales_contract_id',  'a.lc_contract_no as contract_no', 'bnk.bank_name')
             ->distinct()
             ->get();
         $data["sales_contract_wise_file"] = [];
@@ -126,6 +152,7 @@ class FocController extends Controller
                 'sales_contract_id' => $c_id,
                 'file_id' => $file_ids[$c_key] ?? null,
                 'contract_no' => $sales_contract_wise_file->where('sales_contract_id', $c_id)->first()->contract_no ?? null,
+                'bank_name' => $sales_contract_wise_file->where('sales_contract_id', $c_id)->first()->bank_name ?? null,
             ];
         }
         $import_foc_booking = DB::table('mbmcomm.import_foc_booking')->where('import_foc_id', $foc_id)->get();
@@ -169,6 +196,15 @@ class FocController extends Controller
             }
             return $q;
         });
+        $data['port_list'] = [];
+        if (isset($import_foc_data->country)) {
+            $data['port_list'] = Port::with('country')->where('cnt_id', $import_foc_data->country)->get();
+            collect($data['port_list'])->map(function ($q) {
+                $q->port_name = $q->port_name . '-' . $q->country->cnt_name;
+                return $q;
+            });
+        }
+        $data["container"] = DB::table('mbmcomm.import_foc_container')->where('import_foc_id', $foc_id)->select('id', 'name as container_name', 'size as container_size')->get();
         $data['files'] = DB::table('cm_file')
             ->select('id', 'file_no',)
             ->whereIn('id', $file_ids)
@@ -373,6 +409,13 @@ class FocController extends Controller
                         'uom_id' => $foc_data['uom_id'] ?? null,
                         'value' => $foc_data['value'] ?? null,
                         'style_id' => $foc_data['style_id'] ?? null,
+                    ]);
+                }
+                foreach ($request->container as $container) {
+                    DB::table('mbmcomm.import_foc_container')->insert([
+                        'import_foc_id' => $import_foc->id,
+                        'name' => $container['container_name'] ?? null,
+                        'size' => $container['container_size'] ?? null,
                     ]);
                 }
 
@@ -597,6 +640,24 @@ class FocController extends Controller
                 $removed_import_foc_item_ids = array_diff($import_foc_item_ids->toArray(), $new_import_foc_item_ids);
                 DB::table('mbmcomm.import_foc_item')->whereIn('id', $removed_import_foc_item_ids)->delete();
 
+
+                $import_foc_container_ids = DB::table('mbmcomm.import_foc_container')->where('import_foc_id', $request->id)->pluck('id');
+                $new_import_foc_container_ids = [];
+                foreach ($request->container as $container) {
+                    if (isset($container['id'])) {
+                        $new_import_foc_container_ids[] = $container['id'];
+                    }
+                    DB::table('mbmcomm.import_foc_container')->updateOrInsert(
+                        ['id' => $container['id'] ?? null],
+                        [
+                            'import_foc_id' => $request->id,
+                            'name' => $container['container_name'] ?? null,
+                            'size' => $container['container_size'] ?? null,
+                        ]
+                    );
+                }
+                $removed_import_foc_container_ids = array_diff($import_foc_container_ids->toArray(), $new_import_foc_container_ids);
+                DB::table('mbmcomm.import_foc_container')->whereIn('id', $removed_import_foc_container_ids)->delete();
                 $data['value'] = DB::table('mbmcomm.import_foc AS a')
                     ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
                     ->leftJoin('cm_file as f', 'a.file_id', '=', 'f.id')
@@ -1002,9 +1063,10 @@ class FocController extends Controller
 
             $data['sales_contract_wise_file'] = DB::table('cm_sales_contract_order as a')
                 ->leftJoin('cm_sales_contract as b', 'a.cm_sales_contract_id', 'b.id')
+                ->leftJoin('bank as bnk', 'b.lc_open_bank_id', '=', 'bnk.id')
                 ->whereIn('a.mr_order_entry_order_id', $orderIds)
                 ->where('b.buyer_status', 1)
-                ->select('a.cm_sales_contract_id as sales_contract_id', 'b.file_no_id as file_id', 'b.lc_contract_no as contract_no')
+                ->select('a.cm_sales_contract_id as sales_contract_id', 'b.file_no_id as file_id', 'b.lc_contract_no as contract_no', 'bnk.bank_name')
                 ->distinct()
                 ->get();
 
@@ -1041,13 +1103,15 @@ class FocController extends Controller
                 return $q;
             });
 
-            $data['sales_contract_wise_file'] = DB::table('cm_sales_contract')
-                ->where('id', $mr_foc->cm_sales_contract_id)
-                ->select('id as sales_contract_id', 'file_no_id as file_id', 'lc_contract_no as contract_no')
+            $data['sales_contract_wise_file'] = DB::table('cm_sales_contract as a')
+                ->leftJoin('bank as bnk', 'a.lc_open_bank_id', '=', 'bnk.id')
+                ->where('a.id', $mr_foc->cm_sales_contract_id)
+                ->select('a.id as sales_contract_id', 'a.file_no_id as file_id', 'a.lc_contract_no as contract_no', 'bnk.bank_name')
                 ->distinct()
                 ->get();
             $data['type'] = 'success';
             $data['value'] = $mr_foc_item;
+            $data['foc'] = $mr_foc;
             $data['message'] = 'Successfully booking data found';
             return $data;
         } catch (\Exception $e) {

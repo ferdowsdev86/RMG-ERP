@@ -15,8 +15,10 @@ class ChequeRegister extends Model
         'datetime',
         'source',
         'type',
+        'cheque_number',
         'debit_credit',
         'amount',
+        'narration',
         'created_by',
         'updated_by',
     ];
@@ -38,6 +40,11 @@ class ChequeRegister extends Model
     public function supplierLedger()
     {
         return $this->hasOne(\App\Models\PmsModels\SupplierLedgers::class, 'id', 'supplier_ledger_id');
+    }
+
+    public function cheques()
+    {
+        return $this->hasMany(ChequeRegister::class, 'cheque_number', 'cheque_number');
     }
 
     public function creator()

@@ -15,7 +15,7 @@ use App;
 use DataTables;
 
 class EntryListController extends Controller
-{   
+{
     /**
      * Set global data table headers.
      *
@@ -29,12 +29,12 @@ class EntryListController extends Controller
             ['po_date', 'po_date'],
             ['reference_no', 'reference_no'],
             ['suppliers', 'suppliers', 'text-left'],
-            ['quotation_ref_no', 'quotation_ref_no', 'text-left'], 
+            ['quotation_ref_no', 'quotation_ref_no', 'text-left'],
             ['currency', 'currency', 'text-right'],
-            ['total_price', 'total_price', 'text-right'], 
+            ['total_price', 'total_price', 'text-right'],
             ['vat', 'vat', 'text-right'],
             ['gross_price', 'gross_price', 'text-right'],
-            ['actions', 'actions', 'text-right'],
+            ['actions', 'actions', 'text-center'],
         );
         return $rows;
     }
@@ -103,9 +103,10 @@ class EntryListController extends Controller
                     return systemDoubleValue($values->gross_price, 2);
                 })
                 ->addColumn('actions', function($values){
-                    return ' <a target="__blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'"  title="Entry List" class="btn btn-sm btn-info"><i class="lar la-plus-square"></i>Entries</a>';
+                    return '<a target="_blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'/print"  title="Print All Transactions" class="btn mb-1 btn-xs btn-success"><i class="las la-print"></i>Print</a>
+                            <a target="__blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'"  title="Entry List" class="btn mb-1 btn-xs btn-info"><i class="lar la-plus-square"></i>Entries</a>';
                 })
-                ->rawColumns(['date','reference_no','total_price','vat','gross_price','actions'])
+                ->rawColumns(['date', 'reference_no', 'total_price', 'vat', 'gross_price', 'actions'])
                 ->make(true);
             }
 
@@ -128,27 +129,46 @@ class EntryListController extends Controller
      */
      public function poWiseEntryList($id)
      {
-       try {
+        try {
+            $entryList = PurchaseOrderEntry::with([
+                'entry.items.chartOfAccount',
+                'entry.entryType',
+                'entry.exchangeRate.currency',
+            ])
+            ->where('purchase_order_id',$id)
+            ->orderBy('id', 'desc')
+            ->paginate(100);
 
-        $entryList = PurchaseOrderEntry::with([
-            'entry.items.chartOfAccount',
-            'entry.entryType',
-            'entry.exchangeRate.currency',
-        ])
-        ->where('purchase_order_id',$id)
-        ->orderBy('id', 'desc')
-        ->paginate(100);
+            $data = [
+                'title' => 'Entry List',
+                'entryList' => $entryList,
+            ];
 
-        $data = [
-            'title' => 'Entry List',
-            'entryList' => $entryList,
-        ];
-
-        return view('pms.backend.pages.accounts.entry-list', $data);
-    }catch (\Throwable $th){
-        return $this->backWithError($th->getMessage());
+            return view('pms.backend.pages.accounts.entry-list', $data);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
     }
-}
+
+    public function poWiseEntryListPrint($id)
+     {
+        try {
+            $purchaseOrder = PurchaseOrder::with([
+                'purchaseOrderEntries.entry.items.chartOfAccount',
+                'purchaseOrderEntries.entry.items.costCentre.company',
+                'purchaseOrderEntries.entry.entryType',
+                'purchaseOrderEntries.entry.exchangeRate.currency',
+            ])->findOrFail($id);
+            $title = 'Purchase Order Transactions #'.$purchaseOrder->reference_no;
+            return viewMPDF('pms.backend.pages.accounts.entry-list-print', [
+                'title' => $title,
+                'systemCurrency' => systemCurrency(),
+                'purchaseOrder' => $purchaseOrder,
+            ], $title, $title);
+        }catch (\Throwable $th){
+            return $this->backWithError($th->getMessage());
+        }
+    }
 
     /**
      * Show the form for supplierWiseEntryList a new resource.
@@ -168,7 +188,7 @@ class EntryListController extends Controller
             ->has('relQuotations.relPurchaseOrder.purchaseOrderEntries')
             ->get(['id', 'name']);
 
-            
+
             $purchaseOrder= PurchaseOrder::with(['relQuotation','relQuotation.relSuppliers','relQuotation.exchangeRate.currency'])
             ->whereHas('purchaseOrderEntries', function($query){
                 $query->whereRaw('purchase_orders.id=purchase_order_entries.purchase_order_id');
@@ -231,14 +251,15 @@ class EntryListController extends Controller
                     return systemDoubleValue($values->gross_price, 2);
                 })
                 ->addColumn('actions', function($values){
-                    return ' <a target="__blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'"  title="Entry List" class="btn btn-sm btn-info"><i class="lar la-plus-square"></i>Entries</a>';
+                    return '<a target="_blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'/print"  title="Print All Transactions" class="btn mb-1 btn-xs btn-success"><i class="las la-print"></i>Print</a>
+                            <a target="__blank" href="'.route('pms.accounts.po.wise.entry.show',$values->id).'"  title="Entry List" class="btn mb-1 btn-xs btn-info"><i class="lar la-plus-square"></i>Entries</a>';
                 })
-                ->rawColumns(['date','reference_no','total_price','vat','gross_price','actions'])
+                ->rawColumns(['date', 'reference_no', 'total_price', 'vat', 'gross_price', 'actions'])
                 ->make(true);
             }
 
             $data = [
-                'title' => 'Supplier Ledger',
+                'title' => 'Supplier Wise Entry List',
                 'from_date' => $from_date,
                 'to_date' => $to_date,
                 'supplier_id' => $supplier_id,

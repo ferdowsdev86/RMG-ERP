@@ -88,6 +88,12 @@
                                 <input type="checkbox" name="checkall_discount" id="checkAllDiscount" class="form-control">
                             </div>
                         </div>
+                        <div class="col-md-3 col-sm-12">
+                            <p><label class="font-weight-bold" for="delivery_date"><strong>Delivery Date</strong></label></p>
+                            <div class="input-group input-group-md mb-3 d-">
+                                <input type="date" name="delivery_date" id="delivery_date" value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}" class="form-control">
+                            </div>
+                        </div>
                     </div>
 
                     <div class="table-responsive mt-10">
@@ -135,7 +141,7 @@
                                         {{isset($item->product->productUnit->unit_name)?$item->product->productUnit->unit_name:''}}
                                     </td>
                                     <td>
-                                        <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="{{$item->product->unit_price}}" >
+                                        <input type="text" name="unit_price[{{$item->product->id}}]" required class="form-control mask-money" onKeyPress="if(this.value.length==8) return false;"  min="0.0" step='any'  id="unitPrice{{$item->product->id}}" placeholder="0.00" onkeyup="calculateSubtotal({{$item->product->id}})" onchange="calculateSubtotal({{$item->product->id}})" value="{{systemDoubleValue($item->product->unit_price, 2)}}" >
                                     </td>
                                     <td>
                                         {{($item->delivery_qty>0)?number_format($item->qty-$item->delivery_qty,0): $item->qty}}
@@ -153,7 +159,7 @@
                                     <td>
                                         <input type="text" step='any' name="item_discount_percent[{{$item->product->id}}]" class="form-control calculateDiscount bg-white" id="itemDiscountPercent{{$item->product->id}}" placeholder="0" onKeyPress="if(this.value.length==5) return false;" onkeyup="calculateItemDiscount({{$item->product->id}})"  onchange="calculateItemDiscount({{$item->product->id}})" data-id="{{$item->product->id}}" >
 
-                                        <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{$item->product->tax}}">
+                                        <input type="hidden" name="item_discount_amount[{{$item->product->id}}]" id="itemWiseDiscount_{{$item->product->id}}" class="itemWiseDiscount" value="{{systemDoubleValue($item->product->tax, 2)}}">
                                     </td>
                                     <td class="text-right" id="discount_amount_{{$item->product->id}}" style="padding-right: 2.25rem !important;">
                                         0.00
@@ -162,7 +168,7 @@
                                         {{$subtotal}}
                                     </td>
                                     <td class="text-right">
-                                        <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{$item->product->tax}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" > 
+                                        <input type="text" step="0.01" name="product_vat[{{$item->product->id}}]" id="product_vat_{{$item->product->id}}" value="{{systemDoubleValue($item->product->tax, 2)}}" class="form-control calculateProductVat mask-money"  onkeyup="calculateSumOfVatValue({{$item->product->id}}, true)"  onchange="calculateSumOfVatValue({{$item->product->id}}, true)" > 
                                     </td>
                                     <td class="text-right" id="sub_total_vat_price{{$item->product->id}}_show" style="padding-right: 2.25rem !important;">
                                         {{ $vatCalculation }}

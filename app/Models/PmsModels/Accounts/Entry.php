@@ -24,9 +24,15 @@ class Entry extends Model
         'is_advance',
         'advance_category_id',
         'notes',
+        'is_manual',
+        'is_reversed',
+        'prepared_by',
         'is_reviewed',
+        'reviewed_by',
         'is_assessed',
+        'assessed_by',
         'is_approved',
+        'approved_by',
         'deleted_at',
     ];
 
@@ -67,6 +73,27 @@ class Entry extends Model
     public function exchangeRate()
     {
         return $this->belongsTo(ExchangeRate::class);
+    }
+
+    public function chequeBookPageEntry()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Accounts\ChequeBookPageEntry::class, 'entry_id', 'id');
+    }
+
+    public function preparedBy(){
+        return $this->hasOne(\App\User::class, 'id', 'prepared_by');
+    }
+
+    public function reviewedBy(){
+        return $this->hasOne(\App\User::class, 'id', 'reviewed_by');
+    }
+
+    public function assessedBy(){
+        return $this->hasOne(\App\User::class, 'id', 'assessed_by');
+    }
+
+    public function approvedBy(){
+        return $this->hasOne(\App\User::class, 'id', 'approved_by');
     }
 
     public static function boot(){

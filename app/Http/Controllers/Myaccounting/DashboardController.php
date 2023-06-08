@@ -12,6 +12,10 @@ use \App\Models\PmsModels\Accounts\ChartOfAccount;
 use \App\Models\PmsModels\Accounts\Entry;
 use \App\Models\PmsModels\Accounts\EntryItem;
 
+use \App\Models\PmsModels\Accounts\BankAccount;
+use \App\Models\PmsModels\Accounts\ChequeBook;
+use \App\Models\PmsModels\Accounts\ChequeBookPage;
+
 use App,DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -20,7 +24,7 @@ class DashboardController extends Controller
     public function index()
     {
         $title = 'Accounting Dashboard';
-        $fiscalYear = FiscalYear::where('closed', 0)->first();
+        $fiscalYear = getActiveFiscalYear();
         $all = getAllGroupAndLedgers();
         $types = EntryType::all();
         try {
@@ -43,6 +47,17 @@ class DashboardController extends Controller
         }
     }
 
+    public function getChequeNumber($bank_account_id)
+    {
+        $page = ChequeBookPage::whereHas('chequeBook', function($query) use($bank_account_id){
+            return $query->where('bank_account_id', $bank_account_id);
+        })
+        ->doesntHave('entries')
+        ->where('is_damaged', 0)
+        ->first();
+        return isset($page->page_number) ? $page->page_number : '';
+    }
+
     public function approval(Request $request)
     {
         DB::beginTransaction();
@@ -60,6 +75,22 @@ class DashboardController extends Controller
             if(isset($object->id)){
                 $field = $request->field;
                 $object->$field = $request->value;
+
+                if($request->table == "entries"){
+                    if(auth()->user()->hasPermissionTo('transaction-review')){
+                        $object->reviewed_by = auth()->user()->id;
+                        $object->assessed_by = auth()->user()->id;
+                    }
+
+                    if(auth()->user()->hasPermissionTo('transaction-assessment')){
+                        $object->assessed_by = auth()->user()->id;
+                    }
+
+                    if(auth()->user()->hasPermissionTo('transaction-approval')){
+                        $object->approved_by = auth()->user()->id;
+                    }
+                }
+
                 $object->save();
 
                 if($object){
@@ -67,6 +98,7 @@ class DashboardController extends Controller
                     DB::commit();
                     return response()->json([
                         'success' => true,
+                        'message' => "Status has been updated!"
                     ]);
                 }
             }

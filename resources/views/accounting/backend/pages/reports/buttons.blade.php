@@ -12,7 +12,7 @@
     @endif
 
     <div class="col-md-{{ !(!isset($searchHide) || !$searchHide) ? 4 : 2 }} pt-1 pl-0">
-        <button class="btn btn-sm btn-block btn-success" type="button" onclick="viewPDFReport()"><i class="lar la-file-pdf"></i>&nbsp;PDF</button>
+        <button class="btn btn-sm btn-block btn-success" type="button" onclick="viewPDFReport('{{ isset($url) ? $url : '' }}')"><i class="lar la-file-pdf"></i>&nbsp;PDF</button>
     </div>
 
     <div class="col-md-{{ !(!isset($searchHide) || !$searchHide) ? 4 : 2 }} pt-1 pl-0">
@@ -59,39 +59,10 @@
             });
         }
 
-        function viewPDFReport() {
-            var form = $('#report-form');
-            $('#report_type').val('pdf');
-
-            var link = form.attr('action')+'?';
-            $.each(form.serializeArray(), function(index, val) {
-                link += val['name']+'='+val['value']+'&';
-            });
-
-            window.open(link, '_blank');
-        }
-
-        function exportReportToExcel(filename = '') {
-            var downloadLink;
-            var dataType = 'application/vnd.ms-excel';
-            let tableSelect = document.querySelector(".export-table");
-            var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
-
-            filename = filename?filename+'.xls':'Report.xls';
-            downloadLink = document.createElement("a");
-
-            document.body.appendChild(downloadLink);
-
-            if(navigator.msSaveOrOpenBlob){
-                var blob = new Blob(['\ufeff', tableHTML], {
-                    type: dataType
-                });
-                navigator.msSaveOrOpenBlob( blob, filename);
-            }else{
-                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
-                downloadLink.download = filename;
-                downloadLink.click();
-            }
+        getDates();
+        function getDates() {
+            $('#from').val($('#fiscal_year_id').find(':selected').attr('data-start')).attr('min', $('#fiscal_year_id').find(':selected').attr('data-start')).attr('max', $('#fiscal_year_id').find(':selected').attr('data-end'));
+            $('#to').val($('#fiscal_year_id').find(':selected').attr('data-end')).attr('min', $('#fiscal_year_id').find(':selected').attr('data-start')).attr('max', $('#fiscal_year_id').find(':selected').attr('data-end'));
         }
     </script>
 @endsection

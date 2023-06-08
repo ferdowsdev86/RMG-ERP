@@ -2254,18 +2254,18 @@ class OrderBookingController extends Controller
                 if (!$size_measurements->isEmpty()) {
                     $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
                    
-                    // if($bd->zipper_type == 0)
-                    // {
-                    //     $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
-                    //     $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
-                    //     $check_size_integer = end($check_size);
+                    if($bd->zipper_type == 0)
+                    {
+                        $size = preg_split("/(\/| \?|=|X|x|-)/", $k)[0];
+                        $check_size = preg_split("/(\/| \?|=|X|x|-)/", $k);
+                        $check_size_integer = end($check_size);
 
-                    //     if (!is_numeric($check_size_integer)) {
-                    //         $size = $k;
-                    //     }
-                    // }else{
+                        if (!is_numeric($check_size_integer)) {
+                            $size = $k;
+                        }
+                    }else{
                         $size = $k;
-                    // }
+                    }
 
 
                     if ($style_reference) {

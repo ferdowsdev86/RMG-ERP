@@ -1812,7 +1812,7 @@
                                                 </template>
                                             </template>
                                             <template v-else>
-                                                <td colspan="14" style="border:1px solid black;">
+                                                <td colspan="20" style="border:1px solid black;">
                                                     <p class="text-center">
                                                         No Data Found!
                                                     </p>

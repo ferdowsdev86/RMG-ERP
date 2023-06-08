@@ -43,7 +43,7 @@
         <div class="page-content">
             <div class="panel panel-info mt-3">
                 <div class="panel-boby p-3">
-                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type')  }}" method="post" accept-charset="utf-8" class="entry-form">
+                    <form action="{{ route('accounting.entries.store') }}?type={{ request()->get('type') }}&company={{ request()->get('company') }}" method="post" accept-charset="utf-8" class="entry-form">
                     @csrf
                     @if(request()->get('type') == "payment")
                         <div class="row pr-3">
@@ -73,7 +73,7 @@
                                 <label for="purchase_order_id"><strong>Choose Purchase Order:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="purchase_order_id" id="purchase_order_id" class="form-control rounded" onchange="printAmount()">
-                                        <option value="{{ null }}" data-advance-account="{{ $accountDefaultSettings['supplier_advance_account'] }}" data-payable-account="{{ $accountDefaultSettings['supplier_payable_account'] }}" data-credit-account="{{ $accountDefaultSettings['bank_account'] }}" data-gross-amount="{{ systemDoubleValue(0, 2) }}" data-paid-amount="{{ systemDoubleValue(0, 2) }}" data-due-amount="{{ systemDoubleValue(0, 2) }}" data-supplier-id="{{ null }}" data-currency="{{ $systemCurrency->id }}" data-currency-text="{{ $systemCurrency->code }}&nbsp;|&nbsp;{{ $systemCurrency->name }}">Choose Purchase order</option>
+                                        <option value="0" data-advance-account="{{ $accountDefaultSettings['supplier_advance_account'] }}" data-payable-account="{{ $accountDefaultSettings['supplier_payable_account'] }}" data-credit-account="{{ $accountDefaultSettings['bank_account'] }}" data-due-amount="{{ systemDoubleValue(0, 2) }}" data-supplier-id="{{ null }}" data-currency="{{ $systemCurrency->id }}" data-currency-text="{{ $systemCurrency->symbol }}">Choose Purchase order</option>
                                         @if(isset($purchaseOrders[0]))
                                         @foreach($purchaseOrders as $key => $purchaseOrder)
                                         @php
@@ -81,27 +81,25 @@
                                             $advance_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
                                             $payable_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                                             $credit_account = $accountDefaultSettings['bank_account'];
+
+                                            $getPODueAmount = getPODueAmount($purchaseOrder);
                                         @endphp
-                                        <option value="{{ $purchaseOrder->id }}" data-advance-account="{{ $advance_account }}" data-payable-account="{{ $payable_account }}" data-credit-account="{{ $credit_account }}" data-gross-amount="{{ systemDoubleValue($purchaseOrder->gross_price, 2) }}" data-paid-amount="{{ systemDoubleValue(0, ) }}" data-due-amount="{{ systemDoubleValue(0, ) }}" data-supplier-id="{{ $purchaseOrder->relQuotation->supplier_id }}" data-currency="{{ $purchaseOrder->relQuotation->exchangeRate->currency_id }}" data-currency-text="{{ $purchaseOrder->relQuotation->exchangeRate->currency->code }}&nbsp;|&nbsp;{{ $purchaseOrder->relQuotation->exchangeRate->currency->name }}">{{ $purchaseOrder->reference_no }}&nbsp;|&nbsp;{{ date('Y-m-d', strtotime($purchaseOrder->po_date))}}</option>
+                                        @if($getPODueAmount > 0)
+                                        <option value="{{ $purchaseOrder->id }}" data-advance-account="{{ $advance_account }}" data-payable-account="{{ $payable_account }}" data-credit-account="{{ $credit_account }}" data-due-amount="{{ $getPODueAmount }}" data-supplier-id="{{ $purchaseOrder->relQuotation->supplier_id }}" data-currency="{{ $purchaseOrder->relQuotation->exchangeRate->currency_id }}" data-currency-text="{{ $purchaseOrder->relQuotation->exchangeRate->currency->symbol }}">{{ $purchaseOrder->reference_no }}&nbsp;|&nbsp;{{ date('Y-m-d', strtotime($purchaseOrder->po_date))}}</option>
+                                        @endif
                                         @endforeach
                                         @endif
                                     </select>
                                 </div>
                             </div>
-                            {{-- <div class="col-md-2 with-po">
-                                <ul class="pl-0 mt-2">
-                                    <li>PO Amount: <strong class="po-amount"></strong></li>
-                                    <li>Paid Amount: <strong class="paid-amount"></strong></li>
-                                    <li>Due Amount: <strong class="due-amount"></strong></li>
-                                </ul>
-                            </div> --}}
                             <div class="col-md-5 with-po">
                                 <div class="row">
-                                    <div class="col-md-4">
-                                        <label for="pay_amount"><strong>Pay Amount:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <input type="number" name="pay_amount" id="pay_amount" value="0.00" class="form-control" onchange="printPOAmount()" onkeyup="printPOAmount()">
+                                    <div class="col-md-5">
+                                        <label for="pay_amount"><strong><span id="pay-amount-label">Pay Amount</span>:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <input type="number" name="pay_amount" id="pay_amount" step="any" value="0.00" class="form-control text-right" onchange="printPOAmount()" onkeyup="printPOAmount()">
                                     </div>
-                                    <div class="col-md-3">
+                                    
+                                    {{-- <div class="col-md-3">
                                         <label for="is_advance"><strong>Advance:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="is_advance" id="is_advance" class="form-control rounded" onchange="checkAdvance()">
@@ -109,8 +107,9 @@
                                                 <option value="0">No</option>
                                             </select>
                                         </div>
-                                    </div>
-                                    <div class="col-md-5 is-advance">
+                                    </div> --}}
+
+                                    <div class="col-md-7 is-advance">
                                         <label for="advance_category_id"><strong>Advance Category:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="advance_category_id" id="advance_category_id" class="form-control rounded">
@@ -129,10 +128,10 @@
                     @endif
 
                         <div class="row pr-3">
-                            <div class="col-md-2">
-                                <label for="code"><strong>{{ __('Code') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <div class="col-md-3">
+                                <label for="number"><strong>{{ __('Reference') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="code" id="code" value="{{ $code }}" readonly class="form-control rounded">
+                                    <input type="text" name="number" id="number" value="{{ old('number') }}" class="form-control rounded">
                                 </div>
                             </div>
                             <div class="col-md-2" id="currency-choose">
@@ -153,45 +152,13 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3" id="currency-text" style="display: none">
-                                <label for="currency_id"><strong>{{ __('Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                <h3 class="currency"></h3>
-                            </div>
-                            <div class="col-md-2">
-                                <label for="number"><strong>{{ __('Receipt Number') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="number" id="number" value="{{ old('number') }}" class="form-control rounded">
-                                </div>
-                            </div>
                             <div class="col-md-3">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <label for="date"><strong>{{ __('Date') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <input type="date" name="date" id="date" value="{{ old('date', date('Y-m-d')) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="time"><strong>{{ __('Time') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                        <div class="input-group input-group-md mb-3 d-">
-                                            <input type="time" name="time" id="time" value="{{ old('time', date('H:i:s')) }}" class="form-control rounded">
-                                        </div>
-                                    </div>
+                                <label for="datetime"><strong>{{ __('Date & Time') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <div class="input-group input-group-md mb-3 d-">
+                                    <input type="datetime-local" name="datetime" id="datetime" value="{{ old('datetime', date('Y-m-d H:i:s')) }}" min="{{ $fiscalYear->start }}" max="{{ $fiscalYear->end }}" class="form-control rounded">
                                 </div>
                             </div>
-                            {{-- <div class="col-md-2">
-                                <label for="tag_id"><strong>{{ __('Tag') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                                <div class="input-group input-group-md mb-3 d-">
-                                    <select name="tag_id" id="tag_id" class="form-control rounded">
-                                        @if(isset($tags[0]))
-                                        @foreach($tags as $key => $tag)
-                                        <option value="{{ $tag->id }}">{{ $tag->title }}</option>
-                                        @endforeach
-                                        @endif
-                                    </select>
-                                </div>
-                            </div> --}}
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <label for="fiscal_year_id"><strong>{{ __('Fiscal Year') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="fiscal_year_id" id="fiscal_year_id" class="form-control rounded">
@@ -209,8 +176,10 @@
                                             <th style="width: 35%">Ledger</th>
                                             <th style="width: 15%">Debit</th>
                                             <th style="width: 15%">Credit</th>
-                                            {{-- <th style="width: 10%">Narration</th> --}}
+                                            {{--
+                                            <th style="width: 10%">Narration</th>
                                             <th style="width: 10%">Balance</th>
+                                            --}}
                                             <th style="width: 5%">Actions</th>
                                         </tr>
                                     </thead>
@@ -224,7 +193,10 @@
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-debit"></td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right total-credit"></td>
+                                            {{--
                                             <td></td>
+                                            <td></td>
+                                            --}}
                                             <td class="text-center">
                                                 <a onclick="add();" class="action-buttons"><i class="text-success las la-plus-circle" style="transform: scale(2, 2)"></i></a>
                                             </td>
@@ -235,7 +207,10 @@
                                             </td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right debit-difference"></td>
                                             <td style="font-weight: bold;padding-right: 28px !important" class="text-right credit-difference"></td>
+                                            {{--
                                             <td></td>
+                                            <td></td>
+                                            --}}
                                             <td class="text-center">
                                                 
                                             </td>
@@ -255,7 +230,7 @@
                         <div class="row">
                             <div class="col-md-12 text-right">
                                 <a class="btn btn-dark btn-md" href="{{ url('accounting/entries') }}"><i class="la la-times"></i>&nbsp;Cancel</a>
-                                <button type="submit" class="btn btn-success btn-md btn-submit"><i class="la la-save"></i>&nbsp;Save Entry</button>
+                                <button type="submit" class="btn btn-success btn-md entry-button"><i class="la la-save"></i>&nbsp;Save Entry</button>
                             </div>
                         </div>
                     </form>
@@ -278,15 +253,15 @@
                                     '<select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>'+
                                 '</td>'+
                                 '<td>'+
-                                    '<input type="number" name="debit[]" class="form-control debit text-right" onchange="Entries()" onkeyup="Entries()" onclick="debitClicked($(this))" value="0">'+
+                                    '<input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))" value="0">'+
                                 '</td>'+
                                 '<td>'+
-                                    '<input type="number" name="credit[]" class="form-control credit text-right" onchange="Entries()" onkeyup="Entries()" onclick="creditClicked($(this))" value="0">'+
+                                    '<input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))" value="0">'+
                                 '</td>'+
                                 // '<td>'+
                                 //     '<input type="text" name="narration[]" class="form-control narration">'+
                                 // '</td>'+
-                                '<td class="text-right closing-balance"></td>'+
+                                // '<td class="text-right closing-balance"></td>'+
                                 '<td class="text-center">'+
                                     '<a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>'+
                                 '</td>'+
@@ -310,13 +285,19 @@
         calculation();
     }
 
-    function debitClicked(element) {
-        element.parent().parent().find('.credit').val(0);
+    function debitChanged(element) {
+        var debit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
+        if(debit > 0){
+            element.parent().parent().find('.credit').val(0);
+        }
         calculation();
     }
 
-    function creditClicked(element) {
-        element.parent().parent().find('.debit').val(0);
+    function creditChanged(element) {
+        var credit = (element.val() != ""  ? parseFloat(element.val()) : parseFloat(0));
+        if(credit > 0){
+            element.parent().parent().find('.debit').val(0);
+        }
         calculation();
     }
 
@@ -325,11 +306,11 @@
         var total_credit = 0;
 
         $.each($('.debit'), function(index, val) {
-            total_debit += parseFloat($(this).val());
+            total_debit += parseFloat($(this).val() != "" ? $(this).val() : 0);
         });
 
         $.each($('.credit'), function(index, val) {
-            total_credit += parseFloat($(this).val());
+            total_credit += parseFloat($(this).val() != "" ? $(this).val() : 0);
         });
 
         $('.total-debit').html(total_debit.toFixed(2));
@@ -355,39 +336,72 @@
 
     $(document).ready(function() {
         var form = $('.entry-form');
-        var button = $('.btn-submit');
+        var button = $('.entry-button');
+        content = button.html();
         form.on('submit', function(e){
-          e.preventDefault();
+            e.preventDefault();
+            button.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
+            $.confirm({
+                title: 'Confirm!',
+                content: '<hr class="pt-0 mt-0"><h5>Are you sure to save the transactions ?</h5>',
+                buttons: {
+                    no: {
+                        text: '<i class="la la-times"></i>&nbsp;No',
+                        btnClass: 'btn-red',
+                        action: function(){
+                            button.html(content).prop('disabled', false);
+                        }
+                    },
+                    yes: {
+                        text: '<i class="la la-check"></i>&nbsp;Yes',
+                        btnClass: 'btn-blue',
+                        action: function(){
+                            $.ajax({
+                              url: form.attr('action'),
+                              type: form.attr('method'),
+                              dataType: 'json',
+                              data: form.serializeArray(),
+                            })
+                            .done(function(response) {
+                              if(response.success){
+                                toastr.success(response.message);
 
-          button.prop('disabled', true);
-          $.ajax({
-              url: form.attr('action'),
-              type: form.attr('method'),
-              dataType: 'json',
-              data: form.serializeArray(),
-          })
-          .done(function(response) {
-              if(response.success){
-                location.reload();
-              }else{
-                toastr.error(response.message);
-              }
+                                $('#number').val('');
+                                $('.debit').val(0);
+                                $('.credit').val(0);
 
-              button.prop('disabled', false);
-          })
-          .fail(function(response) {
-              $.each(response.responseJSON.errors, function(index, error) {
-                   toastr.error(error[0]);
-              });
+                                $.dialog({
+                                    title: response.entry_type+" Voucher #"+response.code,
+                                    content: "url:{{ url('accounting/entries') }}/"+response.id+"?short-details",
+                                    animation: 'scale',
+                                    columnClass: 'col-md-12',
+                                    closeAnimation: 'scale',
+                                    backgroundDismiss: true
+                                });
+                              }else{
+                                toastr.error(response.message);
+                              }
 
-              button.prop('disabled', false);
-          });
+                              button.html(content).prop('disabled', false);
+                            })
+                            .fail(function(response) {
+                              $.each(response.responseJSON.errors, function(index, error) {
+                                   toastr.error(error[0]);
+                              });
+
+                              button.html(content).prop('disabled', false);
+                            });
+                        }
+                    }
+                }
+            });
         });
     });
 
     checkIfPO();
     function checkIfPO(){
         if($('#form_type').find(':selected').val() == 'with_po'){
+            $('.without-po').hide();
             $('.with-po').show();
             if ($('.entries').find('tr').length > 2) {
                 $.each($('.entries').find('tr'), function(index, val) {
@@ -400,26 +414,24 @@
                     add();
                 }
             }
-
-            $('.action-buttons').hide();
         }else{
             $('.with-po').hide();
-            $('.action-buttons').show();
+            $('.without-po').show();
         }
+
+        printAmount();
     }
 
     printAmount();
     function printAmount() {
         if($('#form_type').find(':selected').val() == 'with_po'){
             var purchaseOrder = $('#purchase_order_id').find(':selected');
-            $('.po-amount').html('<strong>'+(purchaseOrder.attr('data-gross-amount'))+'</strong>');
-            $('.paid-amount').html('<strong>'+(purchaseOrder.attr('data-paid-amount'))+'</strong>');
-            $('.due-amount').html('<strong>'+(purchaseOrder.attr('data-due-amount'))+'</strong>');
 
             var advance_account = purchaseOrder.attr('data-advance-account');
             var payable_account = purchaseOrder.attr('data-payable-account');
             var credit_account = purchaseOrder.attr('data-credit-account');
             var supplier_id = purchaseOrder.attr('data-supplier-id');
+            var due = purchaseOrder.attr('data-due-amount');
             
             var is_advance = $('#is_advance').val();
             
@@ -433,18 +445,19 @@
 
             $('.entries').find('.chart_of_account_id').eq(2).select2().val(credit_account).trigger("change");
 
-            printPOAmount();
-
             $('#currency_id').val($('#purchase_order_id').find(':selected').attr('data-currency')).trigger("change");
             $('#currency-choose').hide();
-            $('#currency-text').find('h3').html($('#purchase_order_id').find(':selected').attr('data-currency-text'));
-            $('#currency-text').show();
+
+            $('#pay_amount').attr('min', 0).attr('max', due).val(due);
+            $('#pay-amount-label').html('Pay Amount ('+$('#purchase_order_id').find(':selected').attr('data-currency-text')+')');
         }else{
-            $('#currency_id').val($('#purchase_order_id').find(':selected').attr('data-currency') != undefined ? $('#purchase_order_id').find(':selected').attr('data-currency') : "{{ $systemCurrency->id }}").trigger("change");
             $('#currency-choose').show();
-            $('#currency-text').find('h3').html($('#purchase_order_id').find(':selected').attr('data-currency-text') != undefined ? $('#purchase_order_id').find(':selected').attr('data-currency-text') : "{{ $systemCurrency->code.'&nbsp;|&nbsp;'.$systemCurrency->name }}");
-            $('#currency-text').hide();
+            $('#currency_id').val($('#purchase_order_id').find(':selected').attr('data-currency') != undefined ? $('#purchase_order_id').find(':selected').attr('data-currency') : "{{ $systemCurrency->id }}").trigger("change");
+            $('#pay_amount').attr('min', 0).attr('max', 0).val(0);
+            $('#pay-amount-label').html('Pay Amount ('+($('#purchase_order_id').find(':selected').attr('data-currency-text') != undefined ? $('#purchase_order_id').find(':selected').attr('data-currency-text') : "{{ $systemCurrency->code.'&nbsp;|&nbsp;'.$systemCurrency->name }}")+')');
         }
+
+        printPOAmount();
     }
 
     function getPurchaseOrders() {
@@ -464,11 +477,11 @@
     checkAdvance();
     function checkAdvance() {
         var is_advance = $('#is_advance').val();
-        if(is_advance == 1){
-            $('.is-advance').show();
-        }else{
-            $('.is-advance').hide();
-        }
+        // if(is_advance == 1){
+        //     $('.is-advance').show();
+        // }else{
+        //     $('.is-advance').hide();
+        // }
 
         printAmount();
     }

@@ -71,13 +71,13 @@ if((auth()->user()->hasRole('Primary-User') || auth()->user()->hasRole('Employee
             @if($subDeliverables->count() > 0)
             <table class="project-sub-Table" border="0" cellpadding="0" cellspacing="0">
                 @foreach($subDeliverables as $subDeliverable)
-                @php
+                @php 
                     $msl++;
                     $dataAction = auth()->user()->hasAllPermissions(['project-manage','milestone-manage-delete','milestone-manage-store']) || auth()->user()->hasRole('Super
                             Admin') ? true : false;
                 @endphp
-                <tr class="project-sub-Table-tr" data-type="milestone"
-                    @if($dataAction)
+                <tr class="project-sub-Table-tr" data-type="milestone" 
+                    @if($dataAction) 
                         data-role="{{ route('my_project.sub-deliverable.show', $subDeliverable->id) }}"
 
                         data-action="{{ route('my_project.sub-deliverable.destroy', $subDeliverable->id) }}"
@@ -136,20 +136,20 @@ if((auth()->user()->hasRole('Primary-User') || auth()->user()->hasRole('Employee
                             auth()->user()->hasRole('Super Admin') ? ($projectTask->status != 'done') : false);
                             $tsl++;
                         @endphp
-                            <tr class="project-task-Table-tr dataRow" data-type="task"
+                            <tr class="project-task-Table-tr dataRow" data-type="task" 
                             data-closed="{{ $closed }}" data-status="{{ $projectTask->status }}"
 
-                            @if($editDelete)
+                            @if($editDelete) 
                                 data-role="{{route('my_project.task.show', $projectTask->id)}}"
-                                data-action="{{route('my_project.task.destroy', $projectTask->id)}}"
+                                data-action="{{route('my_project.task.destroy', $projectTask->id)}}" 
                             @endif
 
-                                data-task-id="{{$projectTask->id}}"
+                                data-task-id="{{$projectTask->id}}" 
 
                             @if($projectTask->status != 'done' && auth()->user()->hasAllPermissions(['project-task-change-request-action']))
                                 data-task-action="{{route('my_project.task.change.request', $projectTask->id)}}"
                             @endif
-
+                            
                             @if(auth()->user()->hasAllPermissions(['project-task-change-request-list']))
                                 data-change-logs="{{url('pms/task-change-requests/'.$projectTask->id)}}"
                             @endif
@@ -160,9 +160,9 @@ if((auth()->user()->hasRole('Primary-User') || auth()->user()->hasRole('Employee
                                 @endif
 
                                 @if(auth()->user()->hasPermissionTo('sub-tasks'))
-                                    data-redo-show="{{route('my_project.subtask.index', $projectTask->id)}}"
+                                    data-redo-show="{{route('my_project.subtask.index', $projectTask->id)}}" 
                                 @endif
-                            @endif
+                            @endif 
 
                             data-edit-title="Edit Task #{{ $projectTask->name }}"
                             >
@@ -187,7 +187,7 @@ if((auth()->user()->hasRole('Primary-User') || auth()->user()->hasRole('Employee
                                         @if($projectTask->status ==='done')
                                             <p class="font-weight-bold text-success text-center mb-0">Done</p>
                                         @else
-                                            @if((!$closed && (auth()->user()->hasAllPermissions(['project-manage','project-manage-task-action']) || $projectTask->user_id == auth()->user()->id))
+                                            @if((!$closed && !auth()->user()->hasRole('Super Admin')) && (auth()->user()->hasAllPermissions(['project-manage','project-manage-task-action']) || $projectTask->user_id == auth()->user()->id))
                                                 <select data-action="{{ route('my_project.insert-action',$projectTask->id) }}"
                                                     class="form-control" onchange="taskStatusUpdate($(this))">
                                                     <option {{ $projectTask->status === 'processing'?'selected':'' }}

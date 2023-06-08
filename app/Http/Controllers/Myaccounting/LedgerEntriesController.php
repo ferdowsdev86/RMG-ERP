@@ -43,7 +43,9 @@ class LedgerEntriesController extends Controller
                 'entries' => Entry::with([
                     'entryType',
                     'items.chartOfAccount.accountGroup.accountClass',
-                    'exchangeRate.currency'
+                    'exchangeRate.currency',
+                    'purchaseOrder.supplier',
+                    'purchaseOrder.purchaseOrder.relQuotation.relSuppliers',
                 ])
                 ->whereBetween('date', [$from, $to])
                 ->whereHas('items', function($query) use($chart_of_account_id){

@@ -65,9 +65,18 @@
                                 @endif
 
                                 <div class="col-md-12 mb-2">
-                                    <label for="check_all" style="cursor: pointer">
-                                        <input type="checkbox" name="check_all" id="check_all" style="transform: scale(1.5, 1.5)">&nbsp;&nbsp;&nbsp;<strong>Check all Permissions</strong>
-                                    </label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label for="check_all" style="cursor: pointer">
+                                                <input type="checkbox" name="check_all" id="check_all" style="transform: scale(1.5, 1.5)">&nbsp;&nbsp;&nbsp;<strong>Check all Permissions</strong>
+                                            </label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0 pb-0">
+                                                <input type="text" placeholder="Search Permissions here..." class="form-control search" style="margin-top: -6px">
+                                            </div>
+                                        </div>
+                                    </div>
                                     <hr class="mt-0 pt-0">
                                 </div>
 
@@ -93,7 +102,7 @@
                                                     </label>
                                                 </h5>
                                                 @foreach($chunk as $permission)
-                                                    <label>
+                                                    <label class="permission-names">
                                                         <input name="permission[]" type="checkbox" value="{{ $permission->id }}" class="name module-permissions-{{ $chunk_counter }} permissions">&nbsp;
                                                         {{ $permission->name }}
                                                     </label>
@@ -124,7 +133,7 @@
                                                     </label>
                                                 </h5>
                                                 @foreach($chunk as $permission)
-                                                <label>
+                                                <label class="permission-names">
                                                     <input name="permission[]" type="checkbox" value="{{ $permission->id }}" class="name permission-permmissions-{{ $chunk_counter }} permissions">&nbsp;
                                                     {{ $permission->name }}
                                                 </label>
@@ -211,7 +220,25 @@
                     $('.permission-permissions-'+$(this).attr('data-counter')).prop('checked', false);
                 }
             });
+
+            $('.search').change(function(event) {
+                searchPermissions($(this).val());
+            });
+
+            $('.search').keyup(function(event) {
+                searchPermissions($(this).val());
+            });
         }); 
+
+        function searchPermissions(search) {
+            $.each($('.permission-names'), function(index, val) {
+                if($(this).text().trim().indexOf(search) !== -1){
+                    $(this).show();
+                }else{
+                    $(this).hide();
+                }
+            });
+        }
 
         (function ($) {
             "use script";

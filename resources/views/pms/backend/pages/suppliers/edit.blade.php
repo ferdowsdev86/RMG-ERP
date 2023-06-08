@@ -529,45 +529,30 @@ width:  100% !important;
                     </div>
 
                     <div class="tab-pane fade" id="nav-ledgers" role="tabpanel" aria-labelledby="nav-ledgers-tab">
-                        <form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}?form-type=ledgers" enctype="multipart/form-data">
+                        <form method="POST" action="{{ route('pms.supplier.update', $supplier->id) }}?form-type=ledgers" enctype="multipart/form-data">
                             {{ csrf_field() }}
                             @method('PUT')
-                            <div class="form-row">
-                                <div class="col-md-4">
-                                    @include('ledger', [
-                                        'text' => "Payable Account",
-                                        'field' => 'payable_account_id',
-                                        'account' => $supplier->payableAccount
-                                        ])
-                                    </div>
-                                    <div class="col-md-4">
-                                        @include('ledger', [
-                                            'text' => "Payable Purchase Account",
-                                            'field' => 'payable_purchase_id',
-                                            'account' => $supplier->payablePurchaseAccount
-                                            ])
+                                <div class="form-row">
+                                    <div class="col-md-6">
+                                        <label for="payable_account_id"><strong>{{ __('Payable Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="payable_account_id" id="payable_account_id" class="form-control rounded">
+                                                {!! chartOfAccountsOptions([], (isset($supplier->payableAccount->id) ? $supplier->payableAccount->id : $accountDefaultSettings['supplier_payable_account']), 0, $getAllGroupAndLedgers) !!}
+                                            </select>
                                         </div>
-                                        <div class="col-md-4">
-                                            @include('ledger', [
-                                                'text' => "Payable Discount Account",
-                                                'field' => 'payable_discount_id',
-                                                'account' => $supplier->payableDiscountAccount
-                                                ])
-                                            </div>
-                                        </div>
-                                        <div class="form-row mt-3">
-                                            <div class="col-md-4">
-                                                @include('ledger', [
-                                                    'text' => "Advance Account",
-                                                    'field' => 'advance_account_id',
-                                                    'account' => $supplier->advanceAccount
-                                                    ])
-                                                </div>
-                                            </div>
-                                            <button type="submit" class="btn btn-primary rounded mt-4" >{{ __('Update Supplier Ledger Accounts') }}</button>
-                                        </form>
                                     </div>
-
+                                    <div class="col-md-6">
+                                        <label for="advance_account_id"><strong>{{ __('Advance Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <div class="input-group input-group-md mb-3 d-">
+                                            <select name="advance_account_id" id="advance_account_id" class="form-control rounded">
+                                                {!! chartOfAccountsOptions([], (isset($supplier->advanceAccount->id) ? $supplier->advanceAccount->id : $accountDefaultSettings['supplier_advance_account']), 0, $getAllGroupAndLedgers) !!}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary rounded mt-4" >{{ __('Update Supplier Ledger Accounts') }}</button>
+                            </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>

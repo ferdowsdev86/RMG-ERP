@@ -290,7 +290,7 @@ $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? tru
 				</tr>
 			</tbody>
 		</table>
-		<strong>In word</strong>: <strong>{{ inWordBn($purchaseOrder->gross_price) }} only</strong>
+		<strong>In word</strong>: <strong>{{ inWordBn($purchaseOrder->gross_price, $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds) }} only</strong>
 		<br>
 		<br>
 

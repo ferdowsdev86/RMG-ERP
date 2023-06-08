@@ -183,7 +183,7 @@
                                         <td style="text-align:left;white-space: nowrap;" class="pt-6">{{ po.po_no }}/{{ po.stl_no }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
-                                        <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
+                                        <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.material_group }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.fabric_description }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ parseFloat(po.net_weight).toFixed(2) }}</td>
@@ -1133,7 +1133,7 @@
                                                     <td style="text-align:left;padding-left:3px;padding-right:3px;text-transform:uppercase;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ po.fabric_description }}</td>
 
                                                     <td style="text-align:center;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ po.hs_code }}</td>
-                                                    <td style="text-align:center;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ parseInt(po.carton_qty) }}</td>
+                                                    <td style="text-align:center;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                                     <td style="text-align:center;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ parseFloat(parseInt(po.size_total_qty)/12).toFixed(2) }}</td>
 
                                                     <td style="text-align:left;text-transform:uppercase;" class="pt-6">({{ alphabets[k] }})  {{ sg.group_name }}</td>
@@ -1199,7 +1199,7 @@
                                                 <td style="text-align:center;" class="pt-6">{{ po.stl_no }}</td>
                                                 <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
                                                 <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
-                                                <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                                 <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                                 <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
                                                 <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
@@ -1244,7 +1244,7 @@
                                                 <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
                                                 <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 44 && parseInt(item.mr_buyer_b_id) !== 56">{{ po.fabric_description }}</td>
                                                 <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
-                                                <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                                 <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
                                                 <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ parseFloat(parseInt(po.inv_qty)/12).toFixed(2) }}</td>
                                                 <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>

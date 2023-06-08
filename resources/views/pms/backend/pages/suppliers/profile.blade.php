@@ -431,22 +431,17 @@
                                         <div class="row mb-3">
                                             <div class="col-md-4">
                                                 <p class="mb-0 font-weight-bold"><label class="mb-0">Payable Account:</label></p>
-                                                <h6>{{ $supplier->payableAccount ? '['.$supplier->payableAccount->code.'] '.$supplier->payableAccount->name : '' }}</h6>
+                                                @php
+                                                    $payable = \App\Models\PmsModels\Accounts\ChartOfAccount::find($accountDefaultSettings['supplier_payable_account']);
+                                                @endphp
+                                                <h6 class="mt-2"><strong>{{ $supplier->payableAccount ? '['.$supplier->payableAccount->code.'] '.$supplier->payableAccount->name : ($payable ? '['.$payable->code.'] '.$payable->name : '') }}</strong></h6>
                                             </div>
-                                            <div class="col-md-4">
-                                                <p class="mb-0 font-weight-bold"><label class="mb-0">Payable Purchase Account:</label></p>
-                                                <h6>{{ $supplier->payablePurchaseAccount ? '['.$supplier->payablePurchaseAccount->code.'] '.$supplier->payablePurchaseAccount->name : '' }}</h6>
-                                            </div>
-
-                                            <div class="col-md-4">
-                                                <p class="mb-0 font-weight-bold"><label class="mb-0">Payable Discount Account:</label></p>
-                                                <h6>{{ $supplier->payableDiscountAccount ? '['.$supplier->payableDiscountAccount->code.'] '.$supplier->payableDiscountAccount->name : '' }}</h6>
-                                            </div>
-                                        </div>
-                                        <div class="row mb-3">
                                             <div class="col-md-4">
                                                 <p class="mb-0 font-weight-bold"><label class="mb-0">Advance Account:</label></p>
-                                                <h6>{{ $supplier->advanceAccount ? '['.$supplier->advanceAccount->code.'] '.$supplier->advanceAccount->name : '' }}</h6>
+                                                @php
+                                                    $advance = \App\Models\PmsModels\Accounts\ChartOfAccount::find($accountDefaultSettings['supplier_advance_account']);
+                                                @endphp
+                                                <h6 class="mt-2"><strong>{{ $supplier->advanceAccount ? '['.$supplier->advanceAccount->code.'] '.$supplier->advanceAccount->name : ($advance ? '['.$advance->code.'] '.$advance->name : '') }}</strong></h6>
                                             </div>
                                         </div>
                                     </div>

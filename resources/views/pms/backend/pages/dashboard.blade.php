@@ -24,7 +24,7 @@
     .feature-effect-box .feature-i i{ font-size: 25px;}
     .feature-effect-box .feature-icon { display: inline-block; }
     .title-box { margin-bottom: 30px;}
-
+    
     body {
       background-color: #f9f9fa
     }
@@ -47,7 +47,7 @@
       }
     }
 
-
+    
 
     .project-card {
       background: #fff;
@@ -214,7 +214,9 @@
   $user = auth()->user();
   @endphp
 
-                          @include('pms.backend.pages.dashboard-partials.admin-link')
+  <div class="row">
+    @include('pms.backend.pages.dashboard-partials.admin-link')
+  </div>
   @endsection
   @section('page-script')
   @endsection

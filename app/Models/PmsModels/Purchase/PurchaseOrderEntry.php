@@ -17,6 +17,11 @@ class PurchaseOrderEntry extends Model
         'entry_id',
     ];
 
+    public function supplier()
+    {
+        return $this->hasOne(\App\Models\PmsModels\Suppliers::class, 'id', 'supplier_id');
+    }
+
     public function purchaseOrder()
     {
         return $this->belongsTo(PurchaseOrder::class,'purchase_order_id', 'id');

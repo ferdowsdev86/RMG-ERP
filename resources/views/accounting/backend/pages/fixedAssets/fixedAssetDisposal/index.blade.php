@@ -32,10 +32,10 @@
                     
                     <div class="row pr-3">
                         <div class="col-md-3 col-sm-12">
-                            <label for="product_id"><strong>{{ __('Products') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                            <label for="product_id"><strong>{{ __('Assets') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                             <div class="input-group input-group-md mb-3 d-">
                                 <select name="product_id" id="product_id" class="form-control rounded" onchange="getBatches()">
-                                    <option value="0">All Products</option>
+                                    <option value="0">All Assets</option>
                                     @if(isset($categories[0]))
                                     @foreach($categories as $key => $category)
                                     <optgroup label="{{ $category->name }}">
@@ -47,14 +47,6 @@
                                     </optgroup>
                                     @endforeach
                                     @endif
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-4 col-sm-12">
-                            <label for="fixed_asset_batch_id"><strong>{{ __('Batches') }}:<span class="text-danger">&nbsp;*</span></strong></label>
-                            <div class="input-group input-group-md mb-3 d-">
-                                <select name="fixed_asset_batch_id" id="fixed_asset_batch_id" class="form-control rounded">
-                                    
                                 </select>
                             </div>
                         </div>
@@ -139,7 +131,7 @@
         $('.button-row').hide();
         $('.items').html('<h3 class="text-center"><strong>Please wait...</strong></h3>');
         $.ajax({
-            url: "{{ url('accounting/fixed-asset-disposal/create') }}?action=items&fixed_asset_batch_id="+$('#fixed_asset_batch_id').val()+"&asset_code="+$('#asset_code').val()+"&currency_id="+$('#currency_id').val(),
+            url: "{{ url('accounting/fixed-asset-disposal/create') }}?action=items&product_id="+$('#product_id').val()+"&asset_code="+$('#asset_code').val()+"&currency_id="+$('#currency_id').val(),
             type: 'GET',
             data: {},
         })

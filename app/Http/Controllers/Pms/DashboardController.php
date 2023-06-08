@@ -45,7 +45,7 @@ class DashboardController extends Controller
 
         $quotationListArray = [];
         foreach ($quotationsData as $data){
-            foreach (Auth::user()->relApprovalRange ?? [] as $range){
+            foreach (Auth::user()->relApprovalRange as $range){
                 if ($range->min_amount <= $data->relQuotationItems->sum('total_price') && $range->max_amount >= $data->relQuotationItems->sum('total_price')){
                     $quotationListArray[] = $data;
                 }

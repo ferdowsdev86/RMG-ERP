@@ -32,12 +32,19 @@ class PurchaseOrder extends Model
         'closing_remarks',
         'cash_status',
         'cash_note',
-        'revise_count'
+        'revise_count',
+
+        'cost_centre_id',
     ];
 
     public function relQuotation()
     {
         return $this->belongsTo(Quotations::class, 'quotation_id', 'id');
+    }
+
+    public function costCentre()
+    {
+        return $this->belongsTo(\App\Models\PmsModels\Accounts\CostCentre::class);
     }
 
     public function relPurchaseOrderItems()
@@ -57,7 +64,7 @@ class PurchaseOrder extends Model
 
     public function relGoodReceiveNote()
     {
-        return $this->hasMany(GoodsReceivedNote::class,'purchase_order_id', 'id');
+        return $this->hasMany(GoodsReceivedNote::class, 'purchase_order_id', 'id');
     }
 
     public function relGoodsReceivedItemStockIn()

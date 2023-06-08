@@ -53,17 +53,21 @@
                                   <div class="row">
                                       @foreach($getData as $k=> $data)
                                       <div class="col-md-3">
-                                        <a class="approval" href='{{ url("merch/approval-section/$k") }}' data-count="{{ $data??0 }}">
+                                        <a class="approval" href="{{ $data->url }}" data-count="{{ $data->count??0 }}">
                                           <div class="feature-effect-box wow fadeInUp" data-wow-duration="1s">
                                               <div class="feature-i iq-bg-success">
                                                 <i class="las la-external-link-alt"></i>
                                               </div>
                                               <div class="feature-icon">
                                                   @php
-                                                    $name = str_replace('_', ' ', $k);
+                                                    $dName = str_replace('_', ' ', $k);
+                                                    $name = $dName;
+                                                    if (strlen($name) > 18){
+                                                      $name = substr($name, 0, 18) . '...';
+                                                    }
                                                   @endphp
-                                                  <h5>{{ ucwords($name) }}</h5>
-                                                  <span class="text-xs text-gray-600">Pending: {{ $data??0 }}</span>
+                                                  <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="{{ $dName }}">{{ ucwords($name) }}</h5>
+                                                  <span class="text-xs text-gray-600">Pending: {{ $data->count??0 }}</span>
                                               </div>
                                           </div>
                                         </a>

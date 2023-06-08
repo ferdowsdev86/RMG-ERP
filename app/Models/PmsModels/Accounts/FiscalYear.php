@@ -32,6 +32,14 @@ class FiscalYear extends Model
         return $this->hasMany(Entry::class);
     }
 
+    public function fromFiscalYearClosing(){
+        return $this->hasOne(FiscalYearClosing::class, 'from_fiscal_year_id', 'id');
+    }
+
+    public function toFiscalYearClosing(){
+        return $this->hasOne(FiscalYearClosing::class, 'to_fiscal_year_id', 'id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

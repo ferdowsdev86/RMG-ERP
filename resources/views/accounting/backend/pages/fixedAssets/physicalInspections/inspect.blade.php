@@ -8,9 +8,8 @@
 			<table class="table table-bordered table-striped">
 				<thead>
 					<tr>
-						<th style="width: 15%">Product</th>
-						<th style="width: 10%">Requisition</th>
-						<th style="width: 10%">Delivery</th>
+						<th style="width: 15%">Asset</th>
+						<th style="width: 10%">GRN</th>
 						<th style="width: 5%">Batch ID</th>
 						<th style="width: 5%">Asset Code</th>
 						<th style="width: 15%">Current Location</th>
@@ -19,9 +18,8 @@
 				</thead>
 				<tbody>
 					<tr>
-						<td>{{ $item->batch->requisitionDeliveryItem->product->name }} {{ getProductAttributesFaster($item->batch->requisitionDeliveryItem->product) }}</td>
-						<td>{{ $item->batch->requisitionDeliveryItem->relRequisitionDelivery->relRequisition->reference_no }}</td>
-						<td>{{ $item->batch->requisitionDeliveryItem->relRequisitionDelivery->reference_no }}</td>
+						<td>{{ isset($item->finalAsset->name) ? $item->finalAsset->name.' '.getProductAttributesFaster($item->finalAsset) : '' }}</td>
+						<td>{{ isset($item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no) ? $item->batch->goodsReceivedItemsStockIn->relGoodsReceivedItems->relGoodsReceivedNote->grn_reference_no : '' }}</td>
 						<td>{{ $item->batch->batch }}</td>
 						<td>{{ $item->asset_code }}</td>
 						<td>

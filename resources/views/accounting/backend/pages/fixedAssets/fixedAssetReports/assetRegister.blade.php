@@ -32,6 +32,29 @@
                 <div class="panel-boby p-3">
                     <div class="row pr-3">
                         <div class="col-md-12">
+                            <form action="{{ url('accounting/fixed-asset-register') }}" method="get" accept-charset="utf-8">
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label for="from"><strong>From</strong></label>
+                                            <input type="date" name="from" id="from" value="{{ $from }}" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group">
+                                            <label for="to"><strong>To</strong></label>
+                                            <input type="date" name="to" id="to" value="{{ $to }}" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group pt-4">
+                                            <button type="submit" class="btn btn-success btn-block btn-md mt-2"><i class="la la-search"></i>&nbsp;Search</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-12">
                             @include('yajra.datatable')
                         </div>
                     </div>

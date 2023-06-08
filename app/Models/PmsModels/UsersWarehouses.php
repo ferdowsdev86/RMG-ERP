@@ -7,7 +7,7 @@ use App\User;
 
 class UsersWarehouses extends Model
 {
-	protected $table = 'users_warehouses';
+	protected $table = 'pms.users_warehouses';
 	protected $primaryKey = 'id';
 
     protected $fillable = [

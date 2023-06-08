@@ -13,7 +13,7 @@ use App,DB, DataTables;
 use Illuminate\Support\Facades\Auth;
 
 class FixedAssetLocationsController extends Controller
-{   
+{
 
     /**
      * Set global data table headers.
@@ -27,12 +27,12 @@ class FixedAssetLocationsController extends Controller
             ['code', 'code','text-center'],
             ['unit', 'unit','text-left'],
             ['category', 'category', 'text-left'],
-            ['name', 'name', 'text-left'], 
-            ['contact_for_deliveries', 'contact_for_deliveries', 'text-left'], 
+            ['name', 'name', 'text-left'],
+            ['contact_for_deliveries', 'contact_for_deliveries', 'text-left'],
             ['address', 'address', 'text-left'],
-            ['phone', 'phone', 'text-left'], 
-            ['mobile', 'mobile', 'text-left'], 
-            ['email', 'email', 'text-left'], 
+            ['phone', 'phone', 'text-left'],
+            ['mobile', 'mobile', 'text-left'],
+            ['email', 'email', 'text-left'],
             ['actions', 'actions', 'text-center'],
         );
         return $rows;
@@ -56,7 +56,7 @@ class FixedAssetLocationsController extends Controller
                     FixedAssetLocation::updateOrCreate([
                         'unit_id' => $unit->hr_unit_id,
                         'category_id' => $category->id,
-                        'code' => entryUniqueCode(8,'FAL-','pms.fixed_asset_locations','code'), 
+                        'code' => entryUniqueCode(8,'FAL-','pms.fixed_asset_locations','code'),
                     ], [
 
                         'name' => ($category->is_cwip == 1 ? 'CWIP' : ($category->is_fixed_asset == 1 ? 'FA' : 'Product')).' - '.$unit->hr_unit_short_name.' - '.$category->name,
@@ -148,8 +148,8 @@ class FixedAssetLocationsController extends Controller
         $request->validate([
             'unit_id' => 'required',
             'category_id' => 'required',
-            'code' => 'required|unique:fixed_asset_locations',
-            'name' => 'required|unique:fixed_asset_locations',
+            'code' => 'required|unique:pms.fixed_asset_locations',
+            'name' => 'required|unique:pms.fixed_asset_locations',
             'contact_for_deliveries' => 'required',
             'address' => 'required',
             'mobile' => 'required',
@@ -197,8 +197,8 @@ class FixedAssetLocationsController extends Controller
         $request->validate([
             'unit_id' => 'required',
             'category_id' => 'required',
-            'code' => 'required|unique:fixed_asset_locations,code,'.$id,
-            'name' => 'required|unique:fixed_asset_locations,name,'.$id,
+            'code' => 'required|unique:pms.fixed_asset_locations,code,'.$id,
+            'name' => 'required|unique:pms.fixed_asset_locations,name,'.$id,
             'contact_for_deliveries' => 'required',
             'address' => 'required',
             'mobile' => 'required',

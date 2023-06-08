@@ -1,6 +1,11 @@
 @extends('pms.backend.layouts.master-layout')
 @section('title', config('app.name', 'laravel'). ' | '.$title)
 @section('page-css')
+<style type="text/css">
+    .select2-container{
+        width:  100% !important;
+    }
+</style>
 @endsection
 @section('main-content')
 
@@ -21,7 +26,6 @@
             </li>
         </ul>
     </div>
-
 <div class="page-content">
 <div class="">
 <div class="panel panel-info">
@@ -79,10 +83,11 @@
             <th>Req. Qty</th>
             <th>PO. Qty</th>
             <th>QC. Qty</th>
-            <th>Prv.Dlv.  Qty</th>
+            <th>Prv. Dlv.  Qty</th>
             <th>Dlv. Qty</th>
             <th>Left. Qty</th>
-            <th>Ware House</th>
+            <th>WareHouse</th>
+            <th>Cost Centre</th>
         </tr>
     </thead>
     <tbody>
@@ -113,16 +118,23 @@
                                         <span id="leftQtyAfterSubTract_{{$item->product->id}}">{{$item->qc_qty-$item->delivery_qty}}</span>
                                     </td>
                                     <td>
-                                    <select style="width:200px !important" class="form-control not-select2 warehouse" name="warehouse_id[{{$item->product->id}}]" id="warehouse_{{$item->product->id}}">
-                                        @if(isset($item->product->relInventoryDetails))
-                                            @foreach($item->product->relInventoryDetails as $data)
-                                                @if(in_array($data->warehouse_id, auth()->user()->relUsersWarehouse->pluck('id')->toArray()))
-                                                
-                                                <option value="{{$data->warehouse_id}}" data-role="{{$data->item_warehouse_stock_sum}}"> {!! (isset($data->relWarehouse->name)?$data->relWarehouse->name:'') . '('.$data->item_warehouse_stock_sum.')' !!}</option>
-                                                @endif
-                                            @endforeach
+                                        <select class="form-control not-select2 warehouse" name="warehouse_id[{{$item->product->id}}]" id="warehouse_{{$item->product->id}}">
+                                            @if(isset($item->product->relInventoryDetails))
+                                                @foreach($item->product->relInventoryDetails as $data)
+                                                    @if(in_array($data->warehouse_id, auth()->user()->relUsersWarehouse->pluck('id')->toArray()))
+                                                    
+                                                    <option value="{{$data->warehouse_id}}" data-role="{{$data->item_warehouse_stock_sum}}"> {!! (isset($data->relWarehouse->name)?$data->relWarehouse->name:'') . '('.$data->item_warehouse_stock_sum.')' !!}</option>
+                                                    @endif
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                    </td>
+                                    <td>
+                                        @if(!($item->product->category->is_fixed_asset == 1 || $item->product->category->is_cwip == 1))
+                                            <select class="form-control not-select2 cost_centre" name="cost_centre_id[{{$item->product->id}}]" id="cost_centre_{{$item->product->id}}">
+                                               {!! $costCentres !!}
+                                            </select>
                                         @endif
-                                    </select>
                                     </td>
                                 </tr>
                                 @php

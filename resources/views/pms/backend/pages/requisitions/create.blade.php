@@ -69,23 +69,22 @@
                                 request()->get('category_id') > 0 ? '' : 'selected' }} data-sub-category-ids="" data-sub-category-names="" data-sub-category-codes="">{{ __('Select
                             Category') }}</option>
 
-                            @if(isset($fixedAssetCategories[0]))
+
+                            @if(isset($categories[0]) && !isset($task->id))
                             <optgroup label="Products">
                                 @foreach($categories as $category)
                                 <option value="{{ $category->id }}" {{ request()->has('category_id') &&
-                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{
-                                    $category->name.'('.$category->code.')'}}
+                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{ $category->name.'('.$category->code.')'}}
                                 </option>
                                 @endforeach
                             </optgroup>
                             @endif
 
-                            @if(isset($fixedAssetCategories[0]))
+                            @if(isset($fixedAssetCategories[0]) && !isset($task->id))
                             <optgroup label="Fixed Assets">
                                 @foreach($fixedAssetCategories as $category)
                                 <option value="{{ $category->id }}" {{ request()->has('category_id') &&
-                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{
-                                    $category->name.'('.$category->code.')'}}
+                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{ $category->name.'('.$category->code.')'}}
                                 </option>
                                 @endforeach
                             </optgroup>
@@ -95,8 +94,7 @@
                             <optgroup label="CWIP">
                                 @foreach($cwipCategories as $category)
                                 <option value="{{ $category->id }}" {{ request()->has('category_id') &&
-                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{
-                                    $category->name.'('.$category->code.')'}}
+                                request()->get('category_id') == $category->id ? 'selected' : '' }} data-sub-category-ids="{{ $category->subCategory->pluck('id')->implode(',') }}" data-sub-category-names="{{ $category->subCategory->pluck('name')->implode(',') }}"  data-sub-category-codes="{{ $category->subCategory->pluck('code')->implode(',') }}">{{ $category->name.'('.$category->code.')'}}
                                 </option>
                                 @endforeach
                             </optgroup>

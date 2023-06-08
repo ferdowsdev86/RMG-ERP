@@ -89,8 +89,16 @@
                                 <div class="col-md-12 col-sm-12">
                                     <p class="mb-1 font-weight-bold"><label for="requisition_id"><strong>{{ __('Requisitions') }} <span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <select name="requisition_id[]" id="requisition_id" class="form-control rounded select2 select2-tags requisition-wise-items" multiple>
+                                        <select name="requisition_id[]" id="requisition_id" class="form-control rounded select2 select2-tags requisition-wise-items" multiple onchange="getCostCentres()">
 
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-12" style="display: none">
+                                    <p class="mb-1 font-weight-bold"><label for="cost_centre_id"><strong>{{ __('Cost Centre') }} <span class="text-danger">*</span></strong></label></p>
+                                    <div class="input-group input-group-md mb-3 d-">
+                                        <select name="cost_centre_id" id="cost_centre_id" class="form-control rounded">
+                                            <option value="0">Choose Cost Centre</option>
                                         </select>
                                     </div>
                                 </div>
@@ -149,7 +157,7 @@
                                                 {{$item->discount_amount}}
                                             </td>
                                             <td class="text-right">
-                                                {{$item->sub_total_price-$item->discount_amount}}
+                                                {{ (float)($item->sub_total_price)-(float)($item->discount_amount) }}
                                             </td>
                                             <td class="text-center">
                                                 <input type="number" id="item-{{ $item->id }}" name="requisition_qty[{{$item->product_id}}]"class="form-control bg-white requisition-qty po-qty" data-id="{{$item->product_id}}" readonly>
@@ -281,17 +289,21 @@
             data: {},
         })
         .done(function(response) {
-            var requisition='<option value="">Select Requisition</option>';
+            var requisition='';
             $.each(response, function(index, val) {
                 requisition+='<option value="'+val.id+'">'+val.reference_no+'</option>';
             });
             $('#requisition_id').html(requisition).change();
             $('.po-qty').val(0);
             checkPOQty();
+
+            getCostCentres();
         })
         .fail(function() {
             $('#requisition_id').html('').change();
             checkPOQty();
+
+            getCostCentres();
         });
     }
 
@@ -353,6 +365,33 @@
         $('.total-po-vat-amount-system-currency').html(parseFloat(total_vat*exchangeRate).toFixed(2));
         $('.total-po-amount').html(parseFloat(grand_total).toFixed(2));
         $('.total-po-amount-system-currency').html(parseFloat(grand_total*exchangeRate).toFixed(2));
+    }
+
+    function getCostCentres() {
+        var hr_unit_id = $('#hr_unit_id').val();
+        var requisitions = $("#requisition_id :selected").map(function(i, el) {
+            return $(el).val();
+        }).get();
+
+        if(requisitions.length > 0){
+            $.ajax({
+                url: '{{ url('pms/quotation/get-cost-centres') }}',
+                type: 'POST',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    hr_unit_id: hr_unit_id,
+                    requisitions: requisitions,
+                },
+            })
+            .done(function(costCentres) {
+                $('#cost_centre_id').html(costCentres);
+            })
+            .fail(function(response) {
+                $('#cost_centre_id').html('<option value="0">Choose Cost Centre</option>');
+            });
+        }else{
+            $('#cost_centre_id').html('<option value="0">Choose Cost Centre</option>');
+        }
     }
 </script>
 @endsection

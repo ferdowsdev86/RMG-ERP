@@ -1,13 +1,17 @@
 <?php
+
+use Illuminate\Support\Facades\Route;
+
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('/','Myaccounting\DashboardController');
+    Route::get('get-cheque-number/{bank_account_id}', 'Myaccounting\DashboardController@getChequeNumber');
     Route::post('approval','Myaccounting\DashboardController@approval');
 
     Route::resource('po-closing-activities','Myaccounting\POClosingActivitiesController');//->middleware('permission:po-closing-activities');
 
     Route::resource('asset-costing-entries','Myaccounting\FixedAssets\AssetCostingEntriesController');//->middleware('permission:asset-costing-entries');
 
-    Route::resource('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController');//->middleware('permission:asset-costing-entries');
+    Route::resource('cwip-to-asset','Myaccounting\FixedAssets\CWIPtoAssetController');//->middleware('permission:cwip-to-asset');
 
     //--------Chart of accounts Start-------//
     Route::resource('companies','Myaccounting\CompanyController');//->middleware('permission:companies|company-create|company-edit|company-delete');
@@ -19,6 +23,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('account-groups','Myaccounting\AccountGroupsController');//->middleware('permission:account-groupss|account-groups-create|account-groups-edit|account-groups-delete');
     Route::resource('chart-of-accounts','Myaccounting\ChartOfAccountsController');//->middleware('permission:chart-of-accounts|chart-of-accounts-create|chart-of-accounts-edit|chart-of-accounts-delete');
+
+    Route::post('chart-of-accounts-upload','Myaccounting\ChartOfAccountsController@upload')->name('chart-of-accounts.upload');
     //--------Chart of accounts Start-------//
 
     //--------Settings Start-------//
@@ -30,6 +36,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('fiscal-years','Myaccounting\FiscalYearsController');//->middleware('permission:fiscal-years|fiscal-year-create|fiscal-year-edit|fiscal-year-delete');
 
+    Route::resource('fiscal-year-closings','Myaccounting\FiscalYearClosingsController');//->middleware('permission:fiscal-year-closings|fiscal-year-closing-run');
+
     Route::resource('accounts-default-settings','Myaccounting\DefaultSettingsController');//->middleware('permission:reconciliation');
 
     Route::resource('advance-categories','Myaccounting\AdvanceCategoryController');//->middleware('permission:advance-categories|advance-category-create|advance-category-edit|advance-category-delete');
@@ -37,8 +45,18 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //--------Entries Start-------//
     Route::resource('entries','Myaccounting\EntryController');//->middleware('permission:entries|entry-create|entry-view|entry-edit|entry-delete');
-    Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
     //--------Entries End-------//
+
+    //--------Cheque Register Start-------//
+    Route::resource('cheque-books','Myaccounting\ChequeBookController');//->middleware('permission:cheque-books|cheque-book-pages|cheque-book-page-damage');
+    Route::get('cheque-books/{id}/damage','Myaccounting\ChequeBookController@damage');//->middleware('permission:cheque-book-page-damage');
+    Route::post('cheque-books/{id}/damage','Myaccounting\ChequeBookController@damaged');//->middleware('permission:cheque-book-page-damage');
+
+    Route::get('cheque-books/{id}/tag-transactions','Myaccounting\ChequeBookController@tagTransaction');//->middleware('permission:cheque-book-tag-transactions');
+    Route::post('cheque-books/{id}/tag-transactions','Myaccounting\ChequeBookController@tagTransactions');//->middleware('permission:cheque-book-tag-transactions');
+
+    Route::resource('cheque-register','Myaccounting\ChequeRegisterController');//->middleware('permission:cheque-register');
+    //--------Cheque Register End-------//
 
     //--------Reports Start-------//
     Route::resource('balance-sheet','Myaccounting\BalanceSheetController');//->middleware('permission:balance-sheet|balance-sheet-print|balance-sheet-pdf|balance-sheet-excel');
@@ -56,7 +74,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     Route::resource('reconciliation','Myaccounting\ReconciliationController');//->middleware('permission:reconciliation');
     //--------Reports End-------//
-    
+
     //--------Fixed Assets Start-------//
     Route::resource('fixed-asset-locations','Myaccounting\FixedAssets\FixedAssetLocationsController');//->middleware('permission:fixed-asset-locations|fixed-asset-location-create|fixed-asset-location-edit|fixed-asset-location-delete');
 
@@ -86,6 +104,9 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
 
     //Fixed Asset Report
     Route::get('fixed-asset-register','Myaccounting\FixedAssets\FixedAssetReportController@assetRegister');//->middleware('permission:fixed-asset-register');
+    Route::get('asset-cost-breakdown','Myaccounting\FixedAssets\FixedAssetReportController@assetCostBreakdown');//->middleware('permission:asset-cost-breakdown');
+    Route::get('category-wise-asset-register','Myaccounting\FixedAssets\FixedAssetReportController@categoryWiseAssetRegister');//->middleware('permission:category-wise-asset-register');
+    Route::get('sub-category-wise-asset-register','Myaccounting\FixedAssets\FixedAssetReportController@subCategoryWiseAssetRegister');//->middleware('permission:sub-category-wise-asset-register');
 
     Route::get('fixed-asset-report','Myaccounting\FixedAssets\FixedAssetReportController@assetReport');//->middleware('permission:fixed-asset-report');
 
@@ -119,4 +140,23 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('loans','Myaccounting\Loan\LoanController');//->middleware('permission:loans');
     Route::resource('loan-payments','Myaccounting\Loan\LoanPaymentController');//->middleware('permission:loan-payments');
 
-}); 
+    Route::resource('supplier-balance', 'Myaccounting\SupplierBalanceController')
+    ->middleware('permission:supplier-balance');
+
+    Route::resource('advance-clearings', 'Myaccounting\AdvanceClearingController')
+    ->middleware('permission:advance-clearing|advance-clearing-posting');
+
+    Route::resource('bank-currency-transfer', 'Myaccounting\BankCurrencyTransferController')
+    ->middleware('permission:bank-currency-transfer|run-bank-currency-transfer');
+
+    //unrealized currency Evaluation
+    Route::resource('unrealized-currency-settings', 'Myaccounting\UnrealizedCurrencySettingsController')
+    ->middleware('permission:unrealized-currency-settings');
+
+    Route::resource('unrealized-currency-evaluation', 'Myaccounting\UnrealizedCurrencyEvaluationController')
+    ->middleware('permission:unrealized-currency-events');
+
+    Route::resource('unrealized-currency-histories', 'Myaccounting\UnrealizedCurrencyHistoriesController')
+    ->middleware('permission:unrealized-currency-event-histories');
+    //unrealized currency Evaluation
+});

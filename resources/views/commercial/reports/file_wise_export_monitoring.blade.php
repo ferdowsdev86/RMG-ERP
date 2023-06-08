@@ -25,9 +25,12 @@
                         <td style="text-align:center;border: 1px solid #000;"><b>BL SURRENDER DATE</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>SHIPPING BILL NO</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>SHIPPING BILL DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>BANK SUB. DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>PAYMENT DUE DATE</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>STATEMENT DATE</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>BANK BILL NO</b></td>
-                        <td style="text-align:center;border: 1px solid #000;"><b>BILL AMOUNT</b></td>
-                        <td style="text-align:center;border: 1px solid #000;"><b>REALISED AMOUNT</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>BILL AMOUNT ($)</b></td>
+                        <td style="text-align:center;border: 1px solid #000;"><b>REALISED AMOUNT ($)</b></td>
                         <td style="text-align:center;border: 1px solid #000;"><b>DATE OF REALIZATION</b></td>
                     </tr>
                     @if (count($data->exports) > 0)
@@ -37,17 +40,20 @@
                                 <tr>
                                     <td rowspan="{{count($value)}}" style="border: 1px solid #000;">{{ $key }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->invoice_no }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->ex_factory_date }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->ex_factory_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->exp_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->exp_date }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->destination }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->qty }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->carton_qty }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->destination }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->qty }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->carton_qty }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->vessel_sail }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ strtoupper($invoice->shipping_mode) }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bl_surrender_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->ship_bill_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->ship_bill_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bank_sub_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->payment_due_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->statement_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->bank_bill_no }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->value }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->ram }}</td>
@@ -56,17 +62,20 @@
                                 @else
                                 <tr>
                                     <td style="border: 1px solid #000;">{{ $invoice->invoice_no }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->ex_factory_date }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->ex_factory_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->exp_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->exp_date }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->destination }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->qty }}</td>
-                                    <td style="border: 1px solid #000;">{{ $invoice->carton_qty }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->destination }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->qty }}</td>
+                                    <td style="border: 1px solid #000;text-align:center;">{{ $invoice->carton_qty }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->vessel_sail }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ strtoupper($invoice->shipping_mode) }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bl_surrender_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->ship_bill_no }}</td>
                                     <td style="text-align:center;border: 1px solid #000;">{{ $invoice->ship_bill_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->bank_sub_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->payment_due_date }}</td>
+                                    <td style="text-align:center;border: 1px solid #000;">{{ $invoice->statement_date }}</td>
                                     <td style="border: 1px solid #000;">{{ $invoice->bank_bill_no }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->value }}</td>
                                     <td style="text-align:right;border: 1px solid #000;">{{ $invoice->ram }}</td>

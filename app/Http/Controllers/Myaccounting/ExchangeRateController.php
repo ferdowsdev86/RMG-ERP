@@ -54,7 +54,7 @@ class ExchangeRateController extends Controller
     {
         $request->validate([
             'currency_id' => 'required',
-            'reference' => 'required|unique:exchange_rates',
+            'reference' => 'required|unique:pms.exchange_rates',
             'date' => 'required',
             'time' => 'required',
             'exchange_rates' => 'required',

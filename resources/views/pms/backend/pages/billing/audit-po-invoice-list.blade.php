@@ -152,15 +152,16 @@ use \App\Models\PmsModels\Grn\GoodsReceivedItem;
                                         <td>
                                             @if(isset($poAttachment->status)&& $grnLedgers == 0) 
                                             <div class="form-group">
+                                                @if($poAttachment->status === 'approved')
+                                                    <a class="btn btn-xs btn-success" title="Approved"><i class="la la-check"></i>&nbsp;Approved</a>
+                                                @else
+                                                    <select class="changeStatus form-control" style="width: 100%" bill-type="grn" grn-id="{{$grn->id}}" po-id="{{$purchaseOrder->id}}">
+                                                        <option {{ isset($poAttachment->status) && $poAttachment->status === 'pending'?'selected':'' }} value="pending">Pending</option>
+                                                        <option {{ isset($poAttachment->status) && $poAttachment->status === 'approved'?'selected':'' }} value="approved">Approved</option>
 
-                                                <select class="changeStatus form-control" style="width: 100%" bill-type="grn" grn-id="{{$grn->id}}" po-id="{{$purchaseOrder->id}}">
-
-                                                    <option {{ isset($poAttachment->status) && $poAttachment->status === 'pending'?'selected':'' }} value="pending">Pending</option>
-                                                    <option {{ isset($poAttachment->status) && $poAttachment->status === 'approved'?'selected':'' }} value="approved">Approved</option>
-
-                                                    <option {{ isset($poAttachment->status) && $poAttachment->status === 'halt'?'selected':'' }} value="halt">Halt</option>
-
-                                                </select>
+                                                        <option {{ isset($poAttachment->status) && $poAttachment->status === 'halt'?'selected':'' }} value="halt">Halt</option>
+                                                    </select>
+                                                @endif
                                             </div>
                                             @endif
                                         </td>
@@ -211,7 +212,7 @@ use \App\Models\PmsModels\Grn\GoodsReceivedItem;
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <!-- Modal body -->
-                <form action="{{route('pms.billing-audit.po.invoice.approved')}}" method="POST">
+                <form action="{{route('pms.billing-audit.po.invoice.approved')}}" method="POST" id="po-invoice-form">
                     @csrf
                     <div class="modal-body">
 
@@ -227,7 +228,7 @@ use \App\Models\PmsModels\Grn\GoodsReceivedItem;
                     </div>
                     <!-- Modal footer -->
                     <div class="modal-footer">
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-primary" id="po-invoice-button">Submit</button>
                     </div>
                 </form>
             </div>
@@ -313,5 +314,31 @@ use \App\Models\PmsModels\Grn\GoodsReceivedItem;
             changeStatus();
 
         })(jQuery);
+
+        $(document).ready(function() {
+            var form = $('#po-invoice-form');
+            var button = $('#po-invoice-button');
+            var content = button.html();
+
+            form.submit(function(event) {
+                event.preventDefault();
+
+                button.html('<i class="las la-spinner la-spin"></i>&nbsp;Please wait...').prop('disabled', true);
+                $.ajax({
+                    url: form.attr('action'),
+                    type: form.attr('method'),
+                    dataType: 'json',
+                    data: form.serializeArray(),
+                })
+                .done(function(response) {
+                    if(response.success){
+                        location.reload();
+                    }else{
+                        toastr.error(response.message);
+                        button.html(content).prop('disabled', false);
+                    }
+                });
+            });
+        });
     </script>
     @endsection

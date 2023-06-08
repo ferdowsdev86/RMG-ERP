@@ -35,6 +35,10 @@ class Company extends Model
         return $this->hasMany(CostCentre::class);
     }
 
+    public function fiscalYearClosings(){
+        return $this->hasMany(FiscalYearClosing::class, 'company_id', 'id');
+    }
+
     public static function boot(){
         parent::boot();
         static::creating(function($query){

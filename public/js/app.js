@@ -69091,6 +69091,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         },
         buyer: {
           show: false
+        },
+        prod_type: {
+          show: false
         }
       },
       brands: [],
@@ -69104,6 +69107,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       fields: (_fields = {
         report_type: "style_details",
         unit: [],
+        prod_type: [],
         buyer: [],
         brand: [],
         style: [],
@@ -69266,7 +69270,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       }
     },
-    //Available Columns Name Replace Specila Characters with Space
+    //Available Columns Name Replace Special Characters with Space
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
@@ -69510,6 +69514,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.styleSection = false;
       this.orderSection = false;
       this.brandSection = false;
+      this.prodTypeSection = false;
       this.productTypeSection = false;
       this.garmentTypeSection = false;
       this.exFactoryDateSection = false;
@@ -280620,7 +280625,70 @@ var render = function render() {
     attrs: {
       "for": "buyer"
     }
-  }, [_vm._v("Buyer")])], 1)]) : _vm._e()])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Buyer")])], 1)]) : _vm._e()])])])]) : _vm._e(), _vm._v(" "), _vm.prodTypeSection ? _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-sm-3"
+  }, [_c("button", {
+    staticClass: "btn btn-sm w-100p",
+    "class": _vm.fields.prod_type.length > 0 ? "btn-outline-success" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.openNav("prod_type", "click");
+      },
+      mouseover: function mouseover($event) {
+        return _vm.openNav("prod_type", "mouseover");
+      },
+      mouseleave: function mouseleave($event) {
+        return _vm.openNav("prod_type", "mouseleave");
+      }
+    }
+  }, [_vm._v("Prod Type")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-9"
+  }, [_c("div", {
+    staticClass: "row w-100"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_vm.showAttributes.prod_type.show ? _c("div", {
+    staticClass: "sidepanel z-index-2 w-100",
+    attrs: {
+      id: "prodTypeShow"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.product_types,
+      label: "prd_type_name",
+      reduce: function reduce(prd_type_name) {
+        return prd_type_name.prd_type_id;
+      },
+      placeholder: "Choose section..."
+    },
+    scopedSlots: _vm._u([{
+      key: "option.prd_type_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.prd_type_name))])])];
+      }
+    }], null, false, 2706531355),
+    model: {
+      value: _vm.fields.prod_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "prod_type", $$v);
+      },
+      expression: "fields.prod_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "section"
+    }
+  }, [_vm._v(" Prod Type ")])], 1)]) : _vm._e()])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_vm.attributes.lastSegment === "builder" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group capitalize"
@@ -284759,11 +284827,9 @@ var render = function render() {
       return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.total_qty))]), _vm._v(" "), _vm._l(d.weeks, function (w_qty) {
         return [_c("td", [_vm._v(_vm._s(w_qty))])];
       })], 2);
-    }), _vm._v(" "), _c("tr", [_vm._m(21, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _c("td", {
-      attrs: {
-        colspan: _vm.resultData.weeks.length
-      }
-    })])];
+    }), _vm._v(" "), _c("tr", [_vm._m(21, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _vm._l(_vm.resultData.weeks, function (w_sum, wk) {
+      return [_c("td", [_c("b", [_vm._v(_vm._s(b_data.weeks[wk]))])])];
+    })], 2)];
   }), _vm._v(" "), _vm.resultData.values.length === 0 ? _c("tr", [_vm._m(22)]) : _vm._e()], 2)])])])])])]) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(23)]) : _c("div", {

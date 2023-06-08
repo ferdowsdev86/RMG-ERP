@@ -2971,7 +2971,9 @@
                                         <tr>
                                             <td colspan="2"><b>Total</b></td>
                                             <td><b>{{ b_data.b_qty }}</b></td>
-                                            <td :colspan="resultData.weeks.length"></td>
+                                            <template v-for="(w_sum,wk) in resultData.weeks">
+                                                <td><b>{{ b_data.weeks[wk] }}</b></td>
+                                            </template>
                                         </tr>
                                     </template>
                                     

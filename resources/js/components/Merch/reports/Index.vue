@@ -138,10 +138,35 @@
                             </div>
                         </div>
                         <!-- End :: Buyer Select Box -->
-                        
+                        <!-- start :: product type Select Box -->
+                        <div class="row pt-3" v-if="prodTypeSection">
+                            <div class="col-sm-3">
+                                <button class="btn btn-sm w-100p" :class="fields.prod_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('prod_type', 'click')" @mouseover="openNav('prod_type', 'mouseover')" @mouseleave="openNav('prod_type', 'mouseleave')">Prod Type</button> 
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="row w-100">
+                                    <div class="col-sm-12">
+                                        <div id="prodTypeShow" class="sidepanel z-index-2 w-100"  v-if="showAttributes.prod_type.show">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <v-select multiple v-model="fields.prod_type" :options="attributes.product_types" label="prd_type_name" :reduce="prd_type_name=>prd_type_name.prd_type_id" placeholder="Choose section...">
+                                                    <template slot="option.prd_type_id" slot-scope="option">
+                                                      <div style="display: flex; align-items: baseline">
+                                                        <p>{{ option.prd_type_name }}</p>
+                                                      </div>
+                                                    </template>
+                                                  </v-select>
+                                                <label for="section"> Prod Type </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                                 
+                        </div>
+                        <!-- end :: product type Select Box -->
                     </div>
 
-                    <!-- Left Side End:: Search Input Fileds -->
+                    <!-- Left Side End:: Search Input Fields -->
 
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
@@ -842,6 +867,7 @@ export default {
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
+                prod_type: { show: false },
             },
             brands: [],
             product_types: [],
@@ -854,6 +880,7 @@ export default {
             fields: {
                 report_type: "style_details",
                 unit: [],
+                prod_type: [],
                 buyer: [],
                 brand: [],
                 style: [],
@@ -968,7 +995,7 @@ export default {
                 }
             }
         },
-        //Available Columns Name Replace Specila Characters with Space
+        //Available Columns Name Replace Special Characters with Space
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
@@ -1242,6 +1269,7 @@ export default {
             this.styleSection = false;
             this.orderSection = false;
             this.brandSection = false;
+            this.prodTypeSection = false;
             this.productTypeSection = false;
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;

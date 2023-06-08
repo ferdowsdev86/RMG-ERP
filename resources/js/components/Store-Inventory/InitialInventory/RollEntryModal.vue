@@ -67,6 +67,10 @@
                                                                     <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                     Actual Length
                                                                 </th> -->
+                                                                    <th scope="col" class="text-center bg-primary"
+                                                                        style="width: 110px;">
+                                                                        LOT NO
+                                                                    </th>
 
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
@@ -140,6 +144,18 @@
                                                                             @keydown.right="focusRight($event, roll, 4)"
                                                                             @keydown.left="focusLeft($event, roll, 4)">
                                                                     </td>
+                                                                    <td
+                                                                        :class="roll.lot_no ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" :id="`lot-no_${i}`"
+                                                                            :name="`lotNo${item.ref_code}_${i}`"
+                                                                            class="form-control text-center bg-white"
+                                                                            v-model="roll.lot_no"
+                                                                            @keydown.enter="focusNext($event, roll, '5')"
+                                                                            @keydown.down="focusNext($event, roll, '5')"
+                                                                            @keydown.up="focusPrevious($event, roll, '5')"
+                                                                            @keydown.right="focusRight($event, roll, 5)"
+                                                                            @keydown.left="focusLeft($event, roll, 5)">
+                                                                    </td>
                                                                     <td v-if="roll.roll_no"
                                                                         @click="printSlip(roll.roll_no, roll);"
                                                                         class="text-center">
@@ -209,6 +225,10 @@
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
                                                                         <input v-model="filter_supplier_length[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_length" class="form-control" autocomplete="off" placeholder="Supplier Length (Yds./Mtr.)" :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
+                                                                    </th>
+                                                                    <th scope="col" class="text-center bg-primary"
+                                                                        style="width: 110px;">
+                                                                        LOT NO
                                                                     </th>
                                                                     <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                     Actual Length
@@ -285,6 +305,18 @@
                                                                             @keydown.up="focusPrevious($event, roll, '4')"
                                                                             @keydown.right="focusRight($event, roll, 4)"
                                                                             @keydown.left="focusLeft($event, roll, 4)">
+                                                                    </td>
+                                                                    <td
+                                                                        :class="roll.lot_no ? 'table-warning' : 'table-danger'">
+                                                                        <input type="text" :id="`lot-no_${i}`"
+                                                                            :name="`lotNo${item.color.clr_name}_${i}`"
+                                                                            class="form-control text-center bg-white"
+                                                                            v-model="roll.lot_no"
+                                                                            @keydown.enter="focusNext($event, roll, '5')"
+                                                                            @keydown.down="focusNext($event, roll, '5')"
+                                                                            @keydown.up="focusPrevious($event, roll, '5')"
+                                                                            @keydown.right="focusRight($event, roll, 5)"
+                                                                            @keydown.left="focusLeft($event, roll, 5)">
                                                                     </td>
                                                                     <!-- <td :class="roll.act_yds ? 'table-warning' : 'table-danger'">
                                                                     <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
@@ -396,6 +428,10 @@ export default {
                     column: 4,
                     input_id_prefix: 'inv-yds',
                 },
+                {
+                    column: 5,
+                    input_id_prefix: 'lot-no',
+                },
             ],
             filter_supplier_roll_no: [],
             filter_supplier_length: [],
@@ -493,11 +529,11 @@ export default {
         focusNext(event, roll, column) {
             const inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
             const index = inputs.indexOf(event.target);
-            if (column == '4') {
-                if (roll.roll_no && this.wantAllPrint === false) {
-                    this.printSlip(roll.roll_no, roll);
-                }
-            }
+            // if (column == '4') {
+            //     if (roll.roll_no && this.wantAllPrint === false) {
+            //         this.printSlip(roll.roll_no, roll);
+            //     }
+            // }
 
             /*if (index < inputs.length) {
                 if (column == '3') {

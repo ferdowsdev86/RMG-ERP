@@ -81861,6 +81861,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "TransferShipmentSchedule",
   data: function data() {
     return {
+      common_carton_qty: null,
+      common_carton_size: null,
       loader: false,
       isCheckAll: false,
       dialogConfirm: false,
@@ -81971,8 +81973,20 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    checkAll: function checkAll() {
+    change_carton_qty: function change_carton_qty() {
       var _this2 = this;
+      this.tableData.forEach(function (val) {
+        val.carton_qty = _this2.common_carton_qty;
+      });
+    },
+    change_carton_size: function change_carton_size() {
+      var _this3 = this;
+      this.tableData.forEach(function (val) {
+        val.carton_size = _this3.common_carton_size;
+      });
+    },
+    checkAll: function checkAll() {
+      var _this4 = this;
       this.isCheckAll = !this.isCheckAll;
       this.po_id = [];
       this.total_qty = 0;
@@ -81980,8 +81994,8 @@ __webpack_require__.r(__webpack_exports__);
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
           if (item.request_status === '0' || item.sent_commercial === '2') {
-            _this2.po_id.push(item.po_id);
-            _this2.total_qty += parseInt(item.po_qty);
+            _this4.po_id.push(item.po_id);
+            _this4.total_qty += parseInt(item.po_qty);
             item.checked = "1";
           }
         });
@@ -81993,7 +82007,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     updateCheckall: function updateCheckall() {
-      var _this3 = this;
+      var _this5 = this;
       this.total_qty = 0;
       if (this.po_id.length === this.tableDataList.length) {
         this.isCheckAll = true;
@@ -82002,9 +82016,9 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (this.po_id.length > 0) {
         Object.values(this.tableDataList).forEach(function (item) {
-          if (_this3.po_id.includes(item.po_id)) {
+          if (_this5.po_id.includes(item.po_id)) {
             item.checked = "1";
-            _this3.total_qty += parseInt(item.po_qty);
+            _this5.total_qty += parseInt(item.po_qty);
           } else {
             item.checked = "0";
           }
@@ -82058,7 +82072,7 @@ __webpack_require__.r(__webpack_exports__);
       $("#requestModal").modal('show');
     },
     filter: function filter() {
-      var _this4 = this;
+      var _this6 = this;
       var flag = false;
       var query = $.param(this.search_params);
       if (this.search_params.buyer.length > 0) {
@@ -82085,9 +82099,9 @@ __webpack_require__.r(__webpack_exports__);
         this.isCheckAll = false;
         axios.post('/merch/transfer-shipment-schedule/report-data', this.search_params).then(function (response) {
           if (response.data.type === 'success') {
-            _this4.tableData = response.data.value;
-            _this4.loader = false;
-            _this4.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this4.search_params.report_type;
+            _this6.tableData = response.data.value;
+            _this6.loader = false;
+            _this6.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this6.search_params.report_type;
             setTimeout(function () {
               $('html, body').animate({
                 scrollTop: $("#shipmentSchedule").offset().top
@@ -82098,22 +82112,22 @@ __webpack_require__.r(__webpack_exports__);
           }
         })["catch"](function (error) {
           console.log(error);
-          _this4.errors = true;
+          _this6.errors = true;
         });
       }
     },
     buyerFilter: function buyerFilter() {
-      var _this5 = this;
+      var _this7 = this;
       axios.post("/merch/transfer-shipment-schedule/buyer-fliter", this.search_params).then(function (response) {
-        _this5.brandsList = response.data.brands;
-        _this5.stylesList = response.data.styles;
-        _this5.ordersList = response.data.orders;
-        _this5.poList = response.data.po_list;
-        _this5.createdList = response.data.created_list;
+        _this7.brandsList = response.data.brands;
+        _this7.stylesList = response.data.styles;
+        _this7.ordersList = response.data.orders;
+        _this7.poList = response.data.po_list;
+        _this7.createdList = response.data.created_list;
       });
     },
     sendToCommercial: function sendToCommercial() {
-      var _this6 = this;
+      var _this8 = this;
       var flag = 0;
       if (this.search_params.report_type === 1 && this.search_params.reason === null) {
         flag = 1;
@@ -82126,11 +82140,11 @@ __webpack_require__.r(__webpack_exports__);
         }).then(function (response) {
           // console.log(response.data)
           if (response.data.status === true) {
-            _this6.tableData = [];
-            _this6.po_id = [];
-            _this6.dialogConfirm = false;
-            _this6.isCheckAll = false;
-            _this6.search_params = {
+            _this8.tableData = [];
+            _this8.po_id = [];
+            _this8.dialogConfirm = false;
+            _this8.isCheckAll = false;
+            _this8.search_params = {
               unit: [],
               buyer: [],
               brand: [],
@@ -82139,18 +82153,18 @@ __webpack_require__.r(__webpack_exports__);
               po_no: [],
               created_id: []
             };
-            _this6.searchOrder = "", _this6.searchStyle = "", _this6.searchBrand = "", _this6.searchPO = "", _this6.searchSalesContract = "";
+            _this8.searchOrder = "", _this8.searchStyle = "", _this8.searchBrand = "", _this8.searchPO = "", _this8.searchSalesContract = "";
             $(".close").click();
             location.reload();
           } else {
-            _this6.errors = response.data.errors;
-            console.log(_this6.errors);
-            _this6.dialogConfirm = false;
+            _this8.errors = response.data.errors;
+            console.log(_this8.errors);
+            _this8.dialogConfirm = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         })["catch"](function (error) {
           console.log(error);
-          _this6.errors = true;
+          _this8.errors = true;
         });
       }
     }
@@ -89414,6 +89428,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }, {
         column: 4,
         input_id_prefix: 'inv-yds'
+      }, {
+        column: 5,
+        input_id_prefix: 'lot-no'
       }],
       filter_supplier_roll_no: [],
       filter_supplier_length: [],
@@ -89500,11 +89517,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     focusNext: function focusNext(event, roll, column) {
       var inputs = Array.from(event.target.form.querySelectorAll('input[type="text"]'));
       var index = inputs.indexOf(event.target);
-      if (column == '4') {
-        if (roll.roll_no && this.wantAllPrint === false) {
-          this.printSlip(roll.roll_no, roll);
-        }
-      }
+      // if (column == '4') {
+      //     if (roll.roll_no && this.wantAllPrint === false) {
+      //         this.printSlip(roll.roll_no, roll);
+      //     }
+      // }
 
       /*if (index < inputs.length) {
           if (column == '3') {
@@ -89515,8 +89532,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }*/
 
       if (index < inputs.length) {
-        if (column == '4') {
-          inputs[index + 4] ? inputs[index + 4].focus() : $.notify('No more roll are exist !', 'error');
+        if (column == '5') {
+          inputs[index + 5] ? inputs[index + 5].focus() : $.notify('No more roll are exist !', 'error');
         } else {
           var current_input = event.target.name;
           var current_input_prefix = current_input.split('_')[0];
@@ -306834,9 +306851,65 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Carton Size")]), _vm._v(" "), _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.common_carton_size,
+      expression: "common_carton_size"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      width: "100px"
+    },
+    attrs: {
+      type: "text",
+      name: "carton_size",
+      id: "carton_size",
+      autocomplete: "off",
+      placeholder: "Carton Size",
+      readonly: _vm.tableData.length == 0
+    },
+    domProps: {
+      value: _vm.common_carton_size
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.common_carton_size = $event.target.value;
+      }, _vm.change_carton_size]
+    }
+  })]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Per Carton Qty")]), _vm._v(" "), _c("th", {
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.common_carton_qty,
+      expression: "common_carton_qty"
+    }],
+    staticClass: "form-control",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      type: "text",
+      name: "carton_qty",
+      id: "carton_qty",
+      autocomplete: "off",
+      placeholder: "Per Carton Qty",
+      readonly: _vm.tableData.length == 0
+    },
+    domProps: {
+      value: _vm.common_carton_qty
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+        _vm.common_carton_qty = $event.target.value;
+      }, _vm.change_carton_qty]
+    }
+  })]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Month")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
@@ -334573,6 +334646,14 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
+    }, [_vm._v("\n                                                                    LOT NO\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.get_roll_item, function (roll, i) {
       var _roll$roll_no;
       return _c("tr", {
@@ -334753,6 +334834,48 @@ var render = function render() {
             if ("button" in $event && $event.button !== 0) return null;
             return _vm.focusLeft($event, roll, 4);
           }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.lot_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.lot_no,
+          expression: "roll.lot_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "lot-no_".concat(i),
+          name: "lotNo".concat(item.ref_code, "_").concat(i)
+        },
+        domProps: {
+          value: roll.lot_no
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(roll, "lot_no", $event.target.value);
+          }
         }
       })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",
@@ -334942,6 +335065,14 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
+    }, [_vm._v("\n                                                                    LOT NO\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center bg-primary",
+      staticStyle: {
+        width: "110px"
+      },
+      attrs: {
+        scope: "col"
+      }
     }, [_vm._v("\n                                                                    Barcode\n                                                                ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.get_roll_item, function (roll, i) {
       var _roll$roll_no2;
       return _c("tr", {
@@ -335122,6 +335253,48 @@ var render = function render() {
             if ("button" in $event && $event.button !== 0) return null;
             return _vm.focusLeft($event, roll, 4);
           }]
+        }
+      })]), _vm._v(" "), _c("td", {
+        "class": roll.lot_no ? "table-warning" : "table-danger"
+      }, [_c("input", {
+        directives: [{
+          name: "model",
+          rawName: "v-model",
+          value: roll.lot_no,
+          expression: "roll.lot_no"
+        }],
+        staticClass: "form-control text-center bg-white",
+        attrs: {
+          type: "text",
+          id: "lot-no_".concat(i),
+          name: "lotNo".concat(item.color.clr_name, "_").concat(i)
+        },
+        domProps: {
+          value: roll.lot_no
+        },
+        on: {
+          keydown: [function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "enter", 13, $event.key, "Enter")) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "down", 40, $event.key, ["Down", "ArrowDown"])) return null;
+            return _vm.focusNext($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "up", 38, $event.key, ["Up", "ArrowUp"])) return null;
+            return _vm.focusPrevious($event, roll, "5");
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "right", 39, $event.key, ["Right", "ArrowRight"])) return null;
+            if ("button" in $event && $event.button !== 2) return null;
+            return _vm.focusRight($event, roll, 5);
+          }, function ($event) {
+            if (!$event.type.indexOf("key") && _vm._k($event.keyCode, "left", 37, $event.key, ["Left", "ArrowLeft"])) return null;
+            if ("button" in $event && $event.button !== 0) return null;
+            return _vm.focusLeft($event, roll, 5);
+          }],
+          input: function input($event) {
+            if ($event.target.composing) return;
+            _vm.$set(roll, "lot_no", $event.target.value);
+          }
         }
       })]), _vm._v(" "), roll.roll_no ? _c("td", {
         staticClass: "text-center",
@@ -383000,7 +383173,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
 
 // exports
 
@@ -385394,7 +385567,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
 
 // exports
 
@@ -385413,7 +385586,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
 
 // exports
 
@@ -588358,8 +588531,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -36,10 +36,11 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         {
             return view('commercial.export.export_data.kaporal-invoice-excel', compact('export'));
         }
-        // elseif ($export->mr_buyer_b_id == 68)
-        // {
-        //     return view('commercial.export.export_data.levis-invoice-excel', compact('export'));
-        // }
+        elseif ($export->mr_buyer_b_id == 68)
+        {
+    //   dd($export);
+            return view('commercial.export.export_data.levis-invoice-excel', compact('export'));
+        }
         else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
@@ -66,7 +67,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -103,8 +104,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                     $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight(40);
                     $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(65);
                 }
-
-                else{
+                elseif($export->mr_buyer_b_id == 68)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                } else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                     {
                         $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);

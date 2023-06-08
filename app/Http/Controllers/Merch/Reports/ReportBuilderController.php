@@ -50,7 +50,7 @@ class ReportBuilderController extends Controller
         })->values();
         $data['brands'] = Brand::select('br_id', 'br_name')->get();
         // dd( $data['brands'] );
-        $data['product_types'] = DB::table('mr_product_type')->select('prd_type_id', 'prd_type_name')->get();
+        $data['product_types'] = DB::table('mr_product_type')->select('prd_type_id', 'prd_type_name')->orderBy('status', 'desc')->get();
         $data['garment_types'] = DB::table('mr_garment_type')->select('gmt_id', 'gmt_name')->get();
         $data['styles'] = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
         $data['orders'] = DB::table('mr_order_entry')
@@ -1859,6 +1859,9 @@ class ReportBuilderController extends Controller
                 $to_date = date('Y-m-d', strtotime($input['to_date']));
             }
         }
+        if($from_date == '' && $to_date == ''){
+            return ['values'=>[], 'weeks'=>[]];
+        }
         $oracleOrderList = collect([]);
         $getData = DB::table('mr_order_entry as o')
             ->select('s.stl_no', 's.stl_id', 's.prd_type_id', 'o.mr_buyer_b_id','o.order_qty', 'o.order_delivery_date', 'o.unit_id')
@@ -1866,10 +1869,15 @@ class ReportBuilderController extends Controller
             ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                 $q->whereIn('o.mr_buyer_b_id', $input['buyer']);
             })
+            ->when(isset($input['prod_type']) && count($input['prod_type']) > 0, function ($q) use ($input) {
+                $q->whereIn('s.prd_type_id', $input['prod_type']);
+            })
             ->when($from_date && $to_date, function ($q) use ($from_date, $to_date, $input) {
                 $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
             })
             ->where('o.order_qty', '>', 0)
+            ->orderBy('o.mr_buyer_b_id', 'asc')
+            ->orderBy('s.prd_type_id', 'asc')
             ->get();
         $getData = collect($getData)->map(function($q)use($unit, $prodType, $buyer){
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'];
@@ -1927,6 +1935,11 @@ class ReportBuilderController extends Controller
                 $totalCount = collect($groupWise->items)->count()??1;
                 $groupWise->count = $totalCount + 2;
                 $groupWise->b_name = $buyer[$bk]->b_shortname;
+                $weekColumn = array_column($groupWise->items->toArray(), 'weeks');
+                $groupWise->weeks = collect($weeks)->map(function($ws, $wk)use($weekColumn){
+                    return collect($weekColumn)->sum($wk);
+                });
+                // dd($groupWise);
                 return $groupWise;
             });
         // dd($getOrder);

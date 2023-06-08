@@ -38,6 +38,12 @@ table.table-head th{
 .notifyjs-wrapper {
     z-index: 10000!important;
 }
+.custom-font-table thead tr th {
+    position: sticky; /* make the table heads sticky */
+    top: 0px; /* table head will be placed from the top of the table and sticks to it */
+    background: #fff;
+    border-bottom: 1px solid #ccc;
+  }
 </style>
 @endpush
 @section('main-content')

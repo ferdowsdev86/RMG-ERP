@@ -5,8 +5,8 @@
         <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
             <div class="row w-100" style="">
                 <!-- ### -->
-                <div class="col-md-12 text-center mb-5">
-                    <h3 style="font-weight: bold;">MBM Group</h3>
+                <div class="col-md-12 text-center">
+                    <h3 style="font-weight: bold;">Order Costing List</h3>
                 </div>
             </div>
             <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
@@ -56,14 +56,14 @@
                             <td class="text-center">{{ $order->order_delivery_date }}</td>
                             <td class="text-center">{{ $order->fob }}</td>
                             <td class="text-center">{{ $order->label_name }}</td>
-                            <td class="text-center">
+                            <td class="text-center p-1">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$order->mca_id}}" value="{{ $order->process_id }}">
                                     <input type="hidden" id="approval_id_{{$order->mca_id}}" value="{{ $order->approval_id }}">
                                     <input type="hidden" id="process_name_{{$order->mca_id}}" value="{{ $order->process_name }}">
-                                    <button type="button" class="btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$order->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
-                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$order->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
-                                    <button type="button" class="btn btn-primary btn-xs costing_card"  data-id="{{ $order->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm audit-pass mr-1" onClick="changeApproveStatus(1,'{{$order->mca_id}}',1)" data-status="1" data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
+                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-1" onClick="changeApproveStatus(2,'{{$order->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
+                                    <button type="button" class="btn btn-primary btn-xs costing_card" data-id="{{ $order->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
                                     <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$order->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
                                         
                                         <div class="arrow" style="top: 37px;"></div>

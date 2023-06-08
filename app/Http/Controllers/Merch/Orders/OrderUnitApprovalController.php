@@ -384,11 +384,6 @@ class OrderUnitApprovalController extends Controller
                     $q['clr_name'] = $materialColor[$q['clr_id']]->clr_name ?? '';
                     $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
                     $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
-
-
-
-
-
                     return $q;
                 });
             }
@@ -411,7 +406,6 @@ class OrderUnitApprovalController extends Controller
             return view('merch.order.show', compact(
                 'order',
                 'pagesize',
-
                 'poCatMcatFabs',
                 'poCatMcatSwings',
                 'poCatMcatFinishing',

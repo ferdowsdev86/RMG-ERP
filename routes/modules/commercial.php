@@ -41,7 +41,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('lc_list', 'BTBController@lc_list');
         Route::get('file_list/{search_text}', 'BTBController@file_list');
-        Route::get('file_information/{file_id}', 'BTBController@file_information');
+        Route::get('file_information/{file_id}/{lc_type}', 'BTBController@file_information');
         Route::post('store', 'BTBController@store');
         Route::post('update', 'BTBController@update');
         Route::get('show/{id}', 'BTBController@show');

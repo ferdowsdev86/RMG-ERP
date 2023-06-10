@@ -506,6 +506,14 @@ export default {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
+            if (!this.pidata.tt_foc_type) {
+                $.notify("The TT Type is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.pidata.tt_payment_type) {
+                $.notify("The TT Payment Type is Required!", 'error');
+                flag = 1;
+            }
             // if (this.qtyFlag || (parseInt(Math.round(this.totalPiQty)) > parseInt(this.totalBookingQty))) {
             //     $.notify("The pi qty can't exceed the booking qty!", 'error');
             //     flag = 1;

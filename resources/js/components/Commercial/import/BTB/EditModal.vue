@@ -20,25 +20,34 @@
                                   <div class="col-md-12">
                                       <div class="card" style="z-index: 9 !important;">
                                           <div class="card-body bordered">
-                                              <h5 class="floating-title">L/C Information</h5>
+                                              <h5 class="floating-title">{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Information</h5>
                                               <div class="row py-3">
-                                                  <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                      <div class="form-group has-required has-float-label">
-                                                          <input type="hidden" id="file_id" class="form-control" v-model="fields.file_id" autocomplete="off" readonly />
-                                                          <input type="text" id="file_no" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
-                                                          <label for="file_no" >File No.</label>
-                                                          <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
-                                                      </div>
-                                                  </div>
-                                                  <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                      <div class="form-group has-required has-float-label">
-                                                          <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <v-select :disabled="parseInt(fields.lc_type_id) === 4 ? true : false" v-model="fields.lc_type_id" :options="lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
-                                                          </v-select>
-                                                          <label for="file_no" >L/C Status</label>
-                                                          <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
-                                                      </div>
-                                                  </div>
+                                                            </v-select>
+                                                            <label for="lc_type_id" >{{ parseInt(fields.lc_type_id) === 4 ? '' : 'L/C' }} Type</label>
+                                                            <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input type="hidden" id="file_id" class="form-control" v-model="fields.file_id" autocomplete="off" readonly />
+                                                            <input type="text" id="file_no" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
+                                                            <label for="file_no" >File No.</label>
+                                                            <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <v-select v-model="fields.lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
+
+                                                            </v-select>
+                                                            <label for="file_no" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Status</label>
+                                                            <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
+                                                        </div>
+                                                    </div>
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <input type="text" id="bank" class="form-control" v-model="fields.bank" autocomplete="off" readonly />
@@ -73,14 +82,14 @@
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
-                                                          <label for="lc_number" >L/C number</label>
+                                                          <label for="lc_number" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} number</label>
                                                           <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                       </div>
                                                   </div>
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
-                                                          <label for="lc_date" >L/C Date</label>
+                                                          <label for="lc_date" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Date</label>
                                                           <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                       </div>
                                                   </div>
@@ -110,20 +119,6 @@
                                                           <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                       </div>
                                                   </div>
-                                                  <!-- <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                      <div class="form-group has-float-label">
-                                                          <input type="date" id="bl_date" class="form-control" v-model="fields.bl_date" autocomplete="off" />
-                                                          <label for="bl_date" >B/L Date</label>
-                                                          <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0] }}</small>
-                                                      </div>
-                                                  </div>
-                                                      <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                      <div class="form-group has-float-label">
-                                                          <input type="date" id="airway_bl_date" class="form-control" v-model="fields.airway_bl_date" autocomplete="off" />
-                                                          <label for="airway_bl_date" >Airway B/L Date</label>
-                                                          <small v-if="errors.airway_bl_date" class="text-danger">{{ errors.airway_bl_date[0] }}</small>
-                                                      </div>
-                                                  </div> -->
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
@@ -132,15 +127,7 @@
                                                           <small v-if="errors.interest_type" class="text-danger">{{ errors.interest_type[0] }}</small>
                                                       </div>
                                                   </div>
-                                                  <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                      <div class="form-group has-required has-float-label">
-                                                          <v-select v-model="fields.lc_type_id" :options="lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
-                                                          </v-select>
-                                                          <label for="lc_type_id" >L/C Type</label>
-                                                          <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
-                                                      </div>
-                                                  </div>
                                                   <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                       <div class="form-group has-required has-float-label">
                                                           <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
@@ -939,7 +926,7 @@
                 const params = {
                     file_id:this.fields.file_id,
                     mr_supplier_id:this.fields.mr_supplier_id,
-                    item_id:this.fields.item_id,
+                    lc_type_id:this.fields.lc_type_id,
                 }
                 axios.post('btb/file-and-supplier-wise-pi-data',params)
                 .then(res => {

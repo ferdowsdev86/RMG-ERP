@@ -61415,9 +61415,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var item = items[key];
       item.pi_value = parseFloat(item.pi_price * item.pi_qty).toFixed(2);
       var piQty = 0;
+      var piValue = 0;
       $.each(items, function (index, val) {
         if (val.pi_qty !== '') {
           piQty += parseFloat(val.pi_qty);
+          piValue += parseFloat(val.pi_value);
         }
       });
       if (itemSum.uom_name === 'gross') {
@@ -61425,7 +61427,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } else {
         itemSum.pi_qty = Math.round(piQty);
       }
-      itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+      // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+      itemSum.pi_value = parseFloat(piValue).toFixed(2);
       this.summaryCalChange();
     },
     changeMultiConsumption: function changeMultiConsumption(key, items, details) {
@@ -61524,10 +61527,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       // }
       item.pi_value = parseFloat(item.pi_price * item.pi_qty).toFixed(2);
       var piQty = 0;
+      var piValue = 0;
       $.each(multiItems, function (index, sitem) {
         $.each(sitem, function (index, val) {
           if (val.pi_qty !== '') {
             piQty += parseFloat(val.pi_qty);
+            piValue += parseFloat(val.pi_value);
           }
         });
       });
@@ -61536,7 +61541,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } else {
         itemSum.pi_qty = Math.round(piQty);
       }
-      itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+
+      // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+      itemSum.pi_value = parseFloat(piValue).toFixed(2);
       this.summaryCalChange();
     },
     changeSummary: function changeSummary(item) {
@@ -61858,9 +61865,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       // }
       item.pi_value = parseFloat(item.pi_price * item.pi_qty).toFixed(2);
       var piQty = 0;
+      var piValue = 0;
       $.each(items, function (index, val) {
         if (val.pi_qty !== '') {
           piQty += parseFloat(val.pi_qty);
+          piValue += parseFloat(val.pi_value);
         }
       });
       if (itemSum.uom_name === 'gross') {
@@ -61868,7 +61877,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } else {
         itemSum.pi_qty = Math.round(piQty);
       }
-      itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+
+      // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+      itemSum.pi_value = parseFloat(piValue).toFixed(2);
       this.summaryCalChange();
     },
     changeMultiConsumption: function changeMultiConsumption(key, items, details) {
@@ -61967,10 +61978,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       // }
       item.pi_value = parseFloat(item.pi_price * item.pi_qty).toFixed(2);
       var piQty = 0;
+      var piValue = 0;
       $.each(multiItems, function (index, sitem) {
         $.each(sitem, function (index, val) {
           if (val.pi_qty !== '') {
             piQty += parseFloat(val.pi_qty);
+            piValue += parseFloat(val.pi_value);
           }
         });
       });
@@ -61979,7 +61992,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       } else {
         itemSum.pi_qty = Math.round(piQty);
       }
-      itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+
+      // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+      itemSum.pi_value = parseFloat(piValue).toFixed(2);
       this.summaryCalChange();
     },
     changeSummary: function changeSummary(item) {
@@ -307229,7 +307244,7 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("color qty")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("final inspection date")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("inspection date")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("po ex fty")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"

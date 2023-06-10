@@ -229,7 +229,7 @@ class OrderPoBookingController extends Controller
                     </a>
                 <div class=\"dropdown-menu \">";
 
-                if ($edit_booking) {
+                /*if ($edit_booking) {
                     $action_buttons .=
                         "<a href=" .
                         url(
@@ -240,7 +240,7 @@ class OrderPoBookingController extends Controller
                         " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                     <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
                     </a>";
-                }
+                }*/
 
                 if ($data->category == "Greige" &&
                     $data->booking_ref_id == null &&
@@ -1229,8 +1229,7 @@ class OrderPoBookingController extends Controller
                     "a.mr_order_bom_costing_booking_id",
                     "h.id"
                 )
-                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id")
-                ->leftJoin("mr_construction as mrc", "i.id", "mrc.mr_article_id");
+                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id");
         }
 
         if ($booking_type == "po_costing") {
@@ -1240,8 +1239,7 @@ class OrderPoBookingController extends Controller
                     "a.mr_order_bom_costing_booking_id",
                     "h.id"
                 )
-                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id")
-                ->leftJoin("mr_construction as mrc", "i.id", "mrc.mr_article_id");
+                ->leftJoin("mr_article as i", "h.mr_article_id", "i.id");
         }
 
         $query->select([
@@ -1278,7 +1276,7 @@ class OrderPoBookingController extends Controller
             "h.bom_term",
             "h.depends_on",
             "i.id as art_id",
-            "mrc.construction_name as construction",
+            "i.construction",
         ]);
 
         if ($reportType == "Others" || $reportType == "Fabric") {

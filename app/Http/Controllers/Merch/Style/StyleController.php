@@ -1181,13 +1181,11 @@ class StyleController extends Controller
                         " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if (isset($styleOrder[$data->stl_id]) && $style_copy) {
-                    // if (isset($styleOrder[$data->stl_id])) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
 
                 // process to order
                 if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
-                    // if (($data->bom_status == 1) && ($data->costing_status == 1)) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=" . $data->stl_id) .
@@ -1407,7 +1405,6 @@ class StyleController extends Controller
 
             return $q;
         });
-
         return view(
             "merch/style/style_costing_approval_history",
             $data

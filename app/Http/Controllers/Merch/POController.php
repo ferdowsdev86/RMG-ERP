@@ -64,7 +64,8 @@ class POController extends Controller
         $po_costing = auth()->user()->can("PO Costing");
         $po_details_costing = auth()->user()->can("PO Details Costing");
         $po_syn = auth()->user()->can("PO Data Syn");
-        $queryStyle = DB::table("mr_style");
+        $queryStyle = DB::table("mr_style")
+            ->select('stl_id', 'stl_no', 'mr_season_se_id', 'stl_year');
         // if (
         //     !$buyer_team->isEmpty() &&
         //     !auth()
@@ -73,7 +74,7 @@ class POController extends Controller
         // ) {
         //     $queryStyle->whereIn("mr_team_id", $buyer_team);
         // }
-        $getStyle = $queryStyle->pluck("stl_no", "stl_id");
+        $getStyle = $queryStyle->get()->keyBy('stl_id');
 
         $queryOrder = DB::table("mr_order_entry")->select(
             "order_id",
@@ -106,14 +107,16 @@ class POController extends Controller
             ->select( "mr_order_entry_order_id", "po_no", "po_qty", "remarks", "po_ex_fty", "po_delivery_country", "country_fob", "clr_id", "po_id", "sent_commercial", "po_status", "selling_fob")
             ->get();
         $getPurchase = collect($purchaseOrder)
-            ->map(function ($q) use ($getOrder, $getStyle, $getPoOtherCosting) {
+            ->map(function ($q) use ($getOrder, $getStyle, $getPoOtherCosting, $getSeason) {
                 $order = $getOrder[$q->mr_order_entry_order_id] ?? "";
                 if ($order != "") {
-                    $styleNo = $getStyle[$order->mr_style_stl_id] ?? "";
-                    if ($styleNo != "") {
+                    $style = $getStyle[$order->mr_style_stl_id]??"";
+                    if ($style != "") {
+                        $seasonName = $getSeason[$style->mr_season_se_id]->se_name??'';
+                        $styleNo = $getStyle[$order->mr_style_stl_id]->stl_no ?? "";
                         $p = (object) [];
                         $p = (object) array_merge((array) $q, (array) $order);
-                        $p->stl_no = $styleNo;
+                        $p->stl_no = $styleNo.'-'.$seasonName;
                         $p->agent_fob = $getPoOtherCosting[$q->po_id] ?? 0;
                         $p->order_sl = $p->order_id . $p->po_id;
                         return $p;

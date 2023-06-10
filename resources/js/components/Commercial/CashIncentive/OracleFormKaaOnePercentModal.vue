@@ -250,32 +250,38 @@
                                           <td style="text-align:right;border-left:0;border-right:">${{ parseFloat(invoice.net_fob_value).toFixed(2) }}</td>
                                           <td style="text-align:right;text-transform:uppercase;border-left:0;">{{ invoice.incentive_value }}</td>
                                       </tr>
-                                      <tr>
-                                          <td style="text-align:center;"><b>Total</b></td>
-                                          <td style="text-align:right;"><b>${{ item.total_rim_value }}</b></td>
-                                          <td style="text-align:right;"><b>${{ item.total_fread_value }}</b></td>
-                                          <td style="text-align:right;"><b>${{ item.total_insurance_value }}</b></td>
-                                          <td style="text-align:right;"><b>${{ item.total_net_fob_value }}</b></td>
-                                          <td style="text-align:right;"><b>${{ item.total_incentive_value }}</b></td>
+
+
+
+                                  </tbody>
+                                  <tfoot>
+
+                                        <tr>
+                                          <th style="text-align:center;"><b>Total</b></th>
+                                          <th style="text-align:right;"><b>${{ item.total_rim_value }}</b></th>
+                                          <th style="text-align:right;"><b>${{ item.total_fread_value }}</b></th>
+                                          <th style="text-align:right;"><b>${{ item.total_insurance_value }}</b></th>
+                                          <th style="text-align:right;"><b>${{ item.total_net_fob_value }}</b></th>
+                                          <th style="text-align:right;"><b>${{ item.total_incentive_value }}</b></th>
                                       </tr>
 
-                                      <tr><td colspan="6" style="border:0;">(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)</td></tr>
+                                  </tfoot>
+                               </table>
+                               <table class="table table-bordered custom-table" width="100%">
+                                    <tbody>
+                                        <tr><td style="border:0;width: 100%;" colspan="2">(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)</td></tr>
                                       <tr>
-                                          <td colspan="6" style="border:0;">
+                                          <td style="border:0;width: 100%;" colspan="2">
                                               এই মর্মে অঙ্গিকার করা যাইতেছে যে, আমাদেও নিজস্ব কারখানায় উৎপাদিত তৈরি পশাক/বস্ত্রজাত সামগ্রী রপ্তানির বিপরীতে বিশেষ নগদ সহায়তার জন্য আবেদন করা হলো।
-
-
-
-                                              পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই
-                                              আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে কোন ভুল/অসত্য তথ্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ্রহীত বিশেষ নগদ সহায়তার সমুদয় অর্থ বা এর
+                                              পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে কোন ভুল/অসত্য তথ্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ্রহীত বিশেষ নগদ সহায়তার সমুদয় অর্থ বা এর
                                               অংশবিশেষ আমার/আমাদের নিকট হতে এবং/অথবা আমার/ আমাদের ব্যাংক হিসাব থেকে আদায়/ফেরত নেয়া যাবে।
                                           </td>
                                       </tr>
                                        <tr>
                                           <td style="height: 150px;border:0;
                                               vertical-align: top;
-                                              padding-top: 100px;" colspan="3"> তারিখঃ</td>
-                                          <td style="text-align:right;vertical-align: top;border:0;height: 150px;padding-top: 100px;" colspan="3">
+                                              padding-top: 100px;width: 50%;"> তারিখঃ</td>
+                                          <td style="text-align:right;vertical-align: top;border:0;height: 150px;padding-top: 100px;width: 50%;">
                                               <div style="width: 270px;
                                                   text-align: center;
                                                   float: right;
@@ -284,7 +290,7 @@
                                               </div>
                                           </td>
                                       </tr>
-                                  </tbody>
+                                    </tbody>
                                </table>
                           </div>
 

@@ -1,0 +1,103 @@
+<form id="process-action" method="post">
+    @csrf
+
+    <div id="print-section">
+        <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
+            <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">
+                <thead>
+                    <tr>
+                        <th class="text-center">SL</th>
+                        <th class="text-center">PI No</th>
+                        <th class="text-center">Unit</th>
+                        <th class="text-center">Buyer</th>
+                        <th class="text-center">Supplier</th>
+                        <th class="text-center">PI Quantity</th>
+                        <th class="text-center">PI Value</th>
+                        <th class="text-center">PI Date</th>
+                        <th class="text-center">Payment Receivable</th>
+                        {{-- <th class="text-center">Approval Level</th> --}}
+                        <th>Action</th>
+                        <th class="text-center"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" /></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php $i = 0; $checkerConut = 0; @endphp
+                    @if(!empty($pi_list) && count($pi_list) > 0)
+                        @foreach($pi_list as $pi)
+                        <tr id="row-{{ $pi->id }}">
+                            <td class="text-center">{{ ++$i }}</td>
+                            <td class="associate-right text-center">
+
+                                <a class="costing_card" data-id="{{ $pi->id }}" data-toggle="tooltip" data-placement="top" title="" >{{ $pi->pi_no }}</a>
+
+                                <div class="context-menu" id="context-menu-file-{{$pi->id}}" style="display:none;position:absolute;z-index:5;">
+                                    <ul>
+                                        <li>
+                                            <a class="textblack costing_card" data-type="costingcard" data-id="{{ $pi->id }}"><i class="lar la-id-card"></i> Details</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                            <td class="text-center">{{ $pi->unit }}</td>
+                            <td class="text-center">{{ $pi->b_name }}</td>
+                            <td class="text-center">{{ $pi->supplier }}</td>
+                            <td class="text-center">{{ $pi->total_pi_qty }}</td>
+                            <td class="text-center">{{ $pi->total_pi_value }}</td>
+                            <td class="text-center">{{ $pi->pi_date }}</td>
+                            <td class="text-center">{!! $pi->tt_payment_type == 1 ? '<button type="button" class="btn btn-sm btn-success">Yes</button>' : '<button type="button" class="btn btn-sm btn-danger">No</button>' !!}</td>
+                            {{-- <td class="text-center">{{ $pi->label_name }}</td> --}}
+                            <td class="text-center">
+                                <div class="action-section" style="position: relative">
+                                    <input type="hidden" id="assess_process_id_{{$pi->mca_id}}" value="{{ $pi->process_id }}">
+                                    <input type="hidden" id="approval_id_{{$pi->mca_id}}" value="{{ $pi->approval_id }}">
+                                    <input type="hidden" id="process_name_{{$pi->mca_id}}" value="{{ $pi->process_name }}">
+                                    <button type="button" class="btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$pi->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
+                                    <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$pi->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
+                                    <button type="button" class="btn btn-primary btn-xs costing_card"  data-id="{{ $pi->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
+                                    <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$pi->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
+
+                                        <div class="arrow" style="top: 37px;"></div>
+                                        <h3 class="popover-header"></h3>
+                                        <div class="popover-body">
+                                            <textarea id="cancle_{{ $pi->mca_id }}" class="form-control cancle-textarea" placeholder="Write comment..."></textarea>
+                                        </div>
+                                        <div class="popover-footer text-right">
+                                            <button type="button" class="btn btn-danger btn-sm mr-2" style="margin-bottom: 4px; font-size: 12px;" onClick="$('.cancleAuditPopover').hide();">Close</button>
+                                            <button type="button" class="btn btn-success btn-sm audit-fail" data-type="reject" onClick="rejectStyleApprove(1,{{ $pi->mca_id }})" style="margin-right: 10px; margin-bottom: 4px; font-size: 12px;">Save</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <input type='checkbox' class="checkbox-inc style_chk" style="margin: 0 auto;" onclick="getSum()" value="{{ $pi->mca_id }}" id="check_{{$pi->mca_id}}" />
+                            </td>
+                        </tr>
+                        @endforeach
+                    @else
+                    <tr><td colspan="14" class="text-center">No Data found!</td></tr>
+                    @endif
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="10" style="text-align: center;position: sticky;background: #ececec;bottom: -1px; z-index: 4;"><b>Total Receivable Amount: <span id="total_pi_value">${{$total_pi_value}}</span></b></td>
+                        <td style="text-align: center;position: sticky;background: #ececec;bottom: -1px; z-index: 4;"><b>Total Selected PI <span id="total_style">0</span></b></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4"></td>
+                        <td colspan="6">
+                            <input type="text" id="comment" name="process_comment" class="form-control" placeholder="Enter comment...">
+
+                        </td>
+                        <td class="text-right" style="">
+                            @if($i > 0)
+                                <button type="button" class="btn btn-sm btn-danger reject-btn-process process-submit mr-3" disabled data-type="reject" onclick="bulkStatusChange(2)"><i class="fa fa-times-circle"></i> Reject</button>
+                                <button type="button" class="btn btn-sm btn-success approve-btn-process process-submit" disabled onclick="bulkStatusChange(1)" data-type="approval"><i class="fa fa-check-circle"></i> Approve</button>
+                            @endif
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</form>

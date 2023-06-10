@@ -38706,16 +38706,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: true,
           textAlign: 'right'
-        },
-        // {
-        //     title: "Last Shipment Date",
-        //     type: "text",
-        //     key: "last_shipment_date",
-        //     isVisible: true,
-        //     orderable: true,
-        // },
-
-        {
+        }, {
+          title: "TT Payment Status",
+          type: "text",
+          key: "tt_payment",
+          isVisible: true,
+          orderable: true
+        }, {
           title: "Action",
           type: "action",
           key: "actions",
@@ -53026,6 +53023,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         contract_source: null,
         courier_no: null,
         contract_id: null,
+        tt: null,
+        payment: null,
         style: [],
         items: []
       },
@@ -53045,6 +53044,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     this.onChangeSupplier();
     this.inputField.contract_id = this.data.cm_sales_contract_id;
     this.inputField.stl_no = this.data.stl_no;
+    this.inputField.tt = this.data.tt_type == '1' ? 'Yes' : 'No';
+    this.inputField.payment = this.data.tt_payment_type == '1' ? 'Yes' : 'No';
   },
   created: function created() {
     var _this = this;
@@ -53274,6 +53275,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           item_empty_found = true;
         }
       });
+      if (this.inputField.tt == 'No') {
+        this.inputField.payment = null;
+      }
       if (!this.inputField.buyer) {
         $.notify("Buyer is required!", "error");
       } else if (!this.inputField.supplier) {
@@ -53286,6 +53290,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Unit is required!", "error");
       } else if (!this.inputField.contract_id) {
         $.notify("Contract is required!", "error");
+      } else if (!this.inputField.tt) {
+        $.notify("TT is required!", "error");
+      } else if (this.inputField.tt == 'Yes' && !this.inputField.payment) {
+        $.notify("Payment is required!", "error");
       }
       // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
       //     $.notify("Contract No. is required!", "error");
@@ -53475,6 +53483,8 @@ __webpack_require__.r(__webpack_exports__);
     edit: function edit(item) {
       if (item.status) {
         $.notify("Already Foc Created on the commercial end!", "error");
+      } else if (item.tt_approval_status == '1') {
+        $.notify("Already Management Approved!", "error");
       } else {
         this.editModal = true;
         this.editData = item;
@@ -64292,7 +64302,21 @@ __webpack_require__.r(__webpack_exports__);
       oldTaxValue: {},
       block_pi: [],
       sales_contract: [],
-      contract_id: null
+      contract_id: null,
+      tt_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }],
+      tt_payment_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }]
     };
   },
   created: function created() {
@@ -64962,7 +64986,21 @@ __webpack_require__.r(__webpack_exports__);
       final_total_pi_value: null,
       oldTaxValue: {},
       block_pi: [],
-      sales_contract: []
+      sales_contract: [],
+      tt_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }],
+      tt_payment_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }]
     };
   },
   created: function created() {
@@ -65915,7 +65953,21 @@ __webpack_require__.r(__webpack_exports__);
       final_total_pi_value: null,
       block_pi: [],
       sales_contract: [],
-      contract_id: null
+      contract_id: null,
+      tt_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }],
+      tt_payment_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }]
     };
   },
   created: function created() {
@@ -65990,6 +66042,14 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (this.inputs.contract_id == null) {
         $.notify("The Sales Contract is Required!", 'error');
+        flag = 1;
+      }
+      if (!this.inputs.tt_type) {
+        $.notify("The TT Type is Required!", 'error');
+        flag = 1;
+      }
+      if (!this.inputs.tt_payment_type) {
+        $.notify("The TT Payment Type is Required!", 'error');
         flag = 1;
       }
       // if (this.priceFlag) {
@@ -66214,12 +66274,28 @@ __webpack_require__.r(__webpack_exports__);
       final_total_pi_value: null,
       totalPiQty: 0,
       block_pi: [],
-      sales_contract: []
+      sales_contract: [],
+      tt_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }],
+      tt_payment_types: [{
+        name: 'No',
+        value: 0
+      }, {
+        name: 'Yes',
+        value: 1
+      }]
     };
   },
   created: function created() {
     var _this = this;
     this.pidata.unit_id = parseInt(this.pidata.unit_id);
+    this.pidata.tt_foc_type = parseInt(this.pidata.tt_foc_type);
+    this.pidata.tt_payment_type = parseInt(this.pidata.tt_payment_type);
     setTimeout(function () {
       $('[data-toggle="tooltip"]').tooltip();
     }, 300);
@@ -69100,6 +69176,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         },
         buyer: {
           show: false
+        },
+        prod_type: {
+          show: false
         }
       },
       brands: [],
@@ -69113,6 +69192,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       fields: (_fields = {
         report_type: "style_details",
         unit: [],
+        prod_type: [],
         buyer: [],
         brand: [],
         style: [],
@@ -69275,7 +69355,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       }
     },
-    //Available Columns Name Replace Specila Characters with Space
+    //Available Columns Name Replace Special Characters with Space
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
@@ -69519,6 +69599,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.styleSection = false;
       this.orderSection = false;
       this.brandSection = false;
+      this.prodTypeSection = false;
       this.productTypeSection = false;
       this.garmentTypeSection = false;
       this.exFactoryDateSection = false;
@@ -241419,7 +241500,27 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "tt",
+      options: ["Yes", "No"],
+      placeholder: "Choose TT..."
+    },
+    model: {
+      value: _vm.inputField.tt,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "tt", $$v);
+      },
+      expression: "inputField.tt"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "tt"
+    }
+  }, [_vm._v("TT")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -241448,7 +241549,27 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "payment",
+      options: ["Yes", "No"],
+      placeholder: "Choose Payment..."
+    },
+    model: {
+      value: _vm.inputField.payment,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "payment", $$v);
+      },
+      expression: "inputField.payment"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payment"
+    }
+  }, [_vm._v("Payment")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -241485,6 +241606,9 @@ var render = function render() {
     staticClass: "submit-invoice invoice-save-btn pull-right"
   }, [_c("button", {
     staticClass: "btn btn-xs btn-outline-success",
+    attrs: {
+      disabled: ""
+    },
     on: {
       click: _vm.add_style_item
     }
@@ -241507,7 +241631,7 @@ var render = function render() {
         "input-props": {
           id: "autosuggest__input",
           "class": "form-control",
-          disabled: _vm.inputField.buyer == null ? true : false,
+          disabled: true,
           placeholder: "Choose Style..."
         }
       },
@@ -241550,6 +241674,9 @@ var render = function render() {
       staticClass: "p-2"
     }, [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
+      attrs: {
+        disabled: ""
+      },
       on: {
         click: function click($event) {
           return _vm.remove_style_item(style_index);
@@ -241573,6 +241700,9 @@ var render = function render() {
       }
     }, [_c("button", {
       staticClass: "btn btn-xs btn-outline-success",
+      attrs: {
+        disabled: ""
+      },
       on: {
         click: function click($event) {
           return _vm.addItemRow(style_item);
@@ -241617,6 +241747,9 @@ var render = function render() {
         key: index
       }, [_c("td", [_c("button", {
         staticClass: "btn btn-xs btn-outline-danger",
+        attrs: {
+          disabled: ""
+        },
         on: {
           click: function click($event) {
             return _vm.removeItemRow(style_item, index);
@@ -241634,6 +241767,7 @@ var render = function render() {
           "text-align": "center"
         },
         attrs: {
+          disabled: "",
           options: _vm.items,
           label: "item_name",
           reduce: function reduce(item) {
@@ -241671,6 +241805,7 @@ var render = function render() {
         },
         attrs: {
           id: "to_address",
+          readonly: "",
           placeholder: "Enter Description...",
           autocomplete: "off",
           rows: "1"
@@ -241694,6 +241829,7 @@ var render = function render() {
           "text-align": "center"
         },
         attrs: {
+          disabled: "",
           options: _vm.color,
           label: "clr_name",
           reduce: function reduce(color) {
@@ -241719,6 +241855,7 @@ var render = function render() {
           "text-align": "center"
         },
         attrs: {
+          disabled: "",
           options: _vm.article,
           label: "art_name",
           reduce: function reduce(art) {
@@ -241747,6 +241884,7 @@ var render = function render() {
         },
         attrs: {
           type: "number",
+          readonly: "",
           autocomplete: "off"
         },
         domProps: {
@@ -241773,6 +241911,7 @@ var render = function render() {
         },
         attrs: {
           type: "number",
+          readonly: "",
           autocomplete: "off"
         },
         domProps: {
@@ -241793,6 +241932,7 @@ var render = function render() {
       }, [_c("v-select", {
         staticClass: "select-data",
         attrs: {
+          disabled: "",
           options: _vm.uom,
           label: "measurement_short_name",
           reduce: function reduce(measurement_short_name) {
@@ -267489,7 +267629,59 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v(" Sales Contract ")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v(" Sales Contract ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Type..."
+    },
+    model: {
+      value: _vm.inputs.tt_foc_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "tt_foc_type", $$v);
+      },
+      expression: "inputs.tt_foc_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_payment_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Payment Type..."
+    },
+    model: {
+      value: _vm.inputs.tt_payment_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "tt_payment_type", $$v);
+      },
+      expression: "inputs.tt_payment_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -268505,7 +268697,59 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v(" Sales Contract ")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
+  }, [_vm._v(" Sales Contract ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Type..."
+    },
+    model: {
+      value: _vm.pidata.tt_foc_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.pidata, "tt_foc_type", $$v);
+      },
+      expression: "pidata.tt_foc_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_payment_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Payment Type..."
+    },
+    model: {
+      value: _vm.pidata.tt_payment_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.pidata, "tt_payment_type", $$v);
+      },
+      expression: "pidata.tt_payment_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderDeta, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -270473,7 +270717,59 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v(" Sales Contract ")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
+  }, [_vm._v(" Sales Contract ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Type..."
+    },
+    model: {
+      value: _vm.inputs.tt_foc_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "tt_foc_type", $$v);
+      },
+      expression: "inputs.tt_foc_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_payment_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Payment Type..."
+    },
+    model: {
+      value: _vm.inputs.tt_payment_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputs, "tt_payment_type", $$v);
+      },
+      expression: "inputs.tt_payment_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.singleBoms, function (singleBom, bomIndex) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -271532,7 +271828,59 @@ var render = function render() {
     attrs: {
       "for": "sales_contract"
     }
-  }, [_vm._v(" Sales Contract ")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
+  }, [_vm._v(" Sales Contract ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Type..."
+    },
+    model: {
+      value: _vm.pidata.tt_foc_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.pidata, "tt_foc_type", $$v);
+      },
+      expression: "pidata.tt_foc_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Type")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "sales_contract",
+      options: _vm.tt_payment_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose TT Payment Type..."
+    },
+    model: {
+      value: _vm.pidata.tt_payment_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.pidata, "tt_payment_type", $$v);
+      },
+      expression: "pidata.tt_payment_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "sales_contract"
+    }
+  }, [_vm._v("TT Payment Type")])], 1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _vm._l(_vm.pidata.piDetails, function (orderData, index) {
     return _c("div", {
       staticClass: "mb-5"
     }, [_c("div", {
@@ -280686,7 +281034,70 @@ var render = function render() {
     attrs: {
       "for": "buyer"
     }
-  }, [_vm._v("Buyer")])], 1)]) : _vm._e()])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Buyer")])], 1)]) : _vm._e()])])])]) : _vm._e(), _vm._v(" "), _vm.prodTypeSection ? _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-sm-3"
+  }, [_c("button", {
+    staticClass: "btn btn-sm w-100p",
+    "class": _vm.fields.prod_type.length > 0 ? "btn-outline-success" : "btn-outline-primary",
+    on: {
+      click: function click($event) {
+        return _vm.openNav("prod_type", "click");
+      },
+      mouseover: function mouseover($event) {
+        return _vm.openNav("prod_type", "mouseover");
+      },
+      mouseleave: function mouseleave($event) {
+        return _vm.openNav("prod_type", "mouseleave");
+      }
+    }
+  }, [_vm._v("Prod Type")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-9"
+  }, [_c("div", {
+    staticClass: "row w-100"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_vm.showAttributes.prod_type.show ? _c("div", {
+    staticClass: "sidepanel z-index-2 w-100",
+    attrs: {
+      id: "prodTypeShow"
+    }
+  }, [_c("div", {
+    staticClass: "form-group has-float-label select-search-group"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.product_types,
+      label: "prd_type_name",
+      reduce: function reduce(prd_type_name) {
+        return prd_type_name.prd_type_id;
+      },
+      placeholder: "Choose section..."
+    },
+    scopedSlots: _vm._u([{
+      key: "option.prd_type_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.prd_type_name))])])];
+      }
+    }], null, false, 2706531355),
+    model: {
+      value: _vm.fields.prod_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "prod_type", $$v);
+      },
+      expression: "fields.prod_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "section"
+    }
+  }, [_vm._v(" Prod Type ")])], 1)]) : _vm._e()])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-4"
   }, [_vm.attributes.lastSegment === "builder" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group capitalize"
@@ -284825,11 +285236,9 @@ var render = function render() {
       return _c("tr", [_c("td", [_vm._v(_vm._s(d.stl_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.prod_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(d.total_qty))]), _vm._v(" "), _vm._l(d.weeks, function (w_qty) {
         return [_c("td", [_vm._v(_vm._s(w_qty))])];
       })], 2);
-    }), _vm._v(" "), _c("tr", [_vm._m(21, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _c("td", {
-      attrs: {
-        colspan: _vm.resultData.weeks.length
-      }
-    })])];
+    }), _vm._v(" "), _c("tr", [_vm._m(21, true), _vm._v(" "), _c("td", [_c("b", [_vm._v(_vm._s(b_data.b_qty))])]), _vm._v(" "), _vm._l(_vm.resultData.weeks, function (w_sum, wk) {
+      return [_c("td", [_c("b", [_vm._v(_vm._s(b_data.weeks[wk]))])])];
+    })], 2)];
   }), _vm._v(" "), _vm.resultData.values.length === 0 ? _c("tr", [_vm._m(22)]) : _vm._e()], 2)])])])])])]) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(23)]) : _c("div", {

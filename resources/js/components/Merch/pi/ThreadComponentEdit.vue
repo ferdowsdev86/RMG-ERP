@@ -93,6 +93,22 @@
                     <label for="sales_contract"> Sales Contract </label>
                 </div>
             </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="pidata.tt_foc_type" :options="tt_types"
+                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+
+                    <label for="sales_contract">TT Type</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="pidata.tt_payment_type" :options="tt_payment_types"
+                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                    <label for="sales_contract">TT Payment Type</label>
+                </div>
+            </div>
         </div>
         <hr>
         <div class="mb-5" v-for="(orderDeta,index) in pidata.piDetails">
@@ -423,6 +439,8 @@ export default {
             oldTaxValue: {},
             block_pi:[],
             sales_contract:[],
+            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
     created() {
@@ -435,7 +453,7 @@ export default {
         axios.get("/merch/get_block_pi/", {
                 params: {
                   buyer_id: this.pidata.mr_buyer_b_id
-                }   
+                }
             })
             .then((response) => {
                 if (response.data.type === "success") {

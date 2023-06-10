@@ -18,4 +18,6 @@ class CmPiMaster extends Model
     {
         return $this->belongsTo(MrSupplier::class,'mr_supplier_sup_id','sup_id');
     }
+
+    
 }

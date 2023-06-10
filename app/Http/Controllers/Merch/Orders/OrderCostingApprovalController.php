@@ -49,7 +49,7 @@ class OrderCostingApprovalController extends Controller
             ->pluck('agent_fob', 'mr_order_entry_order_id');
 
         $orders = collect($orders)->map(function($q) use ($getBuyer,$getBrand,$getSeason,$getUnit,$benefitApproval,$orderFOB){
-            $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';            
+            $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';
             $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
             $q->br_name = isset($getBrand[$q->brand_id]) ?  $getBrand[$q->brand_id]->br_name : '';
             $q->se_name = isset($getSeason[$q->season_id]) ?  $getSeason[$q->season_id]->se_name . '-' . $q->stl_year : '';
@@ -139,7 +139,7 @@ class OrderCostingApprovalController extends Controller
                                         array_push($notified_users,$user->id);
                                         $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
                                         $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                                    
+
                                 }
                             }
                             $approval['notified_id'] = implode(",",$notified_users);
@@ -231,7 +231,7 @@ class OrderCostingApprovalController extends Controller
                                                 array_push($notified_users,$user->id);
                                                 $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
                                                 $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                                            
+
                                         }
                                     }
                                     $approval['notified_id'] = implode(",",$notified_users);

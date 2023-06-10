@@ -5,8 +5,8 @@
         <div id="incr-print" style="height: calc(60vh - 30px); overflow-y: auto;">
             <div class="row w-100" style="">
                 <!-- ### -->
-                <div class="col-md-12 text-center mb-5">
-                    <h3 style="font-weight: bold;">MBM Group</h3>
+                <div class="col-md-12 text-center">
+                    <h3 style="font-weight: bold;">Style Costing List</h3>
                 </div>
             </div>
             <table id="increment-table" class="table table-head table-hover" style="width:100%;border:1px solid #ccc;font-size:9px;position: relative;" cellpadding="2" cellspacing="0" border="1" align="center">

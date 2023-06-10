@@ -1,3 +1,4 @@
+
 <div class="col-md-12">
     <div class="row">
         <div class="col-md-12">
@@ -51,7 +52,7 @@
                                     <div class="d-flex justify-content-center w-100 h-100">
                                         <img class="d-block img-fluid align-middle slide-image"
                                             src="{{ asset(!empty($style->stl_img_link) ? $style->stl_img_link : 'assets/images/avatars/profile-pic.jpg') }}"
-                                            alt="No Image">
+                                            alt="No Image" style="height:120px;">
                                     </div>
                                 </div>
                             </div>
@@ -86,7 +87,7 @@
                 <div class="col-md-12">
                     <div class="widget-body" style="border-radius:0;">
 
-                        <table class="table table-responsive custom-font-table" width="100%"
+                        <table class="table table-responsive custom-font-table table-head" width="100%"
                             cellpadding="0" cellspacing="0" border="0">
                             <tr>
                                 <th width="10%">Production Type</th>
@@ -105,7 +106,7 @@
                                 <th>SMV/PC</th>
                                 <td>{{ !empty($style->stl_smv) ? $style->stl_smv : null }}
                                 </td>
-                                <th>Speacial Machine</th>
+                                <th>Special Machine</th>
                                 <td>{{ !empty($machines->name) ? $machines->name : null }}
                                 </td>
                             </tr>
@@ -127,34 +128,31 @@
         </div> <!-- end col-md-9 -->
     </div>
 
-    <div class="col-md-12 pt-5">
-        <h4>Costing Information</h4>
+    <div class="col-md-12">
         <div class="widget-body mt-3" id="" width="100%">
-            <table id="bomCostingTable"
-                class="custom-font-table table table-bordered table-responsive"
-                width="100%">
-                <thead>
+            <table id="bomCostingTable" class="custom-font-table table table-bordered table-responsive table-hover" width="100%" style="max-height: calc(100vh - 200px);">
+                <thead class="active">
                     <tr>
                         <th width="10%">Main Category</th>
                         <th width="10%">Item</th>
 
                         <th width="10%">Item Description</th>
                         <th width="10%">Supplier</th>
-                        <th width="10%">Article No/ Item Code</th>
+                        <!-- <th width="10%">Article No</th> -->
                         <th width="10%">Color/ Shade</th>
                         <th width="10%">Size / Width</th>
-                        <th width="10%">Thread Brand</th>
+                        <!-- <th width="10%">Thread Brand</th> -->
 
                         <th width="10%">Composition</th>
                         <th width="10%">Construction</th>
 
                         <th width="10%">Consumption</th>
                         <th width="10%">Extra (%)</th>
-                        <th width="10%">UoM</th>
+                        <th width="10%">UOM</th>
                         <th width="10%">Terms</th>
-                        <th width="10%">FOB</th>
-                        <th width="10%">L/C</th>
-                        <th width="10%">Freight</th>
+                        <!-- <th width="10%">FOB</th> -->
+                        <!-- <th width="10%">L/C</th> -->
+                        <!-- <th width="10%">Freight</th> -->
                         <th width="10%">Unit Price</th>
                         <th width="10%">Total Price</th>
                     </tr>
@@ -185,15 +183,15 @@
                                         <td width="80">
                                             {{ $styleCatMcat->sup_name }}
                                         </td>
-                                        <td width="80">
+                                        <!-- <td width="80">
                                             {{ $styleCatMcat->art_name }}
-                                        </td>
+                                        </td> -->
                                         <td width="80">
                                             {{ $styleCatMcat->clr_name }}
                                         </td>
                                         <td>{{ $styleCatMcat->size }}</td>
-                                        <td>{{ $styleCatMcat->thread_brand }}
-                                        </td>
+                                        <!-- <td>{{ $styleCatMcat->thread_brand }}
+                                        </td> -->
 
                                         <td>{{ $styleCatMcat->composition }}
                                         </td>
@@ -208,12 +206,12 @@
                                             {{ $styleCatMcat->uom }}</td>
                                         <td>{{ $styleCatMcat->bom_term }}
                                         </td>
-                                        <td>{{ $styleCatMcat->precost_fob }}
+                                        <!-- <td>{{ $styleCatMcat->precost_fob }}
                                         </td>
                                         <td>{{ $styleCatMcat->precost_lc }}
                                         </td>
                                         <td>{{ $styleCatMcat->precost_freight }}
-                                        </td>
+                                        </td> -->
                                         <td>{{ $thisUnit }}</td>
                                         <th>{{ $thisTotal }}</th>
                                 </tr>
@@ -221,7 +219,7 @@
                             <tr>
                             </tr>
                             <tr>
-                                <th colspan="18" class="text-center"> Total
+                                <th colspan="13" class="text-center"> Total
                                     Fabric Price
                                 </th>
                                 <th>{{ $netFab }}</th>
@@ -246,15 +244,15 @@
                                     </td>
                                     <td width="80">
                                         {{ $styleCatMcat->sup_name }}</td>
-                                    <td width="80">
-                                        {{ $styleCatMcat->art_name }}</td>
+                                    <!-- <td width="80">
+                                        {{ $styleCatMcat->art_name }}</td> -->
                                     <td width="80">
                                         {{ $styleCatMcat->clr_name }}</td>
                                     <td>
                                         {{ $styleCatMcat->size }}</td>
-                                    <td>
+                                    <!-- <td>
                                         {{ $styleCatMcat->thread_brand }}
-                                    </td>
+                                    </td> -->
 
                                     <td>
                                         {{ $styleCatMcat->composition }}</td>
@@ -271,13 +269,13 @@
                                         {{ $styleCatMcat->uom }}</td>
                                     <td>
                                         {{ $styleCatMcat->bom_term }}</td>
-                                    <td>
+                                    <!-- <td>
                                         {{ $styleCatMcat->precost_fob }}</td>
                                     <td>
                                         {{ $styleCatMcat->precost_lc }}</td>
                                     <td>
                                         {{ $styleCatMcat->precost_freight }}
-                                    </td>
+                                    </td> -->
                                     <td>
                                         {{ $thisUnit }} </td>
                                     <th>{{ $thisTotal }}</th>
@@ -286,8 +284,8 @@
                         <tr>
                         </tr>
                         <tr>
-                            <th colspan="18" class="text-center"> Total
-                                Sweing Accessories Price
+                            <th colspan="13" class="text-center"> Total
+                                Sewing Accessories Price
                             </th>
                             <th>{{ $netSwings }}</th>
                         </tr>
@@ -309,12 +307,12 @@
                                 </td>
                                 <td width="80">{{ $styleCatMcat->sup_name }}
                                 </td>
-                                <td width="80">{{ $styleCatMcat->art_name }}
-                                </td>
+                                <!-- <td width="80">{{ $styleCatMcat->art_name }}
+                                </td> -->
                                 <td width="80">{{ $styleCatMcat->clr_name }}
                                 </td>
                                 <td>{{ $styleCatMcat->size }}</td>
-                                <td>{{ $styleCatMcat->thread_brand }}</td>
+                                <!-- <td>{{ $styleCatMcat->thread_brand }}</td> -->
 
                                 <td>{{ $styleCatMcat->composition }}</td>
                                 <td>{{ $styleCatMcat->construction }}</td>
@@ -323,9 +321,9 @@
                                 <td>{{ $styleCatMcat->extra_percent }}</td>
                                 <td width="80">{{ $styleCatMcat->uom }}</td>
                                 <td>{{ $styleCatMcat->bom_term }}</td>
-                                <td>{{ $styleCatMcat->precost_fob }}</td>
+                                <!-- <td>{{ $styleCatMcat->precost_fob }}</td>
                                 <td>{{ $styleCatMcat->precost_lc }}</td>
-                                <td>{{ $styleCatMcat->precost_freight }}</td>
+                                <td>{{ $styleCatMcat->precost_freight }}</td> -->
                                 <td>{{ $thisUnit }} </td>
                                 <th>{{ $thisTotal }}</th>
                         </tr>
@@ -333,8 +331,8 @@
                     <tr>
                     </tr>
                     <tr>
-                        <th colspan="18" class="text-center"> Total
-                            Finising Price
+                        <th colspan="13" class="text-center"> Total
+                            Finishing Price
                         </th>
                         <th>{{ $netFinishing }}</th>
                     </tr>
@@ -342,14 +340,14 @@
                     @if (count($special_operations) > 0)
                         @foreach ($special_operations as $special_operation)
                             <tr>
-                                <td colspan='10' class='text-center'>
+                                <td colspan='8' class='text-center'>
                                     {{ $special_operation->opr_name }}</td>
                                 <td>1</td>
                                 <td>0</td>
                                 <td>
                                     {{ $special_operation->uom }}
                                 </td>
-                                <td colspan='4'></td>
+                                <td></td>
                                 <td>
                                     {{ $special_operation->unit_price }}
                                 </td>
@@ -360,12 +358,12 @@
                         @endforeach
                     @endif
                     <tr>
-                        <td colspan="10" class="text-center">Testing Cost
+                        <td colspan="8" class="text-center">Testing Cost
                         </td>
                         <td class="consumption">1</td>
                         <td>0</td>
                         <td>Piece</td>
-                        <td colspan="4"></td>
+                        <td></td>
                         <td>
                             {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
                         </td>
@@ -374,12 +372,12 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="10" class="text-center">CM
+                        <td colspan="8" class="text-center">CM
                         </td>
                         <td class="consumption">1</td>
                         <td>0</td>
                         <td>Piece</td>
-                        <td colspan="4"></td>
+                        <td></td>
                         <td>
                             {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
                         </td>
@@ -388,12 +386,12 @@
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="10" class="text-right">
-                            Commertial Cost
+                        <td colspan="8" class="text-right">
+                            Commercial Cost
                         </td>
                         <td>
                         </td>
-                        <td colspan="6" class="text-left"></td>
+                        <td colspan="3" class="text-left"></td>
                         <td>
                             {{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}
                         </td>
@@ -402,20 +400,20 @@
                         </td>
                     </tr>
                     <tr>
-                        <th colspan="18" class="text-center">Net FOB
+                        <th colspan="13" class="text-center">Net FOB
                         </th>
                         <th>
                             {{ isset($other_cost->net_fob) ? $other_cost->net_fob : '' }}
                         </th>
                     </tr>
                     <tr>
-                        <td colspan="10" class="text-right">
-                            Buyer Commision
+                        <td colspan="8" class="text-right">
+                            Buyer Commission
                         </td>
                         <td>
                             {{ isset($other_cost->buyer_comission_percent) ? $other_cost->buyer_comission_percent : '' }}
                         </td>
-                        <td colspan="6" class="text-left">
+                        <td colspan="3" class="text-left">
                             %
                         </td>
                         <td>
@@ -428,21 +426,21 @@
                             {{ $buyer_comm }}
                         </td>
                     </tr>
-                    <tr>
-                        <th colspan="18" class="text-center">Buyer FOB
+                    <!-- <tr>
+                        <th colspan="13" class="text-center">Buyer FOB
                         </th>
                         <th>
                             {{ isset($other_cost->buyer_fob) ? $other_cost->buyer_fob : '' }}
                         </th>
-                    </tr>
+                    </tr> -->
                     <tr>
-                        <td colspan="10" class="text-right">
-                            Agent Commision
+                        <td colspan="8" class="text-right">
+                            Agent Commission
                         </td>
                         <td>
                             {{ isset($other_cost->agent_comission_percent) ? $other_cost->agent_comission_percent : '' }}
                         </td>
-                        <td colspan="6" class="text-left">
+                        <td colspan="3" class="text-left">
                             %
                         </td>
                         <td>
@@ -455,15 +453,15 @@
                             {{ $agent_comm }}
                         </td>
                     </tr>
-                    <tr>
-                        <th colspan="18" class="text-center">Agent FOB
+                    <!-- <tr>
+                        <th colspan="13" class="text-center">Agent FOB
                         </th>
                         <th>
                             {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
                         </th>
-                    </tr>
+                    </tr> -->
                     <tr>
-                        <th colspan="18" class="text-center">Total FOB
+                        <th colspan="13" class="text-center">Total FOB
                         </th>
                         <th>
                             {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
@@ -471,7 +469,7 @@
                     </tr>
                 @else
                     <tr>
-                        <td colspan="19">
+                        <td colspan="13">
                             <h4 class="text-center">No
                                 Costing found for this
                                 style</h4>
@@ -480,7 +478,7 @@
                     @endif
                 @else
                     <tr>
-                        <td colspan="19">
+                        <td colspan="13">
                             <h4 class="text-center">No
                                 Costing found for this
                                 style</h4>
@@ -489,12 +487,10 @@
                     @endif
                 </tbody>
             </table>
-            <br>
-            <br>
         </div>
     </div>
 
-    <div class="col-md-12 pt-5 text-right">
+    <div class="col-md-12 pt-2 text-right">
         <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,{{$approve_data->id}})" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
         <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,'{{$approve_data->id}}',2)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title=''><i class="las la-check"></i> Approve</button>
     </div>

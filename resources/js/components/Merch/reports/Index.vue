@@ -63,6 +63,10 @@
                                                         fields.report_type ==
                                                             'shipment_schedule'
                                                             ? unit
+                                                            : key ||
+                                                        fields.report_type ==
+                                                            'shipment_plan'
+                                                            ? unit
                                                             : key
                                                     "
                                                 />
@@ -134,9 +138,35 @@
                             </div>
                         </div>
                         <!-- End :: Buyer Select Box -->
+                        <!-- start :: product type Select Box -->
+                        <div class="row pt-3" v-if="prodTypeSection">
+                            <div class="col-sm-3">
+                                <button class="btn btn-sm w-100p" :class="fields.prod_type.length > 0?'btn-outline-success':'btn-outline-primary'" @click="openNav('prod_type', 'click')" @mouseover="openNav('prod_type', 'mouseover')" @mouseleave="openNav('prod_type', 'mouseleave')">Prod Type</button> 
+                            </div>
+                            <div class="col-sm-9">
+                                <div class="row w-100">
+                                    <div class="col-sm-12">
+                                        <div id="prodTypeShow" class="sidepanel z-index-2 w-100"  v-if="showAttributes.prod_type.show">
+                                            <div class="form-group has-float-label select-search-group">
+                                                <v-select multiple v-model="fields.prod_type" :options="attributes.product_types" label="prd_type_name" :reduce="prd_type_name=>prd_type_name.prd_type_id" placeholder="Choose section...">
+                                                    <template slot="option.prd_type_id" slot-scope="option">
+                                                      <div style="display: flex; align-items: baseline">
+                                                        <p>{{ option.prd_type_name }}</p>
+                                                      </div>
+                                                    </template>
+                                                  </v-select>
+                                                <label for="section"> Prod Type </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                                 
+                        </div>
+                        <!-- end :: product type Select Box -->
                     </div>
 
-                    <!-- Left Side End:: Search Input Fileds -->
+                    <!-- Left Side End:: Search Input Fields -->
 
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
@@ -476,7 +506,8 @@
                                         class="custom-control custom-radio custom-control-inline"
                                         v-if="
                                             fields.report_type !=
-                                            'shipment_schedule'
+                                            'shipment_schedule' && fields.report_type !=
+                                            'shipment_plan'
                                         "
                                     >
                                         <input
@@ -550,7 +581,9 @@
                                     v-if="
                                         fields.date_type === 'year' &&
                                         fields.report_type !=
-                                            'shipment_schedule'
+                                            'shipment_schedule' &&
+                                        fields.report_type !=
+                                            'shipment_plan'
                                     "
                                 >
                                     <input
@@ -718,7 +751,8 @@
                                     columnSection &&
                                     fields.report_type !== 'po_cutting_sheet' &&
                                     fields.report_type !==
-                                        'capacity_utilization' &&
+                                        'capacity_utilization' && fields.report_type !==
+                                        'shipment_plan' &&
                                     fields.report_type !== 'load_vs_capacity' &&
                                     fields.report_type !== 'tna' &&
                                     fields.report_type !== 'order_po_details'  &&
@@ -824,6 +858,7 @@ export default {
             orderSection: false,
             multipleOrderSection: false,
             brandSection: false,
+            prodTypeSection: false,
             productTypeSection: false,
             garmentTypeSection: false,
             exFactoryDateSection: false,
@@ -832,6 +867,7 @@ export default {
             showAttributes: {
                 unit: { show: false },
                 buyer: { show: false },
+                prod_type: { show: false },
             },
             brands: [],
             product_types: [],
@@ -844,6 +880,7 @@ export default {
             fields: {
                 report_type: "style_details",
                 unit: [],
+                prod_type: [],
                 buyer: [],
                 brand: [],
                 style: [],
@@ -903,6 +940,7 @@ export default {
                 { key: "Order Details", value: "order_details" },
                 { key: "Order PO Details", value: "order_po_details" },
                 { key: "Shipment Schedule", value: "shipment_schedule" },
+                { key: "Shipment Plan", value: "shipment_plan" },
                 { key: "PCD Incorrect", value: "pcd_incorrect" },
                 { key: "Production Status", value: "production_status" },
                 { key: "PO Cutting Sheet", value: "po_cutting_sheet" },
@@ -957,7 +995,7 @@ export default {
                 }
             }
         },
-        //Available Columns Name Replace Specila Characters with Space
+        //Available Columns Name Replace Special Characters with Space
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
@@ -1231,6 +1269,7 @@ export default {
             this.styleSection = false;
             this.orderSection = false;
             this.brandSection = false;
+            this.prodTypeSection = false;
             this.productTypeSection = false;
             this.garmentTypeSection = false;
             this.exFactoryDateSection = false;
@@ -1455,22 +1494,23 @@ export default {
                     { sl: 16, name: "wsh" },
                     { sl: 17, name: "wash_type" },
                     { sl: 18, name: "unit_price_po" },
-                    { sl: 19, name: "smv" },
-                    { sl: 20, name: "month" },
-                    { sl: 21, name: "year" },
-                    { sl: 22, name: "dc_code_plant" },
-                    { sl: 23, name: "sup_name" },
-                    { sl: 24, name: "article" },
-                    { sl: 25, name: "cnt_name" },
-                    { sl: 26, name: "season_code" },
-                    { sl: 27, name: "rfid_requirement" },
-                    { sl: 28, name: "lc_contract_no" },
-                    { sl: 29, name: "file_no" },
-                    { sl: 30, name: "ship_mode" },
-                    { sl: 31, name: "inco_term" },
-                    { sl: 32, name: "vendor_code" },
-                    { sl: 33, name: "ex_fty_date" },
-                    { sl: 34, name: "created_by" },
+                    { sl: 19, name: "delay_code" },
+                    { sl: 20, name: "smv" },
+                    { sl: 21, name: "month" },
+                    { sl: 22, name: "year" },
+                    { sl: 23, name: "dc_code_plant" },
+                    { sl: 24, name: "sup_name" },
+                    { sl: 25, name: "article" },
+                    { sl: 26, name: "cnt_name" },
+                    { sl: 27, name: "season_code" },
+                    { sl: 28, name: "rfid_requirement" },
+                    { sl: 29, name: "lc_contract_no" },
+                    { sl: 30, name: "file_no" },
+                    { sl: 31, name: "ship_mode" },
+                    { sl: 32, name: "inco_term" },
+                    { sl: 33, name: "vendor_code" },
+                    { sl: 34, name: "ex_fty_date" },
+                    { sl: 35, name: "created_by" },
                 ];
                 this.availableColumn = [
                     { sl: 1, name: "unit" },
@@ -1508,6 +1548,11 @@ export default {
                     { sl: 33, name: "ex_fty_date" },
                     { sl: 34, name: "created_by" },
                 ];
+            } else if (this.fields.report_type === "shipment_plan") {
+                this.prodTypeSection = true;
+                this.monthSection = true;
+                this.fields.date_type = "range";
+                this.fields.columns = [];
             } else if (this.fields.report_type === "po_cutting_sheet") {
                 this.styleSection = true;
                 this.poSection = true;
@@ -1528,6 +1573,9 @@ export default {
                 this.fields.monitoring_type = null;
             }
             if (this.fields.report_type !== "shipment_schedule") {
+                this.availableColumn = this.fields.columns;
+            }
+            if (this.fields.report_type !== "shipment_plan") {
                 this.availableColumn = this.fields.columns;
             }
         },

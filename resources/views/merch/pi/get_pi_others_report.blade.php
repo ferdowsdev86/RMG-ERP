@@ -21,7 +21,13 @@ $i =1;
             <tr class="text-center">
                 <td>{{ $i++ }}</td>
                 <td>{{ $pi->item_name??''}}</td>
-                <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
+                <td>
+                    @if (isset($article[$pi->art_id]->art_name))
+                        {{ $article[$pi->art_id]->art_name }}<br>
+                        {{ $article[$pi->art_id]->composition }} <br>
+                        {{ $article[$pi->art_id]->construction }} <br>
+                    @endif
+                </td>
                 <td>
                     {{ $pi->desc??''}}
                     @if(isset($pi->carton_type_id) && $pi->carton_type_id != '')
@@ -120,7 +126,13 @@ $i =1;
 
 
                             <td>{{ $pi->item_name??''}}</td>
-                            <td>{{ isset($article[$pi->art_id]->art_name) ? $article[$pi->art_id]->art_name : ''}}</td>
+                            <td>
+                                @if (isset($article[$pi->art_id]->art_name))
+                                    {{ $article[$pi->art_id]->art_name }}<br>
+                                    {{ $article[$pi->art_id]->composition }} <br>
+                                    {{ $article[$pi->art_id]->construction }} <br>
+                                @endif
+                            </td>
                             <td>
 
                                 {{ $pi->desc??''}}

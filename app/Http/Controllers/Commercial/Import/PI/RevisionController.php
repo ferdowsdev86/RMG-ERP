@@ -285,9 +285,14 @@ class RevisionController extends Controller
             $pi_master_id = $pi->id;
             foreach ($input['piDetails'] as $bookingdetail) {
                 $bookingdetail = collect($bookingdetail)->toArray();
+                $pi_price = 0;
+                if((float)$bookingdetail['pi_revision_value'] > 0 && (float)$bookingdetail['pi_qty'] > 0){
+                    $pi_price = number_format($bookingdetail['pi_revision_value']/$bookingdetail['pi_qty'],3,'.','');
+                }
                 DB::table('cm_pi_details')
                 ->where('id', $bookingdetail['id'])
                 ->update([
+                    'pi_revision_price' => $pi_price,
                     'pi_revision_value'=> $bookingdetail['pi_revision_value']
                 ]);
 
@@ -389,7 +394,7 @@ class RevisionController extends Controller
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Sucessfully File delete';
+            $data['message'] = 'Successfully File delete';
             return $data;
         } catch (\Exception $e) {
             DB::rollback();

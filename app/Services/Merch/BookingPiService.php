@@ -2084,15 +2084,16 @@ class BookingPiService
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color){
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color, $size){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             $q->order_code = $getOrder[$q->order_id];
             if($q->mr_cat_item_id == 26){
                 $q->po_size_details = $zipperDetailsGroup[$q->id]??[];
             }else{
                 $size_details = $sizeDetailsGroup[$q->id]??[];
-                $q->po_size_details = collect($size_details)->map(function($s)use($color){
+                $q->po_size_details = collect($size_details)->map(function($s)use($color, $size){
                     $s->clr_name = $color[$s->clr_id]->clr_name??'';
+                    $s->size = $size[$s->size_id]->mr_product_pallete_name??'';
                     return $s;
                 });
             }
@@ -2470,7 +2471,6 @@ class BookingPiService
             if(isset($pi->pi_no)){
                 $pi->pi_no = trim($pi->pi_no);
             }
-            // dd($pi_details);
             $randOrder = date('dh').rand(0, 1000);
             $bookingInfo = [
                 'mr_booking_id' => $randOrder . $pi->mr_supplier_sup_id,
@@ -2489,8 +2489,10 @@ class BookingPiService
             $bookingId = $this->bookingPiRepository->storeBookingMaster($bookingInfo);
             // pi
             $pi_master = collect($pi)->only([
-                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
+                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
             ])->merge([
+                'total_pi_qty' => $res->qty,
+                'total_pi_value' => $res->value,
                 "booking_master_id" => $bookingId,
                 'booking_sup_id' => $pi->mr_supplier_sup_id,
                 "pi_status" => "Active",
@@ -2602,8 +2604,9 @@ class BookingPiService
                         }
                     }else if($details->depends_on == '2'){
                         foreach ($details->po_size_details as $key => $po) {
-                            $poids[] = $po->po_id;
-                            DB::table('mr_booking_details')
+                            if($po->pi_qty > 0){
+                                $poids[] = $po->po_id;
+                                DB::table('mr_booking_details')
                                 ->insert([
                                     'booking_id' => $id,
                                     'po_id' => $po->po_id,
@@ -2630,6 +2633,7 @@ class BookingPiService
                                     'pi_value' => number_format($po->pi_value,2,'.',''),
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ]);
+                            }
                         }
                     }else if($details->depends_on == '3'){
                         foreach ($details->po_size_details as $key => $po) {

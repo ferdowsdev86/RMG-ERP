@@ -23,9 +23,9 @@
     .title-box { margin-bottom: 30px;}
     .speciality-list{height: 280px; overflow: auto;}
     .feature-i-small{
-      border-radius: 44%;
+      border-radius: 50%;
       padding: 10px;
-      width: 60px;
+      width: 55px;
     }
     .feature-i-small i{
       font-size: 26px;
@@ -193,6 +193,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>HR</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -207,6 +211,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Merchandising</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -221,6 +229,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Commercial</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -235,6 +247,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Store</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -249,6 +265,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Production</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -265,6 +285,10 @@
                                                 <div class="feature-icon">
 
                                                     <h5>DMS</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -279,6 +303,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Bill Tracking</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -293,6 +321,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Skill Matrix</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;"> • </span> -->
+                                                        <!-- Dashboard -->
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -312,8 +344,19 @@
                                               <section id="features">
                                                 <div class="container-fluid p-0 text-center">
                                                   <div class="row">
-
-                                                    <div class="col-sm-25 ml-3 mr-4">
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                      <a href="{{ url('merch/approval-section') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                          <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <i class="lab la-asymmetrik"></i>
+                                                          </div>
+                                                            <div class="feature-icon-small">
+                                                                <h5>Approval Process</h5>
+                                                            </div>
+                                                        </div>
+                                                      </a>
+                                                    </div>
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                           <div class="feature-i-small iq-bg-success d-block mauto">
@@ -325,7 +368,7 @@
                                                         </div>
                                                       </a>
                                                     </div>
-                                                    <div class="col-sm-25 mr-4">
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('production/reports/builder') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-info d-block mauto">
@@ -338,7 +381,7 @@
                                                       </a>
                                                     </div>
 
-                                                    <div class="col-sm-25 mr-4">
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/employee-search') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-secondary d-block mauto">
@@ -350,7 +393,7 @@
                                                         </div>
                                                       </a>
                                                     </div>
-                                                    <div class="col-sm-25 mr-4">
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                       <a href="{{ url('hr/payroll/increment-approval') }}">
                                                         <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                             <div class="feature-i-small iq-bg-danger d-block mauto">
@@ -362,7 +405,7 @@
                                                         </div>
                                                       </a>
                                                     </div>
-                                                    <div class="col-sm-25 mr-4">
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                                 <div class="feature-i-small iq-bg-info d-block mauto">
@@ -374,7 +417,7 @@
                                                             </div>
                                                         </a>
                                                     </div>
-                                                    <div class="col-sm-25 mr-4">
+                                                    <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('mkt/style-sample/list') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                                 <div class="feature-i-small iq-bg-warning d-block mauto">
@@ -423,6 +466,10 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>HR</h5>
+                                                    <p>
+                                                        <!-- <span class="relative inline-block px-1 text-xs" style="top: 1px;">• </span> -->
+                                                        Employee Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -437,6 +484,9 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Merchandising</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -451,6 +501,9 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Commercial</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -465,6 +518,9 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Store</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -479,25 +535,15 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Production</h5>
+                                                    <p>
+                                                        Group Status
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
                                         </div>
                                       @endif
-                                      {{-- @if($user->can('Salary Report'))
-                                        <div class="col-md-4 pr-0">
-                                          <a href="{{ url('hr/employee-search') }}">
-                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
-                                                <div class="feature-i iq-bg-success">
-                                                  <i class="las la-search"></i>
-                                                </div>
-                                                <div class="feature-icon">
-                                                    <h5>Chemical Inventory</h5>
-                                                </div>
-                                            </div>
-                                          </a>
-                                        </div>
-                                      @endif --}}
+                                      
                                       @if($user->can('Manage Document Report'))
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/compliance/details-report') }}">
@@ -508,6 +554,9 @@
                                                 <div class="feature-icon">
 
                                                     <h5>DMS</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -522,6 +571,9 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Bill Tracking</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -536,6 +588,9 @@
                                                 </div>
                                                 <div class="feature-icon">
                                                     <h5>Skill Matrix</h5>
+                                                    <p>
+                                                        Search
+                                                    </p>
                                                 </div>
                                             </div>
                                           </a>
@@ -563,7 +618,7 @@
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
                                       @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
-                                        <div class="col-sm-25 ml-3 mr-3">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/payroll/increment-approval') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-success d-block mauto">
@@ -577,7 +632,7 @@
                                         </div>
                                         @endcan
                                       @if($user->can('Job Card'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/operation/job_card') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-danger d-block mauto">
@@ -591,7 +646,7 @@
                                         </div>
                                         @endif
                                         @if($user->can('Attendance Summary Report'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/reports/attendance-summary-head-report') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                 <div class="feature-i-small iq-bg-info d-block mauto">
@@ -606,7 +661,7 @@
                                         @endif
 
                                         @if($user->can('Salary Report'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/reports/salary') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">
@@ -622,7 +677,7 @@
 
 
                                         @if($user->can('Attendance Summary Report'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/reports/summary') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                 <div class="feature-i-small iq-bg-warning d-block mauto">
@@ -636,7 +691,7 @@
                                         </div>
                                         @endif
                                         @if($user->can('Salary Report'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('hr/employee/list') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-secondary d-block mauto">
@@ -645,6 +700,27 @@
                                                 <div class="feature-icon-small">
                                                     <h5>Employee</h5>
                                                 </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
+                                        @php
+                                            $emp = auth()->user()->employee;
+                                        @endphp
+                                        @if($emp != null && $user->can('Job Card'))
+                                        @php
+                                            $empId = auth()->user()->employee['associate_id'];
+                                            $monYr = date("Y-m");
+                                        @endphp
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href='{{ url("hr/operation/job_card?associate=$empId&month_year=$monYr") }}'>
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-success d-block mauto">
+                                                <i class="las la-address-card"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Self Job Card</h5>
+                                              </div>
                                             </div>
                                           </a>
                                         </div>
@@ -670,8 +746,20 @@
                               <section id="features">
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
-                                      @if($user->can('Capacity Utilization'))
-                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('merch/approval-section') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="lab la-asymmetrik"></i>
+                                              </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Approval Process</h5>
+                                                </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @if($user->can('Capacity Utilization'))
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/reports/builder?report_type=capacity_utilization') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto">
@@ -684,9 +772,22 @@
                                           </a>
                                         </div>
                                         @endif
-
+                                        @if($user->can('Style List'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('merch/style/style_list') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
+                                                <div class="feature-i-small iq-bg-success d-block mauto">
+                                                  <i class="las la-tshirt"></i>
+                                                </div>
+                                                <div class="feature-icon-small">
+                                                    <h5>Style</h5>
+                                                </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         @if($user->can('Order List'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/orders') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
                                                 <div class="feature-i-small iq-bg-warning d-block mauto">
@@ -701,7 +802,7 @@
                                         @endif
 
                                         @if($user->can('Po List'))
-                                        <div class="col-sm-25 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/po') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-primary d-block mauto">
@@ -715,7 +816,7 @@
                                         </div>
                                         @endif
                                         @canany(['Booking List'])
-                                        <div class="col-sm-25 mr-3">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/order_po_booking') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-success d-block mauto">
@@ -729,7 +830,7 @@
                                         </div>
                                         @endcan
                                         @canany(['PI List'])
-                                        <div class="col-sm-25 mr-3">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/proforma_invoice') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-secondary d-block mauto">
@@ -743,7 +844,7 @@
                                         </div>
                                         @endcan
                                         @canany(['Sales Contract List'])
-                                        <div class="col-sm-25 mr-3">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('merch/sales_contract/sales_contract_list') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-danger d-block mauto">
@@ -779,21 +880,21 @@
                                 <div class="container-fluid p-0 text-center">
                                     <div class="row">
                                         @if($user->can('Budget and Forcasting'))
-                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('commercial/reports/builder?report_type=budgeting_and_forcasting') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto">
                                                 <i class="las la-hand-holding-usd"></i>
                                               </div>
                                               <div class="feature-icon-small">
-                                                  <h5>Budget & Forcasting Report</h5>
+                                                  <h5>Budget & Forecasting Report</h5>
                                               </div>
                                             </div>
                                           </a>
                                         </div>
                                         @endif
                                         @if($user->can('Import Monitoring Report'))
-                                        <div class="col-sm-25 ml-3 mr-3 pr-0">
+                                        <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('commercial/reports/builder?report_type=import_monitoring') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                               <div class="feature-i-small iq-bg-info d-block mauto">

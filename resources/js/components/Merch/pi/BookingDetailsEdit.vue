@@ -677,9 +677,11 @@
                 // }
                 item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(2);
                 let piQty = 0;
+                let piValue = 0;
                 $.each(items, function(index, val){
                     if(val.pi_qty !== ''){
                         piQty += parseFloat(val.pi_qty);
+                        piValue += parseFloat(val.pi_value);
                     }
                 });
                 if(itemSum.uom_name === 'gross'){
@@ -689,7 +691,8 @@
                 }
 
 
-                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 this.summaryCalChange();
             },
             changeMultiConsumption(key, items, details){
@@ -798,10 +801,12 @@
                 // }
                 item.pi_value = parseFloat(item.pi_price*item.pi_qty).toFixed(2);
                 let piQty = 0;
+                let piValue = 0;
                 $.each(multiItems, function(index, sitem){
                     $.each(sitem, function(index, val){
                         if(val.pi_qty !== ''){
                             piQty += parseFloat(val.pi_qty);
+                            piValue += parseFloat(val.pi_value);
                         }
                     });
                 });
@@ -811,7 +816,8 @@
                     itemSum.pi_qty = Math.round(piQty);
                 }
 
-                itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                // itemSum.pi_value = parseFloat(parseFloat(itemSum.pi_qty * itemSum.pi_unit_price)).toFixed(2);
+                itemSum.pi_value = parseFloat(piValue).toFixed(2);
                 this.summaryCalChange();
             },
             changeSummary(item){

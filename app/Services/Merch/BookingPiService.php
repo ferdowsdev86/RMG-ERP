@@ -546,13 +546,66 @@ class BookingPiService
             $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
             $pre_stored_block_pi_id = CmPiMaster::findOrFail($input->id)->block_pi_id ?? null;
-            $pi_master = CmPiMaster::findOrFail($input->id)->update(collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date"
+            $pi_master = CmPiMaster::findOrFail($input->id);
+            $old_tt_foc_type = $pi_master->tt_foc_type;
+            $pi_master->update(collect($input)->only([
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date","tt_foc_type","tt_payment_type"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
-                'updated_by' => auth()->id()])->all());;
+                'updated_by' => auth()->id()])->all());
+
+            $tt_approval_process = false;
+            if($old_tt_foc_type != 1 && $input->tt_foc_type == 1){
+                $tt_approval_process = true;
+            }
+            if($old_tt_foc_type == 1 && $pi_master->tt_approval_status == 2 && $input->tt_foc_type == 1){
+                $tt_approval_process = true;
+            }
+
+            if($tt_approval_process)
+            {
+                CmPiMaster::findOrFail($input->id)->update(['tt_approval_status' => 0]);
+                $getProcess = CmPiMaster::getTTProcess();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'pi_tt_payment',
+                        'description' => 'PI TT Payment Approval',
+                        'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                        'subject_id' => $input->id,
+                        'causer_type' => 'App\User',
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $mail_notification_data = $approval;
+                    $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+                    $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+                    $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+                    pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+                    $notified_users = [];
+
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            array_push($notified_users,$user->id);
+                            $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                            $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                    Cache::forget('typewise_approval_count');
+                }
+            }
             // process pi master
             $pi_master_id = $input->id;
             // file upload

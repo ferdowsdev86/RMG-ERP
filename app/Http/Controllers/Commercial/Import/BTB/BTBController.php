@@ -55,7 +55,8 @@ class BTBController extends Controller
                 ->orWhere('btb.lc_status', 'like', "%{$request->search}%")
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
-                ->orWhere('s.sup_name', 'like', "%{$request->search}%");
+                ->orWhere('s.sup_name', 'like', "%{$request->search}%")
+                ->orWhere('lc_type_name', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
@@ -113,16 +114,15 @@ class BTBController extends Controller
                             ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
                             $btb_child_pi = [];
                             foreach ($value['pi_id'] as $pi) {
-
                                 $btb_child_pi[] = [
                                     'btb_master_id' => $btb_master->id,
                                     'btb_child_id' => $btb_child->id,
                                     'cm_pi_master_id' => $pi['pi_id'],
                                     'total_pi_qty' => $pi['total_pi_qty'],
                                     'total_pi_value' => $pi['total_pi_value'],
+                                    'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                     'created_at' => date('Y-m-d H:i:s')
                                 ];
-
                             }
                             if(count($btb_child_pi) > 0)
                             {
@@ -137,26 +137,6 @@ class BTBController extends Controller
                         }
                     }
 
-                    $btb_master_value = DB::table('mbmcomm.btb_master as btb')
-                    ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
-                    'l.lc_type_name','fd.name as from_date_name',
-                    DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-                    ELSE 'Without Interest' END AS interest"))
-                    ->join('cm_file as f','btb.file_id','=','f.id')
-                    ->join('bank as b','btb.bank_id','=','b.id')
-                    ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-                    ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-                    ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-                    ->where('btb.id',$btb_master->id)
-                    ->first();
-
-                    $item_name = "";
-                    $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master_value->mr_cat_id))->pluck('mcat_name');
-                    if(count($items) > 0)
-                    {
-                        $item_name = rtrim(implode(',',collect($items)->all()),',');
-                    }
-                    $data['value'] = collect($btb_master_value)->merge(['item_name'=>$item_name]);
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Saved Successfully';
                     $this->logFileWrite("BTB Entry Data Saved", $btb_master->id);
@@ -216,6 +196,7 @@ class BTBController extends Controller
                 $pi_value = $pi->pi_value;
                 $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? ($pi_value - $pi->cm_pi->ref_pi_value) : $pi_value;
                 $pi->id_status = $pi->status;
+                $pi->tt_foc_type = $pi->cm_pi->tt_foc_type;
                 $pi->checked = true;
                 unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
                 return $pi;
@@ -290,7 +271,7 @@ class BTBController extends Controller
                                             'btb_master_id' => $request->id,
                                             'total_pi_qty' => $pi['total_pi_qty'],
                                             'total_pi_value' => $pi['pi_value'],
-                                            'status' => $pi['id_status']
+                                            'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                         ];
                                     }
 
@@ -305,6 +286,9 @@ class BTBController extends Controller
                         if(count($btb_child_pi) > 0)
                         {
                             DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>'1']);
+
+                            $pi_cat_id = DB::table('cm_pi_master as cpm')->leftJoin('cm_pi_details as cpd','cpm.id','cpd.pi_id')->whereIn('cpm.id',$btb_child_pi)->groupBy('mr_cat_item_mcat_id')->pluck('mr_cat_item_mcat_id')->toArray();
+                            BTBMaster::find($request->id)->update(['mr_cat_id'=>implode(',',$pi_cat_id)]);
                         }
 
                     }
@@ -314,18 +298,7 @@ class BTBController extends Controller
                         BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
                         BTBChild::whereIn('id',$btb_remove_child)->delete();
                     }
-                    $data['value'] = DB::table('mbmcomm.btb_master as btb')
-                    ->select('btb.*','f.file_no','b.bank_name','s.sup_name',
-                    'l.lc_type_name','fd.name as from_date_name',
-                    DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
-                    ELSE 'Without Interest' END AS interest"))
-                    ->join('cm_file as f','btb.file_id','=','f.id')
-                    ->join('bank as b','btb.bank_id','=','b.id')
-                    ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-                    ->join('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
-                    ->join('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
-                    ->where('btb.id',$request->id)
-                    ->first();
+
 
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
@@ -401,7 +374,7 @@ class BTBController extends Controller
         return response()->json($files);
     }
 
-    public function file_information(int $file_id)
+    public function file_information(int $file_id, int $lc_type)
     {
         $pi_data = DB::table("cm_pi_master as pim")
         ->join('cm_sales_contract as sc','pim.contract_id','=','sc.id')
@@ -412,11 +385,17 @@ class BTBController extends Controller
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
+        ->when($lc_type == 4, function($q){
+            $q->where([['pim.tt_foc_type','<>',0],['pim.tt_payment_type',1],['pim.tt_approval_status',1]]);
+        })
+        ->when($lc_type != 4, function($q){
+            $q->where('pim.tt_foc_type',0);
+        })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
             'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no')
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -498,11 +477,17 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
+        ->when($request->lc_type_id == 4, function($q){
+            $q->where([['pim.tt_foc_type','<>',0],['pim.tt_payment_type',1],['pim.tt_approval_status',1]]);
+        })
+        ->when($request->lc_type_id != 4, function($q){
+            $q->where('pim.tt_foc_type',0);
+        })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
             'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no')
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type')
         ->orderBy('pim.id','asc')
         ->get();
 

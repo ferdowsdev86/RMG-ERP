@@ -109,42 +109,6 @@ class OrderCostingApprovalController extends Controller
                     if($finalFlag == 0){
                         $nextPermission = $approvalProcessKeys[array_search($request->process_name,$approvalProcessKeys)+1];
                         $nextProcess = $approvalProcess[$nextPermission];
-<<<<<<< HEAD
-                        if($nextProcess != null){
-                            $approval = array(
-                                'process_id' => $nextProcess['id'],
-                                'approval_name' => $getProcess->approval_name,
-                                'description' => $getProcess->description,
-                                'subject_type' => $getProcess->subject_type,
-                                'subject_id' => $getProcess->subject_id,
-                                'causer_type' => 'App\User',
-                                'status' => 0,
-                                'position' => $nextPermission,
-                                'stage_status' => $nextProcess['serial'],
-                                'permission' => $nextProcess['permission'],
-                                'created_by' => auth()->user()->id,
-                                'created_at' => date('Y-m-d H:i:s')
-                            );
-                            $getOrder = OrderEntry::with('style')->where('order_id',$getProcess->subject_id)->first();
-                            $buyer = isset($getBuyer[$getOrder->mr_buyer_b_id]) ? $getBuyer[$getOrder->mr_buyer_b_id]->b_name : '';
-                            $mail_notification_data = $approval;
-                            $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
-                            $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$getOrder->order_code;
-                            $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$getOrder->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
-                            pending for approval process. Please kindly click the below button to complete the approval process.';
-                            $notified_users = [];
-                            $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
-                                $q->where('mr_team_id',$getOrder->style->mr_team_id);
-                            })->get();
-                            if(!$users->isEmpty())
-                            {
-                                foreach ($users as $user) {
-                                        array_push($notified_users,$user->id);
-                                        $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
-                                        $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-
-                                }
-=======
                         $cpmFlag = 0;
                         $ordId = $getProcess->subject_id;
                         $stlId = $getProcess->subject['mr_style_stl_id'];
@@ -160,7 +124,6 @@ class OrderCostingApprovalController extends Controller
                             $cpm = $ordCm/$smv;
                             if($cpm <= .04){
                                 $cpmFlag = 1;
->>>>>>> 74fa66cdcb74f8172bfe63af988ded5bea0b4a09
                             }
                         }else{
                             $cpmFlag = 1;
@@ -203,7 +166,7 @@ class OrderCostingApprovalController extends Controller
                                             array_push($notified_users,$user->id);
                                             $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
                                             $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                                        
+
                                     }
                                 }
                                 $approval['notified_id'] = implode(",",$notified_users);
@@ -270,42 +233,6 @@ class OrderCostingApprovalController extends Controller
                             if($finalFlag == 0){
                                 $nextPermission = $approvalProcessKeys[array_search($data['process_name'],$approvalProcessKeys)+1];
                                 $nextProcess = $approvalProcess[$nextPermission];
-<<<<<<< HEAD
-                                if($nextProcess != null){
-                                    $approval = array(
-                                        'process_id' => $nextProcess['id'],
-                                        'approval_name' => $getProcess->approval_name,
-                                        'description' => $getProcess->description,
-                                        'subject_type' => $getProcess->subject_type,
-                                        'subject_id' => $getProcess->subject_id,
-                                        'causer_type' => 'App\User',
-                                        'status' => 0,
-                                        'position' => $nextPermission,
-                                        'stage_status' => $nextProcess['serial'],
-                                        'permission' => $nextProcess['permission'],
-                                        'created_by' => auth()->user()->id,
-                                        'created_at' => date('Y-m-d H:i:s')
-                                    );
-                                    $getOrder = OrderEntry::with('style')->where('order_id',$getProcess->subject_id)->first();
-                                    $buyer = isset($getBuyer[$getOrder->mr_buyer_b_id]) ? $getBuyer[$getOrder->mr_buyer_b_id]->b_name : '';
-                                    $mail_notification_data = $approval;
-                                    $mail_notification_data['notifiable_type'] = $getProcess->approval_name;
-                                    $mail_notification_data['mail_subject'] = 'Buyer '.$buyer.' Order Costing Approval Notification - '.$getOrder->order_code;
-                                    $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$getOrder->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
-                                    pending for approval process. Please kindly click the below button to complete the approval process.';
-                                    $notified_users = [];
-                                    $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
-                                        $q->where('mr_team_id',$getOrder->style->mr_team_id);
-                                    })->get();
-                                    if(!$users->isEmpty())
-                                    {
-                                        foreach ($users as $user) {
-                                                array_push($notified_users,$user->id);
-                                                $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
-                                                $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-
-                                        }
-=======
                                 $cpmFlag = 0;
                                 $ordId = $getProcess->subject_id;
                                 $stlId = $getProcess->subject['mr_style_stl_id'];
@@ -321,7 +248,6 @@ class OrderCostingApprovalController extends Controller
                                     $cpm = $ordCm/$smv;
                                     if($cpm <= .04){
                                         $cpmFlag = 1;
->>>>>>> 74fa66cdcb74f8172bfe63af988ded5bea0b4a09
                                     }
                                 }else{
                                     $cpmFlag = 1;
@@ -363,7 +289,7 @@ class OrderCostingApprovalController extends Controller
                                                     array_push($notified_users,$user->id);
                                                     $mail_notification_data['btn_link'] = url('verify-order-costing-approval-url?email='.$user->email.'&&_token='.base64_encode('order_costing'));
                                                     $user->notify((new OrderCostingApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
-                                                
+
                                             }
                                         }
                                         $approval['notified_id'] = implode(",",$notified_users);

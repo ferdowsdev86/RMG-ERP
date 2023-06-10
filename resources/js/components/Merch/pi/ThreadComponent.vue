@@ -451,7 +451,7 @@
 
 <script>
 export default {
-    name: "ThreadComponentEdit",
+    name: "ThreadComponent",
     props: ['singleBoms', 'shades', 'thread_brands', 'inputs', 'pi_categories', 'booking_master', 'ship_modes'],
     data() {
         return {
@@ -537,6 +537,14 @@ export default {
             }
             if (this.inputs.contract_id ==null) {
                 $.notify("The Sales Contract is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.inputs.tt_foc_type) {
+                $.notify("The TT Type is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.inputs.tt_payment_type) {
+                $.notify("The TT Payment Type is Required!", 'error');
                 flag = 1;
             }
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {

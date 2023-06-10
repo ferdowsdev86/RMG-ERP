@@ -498,7 +498,7 @@ export default {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.tt_type) {
+            if (!this.inputs.tt_foc_type) {
                 $.notify("The TT Type is Required!", 'error');
                 flag = 1;
             }

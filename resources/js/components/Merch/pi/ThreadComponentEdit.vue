@@ -447,9 +447,11 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         // this.totalGarmentsQty();
         // this.onLoadTotalCalculation();
-        let total_pi_value = this.pidata.total_pi_value
+        let total_pi_value = this.pidata.total_pi_value;
         this.onLoadTotalCalculation();
         this.pidata.total_pi_value = total_pi_value;
+        this.pidata.tt_foc_type = parseInt(this.pidata.tt_foc_type);
+        this.pidata.tt_payment_type = parseInt(this.pidata.tt_payment_type);
         axios.get("/merch/get_block_pi/", {
                 params: {
                   buyer_id: this.pidata.mr_buyer_b_id
@@ -519,6 +521,14 @@ export default {
             }
             if (this.pidata.contract_id ==null) {
                 $.notify("The Sales Contract is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.pidata.tt_foc_type) {
+                $.notify("The TT Type is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.pidata.tt_payment_type) {
+                $.notify("The TT Payment Type is Required!", 'error');
                 flag = 1;
             }
             if (flag === 0 && parseInt(this.totalPiQty) > 0) {

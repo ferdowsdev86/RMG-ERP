@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers\Merch\Foc;
 
-use App\Notifications\Merch\NotifyWithEmail;
+use DB;
+use App\User;
+use App\Models\Merch\Style;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\Commercial\SalesContract;
+use App\Notifications\Merch\NotifyWithEmail;
 use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Merch\Style;
-use App\User;
-use DB;
 
 class FocTrackingController extends Controller
 {
@@ -55,7 +56,7 @@ class FocTrackingController extends Controller
             $data['buyer'] = buyer_by_id();
             $data['unit'] = unit_by_id();
             $data['supplier'] = supplier_by_id();
-            $data['items'] = item_by_id();
+            $data['items'] = collect(item_by_id())->whereNotIn('item_name', ['Thread', 'Zipper', 'Hidden Zipper', 'Drawcord', 'D-CORE']);
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();
             $data['type'] = 'success';
@@ -78,7 +79,6 @@ class FocTrackingController extends Controller
         DB::beginTransaction();
         try {
             $item = item_by_id();
-
             $bookingID = rand(0, 10000) . date('ymd') . $request->supplier;
             $booking_master_id = DB::table('mr_booking_masters')->insertGetId([
                 'unit_id' => $request->unit ?? null,
@@ -96,12 +96,42 @@ class FocTrackingController extends Controller
                 'buyer_id' => $request->buyer,
                 'supplier_id' => $request->supplier,
                 'unit_id' => $request->unit,
+                'tt_type' => (isset($request->tt) && $request->tt == "Yes") ? 1 : 0,
+                'tt_payment_type' => (isset($request->payment) && $request->payment == "Yes") ? 1 : 0,
                 // 'style_id' => $style->stl_id,
                 'cm_sales_contract_id' => $sales_contract->id,
                 'mr_booking_master_id' => $booking_master_id,
                 // 'order_id' =>  $order_id,
                 'created_by' => auth()->user()->id,
             ]);
+
+
+            if (isset($request->tt) && $request->tt == "Yes") {
+                $cm_pi_master_id = DB::table('cm_pi_master')->insertGetId([
+                    'pi_no' => $bookingID,
+                    'mr_supplier_sup_id' => $request->supplier ?? null,
+                    'pi_date' => date("Y-m-d"),
+                    'pi_category' => supplier_by_id()[$request->supplier]->sup_type ?? null,
+                    'pi_status' => 'Active',
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'mr_buyer_b_id' => $request->buyer,
+                    'unit_id' => $request->unit,
+                    'created_by' => auth()->user()->id,
+                    'status' => 0,
+                    'booking_master_id' => $booking_master_id,
+                    'booking_sup_id' => $request->supplier,
+                    'tt_foc_type' => 2,
+                    'tt_payment_type' => isset($request->payment) && $request->payment == "Yes" ? 1 : 0,
+                    'contract_id' => $sales_contract->id,
+                    'mr_foc_id' => $foc_id,
+                ]);
+
+                $total_pi_qty = 0;
+                $total_pi_value = 0;
+
+                //   +"total_pi_value": "244.57"
+                //   +"total_pi_qty": "1294"
+            }
 
             foreach ($request->style as $style_key => $style_data) {
                 $style = Style::where('stl_no', $style_data["stl_no"])->where('mr_buyer_b_id', $request->buyer)->first();
@@ -158,7 +188,7 @@ class FocTrackingController extends Controller
                         'order_id' => $order_id,
                         'mr_supplier_sup_id' => $request->supplier ?? null,
                     ]);
-                    DB::table('mr_foc_item')->insert([
+                    $mr_foc_item_id = DB::table('mr_foc_item')->insertGetId([
                         'mr_foc_id' => $foc_id,
                         'item_id' => $item_value['item_id'],
                         'article_id' => $item_value['article_id'],
@@ -172,10 +202,84 @@ class FocTrackingController extends Controller
                         'style_id' => $style->stl_id,
                         'group' => $style_key,
                     ]);
+                    if (isset($request->tt) && $request->tt == "Yes") {
+                        $total_pi_qty += isset($item_value['qty']) ? (float)$item_value['qty'] : 0;
+                        $total_pi_value += isset($item_value['value']) ? (float)$item_value['value'] : 0;
+
+                        DB::table('cm_pi_details')->insert([
+                            'order_id' => $order_id,
+                            'mr_supplier_sup_id' => $request->supplier ?? null,
+                            'mr_order_bom_costing_booking_id' => $order_bom_costing_booking_id ?? null,
+                            'mr_cat_item_mcat_id' => $item[$item_value['item_id']]->mcat_id ?? null,
+                            'mr_cat_item_id' => $item_value['item_id'] ?? null,
+                            'clr_id' => $item_value['color_id'] ?? null,
+                            'art_id' => $item_value['article_id'] ?? null,
+                            'uom' => $item_value['uom_id'] ?? null,
+                            'consumption' => 0,
+                            'req_qty' => $item_value['qty'] ?? null,
+                            'booking_qty' => $item_value['qty'] ?? null,
+                            'pi_qty' => $item_value['qty'] ?? null,
+                            'booking_id' => $booking_master_id ?? null,
+                            'pi_id' => $cm_pi_master_id ?? null,
+                            'pi_unit_price' => $item_value['unit_price'] ?? null,
+                            'pi_value' => $item_value['value'] ?? null,
+                            'bk_consumption' => 0 ?? null,
+                            'bk_unit_price' => $item_value['unit_price'] ?? null,
+                            'bk_value' => $item_value['value'] ?? null,
+                            'depends_on' => 0,
+                            'garments_qty' => $item_value['qty'],
+                            'description' => $item_value['description'],
+                            'foc_item_id' => $mr_foc_item_id,
+                        ]);
+                    }
                 }
             }
 
+            if (isset($request->tt) && $request->tt == "Yes") {
+                DB::table('cm_pi_master')->where('id', $cm_pi_master_id)->update([
+                    'total_pi_value' => $total_pi_value,
+                    'total_pi_qty' => $total_pi_qty,
+                ]);
 
+
+                $getProcess = CmPiMaster::getTTProcess();
+                if ($getProcess != null && count($getProcess->active_process) > 0) {
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'pi_tt_payment',
+                        'description' => 'PI TT Payment Approval',
+                        'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                        'subject_id' => $pi_master_id,
+                        'causer_type' => 'App\User',
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $mail_notification_data = $approval;
+                    $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+                    $mail_notification_data['mail_subject'] = $input->pi_no . ' TT Payment Approval Notification';
+                    $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"' . $input->pi_no . '"</b> is
+                    pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+                    $notified_users = [];
+
+                    $users = User::permission($firstStage->permission)->get();
+                    if (!$users->isEmpty()) {
+                        foreach ($users as $user) {
+                            array_push($notified_users, $user->id);
+                            $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email=' . $user->email . '&&_token=' . base64_encode('pi_tt_payment'));
+                            $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",", $notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                    Cache::forget('typewise_approval_count');
+                }
+            }
 
 
 

@@ -52689,6 +52689,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         contract_source: null,
         courier_no: null,
         contract_id: null,
+        tt: 'No',
+        payment: null,
         style: [{
           stl_no: "",
           items: [{
@@ -52946,6 +52948,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           item_empty_found = true;
         }
       });
+      if (this.inputField.tt == 'No') {
+        this.inputField.payment = null;
+      }
       if (!this.inputField.buyer) {
         $.notify("Buyer is required!", "error");
       } else if (!this.inputField.supplier) {
@@ -52954,6 +52959,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Unit is required!", "error");
       } else if (!this.inputField.contract_id) {
         $.notify("Contract is required!", "error");
+      } else if (!this.inputField.tt) {
+        $.notify("TT is required!", "error");
+      } else if (this.inputField.tt == 'Yes' && !this.inputField.payment) {
+        $.notify("Payment is required!", "error");
       }
       // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
       //     $.notify("Contract No. is required!", "error");
@@ -240732,7 +240741,27 @@ var render = function render() {
     attrs: {
       "for": "courier_no"
     }
-  }, [_vm._v("Courier No/BL/AWB:")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Courier No/BL/AWB:")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "tt",
+      options: ["Yes", "No"],
+      placeholder: "Choose TT..."
+    },
+    model: {
+      value: _vm.inputField.tt,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "tt", $$v);
+      },
+      expression: "inputField.tt"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "tt"
+    }
+  }, [_vm._v("TT")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -240761,7 +240790,27 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Supplier")])], 1), _vm._v(" "), _vm.inputField.tt == "Yes" ? _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "payment",
+      options: ["Yes", "No"],
+      placeholder: "Choose Payment..."
+    },
+    model: {
+      value: _vm.inputField.payment,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "payment", $$v);
+      },
+      expression: "inputField.payment"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payment"
+    }
+  }, [_vm._v("Payment")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"

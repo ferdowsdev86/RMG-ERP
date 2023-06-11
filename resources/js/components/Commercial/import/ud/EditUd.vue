@@ -155,7 +155,7 @@
                                                                                                     <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.consumption }}</td>
                                                                                                     <td v-if="j===0" :rowspan="item.rowspan" class="text-center font-weight-bold">{{ item.imp_qty }}</td>
                                                                                                     <td v-if="j===0" :rowspan="item.rowspan" class="text-right font-weight-bold">{{ item.imp_value }}</td>
-                                                                                                </tr> 
+                                                                                                </tr>
                                                                                                 <!-- <tr :key="i+'_'+item.item_name">
                                                                                                     <td colspan="2" class="font-weight-bold">Total</td>
                                                                                                     <td class="text-center font-weight-bold">{{ item.garments_qty }}</td>
@@ -277,7 +277,10 @@
                                                                 <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                                                                     cellspacing="0" border="0">
                                                                     <thead>
+                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">FOC No</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Invoice No</th>
+                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
+                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Order No.</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Category</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
@@ -285,11 +288,15 @@
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Consumption</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Qty</th>
                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Import Value</th>
+                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary"><i class="ace-icon fa fa-trash"> </i></th>
                                                                     </thead>
                                                                     <tbody>
                                                                     <template v-if="Object.values(amend.foc_items).length > 0">
                                                                         <tr v-for="(item, l) in amend.foc_items" :key="l">
+                                                                            <td>{{ item.foc_no }}</td>
                                                                             <td>{{ item.invoice_no }}</td>
+                                                                            <td>{{ item.sup_name }}</td>
+                                                                            <td>{{ item.order_code }}</td>
                                                                             <td class="text-center">{{ item.category }}</td>
                                                                             <td>{{ item.item_name }}</td>
                                                                             <td class="text-center">{{ item.uom_name }}</td>
@@ -297,11 +304,15 @@
                                                                             <td class="text-center">{{item.consumption}}</td>
                                                                             <td class="text-center">{{item.imp_qty}}</td>
                                                                             <td class="text-right">{{item.imp_value}}</td>
-
+                                                                            <td class="text-center">
+                                                                                            <button type="button" class="btn btn-xs btn-danger" @click="removeAmendFOC(amend,l,k)">
+                                                                                        <i class="ace-icon fa fa-trash"> </i>
+                                                                                        </button>
+                                                                                        </td>
                                                                         </tr>
                                                                     </template>
                                                                     <template v-else>
-                                                                        <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                                                                        <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
                                                                     </template>
                                                                     </tbody>
                                                                 </table>
@@ -372,7 +383,7 @@
                                     <div class="col">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="foc_id" :options="invoiceNo" label="invoice_no"
-                                            :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
+                                            :reduce="(invoice_no) => invoice_no.id" multiple placeholder="Select Foc Invoice No">
                                             </v-select>
                                             <label for="invoice_no">Foc Invoice</label>
                                         </div>
@@ -598,7 +609,10 @@
                                     <label class="custom-control-label" :for="'item-check-foc'"></label>
                                     </div>
                                 </th>
+                                <th style="vertical-align: middle" class="sticky-head text-center">FOC No</th>
                                 <th style="vertical-align: middle" class="sticky-head text-center">Invoice No</th>
+                                <th style="vertical-align: middle" class="sticky-head text-center">Supplier</th>
+                                <th style="vertical-align: middle" class="sticky-head text-center">Order No.</th>
                                 <th style="vertical-align: middle" class="sticky-head text-center">Category</th>
                                 <th style="vertical-align: middle" class="sticky-head text-center">Item</th>
                                 <th style="vertical-align: middle" class="sticky-head text-center">UOM</th>
@@ -613,13 +627,21 @@
                                     <tr v-for="(item, k) in focList" v-bind:key="k">
                                         <td class="text-center">
                                             <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                            <input type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
+                                            <input  :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'item-check-' + item.id + k"
                                                 v-model="item.checked" @change="selectedFocItem()" />
                                             <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                                             </div>
                                         </td>
+                                        <td>{{ item.foc_no }}</td>
                                         <td>{{ item.invoice_no }}</td>
-                                        <td class="text-center">{{ item.category }}</td>
+                                        <td>{{ item.sup_name }}</td>
+                                        <td class="text-center">{{ item.order_code }}</td>
+                                        <td>
+                                            <v-select v-model="item.category" :options="categories" style="width:150px;"
+                                            @input="setItemCategory(item)" placeholder="Select Category">
+
+                                            </v-select>
+                                        </td>
                                         <td>
                                                 <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
                                                 :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
@@ -627,7 +649,7 @@
                                                 </v-select>
                                             </td>
                                             <td>
-                                                <v-select v-model="item.uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                                <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
                                                 :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
 
                                                 </v-select>
@@ -835,6 +857,11 @@ methods: {
     removeAmendPi(amend,l,k)
     {
         amend.pi_items.splice(l, 1);
+        this.amend_summary();
+    },
+    removeAmendFOC(amend,l,k)
+    {
+        amend.foc_items.splice(l, 1);
         this.amend_summary();
     },
     amend_pi_foc()
@@ -1065,9 +1092,12 @@ methods: {
         });
         if (total_checked > 0) {
             this.foc_search_loading = true;
-            this.fields.amends[this.amend_index].foc_items = [];
+            // this.fields.amends[this.amend_index].foc_items = [];
             this.fields.amends[this.amend_index].summary = [];
-            this.fields.amends[this.amend_index].foc_items = foc_data;
+            Object.values(foc_data).forEach((item) => {
+                this.fields.amends[this.amend_index].foc_items.push(item);
+            });
+            // this.fields.amends[this.amend_index].foc_items = foc_data;
             this.amend_summary();
         }else{
             $.notify('Please checked at least one data','error');
@@ -1103,7 +1133,7 @@ methods: {
                     item.disabled = false;
                 }
             });
-                
+
             if(this.piList.length === count)
             {
                 this.pi_all_check = true;
@@ -1113,7 +1143,7 @@ methods: {
                 item.checked = false;
             });
         }
-        
+
         // this.calculateTotalQty();
     },
 
@@ -1121,19 +1151,47 @@ methods: {
         this.foc_all_check = false;
         let count = 0;
         if (this.focList.length > 0) {
+            if(this.fields.amends[this.amend_index].foc_items.length > 0)
+            {
+                Object.values(this.fields.amends[this.amend_index].foc_items).forEach((amend_item) => {
+                    Object.values(this.focList).forEach((item) => {
+                        if((parseInt(amend_item.import_foc_id) === parseInt(item.import_foc_id))
+                        && (parseInt(amend_item.import_foc_item_id) === parseInt(item.import_foc_item_id)))
+                        {
+                            item.disabled = true;
+                        }
+                    });
+                });
+            }
+
             Object.values(this.focList).forEach((item) => {
-                if(parseInt(item.checked) === 1)
+                if(item.disabled)
                 {
-                    item.checked = true;
+                    item.checked = false;
                     count++;
                 }else{
                     item.checked = false;
+                    item.disabled = false;
                 }
             });
+
             if(this.focList.length === count)
             {
                 this.foc_all_check = true;
             }
+            // Object.values(this.focList).forEach((item) => {
+            //     if(parseInt(item.checked) === 1)
+            //     {
+            //         item.checked = true;
+            //         count++;
+            //     }else{
+            //         item.checked = false;
+            //     }
+            // });
+            // if(this.focList.length === count)
+            // {
+            //     this.foc_all_check = true;
+            // }
         } else {
             Object.values(this.focList).forEach((item) => {
             item.checked = false;
@@ -1148,7 +1206,7 @@ methods: {
                 {
                     item.checked = true;
                 }
-                
+
             });
         } else {
             Object.values(this.piList).forEach((item) => {
@@ -1156,7 +1214,7 @@ methods: {
                 {
                     item.checked = false;
                 }
-                
+
             });
         }
         this.calculateTotalQty();
@@ -1166,11 +1224,17 @@ methods: {
         this.foc_all_check = !this.foc_all_check;
         if (this.focList.length > 0 && this.foc_all_check === true) {
             Object.values(this.focList).forEach((item) => {
-            item.checked = true;
+                if(!item.disabled)
+                {
+                    item.checked = true;
+                }
             });
         } else {
             Object.values(this.focList).forEach((item) => {
-            item.checked = false;
+                if(!item.disabled)
+                {
+                    item.checked = false;
+                }
             });
         }
     },
@@ -1243,7 +1307,7 @@ methods: {
     {
         item.uom_name =  this.uoms.filter((uom) => {
                     return (
-                        parseInt(uom.id) == parseInt(item.uom_id)
+                        parseInt(uom.id) == parseInt(item.imp_uom_id)
                     );
                 })[0].measurement_short_name;
     },

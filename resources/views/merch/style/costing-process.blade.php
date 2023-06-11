@@ -14,7 +14,7 @@
                     <tr>
                         <th class="text-center">SL</th>
                         <th>Product Type</th>
-                        <th class="text-center">Style Reference 1</th>
+                        <th class="text-center">Style no</th>
                         <th>Season</th>
                         <th>Buyer</th>
                         <th>Brand</th>

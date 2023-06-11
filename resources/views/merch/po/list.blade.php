@@ -110,7 +110,7 @@
                                     <th width="10%">Order No</th>
                                     <th width="10%">Unit</th>
                                     <th width="10%">Buyer</th>
-                                    <th width="10%">Style No</th>
+                                    <th width="10%">Style-season</th>
                                     <th width="10%">PO No</th>
                                     <th width="10%">Color</th>
                                     <th width="10%">Country</th>

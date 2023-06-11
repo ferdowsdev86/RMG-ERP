@@ -335,13 +335,13 @@ export default {
                         orderable: true,
                         textAlign:'right'
                     },
-                    // {
-                    //     title: "Last Shipment Date",
-                    //     type: "text",
-                    //     key: "last_shipment_date",
-                    //     isVisible: true,
-                    //     orderable: true,
-                    // },
+                    {
+                        title: "TT Payment Status",
+                        type: "text",
+                        key: "tt_payment",
+                        isVisible: true,
+                        orderable: true,
+                    },
 
                     {
                         title: "Action",

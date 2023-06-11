@@ -229,7 +229,7 @@ class OrderPoBookingController extends Controller
                     </a>
                 <div class=\"dropdown-menu \">";
 
-                if ($edit_booking) {
+                /*if ($edit_booking) {
                     $action_buttons .=
                         "<a href=" .
                         url(
@@ -240,7 +240,7 @@ class OrderPoBookingController extends Controller
                         " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                     <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
                     </a>";
-                }
+                }*/
 
                 if ($data->category == "Greige" &&
                     $data->booking_ref_id == null &&

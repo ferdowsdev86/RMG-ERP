@@ -395,7 +395,7 @@
                                         <th class="capitalize cursor-pointer text-center">po qty</th>
                                         <th class="capitalize cursor-pointer text-center">color name</th>
                                         <th class="capitalize cursor-pointer text-center">color qty</th>
-                                        <th class="capitalize cursor-pointer text-center">final inspection date</th>
+                                        <th class="capitalize cursor-pointer text-center">inspection date</th>
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>

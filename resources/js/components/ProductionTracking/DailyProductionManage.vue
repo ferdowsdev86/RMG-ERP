@@ -40,11 +40,15 @@
                             </div>
                             <div class="col pb-0">
                                 <div class="form-group has-float-label has-required">
-                                    <input type="date" @input="onSearchDate" v-model="fields.production_date" class="form-control" id="incentive-date" required>
+                                    <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required>
                                     <label for="incentive-date">Production Date</label>
                                 </div>
                             </div>
-                            <div class="col pb-0"></div>
+                            <div class="col pb-0">
+                                <div class="form-group text-center pull-right">
+                                <button type="button" class="btn btn-success" @click="onSearchDate()"><i class="fa fa-search"></i> Generate</button>
+                            </div>
+                            </div>
                        </div>
                     </p >
                 </div>
@@ -84,7 +88,8 @@
                                                 <th style="vertical-align: middle;" width="15%">OUT Qty</th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status=='In' && fields.opr_id != 1">Total In Qty</th>
                                                 <th style="vertical-align: middle;" width="8%" v-if="fields.status=='Out' && fields.opr_id != 1">Total Out Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"> WP</th>
+                                                <th style="vertical-align: middle;" width="8%" v-if="fields.opr_id == 1">Balance</th>
+                                                <th style="vertical-align: middle;" width="8%" v-else>WP</th>
                                             </tr>
                                         </thead>
                                         
@@ -489,7 +494,7 @@ export default {
                         this.in_disable = false;
                         this.out_disable = false;
                     }
-                    this.dailyProductionLoad();
+                   // this.dailyProductionLoad();
                 }
             }, 800);
         },
@@ -694,7 +699,10 @@ export default {
              this.fields.status=='Out'?this.currentIndex.out_qty = this.totalOutputQty:this.currentIndex.in_qty = this.totalOutputQty;
             // this.calculateTotal(this.productionData,this.currentIndex);
              this.currentIndex.po_status =  this.fields.status=='Out'?this.currentIndex.out_qty>0?'1':'0':this.currentIndex.in_qty>0?'1':'0';
-             this.fields.status=='Out'? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty: this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+             if(this.fields.opr_id != 1)
+             {
+            this.fields.status=='Out'? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty: this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+             }
              this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty)&&value.in_qty!=null&&value.in_qty!=""?value.in_qty:0), 0);  
              this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
            
@@ -705,7 +713,10 @@ export default {
             this.productionData = prd_data;
            // this.calculateTotal(this.productionData,this.currentIndex);
             pro.po_status =  this.fields.status=='Out'? pro.out_qty>0?'2':'0' : pro.in_qty>0?'2':'0';
+            if(this.fields.opr_id != 1)
+             {
             this.fields.status=='Out'? pro.wp = pro.wpInQty - pro.out_qty: pro.wp = pro.in_qty - pro.out_qty; 
+             }
             this.productionData['in_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty)&&value.in_qty!=null&&value.in_qty!=""?value.in_qty:0), 0);  
             this.productionData['out_qty'] = Object.values(this.productionData.value).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty)&&value.out_qty!=null&&value.out_qty!=""?value.out_qty:0), 0);  
            

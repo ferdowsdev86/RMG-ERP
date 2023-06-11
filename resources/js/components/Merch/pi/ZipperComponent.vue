@@ -39,7 +39,7 @@
                     <label for="ship-mode">Ship Mode </label>
                 </div>
             </div>
-           
+
             <div class="col-xs-12 col-sm-2">
                 <div class="form-group has-float-label mb-0">
                     <input type="file" class="form-control" id="pi-file" placeholder="PI file"
@@ -126,6 +126,22 @@
                         label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
 
                     <label for="sales_contract"> Sales Contract </label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types"
+                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+
+                    <label for="sales_contract">TT Type</label>
+                </div>
+            </div>
+            <div class="col-xs-12 col-sm-2">
+                <div  class="form-group has-float-label has-required">
+                    <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types"
+                        label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                    <label for="sales_contract">TT Payment Type</label>
                 </div>
             </div>
         </div>
@@ -412,6 +428,8 @@ export default {
             block_pi:[],
             sales_contract:[],
             contract_id: null,
+            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
     created() {
@@ -422,7 +440,7 @@ export default {
                 params: {
                   buyer_id: this.booking_master.mr_buyer_b_id,
                   booking_id: this.booking_master.mr_booking_id
-                }   
+                }
             })
             .then((response) => {
                 if (response.data.type === "success") {
@@ -478,6 +496,14 @@ export default {
             }
             if (this.inputs.contract_id ==null) {
                 $.notify("The Sales Contract is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.inputs.tt_foc_type) {
+                $.notify("The TT Type is Required!", 'error');
+                flag = 1;
+            }
+            if (!this.inputs.tt_payment_type) {
+                $.notify("The TT Payment Type is Required!", 'error');
                 flag = 1;
             }
             // if (this.priceFlag) {

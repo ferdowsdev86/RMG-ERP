@@ -41,7 +41,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('lc_list', 'BTBController@lc_list');
         Route::get('file_list/{search_text}', 'BTBController@file_list');
-        Route::get('file_information/{file_id}', 'BTBController@file_information');
+        Route::get('file_information/{file_id}/{lc_type}', 'BTBController@file_information');
         Route::post('store', 'BTBController@store');
         Route::post('update', 'BTBController@update');
         Route::get('show/{id}', 'BTBController@show');
@@ -60,6 +60,11 @@ Route::group(['prefix' => 'commercial'], function () {
 
 /*----------- Import Data Entry Routes -------------------*/
 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::resource('tt-payment', 'TT\TTPaymentController');
+    Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
+    Route::get('btb-lc-list/{search_text}', 'TT\TTPaymentController@btb_lc_list');
+});
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
     // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');

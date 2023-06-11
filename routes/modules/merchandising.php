@@ -14,6 +14,7 @@ Route::get('verify-style-costing-approval-url', 'Merch\Style\StyleApprovalContro
 Route::get('verify-order-costing-approval-url', 'Merch\Orders\OrderCostingApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-order-unit-change-approval-url', 'Merch\Orders\OrderUnitApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 Route::get('verify-tna-email-url', 'Merch\TimeAction\TnaReportController@verify_approval_url')->withoutMiddleware(['auth']);
+Route::get('verify-pi-tt-payment-approval-url', 'Merch\PITTPaymentApprovalController@verify_approval_url')->withoutMiddleware(['auth']);
 
 /*
 |--------------------------------------------------------------------------
@@ -762,6 +763,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('pi-revise/{id}', 'PIController@reviseIndex');
     Route::get('pi-revise-data/{id}', 'PIController@reviseData');
     Route::post('pi-revise-common-store', 'PIController@commonPiRevise');
+
+
+    Route::get('proforma-invoice/tt-payment-approval-list', 'PITTPaymentApprovalController@index');
+    Route::get('proforma-invoice/pi_approval_report/{pi_id}', 'PITTPaymentApprovalController@pIReport');
+    Route::post('proforma-invoice/tt-payment-approval-process-data', 'PITTPaymentApprovalController@process_data');
+    Route::post('proforma-invoice/change-tt-payment-approve-status', 'PITTPaymentApprovalController@changeApproveStatus');
+    Route::post('proforma-invoice/tt-payment-bulk-process-approval', 'PITTPaymentApprovalController@processBulkApproval');
 
 });
 

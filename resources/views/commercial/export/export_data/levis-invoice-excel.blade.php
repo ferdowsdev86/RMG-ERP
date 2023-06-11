@@ -162,7 +162,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        CONTRACT NO.: {{strtoupper($export->elc_no)}}
+                    {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} NO.: {{strtoupper($export->elc_no)}}
                     </th>
                     <th
                         colspan="2"
@@ -192,15 +192,15 @@
                     >
                         NEGOTIATING BANK:<br>
                         {{strtoupper($export->negotiating_bank)}} <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->lc_bank_branch_address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->lc_bank_branch_address)) !!}
                     </th>
                     <th
                         colspan="5"
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
-                        CONTRACT ISSUING BANK: <br>
+                        {{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} ISSUING BANK: <br>
                         {{strtoupper($export->lc_issue_bank)}} <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->buyer_bank_branch_address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!}
                     </th>
                 </tr>
 
@@ -210,13 +210,13 @@
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         APPLICANT ADDRESS: <br>
-                        {!! Str::upper(str_replace('&','&amp;',$export->address)) !!}
+                        {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5"
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         NOTIFY PARTY: <br>
-                        {!! Str::upper(str_replace('&','&amp;' ,$export->np_address)) !!}
+                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                 </tr>
                 @endif
@@ -227,15 +227,15 @@
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         APPLICANT ADDRESS: <br>
-                       {!! Str::upper(str_replace('&','&amp;',$export->address)) !!}
+                       {!! str_replace('&','&amp;',Str::upper($export->address)) !!}
                     </td>
 
-                    <td colspan="5" 
+                    <td colspan="5"
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
-                    > 
+                    >
                         @foreach ($export->notify_party_contacts as $key => $party)
                         ALSO NOTIFY PARTY {{ count($export->notify_party_contacts) > 1 ? $key+1 : '' }}:<br>
-                        {!! Str::upper(str_replace('&','&amp;' ,$party->address)) !!}
+                        {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
                          @endforeach
                     </td>
                 </tr>
@@ -245,18 +245,18 @@
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         NOTIFY PARTY: <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->np_address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                     <td colspan="5"
                       style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         DELIVERY ADDRESS: <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->delivery_address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
                     </td>
                 </tr>
 
 
-                @endif 
+                @endif
 
 
                 @if($export->delivery_address && count($export->notify_party_contacts) === 0)
@@ -265,13 +265,13 @@
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         APPLICANT ADDRESS: <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
-                      DELIVERY ADDRESS: 
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->delivery_address)) !!}
+                      DELIVERY ADDRESS:
+                       {!! str_replace('&','&amp;' ,Str::upper($export->delivery_address)) !!}
                     </td>
                 </tr>
                  <tr>
@@ -279,7 +279,7 @@
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         NOTIFY PARTY:
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->np_address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                 </tr>
                 @endif
@@ -291,15 +291,15 @@
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         APPLICANT ADDRESS: <br>
-                       {!! Str::upper(str_replace('&','&amp;' ,$export->address)) !!}
+                       {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
                     </td>
                     <td colspan="5" rowspan="2"
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         @if(!$export->notify_party_contacts->isEmpty())
-                        @foreach ($export->notify_party_contacts as $key => $party) 
+                        @foreach ($export->notify_party_contacts as $key => $party)
                          ALSO NOTIFY PARTY {{ $key+1 }}: <br>
-                         {!! Str::upper(str_replace('&','&amp;' ,$party->address)) !!}
+                         {!! str_replace('&','&amp;' ,Str::upper($party->address)) !!}
                         @endforeach
                         @endif
                     </td>
@@ -310,11 +310,11 @@
                      style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height:80px;"
                     >
                         NOTIFY PARTY: <br>
-                        {!! Str::upper(str_replace('&','&amp;' ,$export->np_address)) !!}
+                        {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
                     </td>
                 </tr>
-            @endif 
-                
+            @endif
+
                 @if($export->country_id==99)
                 <tr class="text-center">
                     <th
@@ -392,7 +392,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         PO NO.
@@ -408,7 +408,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         MATERIAL
@@ -424,7 +424,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         DESCRIPTION OF GOODS
@@ -440,7 +440,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         FABRIC COMPOSITION
@@ -456,7 +456,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         HS CODE
@@ -472,7 +472,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         CARTON QTY
@@ -488,7 +488,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         QUANTITY(PCS)
@@ -504,7 +504,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         UNIT PRICE <br />
@@ -521,7 +521,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         AMOUNT <br />
@@ -541,7 +541,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->po_no}}
@@ -557,7 +557,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->pc9}}
@@ -573,7 +573,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->garment_description}}
@@ -589,7 +589,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->fabric_description}}
@@ -605,7 +605,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->hs_code}}
@@ -621,7 +621,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->carton_qty}}
@@ -637,7 +637,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         {{$value->inv_qty}}
@@ -653,7 +653,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         $ {{$value->unit_price}}
@@ -669,7 +669,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                             
+
                         "
                     >
                         $ {{$value->value}}
@@ -696,7 +696,7 @@
                         TOTAL
                     </td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -712,7 +712,7 @@
                         {{$export->total_ctn_qty}}
                     </td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -728,7 +728,7 @@
                         {{$export->total_invoice_qty}}
                     </td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -742,7 +742,7 @@
                         "
                     ></td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -756,7 +756,7 @@
                         "
                     ></td>
                     <td
-                       
+
                         style="
                             text-align: right;
                             font-weight: bold;
@@ -916,7 +916,7 @@
                         "
                     ></td>
                     <td
-                        
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -977,7 +977,7 @@
                         MRP-Rs/PCS
                     </td>
                     <td
-                        
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1022,11 +1022,11 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     ></td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1037,13 +1037,13 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         {{$value->stl_no}}
                     </td>
                     <td
-                      
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1054,13 +1054,13 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                          
+
                         "
                     >
                         {{$value->po_no}}
                     </td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1071,13 +1071,13 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         {{$value->inv_qty}}
                     </td>
                     <td
-                       
+
                         style="
                             text-align: right;
                             font-weight: bold;
@@ -1088,13 +1088,13 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         RS {{$value->inr}}
                     </td>
                     <td
-                        
+
                         style="
                             text-align: right;
                             font-weight: bold;
@@ -1105,7 +1105,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     >
                         RS {{$value->inr_total}}
@@ -1122,7 +1122,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                           
+
                         "
                     ></td>
                 </tr>
@@ -1161,7 +1161,7 @@
                     </td>
 
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1177,7 +1177,7 @@
                         {{$export->total_invoice_qty}} PCS
                     </td>
                     <td
-                       
+
                         style="
                             text-align: center;
                             font-weight: bold;
@@ -1191,7 +1191,7 @@
                         "
                     ></td>
                     <td
-                       
+
                         style="
                             text-align: right;
                             font-weight: bold;

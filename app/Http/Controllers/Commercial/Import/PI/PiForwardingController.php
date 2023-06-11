@@ -314,10 +314,12 @@ class PiForwardingController extends Controller
         'a.pi_category',
         'sm.shipping_mode_name as ship_mode',
         'a.pi_date',
-        'a.pi_status',
-        'a.btb_status',
+        'a.pi_status','a.block_status',
+        'a.btb_status','a.tt_approval_status','a.tt_foc_type',
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),
+        DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT'
+        WHEN a.tt_foc_type = '2' THEN 'FOC TT' ELSE 'Regular PI' END) as tt_payment"),
         'b.sup_name',
         // 'u.hr_unit_short_name',
         'byr.b_shortname',
@@ -328,7 +330,7 @@ class PiForwardingController extends Controller
         'f.file_no',DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
         )
         ->whereIn('a.status', [1,6])
-        ->where('a.c_n_b_approval', 1)
+        ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',3]])
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('a.pi_no', 'like', "%{$request->search}%")

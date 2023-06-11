@@ -276,7 +276,10 @@
                     <table class="table custom-font-table detailTable table-bordered c-table table-sm" width="100%" cellpadding="0"
                       cellspacing="0" border="0">
                       <thead>
+                            <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">FOC No</th>
                             <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Invoice No</th>
+                            <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Supplier</th>
+                            <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Order No.</th>
                             <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Category</th>
                             <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">Item</th>
                             <th style="vertical-align: middle" class="sticky-head2 text-center bg-primary">UOM</th>
@@ -288,7 +291,10 @@
                       <tbody>
                         <template v-if="Object.values(fields.foc_items).length > 0">
                             <tr v-for="(item, k) in fields.foc_items" :key="k">
+                                <td>{{ item.foc_no }}</td>
                                 <td>{{ item.invoice_no }}</td>
+                                <td>{{ item.sup_name }}</td>
+                                <td>{{ item.order_code }}</td>
                                 <td class="text-center">{{ item.category }}</td>
                                 <td>{{ item.item_name }}</td>
                                 <td class="text-center">{{ item.uom_name }}</td>
@@ -300,7 +306,7 @@
                             </tr>
                         </template>
                         <template v-else>
-                            <tr><td colspan="8" class="text-center text-danger">No Data Found</td></tr>
+                            <tr><td colspan="11" class="text-center text-danger">No Data Found</td></tr>
                         </template>
                       </tbody>
                     </table>
@@ -369,7 +375,7 @@
                                 <div class="col">
                                     <div class="form-group has-float-label">
                                         <v-select v-model="fields.foc_id" :options="invoiceNo" label="invoice_no"
-                                        :reduce="(invoice_no) => invoice_no.id" placeholder="Select Foc Invoice No">
+                                        :reduce="(invoice_no) => invoice_no.id" multiple placeholder="Select Foc Invoice No">
                                         </v-select>
                                         <label for="invoice_no">Foc Invoice</label>
                                     </div>
@@ -413,7 +419,7 @@
                         <div class="col-md-12 table-responsive" style="margin-bottom:100px;">
                             <table class="table table-bordered table-striped c-table table-sm" cellpadding="0"
                                 cellspacing="0" border="0">
-                        
+
                                 <tbody>
                                     <tr>
                                         <td style="vertical-align: middle" class="sticky-head3 text-center" width="1%">
@@ -595,7 +601,10 @@
                                 <label class="custom-control-label" :for="'item-check-foc'"></label>
                                 </div>
                             </th>
+                            <th style="vertical-align: middle" class="sticky-head4 text-center">FOC No</th>
                             <th style="vertical-align: middle" class="sticky-head4 text-center">Invoice No</th>
+                            <th style="vertical-align: middle" class="sticky-head4 text-center">Supplier</th>
+                            <th style="vertical-align: middle" class="sticky-head4 text-center">Order No.</th>
                             <th style="vertical-align: middle" class="sticky-head4 text-center">Category</th>
                             <th style="vertical-align: middle" class="sticky-head4 text-center">Item</th>
                             <th style="vertical-align: middle" class="sticky-head4 text-center">UOM</th>
@@ -615,8 +624,16 @@
                                         <label class="custom-control-label" :for="'item-check-' + item.id + k"></label>
                                         </div>
                                     </td>
+                                    <td>{{ item.foc_no }}</td>
                                     <td>{{ item.invoice_no }}</td>
-                                    <td class="text-center">{{ item.category }}</td>
+                                    <td>{{ item.sup_name }}</td>
+                                    <td>{{ item.order_code }}</td>
+                                    <td>
+                                            <v-select v-model="item.category" :options="categories" style="width:150px;"
+                                            @input="setItemCategory(item)" placeholder="Select Category">
+
+                                            </v-select>
+                                        </td>
                                     <td>
                                         <v-select v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:200px;"
                                         :reduce="(cat_item) => cat_item.id" @input="setFocItemName(item)" placeholder="Select Item">
@@ -624,7 +641,7 @@
                                         </v-select>
                                     </td>
                                     <td>
-                                        <v-select v-model="item.uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
+                                        <v-select v-model="item.imp_uom_id" :options="uoms" label="measurement_short_name" style="width:100px;"
                                         :reduce="(uom) => uom.id"  @input="setFocUOMName(item)"  placeholder="Select UOM">
 
                                         </v-select>
@@ -949,7 +966,7 @@ export default {
                     item.disabled = false;
                 }
             });
-                
+
             if(this.piList.length === count)
             {
                 this.pi_all_check = true;
@@ -959,7 +976,7 @@ export default {
                 item.checked = false;
             });
         }
-        
+
         // this.calculateTotalQty();
     },
     slectFileNo() {
@@ -1181,7 +1198,7 @@ export default {
     {
         item.uom_name =  this.uoms.filter((uom) => {
                     return (
-                        parseInt(uom.id) == parseInt(item.uom_id)
+                        parseInt(uom.id) == parseInt(item.imp_uom_id)
                     );
                 })[0].measurement_short_name;
     },

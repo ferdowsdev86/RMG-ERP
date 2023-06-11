@@ -55,7 +55,7 @@
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                     <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
@@ -174,11 +174,20 @@
                                         <div class="col-md-12">
                                             <div class="card" style="z-index: 9 !important;z-index:999;">
                                                 <div class="card-body bordered">
-                                                    <h5 class="floating-title">L/C Information</h5>
+                                                    <h5 class="floating-title">{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Information</h5>
                                                     <div class="row pt-3 pb-2">
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
+                                                                <v-select id="lc_type_id" v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
+
+                                                                </v-select>
+                                                                <label for="lc_type_id" >L/C Type</label>
+                                                                <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select :disabled="fields.lc_type_id ? false : true" v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
                                                                  :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
                                                                 <template slot="no-options">
                                                                 Type to search File No. ...
@@ -193,7 +202,7 @@
                                                                 <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                                 </v-select>
-                                                                <label for="lc_status" >L/C Status</label>
+                                                                <label for="lc_status" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Status</label>
                                                                 <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
                                                             </div>
                                                         </div>
@@ -231,14 +240,14 @@
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
-                                                                <label for="lc_number" >L/C number</label>
+                                                                <label for="lc_number" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} number</label>
                                                                 <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
-                                                                <label for="lc_date" >L/C Date</label>
+                                                                <label for="lc_date" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Date</label>
                                                                 <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                             </div>
                                                         </div>
@@ -267,20 +276,6 @@
                                                                 <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                             </div>
                                                         </div>
-                                                         <!-- <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="date" id="bl_date" class="form-control" v-model="fields.bl_date" autocomplete="off" />
-                                                                <label for="bl_date" >B/L Date</label>
-                                                                <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0] }}</small>
-                                                            </div>
-                                                        </div>
-                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="date" id="airway_bl_date" class="form-control" v-model="fields.airway_bl_date" autocomplete="off" />
-                                                                <label for="airway_bl_date" >Airway B/L Date</label>
-                                                                <small v-if="errors.airway_bl_date" class="text-danger">{{ errors.airway_bl_date[0] }}</small>
-                                                            </div>
-                                                        </div> -->
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
@@ -289,15 +284,7 @@
                                                                 <small v-if="errors.interest_type" class="text-danger">{{ errors.interest_type[0] }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select id="lc_type_id" v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
-                                                                </v-select>
-                                                                <label for="lc_type_id" >L/C Type</label>
-                                                                <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
-                                                            </div>
-                                                        </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
@@ -689,6 +676,7 @@
                                             <th class="text-center sticky-head bg-primary">PI No.</th>
                                             <th class="text-center sticky-head bg-primary">PI Qty</th>
                                             <th class="text-center sticky-head bg-primary">PI Value</th>
+                                            <th class="text-center sticky-head bg-primary">PI Type</th>
                                             <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                             </th>
@@ -718,6 +706,12 @@
                                             </td>
                                             <td class="text-right">
                                                 {{ pi.total_pi_value }}
+                                            </td>
+                                            <td class="text-center">
+                                                <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.block_status) === 0" class="label label-success">TT</span>
+                                                <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.block_status) === 0" class="label label-warning">FOC TT</span>
+                                                <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.block_status) === 0"  class="label label-primary">REGULAR PI</span>
+                                                <span v-else class="label label-danger">BLOCK PI</span>
                                             </td>
                                             <td class="text-center">
                                                 <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
@@ -1056,7 +1050,7 @@ export default {
                         textAlign:'left'
                     },
                     {
-                        title: "LC Number",
+                        title: "LC/TT Number",
                         type: "text",
                         key: "lc_number",
                         isVisible: true,
@@ -1065,7 +1059,7 @@ export default {
                     },
 
                     {
-                        title: "LC Date",
+                        title: "LC/TT Date",
                         type: "text",
                         key: "lc_date",
                         isVisible: true,
@@ -1073,9 +1067,17 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "LC Type",
+                        title: "LC/TT Status",
                         type: "text",
                         key: "lc_status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "LC/TT Type",
+                        type: "text",
+                        key: "lc_type_name",
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
@@ -1090,7 +1092,7 @@ export default {
                     },
 
                     {
-                        title: "LC Value",
+                        title: "LC/TT Value",
                         type: "text",
                         key: "total_amend_amount",
                         isVisible: true,
@@ -1469,7 +1471,7 @@ export default {
             this.fields.bl_date="";
             this.fields.airway_bl_date="";
             this.fields.interest_type=2,
-            this.fields.lc_type_id="";
+            // this.fields.lc_type_id="";
             this.fields.supplier_period="";
             this.fields.remarks="";
             this.fields.bbk_reference_no="";
@@ -1486,7 +1488,8 @@ export default {
             if(this.attributes.btb_from_dates.length > 0) {
                 this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
             }
-            if(this.attributes.lc_types.length > 0) {
+            if(this.attributes.lc_types.length > 0 && !this.fields.lc_type_id) {
+                alert(this.fields.lc_type_id);
                 this.fields.lc_type_id = this.attributes.lc_types[0].id;
             }
 
@@ -1496,7 +1499,7 @@ export default {
             this.editRowData={};
             this.amend_index = 0;
 
-            axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}`)
+            axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}/${this.fields.lc_type_id}`)
                 .then(response => {
                     if(response.data.bank_id)
                     {

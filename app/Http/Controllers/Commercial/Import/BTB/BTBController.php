@@ -101,6 +101,7 @@ class BTBController extends Controller
 
                 if($btb_master)
                 {
+                    $tt_foc_type = [];
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
                     if($request->has('btb_child'))
                     {
@@ -123,6 +124,7 @@ class BTBController extends Controller
                                     'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                     'created_at' => date('Y-m-d H:i:s')
                                 ];
+                                $tt_foc_type[] = $pi['tt_foc_type'];
                             }
                             if(count($btb_child_pi) > 0)
                             {
@@ -134,6 +136,16 @@ class BTBController extends Controller
                             {
                                 DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                             }
+                        }
+                    }
+
+                    if(count($tt_foc_type) > 0)
+                    {
+                        $btb_type = collect($tt_foc_type)->unique()->filter()->first();
+
+                        if($btb_type == 1 || $btb_type == 2)
+                        {
+                            BTBMaster::findOrFail($btb_master->id)->update(['btb_type' => $btb_type]);
                         }
                     }
 
@@ -197,6 +209,7 @@ class BTBController extends Controller
                 $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? ($pi_value - $pi->cm_pi->ref_pi_value) : $pi_value;
                 $pi->id_status = $pi->status;
                 $pi->tt_foc_type = $pi->cm_pi->tt_foc_type;
+                $pi->block_status = $pi->cm_pi->block_status;
                 $pi->checked = true;
                 unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
                 return $pi;
@@ -386,7 +399,7 @@ class BTBController extends Controller
         ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
         ->when($lc_type == 4, function($q){
-            $q->where([['pim.tt_foc_type','<>',0],['pim.tt_payment_type',1],['pim.tt_approval_status',1]]);
+            $q->whereIn('pim.tt_foc_type',[1,2]);
         })
         ->when($lc_type != 4, function($q){
             $q->where('pim.tt_foc_type',0);
@@ -395,7 +408,7 @@ class BTBController extends Controller
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
             'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type')
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -478,7 +491,7 @@ class BTBController extends Controller
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
         ->when($request->lc_type_id == 4, function($q){
-            $q->where([['pim.tt_foc_type','<>',0],['pim.tt_payment_type',1],['pim.tt_approval_status',1]]);
+            $q->whereIn('pim.tt_foc_type',[1,2]);
         })
         ->when($request->lc_type_id != 4, function($q){
             $q->where('pim.tt_foc_type',0);
@@ -487,7 +500,7 @@ class BTBController extends Controller
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
             'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
             'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type')
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status')
         ->orderBy('pim.id','asc')
         ->get();
 

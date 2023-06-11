@@ -482,6 +482,7 @@
                                               <th class="text-center sticky-head bg-primary">PI Value</th>
                                               <th class="text-center sticky-head bg-primary">Inc(+)/Dec(-) Value</th>
                                               <th class="text-center sticky-head bg-primary">Status</th>
+                                              <th class="text-center sticky-head bg-primary">PI Type</th>
                                               <th class="text-center sticky-head bg-primary">Check</th>
                                           </tr>
                                       </thead>
@@ -513,6 +514,12 @@
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
                                                   <span v-else class="text-warning">Decreased</span>
                                               </td>
+                                              <td class="text-center">
+                                                    <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.block_status) === 0" class="label label-success">TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.block_status) === 0" class="label label-warning">FOC TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.block_status) === 0"  class="label label-primary">REGULAR PI</span>
+                                                    <span v-else class="label label-danger">BLOCK PI</span>
+                                                </td>
                                               <td class="text-center">
                                                   <input type="checkbox" :checked="pi.checked" @change="changeAmendPICheckedStatus(pi)"
                                                       name="pi_no" :id="`pi_no_${pi.pi_id}`" />
@@ -606,6 +613,7 @@
                                               <th class="text-center sticky-head bg-primary">PI Value</th>
                                               <th class="text-center sticky-head bg-primary">Inc(+)/Dec(-) Value</th>
                                               <th class="text-center sticky-head bg-primary">Status</th>
+                                              <th class="text-center sticky-head bg-primary">PI Type</th>
                                               <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                   <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                               </th>
@@ -639,6 +647,12 @@
                                                   <span v-else-if="parseInt(pi.id_status) === 2" class="text-primary">Increased</span>
                                                   <span v-else class="text-warning">Decreased</span>
                                               </td>
+                                              <td class="text-center">
+                                                    <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.block_status) === 0" class="label label-success">TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.block_status) === 0" class="label label-warning">FOC TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.block_status) === 0"  class="label label-primary">REGULAR PI</span>
+                                                    <span v-else class="label label-danger">BLOCK PI</span>
+                                                </td>
                                               <td class="text-center">
                                                   <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
                                                       name="pi_no" :id="`pi_no_${pi.pi_id}`" />

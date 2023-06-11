@@ -89939,9 +89939,8 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             _this2.in_disable = false;
             _this2.out_disable = false;
-          }
+          } // this.dailyProductionLoad();
 
-          _this2.dailyProductionLoad();
         }
       }, 800);
     },
@@ -90162,7 +90161,11 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.status == 'Out' ? this.currentIndex.out_qty = this.totalOutputQty : this.currentIndex.in_qty = this.totalOutputQty; // this.calculateTotal(this.productionData,this.currentIndex);
 
       this.currentIndex.po_status = this.fields.status == 'Out' ? this.currentIndex.out_qty > 0 ? '1' : '0' : this.currentIndex.in_qty > 0 ? '1' : '0';
-      this.fields.status == 'Out' ? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty : this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+
+      if (this.fields.opr_id != 1) {
+        this.fields.status == 'Out' ? this.currentIndex.wp = this.currentIndex.wpInQty - this.totalOutputQty : this.currentIndex.wp = this.totalOutputQty - this.currentIndex.out_qty;
+      }
+
       this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
       }, 0);
@@ -90175,7 +90178,11 @@ __webpack_require__.r(__webpack_exports__);
       this.productionData = prd_data; // this.calculateTotal(this.productionData,this.currentIndex);
 
       pro.po_status = this.fields.status == 'Out' ? pro.out_qty > 0 ? '2' : '0' : pro.in_qty > 0 ? '2' : '0';
-      this.fields.status == 'Out' ? pro.wp = pro.wpInQty - pro.out_qty : pro.wp = pro.in_qty - pro.out_qty;
+
+      if (this.fields.opr_id != 1) {
+        this.fields.status == 'Out' ? pro.wp = pro.wpInQty - pro.out_qty : pro.wp = pro.in_qty - pro.out_qty;
+      }
+
       this.productionData['in_qty'] = Object.values(this.productionData.value).reduce(function (total, value) {
         return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
       }, 0);
@@ -328716,11 +328723,11 @@ var render = function render() {
       value: _vm.fields.production_date
     },
     on: {
-      input: [function ($event) {
+      input: function input($event) {
         if ($event.target.composing) return;
 
         _vm.$set(_vm.fields, "production_date", $event.target.value);
-      }, _vm.onSearchDate]
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
@@ -328728,7 +328735,21 @@ var render = function render() {
     }
   }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col pb-0"
-  })]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "form-group text-center pull-right"
+  }, [_c("button", {
+    staticClass: "btn btn-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.onSearchDate();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-search"
+  }), _vm._v(" Generate")])])])]), _vm._v(" "), _c("p")])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "accordion-details"
   }, [_c("div", {
     staticClass: "panel"
@@ -328830,14 +328851,21 @@ var render = function render() {
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Total Out Qty")]) : _vm._e(), _vm._v(" "), _c("th", {
+  }, [_vm._v("Total Out Qty")]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == 1 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
     attrs: {
       width: "8%"
     }
-  }, [_vm._v(" WP")])])]), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
+  }, [_vm._v("Balance")]) : _c("th", {
+    staticStyle: {
+      "vertical-align": "middle"
+    },
+    attrs: {
+      width: "8%"
+    }
+  }, [_vm._v("WP")])])]), _vm._v(" "), _vm._l(_vm.result_data, function (tar_data, fk) {
     return [_c("tbody", {
       staticClass: "auto_fixed_sec"
     }, [_c("tr", {

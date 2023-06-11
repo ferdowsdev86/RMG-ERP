@@ -744,8 +744,17 @@ class BookingPiService
             if(isset($input->pi_no)){
                 $input->pi_no = trim($input->pi_no);
             }
+            
+            if(!isset($input->tt_foc_type) || $input->tt_foc_type == null){
+                $input->tt_foc_type = 0;
+                $input->tt_payment_type = 0;
+            }elseif($input->tt_foc_type != null){
+                if($input->tt_payment_type == null){
+                    $input->tt_payment_type = 0;
+                }
+            }
             $pi_master = collect($input)->only([
-                "pi_no","ship_mode","pi_date","pi_category","remarks","last_shipment_date"
+                "pi_no","ship_mode","pi_date","pi_category","remarks","last_shipment_date", "tt_foc_type", "tt_payment_type"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -761,6 +770,9 @@ class BookingPiService
 
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            if($input->tt_foc_type == 1){
+                $this->ttApprovalProcess($pi_master_id, $input);
+            }
             if(isset($input->block_pi_id)){
                 DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
                     'block_remaining_value' => $input->block_remaining_value
@@ -1055,7 +1067,14 @@ class BookingPiService
                 $total_pi_qty = $input['cal_summary']['qty'];
                 $total_pi_value = $input['cal_summary']['value'];
             }
-
+            if(!isset($input['tt_foc_type']) || $input['tt_foc_type'] == null){
+                $input['tt_foc_type'] = 0;
+                $input['tt_payment_type'] = 0;
+            }elseif($input['tt_foc_type'] != null){
+                if($input['tt_payment_type'] == null){
+                    $input['tt_payment_type'] = 0;
+                }
+            }
             $pi->update([
                 "total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
@@ -1068,9 +1087,13 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
                 "block_pi_id" => $input['block_pi_id'] ?? null,
                 "contract_id" => $input['contract_id'] ?? null,
+                "tt_foc_type" => $input['tt_foc_type'],
+                "tt_payment_type" => $input['tt_payment_type'],
                 'updated_by' => auth()->user()->id
             ]);
-
+            if($input['tt_foc_type'] == 1){
+                $this->ttApprovalProcess($pi_master_id, $pi);
+            }
             if(isset($input['block_pi_id'])){
                 $block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $input['block_pi_id'])->sum('total_pi_value') ?? 0;
                 $total_block_value = DB::table('cm_pi_master')->where('id', $input['block_pi_id'])->pluck('total_pi_value')->first() ?? 0;
@@ -1103,6 +1126,48 @@ class BookingPiService
             DB::rollback();
             $data['message'][] = $e->getMessage();
             return response($data);
+        }
+    }
+
+    public function ttApprovalProcess($pi_master_id, $input)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'pi_tt_payment',
+                'description' => 'PI TT Payment Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi_master_id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+            $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                    $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+            Cache::forget('typewise_approval_count');
         }
     }
 
@@ -1211,7 +1276,6 @@ class BookingPiService
             return $q;
         })->filter();
     }
-
 
     public function booking_pi_info($booking_id)
     {

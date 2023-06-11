@@ -32,7 +32,7 @@ class ApprovalSectionController extends Controller
                 }elseif($k == 'sales_contract_amend'){
                     $url = url('merch/sales_contract/sales_contract_list');
                 }elseif($k == 'pi_tt_payment'){
-                    $url = url('proforma-invoice/tt-payment-approval-list');
+                    $url = url('merch/proforma-invoice/tt-payment-approval-list');
                 }
                 $p = (object)[];
                 $p->url = $url;

@@ -2,7 +2,7 @@
     <div class="load-costing">
         <div class="page-content content-show table-section-content" id="booking-details">
             <div class="panel panel-info border-panel">
-                <div class="panel-heading">Order Booking Foraaa - <b>{{ summary.supplier_name }}</b></div>
+                <div class="panel-heading">Order Booking For - <b>{{ summary.supplier_name }}</b></div>
                 <div class="panel-body">
                     <div class="row">
                         <div class="col-xs-12 col-sm-2">
@@ -65,6 +65,22 @@
                                     label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
 
                                 <label for="sales_contract"> Sales Contract </label>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <div  class="form-group has-float-label has-required">
+                                    <v-select id="sales_contract" class="select-data" v-model="fields.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+
+                                    <label for="sales_contract">TT Type</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label">
+                                <v-select id="sales_contract" class="select-data" v-model="fields.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                                <label for="sales_contract">TT Payment Type</label>
                             </div>
                         </div>
                     </div>
@@ -445,6 +461,8 @@
                 block_pi:[],
                 sales_contract:[],
                 contract_id: null,
+                tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+                tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
             }
         },
         props:['getdata', 'summary', 'fields', 'suppliers', 'pi_categories', 'ship_modes'],

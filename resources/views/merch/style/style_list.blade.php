@@ -29,7 +29,7 @@
       width: 90% !important;
     }
     #example th:nth-child(9) input{
-      width: 80% !important;
+      width: 50px !important;
     }
 
 

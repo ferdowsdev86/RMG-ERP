@@ -187,8 +187,7 @@ class ProductsizeController extends Controller
 
     public function productSizeDelete($id)
     {
-        return back()
-        ->with('error', " Something wrong, please contact IT Team");
+        return back()->with('error', " Something wrong, please contact IT Team");
         #-----------------------------------------------------------#
         ProductSizeGroup::where('id', $id)->delete();
         //productsize::where('mr_product_size_group_id', $id)->delete();
@@ -278,7 +277,7 @@ class ProductsizeController extends Controller
 
     public function productSizeUpdate(Request $request)
     {
-
+        return back()->with('error', "Something wrong, please contact IT Team");
         //dd($request->all());
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',

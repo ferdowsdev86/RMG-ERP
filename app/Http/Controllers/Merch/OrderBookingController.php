@@ -1556,7 +1556,7 @@ class OrderBookingController extends Controller
             $getItemNames = collect($itemDetails)->pluck('item_name')->unique()->toArray();
             $getOrderIds = collect($itemDetails)->pluck('order_id')->unique();
             $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no')
                 ->whereIn('mr_order_entry_order_id', $getOrderIds)
                 ->get();
             $getPoIds = collect($purchaseOrder)->pluck('po_id')->unique();
@@ -1841,6 +1841,7 @@ class OrderBookingController extends Controller
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
                                 $cs->po_id = $cns[0]->po_id;
+                                $cs->po_no = $cns[0]->po_no??'';
 
                                 $cs->qty = $mr_costing_booking->count() > 0 ? 0 : collect($cn)->sum('po_qty');
                                 if ($bd->uom == 'Gross') {

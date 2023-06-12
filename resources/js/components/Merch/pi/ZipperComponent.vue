@@ -498,11 +498,11 @@ export default {
                 $.notify("The Sales Contract is Required!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.tt_foc_type) {
+            if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
                 $.notify("The TT Type is Required!", 'error');
                 flag = 1;
             }
-            if (!this.inputs.tt_payment_type) {
+            if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
                 $.notify("The TT Payment Type is Required!", 'error');
                 flag = 1;
             }

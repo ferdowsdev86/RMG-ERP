@@ -149,7 +149,7 @@ class PITTPaymentApprovalController extends Controller
                             MrCommonApproval::insertOrIgnore($approval);
                         }
                     }else{
-                        CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1,'status'=>1,'sent_by'=>auth()->user()->id,'sent_date'=>date('Y-m-d')]);
+                        CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1]);
 
                     }
                 }else{
@@ -237,7 +237,7 @@ class PITTPaymentApprovalController extends Controller
                                     MrCommonApproval::insertOrIgnore($approval);
                                 }
                             }else{
-                                CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1,'status'=>1,'sent_by'=>auth()->user()->id,'sent_date'=>date('Y-m-d')]);
+                                CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 1]);
                             }
                         }else{
                             CmPiMaster::findOrFail($getProcess->subject_id)->update(['tt_approval_status' => 2]);

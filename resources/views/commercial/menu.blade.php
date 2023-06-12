@@ -74,6 +74,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/bank-acceptance-entry') }}"><i class="las la-folder-plus"></i>Bank Acpt. & Bill Payment </a>
                 </li>
 				@endif
+				@if (auth()->user()->canany(['TT Payment']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'tt-payment') active @endif">
+                    <a href="{{ url('commercial/import/tt-payment') }}"><i class="las la-folder-plus"></i>TT Payment List</a>
+                </li>
+				@endif
                @if (auth()->user()->canany(['Passbook and Volume']))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'passbook_and_volume') active @endif">
                     <a href="{{ url('commercial/import/passbook_and_volume') }}"><i class="las la-folder-plus"></i>Passbook & Volume</a>

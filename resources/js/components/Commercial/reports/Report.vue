@@ -2378,7 +2378,7 @@
                                                 <div class="col-6"></div>
 
                                                 <div class="col-6">
-                                                    <table class="table table-borderless" style="width: 100%;">
+                                                    <table class="table table-borderless" style="width: 100%; margin-top: -40px;">
                                                         <tbody>
                                                             <tr>
                                                                 <td>INVOICE NO:</td>

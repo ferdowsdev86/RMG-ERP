@@ -4,13 +4,20 @@
                   <div class="modal-content">
                       <div class="modal-header">
                           <div class="row">
-                              <div class="col-md-8 text-left d-flex">
+                              <div class="col-md-4 text-left d-flex">
                                   <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                                       <i class="las la-chevron-left"></i>
                                   </a>
                                   <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.code}} Form Kaa 1%</h5>
                               </div>
-                              <div class="col-md-4 text-right">
+                                <div class="col-md-6 text-right">
+                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="item-check"
+                                        @click="signature_page_break = !signature_page_break" />
+                                        <label class="custom-control-label" for="item-check" style="padding-left: 15px;">Page Break Before Signature</label>
+                                    </div>
+                                </div>
+                              <div class="col-md-2 text-right">
                                    <button
                                       type="button"
                                       class="btn btn-sm btn-primary hidden-print"
@@ -73,16 +80,16 @@
                               <table class="table table-bordered custom-table" width="100%">
                                   <thead>
                                       <tr>
-                                          <td width="35%" style="text-align:center;verticle-align:top;" colspan="2">সররাহকারীর নাম ও ঠিকানা</td>
-                                          <td width="20%" style="text-align:center;verticle-align:top;">পরিমান</td>
-                                          <td width="25%" style="text-align:center;verticle-align:top;">মূল্য</td>
-                                          <td width="20%" style="text-align:center;verticle-align:top;">পরিশোধিত পদ্ধতি</td>
+                                          <th width="35%" style="text-align:center;verticle-align:top;" colspan="2">সররাহকারীর নাম ও ঠিকানা</th>
+                                          <th width="20%" style="text-align:center;verticle-align:top;">পরিমান</th>
+                                          <th width="25%" style="text-align:center;verticle-align:top;">মূল্য</th>
+                                          <th width="20%" style="text-align:center;verticle-align:top;">পরিশোধিত পদ্ধতি</th>
                                       </tr>
                                       <tr>
-                                          <td style="text-align:center;" colspan="2">১</td>
-                                          <td style="text-align:center;">২</td>
-                                          <td style="text-align:center;">৩</td>
-                                          <td style="text-align:center;">৪</td>
+                                          <th style="text-align:center;" colspan="2">১</th>
+                                          <th style="text-align:center;">২</th>
+                                          <th style="text-align:center;">৩</th>
+                                          <th style="text-align:center;">৪</th>
                                       </tr>
                                   </thead>
                                   <tbody>
@@ -91,11 +98,11 @@
                                           <template v-if="group_name === 'Local'">
                                               <template v-for="(btb,i) in btb_group">
                                                   <tr :key="group_name+'_'+i+'_'+1">
-                                                      <td style="border-right:0;vertical-align: top !important;">{{ i+1 }}</td>
-                                                      <td style="border-left:0;border-right:0;text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }}<br> {{ btb.supplier_address }}</td>
-                                                      <td style="border-left:0;border-right:0;text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
-                                                      <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
-                                                      <td style="text-align:center;border-left:0;vertical-align: top !important;">{{ btb.lc_number }} <br> <span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
+                                                      <td style="border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ i+1 }}</td>
+                                                      <td style="border-left:0;border-right:0;border-bottom:1px solid black;text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }}<br> {{ btb.supplier_address }}</td>
+                                                      <td style="border-left:0;border-right:0;border-bottom:1px solid black;text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
+                                                      <td style="text-align:right;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
+                                                      <td style="text-align:center;border-left:0;border-bottom:1px solid black;vertical-align: top !important;">{{ btb.lc_number }} <br> <span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
 
                                                   </tr>
                                               </template>
@@ -124,16 +131,16 @@
                               <table class="table table-bordered custom-table" width="100%">
                                   <thead>
                                       <tr>
-                                        <td width="35%" style="text-align:center;verticle-align:top;" colspan="2">সররাহকারীর নাম ও ঠিকানা</td>
-                                          <td width="20%" style="text-align:center;verticle-align:top;">পরিমান</td>
-                                          <td width="25%" style="text-align:center;verticle-align:top;">মূল্য</td>
-                                          <td width="20%" style="text-align:center;verticle-align:top;">পরিশোধিত পদ্ধতি</td>
+                                        <th width="35%" style="text-align:center;verticle-align:top;" colspan="2">সররাহকারীর নাম ও ঠিকানা</th>
+                                          <th width="20%" style="text-align:center;verticle-align:top;">পরিমান</th>
+                                          <th width="25%" style="text-align:center;verticle-align:top;">মূল্য</th>
+                                          <th width="20%" style="text-align:center;verticle-align:top;">পরিশোধিত পদ্ধতি</th>
                                       </tr>
                                       <tr>
-                                          <td style="text-align:center;" colspan="2">১</td>
-                                          <td style="text-align:center;">২</td>
-                                          <td style="text-align:center;">৩</td>
-                                          <td style="text-align:center;">৪</td>
+                                          <th style="text-align:center;" colspan="2">১</th>
+                                          <th style="text-align:center;">২</th>
+                                          <th style="text-align:center;">৩</th>
+                                          <th style="text-align:center;">৪</th>
                                       </tr>
                                   </thead>
                                   <tbody>
@@ -142,11 +149,11 @@
                                           <template v-if="group_name === 'Foreign'">
                                               <template v-for="(btb,i) in btb_group">
                                                   <tr :key="group_name+i+'_'+1">
-                                                      <td style="border-right:0;vertical-align: top !important;">{{ i+1 }}</td>
-                                                      <td style="border-left:0;border-right:0;text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }} <br> {{ btb.supplier_address }}</td>
-                                                      <td style="border-left:0;border-right:0;text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
-                                                      <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
-                                                      <td style="text-align:center;border-left:0;vertical-align: top !important;">{{ btb.lc_number }} <br> <span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
+                                                      <td style="border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ i+1 }}</td>
+                                                      <td style="border-left:0;border-right:0;border-bottom:1px solid black;text-transform:uppercase;vertical-align: top !important;">{{ btb.supplier_name }} <br> {{ btb.supplier_address }}</td>
+                                                      <td style="border-left:0;border-right:0;border-bottom:1px solid black;text-transform:uppercase;vertical-align: top !important;">{{ btb.items }}</td>
+                                                      <td style="text-align:center;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;"> ${{ btb.lc_value }}</td>
+                                                      <td style="text-align:center;border-left:0;border-bottom:1px solid black;vertical-align: top !important;">{{ btb.lc_number }} <br> <span style="text-transform:uppercase;">{{ btb.lc_date }}</span></td>
 
                                                   </tr>
                                               </template>
@@ -159,51 +166,56 @@
                                         <td style="text-align:right;border-left:0;border-right:0;border-bottom:0;">Total Values: US ${{ item.foreign_import_value }}</td>
                                         <td style="border-left:0;border-right:0;border-bottom:0;"></td>
                                     </tr>
-                                     <tr>
-                                          <td colspan="5" style="border-top:0;border-left:0;border-right:0;border-bottom:0;padding-top:10px;">
+
+                                  </tbody>
+                              </table>
+
+                              <table class="table table-borderless custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                          <td style="border-top:0;border-left:0;border-right:0;border-bottom:0;padding-top:10px;">
                                               (৩ নং কলামে ঊলেখিত ঋনপত্রগুলির পাঠযোগ্য সত্যায়িত কপি দাখিল করিতে হইবে। )
                                           </td>
                                       </tr>
                                       <tr>
-                                          <td colspan="5" style="border:0;padding-top:15px;">(ঙ) রপ্তানি চালানের বিবরনঃ</td>
+                                          <td style="border:0;padding-top:15px;">(ঙ) রপ্তানি চালানের বিবরনঃ</td>
                                       </tr>
-                                  </tbody>
-                              </table>
-
+                                </tbody>
+                                </table>
                               <table class="table table-bordered custom-table" width="100%">
-                                  <thead>
-                                      <tr>
-                                          <td width="25%" colspan="2" style="text-align:center;verticle-align:top;">পন্যের বর্ননা</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">পরিমান</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">আমদানিকারক দেশের নাম</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">ইনভয়েস মূল্য<br>(বৈদেশিক মুদ্রায়)</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">জাহাজীকরনের<br>তারিখ</td>
-                                          <td width="15%" style="text-align:center;verticle-align:top;">ইএক্সপি নম্বর</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">বৈদেশিক মুদ্রায় <br>প্রত্যাবাসিত রপ্তানি মূল্য</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">প্রত্যাবাসনের তারিখ</td>
+                                   <thead>
+                                        <tr>
+                                          <th width="25%" colspan="2" style="text-align:center;verticle-align:top;">পন্যের বর্ননা</th>
+                                          <th width="7%" style="text-align:center;verticle-align:top;">পরিমান</th>
+                                          <th width="10%" style="text-align:center;verticle-align:top;">আমদানিকারক দেশের নাম</th>
+                                          <th width="10%" style="text-align:center;verticle-align:top;">ইনভয়েস মূল্য<br>(বৈদেশিক মুদ্রায়)</th>
+                                          <th width="10%" style="text-align:center;verticle-align:top;">জাহাজীকরনের<br>তারিখ</th>
+                                          <th width="18%" style="text-align:center;verticle-align:top;">ইএক্সপি নম্বর</th>
+                                          <th width="10%" style="text-align:center;verticle-align:top;">বৈদেশিক মুদ্রায় <br>প্রত্যাবাসিত রপ্তানি মূল্য</th>
+                                          <th width="10%" style="text-align:center;verticle-align:top;">প্রত্যাবাসনের তারিখ</th>
                                       </tr>
                                       <tr>
-                                          <td style="text-align:center;" colspan="2">১</td>
-                                          <td style="text-align:center;">২</td>
-                                          <td style="text-align:center;">৩</td>
-                                          <td style="text-align:center;">৪</td>
-                                          <td style="text-align:center;">৫</td>
-                                          <td style="text-align:center;">৬</td>
-                                          <td style="text-align:center;">৭</td>
-                                          <td style="text-align:center;">৮</td>
+                                          <th style="text-align:center;" colspan="2">১</th>
+                                          <th style="text-align:center;">২</th>
+                                          <th style="text-align:center;">৩</th>
+                                          <th style="text-align:center;">৪</th>
+                                          <th style="text-align:center;">৫</th>
+                                          <th style="text-align:center;">৬</th>
+                                          <th style="text-align:center;">৭</th>
+                                          <th style="text-align:center;">৮</th>
                                       </tr>
                                   </thead>
                                   <tbody>
                                       <tr  v-for="(invoice,i) in item.invoices" :key="i">
-                                          <td style="text-align:center;border-right:0;vertical-align: top !important;">{{ i+1 }}</td>
-                                          <td style="text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.goods_description }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.invoice_qty }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.country }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.vslsail }}</td>
-                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">{{ invoice.export_number }}</td>
-                                          <td style="text-align:center;border-left:0;border-right:0;vertical-align: top !important;">${{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
-                                          <td style="text-align:center;text-transform:uppercase;border-left:0;vertical-align: top !important;">{{ invoice.rcvdt }}</td>
+                                          <td style="text-align:center;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ i+1 }}</td>
+                                          <td style="text-transform:uppercase;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.goods_description }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.invoice_qty }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.country }}</td>
+                                          <td style="text-align:right;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">${{ parseFloat(invoice.invoice_value).toFixed(2) }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.vslsail }}</td>
+                                          <td style="text-align:center;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.export_number }}</td>
+                                          <td style="text-align:center;border-left:0;border-right:0;border-bottom:1px solid black;vertical-align: top !important;">${{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
+                                          <td style="text-align:center;text-transform:uppercase;border-left:0;border-bottom:1px solid black;vertical-align: top !important;">{{ invoice.rcvdt }}</td>
                                       </tr>
                                       <tr>
                                           <td colspan="2" style="text-align:right;border:0;">Total</td>
@@ -215,81 +227,76 @@
                                           <td style="text-align:center;border:0;">${{ item.total_rim_value }}</td>
                                           <td style="border:0;"></td>
                                       </tr>
-                                      <tr>
-                                          <td colspan="9" style="padding-top:10px;border:0;">(কমার্শিয়াল ইনভয়েস, প্যাকিং লিষ্ট এবং জাহাজীকরনের প্রমাণস্বরূপ কতৃপক্ষের ইস্যুকৃত এবং প্রত্যয়নকৃত বিল অব লেডিং/এয়ারওয়ে বিল, বিল অব এক্সপোর্ট (শুল্ক কত্পক্ষের ইস্যুকৃত পরীক্ষিত এবং ob-board হওয়ার স্বপক্ষে পরিবহন কত্পক্ষের প্রত্যয়নকৃত) এর পূর্ণাঙ্গ সেট ইত্যাদির সত্যায়িত পাঠযোগ্য কপি এবং রপ্তানিমূল্য প্রত্যাবাসন সনদপত্র দাখিল করিতে হইবে।)</td>
-                                      </tr>
-                                      <tr><td colspan="9" style="height:20px;border:0;"></td></tr>
-                                      <tr>
-                                           <td colspan="9" style="padding-bottom:15px;border:0;">(চ) বিশেষ নগদ সহায়তার আবেদনকৃত অংকঃ</td>
-                                      </tr>
+
                                   </tbody>
                               </table>
-                               <table class="table table-bordered custom-table" width="100%">
+                               <table class="table table-borderless custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                          <td style="padding-top:10px;border:0;">(কমার্শিয়াল ইনভয়েস, প্যাকিং লিষ্ট এবং জাহাজীকরনের প্রমাণস্বরূপ কতৃপক্ষের ইস্যুকৃত এবং প্রত্যয়নকৃত বিল অব লেডিং/এয়ারওয়ে বিল, বিল অব এক্সপোর্ট (শুল্ক কত্পক্ষের ইস্যুকৃত পরীক্ষিত এবং ob-board হওয়ার স্বপক্ষে পরিবহন কত্পক্ষের প্রত্যয়নকৃত) এর পূর্ণাঙ্গ সেট ইত্যাদির সত্যায়িত পাঠযোগ্য কপি এবং রপ্তানিমূল্য প্রত্যাবাসন সনদপত্র দাখিল করিতে হইবে।)</td>
+                                      </tr>
+                                      <tr><td style="height:20px;border:0;"></td></tr>
+                                      <tr>
+                                           <td style="padding-bottom:15px;border:0;">(চ) বিশেষ নগদ সহায়তার আবেদনকৃত অংকঃ</td>
+                                      </tr>
+                                </tbody>
+                                </table>
+                                <table class="table table-bordered custom-table" width="100%">
                                   <thead>
                                       <tr>
-                                          <td width="25%" colspan="2" style="text-align:center;verticle-align:top;">প্রত্যাবাসিত রপ্তানিমূল্য</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমাণ</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">বৈদেশিক মুদ্রায় বিদেশে পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি<br>(যদি থাকে)</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">নীট এফওবি রপ্তানি মূল্য<br>(১)-(২+৩)</td>
-                                          <td width="10%" style="text-align:center;verticle-align:top;">প্রাপ্য সহয়তা <br><br> (৪)  _ _ _ _ _</td>
+                                          <th colspan="2" style="text-align:center;verticle-align:top;">প্রত্যাবাসিত রপ্তানিমূল্য</th>
+                                          <th style="text-align:center;verticle-align:top;">প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার পরিমাণ</th>
+                                          <th style="text-align:center;verticle-align:top;">বৈদেশিক মুদ্রায় বিদেশে পরিশোধ্য কমিশন, ইনসুরেন্স ইত্যাদি<br>(যদি থাকে)</th>
+                                          <th style="text-align:center;verticle-align:top;">নীট এফওবি রপ্তানি মূল্য<br>(১)-(২+৩)</th>
+                                          <th style="text-align:center;verticle-align:top;">প্রাপ্য সহয়তা <br><br> (৪)  _ _ _ _ _</th>
                                       </tr>
                                       <tr>
-                                          <td style="text-align:center;" colspan="2">১</td>
-                                          <td style="text-align:center;">২</td>
-                                          <td style="text-align:center;">৩</td>
-                                          <td style="text-align:center;">৪</td>
-                                          <td style="text-align:center;">৫</td>
+                                          <th style="text-align:center;" colspan="2">১</th>
+                                          <th style="text-align:center;">২</th>
+                                          <th style="text-align:center;">৩</th>
+                                          <th style="text-align:center;">৪</th>
+                                          <th style="text-align:center;">৫</th>
                                       </tr>
-                                  </thead>
-                                  <tbody>
-                                      <tr  v-for="(invoice,i) in item.invoices" :key="i">
-                                          <td style="text-align:center;border-right:">{{ i+1 }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:">{{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
-                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.fread_amount > 0 ? parseFloat(invoice.fread_amount).toFixed(2) : 0 }}</td>
-                                          <td style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.insurance_amount > 0 ? parseFloat(invoice.insurance_amount).toFixed(2) : 0 }}</td>
-                                          <td style="text-align:right;border-left:0;border-right:">${{ parseFloat(invoice.net_fob_value).toFixed(2) }}</td>
-                                          <td style="text-align:right;text-transform:uppercase;border-left:0;">{{ invoice.incentive_value }}</td>
-                                      </tr>
-
-
-
-                                  </tbody>
-                                  <tfoot>
-
-                                        <tr>
-                                          <th style="text-align:center;"><b>Total</b></th>
-                                          <th style="text-align:right;"><b>${{ item.total_rim_value }}</b></th>
-                                          <th style="text-align:right;"><b>${{ item.total_fread_value }}</b></th>
-                                          <th style="text-align:right;"><b>${{ item.total_insurance_value }}</b></th>
-                                          <th style="text-align:right;"><b>${{ item.total_net_fob_value }}</b></th>
-                                          <th style="text-align:right;"><b>${{ item.total_incentive_value }}</b></th>
-                                      </tr>
-
-                                  </tfoot>
-                               </table>
-                               <table class="table table-bordered custom-table" width="100%">
+                                    </thead>
                                     <tbody>
-                                        <tr><td style="border:0;width: 100%;" colspan="2">(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)</td></tr>
-                                      <tr>
-                                          <td style="border:0;width: 100%;" colspan="2">
-                                              এই মর্মে অঙ্গিকার করা যাইতেছে যে, আমাদেও নিজস্ব কারখানায় উৎপাদিত তৈরি পশাক/বস্ত্রজাত সামগ্রী রপ্তানির বিপরীতে বিশেষ নগদ সহায়তার জন্য আবেদন করা হলো।
-                                              পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে কোন ভুল/অসত্য তথ্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ্রহীত বিশেষ নগদ সহায়তার সমুদয় অর্থ বা এর
-                                              অংশবিশেষ আমার/আমাদের নিকট হতে এবং/অথবা আমার/ আমাদের ব্যাংক হিসাব থেকে আদায়/ফেরত নেয়া যাবে।
-                                          </td>
-                                      </tr>
-                                       <tr>
-                                          <td style="height: 150px;border:0;
-                                              vertical-align: top;
-                                              padding-top: 100px;width: 50%;"> তারিখঃ</td>
-                                          <td style="text-align:right;vertical-align: top;border:0;height: 150px;padding-top: 100px;width: 50%;">
-                                              <div style="width: 270px;
-                                                  text-align: center;
-                                                  float: right;
-                                                  border-top: 1px dashed black;">
-                                              আবেদনকারী প্রতিষ্ঠানের স্বত্তাধিকারী/<br>ক্ষমতাপ্রপ্ত কর্মকর্তার স্বাক্ষর ও পদবী।
-                                              </div>
-                                          </td>
-                                      </tr>
+                                        <tr  v-for="(invoice,i) in item.invoices" :key="i">
+                                            <td width="10%" style="text-align:center;border-right:">{{ i+1 }}</td>
+                                            <td width="20%" style="text-align:right;border-left:0;border-right:">{{ parseFloat(invoice.rim_value).toFixed(2) }}</td>
+                                            <td width="20%" style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.fread_amount > 0 ? parseFloat(invoice.fread_amount).toFixed(2) : 0 }}</td>
+                                            <td width="20%" style="text-align:right;text-transform:uppercase;border-left:0;border-right:">{{ invoice.insurance_amount > 0 ? parseFloat(invoice.insurance_amount).toFixed(2) : 0 }}</td>
+                                            <td width="20%" style="text-align:right;border-left:0;border-right:">${{ parseFloat(invoice.net_fob_value).toFixed(2) }}</td>
+                                            <td width="10%" style="text-align:right;text-transform:uppercase;border-left:0;">{{ invoice.incentive_value }}</td>
+                                        </tr>
+
+                                        <tr :style="signature_page_break === true ? 'page-break-before: always;' : ''">
+                                          <td  widtd="10%" style="text-align:center;"><b>Total</b></td>
+                                          <td widtd="20%" style="text-align:right;"><b>${{ item.total_rim_value }}</b></td>
+                                          <td widtd="20%" style="text-align:right;"><b>${{ item.total_fread_value }}</b></td>
+                                          <td widtd="20%" style="text-align:right;"><b>${{ item.total_insurance_value }}</b></td>
+                                          <td widtd="20%" style="text-align:right;"><b>${{ item.total_net_fob_value }}</b></td>
+                                          <td widtd="10%" style="text-align:right;"><b>${{ item.total_incentive_value }}</b></td>
+                                        </tr>
+                                        <tr><td style="border:0;width: 100%;" colspan="6">(প্রযোজ্য ক্ষেত্রে জাহাজ ভাড়ার উল্লেখিত সম্বলিত ফ্রেইট সার্টিফিকেটের সত্যায়িত কপি দাখিল করিতে হইবে।)</td></tr>
+                                        <tr>
+                                            <td style="border:0;width: 100%;" colspan="6">
+                                                এই মর্মে অঙ্গিকার করা যাইতেছে যে, আমাদেও নিজস্ব কারখানায় উৎপাদিত তৈরি পশাক/বস্ত্রজাত সামগ্রী রপ্তানির বিপরীতে বিশেষ নগদ সহায়তার জন্য আবেদন করা হলো।
+                                                পণ্য রপ্তানির বিপরীতে বাজার স¤প্রসারণ সহায়তার জন্য আবেদন করা হইল। এই আবেদনপত্রে প্রদত্ত তথ্যাদি/ঘোষণা সম্পূর্ণ সঠিক। যদি পরবর্তীতে কোন ভুল/অসত্য তথ্য/প্রতারণা/জালিয়াতি প্রমাণিত হয় তবে গ্রহীত বিশেষ নগদ সহায়তার সমুদয় অর্থ বা এর
+                                                অংশবিশেষ আমার/আমাদের নিকট হতে এবং/অথবা আমার/ আমাদের ব্যাংক হিসাব থেকে আদায়/ফেরত নেয়া যাবে।
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" style="height: 150px;border:0;
+                                                vertical-align: top;
+                                                padding-top: 100px;width: 50%;"> তারিখঃ</td>
+                                            <td colspan="3" style="text-align:right;vertical-align: top;border:0;height: 150px;padding-top: 100px;width: 50%;">
+                                                <div style="width: 270px;
+                                                    text-align: center;
+                                                    float: right;
+                                                    border-top: 1px dashed black;">
+                                                আবেদনকারী প্রতিষ্ঠানের স্বত্তাধিকারী/<br>ক্ষমতাপ্রপ্ত কর্মকর্তার স্বাক্ষর ও পদবী।
+                                                </div>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                </table>
                           </div>
@@ -306,7 +313,7 @@
       props:['item'],
       data(){
           return {
-
+            signature_page_break:false
           }
       },
       created(){
@@ -339,13 +346,7 @@
     background-color: inherit;
     z-index: 1055;
   }
-  table {
-      margin:0 !important;
-      color: black !important;
-  }
-  .table-bordered{
-      border: 0px !important;
-  }
+
   .table-bordered th, .table-bordered td{
       border: 1px solid black;
   }

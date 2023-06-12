@@ -32,7 +32,7 @@
                                 <label  for="associate_id"> Associate's ID </label>
                             </div>
 
-                            <input type="hidden" name="previous_designation_id">
+                            <input type="hidden" name="previous_designation_id" id="previous_designation_id">
                             <div class="form-group has-float-label has-required ">
                                 <input type="text" name="previous_designation" id="previous_designation" placeholder="No Previous Designation Found"  readonly  class="form-control" />
                                 <label for="previous_designation"> Previous Designation </label>
@@ -117,9 +117,6 @@ $(document).ready(function()
             pagingType: "full_numbers" ,
     });
 
-
-        
-
     //Associate Information 
     $("body").on('change', ".associates", function(){
         $('.app-loader').show();
@@ -139,20 +136,20 @@ $(document).ready(function()
                     $('#section').text(data.section);
                     $('.promotion-history').html(data.history);
 
-                    $("select[name=current_designation_id").html("").append(data.designation);
-                    $('select[name=current_designation_id').trigger('change'); 
+                    $("#current_designation_id").html("").append(data.designation);
+                    $('#current_designation_id').trigger('change'); 
 
-                    $("input[name=eligible_date]").val(data.eligible_date);
-                    $("input[name=previous_designation]").val(data.previous_designation);
-                    $("input[name=previous_designation_id]").val(data.previous_designation_id);
+                    $("#eligible_date").val(data.eligible_date);
+                    $("#previous_designation").val(data.previous_designation);
+                    $("#previous_designation_id").val(data.previous_designation_id);
                     $(".output").addClass("hide");
                     $('.app-loader').hide();
                 }
                 else
                 {
-                    $("input[name=eligible_date]").val(""); 
-                    $("input[name=previous_designation]").val("");
-                    $("input[name=previous_designation_id]").val("");
+                    $("#eligible_date").val(""); 
+                    $("#previous_designation").val("");
+                    $("#previous_designation_id").val("");
                     $(".output").removeClass("hide").addClass("alert-danger").html(data.error);
                     $('.app-loader').hide();
                 }         

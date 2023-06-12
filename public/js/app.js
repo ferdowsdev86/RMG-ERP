@@ -86621,9 +86621,9 @@ __webpack_require__.r(__webpack_exports__);
       if (!this.backgroundFetch) {
         this.loading = true;
         setTimeout(function () {
-          $('html, body').animate({
-            scrollTop: $("#report-section-container").offset().top
-          }, 2000);
+          /*$('html, body').animate({
+              scrollTop: $("#report-section-container").offset().top
+          }, 2000);*/
         }, 400);
       }
       var query = $.param(this.fields);

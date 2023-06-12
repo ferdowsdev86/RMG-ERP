@@ -235,6 +235,7 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
+        // dd($summery);
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -343,9 +344,15 @@ class PoService
                 if(strpos($remNewLine, 'EA(Carton)') !== false){
                     $headExlopdePrice = explode('EA(Carton)', $remNewLine);
                 }else{
-                    $headExlopdePrice = explode('EA', $getRegularInfo);
+                    $headExlopdePrice = array_filter(explode('EA', $getRegularInfo));
+                    if(count($headExlopdePrice) == 0){
+                        $headExlopdePrice = explode('EA', $page->getText());
+                    }
                     if(count($headExlopdePrice) > 2){
-                        $headExlopdePrice = explode('EA ', $getRegularInfo);
+                        $regularPrice = array_filter(explode('EA ', $getRegularInfo));
+                        if(count($regularPrice) > 0){
+                            $headExlopdePrice = $regularPrice;
+                        }
                     }
                 }
                 if(count($headExlopdePrice) > 0){
@@ -360,7 +367,7 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-
+                
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());

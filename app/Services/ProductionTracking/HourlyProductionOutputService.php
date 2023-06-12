@@ -61,7 +61,7 @@ class HourlyProductionOutputService extends BaseService
             $data['message'] = 'Successfully save';
             $data['data'] = $hourlyProductionOutput;
 
-            event(new HourlyOutputInserted);
+            // event(new HourlyOutputInserted);
 
             return $data;
         } catch (\Exception $e) {
@@ -139,7 +139,7 @@ class HourlyProductionOutputService extends BaseService
             $data['message'] = 'Successfully save';
             $data['data'] = $hourlyOutput;
 
-            event(new HourlyOutputUpdated);
+            // event(new HourlyOutputUpdated);
 
             return $data;
         } catch (\Exception $e) {

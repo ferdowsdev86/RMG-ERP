@@ -1991,6 +1991,7 @@ class ReportBuilderController extends Controller
 
     public function export_history_report($input)
     {
+
         $exp_po = DB::table('mbmcomm.export_child_po_info')
             ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
                 'carton_qty', 'hs_code_id','export_master_id')
@@ -2072,7 +2073,14 @@ class ReportBuilderController extends Controller
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
                 foreach ($input['export_search_dates'] as $value) {
-                    $value = json_decode($value);
+                    // dd($value);
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
                     $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
                         $column = "e.".$value->search_key;
                         $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');

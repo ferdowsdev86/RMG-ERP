@@ -25,11 +25,13 @@ class StyleController extends Controller
         $getSeason = season_by_id();
         $getAgents = agents_by_id();
 
-        $data = DB::table("mr_style as a")
+        $superAdmin = auth()->user()->hasRole("Super Admin");
+        $superAdmin = auth()->user()->hasRole("Developer");
+        $query = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
+            // ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -49,7 +51,13 @@ class StyleController extends Controller
                 "a.production_smv",
                 "b.order_id",
                 "u.name as created_by"
-            )->orderBy('a.stl_smv', 'asc')->get();
+            )->orderBy('a.stl_smv', 'asc');
+
+        if (!auth()->user()->hasRole("Super Admin") && !auth()->user()->hasRole("Developer")) {
+            $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
+        }
+        $data = $query->get();
+        
         $stlIds = collect($data)->pluck("stl_id");
         $styleFOB = DB::table("mr_stl_bom_other_costing")
             ->whereIn("mr_style_stl_id", $stlIds)

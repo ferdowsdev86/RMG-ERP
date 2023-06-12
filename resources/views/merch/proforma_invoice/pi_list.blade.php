@@ -208,7 +208,7 @@
         var searchable = [1,2,3,4];
         var selectable = [13];
         var dropdownList = {
-			'13':['Block PI','Regular PI']
+			'13':['Block PI','Regular PI', 'TT PI']
 		};
         var exportCol = [0,1,2,3,4,5,6,7,8,9];
         var exportColName = ['Sl','PI No','Booking No','Sales Contract No', 'Supplier', 'PI Qty','PI Value','Category', 'Ship Mode', 'PI Date'];

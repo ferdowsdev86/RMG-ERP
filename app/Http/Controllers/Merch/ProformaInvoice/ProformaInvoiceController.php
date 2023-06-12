@@ -234,6 +234,10 @@ class ProformaInvoiceController extends Controller
                 }
             })
             ->addColumn("block_status", function ($data) {
+                if($data->tt_foc_type == 1){
+                    $data->block_status_name = 'TT PI';
+                    return 'TT PI';
+                }
                 if ($data->block_status == 1) {
                     $data->block_status_name = 'Block PI';
                     return 'Block PI';
@@ -414,7 +418,7 @@ class ProformaInvoiceController extends Controller
                         $data->id .
                         ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                 }
-                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && ($data->status != 1 && $data->btb_status != 1)) {
+                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->tt_foc_type != 1  && ($data->status != 1 && $data->btb_status != 1)) {
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" onClick="rollBackPI(' . $data->id . ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 } else {
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';

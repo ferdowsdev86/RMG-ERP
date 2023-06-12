@@ -144,7 +144,7 @@ class BankAcceptanceEntryController extends Controller
         $btb_masters = DB::table('mbmcomm.btb_master as btb')
         ->join('bank as b','btb.bank_id','=','b.id')
         ->where('btb.lc_number',"LIKE","%{$search_text}%")
-        ->whereIn('btb.btb_type',0)
+        ->where('btb.btb_type',0)
         ->whereNull('btb.close_date')
         ->select('btb.id','b.bank_name','btb.lc_number','btb.lc_period','btb.supplier_period')
         ->orderBy('btb.id')

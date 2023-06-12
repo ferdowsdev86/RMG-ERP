@@ -262,6 +262,26 @@ export default {
                     class: "font12",
                 },
                 {
+                    text: "Value",
+                    value: "total_invoice_value",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
+                    text: "Shipping Bill NO",
+                    value: "shipping_bill_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "20%",

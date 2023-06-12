@@ -63,6 +63,12 @@
                                                     id="courier_no" placeholder="Courier No" />
                                                 <label for="courier_no">Courier No/BL/AWB:</label>
                                             </div>
+                                            <div class="form-group has-required has-float-label">
+                                                <v-select class="select-data" id="tt" v-model="inputField.tt"
+                                                    :options="['Yes', 'No']" placeholder="Choose TT...">
+                                                </v-select>
+                                                <label for="tt">TT</label>
+                                            </div>
                                             <!-- <div class="form-group has-required has-float-label">
                                                 <vue-autosuggest v-model="inputField.stl_no" :suggestions="filteredOptions"
                                                     @focus="focusMe" @click="clickHandler" @input="onInputChange"
@@ -93,7 +99,13 @@
                                                 </v-select>
                                                 <label for="supplier">Supplier</label>
                                             </div>
-
+                                            <div class="form-group has-required has-float-label"
+                                                v-if="inputField.tt == 'Yes'">
+                                                <v-select class="select-data" id="payment" v-model="inputField.payment"
+                                                    :options="['Yes', 'No']" placeholder="Choose Payment...">
+                                                </v-select>
+                                                <label for="payment">Payment</label>
+                                            </div>
                                             <!-- <div class="form-group has-float-label" v-if="exist_sales_contract == false">
                                                 <v-select class="select-data" id="contract_source"
                                                     @input="onChangeContractSource" v-model="inputField.contract_source"
@@ -276,6 +288,8 @@ export default {
                 contract_source: null,
                 courier_no: null,
                 contract_id: null,
+                tt: 'No',
+                payment: null,
                 style: [{
                     stl_no: "",
                     items: [{
@@ -511,6 +525,10 @@ export default {
                     item_empty_found = true;
                 }
             });
+            if (this.inputField.tt == 'No') {
+                this.inputField.payment = null;
+            }
+
             if (!this.inputField.buyer) {
                 $.notify("Buyer is required!", "error");
             } else if (!this.inputField.supplier) {
@@ -519,6 +537,10 @@ export default {
                 $.notify("Unit is required!", "error");
             } else if (!this.inputField.contract_id) {
                 $.notify("Contract is required!", "error");
+            } else if (!this.inputField.tt) {
+                $.notify("TT is required!", "error");
+            } else if (this.inputField.tt == 'Yes' && !this.inputField.payment) {
+                $.notify("Payment is required!", "error");
             }
             // else if (this.inputField.contract_no == null || this.inputField.contract_no == "" || this.inputField.contract_no.trim().length == "") {
             //     $.notify("Contract No. is required!", "error");

@@ -117,9 +117,6 @@ $(document).ready(function()
             pagingType: "full_numbers" ,
     });
 
-
-        
-
     //Associate Information 
     $("body").on('change', ".associates", function(){
         $('.app-loader').show();
@@ -139,8 +136,8 @@ $(document).ready(function()
                     $('#section').text(data.section);
                     $('.promotion-history').html(data.history);
 
-                    $("select[name=current_designation_id").html("").append(data.designation);
-                    $('select[name=current_designation_id').trigger('change'); 
+                    $("#current_designation_id").html("").append(data.designation);
+                    $('#current_designation_id').trigger('change'); 
 
                     $("input[name=eligible_date]").val(data.eligible_date);
                     $("input[name=previous_designation]").val(data.previous_designation);

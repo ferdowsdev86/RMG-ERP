@@ -359622,6 +359622,7 @@ var render = function render() {
         return [_c("img", {
           attrs: {
             src: item.stl_img_link,
+            alt: "assets/files/style/placeholder.png",
             width: "30",
             height: "40"
           }

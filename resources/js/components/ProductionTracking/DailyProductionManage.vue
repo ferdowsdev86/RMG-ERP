@@ -52,7 +52,11 @@
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0"></div>
+                        <div class="col pb-0">
+                            <div class="form-group text-center pull-right">
+                                <button type="button" class="btn btn-success" @click="dailyProductionLoad()"><i class="fa fa-search"></i> Generate</button>
+                            </div>
+                        </div>
                     </div>
                     </p>
                 </div>
@@ -136,7 +140,7 @@
 
                                                         </td>
                                                     </tr>
-                                                    <tr v-for="(pro, key) in prd_data.value" class="type-active" :key="`index_${lk}_${key}`">
+                                                    <tr v-for="(pro, key) in prd_data.value" class="type-active" :key="`pro_${lk}_${key}`">
                                                         <td class="prod-relative1">
 
                                                             {{ pro.stl_no }}
@@ -362,11 +366,24 @@
                     <button @click="closeHourlyOutputModal" type="button" class="close" data-dismiss="modal" aria-label="Close"><i
                             class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <houly-output-table v-if="displayHourlyOutputTable" 
+                        <div v-if="hourlyOutputLoading" class="animationLoading">
+                            <div id="container-loader">
+                                <div id="one"></div>
+                                <div id="two"></div>
+                                <div id="three"></div>
+                            </div>
+                            <div id="four"></div>
+                            <div id="five"></div>
+                            <div id="six"></div>
+                            <div id="seven"></div>
+                        </div>
+                        <template v-else>
+                            <houly-output-table v-if="displayHourlyOutputTable" 
                             :hourlyOutputData="hourlyOutputData" 
                             :heading="hourlyOutputHeadingData" 
                             :hourlyModalData="hourlyModalData"
                             :isLast="isLast"></houly-output-table>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -377,7 +394,7 @@
             aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content"
-                    style="height:auto; width: 90%; left: 0%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
+                    style="height:auto; width: 90%; left: 0; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 400px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
                             class="fa fa-times"></i></button>
                     <div class="content-area p-4">
@@ -520,7 +537,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(size, i) in po_size" :key="i">
+                                            <tr v-for="(size, i) in po_size" :key="`size_${i}`">
                                                 <th width="50">{{ size.size_name }}</th>
                                                 <th width="80" class="text-center">{{ size.po_qty }}</th>
                                                 <td style="padding: 3px;">
@@ -607,6 +624,7 @@ export default {
             hourlyTarget: 0,
             outputUpdateKeyMap: {},
             isLast: false,
+            hourlyOutputLoading: false,
         }
     },
     computed: {
@@ -650,12 +668,12 @@ export default {
                         this.in_disable = false;
                         this.out_disable = false;
                     }
-                    this.dailyProductionLoad();
+                    // this.dailyProductionLoad();
                 }
             }, 800);
         },
         onSearchDate() {
-            this.dailyProductionLoad();
+            // this.dailyProductionLoad();
         },
         loadDisable() {
             if (this.fields.status === 'In') {
@@ -874,6 +892,10 @@ export default {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
         },
         showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
+            console.log('start');
+            console.log(data)
+            console.log('end')
+            this.hourlyOutputLoading = true;
             // let obj = { data: this.result_data, input: this.fields };
             // console.log(data, floor, line, isLast)
             this.hourlyModalData.daily_production_id = data.id;
@@ -940,7 +962,7 @@ export default {
                         let hour = parseFloat(response.data.value.target.hour);
                         let targetQty = parseFloat(response.data.value.target.target_qty);
                         let targetPerHour = targetQty / hour;
-                        this.hourlyTarget = targetPerHour;
+                        this.hourlyTarget = Math.ceil(targetPerHour);
 
                         // console.log('dfasdf');
                         // find selected unit index
@@ -965,7 +987,7 @@ export default {
                         this.hourlyOutputHeadingData.current_date = this.attributes.current_date;
                         this.hourlyOutputHeadingData.floor = floor;
                         this.hourlyOutputHeadingData.line = line.name;
-                        this.hourlyOutputHeadingData.per_hour_target = targetPerHour;
+                        this.hourlyOutputHeadingData.per_hour_target = this.hourlyTarget;
                         this.hourlyOutputHeadingData.stl_no = data.stl_no;
                         this.hourlyOutputHeadingData.order_code = data.order_code;
                         this.hourlyOutputHeadingData.po_no = data.po_no;
@@ -975,12 +997,14 @@ export default {
                         // console.log(this.hourlyOutputHeadingData);
                         // this.po_loading = false;
                         this.outputUpdateKeyMap = outputUpdateKeyMap;
+                        this.hourlyOutputLoading = false;
                         $("#hourlyOutputModal").modal('show');
                     } else {
                         $.notify(response.data.message, response.data.type);
                     }
                 })
                 .catch(error => {
+                    this.hourlyOutputLoading = false;
                     $("#hourlyOutputModal").modal('hide');
                     // console.log(error);
                     if (error && error.response && error.response.status == 500) {
@@ -991,45 +1015,20 @@ export default {
         closeHourlyOutputModal() {
             this.displayHourlyOutputTable = false;
 
-            let daily_production_id = this.hourlyModalData.daily_production_id
+            let daily_production_id = this.hourlyModalData.daily_production_id;
+            this.hourlyOutputData = [];
+            this.hourlyTarget = 0;
+            this.isLast = false;
+            this.hourlyModalData = {}
+            this.floor = null;
+            this.line = {};
+            this.hourlyOutputHeadingData = {};
 
             axios.get(`/production-tracking/daily-production/${daily_production_id}`)
                 .then(response => {
-                    console.log(this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key]);
-                    console.log(response.data.prod_qty);
                     this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
-            //         let tmpObj = {};
-            //         let resultDataValues = Object.values(this.result_data);
-
-            //         resultDataValues.map((resultData, resultDataKey) => {
-                       
-            //             let resDataVal = Object.values(resultData);
-            //             let resDataTmp = {}
-            //             resDataVal.map((res, keys) => {
-            //                 let valueTmp = [];
-            //                 if (res.value.length > 0) {
-            //                     let value = Object.values(res.value)
-            //                     let index = value.findIndex(v => {
-            //                         // console.log(v);
-            //                         // console.log(data);
-            //                         return v.id == daily_production_id;
-            //                     })
-
-            //                     if (index != -1) {
-            //                         value[index].out_qty = response.data.prod_qty;
-            //                         console.log(value[index])
-            //                     }
-            //                     res.value.map((r, i) => {
-            //                         if (i == 0) {
-            //                             res.value = [];
-            //                         }
-            //                         res.value[i] = value;
-            //                     });
-            //                 }
-            //                 resDataTmp[keys] = res;
-            //             });
-            //             console.log(resDataTmp);
-            //         })
+                    
+                    this.outputUpdateKeyMap = {};
                 });
         }
 
@@ -1037,10 +1036,11 @@ export default {
 }
 </script>
 <style scoped>
-.modal-open .apps-modal .modal-dialog {
-    max-width: 89%;
-    left: 140px;
+.modal-open .apps-modal .modal-dialog {	
+    max-width: 89%;	
+    left: 140px;	
 }
+
 .add-new-line {
     padding-top: 4px !important;
 }

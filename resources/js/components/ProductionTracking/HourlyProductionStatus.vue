@@ -352,7 +352,10 @@
                         .then((response) => {
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
-                                if(!this.backgroundFetch){
+                
+                                this.nthClass = [];
+                                if(!this.backgroundFetch) { 
+                                    // do the following operation in case of initial request and ignore in case of background fetch
                                     this.largestNthHour = response.data.largest_nth_hour;
                                     let pushAt = 5;
                                     let columns = [
@@ -364,9 +367,8 @@
                                     ];
 
                                     this.nthColumns = [];
-                                    this.nthClass = [];
-                                
 
+                                    // push the dynamic ordinal column till largest nth hour entry
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         columns.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
                                         this.nthColumns.push(this.ordinal_suffix_of(parseInt(i)));
@@ -374,6 +376,7 @@
                                     }
 
                                     pushAt = 5;
+                                    // only first ten hour will be active
                                     for (let i = 1; i <= this.largestNthHour; i++) {
                                         if (i > 10) break;
                                         columnsForFields.push({'sl':pushAt,'name':this.ordinal_suffix_of(parseInt(i))})
@@ -384,6 +387,7 @@
                                     this.availcolumn = columns;
                                     this.availableColumn = columns;
                                 }
+
                                 this.totalProd = response.data.total_prod;
                                 this.lines = response.data.lines;
                                 this.daily_target = response.data.daily_target;
@@ -429,7 +433,7 @@
                                     this.resultData.push(tableRow);
                                 })
 
-                                    // console.log(this.nthClass);
+                                // total row calculation
                                 let tableRow = {};
                                 tableRow.line_no = this.attributes.floors[this.fields.floor_id]
                                 tableRow.daily_target = Object.keys(this.daily_target).reduce((sum,key)=>sum+parseFloat(this.daily_target[key].target_qty||0),0)

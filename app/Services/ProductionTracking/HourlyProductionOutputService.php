@@ -31,18 +31,35 @@ class HourlyProductionOutputService extends BaseService
             //     'prod_qty' => intval($request['prod_qty']),
             // ]);
             // die();
-        
         DB::beginTransaction();
         try {
             // get latest hour
             $nthHour = $this->generateNthHour($request);
+
+            
+
+            if ($nthHour < intval($request['nth_hour'])) {
+                $data['prev_data'] = [];
+                for ($i = $nthHour; $i < intval($request['nth_hour']); $i++) {
+                    $hourlyInput = HourlyProductionOutput::create([
+                        'daily_production_id' => intval($request['daily_production_id']),
+                        'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
+                        'hr_line_id' => intval($request['hr_line_id']),
+                        'nth_hour' => $i,
+                        'prod_qty' => 0,
+                    ]);
+
+                    $data['prev_data'][] = $hourlyInput->toArray();
+                    unset($hourlyInput);
+                }
+            }
 
             // daily production
             $hourlyProductionOutput = HourlyProductionOutput::create([
                 'daily_production_id' => intval($request['daily_production_id']),
                 'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
                 'hr_line_id' => intval($request['hr_line_id']),
-                'nth_hour' => $nthHour,
+                'nth_hour' => $request['nth_hour'],
                 'prod_qty' => intval($request['prod_qty']),
             ]);
 
@@ -55,13 +72,13 @@ class HourlyProductionOutputService extends BaseService
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) + intval($hourlyProductionOutput->prod_qty);
             $dailyProduction->save();
 
+
+            // event(new HourlyOutputInserted);
             DB::commit();
             // fire an broadcasting event
             $data['type'] = 'success';
             $data['message'] = 'Successfully save';
             $data['data'] = $hourlyProductionOutput;
-
-            // event(new HourlyOutputInserted);
 
             return $data;
         } catch (\Exception $e) {
@@ -133,13 +150,13 @@ class HourlyProductionOutputService extends BaseService
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) - intval($prevQty) + intval($hourlyOutput->prod_qty);
             $dailyProduction->save();
 
+
+            // event(new HourlyOutputUpdated);
             DB::commit();
             // fire an broadcasting event
             $data['type'] = 'success';
             $data['message'] = 'Successfully save';
             $data['data'] = $hourlyOutput;
-
-            // event(new HourlyOutputUpdated);
 
             return $data;
         } catch (\Exception $e) {

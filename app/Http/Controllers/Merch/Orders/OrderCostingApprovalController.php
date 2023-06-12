@@ -157,9 +157,10 @@ class OrderCostingApprovalController extends Controller
                                 $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$getOrder->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
                                 pending for approval process. Please kindly click the below button to complete the approval process.';
                                 $notified_users = [];
-                                $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
+                                /*$users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
                                     $q->where('mr_team_id',$getOrder->style->mr_team_id);
-                                })->get();
+                                })->get();*/
+                                $users = User::permission($nextProcess['permission'])->get();
                                 if(!$users->isEmpty())
                                 {
                                     foreach ($users as $user) {
@@ -280,9 +281,10 @@ class OrderCostingApprovalController extends Controller
                                         $mail_notification_data['mail_body'] = 'This is to inform you that Order No.: <b>"'.$getOrder->order_code.'"</b> of the buyer <b>'.$buyer.'</b> is
                                         pending for approval process. Please kindly click the below button to complete the approval process.';
                                         $notified_users = [];
-                                        $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
+                                        /*$users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getOrder){
                                             $q->where('mr_team_id',$getOrder->style->mr_team_id);
-                                        })->get();
+                                        })->get();*/
+                                        $users = User::permission($nextProcess['permission'])->get();
                                         if(!$users->isEmpty())
                                         {
                                             foreach ($users as $user) {

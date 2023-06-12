@@ -182,9 +182,10 @@ class StyleApprovalController extends Controller
                                 $mail_notification_data['style_no'] = $getStyle->stl_no;
                                 $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                                 $notified_users = [];
-                                $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getStyle){
+                                /*$users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getStyle){
                                     $q->where('mr_team_id',$getStyle->mr_team_id);
-                                })->get();
+                                })->get();*/
+                                $users = User::permission($nextProcess['permission'])->get();
                                 if(!$users->isEmpty())
                                 {
                                     foreach ($users as $user) {
@@ -304,9 +305,10 @@ class StyleApprovalController extends Controller
                                         $mail_notification_data['style_no'] = $getStyle->stl_no;
                                         $mail_notification_data['buyer'] = isset($getBuyer[$getStyle->mr_buyer_b_id]) ? $getBuyer[$getStyle->mr_buyer_b_id]->b_name : '';
                                         $notified_users = [];
-                                        $users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getStyle){
+                                        /*$users = User::permission($nextProcess['permission'])->whereHas('user_team',function($q) use ($getStyle){
                                             $q->where('mr_team_id',$getStyle->mr_team_id);
-                                        })->get();
+                                        })->get();*/
+                                        $users = User::permission($nextProcess['permission'])->get();
                                         if(!$users->isEmpty())
                                         {
                                             foreach ($users as $user) {

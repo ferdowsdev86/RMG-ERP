@@ -153,7 +153,7 @@
 
                                             <div class="col-4">
                                                 <div class="form-group has-float-label">
-                                                    <input type="number" id="passbook_vol_no"
+                                                    <input type="text" id="passbook_vol_no"
                                                         placeholder="Enter Passbook Vol No" class="form-control"
                                                         v-model="
                                                             inputField.passbook_vol_no
@@ -163,7 +163,7 @@
                                                     </label>
                                                 </div>
                                                 <div class="form-group has-float-label">
-                                                    <input type="number" id="passbook_page_no"
+                                                    <input type="text" id="passbook_page_no"
                                                         placeholder="Enter Passbook Page NO" class="form-control"
                                                         v-model="
                                                             inputField.passbook_page_no

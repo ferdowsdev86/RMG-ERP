@@ -1,5 +1,5 @@
 <template>
-    <div style="margin-top: 50px;">
+    <div style="margin-top: 0px;">
         <div class="headline">
             <div class="row">
                 <div class="col-sm-3" style="width: 25%; float: left;"></div>
@@ -38,79 +38,68 @@
 
         <hr />
         <h5>Hour Table</h5>
-        <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
-            <thead>
-                <tr>
-                    <th style="vertical-align: middle;" width="5%">Serial</th>
-                    <th style="vertical-align: middle;" width="35%">N<sup>th</sup> Hour</th>
-                    <th style="vertical-align: middle;" width="35%">Output</th>
-                    <th style="vertical-align: middle;" width="25%">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <template v-if="hourlyOutputs.length > 0">
-                    <template v-for="(hourlyOutput, index) in hourlyOutputs">
-                        <hourly-output-table-row :rowData="hourlyOutput" :index="index" :target="heading.per_hour_target"></hourly-output-table-row>
-                        <!-- <tr :key="index">
-                            <td v-text="index+1"></td>
-                            <td v-text="hourlyOutput.nth_hour">
-                            </td>
-                            <td :class="hourlyOutput.prod_qty >= heading.per_hour_target ? 'text-success-40' : 'text-danger-40'">
-                                <input :id="`output_${index}`" type="number" step="any" disabled="disabled" class="form-control" :value="hourlyOutput.prod_qty">
-                              
-                            </td>
-                            <td>
-                                <a @click="editHourlyOutput(hourlyOutput, index)" class="btn btn-xs btn-secondary text-white" title="Edit hourly output">
-                                    <i class="ace-icon fa fa-pencil bigger-120"></i>
-                                </a>
-                       
-                            </td>
-                        </tr> -->
-                    </template>
-                </template>
-                
-                <template v-else>
+        <div class="hourly-table">
+            <table class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
+                <thead>
                     <tr>
-                        <td colspan="5">
-                            <div class="alert bg-white alert-warning" role="alert">
-                              <div class="iq-alert-icon">
-                                 <i class="ri-alert-fill"></i>
-                              </div>
-                              <div class="iq-alert-text text-center">No hourly record found</div>
-                           </div>
-                        </td>
+                        <th style="vertical-align: middle;" width="5%">Serial</th>
+                        <th style="vertical-align: middle;" width="35%">N<sup>th</sup> Hour</th>
+                        <th style="vertical-align: middle;" width="35%">Output</th>
+                        <th style="vertical-align: middle;" width="25%">Action</th>
                     </tr>
-                </template>
-                <template v-if="isLast">
-                    <template v-if="displayNewFormRow">
-                        <tr>
-                            <td>&nbsp;</td>
-                            <td></td>
-                            <td><input type="number" v-model="newOutputCount" step="any" class="form-control"></td>
-                            <td>
-                                <a @click="saveRow" href="javascript:void(0)" title="Save" class="btn btn-sm btn-primary">
-                                    Save
-                                </a>
-                                <a href="javascript:void(0)" @click="cancel" title="Cancel" class="btn btn-sm btn-danger">
-                                    Cancel
-                                </a>
-                            </td>
-
-                        </tr>
+                </thead>
+                <tbody>
+                    <template v-if="hourlyOutputs.length > 0">
+                        <template v-for="(hourlyOutput, index) in hourlyOutputs">
+                            <hourly-output-table-row :rowData="hourlyOutput" :index="index" :target="heading.per_hour_target"></hourly-output-table-row>
+                        </template>
                     </template>
+                    
                     <template v-else>
                         <tr>
-                            <td colspan="3">&nbsp;</td>
-                            <td>
-                                <a class="btn btn-xs btn-primary text-white" title="Add Hourly Output" @click="addRow">
-                                    <i class="ace-icon fa fa-plus bigger-120"></i>
-                                </a>
+                            <td colspan="5">
+                                <div class="alert bg-white alert-warning" role="alert">
+                                  <div class="iq-alert-icon">
+                                     <i class="ri-alert-fill"></i>
+                                  </div>
+                                  <div class="iq-alert-text text-center">No hourly record found</div>
+                               </div>
                             </td>
                         </tr>
                     </template>
-                </template>
-            </tbody>
-        </table>
+                    <template v-if="isLast">
+                        <template v-if="displayNewFormRow">
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>
+                                    <input type="number" v-model="hour" step="any" class="form-control">
+                                </td>
+                                <td><input type="number" v-model="newOutputCount" step="any" class="form-control"></td>
+                                <td>
+                                    <a @click="saveRow" href="javascript:void(0)" title="Save" class="btn btn-sm btn-primary">
+                                        Save
+                                    </a>
+                                    <a href="javascript:void(0)" @click="cancel" title="Cancel" class="btn btn-sm btn-danger">
+                                        Cancel
+                                    </a>
+                                </td>
+
+                            </tr>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="3">&nbsp;</td>
+                                <td>
+                                    <a class="btn btn-xs btn-primary text-white" title="Add Hourly Output" @click="addRow">
+                                        <i class="ace-icon fa fa-plus bigger-120"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </template>
+                    </template>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 
@@ -126,6 +115,8 @@ export default {
             displayNewFormRow: false,
             newOutputCount: 0,
             hourlyOutputs: [],
+            // hours: [],
+            hour: 1,
         }
     },
     // created() {
@@ -134,23 +125,49 @@ export default {
     //     console.log("prod date: " + this.data.prod_date);
     // },
     mounted() {
+        // console.log(this.hourlyOutputData)
+        // console.log(this.heading)
+        // console.log(this.hourlyModalData)
+        // console.log(this.isLast)
+
         this.hourlyOutputs = this.hourlyOutputData;
+        console.log('out');
+        console.log(this.hourlyOutputs);
+        let currentHrs = moment().format('kk');
+        let substructWith = 7;
+        let selectedValue = currentHrs - substructWith;
+        this.hour = selectedValue;
+        // console.log(selectedValue);
+        // this.hours = [];
+        // for (let i = 1; i <= 14; i++) {
+        //     let obj = {"value": i, "name": i};
+        //     this.hours.push(obj);
+        // } 
     },
     methods: {
         addRow()
         {
-            this.displayNewFormRow = true
+            this.displayNewFormRow = true;
         },
         cancel() {
-            this.displayNewFormRow = false
+            this.newOutputCount = 0;
+            this.displayNewFormRow = false;
         },
         saveRow()
         {
-            let dataToBeSent = { ...this.hourlyModalData, prod_qty: this.newOutputCount }
+            let dataToBeSent = { ...this.hourlyModalData, prod_qty: this.newOutputCount, nth_hour: this.hour }
             console.log(dataToBeSent);
             axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
+                    if (response.data.prev_data) {
+                        let prev_data = response.data.prev_data;
+
+                        prev_data.forEach((data, index) => {
+                            this.hourlyOutputs.push(data);
+                        });
+
+                    }
                     this.hourlyOutputs.push(response.data.data);
                     this.displayNewFormRow = false;
                     this.newOutputCount = 0;
@@ -176,7 +193,10 @@ export default {
 .text-danger-40 {
     color: #e3342f;
 }
-
+.hourly-table{
+    height:250px;
+    overflow:auto;
+}
 .text-success-40 {
     color: #31c02c;
 }

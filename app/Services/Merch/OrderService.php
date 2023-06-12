@@ -269,9 +269,10 @@ class OrderService
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
+            /*$users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
                 $q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
-            })->get();
+            })->get();*/
+            $users = User::permission($firstStage->permission)->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

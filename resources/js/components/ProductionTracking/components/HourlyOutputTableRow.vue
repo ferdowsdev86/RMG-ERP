@@ -45,11 +45,13 @@ export default {
         saveRow() {
             axios.put(`/production-tracking/hourly-production-outputs/${this.rowData.id}`, { prod_qty: this.prod_qty })
                 .then(response => {
-                    this.editMode = false
+                    this.editMode = false;
+                    // this.prod_qty = 0;
                 })
         },
         cancel() {
-            this.editMode = false
+            this.editMode = false;
+            this.prod_qty = 0;
         }
     }
 }

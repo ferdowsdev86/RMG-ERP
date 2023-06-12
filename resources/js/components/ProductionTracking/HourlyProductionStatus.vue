@@ -217,16 +217,10 @@
             };
         },
         computed: {
-            timerId () {
-               
-                return setInterval(this.updateTime, 1000)
-                
-            },
             columnSequence(){
                 $('.app-loader').hide();
                 return _.orderBy(this.fields.columns, 'sl', 'asc');
             },
-
             sortedData: function() {
                 
                 let self = this;
@@ -262,6 +256,7 @@
             }
         },
         created() {
+            this.timerId();
             this.fields.production_date = this.attributes.current_date;
 
             this.availableColumn = [
@@ -277,6 +272,9 @@
             
         },
         methods: {
+            timerId () {
+                return setInterval(this.updateTime, 1000)
+            },
             continuousCheckForUpdate() {
                 this.backgroundFetchInterval = setInterval(() => {
                     console.log('log');
@@ -339,10 +337,10 @@
                 if(!this.backgroundFetch){
                     this.loading = true;
                     setTimeout(function(){
-                        /*$('html, body').animate({
+                        $('html, body').animate({
                             scrollTop: $("#report-section-container").offset().top
-                        }, 2000);*/
-                    }, 400);
+                        }, 2000);
+                    }, 500);
                 }
                 const query = $.param(this.fields);
                 if (this.fields.unit_id === null || this.fields.floor_id === null) {

@@ -27548,6 +27548,24 @@ __webpack_require__.r(__webpack_exports__);
         // class:"hidden-print"
         "class": "font12"
       }, {
+        text: "Value",
+        value: "total_invoice_value",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
+        text: "Shipping Bill NO",
+        value: "shipping_bill_no",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
         text: "Actions",
         value: "actions",
         // width: "20%",
@@ -93345,7 +93363,8 @@ __webpack_require__.r(__webpack_exports__);
         input_name_prefix: 'remarks'
       }],
       common_before_wash_length: [],
-      common_before_wash_width: []
+      common_before_wash_width: [],
+      shrinkage_group: []
     };
   },
   props: ["item"],
@@ -93431,6 +93450,7 @@ __webpack_require__.r(__webpack_exports__);
           _this3.order_list = response.data.order_list;
           _this3.po_list = response.data.po_list;
           _this3.pi_list = response.data.gate_id_details;
+          _this3.shrinkage_group = response.data.shrinkage_group;
           _this3.loader = false;
           if (Object.values(_this3.inspection_data).length > 0) {
             _this3.number_of_wash = Object.values(_this3.inspection_data[0].wash_data).length;
@@ -93530,6 +93550,12 @@ __webpack_require__.r(__webpack_exports__);
       var shrinkageGroup = 0;
       shrinkageGroup = (parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0) * 100;
       row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+      var avg_shrinkage_length = 0;
+      Object.values(row.wash_data).forEach(function (val) {
+        avg_shrinkage_length += parseFloat(val.shrinkage_length || 0);
+      });
+      row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(2) + ' %';
+      this.calculate_shrinkage_group(row);
     },
     width_1_input: function width_1_input(row, index) {
       row.wash_data[index].width_2 = row.wash_data[index].width_3 = row.wash_data[index].width_1;
@@ -93543,6 +93569,34 @@ __webpack_require__.r(__webpack_exports__);
       var shrinkageGroup = 0;
       shrinkageGroup = (parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0) * 100;
       row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+      var avg_shrinkage_width = 0;
+      Object.values(row.wash_data).forEach(function (val) {
+        avg_shrinkage_width += parseFloat(val.shrinkage_width || 0);
+      });
+      row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(2) + ' %';
+      this.calculate_shrinkage_group(row);
+    },
+    calculate_shrinkage_group: function calculate_shrinkage_group(row) {
+      if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+        var avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
+        var avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
+        var shrinkage_group;
+        if (this.number_of_wash == 1) {
+          shrinkage_group = Object.values(this.shrinkage_group).filter(function (stage) {
+            return stage.stage == "one";
+          });
+        } else {
+          shrinkage_group = Object.values(this.shrinkage_group).filter(function (stage) {
+            return stage.stage == "many";
+          });
+        }
+        Object.values(shrinkage_group).forEach(function (val) {
+          if ((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length || val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length) && (val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width || val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width)) {
+            row.shrinkage_group = val.group;
+            console.log(val.group);
+          }
+        });
+      }
     },
     save: function save(event) {
       event.preventDefault();
@@ -162095,7 +162149,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "number",
+      type: "text",
       id: "passbook_vol_no",
       placeholder: "Enter Passbook Vol No",
       autocomplete: "off",
@@ -162125,7 +162179,7 @@ var render = function render() {
     }],
     staticClass: "form-control",
     attrs: {
-      type: "number",
+      type: "text",
       id: "passbook_page_no",
       placeholder: "Enter Passbook Page NO",
       autocomplete: "off",
@@ -341563,7 +341617,11 @@ var render = function render() {
       role: "document"
     }
   }, [_c("div", {
-    staticClass: "modal-content"
+    staticClass: "modal-content",
+    staticStyle: {
+      "overflow-y": "hidden",
+      "overflow-x": "hidden"
+    }
   }, [_c("div", {
     staticClass: "modal-header",
     staticStyle: {
@@ -341674,7 +341732,7 @@ var render = function render() {
       "aria-hidden": "true"
     }
   }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
-    staticClass: "modal-body"
+    staticClass: "modal-body p-0"
   }, [!_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
@@ -341697,10 +341755,10 @@ var render = function render() {
   })])])])]) : _vm._e(), _vm._v(" "), _vm.loader ? _c("div", [_vm._m(0)]) : _c("div", {
     staticClass: "w-100 table-responsive",
     staticStyle: {
-      height: "calc(100vh - 150px)"
+      height: "calc(100vh - 190px)"
     }
   }, [_c("form", [_c("table", {
-    staticClass: "table table-sm table-bordered table-hover table-sm roll_table",
+    staticClass: "table table-sm table-bordered table-hover roll_table",
     staticStyle: {
       display: "table"
     }
@@ -341772,10 +341830,11 @@ var render = function render() {
   }, [_vm._v("\n                                        Actual Width\n                                    ")]), _vm._v(" "), _vm._l(_vm.number_of_wash, function (wash_index) {
     return _c("th", {
       key: wash_index,
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col",
         colspan: "12"
@@ -341791,6 +341850,24 @@ var render = function render() {
       rowspan: "2"
     }
   }, [_vm._v("\n                                        After Color\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Avg. Shrinkage Length\n                                    ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center bg-primary",
+    staticStyle: {
+      width: "110px"
+    },
+    attrs: {
+      scope: "col",
+      rowspan: "2"
+    }
+  }, [_vm._v("\n                                        Avg. Shrinkage Length\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     staticStyle: {
       width: "110px"
@@ -341819,152 +341896,11 @@ var render = function render() {
     }
   }, [_vm._v("\n                                        Remarks\n                                    ")])], 2), _vm._v(" "), _c("tr", [_vm._l(_vm.number_of_wash, function (wash_index) {
     return [_c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center",
       staticStyle: {
-        width: "110px",
         position: "static"
       },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Before Wash Length\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px",
-        position: "static"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Length 1\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px",
-        position: "static"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Length 2\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px",
-        position: "static"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Length 3\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Before Wash Width\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Width 1\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Width 2\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Width 3\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Avg Length\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Avg Width\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Shrinkage Length\n                                        ")]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("\n                                            Shrinkage Width\n                                        ")])];
-  })], 2), _vm._v(" "), _c("tr", [_c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _vm._l(_vm.number_of_wash, function (wash_index) {
-    return [_c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
@@ -341977,12 +341913,13 @@ var render = function render() {
       }],
       staticClass: "form-control text-center bg-white",
       staticStyle: {
-        width: "110px"
+        width: "150px"
       },
       attrs: {
         type: "number",
         id: "common-before-wash-length",
-        name: "common-before-wash-length"
+        name: "common-before-wash-length",
+        placeholder: "Before Wash Length"
       },
       domProps: {
         value: _vm.common_before_wash_length[wash_index - 1]
@@ -341996,34 +341933,38 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center",
       staticStyle: {
-        width: "110px"
+        width: "110px",
+        position: "static"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Length 1\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
-        width: "110px"
+        width: "110px",
+        position: "static"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Length 2\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
-        width: "110px"
+        width: "110px",
+        position: "static"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
-      staticStyle: {
-        width: "110px"
-      },
+    }, [_vm._v("\n                                            Length 3\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
@@ -342036,12 +341977,13 @@ var render = function render() {
       }],
       staticClass: "form-control text-center bg-white",
       staticStyle: {
-        width: "110px"
+        width: "150px"
       },
       attrs: {
         type: "number",
         id: "common-before-wash-width",
-        name: "common-before-wash-width"
+        name: "common-before-wash-width",
+        placeholder: "Before Wash Width"
       },
       domProps: {
         value: _vm.common_before_wash_width[wash_index - 1]
@@ -342055,94 +341997,69 @@ var render = function render() {
         }]
       }
     })]), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Width 1\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Width 2\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Width 3\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Avg Length\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Avg Width\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    }), _vm._v(" "), _c("th", {
-      staticClass: "text-center bg-primary",
+    }, [_vm._v("\n                                            Shrinkage Length\n                                        ")]), _vm._v(" "), _c("th", {
+      staticClass: "text-center",
       staticStyle: {
         width: "110px"
       },
+      style: wash_index % 2 == 0 ? "background: #fc9e5b!important;" : "background:  #6cb2eb !important;",
       attrs: {
         scope: "col"
       }
-    })];
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }), _vm._v(" "), _c("th", {
-    staticClass: "text-center bg-primary",
-    staticStyle: {
-      width: "110px"
-    },
-    attrs: {
-      scope: "col"
-    }
+    }, [_vm._v("\n                                            Shrinkage Width\n                                        ")])];
   })], 2)]), _vm._v(" "), _c("tbody", _vm._l(_vm.inspection_data, function (row, index) {
     var _row$roll_no, _row$sup_roll_no;
     return _c("tr", {
@@ -342187,7 +342104,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_c("v-select", {
       style: {
-        width: "200px"
+        width: "400px"
       },
       attrs: {
         id: "po-id_".concat(index),
@@ -342286,7 +342203,7 @@ var render = function render() {
         }],
         staticClass: "form-control text-center bg-white",
         staticStyle: {
-          width: "110px"
+          width: "150px"
         },
         attrs: {
           type: "text",
@@ -342474,7 +342391,7 @@ var render = function render() {
         }],
         staticClass: "form-control text-center bg-white",
         staticStyle: {
-          width: "110px"
+          width: "150px"
         },
         attrs: {
           type: "text",
@@ -342689,6 +342606,12 @@ var render = function render() {
         expression: "row.after_clr_id"
       }
     })], 1), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      "class": row.avg_shrinkage_length ? "" : "table-danger"
+    }, [_vm._v("\n                                        " + _vm._s(row.avg_shrinkage_length) + "\n                                    ")]), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      "class": row.avg_shrinkage_width ? "" : "table-danger"
+    }, [_vm._v("\n                                        " + _vm._s(row.avg_shrinkage_width) + "\n                                    ")]), _vm._v(" "), _c("td", {
       "class": row.shrinkage_group ? "" : "table-danger"
     }, [_c("input", {
       directives: [{

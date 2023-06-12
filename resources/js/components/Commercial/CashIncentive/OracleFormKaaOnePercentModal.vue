@@ -186,11 +186,11 @@
                                    <thead>
                                         <tr>
                                           <th width="25%" colspan="2" style="text-align:center;verticle-align:top;">পন্যের বর্ননা</th>
-                                          <th width="10%" style="text-align:center;verticle-align:top;">পরিমান</th>
+                                          <th width="7%" style="text-align:center;verticle-align:top;">পরিমান</th>
                                           <th width="10%" style="text-align:center;verticle-align:top;">আমদানিকারক দেশের নাম</th>
                                           <th width="10%" style="text-align:center;verticle-align:top;">ইনভয়েস মূল্য<br>(বৈদেশিক মুদ্রায়)</th>
                                           <th width="10%" style="text-align:center;verticle-align:top;">জাহাজীকরনের<br>তারিখ</th>
-                                          <th width="15%" style="text-align:center;verticle-align:top;">ইএক্সপি নম্বর</th>
+                                          <th width="18%" style="text-align:center;verticle-align:top;">ইএক্সপি নম্বর</th>
                                           <th width="10%" style="text-align:center;verticle-align:top;">বৈদেশিক মুদ্রায় <br>প্রত্যাবাসিত রপ্তানি মূল্য</th>
                                           <th width="10%" style="text-align:center;verticle-align:top;">প্রত্যাবাসনের তারিখ</th>
                                       </tr>

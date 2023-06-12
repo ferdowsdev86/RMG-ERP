@@ -67722,12 +67722,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (!this.inputs.tt_foc_type) {
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
 
-      if (!this.inputs.tt_payment_type) {
+      if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
         $.notify("The TT Payment Type is Required!", 'error');
         flag = 1;
       }
@@ -68459,12 +68459,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (!this.pidata.tt_foc_type) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
 
-      if (!this.pidata.tt_payment_type) {
+      if (this.pidata.tt_payment_type !== 0 && this.pidata.tt_payment_type !== 1) {
         $.notify("The TT Payment Type is Required!", 'error');
         flag = 1;
       }
@@ -69481,12 +69481,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (!this.inputs.tt_foc_type) {
+      if (this.inputs.tt_foc_type !== 0 && this.inputs.tt_foc_type !== 1) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
 
-      if (!this.inputs.tt_payment_type) {
+      if (this.inputs.tt_payment_type !== 0 && this.inputs.tt_payment_type !== 1) {
         $.notify("The TT Payment Type is Required!", 'error');
         flag = 1;
       } // if (this.priceFlag) {
@@ -69849,12 +69849,12 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (!this.pidata.tt_foc_type) {
+      if (this.pidata.tt_foc_type !== 0 && this.pidata.tt_foc_type !== 1) {
         $.notify("The TT Type is Required!", 'error');
         flag = 1;
       }
 
-      if (!this.pidata.tt_payment_type) {
+      if (this.pidata.tt_payment_type !== 0 && this.pidata.tt_payment_type !== 1) {
         $.notify("The TT Payment Type is Required!", 'error');
         flag = 1;
       } // if (this.qtyFlag || (parseInt(Math.round(this.totalPiQty)) > parseInt(this.totalBookingQty))) {
@@ -119170,7 +119170,7 @@ var render = function render() {
     staticStyle: {
       "text-decoration": "underline"
     }
-  }, [_vm._v("Sub : Special Exploration assistance (1%) (Unit: " + _vm._s(_vm.viewData.unit_name) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                        Dear Sir,"), _c("br"), _c("br"), _vm._v("\n                                                        With reference to the FE Circular No. 39,01 dated 10th October 19,7th January 2020 issued by\n                                                        the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,\n                                                        we enclose the certified true Copies of the following documents for Export File No.\n                                                        " + _vm._s(_vm.viewData.file_no + "/" + _vm.viewData.b_shortname) + " (Contract No. " + _vm._s(_vm.viewData.sales_contract_text) + " (" + _vm._s(_vm.viewData.sc_code) + ")\n                                                        " + _vm._s(_vm.viewData.erp_code) + ") support of our Claim for US$ " + _vm._s(_vm.viewData.total_incentive_value) + "\n                                                    ")]) : _c("p", {
+  }, [_vm._v("Sub : Special Exploration assistance (1%) (Unit: " + _vm._s(_vm.viewData.unit_name) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                        Dear Sir,"), _c("br"), _c("br"), _vm._v("\n                                                        With reference to the FE Circular No. 39,01 dated 10th October 19,7th January 2020 issued by\n                                                        the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,\n                                                        we enclose the certified true Copies of the following documents for Export File No.\n                                                        " + _vm._s(_vm.viewData.file_no + "/" + _vm.viewData.b_shortname) + " (Contract No. " + _vm._s(_vm.viewData.sales_contract_text) + " (" + _vm._s(_vm.viewData.sc_code) + ")\n                                                        " + _vm._s(_vm.viewData.erp_code) + ") support of our Claim for "), _c("b", [_vm._v("US$ " + _vm._s(_vm.viewData.total_incentive_value))])]) : _c("p", {
     staticStyle: {
       "text-align": "justify"
     }
@@ -124596,7 +124596,7 @@ var staticRenderFns = [function () {
       "verticle-align": "top"
     },
     attrs: {
-      width: "10%"
+      width: "7%"
     }
   }, [_vm._v("পরিমান")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -124628,7 +124628,7 @@ var staticRenderFns = [function () {
       "verticle-align": "top"
     },
     attrs: {
-      width: "15%"
+      width: "18%"
     }
   }, [_vm._v("ইএক্সপি নম্বর")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -125828,7 +125828,7 @@ var staticRenderFns = [function () {
       "verticle-align": "top"
     },
     attrs: {
-      width: "10%"
+      width: "7%"
     }
   }, [_vm._v("পরিমান")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -125860,7 +125860,7 @@ var staticRenderFns = [function () {
       "verticle-align": "top"
     },
     attrs: {
-      width: "15%"
+      width: "18%"
     }
   }, [_vm._v("ইএক্সপি নম্বর")]), _vm._v(" "), _c("th", {
     staticStyle: {

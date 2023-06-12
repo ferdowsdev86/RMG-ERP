@@ -345144,7 +345144,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_c("v-select", {
       style: {
-        width: "200px"
+        width: "400px"
       },
       attrs: {
         id: "pi-id_".concat(index),

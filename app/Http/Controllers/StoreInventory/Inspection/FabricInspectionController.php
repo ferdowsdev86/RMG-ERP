@@ -627,6 +627,7 @@ class FabricInspectionController extends Controller
                     'im.inv_no',
                     's.sup_name',
                     'b.b_name',
+                    'b.b_id',
                     'g.package',
                     DB::raw("COALESCE(st.stl_no,gst.stl_no) as stl_no"),
                     'g.challan_no',
@@ -678,6 +679,15 @@ class FabricInspectionController extends Controller
 
                 return $q;
             });
+
+            $shrinkage_group = DB::table('mbm_store_inventory.st_shrinkage_group');
+            if (isset($data['inspection_data'][0]->b_id) && $data['inspection_data'][0]->b_id == '68') {
+                $shrinkage_group->where('buyer_id', 68);
+            } else {
+                $shrinkage_group->where('buyer_id', '!=', 68)->orWhereNull('buyer_id');
+            }
+            $data['shrinkage_group'] = $shrinkage_group->get();
+
             $color = material_color_by_id();
             $data['color'] = $color;
             $data['gate_id_details'] = DB::table('mbm_store_inventory.gate_in_details as gid')
@@ -726,6 +736,8 @@ class FabricInspectionController extends Controller
                 $inspection_fabric->shade = $inspection['shade'];
                 $inspection_fabric->remarks = $inspection['remarks'];
                 $inspection_fabric->after_clr_id = $inspection['after_clr_id'];
+                $inspection_fabric->avg_shrinkage_length = $inspection['avg_shrinkage_length'] ?? null;
+                $inspection_fabric->avg_shrinkage_width = $inspection['avg_shrinkage_width'] ?? null;
                 $inspection_fabric->inspection_entry_status = 1;
                 $inspection_fabric->update();
 

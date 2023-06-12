@@ -86497,9 +86497,6 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   computed: {
-    timerId: function timerId() {
-      return setInterval(this.updateTime, 1000);
-    },
     columnSequence: function columnSequence() {
       $('.app-loader').hide();
       return _.orderBy(this.fields.columns, 'sl', 'asc');
@@ -86537,6 +86534,7 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   created: function created() {
+    this.timerId();
     this.fields.production_date = this.attributes.current_date;
     this.availableColumn = [{
       'sl': 1,
@@ -86560,6 +86558,9 @@ __webpack_require__.r(__webpack_exports__);
     this.availcolumn = this.availableColumn;
   },
   methods: {
+    timerId: function timerId() {
+      return setInterval(this.updateTime, 1000);
+    },
     continuousCheckForUpdate: function continuousCheckForUpdate() {
       var _this = this;
       this.backgroundFetchInterval = setInterval(function () {
@@ -86621,10 +86622,10 @@ __webpack_require__.r(__webpack_exports__);
       if (!this.backgroundFetch) {
         this.loading = true;
         setTimeout(function () {
-          /*$('html, body').animate({
-              scrollTop: $("#report-section-container").offset().top
-          }, 2000);*/
-        }, 400);
+          $('html, body').animate({
+            scrollTop: $("#report-section-container").offset().top
+          }, 2000);
+        }, 500);
       }
       var query = $.param(this.fields);
       if (this.fields.unit_id === null || this.fields.floor_id === null) {

@@ -174,12 +174,12 @@
                                                                 <i class="ace-icon fa fa-plus"></i>
                                                             </button>
                                                         </th>
-                                                        <th scope="col">Item</th>
+                                                        <th scope="col">Item <span style="color: red;">*</span></th>
                                                         <th scope="col">Description</th>
                                                         <th scope="col">Color</th>
                                                         <th scope="col">Article</th>
-                                                        <th scope="col">Unit Price</th>
-                                                        <th scope="col">Material Qty</th>
+                                                        <th scope="col">Unit Price <span style="color: red;">*</span></th>
+                                                        <th scope="col">Material Qty <span style="color: red;">*</span></th>
                                                         <th scope="col">UOM</th>
                                                         <th scope="col">Value</th>
                                                     </tr>
@@ -517,13 +517,30 @@ export default {
         store(e) {
             let style_empty = false;
             let item_empty_found = false;
+            let item_id_empty_found = false;
+            let item_qty_empty_found = false;
+            let item_unit_price_empty_found = false;
+
             this.inputField.style.forEach((val) => {
                 if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
                     style_empty = true;
                 }
                 if (val.items.length == 0) {
                     item_empty_found = true;
+                } else {
+                    val.items.forEach(item => {
+                        if (item.item_id == null) {
+                            item_id_empty_found = true;
+                        }
+                        if (item.unit_price == null || item.unit_price == '') {
+                            item_unit_price_empty_found = true;
+                        }
+                        if (item.qty == null || item.qty == '') {
+                            item_qty_empty_found = true;
+                        }
+                    });
                 }
+
             });
             if (this.inputField.tt == 'No') {
                 this.inputField.payment = null;
@@ -551,6 +568,12 @@ export default {
                 $.notify("Style No. is required!", "error");
             } else if (item_empty_found) {
                 $.notify("Please select At least one Item!", "error");
+            } else if (item_id_empty_found) {
+                $.notify("Please select Item!", "error");
+            } else if (item_unit_price_empty_found) {
+                $.notify("Please Enter Unit Price!", "error");
+            } else if (item_qty_empty_found) {
+                $.notify("Please Enter QTY!", "error");
             } else {
                 e.preventDefault();
                 axios

@@ -285,7 +285,7 @@
                                         </td>
                                         <td class="text-center">
                                             <v-select :id="`pi-id_${index}`" :name="`pi-id_${index}`"
-                                                :style="{ width: '200px' }" v-model="row.gi_child_id"
+                                                :style="{ width: '400px' }" v-model="row.gi_child_id"
                                                 :options="Object.values(pi_list)" label="pi_no" :reduce="(pi) => pi.id"
                                                 placeholder="PI No"></v-select>
                                         </td>

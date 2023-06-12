@@ -53384,12 +53384,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     store: function store(e) {
       var style_empty = false;
       var item_empty_found = false;
+      var item_id_empty_found = false;
+      var item_qty_empty_found = false;
+      var item_unit_price_empty_found = false;
       this.inputField.style.forEach(function (val) {
         if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
           style_empty = true;
         }
         if (val.items.length == 0) {
           item_empty_found = true;
+        } else {
+          val.items.forEach(function (item) {
+            if (item.item_id == null) {
+              item_id_empty_found = true;
+            }
+            if (item.unit_price == null || item.unit_price == '') {
+              item_unit_price_empty_found = true;
+            }
+            if (item.qty == null || item.qty == '') {
+              item_qty_empty_found = true;
+            }
+          });
         }
       });
       if (this.inputField.tt == 'No') {
@@ -53417,6 +53432,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Style No. is required!", "error");
       } else if (item_empty_found) {
         $.notify("Please select At least one Item!", "error");
+      } else if (item_id_empty_found) {
+        $.notify("Please select Item!", "error");
+      } else if (item_unit_price_empty_found) {
+        $.notify("Please Enter Unit Price!", "error");
+      } else if (item_qty_empty_found) {
+        $.notify("Please Enter QTY!", "error");
       } else {
         e.preventDefault();
         axios.post("/merch/foc-tracking", this.inputField).then(function (response) {
@@ -53714,12 +53735,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     update: function update(e) {
       var style_empty = false;
       var item_empty_found = false;
+      var item_id_empty_found = false;
+      var item_qty_empty_found = false;
+      var item_unit_price_empty_found = false;
       this.inputField.style.forEach(function (val) {
         if (val.stl_no == null || val.stl_no == "" || val.stl_no.trim().length == "") {
           style_empty = true;
         }
         if (val.items.length == 0) {
           item_empty_found = true;
+        } else {
+          val.items.forEach(function (item) {
+            if (item.item_id == null) {
+              item_id_empty_found = true;
+            }
+            if (item.unit_price == null || item.unit_price == '') {
+              item_unit_price_empty_found = true;
+            }
+            if (item.qty == null || item.qty == '') {
+              item_qty_empty_found = true;
+            }
+          });
         }
       });
       if (this.inputField.tt == 'No') {
@@ -53754,6 +53790,12 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         $.notify("Style No. is required!", "error");
       } else if (item_empty_found) {
         $.notify("Please select At least one Item!", "error");
+      } else if (item_id_empty_found) {
+        $.notify("Please select Item!", "error");
+      } else if (item_unit_price_empty_found) {
+        $.notify("Please Enter Unit Price!", "error");
+      } else if (item_qty_empty_found) {
+        $.notify("Please Enter QTY!", "error");
       } else {
         e.preventDefault();
         axios.put("/merch/foc-tracking/" + this.data.id, this.inputField).then(function (response) {
@@ -242700,11 +242742,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-plus"
-    })])]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    })])]), _vm._v(" "), _vm._m(1, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -242716,15 +242754,7 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Material Qty")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("Article")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -243001,6 +243031,42 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Item "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit Price "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Material Qty "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
 }];
 render._withStripped = true;
 
@@ -243387,11 +243453,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-plus"
-    })])]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    })])]), _vm._v(" "), _vm._m(1, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -243403,15 +243465,7 @@ var render = function render() {
       attrs: {
         scope: "col"
       }
-    }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
-      attrs: {
-        scope: "col"
-      }
-    }, [_vm._v("Material Qty")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("Article")]), _vm._v(" "), _vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("th", {
       attrs: {
         scope: "col"
       }
@@ -243698,6 +243752,42 @@ var staticRenderFns = [function () {
       id: "six"
     }
   })])])])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Item "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit Price "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Material Qty "), _c("span", {
+    staticStyle: {
+      color: "red"
+    }
+  }, [_vm._v("*")])]);
 }];
 render._withStripped = true;
 

@@ -85898,9 +85898,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       hourlyTarget: 0,
       outputUpdateKeyMap: {},
       isLast: false,
-      hourlyOutputLoading: false
+      hourlyOutputLoading: false,
+      autoSaveFlag: false // on hourly modal close 
     };
   },
+
   computed: {
     poList: function poList() {
       var _this = this;
@@ -86036,6 +86038,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
       if (totalLength > 0) {
         $.each(this.selected_po, function (index, val) {
+          if (val.pt_daily_line_target_id === null) {
+            val.pt_daily_line_target_id = self.result_data[fk][lk].id;
+          }
           self.result_data[fk][lk].value.push(val);
         });
         self.result_data[fk][lk].row_count = totalRow;
@@ -86172,9 +86177,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
       var _this6 = this;
-      console.log('start');
+      this.autoSaveFlag = false;
       console.log(data);
-      console.log('end');
+      if (data.id === '') {
+        this.autoSaveFlag = true;
+      }
       this.hourlyOutputLoading = true;
       // let obj = { data: this.result_data, input: this.fields };
       // console.log(data, floor, line, isLast)
@@ -86300,8 +86307,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.hourlyOutputHeadingData = {};
       axios.get("/production-tracking/daily-production/".concat(daily_production_id)).then(function (response) {
         _this7.result_data[_this7.outputUpdateKeyMap.floor_key][_this7.outputUpdateKeyMap.line_key].value[_this7.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
+        if (_this7.autoSaveFlag === true) {
+          _this7.result_data[_this7.outputUpdateKeyMap.floor_key][_this7.outputUpdateKeyMap.line_key].value[_this7.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
+        }
         _this7.outputUpdateKeyMap = {};
       });
+
+      /*if(this.autoSaveFlag === true){
+          this.dailyProductionLoad();
+      }else{
+          this.displayHourlyOutputTable = false;
+          let daily_production_id = this.hourlyModalData.daily_production_id;
+          this.hourlyOutputData = [];
+          this.hourlyTarget = 0;
+          this.isLast = false;
+          this.hourlyModalData = {}
+          this.floor = null;
+          this.line = {};
+          this.hourlyOutputHeadingData = {};
+            axios.get(`/production-tracking/daily-production/${daily_production_id}`)
+              .then(response => {
+                  this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
+                  this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
+                  
+                  this.outputUpdateKeyMap = {};
+              });
+      }*/
     }
   }
 });
@@ -86596,7 +86627,7 @@ __webpack_require__.r(__webpack_exports__);
     updateTime: function updateTime() {
       var cd = new Date();
       this.time = this.zeroPadding(cd.getHours(), 2) + ':' + this.zeroPadding(cd.getMinutes(), 2) + ':' + this.zeroPadding(cd.getSeconds(), 2);
-      this.date = this.zeroPadding(cd.getFullYear(), 4) + '-' + this.zeroPadding(cd.getMonth() + 1, 2) + '-' + this.zeroPadding(cd.getDate(), 2) + ' ' + this.week[cd.getDay()];
+      this.date = this.zeroPadding(cd.getFullYear(), 4) + '-' + this.zeroPadding(cd.getMonth() + 1, 2) + '-' + this.zeroPadding(cd.getDate(), 2);
     },
     zeroPadding: function zeroPadding(num, digit) {
       var zero = '';
@@ -86807,6 +86838,7 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             $.notify(response.data.message, response.data.type);
           }
+          console.log(response.data);
         })["catch"](function (error) {
           console.log(error);
           _this2.errors = true;

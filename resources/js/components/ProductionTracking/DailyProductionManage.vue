@@ -625,6 +625,7 @@ export default {
             outputUpdateKeyMap: {},
             isLast: false,
             hourlyOutputLoading: false,
+            autoSaveFlag: false // on hourly modal close 
         }
     },
     computed: {
@@ -765,6 +766,9 @@ export default {
             }
             if (totalLength > 0) {
                 $.each(this.selected_po, function (index, val) {
+                    if(val.pt_daily_line_target_id === null){
+                        val.pt_daily_line_target_id = self.result_data[fk][lk].id;
+                    }
                     self.result_data[fk][lk].value.push(val)
                 });
                 self.result_data[fk][lk].row_count = totalRow
@@ -892,9 +896,11 @@ export default {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
         },
         showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
-            console.log('start');
+            this.autoSaveFlag = false;
             console.log(data)
-            console.log('end')
+            if(data.id === ''){
+                this.autoSaveFlag = true;
+            }
             this.hourlyOutputLoading = true;
             // let obj = { data: this.result_data, input: this.fields };
             // console.log(data, floor, line, isLast)
@@ -1014,22 +1020,48 @@ export default {
         },
         closeHourlyOutputModal() {
             this.displayHourlyOutputTable = false;
+                let daily_production_id = this.hourlyModalData.daily_production_id;
+                this.hourlyOutputData = [];
+                this.hourlyTarget = 0;
+                this.isLast = false;
+                this.hourlyModalData = {}
+                this.floor = null;
+                this.line = {};
+                this.hourlyOutputHeadingData = {};
 
-            let daily_production_id = this.hourlyModalData.daily_production_id;
-            this.hourlyOutputData = [];
-            this.hourlyTarget = 0;
-            this.isLast = false;
-            this.hourlyModalData = {}
-            this.floor = null;
-            this.line = {};
-            this.hourlyOutputHeadingData = {};
+                axios.get(`/production-tracking/daily-production/${daily_production_id}`)
+                    .then(response => {
+                        this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
+                        if(this.autoSaveFlag === true){
+                            this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
+                        }
+                        
+                        this.outputUpdateKeyMap = {};
+                    });
 
-            axios.get(`/production-tracking/daily-production/${daily_production_id}`)
-                .then(response => {
-                    this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
-                    
-                    this.outputUpdateKeyMap = {};
-                });
+            /*if(this.autoSaveFlag === true){
+                this.dailyProductionLoad();
+            }else{
+                this.displayHourlyOutputTable = false;
+                let daily_production_id = this.hourlyModalData.daily_production_id;
+                this.hourlyOutputData = [];
+                this.hourlyTarget = 0;
+                this.isLast = false;
+                this.hourlyModalData = {}
+                this.floor = null;
+                this.line = {};
+                this.hourlyOutputHeadingData = {};
+
+                axios.get(`/production-tracking/daily-production/${daily_production_id}`)
+                    .then(response => {
+                        this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
+                        this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
+                        
+                        this.outputUpdateKeyMap = {};
+                    });
+            }*/
+            
+
         }
 
     }

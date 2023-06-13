@@ -131,7 +131,6 @@ class HourlyProductionController extends Controller
         if (!$request->has('daily_production_id')) {
             throw new \Exception('Request has missing of daily production id');
         }
-
         $data['type'] = 'success';
         
         DB::beginTransaction();
@@ -170,7 +169,6 @@ class HourlyProductionController extends Controller
     public function getHourlyProductionData(Request $request)
     {
         $data['type'] = 'error';
-
         try {
             $dailyLineTarget = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
                         ->where('hr_floor_id', $request->floor_id)
@@ -195,7 +193,22 @@ class HourlyProductionController extends Controller
             $hourlyProductionOutput->groupBy('daily_production_id');
             
             $prodData = [];
-            $prodData = DailyLineTarget::select(DB::raw('`hourly_production_data`.*, `pt_sewing_daily_line_targets`.`hr_floor_id`'))
+            $getTargetLine = DB::table('pt_sewing_daily_line_targets')
+                ->where('hr_floor_id', $request->floor_id)
+                ->where('production_date', $request->production_date)
+                ->get();
+            $lineId = collect($getTargetLine)->pluck('hr_line_id');
+            $prodData = DB::table('hourly_production_outputs as h')
+                ->select('h.*', 'dp.prod_qty as daily_production_qty', 'dp.status', 'dp.pt_daily_line_target_id', DB::raw("$request->floor_id as hr_floor_id"))
+                ->join('daily_productions as dp', 'h.daily_production_id', 'dp.id')
+                ->whereIn('h.hr_line_id', $lineId)
+                ->where('dp.prod_unit_id', $request->unit_id)
+                ->where('h.production_date', $request->production_date)
+                ->where('dp.status', 'Out')
+                ->get();
+            $prodData = collect($prodData)->groupBy('hr_line_id', true);
+            // dd($prodData);
+            /*$prodData = DailyLineTarget::select(DB::raw('`hourly_production_data`.*, `pt_sewing_daily_line_targets`.`hr_floor_id`'))
                             ->from(DB::raw('(
                                     SELECT `hourly_production_outputs`.`id`, `hourly_production_outputs`.`hr_line_id`, `hourly_production_outputs`.`daily_production_id`, `hourly_production_outputs`.`nth_hour`, `hourly_production_outputs`.`prod_qty`, `daily_productions`.`prod_qty` as `daily_prod_qty`, `daily_productions`.`status`, `daily_productions`.`pt_daily_line_target_id` 
                                     FROM `hourly_production_outputs` 
@@ -205,8 +218,8 @@ class HourlyProductionController extends Controller
                             ->join('pt_sewing_daily_line_targets', 'pt_sewing_daily_line_targets.id', '=', 'hourly_production_data.pt_daily_line_target_id')
                             ->where('pt_sewing_daily_line_targets.hr_floor_id', $request->floor_id)
                             ->where('pt_sewing_daily_line_targets.production_date', $request->production_date)
-                            ->get()->groupBy('hr_line_id', true);
-
+                            ->get()->groupBy('hr_line_id', true);*/
+            // dd($prodData);
             $largestNthHour = 0;
             foreach($data['daily_target'] as $target) { // largest hour based on target
                 if (intval($target['hour']) > $largestNthHour) {

@@ -286,7 +286,7 @@
             updateTime() {
                 var cd = new Date();
                 this.time = this.zeroPadding(cd.getHours(), 2) + ':' + this.zeroPadding(cd.getMinutes(), 2) + ':' + this.zeroPadding(cd.getSeconds(), 2);
-                this.date = this.zeroPadding(cd.getFullYear(), 4) + '-' + this.zeroPadding(cd.getMonth()+1, 2) + '-' + this.zeroPadding(cd.getDate(), 2) + ' ' + this.week[cd.getDay()];
+                this.date = this.zeroPadding(cd.getFullYear(), 4) + '-' + this.zeroPadding(cd.getMonth()+1, 2) + '-' + this.zeroPadding(cd.getDate(), 2);
             },
             zeroPadding(num, digit) {
                 var zero = '';
@@ -467,6 +467,7 @@
                             } else {
                                 $.notify(response.data.message, response.data.type);
                             }
+                            console.log(response.data)
                         })
                         .catch((error) => {
                             console.log(error);

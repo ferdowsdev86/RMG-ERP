@@ -397,7 +397,7 @@
                           
                         "
                     >
-                     $ {{$po->price}}
+                     ${{$po->price}}
                 </td>
                  <td  colspan="2"
                         style="
@@ -410,7 +410,7 @@
                           
                         "
                     >
-                     $ {{$po->value}}
+                     ${{$po->value}}
                 </td>
 
                  </tr>
@@ -503,7 +503,7 @@
                           
                         "
                     >
-                        $ {{$export->total_invoice_value}}
+                        ${{$export->total_invoice_value}}
                     </td>
                 </tr>
                 <tr class="text-center">

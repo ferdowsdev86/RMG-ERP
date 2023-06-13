@@ -157,7 +157,7 @@
                                                                             @keydown.left="focusLeft($event, roll, 5)">
                                                                     </td>
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll);"
+                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name+item.color.clr_name);"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -322,7 +322,7 @@
                                                                     <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                                 </td> -->
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll);"
+                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name+item.color.clr_name);"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -437,6 +437,7 @@ export default {
             filter_supplier_length: [],
             selected_index_item: 0,
             total_supplier_length: 0,
+            gate_in_data: null,
         };
     },
     computed: {
@@ -473,6 +474,7 @@ export default {
     created() {
         this.tab = 0;
         console.log('tab created = '+this.tab);
+        this.gate_in_data = this.gate_data;
         // this.inputField.item = this.item;
         // this.inputField.master_data = this.data.st_inspection_master;
         // this.roll = Object.values(this.data.inspection_roll);
@@ -482,7 +484,7 @@ export default {
         //console.log(this.tab)
     },
     filters: {},
-    props: ["data", "fields","inspection"],
+    props: ["data", "fields","inspection", "gate_data"],
     mounted() {
         this.tab = 0;
         console.log('tab mounted = '+this.tab);
@@ -654,19 +656,24 @@ export default {
                     if (response.data.type == "success") {
                         //this.rollEntryModal = true;
                         this.rollEntryData = response.data.roll_data;
+                        this.gate_in_data = response.data.gate_in_data;
                         //this.inspection_data = response.data.inspection_master;
                         // this.rollEntrySelectedItem = item;
                     }
                 });
         },
-        printSlip(roll_no, roll) {
+        printSlip(roll_no, roll, article, color) {
             this.printDialog = false;
             roll.barcode_status = '1';
             this.updateBarcodeStatus(roll);
             setTimeout(() => {
+                this.slip_data.roll = roll;
                 this.slip_data.roll_no = roll_no;
                 this.slip_data.inv_yds = roll.inv_yds;
                 this.slip_data.sup_roll_no = roll.sup_roll_no;
+                this.slip_data.article = article;
+                this.slip_data.color = color;
+                this.slip_data.gate_in_data = this.gate_in_data;
                 this.printDialog = true;
             }, 10);
         },

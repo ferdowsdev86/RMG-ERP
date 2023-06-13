@@ -95,6 +95,22 @@
                                 <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <div  class="form-group has-float-label has-required">
+                                    <v-select id="sales_contract" class="select-data" v-model="getdata.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+
+                                    <label for="sales_contract">TT Type</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label">
+                                <v-select id="sales_contract" class="select-data" v-model="getdata.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                                <label for="sales_contract">TT Payment Type</label>
+                            </div>
+                        </div>
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata.piDetails" :key="f">
@@ -479,6 +495,8 @@
                 },
                 block_pi:[],
                 sales_contract:[],
+                tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+                tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
             }
         },
         props:['getdata', 'ship_modes', 'pi_categories','inputs', 'suppliers', 'cartontypes', 'units'],
@@ -489,6 +507,8 @@
                     scrollTop: $("#booking-details").offset().top
                 }, 2000);
             }, 400);
+            this.getdata.tt_foc_type = parseInt(this.getdata.tt_foc_type);
+            this.getdata.tt_payment_type = parseInt(this.getdata.tt_payment_type);
             this.getdata.unit_id = parseInt(this.getdata.unit_id);
             // this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
             // this.fields.shipment_date = this.booking_master.delivery_date;

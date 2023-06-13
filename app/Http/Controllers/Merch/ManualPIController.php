@@ -981,6 +981,7 @@ class ManualPIController extends Controller
             if(CmPiMaster::where('pi_no',$input->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";
+                return response()->json($result);
             }else{
                 $randOrder = rand(0, 10000);
                 $total_booking_qty = 0.00;
@@ -1013,9 +1014,17 @@ class ManualPIController extends Controller
                     'ref_date' => $refDate,
                     'booking_ref_id' => $bookingRefId,
                 ]);
-
+                // check tt option
+                if(!isset($input->tt_foc_type) || $input->tt_foc_type == null){
+                    $input->tt_foc_type = 0;
+                    $input->tt_payment_type = 0;
+                }elseif($input->tt_foc_type != null){
+                    if($input->tt_payment_type == null){
+                        $input->tt_payment_type = 0;
+                    }
+                }
                 $pi_master = collect($input)->only([
-                    "pi_no","ship_mode","pi_date","pi_category","remarks",
+                    "pi_no","ship_mode","pi_date","pi_category","remarks","tt_foc_type", "tt_payment_type"
                 ])->merge(["total_pi_qty" => $total_booking_qty,
                     "total_pi_value" => $total_booking_value,
                     "unit_id" => $input->unit_id,
@@ -1030,6 +1039,9 @@ class ManualPIController extends Controller
 
                 // process pi master
                 $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+                if($input->tt_foc_type == 1){
+                    $this->bookingPiService->ttApprovalProcess($pi_master_id, $input);
+                }
                 if(isset($input->block_pi_id)){
                     DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
                         'block_remaining_value' => $input->block_remaining_value
@@ -1255,10 +1267,10 @@ class ManualPIController extends Controller
                 $result['message'] = "Booking create successfully!";
             }
             // purchase order lock
-            if(count(array_filter($poids)) > 0){
+            /*if(count(array_filter($poids)) > 0){
                 $poids = array_filter(array_unique($poids));
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
-            }
+            }*/
             $result['type'] = 'success';
             $result['url'] = url('merch/proforma_invoice');
             $result['message'] = "Booking create successfully!";

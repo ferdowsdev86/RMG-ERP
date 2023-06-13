@@ -62,14 +62,14 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
     }
 
 
-    public function bindValue(Cell $cell, $value)
-    {
-        if (is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_STRING);
-            return true;
-        }
-        return parent::bindValue($cell, $value);
-    }
+    // public function bindValue(Cell $cell, $value)
+    // {
+    //     if (is_numeric($value)) {
+    //         $cell->setValueExplicit($value, DataType::TYPE_STRING);
+    //         return true;
+    //     }
+    //     return parent::bindValue($cell, $value);
+    // }
 
     public function columnFormats(): array
     {
@@ -84,7 +84,7 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
                 // 'F' => NumberFormat::FORMAT_DATE_DDMMYYYY,
             ];
         }
-        
+
     }
 
     public function registerEvents(): array

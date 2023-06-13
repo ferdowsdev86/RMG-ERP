@@ -693,9 +693,10 @@ class StyleService
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team', function ($q) use ($style) {
+            /*$users = User::permission($firstStage->permission)->whereHas('user_team', function ($q) use ($style) {
                 $q->where('mr_team_id', $style->mr_team_id);
-            })->get();
+            })->get();*/
+            $users = User::permission($firstStage->permission)->get();
             if (!$users->isEmpty()) {
                 foreach ($users as $user) {
                     array_push($notified_users, $user->id);

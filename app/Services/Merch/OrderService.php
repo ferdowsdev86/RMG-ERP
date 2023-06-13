@@ -9,6 +9,7 @@ use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Style;
+use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\OrderRepository;
@@ -269,9 +270,10 @@ class OrderService
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
+            /*$users = User::permission($firstStage->permission)->whereHas('user_team',function($q) use ($order){
                 $q->where([['mr_team_id',$order->style->mr_team_id],['team_lead',1]]);
-            })->get();
+            })->get();*/
+            $users = User::permission($firstStage->permission)->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

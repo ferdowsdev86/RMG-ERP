@@ -43,18 +43,12 @@
                                 <label for="ship-mode">Ship Mode </label>
                             </div>
                         </div>
-                        <div class="col-xs-12 col-sm-2 pr-0">
-                            <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="booking_master.mr_supplier_sup_id" :options="suppliers"
-                                          label="sup_name" :reduce="sup_name=>sup_name.sup_id"
-                                          placeholder="Choose Supplier..." id="supplier">
-                                    <template slot="option.sup_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.sup_name }}</p>
-                                        </div>
-                                    </template>
-                                </v-select>
-                                <label for="supplier">PI Supplier</label>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label has-required">
+                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
+                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                                <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
@@ -102,12 +96,35 @@
                                 <label for="block_pi"> Block PI </label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2 pr-0">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="booking_master.mr_supplier_sup_id" :options="suppliers"
+                                          label="sup_name" :reduce="sup_name=>sup_name.sup_id"
+                                          placeholder="Choose Supplier..." id="supplier">
+                                    <template slot="option.sup_id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.sup_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="supplier">PI Supplier</label>
+                            </div>
+                        </div>
+                        
                         <div class="col-xs-12 col-sm-2">
-                            <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
-                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+                            <div class="form-group has-float-label has-required">
+                                <div  class="form-group has-float-label has-required">
+                                    <v-select id="sales_contract" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
 
-                                <label for="sales_contract"> Sales Contract </label>
+                                    <label for="sales_contract">TT Type</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label">
+                                <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                                <label for="sales_contract">TT Payment Type</label>
                             </div>
                         </div>
                     </div>
@@ -641,10 +658,13 @@ export default {
             block_pi:[],
             sales_contract:[],
             contract_id: null,
+            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
     props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes', 'units'],
     created() {
+        
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         setTimeout(function () {
             $('html, body').animate({
@@ -658,21 +678,22 @@ export default {
         // this.onLoadSummary();
         this.summaryCalChange();
         axios.get("/merch/get_block_pi/", {
-                params: {
-                  buyer_id: this.booking_master.mr_buyer_b_id,
-                  booking_id: this.booking_master.mr_booking_id
-                }   
-            })
-            .then((response) => {
-                if (response.data.type === "success") {
-                    this.block_pi = Object.values(response.data.block_pi);
-                    this.sales_contract = Object.values(response.data.sales_contract);
-                    this.contract_id = this.booking_master.contract_id;
-                } else {
-                    this.block_pi = [];
-                    this.sales_contract = [];
-                }
-            });
+            params: {
+              buyer_id: this.booking_master.mr_buyer_b_id,
+              booking_id: this.booking_master.mr_booking_id
+            }   
+        })
+        .then((response) => {
+            if (response.data.type === "success") {
+                this.block_pi = Object.values(response.data.block_pi);
+                this.sales_contract = Object.values(response.data.sales_contract);
+                this.contract_id = this.booking_master.contract_id;
+            } else {
+                this.block_pi = [];
+                this.sales_contract = [];
+            }
+        });
+        
     },
     updated(){
         // this.onLoadSummary();
@@ -1167,11 +1188,13 @@ export default {
         },
     },
     mounted() {
-        // let self = this;
+        let self = this;
         // // console.log(this.fields.supplier_id)
-        // setTimeout(function(){
-        //     self.booking_supplier_id = self.fields.supplier_id;
-        // }, 400);
+        setTimeout(function(){
+            // self.booking_supplier_id = self.fields.supplier_id;
+            // self.inputs.tt_foc_type = 0;
+            // self.inputs.tt_payment_type = 0;
+        }, 400);
     }
 }
 </script>

@@ -13,7 +13,7 @@ class TestController extends Controller
 {
     public function check()
     {
-        return $this->orderWiseItem();
+        return $this->shrinkageUpdate();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
         // $this->check_res_id_and_update();
@@ -997,5 +997,14 @@ class TestController extends Controller
         return count($update);
 
         dd($prdDate, $getProduction);
+    }
+
+    public function shrinkageUpdate($value='')
+    {
+        $data = [];
+        foreach ($data as $key => $value) {
+            DB::table('mbm_store_inventory.st_shrinkage_group')->insert($value);
+        }
+        return "HI";
     }
 }

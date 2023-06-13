@@ -814,7 +814,7 @@
                 </v-app>
             </div>
         </div>
-        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" @hideModal="rollEntryModal = false" />
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" :gate_data="gate_in_data" @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
@@ -853,6 +853,7 @@ export default {
             packageTabDisabled:false,
             tableData: [],
             inspection_data:{},
+            gate_in_data:{},
             package_data:[],
             inputField: {
                 gate_in_id: null,
@@ -1507,6 +1508,7 @@ export default {
                         this.rollEntryModal = true;
                         this.rollEntryData = response.data.roll_data;
                         this.inspection_data = response.data.inspection_master;
+                        this.gate_in_data = response.data.gate_in_data;
                         // this.rollEntrySelectedItem = item;
                     }
                 });

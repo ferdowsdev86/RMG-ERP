@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\ProductionTracking\HourlyProductionOutputService;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class HourlyProductionController extends Controller
 {
@@ -50,16 +51,6 @@ class HourlyProductionController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create(Request $request)
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -67,35 +58,21 @@ class HourlyProductionController extends Controller
      */
     public function store(HourlyProductionOutputRequest $request)
     {
-        // dd($request->validated());
+        $statusCode = 200;
         try {
             $response = $this->hourlyProductionService->store($request->validated());
-            return response()->json($response);
+            if (isset($response['type']) && $response['type'] == 'error') {
+                $statusCode = 400;
+            }
+
+            return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
-            return response($exception->getMessage());
+
+            return response([
+                "type" => "error",
+                "message" => "Something went worng while running update operation. Please try later. Thank you."
+            ], 500);
         }
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
     }
 
     /**
@@ -107,23 +84,22 @@ class HourlyProductionController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $statusCode = 200;
         try {
             $response = $this->hourlyProductionService->updateProductionQty($request, $id);
-            return response()->json($response);
-        } catch (\Exception $exception) {
-            return response($exception->getMessage());
-        }
-    }
+            
+            if (isset($response['type']) && $response['type'] == 'error') {
+                $statusCode = 400;
+            }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
+            return response()->json($response, $statusCode);
+        } catch (\Exception $exception) {
+
+            return response([
+                "type" => "error",
+                "message" => "Something went worng while running update operation. Please try later. Thank you."
+            ], 500);
+        }
     }
 
     public function showByDailyProductionId(Request $request)
@@ -168,36 +144,44 @@ class HourlyProductionController extends Controller
 
     public function getHourlyProductionData(Request $request)
     {
+        $statusCode = 200;
         $data['type'] = 'error';
+        // dd($request->all());
         try {
-            $dailyLineTarget = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
-                        ->where('hr_floor_id', $request->floor_id)
-                        ->where('production_date', $request->production_date)
-                        ->get();
+            $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
+                ->where('production_date', $request->production_date);
+            if($request->floor_id != 'all'){
+                $queryDailyLine->where('hr_floor_id', $request->floor_id);
+            } 
+            $dailyLineTarget = $queryDailyLine->get();
+            // $dailyLineTarget = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
+            //             ->where('hr_floor_id', $request->floor_id)
+            //             ->where('production_date', $request->production_date)
+            //             ->get();
             $data['daily_target'] = $dailyLineTarget->keyBy('hr_line_id')->toArray();
 
-            $dailyLineTargetId = $dailyLineTarget->pluck('id');
+            // $dailyLineTargetId = $dailyLineTarget->pluck('id');
 
-            $dailyProduction = DailyProduction::whereIn('pt_daily_line_target_id', $dailyLineTargetId)
-                                                ->where('prod_unit_id', $request->unit_id)
-                                                ->where('prod_date', $request->production_date)
-                                                ->where('status', 'Out')
-                                                ->get();
-            $dailyProductionId = $dailyProduction->pluck('id');
+            // $dailyProduction = DailyProduction::whereIn('pt_daily_line_target_id', $dailyLineTargetId)
+            //                                     ->where('prod_unit_id', $request->unit_id)
+            //                                     ->where('prod_date', $request->production_date)
+            //                                     ->where('status', 'Out')
+            //                                     ->get();
+            // $dailyProductionId = $dailyProduction->pluck('id');
             
-            $implodedDailyProductionId = implode(',', $dailyProductionId->toArray());
+            // $implodedDailyProductionId = implode(',', $dailyProductionId->toArray());
 
-            $hourlyProductionOutput = HourlyProductionOutput::whereIn('daily_production_id', $dailyProductionId)
-                                                                ->get();
+            // $hourlyProductionOutput = HourlyProductionOutput::whereIn('daily_production_id', $dailyProductionId)
+            //                                                     ->get();
 
-            $hourlyProductionOutput->groupBy('daily_production_id');
+            // $hourlyProductionOutput->groupBy('daily_production_id');
             
             $prodData = [];
-            $getTargetLine = DB::table('pt_sewing_daily_line_targets')
-                ->where('hr_floor_id', $request->floor_id)
-                ->where('production_date', $request->production_date)
-                ->get();
-            $lineId = collect($getTargetLine)->pluck('hr_line_id');
+            // $getTargetLine = DB::table('pt_sewing_daily_line_targets')
+            //     ->where('hr_floor_id', $request->floor_id)
+            //     ->where('production_date', $request->production_date)
+            //     ->get();
+            $lineId = collect($dailyLineTarget)->pluck('hr_line_id');
             $prodData = DB::table('hourly_production_outputs as h')
                 ->select('h.*', 'dp.prod_qty as daily_production_qty', 'dp.status', 'dp.pt_daily_line_target_id', DB::raw("$request->floor_id as hr_floor_id"))
                 ->join('daily_productions as dp', 'h.daily_production_id', 'dp.id')
@@ -207,19 +191,7 @@ class HourlyProductionController extends Controller
                 ->where('dp.status', 'Out')
                 ->get();
             $prodData = collect($prodData)->groupBy('hr_line_id', true);
-            // dd($prodData);
-            /*$prodData = DailyLineTarget::select(DB::raw('`hourly_production_data`.*, `pt_sewing_daily_line_targets`.`hr_floor_id`'))
-                            ->from(DB::raw('(
-                                    SELECT `hourly_production_outputs`.`id`, `hourly_production_outputs`.`hr_line_id`, `hourly_production_outputs`.`daily_production_id`, `hourly_production_outputs`.`nth_hour`, `hourly_production_outputs`.`prod_qty`, `daily_productions`.`prod_qty` as `daily_prod_qty`, `daily_productions`.`status`, `daily_productions`.`pt_daily_line_target_id` 
-                                    FROM `hourly_production_outputs` 
-                                    JOIN `daily_productions` ON `daily_productions`.`id`=`hourly_production_outputs`.`daily_production_id`
-                                    WHERE `hourly_production_outputs`.`daily_production_id` IN ('.$implodedDailyProductionId.')
-                                    ) AS hourly_production_data'))
-                            ->join('pt_sewing_daily_line_targets', 'pt_sewing_daily_line_targets.id', '=', 'hourly_production_data.pt_daily_line_target_id')
-                            ->where('pt_sewing_daily_line_targets.hr_floor_id', $request->floor_id)
-                            ->where('pt_sewing_daily_line_targets.production_date', $request->production_date)
-                            ->get()->groupBy('hr_line_id', true);*/
-            // dd($prodData);
+            
             $largestNthHour = 0;
             foreach($data['daily_target'] as $target) { // largest hour based on target
                 if (intval($target['hour']) > $largestNthHour) {
@@ -250,9 +222,11 @@ class HourlyProductionController extends Controller
             $data['total_prod'] = $totalProd;
             $data['type'] = 'success';
         } catch (\Throwable $e) {
-            $data['message'] = $e->getMessage();
+            Log::debug($e->getMessage());
+
+            $data['message'] = "Something went worng while running update operation. Please try later. Thank you.";
         }
 
-        return response()->json($data);
+        return response()->json($data, $statusCode);
     }
 }

@@ -48,10 +48,18 @@ export default {
                     this.editMode = false;
                     // this.prod_qty = 0;
                 })
+                .catch((error) => {
+                    if (error && error.response && error.response.status == 400) {
+                        $.notify(error.response.data.message, error.response.data.error);
+                    }
+                    if (error && error.response && error.response.status == 500) {
+                        $.notify(error.response.data.message, error.response.data.error);
+                    }
+                })
         },
         cancel() {
             this.editMode = false;
-            this.prod_qty = 0;
+            this.prod_qty = this.rowData.prod_qty;
         }
     }
 }

@@ -230,10 +230,74 @@
                                                                 step="any" @input="calculateTotal(prd_data, pro)" disabled>
                                                         </td>
                                                         <td v-if="show_in" class="flex-space-between">
-                                                            <span v-text="pro.out_qty"></span>
-                                                            <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key})" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
-                                                                <i data-v-a40cb7ba="" class="fa fa-plus"></i> {{ key === prd_data.value.length - 1 ? "Set Hourly Output" : "Show Hourly Output"}}
-                                                            </a>
+                                                            <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
+                                                                <span v-text="pro.out_qty"></span>
+                                                                <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key})" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
+                                                                    <i v-if="key === prd_data.value.length - 1" data-v-a40cb7ba="" class="fa fa-plus"></i> {{ key === prd_data.value.length - 1 ? "Set Hourly Output" : "Show Hourly Output"}}
+                                                                </a>
+                                                            </template>
+                                                            
+                                                            <template v-else>
+                                                                <div class="row"
+                                                                    style="margin-top: 0px !important; margin-bottom: 0px !important;"
+                                                                    v-if="pro.po_status === '2'">
+                                                                    <div class="col-11" style="padding-right: 0px !important;">
+                                                                        <input type="number" v-model="pro.out_qty"
+                                                                            class="form-control" step="any"
+                                                                            @input="sizeQtyStatus(prd_data, pro)">
+                                                                    </div>
+
+                                                                    <div class="col-1" style="padding-left: 0px !important;">
+                                                                        <button type="button"
+                                                                            style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)"
+                                                                            disabled><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="row"
+                                                                    style="margin-top: 0px !important; margin-bottom: 0px !important;"
+                                                                    v-if="pro.po_status === '1'">
+                                                                    <div class="col-11" style="padding-right: 0px !important;">
+                                                                        <input type="number" v-model="pro.out_qty"
+                                                                            class="form-control" step="any"
+                                                                            @input="sizeQtyStatus(prd_data, pro)" disabled>
+                                                                    </div>
+
+                                                                    <div class="col-1" style="padding-left: 0px !important;">
+                                                                        <button type="button"
+                                                                            style="margin-left: -41px !important;  border: none !important; font-size: 13px !important;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="row"
+                                                                    style="margin-top: 0px !important; margin-bottom: 0px !important;"
+                                                                    v-if="pro.po_status === '0'">
+                                                                    <div class="col-11" style="padding-right: 0px !important;">
+                                                                        <input type="number" v-model="pro.out_qty"
+                                                                            class="form-control" step="any"
+                                                                            @input="sizeQtyStatus(prd_data, pro)">
+                                                                    </div>
+
+                                                                    <div class="col-1" style="padding-left: 0px !important;">
+                                                                        <button type="button"
+                                                                            style="margin-left: -41px !important; border: none !important; font-size: 13px !important;"
+                                                                            class="btn btn-outline-primary"
+                                                                            @click="sizeQtyCalculation(prd_data, pro)"><i
+                                                                                style=" margin: 3px 1px !important; font-size: 16px !important;"
+                                                                                class="fa fa-plus-square"
+                                                                                aria-hidden="true"></i></button>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
                                                             <!-- <div class="row"
                                                                 style="margin-top: 0px !important; margin-bottom: 0px !important;"
                                                                 v-if="pro.po_status === '2'">
@@ -660,6 +724,7 @@ export default {
             this.out_disable = false;
         },
         onSearch() {
+            this.result_data = [];
             setTimeout(() => {
                 if (this.fields.opr_id !== null) {
                     if (this.fields.opr_id === '1') {
@@ -674,6 +739,7 @@ export default {
             }, 800);
         },
         onSearchDate() {
+            this.result_data = [];
             // this.dailyProductionLoad();
         },
         loadDisable() {

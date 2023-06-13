@@ -156,7 +156,8 @@ export default {
         saveRow()
         {
             let dataToBeSent = { ...this.hourlyModalData, prod_qty: this.newOutputCount, nth_hour: this.hour }
-            console.log(dataToBeSent);
+            // console.log(dataToBeSent);
+            console.log('request sent');
             axios.post('/production-tracking/hourly-production-outputs/new', dataToBeSent)
                 .then(response => {
                     $.notify(response.data.message, response.data.type);
@@ -172,19 +173,15 @@ export default {
                     this.displayNewFormRow = false;
                     this.newOutputCount = 0;
                 })
+                .catch((error) => {
+                    if (error && error.response && error.response.status == 400) {
+                        $.notify(error.response.data.message, error.response.data.error);
+                    }
+                    if (error && error.response && error.response.status == 500) {
+                        $.notify(error.response.data.message, error.response.data.error);
+                    }
+                })
         },
-        editHourlyOutput(hourlyOutput, outputIndex) {
-            // $("#hourlyOutputEditModal").modal('show');
-            // document.getElementById(`output_${outputIndex}`).removeAttribute("disabled");
-            // document.getElementById(`editSave_${outputIndex}`).display = 'block';
-            // document.getElementById(`editCancel_${outputIndex}`).display = 'block';
-            
-        },
-        // saveEditRow() {},
-        // cancelEditRow(outputIndex) {
-        //     document.getElementById(`editSave_${outputIndex}`).display = 'none';
-        //     document.getElementById(`editCancel_${outputIndex}`).display = 'none';
-        // }
     }
 }
 </script>

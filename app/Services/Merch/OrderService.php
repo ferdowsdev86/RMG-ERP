@@ -9,6 +9,7 @@ use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\OrderBomCostingBooking;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\Style;
+use App\Notifications\Merch\OrderCostingApprovalNotification;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\OrderRepository;

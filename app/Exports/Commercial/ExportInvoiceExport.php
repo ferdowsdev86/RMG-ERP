@@ -44,6 +44,14 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         {
             return view('commercial.export.export_data.idkids-invoice-excel', compact('export'));
         }
+        elseif ($export->mr_buyer_b_id == 44)
+        {
+            return view('commercial.export.export_data.jcp-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 56)
+        {
+            return view('commercial.export.export_data.sanmar-invoice-excel', compact('export'));
+        }
         else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
@@ -70,7 +78,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -104,8 +112,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                     $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
                     $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(60);
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(60);
-                    $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight(40);
-                    $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(65);
+                    $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(40);
                 }
                 elseif($export->mr_buyer_b_id == 68)
                 {
@@ -114,6 +121,15 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 elseif($export->mr_buyer_b_id == 134)
                 {
                     $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                }
+                elseif($export->mr_buyer_b_id == 44)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                    $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(65);
+                }
+                elseif($export->mr_buyer_b_id == 56)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(265);
                 }
                  else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)

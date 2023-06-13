@@ -898,31 +898,41 @@ class InitialInventoryController extends Controller
     public function get_roll_info($gate_id)
     {
         try {
+            $data['gate_in_data'] = DB::table('mbm_store_inventory.gate_in as a')
+            ->leftJoin('hr_unit as b', 'a.unit_id', 'b.hr_unit_id')
+            ->leftJoin('mr_supplier as c', 'a.mr_supplier_id', 'c.sup_id')
+            ->select('a.*', 'b.hr_unit_short_name', 'c.sup_name')
+            ->where('a.id', $gate_id)->first();
 
             $inspection_master = DB::table('mbm_store_inventory.st_inspection_master')->where('gi_id', $gate_id)->first();
 
-            $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric')
-                    ->where('inspection_id', $inspection_master->id)
-                    ->select(
-                        'id',
-                        'inspection_id',
-                        'gi_child_id',
-                        'sup_roll_no',
-                        'roll_no',
-                        'inv_width',
-                        'act_width',
-                        'lot_no',
-                        'inv_yds',
-                        'act_yds',
-                        'clr_id',
-                        'inv_point',
-                        'inv_weight',
-                        'inv_net_weight',
-                        'cutable_witdh',
-                        'barcode_status',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(clr_name,' ','_'),'_',reference_clr_code)) as ref_code")
-                    )
-                    ->get();
-
+            $inspection_roll = DB::table('mbm_store_inventory.st_inspection_fabric as a')
+            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
+            ->leftJoin('mr_style as c', 'a.stl_id', 'c.stl_id')
+            ->where('a.inspection_id', $inspection_master->id)
+            ->select(
+                'a.id',
+                'a.inspection_id',
+                'a.gi_child_id',
+                'a.sup_roll_no',
+                'a.roll_no',
+                'a.inv_width',
+                'a.act_width',
+                'a.lot_no',
+                'a.inv_yds',
+                'a.act_yds',
+                'a.clr_id',
+                'a.inv_point',
+                'a.inv_weight',
+                'a.inv_net_weight',
+                'a.cutable_witdh',
+                'a.barcode_status',
+                'b.order_code',
+                'b.order_qty',
+                'c.stl_no',
+                DB::raw("CONCAT(a.reference_clr_id,'_',CONCAT(REPLACE(a.clr_name,' ','_'),'_',a.reference_clr_code)) as ref_code")
+            )
+            ->get();
             if($inspection_master->gi_type == 2)
             {
                 $color = collect(DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')
@@ -1002,6 +1012,9 @@ class InitialInventoryController extends Controller
                                             'inv_net_weight' => '',
                                             'cutable_witdh' => $q->cutable_witdh,
                                             'barcode_status' => 0,
+                                            'order_code' => '',
+                                            'order_qty' => '',
+                                            'stl_no' => '',
                                         ];
                                     }
                                 }
@@ -1044,6 +1057,9 @@ class InitialInventoryController extends Controller
                                         'inv_net_weight' => '',
                                         'cutable_witdh' => $q->cutable_witdh,
                                         'barcode_status' => 0,
+                                        'order_code' => '',
+                                        'order_qty' => '',
+                                        'stl_no' => '',
                                     ];
                                 }
                                 $color->active = false;
@@ -1090,6 +1106,9 @@ class InitialInventoryController extends Controller
                                         'inv_net_weight' => '',
                                         'cutable_witdh' => $q[0]->cutable_witdh,
                                         'barcode_status' => 0,
+                                        'order_code' => '',
+                                        'order_qty' => '',
+                                        'stl_no' => '',
                                     ];
                                 }
                             }
@@ -1120,6 +1139,9 @@ class InitialInventoryController extends Controller
                                     'inv_net_weight' => '',
                                     'cutable_witdh' => $q[0]->cutable_witdh,
                                     'barcode_status' => 0,
+                                    'order_code' => '',
+                                    'order_qty' => '',
+                                    'stl_no' => '',
                                 ];
                             }
                             $color->active = false;

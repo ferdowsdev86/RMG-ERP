@@ -33,27 +33,28 @@
             <tr class="text-center">
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
              SUPPLIER NAME:
-             {!! str_replace('&','&amp;',$export->notify_party_contacts[0]?$export->notify_party_contacts[0]->address:'') !!}</th>
+             {!! str_replace('&','&amp;',Str::upper($export->notify_party_contacts[0]?$export->notify_party_contacts[0]->address:'')) !!}</th>
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
              NEGOTIATING BANK: <br>
              {{strtoupper($export->negotiating_bank)}} <br>
-             {!! str_replace('&','&amp;' ,$export->lc_bank_branch_address) !!}</th>
+            {!! str_replace('&','&amp;' ,Str::upper($export->lc_bank_branch_address)) !!}
+             </th>
             </tr>
 
             <tr class="text-center">
              <th colspan="10"  style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
              CONSIGNEE: <br>
-             {!! str_replace('&','&amp;',$export->address) !!}
+            {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
              DRAWEE BANK: <br>
              {{strtoupper($export->lc_issue_bank)}} <br>
-             {!! str_replace('&','&amp;' ,$export->buyer_bank_branch_address) !!}</th>
+             {!! str_replace('&','&amp;' ,Str::upper($export->buyer_bank_branch_address)) !!}
             </tr>
 
             <tr class="text-center">
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
-             NOTIFIY PARTY: 
-             {!! str_replace('&','&amp;' ,$export->np_address) !!}
+             NOTIFIY PARTY:
+             {!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">
              </th>
             </tr>

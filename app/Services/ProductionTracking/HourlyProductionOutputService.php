@@ -9,6 +9,7 @@ use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class HourlyProductionOutputService extends BaseService
 {
@@ -21,22 +22,12 @@ class HourlyProductionOutputService extends BaseService
 
     public function store($request)
     {
-        // // get latest hour
-            // $nthHour = $this->generateNthHour($request);
-            // dd([
-            //     'daily_production_id' => intval($request['daily_production_id']),
-            //     'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
-            //     'hr_line_id' => intval($request['hr_line_id']),
-            //     'nth_hour' => $nthHour,
-            //     'prod_qty' => intval($request['prod_qty']),
-            // ]);
-            // die();
         DB::beginTransaction();
         try {
             // get latest hour
             $nthHour = $this->generateNthHour($request);
 
-            
+            // dd($nthHour);
 
             if ($nthHour < intval($request['nth_hour'])) {
                 $data['prev_data'] = [];
@@ -84,8 +75,10 @@ class HourlyProductionOutputService extends BaseService
         } catch (\Exception $e) {
             DB::rollback();
             
+            Log::debug($e->getMessage());
+            
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+            $data['message'] = "Something went wrong, Please try later.";
             
             return $data;
         }
@@ -162,8 +155,10 @@ class HourlyProductionOutputService extends BaseService
         } catch (\Exception $e) {
             DB::rollback();
             
+            Log::debug($e->getMessage());
+            
             $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
+            $data['message'] = "Something went wrong, Please try later.";
             
             return $data;
         }

@@ -24,7 +24,7 @@ class CreateHourlyProductionOutputsTable extends Migration
             $table->unsignedInteger("updated_by")->nullable();
             $table->timestamps();
 
-            $table->unique(['production_date', 'hr_line_id', 'nth_hour']);
+            $table->unique(['daily_production_id', 'hr_line_id', 'nth_hour']);
 
             $table->foreign('daily_production_id')->referance('id')->on('daily_productions');
         });

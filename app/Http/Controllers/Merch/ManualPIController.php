@@ -981,6 +981,7 @@ class ManualPIController extends Controller
             if(CmPiMaster::where('pi_no',$input->pi_no)->exists())
             {
                 $result['message'] = "This PI Number is already exist!";
+                return response()->json($result);
             }else{
                 $randOrder = rand(0, 10000);
                 $total_booking_qty = 0.00;
@@ -1266,10 +1267,10 @@ class ManualPIController extends Controller
                 $result['message'] = "Booking create successfully!";
             }
             // purchase order lock
-            if(count(array_filter($poids)) > 0){
+            /*if(count(array_filter($poids)) > 0){
                 $poids = array_filter(array_unique($poids));
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['lock_status'=>1]);
-            }
+            }*/
             $result['type'] = 'success';
             $result['url'] = url('merch/proforma_invoice');
             $result['message'] = "Booking create successfully!";

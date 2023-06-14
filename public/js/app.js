@@ -85997,6 +85997,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         fk: fk,
         lk: lk
       };
+      console.log(this.prev_item);
       this.po_data = [];
       this.selected_po = [];
       this.po_loading = true;
@@ -86006,6 +86007,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         input: this.fields
       }).then(function (response) {
         if (response.data.type === 'success') {
+          console.log(response.data.value);
           _this4.po_data = response.data.value;
           _this4.po_loading = false;
         } else {

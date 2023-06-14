@@ -275,7 +275,248 @@
                                 </tbody>
                             </table>
                         </div>
+                        <!--  Start :: Winner Buyer -->
+                        <div style="width:100%" id="printArea" v-if="parseInt(item.mr_buyer_b_id) === 102">
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:center;" colspan="9">
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 15px;">COMMERCIAL INVOICE</h4>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" rowspan="4" colspan="4">
+                                            <p style="margin:0;margin-bottom:2px;"><b>A/C &amp; RISK:</b></p>
+                                            <div style="margin:0;" v-html="item.address"></div>
+                                        </td>
+                                        <td style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>INVOICE NO.</b></td>
+                                        <td colspan="2" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>:</b> {{ item.invoice_no }}</td>
+                                        <td style="text-align:right;border-top:0px;border-left:0px;padding: 0 5px;border-right:0px;"><b>DATE:</b></td>
+                                        <td style="text-align:right;border-top:0px;border-left:0px;padding: 0 5px;">{{ item.invoice_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ parseInt(item.lc_type) === 1 ?  'Contract NO.':'L/C NO.' }}</b></td>
+                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;white-space:nowrap;"><b>: </b>{{ item.elc_no }}</td>
+                                        <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;border-right:0px;"><b>DATE: </b></td>
+                                        <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;">{{ item.elc_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>EXP NO.</b></td>
+                                        <td colspan="2" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;border-bottom: 0;"><b>: </b> {{ item.exp_no }}</td>
+                                        <td style="text-align:right;border-left:0px;padding: 0 5px;border-bottom: 0;border-right:0px;"><b>DATE: </b></td>
+                                        <td style="text-align:right;border-left:0px;padding: 0 5px;border-bottom: 0;">{{ item.exp_date }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>MASTER LC.</b></td>
+                                        <td colspan="2" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.master_lc }}</td>
+                                        <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;border-right:0px;"><b>DATE: </b></td>
+                                        <td style="text-align:right;border-bottom:0px;border-left:0px;padding: 0 5px;">{{ item.master_lc_date }}</td>
+                                    </tr>
 
+                                   <tr>
+                                        <td colspan="4" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>SHIPPER/EXPORTER/MANUFACTURER:</b></p>
+                                            <p style="margin:0;">
+                                                {{ item.hr_unit_name }} <br>
+                                                {{ item.hr_unit_address }}
+                                            </p>
+                                        </td>
+                                        <td colspan="3" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;white-space:nowrap;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>PAYING BANK:</b></p>
+                                            <p style="margin:0;"> {{ item.lc_issue_bank }} </p>
+                                            <p style="margin:0;" v-html="item.buyer_bank_branch_address"></p>
+                                            <p><b>TERMS OF PAYMENT: </b> DA AT 90 DAYS FROM SHIP DATE</p>
+                                        </td>
+                                        <td colspan="2" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;white-space:nowrap;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>EXPORTER BANK:</b></p>
+                                            <p style="margin:0;"> {{ item.negotiating_bank }}</p>
+                                            <p style="margin:0;" v-html="item.lc_bank_branch_address"></p>
+                                        </td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="4" rowspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party</b></p>
+                                            <div style="margin:5px 0;" v-html="item.np_address" class="custom-address" ></div>
+                                        </td>
+                                        <td colspan="5" style="border-bottom:0px;"></td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-right:0px;border-top:0px;border-bottom:0px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>GOODS ORIGIN</b></p>
+                                        </td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>:</b> BANGLADESH</p>
+                                        </td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-right:0px;border-top:0px;border-bottom:0px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>TERMS OF SHIPMENT</b></p>
+                                        </td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;">
+                                            <p style="margin:0;margin-bottom:2px;text-transform:uppercase;"><b style="text-transform:uppercase;">:</b> {{ item.incoterm }} BANGLADESH</p>
+                                        </td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-right:0px;border-top:0px;">
+                                            <p style="margin:0;margin-bottom:2px;"><b>SHIPMENT MODE</b></p>
+                                        </td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;">
+                                            <p style="margin:0;margin-bottom:2px;text-transform:uppercase;"><b style="text-transform:uppercase;">:</b> BY {{ item.shipping_mode_name }}</p>
+                                        </td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="2" style="padding-left:5px;text-transform:uppercase;"><b>CARRIER:</b><br> {{ item.ship_company_name }}</td>
+                                        <td colspan="2" style="padding-left:5px;"><b>SAILING ON / ABOUT:</b><br> {{ item.vessel_sail }}</td>
+                                        <td colspan="5" style="padding-left:5px;"><b>BILL OF LADING NO:</b> {{ item.bl_no }}</td>
+                                   </tr>
+                                   <tr>
+                                        <td colspan="2" style="padding-left:5px;text-transform:uppercase;"><b>PORT OF LOADING:</b><br> {{ item.port_of_loading }}</td>
+                                        <td colspan="2" style="padding-left:5px;text-transform:uppercase;"><b>FINAL DESTINATION:</b><br> {{ item.port_name }}, {{ item.destination }}</td>
+                                        <td colspan="2" style="border-right:0px;padding-left:5px;"><b>REMARKS:</b> </td>
+                                        <td colspan="3" style="border-left:0px;"><span><b>CAT NO:</b> {{ item.cat_no }}</span> <span style="float:right;margin-right:20px;"><b>HTS:</b> {{ item.hs_code }}</span></td>
+                                   </tr>
+                                   <tr>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;" colspan="2"><b>MARKS AND NUMBERS</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;" colspan="3"><b>DESCRIPTION OF GOODS</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;" colspan="2"><b>QUANTITY</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>UNIT <br>PRICE</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>VALUE<br>U.S. DOLLARS</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-right:0px;border-bottom:0;"></td>
+                                        <td colspan="3" style="vertical-align:top;border-left:0px;border-right:0px;border-bottom:0;padding-top:10px;"><b style="text-decoration: underline;">READY MADE GARMENTS:</b></td>
+                                        <td colspan="2" style="border-left:0px;border-right:0px;border-bottom:0;"></td>
+                                        <td colspan="2" style="vertical-align:top;text-align:right;border-left:0px;border-bottom:0;padding-top:10px;"><b style="text-decoration: underline;text-transform:uppercase;">{{ item.incoterm }} {{ item.port_of_loading }}, BANGLADESH<br>IN U.S. DOLLARS</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:center;border-top:0px;border-right:0px;border-bottom:0;border-right:0px;text-transform:uppercase;" colspan="2"><b style="text-decoration: underline;">SHIPPING MARKS:</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;padding-left:10px;"><b style="text-decoration: underline;">PO NO.</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;padding-left:10px;"><b style="text-decoration: underline;">STYLE NO.</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;"><b style="text-decoration: underline;">COLOR</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;"><b style="text-decoration: underline;">QTY/PCS</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;"><b style="text-decoration: underline;">CTN QTY</b></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;border-right:0px;text-transform:uppercase;"></td>
+                                        <td style="text-align:center;border-top:0px;border-left:0px;border-bottom:0;text-transform:uppercase;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-top:0px;border-right:0px;vertical-align:top;white-space:nowrap;padding-left:5px;padding-top:10px;" colspan="2" :rowspan="Object.values(item.po_info).length+2">
+                                            FGL SHIPMENT<br>
+                                            CANADA<br><br>
+                                            WHITE WEAVE SPORTSWEAR<br><br>
+                                            5800 FERRIER, MONTREAL,<br><br>
+                                            QUEBEC H4P 1M7<br>
+                                            PO #<br>
+                                            STYLE NO.<br>
+                                            STYLE NAME :<br>
+                                            COLOR :<br>
+                                            SIZE :<br>
+                                            QNTY :<br>
+                                            CTN NO.<br>
+                                            MADE IN BANGALDESH<br>
+                                            CTN NO.<br>
+                                            MADE IN BANGALDESH<br>
+                                            <br><br>
+                                            <b>1 TO {{ parseInt(item.total_ctn_qty) }} CTN</b>
+                                            <br>
+                                            <br>
+                                            <b style="text-decoration:underline;">FABRIC CONTENTS:</b>
+                                            <p v-for="(fab_desc,i) in item.po_fabric_description" :key="i">{{ fab_desc }}</p>
+                                        </td>
+                                        <td colspan="3" style="border-left:0px;border-right:0px;border-bottom:0;border-top:0px;padding-top:10px;">
+                                            <p v-for="(gd_desc,i) in item.po_garment_description" :key="i">{{ gd_desc }}</p>
+                                        </td>
+                                        <td colspan="4" style="border-left:0px;border-bottom:0;border-top:0px;"></td>
+
+                                    </tr>
+                                    <tr v-for="(po,k) in item.po_info" :key="k" style="height:30px;">
+                                        <td style="text-align:center;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;padding-left:10px;">{{ po.po_no }}</td>
+                                        <td style="text-align:center;white-space:nowrap;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;padding-left:10px;">{{ po.stl_no }}</td>
+                                        <td style="text-align:center;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;">{{ po.pc9 }}</td>
+                                        <td style="text-align:right;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;">{{ parseInt(po.inv_qty) }}</td>
+                                        <td style="text-align:right;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                        <td style="text-align:right;padding-right:3px;border-left:0px;border-right:0px;border-bottom:0;border-top:0px;">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                        <td style="text-align:right;padding-right:3px;border-left:0px;border-bottom:0;border-top:0px;">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7" style="border-left:0px;border-top:0px;" :style="`height:${parseInt(460) - parseInt(Object.values(item.po_info).length * 30)}px;`"></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" style="text-align:right;padding:5px;"><b>TOTAL</b></td>
+                                        <td style="text-align:right;padding:5px;"><b>{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
+                                        <td style="text-align:right;padding:5px;"><b>{{ parseInt(item.total_ctn_qty) }} CTN</b></td>
+                                        <td style="text-align:right;padding:5px;"><b>USD</b></td>
+                                        <td style="text-align:right;padding:5px;"><b>{{ item.currency_symbol }}{{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="9" style="text-align:center;text-transform:uppercase;padding:5px;"><b>IN WORDS: U.S. DOLLARS {{ item.total_invoice_value_in_words }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-right:0px;border-bottom:0px;padding-left:5px;vertical-align:top;"><b style="text-decoration:underline;">REMARKS:</b></td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;vertical-align:top;"><b style="text-decoration:underline;">SALER/VENDOR NAME:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-bottom:0px;vertical-align:top;">WINNERS CREATIONS LTD.</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-right:0px;border-bottom:0px;border-top:0px;vertical-align:top;"></td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">ADDRESS:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">HOUSE NO. 10-KA, ROAD NO.10, BARIDHARA, GULSHAN</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-right:0px;border-bottom:0px;border-top:0px;padding-left:5px;vertical-align:top;"><b>TTL QUANTITY</b></td>
+                                        <td style="border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b>:</b> {{ parseInt(item.total_invoice_qty) }} PCS</td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">ZIP CODE:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">1212</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-right:0px;border-bottom:0px;border-top:0px;padding-left:5px;vertical-align:top;"><b>TTL CARTONS</b></td>
+                                        <td style="border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b>:</b> {{ parseInt(item.total_ctn_qty) }} CTN</td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">CITY:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">DHAKA</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-right:0px;border-bottom:0px;border-top:0px;padding-left:5px;vertical-align:top;"><b>TTL GRS WT.</b></td>
+                                        <td style="border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b>:</b> {{ parseFloat(item.total_gross_weight).toFixed(2) }} KG</td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">COUNTRY:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">BANGLADESH</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-right:0px;border-bottom:0px;border-top:0px;padding-left:5px;vertical-align:top;"><b>TTL NET WT.</b></td>
+                                        <td style="border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b>:</b> {{ parseFloat(item.total_net_weight).toFixed(2) }} KG</td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">Tel: (88)-02-8832060, 8832421</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-right:0px;border-bottom:0px;border-top:0px;padding-left:5px;vertical-align:top;"><b>TTL VOLUME</b></td>
+                                        <td style="border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b>:</b> {{ parseFloat(item.total_cbm).toFixed(2) }} CBM</td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;">FAX: 88-02-9891702.</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-right:0px;border-bottom:0px;border-top:0px;vertical-align:top;"></td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">MANUFACTURER'S FULL NAME:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;text-transform:uppercase;vertical-align:top;">{{ item.hr_unit_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="border-right:0px;border-bottom:0px;border-top:0px;vertical-align:top;"></td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">ADDRESS:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;text-transform:uppercase;vertical-align:top;">{{ item.hr_unit_address }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" rowspan="3" style="text-align:center;border-right:0px;border-top:0px;padding:5px;vertical-align:top;"> <b style="text-decoration:underline;">"FREIGHT {{ item.feeder_mode ? item.feeder_mode : 'COLLECT' }}"</b></td>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-bottom:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">CITY:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;"> GAZIPUR</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-top:0px;border-bottom:0px;vertical-align:top;"><b style="text-decoration:underline;">ZIP CODE:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;border-bottom:0px;padding:5px;vertical-align:top;"> 1702</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="text-align:right;border-right:0px;border-left:0px;border-top:0px;vertical-align:top;"><b style="text-decoration:underline;">COUNTRY:</b></td>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-top:0px;padding:5px;vertical-align:top;"> BANGLADESH</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!--  End :: Winner Buyer -->
                         <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 51">
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>

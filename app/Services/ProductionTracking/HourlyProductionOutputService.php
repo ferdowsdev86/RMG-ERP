@@ -29,6 +29,7 @@ class HourlyProductionOutputService extends BaseService
 
             // dd($nthHour);
 
+            // if system suggested nth hour is less than supplied nth hour, system nth hour to supplied nth hour - 1 will take 0;
             if ($nthHour < intval($request['nth_hour'])) {
                 $data['prev_data'] = [];
                 for ($i = $nthHour; $i < intval($request['nth_hour']); $i++) {
@@ -45,10 +46,21 @@ class HourlyProductionOutputService extends BaseService
                 }
             }
 
+            $productionDate = Carbon::parse($request['production_date'])->format('Y-m-d');
+
+            $hourlyEntry = HourlyProductionOutput::where('production_date', $productionDate)
+                                    ->where('hr_line_id', intval($request['hr_line_id']))
+                                    ->where('nth_hour', $request['nth_hour'])
+                                    ->where('prod_qty', 0);
+
+            if ($hourlyEntry->exists()) {
+                $hourlyEntry->delete();
+            }
+
             // daily production
             $hourlyProductionOutput = HourlyProductionOutput::create([
                 'daily_production_id' => intval($request['daily_production_id']),
-                'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
+                'production_date' => $productionDate,
                 'hr_line_id' => intval($request['hr_line_id']),
                 'nth_hour' => $request['nth_hour'],
                 'prod_qty' => intval($request['prod_qty']),
@@ -95,7 +107,7 @@ class HourlyProductionOutputService extends BaseService
             'po_id' => $daily_production['po_id'],
             'clr_id' => $daily_production['clr_id'],
             'clr_qty' => $daily_production['clr_qty'],
-            'prod_qty' => $daily_production['prod_qty'],
+            'prod_qty' => 0, // need to be 0 at initial
             'status' => $daily_production['status'],
             'prod_date' => $daily_production['prod_date'],
             'prod_unit_id' => $daily_production['prod_unit_id'],

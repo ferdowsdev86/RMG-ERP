@@ -498,7 +498,6 @@ class BTBController extends Controller
         ->orderBy('pim.id','asc')
         ->get();
 
-
         $pi_details = DB::table('cm_pi_details as pid')
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')

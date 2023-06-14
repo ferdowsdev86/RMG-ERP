@@ -83,7 +83,7 @@ class ExportMaster extends Model
 
                 'a.shipping_bill_no',
                 'a.port_of_loading',
-                'ed.delivery_address',
+                'ed.delivery_address','a.master_lc',DB::raw('DATE_FORMAT(a.master_lc_dt,"%d-%m-%Y") as master_lc_dt'),
                 DB::raw('DATE_FORMAT(a.shipping_bill_date,"%d-%m-%Y") as shipping_bill_date'),
                 'a.item',
                 'a.fabric_description',

@@ -35,7 +35,7 @@ class OrderCostingApprovalController extends Controller
         ->leftJoin('mr_order_entry as mo','mca.subject_id','=','mo.order_id')
         ->leftJoin("mr_style AS ms", "mo.mr_style_stl_id", "=", "ms.stl_id")
         ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
-        ->select('mca.id as mca_id','pd.label_name','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no')
+        ->select('mca.id as mca_id','pd.label_name','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no', 'ms.stl_id')
         ->where([['mca.status',0],['mca.approval_name','order_costing']])
         // ->whereIn('ms.mr_team_id', login_user_team())
         ->when($request->buyer != '',function($q) use($request){

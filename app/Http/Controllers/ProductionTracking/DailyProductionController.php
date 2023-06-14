@@ -4,10 +4,11 @@ namespace App\Http\Controllers\ProductionTracking;
 
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Operation;
+use App\Models\Merch\PoSizeQty;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\ProductionTracking\DailyProductionListService;
 use DB;
 use Illuminate\Http\Request;
-use App\Models\Merch\PoSizeQty;
 class DailyProductionController extends Controller
 {
     public $productionService;
@@ -245,7 +246,7 @@ class DailyProductionController extends Controller
      */
     public function show($id)
     {
-        //
+        return DailyProduction::find($id);
     }
 
     /**

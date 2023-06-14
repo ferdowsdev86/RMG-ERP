@@ -20,7 +20,7 @@
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
                                     <template #item.stl_img_link="{ item }">
-                                        <img :src="item.stl_img_link" width="30" height="40">
+                                        <img :src="item.stl_img_link" onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'" alt="" width="30" height="40">
                                     </template>
                                     <template #item.styleStatus="{ item }">
                                         <td :class="item.backgroundColor">{{ item.styleStatus }}</td>

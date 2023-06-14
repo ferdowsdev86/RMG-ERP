@@ -1148,7 +1148,7 @@
                                                         <div style="margin:5px 0 0 0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
                                                         <template v-if="Object.values(item.notify_party_contacts).length > 0">
                                                             <template v-for="(party,i) in item.notify_party_contacts">
-                                                                <p :key="i+'1'" style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 1 ? i+1 : 2 }}</b></p>
+                                                                <p :key="i+'1'" style="margin:10px 0 0 0;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify: {{ Object.values(item.notify_party_contacts).length > 1 ? (parseInt(Object.values(item.notify_party_contacts).length) - parseInt(i))+1 : 2 }}</b></p>
                                                                 <div style="margin:5px 0;font-weight: bold;" v-html="party.address" class="custom-address"  :key="i+'2'"></div>
                                                                 <!-- <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                                     <b v-html="party.address"></b>

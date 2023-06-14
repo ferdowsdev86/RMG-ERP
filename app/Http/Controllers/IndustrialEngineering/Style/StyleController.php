@@ -19,17 +19,61 @@ class StyleController extends Controller
      */
     public function index()
     {
+        //style smv
+        // $mr_style = DB::table('mr_style')->get();
+        // $opr_type_swing_mismatch = DB::table('mr_style_operation_n_cost')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->where('mr_operation_opr_id', 2)->where('opr_type','!=', 1)->orWhereNull('opr_type')->get();
+        // foreach($opr_type_swing_mismatch as $opr){
+        //     DB::table('mr_style_operation_n_cost')->where('style_op_id', $opr->style_op_id)->update([
+        //         'opr_type' => 1
+        //     ]);
+        // }
+
+        // $mr_style_operation_n_cost = DB::table('mr_style_operation_n_cost')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->where('mr_operation_opr_id', 2)->get()->keyBy('mr_style_stl_id');
+        // dd($mr_style, $mr_style_operation_n_cost, $opr_type_swing_mismatch);
+        // collect($mr_style)->map(function ($q) use ($mr_style_operation_n_cost) {
+        //     $q->mr_operation_opr_id = $mr_style_operation_n_cost[$q->stl_id]->mr_operation_opr_id ?? null;
+        //     return $q;
+        // });
+        // $null_swing_opr_in_style = $mr_style->where('mr_operation_opr_id', null);
+        // foreach ($null_swing_opr_in_style as $opr) {
+        //     DB::table('mr_style_operation_n_cost')->insert([
+        //         'mr_style_stl_id' => $opr->stl_id,
+        //         'mr_operation_opr_id' => 2,
+        //         'opr_type' => 1
+        //     ]);
+        // }
+        // $mr_style = DB::table('mr_style')->where('stl_smv', '!=', 0)->get();
+        // $mr_style_operation_smv = DB::table('mr_style_operation_smv')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->get();
+        // $mr_style_operation_smv = $mr_style_operation_smv->groupBy('mr_style_stl_id');
+        // collect($mr_style)->map(function ($q) use ($mr_style_operation_smv) {
+        //     $q->total_operation_smv = isset($mr_style_operation_smv[$q->stl_id]) ? $mr_style_operation_smv[$q->stl_id]->sum('operation_smv') : null;
+        //     $q->mismatch_data = $q->stl_smv == $q->total_operation_smv ? 'match' : 'mismatch';
+        //     return $q;
+        // });
+        // $null_opr_entry_style = $mr_style->where('mismatch_data', 'mismatch');
+        // dd($null_opr_entry_style);
+        // foreach($null_opr_entry_style as $opr){
+        //     DB::table('mr_style_operation_smv')->insert(
+        //         [
+        //             'mr_style_stl_id' => $opr->stl_id,
+        //             'mr_operation_opr_id' => 2,
+        //             'operation_smv' => $opr->stl_smv,
+        //         ]
+        //     );
+        // }
+
         $getBuyer = buyer_by_id();
         $getBrand = brand_by_id();
         $getProductType = product_type_by_id();
         $getSeason = season_by_id();
         $getAgents = agents_by_id();
 
-        $data = DB::table("mr_style as a")
+        $query = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
+            ->where('a.prd_type_id', '!=', null)
+            ->where('a.prd_type_id', '!=', 0)
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -37,7 +81,7 @@ class StyleController extends Controller
                 "a.stl_img_link",
                 "a.mr_buyer_b_id",
                 "a.mr_brand_br_id",
-                "a.prd_type_id",
+                // "a.prd_type_id",
                 "a.stl_no",
                 "a.stl_product_name",
                 "a.stl_smv",
@@ -49,7 +93,12 @@ class StyleController extends Controller
                 "a.production_smv",
                 "b.order_id",
                 "u.name as created_by"
-            )->orderBy('a.stl_smv', 'asc')->get();
+            )->orderBy('a.stl_smv', 'asc');
+
+        if (!auth()->user()->hasRole("Super Admin") && !auth()->user()->hasRole("Developer")) {
+            $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
+        }
+        $data = $query->get();
         $stlIds = collect($data)->pluck("stl_id");
         $styleFOB = DB::table("mr_stl_bom_other_costing")
             ->whereIn("mr_style_stl_id", $stlIds)

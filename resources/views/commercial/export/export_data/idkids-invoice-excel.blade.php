@@ -701,8 +701,7 @@
                             margin-bottom: 0px !important;
                             padding-top: 0px !important;
                             padding-bottom: 0px !important;
-                              height:{{count($export->po_info)==1?90:45}}px;
-                             
+                            height:{{count($export->po_info)==1?90:45}}px;
                         "
                     >
                         $ {{$value->value}}

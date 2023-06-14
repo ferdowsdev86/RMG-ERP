@@ -12,6 +12,11 @@ use App\Notifications\Commercial\PoReturn;
 
 class POController extends Controller
 {
+    public function __construct()
+    {
+        ini_set('zlib.output_compression', 1);
+        ini_set('max_execution_time', 500);
+    }
     public function index()
     {
         $data['unit_list']       = DB::table('hr_unit')->get();
@@ -73,11 +78,11 @@ class POController extends Controller
                 'wsh.unit_price as wash',
                 'a.po_status','a.mr_order_entry_order_id as order_id',
                 DB::raw('DATE_SUB(a.po_ex_fty, INTERVAL 7 DAY) as ex_fty_date'),
-                DB::raw('(CASE 
-                WHEN a.selling_fob < "0" THEN a.country_fob 
-                ELSE a.selling_fob 
+                DB::raw('(CASE
+                WHEN a.selling_fob < "0" THEN a.country_fob
+                ELSE a.selling_fob
                 END) as unit_price_po'),
-                DB::raw('(CASE 
+                DB::raw('(CASE
                 WHEN b.order_month = "1" THEN "January"
                 WHEN b.order_month = "2" THEN "February"
                 WHEN b.order_month = "3" THEN "March"
@@ -90,13 +95,18 @@ class POController extends Controller
                 WHEN b.order_month = "10" THEN "October"
                 WHEN b.order_month = "11" THEN "November"
                 WHEN b.order_month = "12" THEN "December"
-                ELSE "" 
+                ELSE ""
                 END) as order_month'),
                 'b.order_year',
-                DB::raw('(CASE 
-                WHEN d.b_id = "68" THEN a.others 
-                ELSE "" 
-                END) as dc_code_plant'))
+                DB::raw('(CASE
+                WHEN d.b_id = "68" THEN a.others
+                ELSE ""
+                END) as dc_code_plant'),
+                DB::raw("(SELECT e.invoice_no FROM mbmcomm.export_child_po_info as ecp INNER JOIN mbmcomm.export_master as e
+                ON ecp.export_master_id = e.id WHERE ecp.mr_purchase_order_id = a.po_id AND ecp.export_master_id IS NOT NULL ORDER BY ecp.id DESC LIMIT 1) as invoice_no")
+                // DB::raw("(SELECT e.elc_no FROM mbmcomm.export_child_po_info as ecp INNER JOIN mbmcomm.export_master as e
+                // ON ecp.export_master_id = e.id WHERE ecp.mr_purchase_order_id = a.po_id AND ecp.export_master_id IS NOT NULL ORDER BY ecp.id DESC LIMIT 1) as elc_no")
+            )
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -174,7 +184,7 @@ class POController extends Controller
                  ->where('mr_material_category_mcat_id',1)
                  ->orderBy('order_id', 'asc')
                  ->first();
-     
+
                  $q->article = $order_bom_costing_booking->art_name;
                  $q->sup_name = $order_bom_costing_booking->sup_name;
                  $q->cnt_name = $order_bom_costing_booking->cnt_name;

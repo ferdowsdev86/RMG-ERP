@@ -273,6 +273,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'file_wise_sales_contract_monitoring') {
+                $data = $this->file_wise_sales_contract_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             }elseif ($input['report_type'] == 'file_wise_import_monitoring') {
                 $data = $this->file_wise_import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -1503,6 +1516,58 @@ class ReportBuilderController extends Controller
 
         return  $btb_master;
 
+    }
+
+    public function file_wise_sales_contract_monitoring_report($input)
+    {
+        $file_id = $input['file_id'];
+        $data['file'] = DB::table('cm_file as f')->join('hr_unit as h','f.hr_unit','h.hr_unit_id')->select('f.file_no','f.close_date','f.closed_by','h.hr_unit_short_name as unit')->where('f.id',$file_id)->first();
+        $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend','bank_info','branch_info')->where('file_no_id', $file_id)->get();
+        $cm_pi = DB::table("cm_pi_master")->whereIn('contract_id',collect($sales_contract)->pluck('id')->all())->where('btb_status',1)->get();
+        $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+        $btb_pi = collect($cm_pi)->map(function($q){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+            return $q;
+        });
+        if(count($ref_pi_id) > 0)
+        {
+            $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }else{
+            $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }
+
+        $data['buyer'] = collect($sales_contract)->first()->mr_buyer->b_shortname;
+        $data['bank'] = collect($sales_contract)->first()->bank_info->bank_name;
+        $data['bank_address'] = collect($sales_contract)->first()->branch_info->address;
+        $data['sales_contracts'] = collect([]);
+        if(!$sales_contract->isEmpty())
+        {
+            $data['sales_contracts'] = collect($sales_contract)->map(function($q) use ($contract_btb_value){
+                $sc = (object)[];
+                $sc->id = $q->id;
+                $sc->unit = $q->mr_unit->hr_unit_short_name;
+                $sc->buyer = $q->mr_buyer->b_shortname;
+                $sc->sc_no = $q->lc_contract_no;
+                $sc->bank = $q->bank_info->short_code;
+                $sc->contract_date = date('d-M-Y',strtotime($q->contract_issue_date));
+                $sc->sc_value = number_format(optional($q->last_locked_amend)->contract_value,2,'.','');
+                $sc->btb_value = isset($contract_btb_value[$q->id]) ? $contract_btb_value[$q->id] : 0;
+                $sc->percentage = $sc->sc_value > 0 ? number_format(($sc->btb_value/$sc->sc_value) * 100,2,'.','') : 0;
+                return $sc;
+            });
+        }
+
+        $data['total_sc_value'] = $data['sales_contracts']->count() > 0 ?  number_format($data['sales_contracts']->sum('sc_value'),2,'.','') : 0;
+        $data['total_btb_value'] = $data['sales_contracts']->count() > 0 ?  number_format($data['sales_contracts']->sum('btb_value'),2,'.','') : 0;
+        $data['percentage'] =  $data['total_sc_value'] > 0 ? number_format(($data['total_btb_value']/$data['total_sc_value']) * 100,2,'.','') : 0;
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        $data['username'] = auth()->user()->name;
+        return $data;
     }
 
     public function file_wise_import_monitoring_report($input)

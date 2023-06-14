@@ -46,7 +46,7 @@
         @endif
         @if(auth()->user()->module_permission('Finance'))
             <li>
-                <a href="{{ url('/finance') }}" class="iq-waves-effect"><i class="las la-money-check-alt"></i><span>Finance</span></a>
+                <a href="{{ url('/accounting') }}" class="iq-waves-effect"><i class="las la-money-check-alt"></i><span>Finance</span></a>
             </li>
         @endif
 

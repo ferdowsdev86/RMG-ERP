@@ -790,6 +790,7 @@ export default {
                 fk: fk,
                 lk: lk
             };
+            console.log(this.prev_item)
             this.po_data = [];
             this.selected_po = [];
             this.po_loading = true;
@@ -797,6 +798,7 @@ export default {
             axios.post(this.url + '/production-tracking/daily-production-po', { data: data, input: this.fields })
                 .then(response => {
                     if (response.data.type === 'success') {
+                        console.log(response.data.value);
                         this.po_data = response.data.value;
                         this.po_loading = false;
                     } else {

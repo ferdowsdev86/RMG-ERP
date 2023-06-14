@@ -235,7 +235,7 @@ class OrderService
             $order->update(['bom_status' => 1]);
             $this->orderRepository->tnaBomStore($order->order_id);
         }
-        if(($type == 'approval' && $order->costing_status == 0) || $type == 're-approval'){
+        if(($type == 'approval' && in_array($order->costing_status, [0,3])) || $type == 're-approval'){
             $this->orderProcessForApproval($order);
         }
     }

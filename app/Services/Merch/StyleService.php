@@ -661,7 +661,7 @@ class StyleService
             $style->update(['bom_status' => 1]);
             $this->styleRepository->tnaBomStore($style->stl_id);
         }
-        if ($type == 'approval' && $style->costing_status == 0) {
+        if ($type == 'approval' && in_array($style->costing_status, [0,3])) {
             $this->styleProcessForApproval($style);
         }
     }

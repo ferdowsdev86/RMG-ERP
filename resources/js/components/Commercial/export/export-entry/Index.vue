@@ -214,21 +214,7 @@
             </div>
         </div>
         <!-- modal -->
-<!--
-        <v-dialog v-model="invoiceModal" max-width="500px">
-            <v-card>
-                <v-card-title class="font-weight-bold text-center">
-                    <h6 class="delete_title">Your invoice no. is {{ invoice_no }}</h6>
-                </v-card-title>
-                <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <button text @click="invoiceModal = false" class="btn btn-danger btn-sm text-white mr-5">
-                        <i class="fa fa-times-circle"></i> Close
-                    </button>
-                    <v-spacer></v-spacer>
-                </v-card-actions>
-            </v-card>
-        </v-dialog> -->
+
 
         <div id="splTrack-modal" v-if="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="
@@ -694,36 +680,65 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3" v-if="parseInt(fields.buyer_id) !== 51">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="pli_discount"
-                                                                    class="form-control text-right" v-model="
-                                                                        fields.pli_discount
-                                                                    " autocomplete="off" @input="calculateTotalValue()" />
-                                                                <label for="pli_discount">PLI Discount (%)</label>
-                                                                <small v-if="
-                                                                        errors.pli_discount
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .pli_discount[0]
-                                                                    }}</small>
+                                                        <template v-if="parseInt(fields.buyer_id) === 102">
+                                                            <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="master_lc"  class="form-control" v-model="fields.master_lc" autocomplete="off"  />
+                                                                    <label for="master_lc">Master LC</label>
+                                                                    <small v-if="
+                                                                            errors.master_lc
+                                                                        " class="text-danger">{{
+                                                                            errors
+                                                                                .master_lc[0]
+                                                                        }}</small>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3"  v-if="parseInt(fields.buyer_id) !== 51">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="spl_discount"
-                                                                    class="form-control text-right" v-model="
-                                                                        fields.spl_discount
-                                                                    " autocomplete="off" @input="calculateTotalValue()" />
-                                                                <label for="spl_discount">SPL Discount (%)</label>
-                                                                <small v-if="
-                                                                        errors.spl_discount
-                                                                    " class="text-danger">{{
-                                                                        errors
-                                                                            .spl_discount[0]
-                                                                    }}</small>
+                                                            <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3" >
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="date" id="master_lc_dt"  class="form-control" v-model="fields.master_lc_dt" autocomplete="off"  />
+                                                                    <label for="master_lc_dt">Master LC Date</label>
+                                                                    <small v-if="
+                                                                            errors.master_lc_dt
+                                                                        " class="text-danger">{{
+                                                                            errors
+                                                                                .master_lc_dt[0]
+                                                                        }}</small>
+                                                                </div>
                                                             </div>
-                                                        </div>
+                                                        </template>
+                                                        <template v-else>
+                                                            <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3" v-if="parseInt(fields.buyer_id) !== 51">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="pli_discount"
+                                                                        class="form-control text-right" v-model="
+                                                                            fields.pli_discount
+                                                                        " autocomplete="off" @input="calculateTotalValue()" />
+                                                                    <label for="pli_discount">PLI Discount (%)</label>
+                                                                    <small v-if="
+                                                                            errors.pli_discount
+                                                                        " class="text-danger">{{
+                                                                            errors
+                                                                                .pli_discount[0]
+                                                                        }}</small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3"  v-if="parseInt(fields.buyer_id) !== 51">
+                                                                <div class="form-group has-float-label">
+                                                                    <input type="text" id="spl_discount"
+                                                                        class="form-control text-right" v-model="
+                                                                            fields.spl_discount
+                                                                        " autocomplete="off" @input="calculateTotalValue()" />
+                                                                    <label for="spl_discount">SPL Discount (%)</label>
+                                                                    <small v-if="
+                                                                            errors.spl_discount
+                                                                        " class="text-danger">{{
+                                                                            errors
+                                                                                .spl_discount[0]
+                                                                        }}</small>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+
                                                         <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3"  v-if="parseInt(fields.country_id) === 101">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="io_no"
@@ -2870,7 +2885,9 @@ export default {
                 size_group_status:0,
                 po_list: [],
                 io_no:"",
-                buyer_address_id:""
+                buyer_address_id:"",
+                master_lc:"",
+                master_lc_dt:"",
 
             };
             this.dialog = true;
@@ -2943,6 +2960,8 @@ export default {
             this.fields.size_group_status = 0;
             this.fields.io_no = "";
             this.fields.buyer_address_id = "";
+            this.fields.master_lc = "";
+            this.fields.master_lc_dt = "";
         },
         invoice_info(contract_id)
         {
@@ -3204,6 +3223,8 @@ export default {
                 po_list: [],
                 io_no:data.io_no,
                 buyer_address_id:data.buyer_address_id,
+                master_lc:data.master_lc,
+                master_lc_dt:data.master_lc_dt,
             };
             this.setLoadingPorts();
             this.fields.port_of_loading = data.port_of_loading;

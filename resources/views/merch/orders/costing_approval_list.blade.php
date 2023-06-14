@@ -199,27 +199,41 @@ function changeApproveStatus(status,mca_id,type)
         $("#popover-"+mca_id).show();
     }
 }
-function rejectStyleApprove(type,mca_id)
+function rejectStyleApprove(type,mca_id, reason=null)
 {
     let comment = $(`#cancle_${mca_id}`).val();
-    $.ajax({
-        url: "{{url('merch/order/change-costing-approve-status')}}",
-        type: "POST",
-        data:{status:2,mca_id:mca_id,approval_process: @json($layer),process_name:$(`#process_name_${mca_id}`).val(),comment:comment,_token:"{{ csrf_token() }}"},
-        dataType:"JSON",
-        success: function(response){
-            if(response.status == 'success'){
-                $.notify(response.msg,response.status);
-                advFilter();
-                if(type == 2)
-                {
-                    $('#right_modal_item').modal('hide');
+    let reasonFlag = 0;
+    let commentFlag = 0;
+    if(reason === null || reason === ''){
+        reasonFlag = 1;
+    }else{
+        comment = reason;
+    }
+    if(comment === null || comment === ''){
+        commentFlag = 1;
+    }
+    if(reasonFlag === 1 && commentFlag === 1){
+        $.notify('Please enter reject reason', 'error');
+    }else{
+        $.ajax({
+            url: "{{url('merch/order/change-costing-approve-status')}}",
+            type: "POST",
+            data:{status:2,mca_id:mca_id,approval_process: @json($layer),process_name:$(`#process_name_${mca_id}`).val(),comment:comment,_token:"{{ csrf_token() }}"},
+            dataType:"JSON",
+            success: function(response){
+                if(response.status == 'success'){
+                    $.notify(response.msg,response.status);
+                    advFilter();
+                    if(type == 2)
+                    {
+                        $('#right_modal_item').modal('hide');
+                    }
+                }else{
+                    console.log(response);
                 }
-            }else{
-                console.log(response);
             }
-        }
-    });
+        });
+    }
 
 }
 
@@ -267,8 +281,9 @@ $(document).on("click", ".costing_card", function(e) {
           // console.log(response);
           if(response !== 'error'){
             $('#content-result').html(response);
-            $('#approval-btn').html(`
-            <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,${id})" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
+            $('#approval-btn').html(`<textarea id="cancle_stl" class="form-control cancle-textarea" placeholder="Write comment..."></textarea>
+            <br>
+            <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,${id} , $('#cancle_stl').val())" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
             <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,${id},2)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title=''><i class="las la-check"></i> Approve</button>
             `);
             $('.filter').select2({

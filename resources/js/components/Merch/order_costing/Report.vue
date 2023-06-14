@@ -283,8 +283,8 @@
 	                    		</div> -->
 	                    		<hr>
 	                    		<div class="action_but_section">
-	                    			<div v-if="data.order.costing_status === '0' || re_approval === '1'" class="submit-invoice invoice-save-btn">
-	                                    <div v-if="data.order.costing_status === '0'">
+	                    			<div v-if="data.order.costing_status === '0' || re_approval === '1' || data.order.costing_status === '3'" class="submit-invoice invoice-save-btn">
+	                                    <div v-if="data.order.costing_status === '0' || data.order.costing_status === '3'">
 	                                    	<button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
 	                                    	<button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting('approval')"> <i class="fa fa-save"></i> Save For Approval</button> 
 	                                    </div>
@@ -298,7 +298,12 @@
 	                                	<button type="button" class="btn btn-outline-primary" @click="saveAppCosting('approval')"> <i class="fa fa-save"></i> Save for Change</button> 
 	                                </div>
 	                                <div v-else-if="data.order.costing_status === '2'">
-	                                	<h5 class="text-yellow">Pending approval of this order costing, please contact your supervisor.</h5>
+	                                	<h5 class="text-yellow">Pending approval of this order costing, please contact <strong>{{ data.order_info.costing_history.notified_users }}</strong>.</h5>
+	                                </div>
+	                                
+	                                <div v-if="data.order.costing_status === '3'">
+	                                	<br>
+	                                	<h5 class="text-danger">{{ data.order_info.costing_history.user_name }} rejecting this order because, </h5><b class="text-danger">{{ data.order_info.costing_history.comment }}.</b>
 	                                </div>
 	                    		</div>
 	                    	</div>

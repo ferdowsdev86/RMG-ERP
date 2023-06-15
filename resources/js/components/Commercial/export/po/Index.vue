@@ -228,9 +228,9 @@
                                         <th  class="capitalize cursor-pointer text-center">
                                             Export Invoice No.
                                         </th>
-                                        <th  class="capitalize cursor-pointer text-center">
+                                        <!-- <th  class="capitalize cursor-pointer text-center">
                                             Export SC/LC No.
-                                        </th>
+                                        </th> -->
                                         <th
                                             class="capitalize cursor-pointer text-center"
                                         >

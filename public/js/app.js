@@ -165184,8 +165184,6 @@ var staticRenderFns = [function () {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        Export Invoice No.\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("\n                                        Export SC/LC No.\n                                    ")]), _vm._v(" "), _c("th", {
-    staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        Sales Contract No.\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("\n                                        order no\n                                    ")]), _vm._v(" "), _c("th", {

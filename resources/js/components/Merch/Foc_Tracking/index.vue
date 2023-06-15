@@ -183,6 +183,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Delivery Date",
+                    value: "delivery_date",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "100px",

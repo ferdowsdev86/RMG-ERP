@@ -338461,7 +338461,7 @@ var render = function render() {
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v("\n                            Style/Color:"), _c("br"), _vm._v("\n                            " + _vm._s(roll.stl_no) + "/" + _vm._s(item.color.reference_clr_name + item.color.clr_name) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_vm._v("\n                            Style/Color:"), _c("br"), _vm._v("\n                            " + _vm._s(roll.stl_no) + "/" + _vm._s(item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : "") + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
       }, [_vm._v("\n                            Order No: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.order_code) + "\n                        ")]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
@@ -339094,7 +339094,7 @@ var render = function render() {
         staticClass: "text-center",
         on: {
           click: function click($event) {
-            return _vm.printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name + item.color.clr_name);
+            return _vm.printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : "");
           }
         }
       }, [_c("barcode", {
@@ -339513,7 +339513,7 @@ var render = function render() {
         staticClass: "text-center",
         on: {
           click: function click($event) {
-            return _vm.printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name + item.color.clr_name);
+            return _vm.printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : "");
           }
         }
       }, [_c("barcode", {

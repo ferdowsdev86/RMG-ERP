@@ -29,7 +29,7 @@ class FocTrackingController extends Controller
         $buyer = buyer_by_id();
         $unit = unit_by_id();
         $supplier = supplier_by_id();
-        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id', '!=', null)->get();
+        $import_foc = DB::table('mbmcomm.import_foc')->where('mr_foc_id', '!=', null)->get()->keyBy('mr_foc_id');
         $data = DB::table('mr_foc as a')
             ->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')
             ->leftJoin('cm_sales_contract as c', 'a.cm_sales_contract_id', 'c.id')
@@ -46,6 +46,7 @@ class FocTrackingController extends Controller
             $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
             $q->supplier_name = $supplier[$q->supplier_id]->sup_name ?? null;
             $q->status = $import_foc->contains('mr_foc_id', $q->id);
+            $q->delivery_date = $import_foc[$q->id]->delivery_date ?? null;
             return $q;
         });
         return view('merch.foc_booking.index', compact('data'));

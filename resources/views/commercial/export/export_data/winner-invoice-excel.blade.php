@@ -207,6 +207,7 @@
             <td colspan="3" style="font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 9px;"></td>
             <td colspan="4" style="font-weight: bold; border: 1px solid white; border-right: 1px solid black; vertical-align: middle; font-size: 9px;">FAX: 88-02-9891702.</td>
         </tr>
+        
         <tr>
             <td colspan="2" style="font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 9px;"></td>
             <td colspan="3" style="font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 9px;text-align:right;">MANUFACTURER'S FULL NAME:</td>

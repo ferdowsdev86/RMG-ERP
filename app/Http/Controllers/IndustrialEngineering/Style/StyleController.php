@@ -21,7 +21,14 @@ class StyleController extends Controller
     public function index()
     {
         //style smv
-        // $mr_style = DB::table('mr_style')->get();
+        // $mr_style = DB::table('mr_style')->where('stl_img_link', '!=', null)->get();
+        // foreach ($mr_style as $style) {
+        //     if (substr($style->stl_img_link, 0, 1) != '/') {
+        //         DB::table('mr_style')->where('stl_id', $style->stl_id)->update([
+        //             'stl_img_link' => '/' . $style->stl_img_link,
+        //         ]);
+        //     }
+        // }
         // $opr_type_swing_mismatch = DB::table('mr_style_operation_n_cost')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->where('mr_operation_opr_id', 2)->where('opr_type','!=', 1)->orWhereNull('opr_type')->get();
         // foreach($opr_type_swing_mismatch as $opr){
         //     DB::table('mr_style_operation_n_cost')->where('style_op_id', $opr->style_op_id)->update([
@@ -85,8 +92,9 @@ class StyleController extends Controller
             ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
             ->leftJoin('mr_agents as ag', 'a.local_agent', 'ag.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where('a.prd_type_id', '!=', null)
+            ->whereNotNull('a.prd_type_id')
             ->where('a.prd_type_id', '!=', 0)
+            ->groupBy('a.stl_id')
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -111,37 +119,41 @@ class StyleController extends Controller
                 'br.br_name',
                 'boc.agent_fob',
                 'ag.agent_name',
-            )->when($request->filled('search'), function ($q) use ($request) {
-                $q->where(function ($o) use ($request) {
-                    $o->where('pt.prd_type_name', 'like', "%{$request->search}%")
-                        ->orWhere('a.stl_no', 'like', "%{$request->search}%")
-                        ->orWhere('se.se_name', 'like', "%{$request->search}%")
-                        ->orWhere('byr.b_name', 'like', "%{$request->search}%")
-                        ->orWhere('br.br_name', 'like', "%{$request->search}%")
-                        ->orWhere('a.stl_product_name', 'like', "%{$request->search}%")
-                        ->orWhere('a.stl_smv', 'like', "%{$request->search}%")
-                        ->orWhere('boc.agent_fob', 'like', "%{$request->search}%")
-                        ->orWhere('ag.agent_name', 'like', "%{$request->search}%")
-                        ->orWhere('a.created_by', 'like', "%{$request->search}%");
-                    // ->orWhere('a.smv_status', 'like', "%{$request->search}%");
-                });
-            })->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-            })
-            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-                $q->orderBy('a.stl_smv', 'asc');
-            });
-        if (!auth()->user()->hasRole("Super Admin") && !auth()->user()->hasRole("Developer")) {
+            );
+
+        if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
             $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
         }
-        if ($request->per_page == 'All' && $query->count() > 0) {
-            $per_page = $query->count();
-        } else if ($request->per_page == 'All' && $query->count() == 0) {
-            $per_page = 1;
+
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('pt.prd_type_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_no', 'like', "%{$searchTerm}%")
+                    ->orWhere('se.se_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('byr.b_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('br.br_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_product_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_smv', 'like', "%{$searchTerm}%")
+                    ->orWhere('boc.agent_fob', 'like', "%{$searchTerm}%")
+                    ->orWhere('ag.agent_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.created_by', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+            $orderBy = $request->get('orderBy');
+            $orderDir = $request->get('orderDir');
+            $query->orderBy($orderBy, $orderDir);
+        } else {
+            $query->orderBy('a.stl_smv', 'asc');
+        }
+
+        if ($request->per_page == 'All') {
+            $per_page = $query->count() ?: 1;
         } else {
             $per_page = $request->per_page;
         }
-
 
         $data = $query->paginate($per_page);
         $data->transform(function ($q) {
@@ -170,7 +182,6 @@ class StyleController extends Controller
             }
             return $q;
         });
-
         return new QueryBuilderBaseDataTableCollection($data);
     }
 

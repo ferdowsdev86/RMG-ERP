@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\Style;
 
-use App\Notifications\Merch\NotifyWithEmail;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Merch\Style;
-use App\User;
 use DB;
+use App\User;
+use App\Models\Merch\Style;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 
 class StyleController extends Controller
@@ -61,16 +62,28 @@ class StyleController extends Controller
         //         ]
         //     );
         // }
+        $data = [];
 
-        $getBuyer = buyer_by_id();
-        $getBrand = brand_by_id();
-        $getProductType = product_type_by_id();
-        $getSeason = season_by_id();
-        $getAgents = agents_by_id();
+        return view('industrial_engineering/style/index', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        // $getBuyer = buyer_by_id();
+        // $getBrand = brand_by_id();
+        // $getProductType = product_type_by_id();
+        // $getSeason = season_by_id();
+        // $getAgents = agents_by_id();
 
         $query = DB::table("mr_style as a")
             ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
+            ->leftJoin('mr_product_type as pt', 'a.prd_type_id', 'pt.prd_type_id')
+            ->leftJoin('mr_season as se', 'a.mr_season_se_id', 'se.se_id')
+            ->leftJoin('mr_buyer as byr', 'a.mr_buyer_b_id', 'byr.b_id')
+            ->leftJoin('mr_brand as br', 'a.mr_brand_br_id', 'br.br_id')
+            ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
+            ->leftJoin('mr_agents as ag', 'a.local_agent', 'ag.id')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->where('a.prd_type_id', '!=', null)
             ->where('a.prd_type_id', '!=', 0)
@@ -81,7 +94,6 @@ class StyleController extends Controller
                 "a.stl_img_link",
                 "a.mr_buyer_b_id",
                 "a.mr_brand_br_id",
-                // "a.prd_type_id",
                 "a.stl_no",
                 "a.stl_product_name",
                 "a.stl_smv",
@@ -92,26 +104,51 @@ class StyleController extends Controller
                 "a.local_agent",
                 "a.production_smv",
                 "b.order_id",
-                "u.name as created_by"
-            )->orderBy('a.stl_smv', 'asc');
-
+                "u.name as created_by",
+                "pt.prd_type_name",
+                'se.se_name',
+                'byr.b_name',
+                'br.br_name',
+                'boc.agent_fob',
+                'ag.agent_name',
+            )->when($request->filled('search'), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('pt.prd_type_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.stl_no', 'like', "%{$request->search}%")
+                        ->orWhere('se.se_name', 'like', "%{$request->search}%")
+                        ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                        ->orWhere('br.br_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.stl_product_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.stl_smv', 'like', "%{$request->search}%")
+                        ->orWhere('boc.agent_fob', 'like', "%{$request->search}%")
+                        ->orWhere('ag.agent_name', 'like', "%{$request->search}%")
+                        ->orWhere('a.created_by', 'like', "%{$request->search}%");
+                    // ->orWhere('a.smv_status', 'like', "%{$request->search}%");
+                });
+            })->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+                $q->orderBy('a.stl_smv', 'asc');
+            });
         if (!auth()->user()->hasRole("Super Admin") && !auth()->user()->hasRole("Developer")) {
             $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
         }
-        $data = $query->get();
-        $stlIds = collect($data)->pluck("stl_id");
-        $styleFOB = DB::table("mr_stl_bom_other_costing")
-            ->whereIn("mr_style_stl_id", $stlIds)
-            ->pluck("agent_fob", "mr_style_stl_id");
-        collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $styleFOB, $getAgents) {
-            $q->stl_img_link = style_picture($q);
-            $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? "";
-            $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? "";
-            $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? "";
-            $q->se_name = isset($getSeason[$q->mr_season_se_id]) ? $getSeason[$q->mr_season_se_id]->se_name : '' . "-" . $q->stl_year ?? "";
-            $q->agent_fob = $styleFOB[$q->stl_id] ?? 0;
-            $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? "";
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
 
+
+        $data = $query->paginate($per_page);
+        $data->transform(function ($q) {
+            $q->stl_img_link = style_picture($q);
+            $q->stl_smv = ($q->stl_smv == 0 || $q->stl_smv == null) ? 0 : $q->stl_smv;
+            $q->production_smv = ($q->production_smv == 0 || $q->production_smv == null) ? 0 : $q->production_smv;
+            $q->smv_status = $q->stl_smv == 0  ? 'Incomplete' : 'Complete';
             if ($q->bom_status == 1 && $q->costing_status == 2) {
                 $q->styleStatus = "Approval Process";
                 $q->backgroundColor = "bg-warning";
@@ -133,7 +170,8 @@ class StyleController extends Controller
             }
             return $q;
         });
-        return view('industrial_engineering/style/index', compact('data'));
+
+        return new QueryBuilderBaseDataTableCollection($data);
     }
 
     /**

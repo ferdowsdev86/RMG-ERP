@@ -372,7 +372,7 @@
         </div>
 
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
-        <all-roll-slip-print :data="data" v-if="allPrint" class="slippart" style="display: none;" />
+        <all-roll-slip-print :data="data" :gate_in_data="gate_in_data" v-if="allPrint" class="slippart" style="display: none;" />
     </div>
 </template>
 

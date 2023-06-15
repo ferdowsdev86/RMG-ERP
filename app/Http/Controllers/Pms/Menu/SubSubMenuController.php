@@ -54,7 +54,7 @@ class SubSubMenuController extends Controller
             $input['url']="page/".$input['page'];
         }
 
-        $validator = Validator::make($input, [   
+        $validator = Validator::make($input, [
                     'name'=> 'required',
                     'url'=> 'required',
                     'icon' => 'mimes:jpeg,jpg,bmp,png'
@@ -94,8 +94,8 @@ class SubSubMenuController extends Controller
     public function show($id)
     {
 
-        $allData=SubSubMenu::leftJoin('sub_menus','sub_sub_menus.sub_menu_id','=','sub_menus.id')
-           ->leftJoin('menus','sub_menus.menu_id','=','menus.id')
+        $allData=SubSubMenu::leftJoin('pms.sub_menus','sub_sub_menus.sub_menu_id','=','sub_menus.id')
+           ->leftJoin('pms.menus','sub_menus.menu_id','=','menus.id')
            ->select('sub_sub_menus.*','menus.name as menu_name','sub_menus.name as sub_menu_name')
            ->where('sub_sub_menus.sub_menu_id',$id)->orderBy('sub_sub_menus.serial_num','DESC')->paginate(20);
 
@@ -117,8 +117,8 @@ class SubSubMenuController extends Controller
      */
     public function edit($id)
     {
-        $data=SubSubMenu::leftJoin('sub_menus','sub_sub_menus.sub_menu_id','=','sub_menus.id')
-            ->leftJoin('menus','sub_menus.menu_id','=','menus.id')
+        $data=SubSubMenu::leftJoin('pms.sub_menus','sub_sub_menus.sub_menu_id','=','sub_menus.id')
+            ->leftJoin('pms.menus','sub_menus.menu_id','=','menus.id')
             ->select('sub_sub_menus.*','menus.name as menu_name','sub_menus.name as sub_menu_name')
             ->where('sub_sub_menus.id',$id)->orderBy('sub_sub_menus.serial_num','DESC')->first();
 
@@ -143,13 +143,13 @@ class SubSubMenuController extends Controller
     {
        $input = $request->all();
         $data=SubSubMenu::findOrFail($id);
-        
+
         $validator = Validator::make($input, [
                     'name'    => 'required',
                     'url'    => 'required',
                     'icon' => 'mimes:jpeg,jpg,bmp,png'
                 ]);
-        
+
                 if ($validator->fails()) {
                     return redirect()->back()->withErrors($validator)->withInput();
                 }
@@ -166,7 +166,7 @@ class SubSubMenuController extends Controller
             }
 
             $data->update($input);
-                
+
             $bug=0;
             }catch(\Exception $e){
                 $bug=$e->errorInfo[1];
@@ -186,7 +186,7 @@ class SubSubMenuController extends Controller
      */
     public function destroy($id)
     {
-        
+
         $data=SubSubMenu::findOrFail($id);
        try{
             $data->delete();

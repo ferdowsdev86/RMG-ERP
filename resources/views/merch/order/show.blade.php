@@ -39,6 +39,8 @@ $getBuyer = buyer_by_id();
                                     <td width="120" class="border-0">Reference No :</td>
                                     <th class="border-0">
                                         {{ !empty($order->order_ref_no) ? $order->order_ref_no : null }}</th>
+                                    <td width="120" class="border-0">SMV :</td>
+                                    <th class="border-0">{!! $order->style->stl_smv ?? '' !!}</th>
                                 </tr>
                                 <tr>
                                     <td width="80">Unit :</td>

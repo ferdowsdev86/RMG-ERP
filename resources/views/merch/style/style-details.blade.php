@@ -491,7 +491,9 @@
     </div>
 
     <div class="col-md-12 pt-2 text-right">
-        <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,{{$approve_data->id}})" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
+        <textarea id="cancle_stl" class="form-control cancle-textarea" placeholder="Write comment..."></textarea>
+        <br>
+        <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="rejectStyleApprove(2,{{$approve_data->id}}, $('#cancle_stl').val())" data-toggle="tooltip" data-placement="top" title="" data-original-title='' ><i class="las la-times"></i> Reject</button>
         <button type="button" class="btn btn-primary btn-sm audit-pass" onClick="changeApproveStatus(1,'{{$approve_data->id}}',2)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title=''><i class="las la-check"></i> Approve</button>
     </div>
 </div>

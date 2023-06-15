@@ -206,10 +206,11 @@ class BTBController extends Controller
                 $pi->total_pi_qty = $pi->cm_pi->total_pi_qty;
                 $pi->pi_value =  (int) $pi->cm_pi->revision_status == 1 ? $pi->cm_pi->pi_revision_value : $pi->cm_pi->total_pi_value;
                 $pi_value = $pi->pi_value;
-                $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? ($pi_value - $pi->cm_pi->ref_pi_value) : $pi_value;
+                $pi->total_pi_value = $pi->cm_pi->ref_pi_id ? number_format($pi_value - $pi->cm_pi->ref_pi_value,2,'.','') : $pi_value;
                 $pi->id_status = $pi->status;
                 $pi->tt_foc_type = $pi->cm_pi->tt_foc_type;
                 $pi->block_status = $pi->cm_pi->block_status;
+                $pi->ref_pi_id = $pi->cm_pi->ref_pi_id;
                 $pi->checked = true;
                 unset($pi->cm_pi_master_id,$pi->created_at,$pi->updated_at,$pi->cm_pi);
                 return $pi;
@@ -252,29 +253,33 @@ class BTBController extends Controller
                     $btb_old_child    = collect($btb_master->has_btb_child)->pluck('id')->all();
                     $btb_new_child    = collect($request->btb_child)->pluck('id')->all();
                     $btb_remove_child = array_diff($btb_old_child,$btb_new_child);
-                    $btb_child_old_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
+                    $btb_child_old_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->get();
+                    $old_increased_decreased_pi = [];
+                    $new_increased_decreased_pi = [];
+                    $ref_pi_id = [];
 
-                    if(count($btb_child_old_pi) > 0)
+                    if(!$btb_child_old_pi->isEmpty())
                     {
-                        DB::table('cm_pi_master')->whereIn('id',$btb_child_old_pi)->update(['btb_status'=>'0']);
+                        $old_increased_decreased_pi = collect($btb_child_old_pi)->whereIn('status',[2,3])->pluck('cm_pi_master_id')->all();
+                        DB::table('cm_pi_master')->whereIn('id',collect($btb_child_old_pi)->pluck('cm_pi_master_id')->all())->update(['btb_status'=>'0']);
                     }
 
-                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
+                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     if(collect($request->btb_child)->count() > 0)
                     {
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
                             {
-                                $value['mc_code'] = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';
+                                $value['mc_code'] = $value['amend_no'] == 0 ? $insurance_company->mc_code : $insurance_company->mc_code.'/ADDN';//Marine Cover Insurance Code
                             }
                             if(!empty($value['id']))
                             {
                                 $amend = BTBChild::with('amend_pi')->find($value['id']);
-                                $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());
+                                $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());//Amend Update
                             }else{
-                                $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());
-                                $amend = BTBChild::with('amend_pi')->find($btb_child->id);
+                                $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());//Amend Create
+                                $amend     = BTBChild::with('amend_pi')->find($btb_child->id);
                             }
                             if(count($value['pi_id']) > 0){
                                 $btb_child_pi = [];
@@ -286,8 +291,14 @@ class BTBController extends Controller
                                             'total_pi_value' => $pi['pi_value'],
                                             'status' => $pi['tt_foc_type'] == 2 ? 1 : $pi['id_status'],
                                         ];
+                                        if(in_array($pi['id_status'],[2,3])){
+                                            $new_increased_decreased_pi[] = $pi['pi_id'];
+                                        }
+                                        if($pi['ref_pi_id'])
+                                        {
+                                            $ref_pi_id[] = $pi['ref_pi_id'];
+                                        }
                                     }
-
                                 }
                                 if(count($btb_child_pi) > 0)
                                 {
@@ -295,24 +306,99 @@ class BTBController extends Controller
                                 }
                             }
                         }
-                        $btb_child_pi = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');
-                        if(count($btb_child_pi) > 0)
-                        {
-                            DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>'1']);
-
-                            $pi_cat_id = DB::table('cm_pi_master as cpm')->leftJoin('cm_pi_details as cpd','cpm.id','cpd.pi_id')->whereIn('cpm.id',$btb_child_pi)->groupBy('mr_cat_item_mcat_id')->pluck('mr_cat_item_mcat_id')->toArray();
-                            BTBMaster::find($request->id)->update(['mr_cat_id'=>implode(',',$pi_cat_id)]);
-                        }
-
                     }
 
                     if(!empty($btb_remove_child) && count($btb_remove_child) > 0)
                     {
-                        BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();
-                        BTBChild::whereIn('id',$btb_remove_child)->delete();
+                        BTBChildPI::where('btb_master_id',$request->id)->whereIn('btb_child_id',$btb_remove_child)->delete();//Remove BTB PI
+                        BTBChild::whereIn('id',$btb_remove_child)->delete();//Remove BTB Amend
                     }
 
+                    $btb_child_pi_data = DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->pluck('cm_pi_master_id');//Fetch BTB PI
+                    if(count($btb_child_pi_data) > 0)
+                    {
+                        DB::table('cm_pi_master')->whereIn('id',$btb_child_pi_data)->update(['btb_status'=>'1']);//Update PI btb status
+                        $pi_cat_id = DB::table('cm_pi_master as cpm')->leftJoin('cm_pi_details as cpd','cpm.id','cpd.pi_id')->whereIn('cpm.id',$btb_child_pi_data)->groupBy('mr_cat_item_mcat_id')->pluck('mr_cat_item_mcat_id')->toArray();
+                        BTBMaster::find($request->id)->update(['mr_cat_id'=>implode(',',$pi_cat_id)]);//Update BTB Item Category
+                    }
+                    if(count($ref_pi_id) > 0)
+                    {
+                        DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->whereIn('cm_pi_master_id',$ref_pi_id)->update(['status'=>1]);//Update Revision PI Status
+                    }
 
+                    // $new_pi_list = array_diff($new_increased_decreased_pi,$old_increased_decreased_pi);
+
+                    // if(count($new_pi_list) > 0 && count($ref_pi_id) > 0)
+                    // {
+                    //     $ref_cm_pi_master = DB::table("mbmcomm.import_child")->whereIn('cm_pi_master_id',$ref_pi_id)->get();
+
+                    //     $new_pi_list = DB::table('cm_pi_master')->whereIn('id',$new_pi_list)
+                    //     ->whereIn('ref_pi_id',collect($ref_cm_pi_master)->pluck('cm_pi_master_id')->unique()->all())
+                    //     ->where('btb_status',1)
+                    //     ->get();
+
+                    //     foreach ($new_pi_list as $value) {
+                    //         DB::table("mbmcomm.import_child")->where('cm_pi_master_id',$value->ref_pi_id)->update(['cm_pi_master_id'=>$value->id]);
+
+                    //         $cm_pi_details = DB::table("cm_pi_details")->where('pi_id',$value->id)->get();
+
+                    //         foreach ($cm_pi_details as $pi_details) {
+                    //             DB::table("mbmcomm.import_child_item_details as icid")
+                    //             ->join('cm_pi_details as cpd','icid.cm_pi_details_id','cpd.id')
+                    //             ->where([
+                    //                 ['icid.cm_pi_master_id',$value->ref_pi_id],
+                    //                 ['icid.mr_cat_item_id',$pi_details->mr_cat_item_id],
+                    //                 ['cpd.mr_order_bom_costing_booking_id',$pi_details->mr_order_bom_costing_booking_id]
+                    //             ])->update(['icid.cm_pi_master_id'=>$value->id,'icid.cm_pi_details_id'=>$pi_details->id]);
+                    //         }
+
+                    //         $cm_pi_size_details = DB::table("cm_pi_size_details as cpsd")
+                    //         ->join('cm_pi_details as cpd','cpsd.cm_pi_details_id','cpd.id')
+                    //         ->select('cpsd.*','cpd.mr_cat_item_id','cpd.mr_order_bom_costing_booking_id')
+                    //         ->where('cpsd.cm_pi_master_id',$value->id)->get();
+
+                    //         $cm_pi_zipper_details = DB::table("cm_pi_zipper_details as cpzd")
+                    //         ->join('cm_pi_details as cpd','cpzd.cm_pi_details_id','cpd.id')
+                    //         ->select('cpzd.*','cpd.mr_cat_item_id','cpd.mr_order_bom_costing_booking_id')
+                    //         ->where('cpzd.cm_pi_master_id',$value->id)->get();
+
+                    //         if(!$cm_pi_size_details->isEmpty())
+                    //         {
+                    //             foreach ($cm_pi_size_details as $size) {
+
+                    //                 DB::table("mbmcomm.import_child_pi as icp")
+                    //                 ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
+                    //                 ->join('cm_pi_size_details as cpsd','icp.cm_pi_size_details_id','cpsd.id')
+                    //                 ->where([
+                    //                     ['icp.cm_pi_master_id',$value->ref_pi_id],
+                    //                     ['icp.mr_cat_item_id',$size->mr_cat_item_id],
+                    //                     ['cpd.mr_order_bom_costing_booking_id',$size->mr_order_bom_costing_booking_id],
+                    //                     // ['cpd.clr_id',$size->clr_id],
+                    //                     // ['cpd.shade_id',$size->shade_id],
+                    //                     // ['cpd.tex_id',$size->tex_id],
+                    //                     ['icp.mr_product_size_id',$size->size_id],
+                    //                     ['cpsd.po_id',$size->po_id],
+                    //                 ])->update(['icp.cm_pi_master_id'=>$value->id,'icp.cm_pi_details_id'=>$size->cm_pi_details_id,'icp.cm_pi_size_details_id'=>$size->id]);
+                    //             }
+                    //         }
+                    //         if(!$cm_pi_zipper_details->isEmpty())
+                    //         {
+                    //             foreach ($cm_pi_zipper_details as $zipper) {
+                    //                 DB::table("mbmcomm.import_child_pi as icp")
+                    //                 ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
+                    //                 ->where([
+                    //                     ['icp.cm_pi_master_id',$value->ref_pi_id],
+                    //                     ['icp.mr_cat_item_id',$zipper->mr_cat_item_id],
+                    //                     ['cpd.mr_order_bom_costing_booking_id',$zipper->mr_order_bom_costing_booking_id],
+                    //                     ['cpd.clr_id',$zipper->clr_id],
+                    //                     ['cpd.tape_id',$zipper->tape_id],
+                    //                     ['cpd.size_length',$zipper->size_length],
+                    //                 ])->update(['cm_pi_master_id'=>$value->id,'cm_pi_details_id'=>$zipper->cm_pi_details_id,'cm_pi_zipper_details_id'=>$zipper->id]);
+                    //             }
+                    //         }
+                    //     }
+
+                    // }
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
                     $this->logFileWrite("BTB Entry Data Updated", $request->id);
@@ -412,7 +498,6 @@ class BTBController extends Controller
         ->orderBy('pim.id','asc')
         ->get();
 
-
         $pi_details = DB::table('cm_pi_details as pid')
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
@@ -425,7 +510,7 @@ class BTBController extends Controller
         $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;
-            $q->total_pi_value = $q->ref_pi_id ? ($q->pi_value - $q->ref_pi_value) : $q->pi_value;
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
                 $q->id_status = 0;
@@ -508,7 +593,7 @@ class BTBController extends Controller
 
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;
-            $q->total_pi_value = $q->ref_pi_id ? ($q->pi_value - $q->ref_pi_value) :  $q->pi_value;
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') :  $q->pi_value;
             if($pi_value == $q->total_pi_value)
             {
                 $q->id_status = 0;

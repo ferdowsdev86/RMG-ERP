@@ -80,7 +80,7 @@
                                         >
                                     </v-select>
                                     <v-select
-                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
+                                        v-else-if="fields.report_type === 'proceeds_realization_certificate' || fields.report_type === 'file_wise_export_monitoring' || fields.report_type === 'file_wise_import_monitoring' || fields.report_type === 'file_wise_sales_contract_monitoring' || fields.report_type === 'cash_incentive_monitoring'"
                                         v-model="fields.file_id"
                                         :options="attributes.erp_files"
                                         label="file_no"
@@ -190,6 +190,7 @@
                                 fields.report_type !== 'canada_customs_invoice' &&
                                 fields.report_type !== 'file_wise_export_monitoring' &&
                                 fields.report_type !== 'proceeds_realization_certificate' && fields.report_type !== 'export_monitoring'
+                                 && fields.report_type !== 'file_wise_sales_contract_monitoring'
                                  && fields.report_type !== 'file_wise_import_monitoring'
                                  && fields.report_type !== 'cash_incentive_monitoring'
                             "
@@ -564,7 +565,9 @@
                                 fields.report_type !== 'Shipping_Guarantee_Submission' &&  fields.report_type !== 'budgeting_and_forcasting' && fields.report_type != 'fund_position_summary' &&
                                 fields.report_type !== 'consignment_import_monitoring' && fields.report_type !== 'import_monitoring' && fields.report_type !== 'proceeds_realization_certificate'
                                 && fields.report_type !== 'export_monitoring' && fields.report_type !== 'file_wise_export_monitoring' && fields.report_type !== 'export_history'
-                                 && fields.report_type !== 'file_wise_import_monitoring' && fields.report_type !== 'cash_incentive_monitoring'
+                                 && fields.report_type !== 'file_wise_sales_contract_monitoring'
+                                 && fields.report_type !== 'file_wise_import_monitoring'
+                                 && fields.report_type !== 'cash_incentive_monitoring'
                                 "
                             >
                                 <div class="col">
@@ -1084,6 +1087,7 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Budgeting And Forecasting", value: "budgeting_and_forcasting" },
+                { key: "File Wise Sales Contract Monitoring", value: "file_wise_sales_contract_monitoring" },
                 { key: "Import Monitoring", value: "import_monitoring" },
                 { key: "File Wise Import Monitoring", value: "file_wise_import_monitoring" },
                 // { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
@@ -1242,7 +1246,7 @@ export default {
                     flag = true;
                 }
             }
-            if (this.fields.report_type === "proceeds_realization_certificate" || this.fields.report_type === 'file_wise_export_monitoring'  || this.fields.report_type === 'file_wise_import_monitoring') {
+            if (this.fields.report_type === "proceeds_realization_certificate" || this.fields.report_type === 'file_wise_export_monitoring'  || this.fields.report_type === 'file_wise_import_monitoring' || this.fields.report_type === 'file_wise_sales_contract_monitoring') {
                 if (!this.fields.file_id) {
                     flag = false;
                     $.notify("File Field Is Required!", "error");
@@ -1751,6 +1755,10 @@ export default {
                 this.columnSection = false;
             }
             if(this.fields.report_type ==='file_wise_export_monitoring')
+            {
+                this.columnSection = false;
+            }
+            if(this.fields.report_type ==='file_wise_sales_contract_monitoring')
             {
                 this.columnSection = false;
             }

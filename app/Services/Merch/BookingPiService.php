@@ -1361,7 +1361,7 @@ class BookingPiService
             $itemDetails = collect($getItems)->sortBy('category_name');
 
             $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no')
                 ->get()
                 ->groupBy('mr_order_entry_order_id', true);
             collect($purchaseOrder)->map(function ($q) use ($countries) {
@@ -1575,6 +1575,7 @@ class BookingPiService
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
                                 $cs->po_id =  $cns[0]->po_id;
+                                $cs->po_no =  $cns[0]->po_no;
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
                                 if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');

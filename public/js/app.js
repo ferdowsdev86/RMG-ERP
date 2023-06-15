@@ -261861,15 +261861,15 @@ var render = function render() {
             title: "",
             "data-original-title": "Garments Color"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(po.color_name) + "\n                                                        ")]), _vm._v(" "), po.remarks !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
+        }, [_vm._v("\n                                                            " + _vm._s(po.color_name) + "\n                                                        ")]), _vm._v(" "), orderDeta.orderBom.depends_on === "5" ? _c("a", {
           staticClass: "number fwb",
           attrs: {
             "data-toggle": "tooltip",
             "data-placement": "top",
             title: "",
-            "data-original-title": "PC9"
+            "data-original-title": "PO NO"
           }
-        }, [_vm._v("\n                                                                |     " + _vm._s(po.remarks) + "\n                                                        ")]) : _vm._e(), _vm._v(" "), po.additional_color !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
+        }, [_vm._v("\n                                                                |     " + _vm._s(po.po_no) + "\n                                                            ")]) : _vm._e(), _vm._v(" "), po.additional_color !== null && _vm.inputs.buyer_id === "68" ? _c("a", {
           staticClass: "number fwb",
           attrs: {
             "data-toggle": "tooltip",

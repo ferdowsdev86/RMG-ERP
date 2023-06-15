@@ -168,7 +168,7 @@
                        class="text-danger">{{ $parent.errors.monthly_target[0] }}</small>
             </div>
         </div>
-        <div class="col-sm-12 col-md-4 px-1">
+        <!-- <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input
                     type="number"
@@ -183,7 +183,7 @@
                     class="text-danger">*</span></label>
                 <small v-if="$parent.errors.line_Style_smv" class="text-danger">{{ $parent.errors.line_Style_smv[0] }}</small>
             </div>
-        </div>
+        </div> -->
         <div class="col-sm-12 col-md-4 px-1">
             <div class="form-group m-0 has-float-label">
                 <input

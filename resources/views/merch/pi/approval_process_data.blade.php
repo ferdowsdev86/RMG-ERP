@@ -53,7 +53,7 @@
                                     <input type="hidden" id="process_name_{{$pi->mca_id}}" value="{{ $pi->process_name }}">
                                     <button type="button" class="btn btn-primary btn-sm audit-pass mr-3" onClick="changeApproveStatus(1,'{{$pi->mca_id}}',1)" data-status="1"  data-type="approval" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-check"></i></button>
                                     <button type="button" class="btn btn-danger btn-sm audit-fail-btn mr-3" onClick="changeApproveStatus(2,'{{$pi->mca_id}}',1)" data-toggle="tooltip" data-placement="top" title="" data-original-title='' style="font-size: 5px;"><i class="las la-times"></i></button>
-                                    <button type="button" class="btn btn-primary btn-xs costing_card"  data-id="{{ $pi->mca_id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
+                                    <button type="button" class="btn btn-primary btn-xs costing_card"  data-id="{{ $pi->id }}" style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='view'><i class="las la-eye"></i></button>
                                     <div class="popover bs-popover-left cancleAuditPopover popover-right" role="tooltip" id="popover-{{$pi->mca_id}}" x-placement="left" style="display:none;position:absolute;z-index:5;">
 
                                         <div class="arrow" style="top: 37px;"></div>

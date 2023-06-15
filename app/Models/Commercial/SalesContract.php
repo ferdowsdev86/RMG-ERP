@@ -73,5 +73,9 @@ class SalesContract extends Model
         );
     }
 
+    public function last_locked_amend()
+    {
+        return $this->hasOne(SalesContractAmend::class, 'cm_sales_contract_id', 'id')->where('lock_status',1)->latest();
+    }
 
 }

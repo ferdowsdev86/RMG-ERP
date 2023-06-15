@@ -85346,6 +85346,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.number_worker = "";
       this.fields.plan_target = "";
       this.fields.monthly_target = "";
+      this.fields.line_Style_smv = 0;
+      this.fields.act_hour = 0;
+      this.fields.act_worker = 0;
       this.fields.style_info_details = [{
         stl_id: "",
         mr_operation_type_id: "",
@@ -324935,37 +324938,6 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.$parent.fields.line_Style_smv,
-      expression: "$parent.fields.line_Style_smv"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "line_Style_smv",
-      step: "any",
-      required: ""
-    },
-    domProps: {
-      value: _vm.$parent.fields.line_Style_smv
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.$parent.fields, "line_Style_smv", $event.target.value);
-      }, function ($event) {
-        _vm.$parent.errors.line_Style_smv = [];
-      }]
-    }
-  }), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm.$parent.errors.line_Style_smv ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.$parent.errors.line_Style_smv[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-12 col-md-4 px-1"
-  }, [_c("div", {
-    staticClass: "form-group m-0 has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
       value: _vm.$parent.fields.act_hour,
       expression: "$parent.fields.act_hour"
     }],
@@ -325126,16 +325098,6 @@ var staticRenderFns = [function () {
       "for": "monthly_target"
     }
   }, [_vm._v("Monthly Target"), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v("*")])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "line_Style_smv"
-    }
-  }, [_vm._v("Production SMV"), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }];

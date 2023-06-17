@@ -38,7 +38,8 @@
                         <tr>
                             <td colspan="2" class="text-left">
                                 Style/Color:<br>
-                                {{ roll.stl_no }}/{{ item.color.reference_clr_name + item.color.clr_name }}
+                                {{ roll.stl_no }}/{{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
+                                    item.color.clr_name ? item.color.clr_name : '' }}
                             </td>
                         </tr>
                         <tr>

@@ -19,12 +19,13 @@
                             <div class="panel-body p-0">
                                 <template v-if="parseInt(inspection.gi_type) === 2">
                                     <v-tabs v-model="tab" background-color="cyan">
-                                        <v-tab v-for="(item,key) in data" :key="item.ref_code" @click="setActive(key);selected_index_item = key;">
+                                        <v-tab v-for="(item, key) in data" :key="item.ref_code"
+                                            @click="setActive(key); selected_index_item = key;">
                                             {{ item.reference_clr_name }}
                                         </v-tab>
                                     </v-tabs>
                                     <v-tabs-items v-model="tab">
-                                        <v-tab-item v-for="(item,h) in data" :key="item.ref_code" >
+                                        <v-tab-item v-for="(item, h) in data" :key="item.ref_code">
                                             <v-card flat>
                                                 <div class="w-100 table-responsive"
                                                     style="height: calc(100vh - 262px); z-index: 0;margin-top:5px;">
@@ -58,11 +59,25 @@
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        <input v-model="filter_supplier_roll_no[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_roll_no" class="form-control" autocomplete="off" placeholder="Supplier Roll No." :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
+                                                                        <input
+                                                                            v-model="filter_supplier_roll_no[parseInt(selected_index_item)]"
+                                                                            type="text" name="filter"
+                                                                            id="filter_supplier_roll_no"
+                                                                            class="form-control" autocomplete="off"
+                                                                            placeholder="Supplier Roll No."
+                                                                            :readonly="Object.keys(item.rolls).length == 0"
+                                                                            style="background: aliceblue;" />
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        <input v-model="filter_supplier_length[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_length" class="form-control" autocomplete="off" placeholder="Supplier Length (Yds./Mtr.)" :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
+                                                                        <input
+                                                                            v-model="filter_supplier_length[parseInt(selected_index_item)]"
+                                                                            type="text" name="filter"
+                                                                            id="filter_supplier_length" class="form-control"
+                                                                            autocomplete="off"
+                                                                            placeholder="Supplier Length (Yds./Mtr.)"
+                                                                            :readonly="Object.keys(item.rolls).length == 0"
+                                                                            style="background: aliceblue;" />
                                                                     </th>
                                                                     <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                                                     Actual Length
@@ -82,7 +97,7 @@
                                                             <tbody>
                                                                 <tr v-for="(roll, i) in get_roll_item"
                                                                     :class="roll.barcode_status == '1' ? 'bg-success' : ''"
-                                                                    :key="item.ref_code + '_' + h+'_'+i">
+                                                                    :key="item.ref_code + '_' + h + '_' + i">
                                                                     <td class="text-center">
                                                                         {{ i + 1 }}
                                                                     </td>
@@ -157,7 +172,7 @@
                                                                             @keydown.left="focusLeft($event, roll, 5)">
                                                                     </td>
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name+item.color.clr_name);"
+                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : '' + item.color.clr_name ? item.color.clr_name : '');"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -175,7 +190,8 @@
                                 </template>
                                 <template v-else>
                                     <v-tabs v-model="tab" background-color="cyan">
-                                        <v-tab v-for="(item, data_i) in data" :key="item.color.clr_name" @click="selected_index_item = data_i">
+                                        <v-tab v-for="(item, data_i) in data" :key="item.color.clr_name"
+                                            @click="selected_index_item = data_i">
 
                                             {{ item.color.item_name ? item.color.item_name : 'N/A' }}-
                                             ({{ item.color.reference_clr_name }}
@@ -218,13 +234,27 @@
                                                                         Actual Width
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
-                                                                            style="width: 110px;">
-                                                                            
-                                                                            <input v-model="filter_supplier_roll_no[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_roll_no" class="form-control" autocomplete="off" placeholder="Supplier Roll No." :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
-                                                                        </th>
+                                                                        style="width: 110px;">
+
+                                                                        <input
+                                                                            v-model="filter_supplier_roll_no[parseInt(selected_index_item)]"
+                                                                            type="text" name="filter"
+                                                                            id="filter_supplier_roll_no"
+                                                                            class="form-control" autocomplete="off"
+                                                                            placeholder="Supplier Roll No."
+                                                                            :readonly="Object.keys(item.rolls).length == 0"
+                                                                            style="background: aliceblue;" />
+                                                                    </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
-                                                                        <input v-model="filter_supplier_length[parseInt(selected_index_item)]" type="text" name="filter" id="filter_supplier_length" class="form-control" autocomplete="off" placeholder="Supplier Length (Yds./Mtr.)" :readonly="Object.keys(item.rolls).length == 0" style="background: aliceblue;"/>
+                                                                        <input
+                                                                            v-model="filter_supplier_length[parseInt(selected_index_item)]"
+                                                                            type="text" name="filter"
+                                                                            id="filter_supplier_length" class="form-control"
+                                                                            autocomplete="off"
+                                                                            placeholder="Supplier Length (Yds./Mtr.)"
+                                                                            :readonly="Object.keys(item.rolls).length == 0"
+                                                                            style="background: aliceblue;" />
                                                                     </th>
                                                                     <th scope="col" class="text-center bg-primary"
                                                                         style="width: 110px;">
@@ -322,7 +352,7 @@
                                                                     <input type="text" :id="`act_yds_${i}`" class="form-control text-center bg-white" v-model="roll.act_yds">
                                                                 </td> -->
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name+item.color.clr_name);"
+                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : '' + item.color.clr_name ? item.color.clr_name : '');"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">
@@ -352,8 +382,8 @@
                 <div class="modal-footer">
                     <div class="form-group">
                         <div class="form-group has-float-label">
-                            <input type="text" v-model="total_supplier_length" class="form-control" id="total_supplier_length"
-                                autocomplete="off" readonly/>
+                            <input type="text" v-model="total_supplier_length" class="form-control"
+                                id="total_supplier_length" autocomplete="off" readonly />
                             <label for="total_supplier_length">Total Supplier Length</label>
                         </div>
                     </div>
@@ -364,15 +394,18 @@
                                 time.</label>
                         </div>
                     </div>
-                    <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal" @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
-                    <a class="btn btn-primary btn-sm"  @click="save"> <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i><i v-else class="las la-save"></i> Save</a>
+                    <a class="btn btn-danger btn-sm mr-2" data-toggle="tooltip" data-dismiss="modal"
+                        @click="$emit('hideModal')"><i class="las la-times"></i> Cancel </a>
+                    <a class="btn btn-primary btn-sm" @click="save"> <i v-if="loading"
+                            class="fa fa-spinner fa-spin fa-fw text-white"></i><i v-else class="las la-save"></i> Save</a>
                     <a class="btn btn-success btn-sm" @click="printAllSlip"><i class="las la-print"></i> Print</a>
                 </div>
             </div>
         </div>
 
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
-        <all-roll-slip-print :data="data" :gate_in_data="gate_in_data" v-if="allPrint" class="slippart" style="display: none;" />
+        <all-roll-slip-print :data="data" :gate_in_data="gate_in_data" v-if="allPrint" class="slippart"
+            style="display: none;" />
     </div>
 </template>
 
@@ -473,21 +506,21 @@ export default {
     },
     created() {
         this.tab = 0;
-        console.log('tab created = '+this.tab);
+        console.log('tab created = ' + this.tab);
         this.gate_in_data = this.gate_data;
         // this.inputField.item = this.item;
         // this.inputField.master_data = this.data.st_inspection_master;
         // this.roll = Object.values(this.data.inspection_roll);
     },
-    updated(){
+    updated() {
         // this.tab = 0;
         //console.log(this.tab)
     },
     filters: {},
-    props: ["data", "fields","inspection", "gate_data"],
+    props: ["data", "fields", "inspection", "gate_data"],
     mounted() {
         this.tab = 0;
-        console.log('tab mounted = '+this.tab);
+        console.log('tab mounted = ' + this.tab);
     },
     methods: {
         calc_total_supplier_length() {
@@ -497,9 +530,8 @@ export default {
             });
             this.total_supplier_length = total_supplier_length;
         },
-        setActive(index)
-        {
-            Object.values(this.data).forEach((item,key) => {
+        setActive(index) {
+            Object.values(this.data).forEach((item, key) => {
                 item.active = key === index ? true : false;
             });
         },
@@ -644,9 +676,9 @@ export default {
                 });
         },
         roll_entry_modal(gate_in_id) {
-           this.rollEntryData = {};
-           // this.inspection_data = {};
-           // this.fields.id = gate_in_id;
+            this.rollEntryData = {};
+            // this.inspection_data = {};
+            // this.fields.id = gate_in_id;
             axios
                 .get("/store_inventory/initial_inventory/get_roll_info/" +
                     gate_in_id

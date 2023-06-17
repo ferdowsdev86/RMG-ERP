@@ -1657,6 +1657,7 @@ class IncrementController extends Controller
         $worker = collect($designations)
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
+        $increment = array_values($increment->toArray());
         return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary'))->render();
         
     }

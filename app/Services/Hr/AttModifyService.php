@@ -25,6 +25,10 @@ class AttModifyService
         }else{
         	$endDate = date('Y-m-d', strtotime($endDate));
         }
+        $getTemp = DB::table('hr_att_temp')
+        	->select(DB::raw('CONCAT_WS("-", in_date, as_id) AS key_id'), 'id')
+        	->whereBetween('in_date', [$startDate, $endDate])
+        	->get();
         $getAttendance = DB::table($tableName)->select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->whereNotIn('remarks', ['OM', 'DOM', 'BOM'])

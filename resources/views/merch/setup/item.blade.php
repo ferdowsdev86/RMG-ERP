@@ -12,7 +12,7 @@
         div .newItem {
             border: 1px solid lightgrey; border-radius: 5px; padding: 15px; background-color: azure;margin-bottom: 10px; padding-bottom: 0;
         }
-        
+
         .form-group input[type=text]{
             height: 34px !important;
         }
@@ -26,6 +26,10 @@
         .form-control{
             background-color: #fff !important;
         }
+        .select-search-group.has-float-label label
+        {
+            z-index: 999;
+        }
     </style>
     @endpush
     <div class="breadcrumbs ace-save-state" id="breadcrumbs">
@@ -33,7 +37,7 @@
             <li>
                 <i class="ace-icon fa fa-home home-icon"></i>
                 <a href="#"> Merchandising </a>
-            </li> 
+            </li>
             <li>
                 <a href="#"> Setup </a>
             </li>
@@ -41,7 +45,7 @@
                 <a href="#"> Materials </a>
             </li>
             <li class="active"> Item </li>
-        </ul><!-- /.breadcrumb --> 
+        </ul><!-- /.breadcrumb -->
     </div>
     <div class="row">
        <div class="col-lg-2 pr-0">
@@ -63,36 +67,49 @@
                           <div class="col-12">
                             <div class="panel-body pb-0">
                                <form class="form-horizontal" id="itemForm" role="form" enctype="multipart/form-data">
-                                    {{ csrf_field() }} 
-                                    <div class="row">
-                                        <div class="offset-3 col-6">
-                                            <div class="form-group has-float-label has-required select-search-group">
-                                              {{ Form::select('mcat_name', $cat_list, null, ['placeholder'=>'Select Category Name','id'=>'mcat_id','class'=> 'form-control', 'required']) }}
-                                              <label for="mcat_id">Main Category</label>
-                                            </div>
+                                    {{ csrf_field() }}
 
-                                            <div class="form-group has-float-label">
-                                                <input type="text" class="autocomplete_sub_cat form-control" id="subcategory_name" name="subcategory_name" data-type="subcategory_name" placeholder="Enter Sub Category" value="" autocomplete="off" />
-                                              <label for="subcategory_name">Sub Category</label>
-                                            </div>
-                                        </div>
-                                    </div>
                                     <div class="row">
                                         <div class="col">
                                             <div class="newItem">
                                                 <div class="row">
-                                                    <div class="col-6">
-                                                        
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <label for="add_mcat_id">Main Category</label>
+                                                            <select id="add_mcat_id" name="mcat_id" class="form-control" required>
+                                                                <option value="">Select Category Name</option>
+                                                                @foreach ($categoryList as $cat)
+                                                                <option value="{{$cat->mcat_id}}" data-inventory_account_id="{{$cat->inventory_account_id}}" data-cogs_account_id="{{$cat->cogs_account_id}}">{{$cat->mcat_name}}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class="autocomplete_sub_cat form-control" id="subcategory_name" name="subcategory_name" data-type="subcategory_name" placeholder="Enter Sub Category" value="" autocomplete="off" />
+                                                            <label for="subcategory_name">Sub Category</label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-4">
                                                         <div class="form-group has-float-label has-required">
                                                             <input type="text" class=" form-control" id="item_name-0" name="item_name" placeholder="Enter Item Name" value="" autocomplete="off" required />
                                                           <label for="item_name-0">Item Name</label>
                                                         </div>
+                                                    </div>
+                                                    <div class="col-md-4">
                                                         <div class="form-group has-float-label has-required select-search-group">
-                                                          {{ Form::select('uom[]', $uom, null, ['id'=>'uom-0','class'=> 'form-control', 'required', 'multiple']) }}
-                                                          <label for="uom-0">UOM</label>
+                                                            {{ Form::select('uom[]', $uom, null, ['id'=>'uom-0','class'=> 'form-control', 'required', 'multiple']) }}
+                                                            <label for="uom-0">UOM</label>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6">
+                                                    <div class="col-md-4">
+                                                        <div class="form-group has-float-label">
+                                                            <input type="text" class=" form-control" id="description-0" name="description" placeholder="Enter Description" value="" autocomplete="off" />
+                                                          <label for="description-0">Description</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12 mb-3">
                                                        {{--  <div class="form-group has-float-label">
                                                             <input type="text" class=" form-control" id="item_code-0" name="item_code" placeholder="Enter Item Code" value="" autocomplete="off" />
                                                           <label for="item_code-0">Item Code</label>
@@ -101,11 +118,7 @@
                                                           {{ Form::select('buyer', $buyerList, null, ['placeholder'=>'Select Buyer','id'=>'buyer-0','class'=> 'form-control']) }}
                                                           <label for="buyer-0">Buyer</label>
                                                         </div> --}}
-                                                        <div class="form-group has-float-label">
-                                                            <input type="text" class=" form-control" id="description-0" name="description" placeholder="Enter Description" value="" autocomplete="off" />
-                                                          <label for="description-0">Description</label>
-                                                        </div>
-                                                        
+
                                                         <div class="">
                                                             <label>Depends On:</label>
                                                             <div class="custom-control custom-radio custom-radio-color-checked custom-control-inline">
@@ -136,19 +149,39 @@
                                                               <input type="radio" id="none-0" name="depends" class="custom-control-input bg-primary" value="0" checked>
                                                               <label class="custom-control-label" for="none-0"> None </label>
                                                             </div>
-                                                            
+
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <label for="inventory_acc">Inventory Account</label>
+                                                            <select id="inventory_acc" name="inventory_account_id" class="form-control" required>
+                                                                <option value="">Select Account</option>
+                                                                {!! $accounts !!}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <label for="consumption_acc">Consumption Account</label>
+                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control" required>
+                                                                <option value="">Select Account</option>
+                                                                {!! $accounts !!}
+                                                            </select>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
-                                            </div> 
-                                            <div class="form-group">
+
+                                            </div>
+                                            <div class="form-group text-right">
                                               <button class="btn btn-outline-success btn-md" type="button" id="itemBtn"><i class="fa fa-save"></i> Save</button>
                                             </div>
                                         </div>
-                                    </div> 
+                                    </div>
 
-                                </form> 
+                                </form>
                             </div>
                           </div>
                       </div>
@@ -174,8 +207,8 @@
                                         <th width="8%">Sub Category</th>
                                         {{-- <th>Item Code</th> --}}
                                         <th width="8%">Item Name</th>
-                                        <th>UOM</th>   
-                                        <th>Depends </th>                      
+                                        <th>UOM</th>
+                                        <th>Depends </th>
                                         <th width="10%">Action</th>
                                     </tr>
                                 </thead>
@@ -188,12 +221,12 @@
                     </div>
                    </div>
                 </div>
-                
+
             </div>
        </div>
     </div>
     <div class="modal right fade" id="right_modal_lg" tabindex="-1" role="dialog" aria-labelledby="right_modal_lg">
-        <div class="modal-dialog modal-lg right-modal-width" role="document" > 
+        <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <a class="view " data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
@@ -205,12 +238,12 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    
+
                     <div class="modal-content-result-extra" id="content-result-extra">
-              
+
                     </div>
                 </div>
-          
+
             </div>
         </div>
     </div>
@@ -220,8 +253,8 @@
     <script>
          //material sub category suggestion...
         $('#mcat_id').change(function(){
-            $('.autocomplete_sub_cat').val(''); 
-            $('.autocomplete_sub_cat').focus(); 
+            $('.autocomplete_sub_cat').val('');
+            $('.autocomplete_sub_cat').focus();
         });
         $(document).on('focus','.autocomplete_sub_cat',function(){
             var type   = $(this).data('type');
@@ -313,7 +346,7 @@
                         var value = errors[key];
                         $.notify(value[0], 'error');
                       }
-                       
+
                     }
                   }
                });
@@ -327,12 +360,12 @@
                   timer: 300
                });
             }
-            
+
         });
         var t=0;
         var s= '@foreach($uom as $key=>$unit) <option value="{{$key}}">{{$unit}}</option> @endforeach';
         $(document).ready(function(){
-            
+
             var data = $('.AddBtn').parent().parent().parent().parent().html();
             $('body').on('click', '.AddBtn', function(){
                 t++;
@@ -388,9 +421,22 @@
 
             $('body').on('click', '.RemoveBtn', function(){
                 $(this).parent().parent().parent().parent().remove();
-            });  
+            });
+
+            $('#add_mcat_id').on('change', function () {
+                let inventory_account_id = $(this).find(':selected').data('inventory_account_id');
+                let cogs_account_id = $(this).find(':selected').data('cogs_account_id');
+                if(inventory_account_id && inventory_account_id != 0){
+                    $("#inventory_acc").val(inventory_account_id).trigger("change");
+                }
+
+                if(cogs_account_id && cogs_account_id != 0){
+                    $("#consumption_acc").val(cogs_account_id).trigger("change");
+                }
+            });
+
         });
-        $(document).ready(function(){ 
+        $(document).ready(function(){
           var searchable = [1,2,3,4];
           var exportColName = ['SL','Main Category','Sub Category','Item Name','Description', 'UOM', 'Depends'];
           var exportCol = [0,1,2,3,4,5,6];
@@ -402,18 +448,18 @@
               },
               responsive: true,
               serverSide: true,
-              pagingType: "full_numbers", 
+              pagingType: "full_numbers",
               ajax: {
                    url: '{!! url("merch/setup/item_data") !!}',
                    type: "GET",
                    headers: {
                          'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                   } 
-              }, 
+                   }
+              },
               dom: "lBftrip",
-              buttons: [   
+              buttons: [
                   {
-                      extend: 'csv', 
+                      extend: 'csv',
                       className: 'btn btn-sm btn-success',
                       title: 'Item list',
                       header: true,
@@ -428,9 +474,9 @@
                       },
                       "action": allExport,
                       messageTop: ''
-                  }, 
+                  },
                   {
-                      extend: 'excel', 
+                      extend: 'excel',
                       className: 'btn btn-sm btn-warning',
                       title: 'Item list',
                       header: true,
@@ -445,10 +491,10 @@
                       },
                       "action": allExport,
                       messageTop: ''
-                  }, 
+                  },
                   {
-                      extend: 'pdf', 
-                      className: 'btn btn-sm btn-primary', 
+                      extend: 'pdf',
+                      className: 'btn btn-sm btn-primary',
                       title: 'Item list',
                       header: true,
                       footer: false,
@@ -462,9 +508,9 @@
                       },
                       "action": allExport,
                       messageTop: ''
-                  }, 
+                  },
                   {
-                      extend: 'print', 
+                      extend: 'print',
                       className: 'btn btn-sm btn-default',
                       title: '',
                       header: true,
@@ -479,26 +525,26 @@
                       },
                       "action": allExport,
                       messageTop: customReportHeader('Item list', { })
-                  } 
+                  }
               ],
-              columns: [  
-                   {data: 'DT_RowIndex', name: 'DT_RowIndex'}, 
-                   {data: 'main_category', name: 'main_category'}, 
-                   {data: 'sub_category', name: 'sub_category'}, 
-                   // {data: 'item_code', name: 'item_code'}, 
-                   {data: 'item_name', name: 'item_name'}, 
-                   {data: 'uom', name: 'uom'}, 
+              columns: [
+                   {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+                   {data: 'main_category', name: 'main_category'},
+                   {data: 'sub_category', name: 'sub_category'},
+                   // {data: 'item_code', name: 'item_code'},
+                   {data: 'item_name', name: 'item_name'},
+                   {data: 'uom', name: 'uom'},
                    {data: 'depends', name: 'depends'},
                    {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
 
-                initComplete: function () {   
+                initComplete: function () {
                 var api =  this.api();
 
-                // Apply the search 
+                // Apply the search
                 api.columns(searchable).every(function () {
-                    var column = this; 
-                    var input = document.createElement("input"); 
+                    var column = this;
+                    var input = document.createElement("input");
                     input.setAttribute('placeholder', $(column.header()).text());
                     input.setAttribute('style', 'width: 120px; height:25px; border:1px solid whitesmoke;');
 
@@ -511,35 +557,48 @@
                         e.stopPropagation();
                     });
                 });
-             } 
-           }); 
+             }
+           });
 
-        }); 
-        
+        });
+
+        $(document).on('change','#edit_mcat_id', function(){
+                let inventory_account_id = $(this).find(':selected').data('inventory_account_id');
+                let cogs_account_id = $(this).find(':selected').data('cogs_account_id');
+                if(inventory_account_id && inventory_account_id != 0){
+                    $("#edit_inventory_acc").val(inventory_account_id).trigger("change");
+                }
+
+                if(cogs_account_id && cogs_account_id != 0){
+                    $("#edit_consumption_acc").val(cogs_account_id).trigger("change");
+                }
+            });
         $(document).on('click','.generate-drawer', function(){
             var url = $(this).data('url'),
                 headline = $(this).data('headline')+' Item Edit';
             $("#modal-title-right-extra").html(headline);
             $('#right_modal_lg').modal('show');
             $("#content-result-extra").html(loaderContent);
-            
+
             $.ajax({
                 url: url,
                 type: "GET",
                 success: function(response){
-                    // console.log(response);
+                    console.log(response);
                     if(response !== 'error'){
                         setTimeout(function(){
                             $("#content-result-extra").html(response);
                             $('#uom-edit').select2({
                                 dropdownParent: $('#right_modal_lg')
                             });
+                            $("#edit_inventory_acc").val($('#edit_inventory_account_id').val()).trigger("change");
+                            $("#edit_consumption_acc").val($('#edit_cogs_account_id').val()).trigger("change");
                         }, 1000);
                     }else{
                         console.log(response);
                     }
                 }
-                
+
             });
 
         });

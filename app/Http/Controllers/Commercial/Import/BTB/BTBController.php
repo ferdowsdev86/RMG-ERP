@@ -501,7 +501,7 @@ class BTBController extends Controller
         $pi_details = DB::table('cm_pi_details as pid')
         ->join('mr_material_category as i','pid.mr_cat_item_mcat_id','=','i.mcat_id')
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
-        ->select('pim.id as pi_id','i.mcat_id as item_id',DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' ELSE 'Accessories' END) as item_name"))
+        ->select('pim.id as pi_id','i.mcat_id as item_id',DB::raw("(CASE WHEN i.mcat_id = 1 THEN 'Fabric' WHEN i.mcat_id = 4 THEN 'Machine' WHEN i.mcat_id = 5 THEN 'Chemical'  ELSE 'Accessories' END) as item_name"))
         ->whereIn('pim.id',collect($pi_data)->pluck('pi_id')->all())
         ->orderBy('pid.id','asc')
         ->get()

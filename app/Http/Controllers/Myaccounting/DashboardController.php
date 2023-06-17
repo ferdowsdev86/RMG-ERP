@@ -23,10 +23,12 @@ class DashboardController extends Controller
 {
     public function index()
     {
+
         $title = 'Accounting Dashboard';
         $fiscalYear = getActiveFiscalYear();
         $all = getAllGroupAndLedgers();
         $types = EntryType::all();
+
         try {
             $data = [
                 'title' => $title,
@@ -40,7 +42,6 @@ class DashboardController extends Controller
                 'expenses' => classWiseBalance(date('Y-m-01'), date('Y-m-t'), 4, $all),
                 'balances' => balances($all),
             ];
-
             return view('accounting.backend.pages.dashboard', $data);
         }catch (\Throwable $th){
             return $this->backWithError($th->getMessage());

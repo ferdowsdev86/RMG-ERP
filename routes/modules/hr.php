@@ -1865,6 +1865,7 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	Route::get('/support-process/{type}', 'SupportController@typeWise');
 	Route::post('/support-process', 'SupportController@process');
 	Route::post('/support-process-submit', 'SupportController@processSubmit');
+	Route::get('/support-incremental', 'SupportController@incremental');
 });
 
 // test checking

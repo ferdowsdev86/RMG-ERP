@@ -1575,7 +1575,7 @@ class BookingPiService
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
                                 $cs->po_id =  $cns[0]->po_id;
-                                $cs->po_no =  $cns[0]->po_no;
+                                $cs->po_no =  $cns[0]->po_no??'';
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
                                 if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');

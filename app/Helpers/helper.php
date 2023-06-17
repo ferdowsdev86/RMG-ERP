@@ -1931,3 +1931,17 @@ function taxCalculate($totalIncome, $step, $percent, $totalValAmount, $rebate, $
     $data['totalValAmount'] = $totalValAmount;
     return $data;
 }
+
+function get_dates($from_date, $to_date)
+{
+    $dates = [];
+    $fromDate = strtotime($from_date);
+    $endDate = strtotime($to_date);
+    // 86400 sec = 24 hrs = 60*60*24 = 1 day
+    for ($currentDate = $fromDate; $currentDate <= $endDate; $currentDate += (86400)) {                             
+        $dates[] = date('Y-m-d', $currentDate);
+    }
+    return $dates;
+}
+
+

@@ -2,7 +2,6 @@
 
 namespace App\Models\Merch;
 
-use App\Models\Merch\CatItemUom;
 use App\Models\UOM;
 use Illuminate\Database\Eloquent\Model;
 use DB;

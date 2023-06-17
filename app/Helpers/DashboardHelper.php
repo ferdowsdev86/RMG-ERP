@@ -31,7 +31,7 @@ function userData(){
     ->whereHas('requisition', function($query){
         return $query->where('author_id', auth()->user()->id);
     })->get();
-    
+
 
     $notifications = Notification::with(['relUser.employee'])->when(isset(auth()->user()->employee->as_department_id),function($query){
             return $query->whereHas('relUser.employee',function($query){
@@ -151,7 +151,7 @@ function purchaseStats(){
             return $query->where(['status'=>1,'approved_id'=>1,'is_send_to_rfp'=>'yes','delivery_status'=>'processing'])->orWhere('request_status','rfp');
         })
         ->count(),
-        
+
         'proposals' => RequestProposal::with('relQuotations')->count(),
 
         'quotations' => Quotations::where(['status'=>'active', 'is_approved'=>'approved', 'is_po_generate'=>'yes'])->count(),
@@ -165,17 +165,17 @@ function dateRange($from, $to, $format = "Y-m-d"){
     if(strtotime($from) && strtotime($to)){
         $begin = new \DateTime($from);
         $end = new \DateTime($to);
-        
+
         $interval = new DateInterval('P1D');
         $dateRange = new DatePeriod($begin, $interval, $end);
-        
-        
+
+
         foreach ($dateRange as $date) {
             $range[] = $date->format($format);
         }
         array_push($range, date($format,strtotime($to)));
     }
-    
+
     return $range;
 }
 
@@ -229,14 +229,14 @@ function auditStat()
                $query->where('bill_type','po')->where('status','approved');
             })->count();
 
-    
+
      return [
         'purchase-orders' => [
             'total-bill' => collect($purchaseOrders)->count(),
             'pending-bill' => $pending ,
             'approved-bill' =>  $approved,
         ],
-        
+
     ];
 }
 
@@ -276,8 +276,9 @@ function classWiseBalance($from, $to, $class_id, $all = []){
     $class = AccountClass::find($class_id);
     $group = AccountGroup::doesntHave('parent')->where('account_class_id', $class_id)->first();
     $dateRange = dateRange($from ? $from : date('Y-m-01'), $to ? $to : date('Y-m-t'));
+
     $data = [];
-    if(isset($dateRange[0])){
+    if(isset($dateRange[0]) && $group){
         foreach ($dateRange as $key => $date) {
             $debit = EntryItem::whereHas('entry', function($query) use($date){
                 return $query->where('date', $date);
@@ -304,12 +305,18 @@ function balances($all){
     $classes = AccountClass::all();
     foreach($classes as $key => $class){
         $group = AccountGroup::doesntHave('parent')->where('account_class_id', $class->id)->first();
-        $debit = EntryItem::whereIn('chart_of_account_id', call_user_func_array('array_merge', getAllAccounts($group->id, [], $all)))
-        ->where('debit_credit', 'D')
-        ->sum('amount');
-        $credit = EntryItem::whereIn('chart_of_account_id', call_user_func_array('array_merge', getAllAccounts($group->id, [], $all)))
-        ->where('debit_credit', 'C')
-        ->sum('amount');
+        if($group)
+        {
+            $debit = EntryItem::whereIn('chart_of_account_id', call_user_func_array('array_merge', getAllAccounts($group->id, [], $all)))
+            ->where('debit_credit', 'D')
+            ->sum('amount');
+            $credit = EntryItem::whereIn('chart_of_account_id', call_user_func_array('array_merge', getAllAccounts($group->id, [], $all)))
+            ->where('debit_credit', 'C')
+            ->sum('amount');
+        }else{
+            $debit = $credit = 0;
+        }
+
 
         $balances[$class->name] = (actualValue($class, 'D', $debit)-actualValue($class, 'C', $credit));
     }
@@ -332,7 +339,7 @@ function gateManagerData($from = false, $to = false){
             ->count();
         }
     }
-    
+
     return [
         'po' => $poData,
         'gate-in' => $gateInData
@@ -377,7 +384,7 @@ function gateQualityControllerData($from = false, $to = false){
             ->count();
         }
     }
-    
+
     return [
         'gate-in' => $gateIn,
         'approved' => $approved,
@@ -432,7 +439,7 @@ function managementData($from = false, $to = false){
             ->count();
         }
     }
-    
+
     return [
         'total' => $total,
         'processing' => $processing,

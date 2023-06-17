@@ -1,72 +1,68 @@
 <template>
-    <div class="isseueslip" id="printArea" style="height: 127mm; width: 76.2mm;position: relative;">
-        <div class="text-center" style="position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-            ">
-            <table class="table table-bordered" style="width:76.2mm">
+    <div class="isseueslip" id="printArea" style="width: 72mm;position: relative;">
+        <div class="text-center"style="position: absolute;margin:5px; margin-top:20px;">
+            <table class="table table-bordered" style="width:72mm; border:1px solid #000">
                 <tr>
-                    <td colspan="2" class="text-center"> {{ data.gate_in_data.hr_unit_short_name }}</td>
+                    <td colspan="2" class="text-center"> <b style="font-size:14px;">{{ data.gate_in_data.hr_unit_short_name }} </b></td>
                 </tr>
                 <tr>
                     <td colspan="2" class="text-left">
-                        Supplier:<br> {{ data.gate_in_data.sup_name }}
+                        <b>Supplier: {{ data.gate_in_data.sup_name }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        Invoice&nbsp;NO: <br>
-                        {{ data.gate_in_data.inv_no }}
+                        <b>Invoice&nbsp;NO: <br>
+                        {{ data.gate_in_data.inv_no }}</b>
                     </td>
                     <td class="w-50">
-                        Package&nbsp;QTY: <br>
-                        {{ data.gate_in_data.package }}
+                        <b>Package&nbsp;QTY: <br>
+                        {{ data.gate_in_data.package }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        Factory&nbsp;Roll: <br>
-                        {{ data.roll_no }}
+                        <b>Factory&nbsp;Roll:
+                        {{ data.roll_no }}</b>
                     </td>
                     <td class="w-50">
-                        Supplier&nbsp;Roll: <br>
-                        {{ data.sup_roll_no }}
+                        <b>Supplier&nbsp;Roll:
+                        {{ data.sup_roll_no }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td colspan="2" class="text-left">
-                        Style/Color:<br> {{ data.roll.stl_no }}/{{ data.color }}
+                        <b>Style/Color: {{ data.roll.stl_no }}/{{ data.color }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        Order&nbsp;No: <br>
-                        {{ data.roll.order_code }}
+                        <b>Order&nbsp;No: 
+                        {{ data.roll.order_code }}</b>
                     </td>
                     <td class="w-50">
-                        Order&nbsp;QTY: <br>
-                        {{ data.roll.order_qty }}
-                    </td>
-                </tr>
-                <tr>
-                    <td class="w-50">
-                        Actual&nbsp;Width: <br>
-                        {{ data.roll.act_width }}
-                    </td>
-                    <td class="w-50">
-                        Article: <br>
-                        {{ data.article }}
+                        <b>Order&nbsp;QTY: 
+                        {{ data.roll.order_qty }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        LOT&nbsp;NO: <br>
-                        {{ data.roll.lot_no }}
+                        <b>Actual&nbsp;Width: 
+                        {{ data.roll.act_width }}</b>
                     </td>
                     <td class="w-50">
-                        Roll&nbsp;QTY: <br>
-                        {{ data.roll.inv_yds }}
+                        <b>Article: 
+                        {{ data.article }}</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="w-50">
+                        <b>LOT NO: 
+                        {{ data.roll.lot_no }}</b>
+                    </td>
+                    <td class="w-50">
+                        <b>Roll QTY: 
+                        {{ data.roll.inv_yds }} </b>
                     </td>
                 </tr>
                 <tr>

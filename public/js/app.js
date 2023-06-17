@@ -338427,53 +338427,61 @@ var render = function render() {
       return [_c("div", {
         staticClass: "isseueslip",
         staticStyle: {
-          width: "76.2mm",
-          position: "relative",
-          top: "0%",
-          left: "50%",
-          transform: "translate(-50%, 50%)"
+          width: "72mm",
+          position: "relative"
+        }
+      }, [_c("div", {
+        staticClass: "text-center",
+        staticStyle: {
+          margin: "5px",
+          "margin-top": "20px"
         }
       }, [_c("table", {
         staticClass: "table table-bordered",
         staticStyle: {
-          width: "76.2mm"
+          width: "72mm",
+          border: "1px solid #000"
         }
       }, [_c("tr", [_c("td", {
         staticClass: "text-center",
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v(" " + _vm._s(_vm.gate_in_data.hr_unit_short_name))])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", {
+        staticStyle: {
+          "font-size": "14px"
+        }
+      }, [_vm._v(" " + _vm._s(_vm.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "text-left",
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v("\n                            Supplier:"), _c("br"), _vm._v("\n                            " + _vm._s(_vm.gate_in_data.sup_name) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Supplier: " + _vm._s(_vm.gate_in_data.sup_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Invoice NO: "), _c("br"), _vm._v("\n                            " + _vm._s(_vm.gate_in_data.inv_no) + "\n                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v("Invoice NO: "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Package QTY: "), _c("br"), _vm._v("\n                            " + _vm._s(_vm.gate_in_data["package"]) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Package QTY: "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Factory Roll: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.roll_no) + "\n                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v("Factory Roll:\n                                " + _vm._s(roll.roll_no))])]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Supplier Roll: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.sup_roll_no) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Supplier Roll:\n                                " + _vm._s(roll.sup_roll_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "text-left",
         attrs: {
           colspan: "2"
         }
-      }, [_vm._v("\n                            Style/Color:"), _c("br"), _vm._v("\n                            " + _vm._s(roll.stl_no) + "/" + _vm._s(item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : "") + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Style/Color: " + _vm._s(roll.stl_no) + "/" + _vm._s(item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : ""))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Order No: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.order_code) + "\n                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v("Order No: \n                                " + _vm._s(roll.order_code))])]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Order QTY: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.order_qty) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Order QTY: \n                                " + _vm._s(roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Actual Width: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.act_width) + "\n                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v("Actual Width: \n                                " + _vm._s(roll.act_width))])]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Article: "), _c("br"), _vm._v("\n                            " + _vm._s(item.color.article_name) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Article: \n                                " + _vm._s(item.color.article_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            LOT NO: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.lot_no) + "\n                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v("LOT NO: \n                                " + _vm._s(roll.lot_no))])]), _vm._v(" "), _c("td", {
         staticClass: "w-50"
-      }, [_vm._v("\n                            Roll QTY: "), _c("br"), _vm._v("\n                            " + _vm._s(roll.inv_yds) + "\n                        ")])]), _vm._v(" "), _c("tr", [_c("td", {
+      }, [_c("b", [_vm._v("Roll QTY: \n                                " + _vm._s(roll.inv_yds))])])]), _vm._v(" "), _c("tr", [_c("td", {
         staticClass: "text-center",
         attrs: {
           colspan: "2"
@@ -338488,7 +338496,7 @@ var render = function render() {
             displayValue: true
           }
         }
-      })], 1)])])]), _vm._v(" "), _c("div", {
+      })], 1)])])])]), _vm._v(" "), _c("div", {
         staticStyle: {
           "break-after": "page"
         }
@@ -339674,8 +339682,7 @@ var render = function render() {
   return _c("div", {
     staticClass: "isseueslip",
     staticStyle: {
-      height: "127mm",
-      width: "76.2mm",
+      width: "72mm",
       position: "relative"
     },
     attrs: {
@@ -339685,51 +339692,55 @@ var render = function render() {
     staticClass: "text-center",
     staticStyle: {
       position: "absolute",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)"
+      margin: "5px",
+      "margin-top": "20px"
     }
   }, [_c("table", {
     staticClass: "table table-bordered",
     staticStyle: {
-      width: "76.2mm"
+      width: "72mm",
+      border: "1px solid #000"
     }
   }, [_c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v(" " + _vm._s(_vm.data.gate_in_data.hr_unit_short_name))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v(_vm._s(_vm.data.gate_in_data.hr_unit_short_name) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-left",
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("\n                    Supplier:"), _c("br"), _vm._v(" " + _vm._s(_vm.data.gate_in_data.sup_name) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Supplier: " + _vm._s(_vm.data.gate_in_data.sup_name))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Invoice NO: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.gate_in_data.inv_no) + "\n                ")]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Invoice NO: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.gate_in_data.inv_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Package QTY: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.gate_in_data["package"]) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Package QTY: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.gate_in_data["package"]))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Factory Roll: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll_no) + "\n                ")]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Factory Roll:\n                    " + _vm._s(_vm.data.roll_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Supplier Roll: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.sup_roll_no) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Supplier Roll:\n                    " + _vm._s(_vm.data.sup_roll_no))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-left",
     attrs: {
       colspan: "2"
     }
-  }, [_vm._v("\n                    Style/Color:"), _c("br"), _vm._v(" " + _vm._s(_vm.data.roll.stl_no) + "/" + _vm._s(_vm.data.color) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Style/Color: " + _vm._s(_vm.data.roll.stl_no) + "/" + _vm._s(_vm.data.color))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Order No: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll.order_code) + "\n                ")]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Order No: \n                    " + _vm._s(_vm.data.roll.order_code))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Order QTY: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll.order_qty) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Order QTY: \n                    " + _vm._s(_vm.data.roll.order_qty))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Actual Width: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll.act_width) + "\n                ")]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("Actual Width: \n                    " + _vm._s(_vm.data.roll.act_width))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Article: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.article) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Article: \n                    " + _vm._s(_vm.data.article))])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    LOT NO: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll.lot_no) + "\n                ")]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("LOT NO: \n                    " + _vm._s(_vm.data.roll.lot_no))])]), _vm._v(" "), _c("td", {
     staticClass: "w-50"
-  }, [_vm._v("\n                    Roll QTY: "), _c("br"), _vm._v("\n                    " + _vm._s(_vm.data.roll.inv_yds) + "\n                ")])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_c("b", [_vm._v("Roll QTY: \n                    " + _vm._s(_vm.data.roll.inv_yds) + " ")])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-center",
     attrs: {
       colspan: "2"

@@ -2,86 +2,89 @@
     <div id="printArea2">
         <template v-for="(item, item_index) in data">
             <template v-for="(roll, i) in item.rolls">
-                <div class="isseueslip" style=" width: 76.2mm;position: relative; top: 0%;
-                left: 50%;
-                transform: translate(-50%, 50%);">
-                    <table class="table table-bordered" style="width:76.2mm; ">
-                        <tr>
-                            <td colspan="2" class="text-center"> {{ gate_in_data.hr_unit_short_name }}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="text-left">
-                                Supplier:<br>
-                                {{ gate_in_data.sup_name }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="w-50">
-                                Invoice&nbsp;NO: <br>
-                                {{ gate_in_data.inv_no }}
-                            </td>
-                            <td class="w-50">
-                                Package&nbsp;QTY: <br>
-                                {{ gate_in_data.package }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="w-50">
-                                Factory&nbsp;Roll: <br>
-                                {{ roll.roll_no }}
-                            </td>
-                            <td class="w-50">
-                                Supplier&nbsp;Roll: <br>
-                                {{ roll.sup_roll_no }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="text-left">
-                                Style/Color:<br>
-                                {{ roll.stl_no }}/{{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
-                                    item.color.clr_name ? item.color.clr_name : '' }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="w-50">
-                                Order&nbsp;No: <br>
-                                {{ roll.order_code }}
-                            </td>
-                            <td class="w-50">
-                                Order&nbsp;QTY: <br>
-                                {{ roll.order_qty }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="w-50">
-                                Actual&nbsp;Width: <br>
-                                {{ roll.act_width }}
-                            </td>
-                            <td class="w-50">
-                                Article: <br>
-                                {{ item.color.article_name }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="w-50">
-                                LOT&nbsp;NO: <br>
-                                {{ roll.lot_no }}
-                            </td>
-                            <td class="w-50">
-                                Roll&nbsp;QTY: <br>
-                                {{ roll.inv_yds }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="text-center">
-                                <barcode :value="roll.roll_no" tag="svg" :options="{
-                                    height: 25,
-                                    width: 1.5,
-                                    displayValue: true,
-                                }"></barcode>
-                            </td>
-                        </tr>
-                    </table>
+                <div class="isseueslip" style="width: 72mm;position: relative;">
+                    <div class="text-center"style="margin:5px; margin-top:20px;">
+                        <table class="table table-bordered" style="width:72mm; border:1px solid #000">
+                            <tr>
+                                <td colspan="2" class="text-center"> <b style="font-size:14px;"> {{ gate_in_data.hr_unit_short_name }} </b></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="text-left">
+                                    <b>Supplier: {{ gate_in_data.sup_name }}</b>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="w-50">
+                                    <b>Invoice&nbsp;NO: <br>
+                                    {{ gate_in_data.inv_no }}</b>
+                                </td>
+                                <td class="w-50">
+                                    <b>Package&nbsp;QTY: <br>
+                                    {{ gate_in_data.package }}</b>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="w-50">
+                                    <b>Factory&nbsp;Roll:
+                                    {{ roll.roll_no }}</b>
+                                </td>
+                                <td class="w-50">
+                                    <b>Supplier&nbsp;Roll:
+                                    {{ roll.sup_roll_no }}</b>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td colspan="2" class="text-left">
+                                    <b>Style/Color: {{ roll.stl_no }}/{{ item.color.reference_clr_name ? item.color.reference_clr_name : '' +
+                                        item.color.clr_name ? item.color.clr_name : '' }}</b>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="w-50">
+                                    <b>Order&nbsp;No: 
+                                    {{ roll.order_code }}</b>
+                                </td>
+                                <td class="w-50">
+                                    <b>Order&nbsp;QTY: 
+                                    {{ roll.order_qty }}</b>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="w-50">
+                                    <b>Actual&nbsp;Width: 
+                                    {{ roll.act_width }}</b>
+                                </td>
+                                <td class="w-50">
+                                    <b>Article: 
+                                    {{ item.color.article_name }}</b>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="w-50">
+                                    <b>LOT NO: 
+                                    {{ roll.lot_no }}</b>
+                                </td>
+                                <td class="w-50">
+                                    <b>Roll QTY: 
+                                    {{ roll.inv_yds }}</b>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="text-center">
+                                    <barcode :value="roll.roll_no" tag="svg" :options="{
+                                        height: 25,
+                                        width: 1.5,
+                                        displayValue: true,
+                                    }"></barcode>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                     <!-- <div class="text-center" style="position: absolute;
                     top: 50%;
                     left: 70%;">

@@ -7,18 +7,21 @@ use App\Imports\Merch\PoFileImport;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Repository\Hr\PartialSalaryRepository;
+use App\Services\Hr\AttModifyService;
 use Carbon\Carbon;
 use DB, Validator, Excel;
-use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class SupportController extends Controller
 {
     protected $partialSalaryRepository;
+    protected $attModifyService;
 
-    public function __construct(PartialSalaryRepository $partialSalaryRepository)
+    public function __construct(PartialSalaryRepository $partialSalaryRepository, AttModifyService $attModifyService)
     {
         $this->partialSalaryRepository = $partialSalaryRepository;
+        $this->attModifyService = $attModifyService;
     }
 
     public function index()
@@ -701,8 +704,16 @@ class SupportController extends Controller
     public function incremental(Request $request)
     {
         // dd($request->all());
-        $dates = get_dates($request->from_date, $request->to_date);
-        dd($dates);
+        $data['dates'] = get_dates($request->from_date, $request->to_date);
+        $data['input'] = $request->all();
+        return view('hr.operation.support.incrementally_process', $data);
+    }
+
+    public function incrementalProcess(Request $request)
+    {
+        $unit = $request->unit;
+        $date = $request->getdata;
+        $data = $this->attModifyService->processDataModify($unit, $date);
     }
 
 }

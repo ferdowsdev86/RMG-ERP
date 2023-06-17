@@ -1615,7 +1615,6 @@ class IncrementController extends Controller
             $increment = collect($incrementStage)->whereNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
         }elseif($set['field'] == 'level_2'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
-            $increment = collect($incrementStage);
         }elseif($set['field'] == 'level_3'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval')->whereNull('level_3_approval');
         }else{

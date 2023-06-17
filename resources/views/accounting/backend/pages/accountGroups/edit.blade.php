@@ -57,7 +57,7 @@
                             <div class="col-md-2">
                                 <label for="code"><strong>{{ __('Group Code') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="code" id="code" class="form-control rounded" value="{{ $group->code }}" readonly>
+                                    <input type="text" name="code" id="code" class="form-control rounded" value="{{ $group->code }}" >
                                 </div>
                             </div>
                             <div class="col-md-4">

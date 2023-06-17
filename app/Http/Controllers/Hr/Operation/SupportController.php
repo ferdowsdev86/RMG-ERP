@@ -40,6 +40,10 @@ class SupportController extends Controller
         if(in_array($type, ['rocket-account', 'attendance-excel'])){
             return view('hr.operation.support.report_submit', $data);
         }
+        if($type == 'ot-modify'){
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [2,8])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            return view('hr.operation.support.incrementally_index', $data);
+        }
         return view('hr.operation.support.report', $data);
     }
 
@@ -693,4 +697,12 @@ class SupportController extends Controller
             return back()->with('error', 'Something wrong, please try again');
         }
     }
+
+    public function incremental(Request $request)
+    {
+        // dd($request->all());
+        $dates = get_dates($request->from_date, $request->to_date);
+        dd($dates);
+    }
+
 }

@@ -48,7 +48,8 @@
                         <thead>
                             <tr style="background: aliceblue;" class="sticky-top">
                                 <th scope="col">S.L</th>
-                                <th scope="col">Date</th>
+                                <th scope="col">Challan&nbsp;Date</th>
+                                <th scope="col">Transport&nbsp;In&nbsp;Date</th>
                                 <th scope="col">Challan&nbsp;#</th>
                                 <th scope="col">Vehicle&nbsp;#</th>
                                 <th scope="col">LOCK&nbsp;#</th>
@@ -76,7 +77,7 @@
                         <tbody>
                             <tr v-if="Object.values(challan_data).length == 0">
 
-                                <td colspan="24">No Data Found!</td>
+                                <td colspan="25">No Data Found!</td>
 
                             </tr>
 
@@ -86,6 +87,9 @@
                                         <th scope="row">{{ ck + 1 }}</th>
                                         <td style="white-space: nowrap;">
                                             {{ cd.challan_date }}
+                                        </td>
+                                        <td >
+                                            {{ cd.transport_in_date }}
                                         </td>
                                         <td>{{ cd.challan_no }}</td>
                                         <td>{{ cd.vehicle_no }}</td>
@@ -119,6 +123,9 @@
                                             </th>
                                             <td :rowspan="cd.no_of_data" style="white-space: nowrap;">
                                                 {{ cd.challan_date }}
+                                            </td>
+                                            <td :rowspan="cd.no_of_data" style="white-space: nowrap;">
+                                                {{ cd.transport_in_date }}
                                             </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.challan_no }} </td>
                                             <td :rowspan="cd.no_of_data"> {{ cd.vehicle_no }} </td>
@@ -192,7 +199,8 @@
                         <thead>
                             <tr style="background: aliceblue;" class="sticky-top">
                                 <th scope="col">S.L</th>
-                                <th scope="col">Date</th>
+                                <th scope="col">Challan&nbsp;Date</th>
+                                <th scope="col">Transport&nbsp;In&nbsp;Date</th>
                                 <th scope="col">Challan&nbsp;#</th>
                                 <th scope="col">Vehicle&nbsp;#</th>
                                 <th scope="col">LOCK&nbsp;#</th>
@@ -220,7 +228,7 @@
                         <tbody>
                             <tr v-if="Object.values(challan_data).length == 0">
 
-                                <td colspan="24">No Data Found!</td>
+                                <td colspan="25">No Data Found!</td>
 
                             </tr>
 
@@ -230,6 +238,9 @@
                                     </th>
                                     <td style="white-space: nowrap;">
                                         {{ cdd.challan_date }}
+                                    </td>
+                                    <td style="white-space: nowrap;">
+                                        {{ cdd.transport_in_date }}
                                     </td>
                                     <td> {{ cdd.challan_no }} </td>
                                     <td> {{ cdd.vehicle_no }} </td>
@@ -261,6 +272,9 @@
                                         </th>
                                         <td style="white-space: nowrap;">
                                             {{ cdd.challan_date }}
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            {{ cdd.transport_in_date }}
                                         </td>
                                         <td> {{ cdd.challan_no }} </td>
                                         <td> {{ cdd.vehicle_no }} </td>

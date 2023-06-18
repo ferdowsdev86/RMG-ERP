@@ -404,7 +404,7 @@
         </div>
 
         <slip_print :data="slip_data" v-if="printDialog" class="slippart" style="display: none;"></slip_print>
-        <all-roll-slip-print :data="data" :gate_in_data="gate_in_data" v-if="allPrint" class="slippart"
+        <all-roll-slip-print :data="data" :gate_in_data="gate_in_data" :gi_type="inspection.gi_type" v-if="allPrint" class="slippart"
             style="display: none;" />
     </div>
 </template>

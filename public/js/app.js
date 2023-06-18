@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
+/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
+module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
 
 /***/ }),
 
@@ -63866,7 +63866,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       url: window.location.origin,
       style_no: '',
       ex_factory: '',
+      attachments: '',
       fields: {
+        pi_type: 1,
         unit_id: '',
         supplier_id: '',
         buyer_id: '',
@@ -63879,8 +63881,19 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         total_qty: '0'
       },
       pi_categories: ['Foreign', 'Local'],
+      pi_types: [{
+        name: 'Direct PI',
+        value: 1
+      }, {
+        name: 'Chemical PI',
+        value: 2
+      }, {
+        name: 'Machinery PI',
+        value: 3
+      }],
       items: [],
       getItems: [],
+      otherItems: [],
       bomItems: [],
       getStyle: [],
       getBomItems: [],
@@ -63967,22 +63980,26 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       });
     },
+    fileChange: function fileChange(e) {
+      this.attachments = e.target.files[0];
+    },
     itemChoose: function itemChoose(item) {
       var item_bom = item.item_bom;
       if (item_bom !== null) {
+        var _item_bom$precost_uni, _item_bom$garments_qt, _item_bom$id, _item_bom$supplier_id, _item_bom$clr_id, _item_bom$art_id, _item_bom$size, _item_bom$total_consu;
         // item.uom_id = item_bom.uom_id;
-        item.price = item_bom.precost_unit_price;
-        item.garments_qty = item_bom.garments_qty;
+        item.price = (_item_bom$precost_uni = item_bom.precost_unit_price) !== null && _item_bom$precost_uni !== void 0 ? _item_bom$precost_uni : 0;
+        item.garments_qty = (_item_bom$garments_qt = item_bom.garments_qty) !== null && _item_bom$garments_qt !== void 0 ? _item_bom$garments_qt : 0;
         item.qty = 0;
         item.value = 0;
-        item.bom_id = item_bom.id;
+        item.bom_id = (_item_bom$id = item_bom.id) !== null && _item_bom$id !== void 0 ? _item_bom$id : 0;
         item.item_id = item_bom.mr_cat_item_id;
-        item.supplier_id = item_bom.supplier_id;
-        item.clr_id = item_bom.clr_id;
-        item.art_id = item_bom.art_id;
-        item.size = item_bom.size;
+        item.supplier_id = (_item_bom$supplier_id = item_bom.supplier_id) !== null && _item_bom$supplier_id !== void 0 ? _item_bom$supplier_id : '';
+        item.clr_id = (_item_bom$clr_id = item_bom.clr_id) !== null && _item_bom$clr_id !== void 0 ? _item_bom$clr_id : '';
+        item.art_id = (_item_bom$art_id = item_bom.art_id) !== null && _item_bom$art_id !== void 0 ? _item_bom$art_id : '';
+        item.size = (_item_bom$size = item_bom.size) !== null && _item_bom$size !== void 0 ? _item_bom$size : '';
         item.item_cat_id = item_bom.item_cat_id;
-        item.total_consumption = item_bom.total_consumption;
+        item.total_consumption = (_item_bom$total_consu = item_bom.total_consumption) !== null && _item_bom$total_consu !== void 0 ? _item_bom$total_consu : 0;
         item.hs_code = '';
       }
       this.getItems = [];
@@ -64055,18 +64072,36 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
       if (flag === 0) {
         $('.app-loader').show();
-        axios.post(this.url + '/merch/direct-pi', this.fields).then(function (response) {
+        var formData = new FormData();
+        var files = this.attachments;
+        formData.append("files", files);
+        var config = {
+          headers: {
+            "Content-Type": "multipart/form-data"
+          }
+        };
+        formData.append("fields", JSON.stringify(this.fields));
+        axios.post(this.url + '/merch/direct-pi', formData, config).then(function (response) {
           $('.app-loader').hide();
           console.log(response.data);
-          // $.notify(response.data.message, response.data.type);
-          // if(response.data.type === 'success'){
-          //     window.location.href = response.data.url;
-          // }
+          $.notify(response.data.message, response.data.type);
+          if (response.data.type === 'success') {
+            window.location.href = response.data.url;
+          }
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
           console.log(error);
         });
+      }
+    },
+    changePiType: function changePiType() {
+      if (this.fields.pi_type === 2) {
+        this.otherItems = this.attributes.chemical_items;
+      } else if (this.fields.pi_type === 3) {
+        this.otherItems = this.attributes.machine_items;
+      } else {
+        this.otherItems = [];
       }
     }
   },
@@ -261578,7 +261613,7 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "sales_contract",
+      id: "tt_type",
       options: _vm.tt_types,
       label: "name",
       reduce: function reduce(type) {
@@ -261595,7 +261630,7 @@ var render = function render() {
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "sales_contract"
+      "for": "tt_type"
     }
   }, [_vm._v("TT Type")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
@@ -267698,6 +267733,35 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "pi_type",
+      options: _vm.pi_types,
+      label: "name",
+      reduce: function reduce(type) {
+        return type.value;
+      },
+      placeholder: "Choose PI Type..."
+    },
+    on: {
+      input: _vm.changePiType
+    },
+    model: {
+      value: _vm.fields.pi_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "pi_type", $$v);
+      },
+      expression: "fields.pi_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi_type"
+    }
+  }, [_vm._v("PI Type ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("v-select", {
     attrs: {
       options: _vm.attributes.unit,
       label: "hr_unit_short_name",
@@ -267730,7 +267794,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2"
+    staticClass: "col-sm-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -267766,6 +267830,63 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v(" Supplier ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.pi_categories,
+      placeholder: "Choose PI Category...",
+      id: "pi-category"
+    },
+    model: {
+      value: _vm.fields.pi_category,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "pi_category", $$v);
+      },
+      expression: "fields.pi_category"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pi-category"
+    }
+  }, [_vm._v("PI Category ")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.ship_modes,
+      label: "shipping_mode_name",
+      reduce: function reduce(shipping_mode_name) {
+        return shipping_mode_name.id;
+      },
+      placeholder: "Choose shipping mode...",
+      id: "ship-mode"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.shipping_mode_name))])])];
+      }
+    }]),
+    model: {
+      value: _vm.fields.ship_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "ship_mode", $$v);
+      },
+      expression: "fields.ship_mode"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ship-mode"
+    }
+  }, [_vm._v("Ship Mode ")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
@@ -267829,63 +267950,24 @@ var render = function render() {
       "for": "piDate"
     }
   }, [_vm._v("PI Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2"
+    staticClass: "col-xs-12 col-sm-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
+    staticClass: "form-group has-float-label mb-0"
+  }, [_c("input", {
+    staticClass: "form-control",
     attrs: {
-      options: _vm.pi_categories,
-      placeholder: "Choose PI Category...",
-      id: "pi-category"
+      type: "file",
+      id: "pi-file",
+      placeholder: "PI file"
     },
-    model: {
-      value: _vm.fields.pi_category,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "pi_category", $$v);
-      },
-      expression: "fields.pi_category"
+    on: {
+      change: _vm.fileChange
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "pi-category"
+      "for": "pi-file"
     }
-  }, [_vm._v("PI Category ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.attributes.ship_modes,
-      label: "shipping_mode_name",
-      reduce: function reduce(shipping_mode_name) {
-        return shipping_mode_name.id;
-      },
-      placeholder: "Choose shipping mode...",
-      id: "ship-mode"
-    },
-    scopedSlots: _vm._u([{
-      key: "option.id",
-      fn: function fn(option) {
-        return [_c("div", {
-          staticStyle: {
-            display: "flex",
-            "align-items": "baseline"
-          }
-        }, [_c("p", [_vm._v(_vm._s(option.shipping_mode_name))])])];
-      }
-    }]),
-    model: {
-      value: _vm.fields.ship_mode,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "ship_mode", $$v);
-      },
-      expression: "fields.ship_mode"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship-mode"
-    }
-  }, [_vm._v("Ship Mode ")])], 1)])]), _vm._v(" "), _c("table", {
+  }, [_vm._v("PI Upload")])])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head item-table-head table-info"
   }, [_c("thead", [_c("tr", [_c("th", {
     staticStyle: {
@@ -267901,14 +267983,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-plus"
-  })])]), _vm._v(" "), _c("th", {
+  })])]), _vm._v(" "), _vm.fields.pi_type === 1 ? _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
     attrs: {
       width: "16%"
     }
-  }, [_vm._v("Order/PO")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Order/PO")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -267922,7 +268004,7 @@ var render = function render() {
     attrs: {
       width: "8%"
     }
-  }, [_vm._v("Additional Item")]), _vm._v(" "), _c("th", {
+  }, [_vm.fields.pi_type === 1 ? _c("p", [_vm._v("\n                                    Additional Item\n                                ")]) : _c("p", [_vm._v("Item Description")])]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle"
     },
@@ -267979,7 +268061,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"
-    })])]), _vm._v(" "), _c("td", [_c("vue-autosuggest", {
+    })])]), _vm._v(" "), _vm.fields.pi_type === 1 ? _c("td", [_c("vue-autosuggest", {
       attrs: {
         suggestions: _vm.filteredOptionsItem,
         "get-suggestion-value": _vm.getItemValue,
@@ -268022,9 +268104,30 @@ var render = function render() {
         },
         expression: "item.order_po"
       }
-    })], 1), _vm._v(" "), _c("td", [_c("v-select", {
+    })], 1) : _vm._e(), _vm._v(" "), _c("td", [_vm.fields.pi_type === 1 ? _c("v-select", {
       attrs: {
         options: item.bom,
+        label: "item_name",
+        reduce: function reduce(item_name) {
+          return item_name;
+        },
+        placeholder: "Choose item..."
+      },
+      on: {
+        input: function input($event) {
+          return _vm.itemChoose(item);
+        }
+      },
+      model: {
+        value: item.item_bom,
+        callback: function callback($$v) {
+          _vm.$set(item, "item_bom", $$v);
+        },
+        expression: "item.item_bom"
+      }
+    }) : _c("v-select", {
+      attrs: {
+        options: _vm.otherItems,
         label: "item_name",
         reduce: function reduce(item_name) {
           return item_name;
@@ -387683,7 +387786,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 62px;\r\n    z-index: 999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\r\n    position: sticky;\r\n    top: 92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\r\n    background: white;\r\n    position: sticky;\r\n    bottom: 0;\r\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n    color: #000;\r\n    z-index: 999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-0dcabfbb] {\n    position: sticky;\n    top: 62px;\n    z-index: 999;\n    background: #fff;\n}\n.sticky-heading-2[data-v-0dcabfbb] {\n    position: sticky;\n    top: 92px;\n    z-index: 999;\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-0dcabfbb] {\n    background: white;\n    position: sticky;\n    bottom: 0;\n    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 999;\n}\n", ""]);
 
 // exports
 
@@ -387854,7 +387957,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.over_making[data-v-20061d90]{\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n", ""]);
+exports.push([module.i, "\n.over_making[data-v-20061d90]{\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n#pi-file[data-v-20061d90]{\n    line-height: 20px;\n}\n", ""]);
 
 // exports
 
@@ -389127,7 +389230,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\r\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\r\n    height:250px;\r\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\r\n    color: #31c02c;\n}\r\n", ""]);
+exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\n    height:250px;\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\n    color: #31c02c;\n}\n", ""]);
 
 // exports
 
@@ -390115,7 +390218,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\ntable[data-v-adc98f9a] {\r\n    position: relative;\r\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\r\n    background: white;\r\n    position: fixed;\r\n    top: 0;\r\n    border-top: 0 !important;\r\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\r\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\r\n    font-size: 18px;\r\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\r\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\r\n    color: #ffc107 !important;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-adc98f9a] {\n    position: relative;\n    border-collapse: collapse;\n}\nth[data-v-adc98f9a] {\n    background: white;\n    position: fixed;\n    top: 0;\n    border-top: 0 !important;\n    vertical-align: middle !important;\n}\ntr[data-v-adc98f9a] {\n    text-align: center;\n}\n.three-dot[data-v-adc98f9a] {\n    font-size: 18px;\n    color: #ff9562;\n}\n.fa[data-v-adc98f9a]:hover {\n    color: #51b0c2;\n}\n.text-warning[data-v-adc98f9a] {\n    color: #ffc107 !important;\n}\n", ""]);
 
 // exports
 
@@ -390134,7 +390237,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\nspan[data-v-07712d3c] {\r\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\r\n    /*background-color: #f1f7f8;*/\r\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\r\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\r\n    max-width: 300px;\r\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 470px!important;\r\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\r\n        max-width: 850px!important;\r\n        min-width: 780px!important;\n}\n}\r\n\r\n\r\n/*@media screen and (max-width: 1000px) {*/\r\n/*    img {*/\r\n/*        width: 400px !important;*/\r\n/*    }*/\r\n/*    .modal-xl{*/\r\n/*        max-width: 200px!important;*/\r\n/*    }*/\r\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\r\n    width: auto !important;\r\n    height: auto !important;\r\n    margin: auto !important;\n}\r\n\r\n", ""]);
+exports.push([module.i, "\nspan[data-v-07712d3c] {\n    font-size: 14px;\n}\n.col-4[data-v-07712d3c] {\n    /*background-color: #f1f7f8;*/\n    background-color: #ceebee;\n}\n.border-left[data-v-07712d3c], .list-group-item[data-v-07712d3c], .feature[data-v-07712d3c] {\n    background-color: #f5f4f4;\n}\n.image[data-v-07712d3c] {\n    max-width: 300px;\n    max-height: 330px;\n}\n@media only screen and (max-width: 480px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 470px!important;\n        min-width: 460px!important;\n}\n}\n@media only screen and (max-width: 900px) {\n.modal-xl[data-v-07712d3c]{\n        max-width: 850px!important;\n        min-width: 780px!important;\n}\n}\n\n\n/*@media screen and (max-width: 1000px) {*/\n/*    img {*/\n/*        width: 400px !important;*/\n/*    }*/\n/*    .modal-xl{*/\n/*        max-width: 200px!important;*/\n/*    }*/\n/*}*/\n.fullscreen[data-v-07712d3c]:-webkit-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-moz-full-screen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n.fullscreen[data-v-07712d3c]:-ms-fullscreen {\n    width: auto !important;\n    height: auto !important;\n    margin: auto !important;\n}\n\n", ""]);
 
 // exports
 
@@ -593501,8 +593604,8 @@ Vue.component("direct-gate-in", __webpack_require__(/*! ../components/Store-Inve
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! E:\projects\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

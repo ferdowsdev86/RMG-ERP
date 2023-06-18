@@ -3,11 +3,22 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
 use DB, Validator;
+use Illuminate\Http\Request;
 
 class DirectPiController extends Controller
 {
+    protected $bookingPiService;
+    protected $bookingPiRepository;
+
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
+    {
+        $this->bookingPiService = $bookingPiService;
+        $this->bookingPiRepository = $bookingPiRepository;
+        // ini_set('max_execution_time', 120);
+    }
     /**
      * Display a listing of the resource.
      *
@@ -34,6 +45,12 @@ class DirectPiController extends Controller
         $data['uom'] = collect(uom_by_id())->values();
         $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
+        $otherItems = DB::table('mr_cat_item')
+            ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id')
+            ->whereIn('mcat_id', [4,5])
+            ->get();
+        $data['chemical_items'] = collect($otherItems)->where('item_cat_id', 5)->all();
+        $data['machine_items'] = collect($otherItems)->where('item_cat_id', 4)->all();
         return view('merch.direct_pi.create', compact('data'));
     }
 
@@ -46,7 +63,8 @@ class DirectPiController extends Controller
     public function store(Request $request)
     {
         $result['type'] = 'error';
-        $validator = Validator::make($request->all(), [
+        $input = json_decode($request->fields);
+        $validator = Validator::make(collect($input)->all(), [
             'pi_no' => 'required',
             'ship_mode' => 'required',
             'pi_date' => 'required',
@@ -55,47 +73,59 @@ class DirectPiController extends Controller
             'supplier_id' => 'required'
         ]);
 
-
         if($validator->fails()){
             foreach ($validator->errors()->all() as $message){
                 $result['message'][] = $message;
             }
             return response($result);
         }
+        // dd($input);
         DB::beginTransaction();
         try {
             $buyerId = '';
-            foreach ($request->items as $key => $item) {
-                if($item['buyer_id'] != ''){
+            foreach ($input->items as $key => $item) {
+                if(!is_array($item)){
+                    $item = (array)$item;
+                }
+                if(isset($item['buyer_id']) && $item['buyer_id'] != ''){
                     $buyerId = $item['buyer_id'];
                     break;
                 }
             }
             
             $pi_master_id = DB::table('cm_pi_master')->insertGetId([
-                "pi_no" => $request->pi_no,
-                "ship_mode" => $request->ship_mode,
-                "pi_date" => $request->pi_date,
-                "pi_category" => $request->pi_category,
-                "remarks" => $request->remarks,
-                "total_pi_qty" => $request->total_qty,
-                "total_pi_value" => $request->total_value,
-                "unit_id" => $request->unit_id,
+                "pi_no" => $input->pi_no,
+                "ship_mode" => $input->ship_mode,
+                "pi_date" => $input->pi_date,
+                "pi_category" => $input->pi_category,
+                "remarks" => $input->remarks,
+                "total_pi_qty" => $input->total_qty,
+                "total_pi_value" => $input->total_value,
+                "unit_id" => $input->unit_id,
                 "mr_buyer_b_id" => $buyerId,
-                "mr_supplier_sup_id" => $request->supplier_id,
+                "mr_supplier_sup_id" => $input->supplier_id,
                 "booking_master_id" => 0,
-                "pi_type" => 1,
+                "pi_type" => $input->pi_type,
                 "pi_status" => "Active",
                 'created_by'=>auth()->user()->id
             ]);
-            foreach ($request->items as $key => $item) {
-                if($item['order_id'] != null && $item['qty'] > 0 && $item['item_id'] != null){
+            // file upload
+            if ($request->hasFile("files")) {
+                $filePath = $this->bookingPiService->fileProcess($request->file('files'));
+                $this->bookingPiRepository->piFileSore($pi_master_id, $filePath, 'PI');
+            }
+            foreach ($input->items as $key => $item) {
+                if(!is_array($item)){
+                    $item = (array)$item;
+                }
+                if(($item['order_id'] != null || $input->pi_type != 1) && $item['qty'] > 0 && $item['item_id'] != null){
                     DB::table('cm_pi_details')->insertGetId([
                         'pi_id'=>$pi_master_id,
                         'hs_code'=>$item['hs_code']??'',
                         'booking_id'=>0,
                         'order_id'=>$item['order_id'],
                         'additional_item'=>$item['additional_item']??'',
+                        'description'=>$item['additional_item']??'',
                         'mr_supplier_sup_id'=>$item['supplier_id'],
                         'mr_order_bom_costing_booking_id'=>$item['bom_id'],
                         'mr_cat_item_mcat_id'=>$item['item_cat_id'],
@@ -120,6 +150,7 @@ class DirectPiController extends Controller
             }
             DB::commit();
             $result['type'] = 'success';
+            $result['url'] = url('merch/direct-pi/create');
             $result['message'][] = 'Successfully Created!';
             return $result;
         } catch (\Exception $e) {

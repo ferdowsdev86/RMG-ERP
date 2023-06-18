@@ -938,7 +938,8 @@ class InitialInventoryController extends Controller
                 $color = collect(DB::table('mbm_store_inventory.gate_in_details_fabric_summary as a')
                 ->leftJoin('mr_material_color as b', 'a.clr_id', 'b.clr_id')
                 ->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id', 'c.id')
-                ->select('a.*', 'b.clr_id', 'b.clr_name', 'c.item_name',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"))
+                ->leftJoin('mr_article as art', 'a.article_id', 'art.id')
+                ->select('a.*', 'b.clr_id', 'b.clr_name', 'c.item_name',DB::raw("CONCAT(reference_clr_id,'_',CONCAT(REPLACE(reference_clr_name,' ','_'),'_',reference_clr_code)) as ref_code"), 'art.art_name')
                 ->where('a.gate_in_id', $gate_id)
                 ->get())->groupBy('ref_code')->map(function ($q) use ($inspection_roll) {
                     $color = (object)[];

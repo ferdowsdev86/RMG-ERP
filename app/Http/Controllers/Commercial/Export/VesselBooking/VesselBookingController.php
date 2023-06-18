@@ -103,6 +103,8 @@ class VesselBookingController extends Controller
 
                 $VesselBookingDetails->booking_date = date('Y-m-d');
                 $VesselBookingDetails->po_qty = $val->po_qty;
+                $VesselBookingDetails->line_status = 0;
+                $VesselBookingDetails->line_booking_no = null;
               
                 $VesselBookingDetails->created_by = auth()->user()->id;
                 $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
@@ -198,7 +200,9 @@ class VesselBookingController extends Controller
      */
     public function destroy($id)
     { 
+      
         $vesselBooking["type"] = "error";
+        DB::beginTransaction();
         try {
             $vesselBooking = VesselBooking::findOrFail($id);
             $vesselBooking->delete();
@@ -215,7 +219,9 @@ class VesselBookingController extends Controller
             $vesselBooking["type"] = "success";
             $vesselBooking["message"] = "Successfully Deleted";
             return response($vesselBooking);
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollback();
             $vesselBooking["message"] = $e->getMessage();
             return response($vesselBooking);
         }
@@ -278,26 +284,43 @@ class VesselBookingController extends Controller
     $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
     $vesselBooking = VesselBookingDetails::orderBy('id', 'desc')->get();
 
-    $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) { 
+    $unit = DB::table('mr_order_entry as oe')
+            ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+            ->pluck('u.hr_unit_short_name','oe.order_id');
+
+    $deleteCondition =  DB::table('mbmcomm.cm_vessel_booking_details as vbd')
+            ->leftJoin('mbmcomm.export_child_po_info as ecp','vbd.po_id','ecp.mr_purchase_order_id')
+            ->select('ecp.mr_purchase_order_id','vbd.po_id')
+            ->where('ecp.export_master_id',0)
+            ->pluck('vbd.po_id','ecp.mr_purchase_order_id');
+
+    $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$deleteCondition) { 
+
+        $key_value = [];
 
           if($item->po)
           {
-            $unit = DB::table('mr_order_entry as oe')
-            ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
-            ->select(['u.hr_unit_short_name'])
-            ->where('oe.order_id',$item->po->mr_order_entry_order_id)
-            ->first();
-            $item->unit = $unit->hr_unit_short_name;
+            $item->unit = $unit[$item->po->mr_order_entry_order_id];
           }
-           else{
-            $unit =[];
-            $item->unit = '';
-           }
-       
+            else
+            {
+                $item->unit = '';
+            }
+        $item->deleteButton = isset($deleteCondition[$item->po_id])?true:false;  
+        $item->line_booking_no = json_decode($item->line_booking_no);
 
+        if(isset($item->line_booking_no))
+        {
+            foreach($item->line_booking_no as $value){
+                $key_value[] = $value->key.'-'.$value->value;
+            }
+        }
+        $item->key_value = implode(',',$key_value);
        
         return $item;
     });
+
+    //dd(collect($data['vesselBooking'])->where('deleteButton',true)->all());
 
     $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
     $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->get();
@@ -305,18 +328,53 @@ class VesselBookingController extends Controller
     }
     public function poWiseBookingUpdate(Request $request, $id)
     {
+       
+
         $data['status'] = false;
         DB::beginTransaction();
         try {
+
+           // dd($request->line_booking_no);
+
+            $line_booking_info = [];
+
+            if(isset($request->line_booking_no))
+            {
+                foreach ($request->line_booking_no as $array_item) 
+                {
+                    if (!is_null($array_item))
+                    {
+                    $line_booking_info[] = $array_item;
+                    }
+                }
+            }
+
+
             $vesselBookingDetails = VesselBookingDetails::findOrFail($id);
             $vesselBookingDetails->booking_no = $request->booking_no;
+            $vesselBookingDetails->line_status = $request->line_status;
+            $vesselBookingDetails->line_booking_no = $request->line_status!=0?json_encode($line_booking_info):null; 
             $vesselBookingDetails->save();
 
             $vesselBooking = VesselBooking::findOrFail($vesselBookingDetails->vessel_id);
             $vesselBooking->good_handover_date = $request->good_handover_date;
             $vesselBooking->save();
+            $vesselBookingDetailsRetrun = VesselBookingDetails::findOrFail($id);
 
-            $data['value'] = VesselBookingDetails::findOrFail($id);
+          
+
+            $key_value = [];
+            $line_booking_no = json_decode($vesselBookingDetailsRetrun->line_booking_no);
+            if(isset($line_booking_no))
+            {
+                foreach($line_booking_no as $value)
+                {
+                    $key_value[] = $value->key.'-'.$value->value;
+                }
+            }
+            $vesselBookingDetailsRetrun->key_value = implode(',',$key_value);
+
+            $data['value'] = $vesselBookingDetailsRetrun;
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
            
@@ -330,7 +388,7 @@ class VesselBookingController extends Controller
 
     public function downloadFile($type, Request $request)
     {
-        $unit = unit_by_id();
+     
         $buyer = buyer_by_id();
         $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
         $fromDate = Carbon::create($request->excel_from_date)->toDateTimeString();
@@ -347,18 +405,15 @@ class VesselBookingController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-            $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($unit,$getCountry,$buyer){ 
+            $unit = DB::table('mr_order_entry as oe')
+            ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
+            ->pluck('u.hr_unit_short_name','oe.order_id');
 
-                $unit = DB::table('mr_order_entry as oe')
-                ->leftJoin('hr_unit as u', 'oe.unit_id', 'u.hr_unit_id')
-                ->select(['u.hr_unit_short_name'])
-                ->where('oe.order_id',$item->po->mr_order_entry_order_id)
-                ->first();
-        
-                $item->unit = $unit->hr_unit_short_name;
+            $data['vesselBooking']  = collect($vesselBooking)->map(function ($item, $key) use ($getCountry,$buyer,$unit)
+            { 
+                $item->unit = $unit[$item->po->mr_order_entry_order_id];
                 $item->country =   $item->po->po_delivery_country !=null? $getCountry[$item->po->po_delivery_country]:'';
                 $item->buyer = $item->vessel_booking->buyer_id !=null? $buyer[$item->vessel_booking->buyer_id]->b_name:'';
-               
                 return $item;
             });
            

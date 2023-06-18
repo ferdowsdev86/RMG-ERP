@@ -22,7 +22,7 @@
                     </div>
 
                     <div class="col-md-6 text-right">
-                        <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/vessel_booking'"><i class="fa fa-list"></i>Vessel Booking List</a>
+                        <!-- <a class="btn btn-primary btn-sm text-white" :href="url+'/commercial/export/vessel_booking'"><i class="fa fa-list"></i>Vessel Booking List</a> -->
                         <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
                     </div>
                 </div>
@@ -64,14 +64,23 @@
                                         </template>
                                         <!-- <template #item.country="{ item }">
                                         {{Object.values(item.country).toString()}}
-                                        </template> -->
+                                        </template> --> 
+
+                                        <template v-slot:item.booking_no="{ item }">
+                                            <template v-if="item.line_status==1">
+                                             {{item.key_value}}
+                                            </template>
+                                            <template v-else>
+                                             {{item.booking_no}}
+                                            </template>
+                                        </template>
 
                                         <template v-slot:item.booking_qty="{ item }">
                                             <a class="b tn btn-xs btn-link" @click="viewVesselBooking(item, tableData.indexOf(item))">{{item.booking_qty}}</a>
                                         </template>
                                         <template v-slot:item.actions="{ item }">
                                             <a class="btn btn-xs btn-info text-white" @click="editVesselBooking(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                            <!-- <a class="btn btn-xs btn-danger text-white" @click="deleteVesselBooking(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a> -->
+                                            <a v-if="item.deleteButton==true" class="btn btn-xs btn-danger text-white" @click="deleteVesselBooking(item, tableData.indexOf(item))"><i class="fa fa-trash"></i></a>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -167,9 +176,23 @@
 
                                 <v-card-text class="card-padding">
                                     <v-container>
+
                                         <div class="row">
                                             <div class="col">
                                                 <div class="row" id="address">
+                                                    <div class="col-sm-6 col-md-6">
+                                                                <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                                <v-select v-model="poDetails.line_status" :options="line_status" label="value" :reduce="types=>types.key" id="line_status">
+                                                                </v-select>
+                                                                <label for="line_status">Line Status</label>
+                                                                </div>
+                                                    </div>
+                                                    <div class="col-sm-6 col-md-6">
+                                                        <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                            <input type="date" v-model="poDetails.good_handover_date" class="form-control" />
+                                                        <label for="line_status">Good Handover Date</label>
+                                                        </div>
+                                                    </div>
                                                     <div class="col-sm-12">
                                                         <div class="row">
                                                             <div class="col">
@@ -180,21 +203,40 @@
                                                                             <th scope="col" style="background-color: #e5faff;">Color</th>
                                                                             <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                             <th scope="col" style="background-color: #e5faff;">PO Qty</th>
-                                                                            <th scope="col" style="background-color: #e5faff;">Booking NO</th>
-                                                                            <th scope="col" style="background-color: #e5faff;">Good Handover Date</th>
+                                                                            <th v-if="poDetails.line_status==1" scope="col" style="background-color: #e5faff;">Line No</th>
+                                                                            <th scope="col" style="background-color: #e5faff;">Booking No</th>
+                                                                            <th v-if="poDetails.line_status==1" scope="col" style="background-color: #e5faff;">
+                                                                                <button  type="button" class="btn btn-xs btn-success text-white" @click="addLineBooking"> <i class="ace-icon fa fa-plus"></i></button>
+                                                                            </th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
-                                                                        <tr>
+                                                                        <tr v-if="poDetails.line_status==1" v-for="(lineBooking,i) in poDetails.line_booking_no" >
+                                                                            <td>{{poDetails.po_delivery_country !=null?data.getCountry[poDetails.po_delivery_country]:''}}</td>
+                                                                            <td>{{poDetails.clr_id !=null?data.getColor[poDetails.clr_id]:''}}</td>
+                                                                            <td>{{poDetails.po_no}}</td>
+                                                                            <td>{{poDetails.po_qty}}</td>
+                                                                            <td v-if="poDetails.line_status==1">
+                                                                                <input type="text" v-model="lineBooking.key" class="form-control" />
+                                                                            </td>
+                                                                            <td v-if="poDetails.line_status==1">
+                                                                                <input type="text" v-model="lineBooking.value" class="form-control" />
+                                                                            </td>
+                                                                            <td v-if="poDetails.line_status==0">
+                                                                                <input type="text" v-model="poDetails.booking_no" class="form-control" />
+                                                                            </td>
+                                                                            <td v-if="i!=0 && poDetails.line_status==1">
+                                                                                <button type="button" class="btn btn-xs btn-danger text-white" @click="removeLineBooking" ><i class="ace-icon fa fa-trash"></i></button>
+                                                                            </td>
+                                                                        </tr>
+
+                                                                        <tr v-if="poDetails.line_status==0">
                                                                             <td>{{poDetails.po_delivery_country !=null?data.getCountry[poDetails.po_delivery_country]:''}}</td>
                                                                             <td>{{poDetails.clr_id !=null?data.getColor[poDetails.clr_id]:''}}</td>
                                                                             <td>{{poDetails.po_no}}</td>
                                                                             <td>{{poDetails.po_qty}}</td>
                                                                             <td>
                                                                                 <input type="text" v-model="poDetails.booking_no" class="form-control" />
-                                                                            </td>
-                                                                            <td>
-                                                                                <input type="date" v-model="poDetails.good_handover_date" class="form-control" />
                                                                             </td>
                                                                         </tr>
                                                                     </tbody>
@@ -212,7 +254,10 @@
                                     <v-btn color="blue darken-1" text @click="update()">
                                         Update
                                     </v-btn>
-                                    <v-btn color="blue darken-1" text @click="dialogEdit= false">
+                                    <!-- <v-btn color="blue darken-1" text @click="dialogEdit= false">
+                                        Close
+                                    </v-btn> -->
+                                    <v-btn color="blue darken-1" text @click="closeModel()">
                                         Close
                                     </v-btn>
                                 </v-card-actions>
@@ -455,6 +500,7 @@
                 modalTitle: "",
                 po_data: [],
                 select_po_data: [],
+                line_status:0,
                 fields: {
                     good_handover_date: "",
                     shipping_name: "",
@@ -507,10 +553,16 @@
                     clr_id: "",
                     po_no: "",
                     po_qty: "",
+                    line_no:"",
+                    line_status:0,
                     booking_no: "",
                     good_handover_date: "",
+                    line_booking_no:[{
+                        key:'',
+                        value:''
+                    }]
                 },
-
+                line_status:[{'key':0,'value':'Without Line'},{'key':1,'value':'With Line'}],
                 search: "",
                 headers: [
                     {
@@ -701,19 +753,42 @@
                         to_date: "",
                         po_no: [],
                     }),
+                    (this.poDetails= {
+                    po_delivery_country: "",
+                    clr_id: "",
+                    po_no: "",
+                    po_qty: "",
+                    line_no:"",
+                    line_status:0,
+                    booking_no: "",
+                    good_handover_date: "",
+                    line_booking_no:[{
+                        key:'',
+                        value:''
+                    }]
+                }),
                     (this.po_data = []);
                 this.select_po_data = [];
 
                 this.vesselBookingModal = false;
+                this.dialogEdit= false;
             },
             editVesselBooking(data, k) {
-                (this.poDetails.po_delivery_country = data.po.po_delivery_country),
-                    (this.poDetails.clr_id = data.po.clr_id),
-                    (this.poDetails.po_no = data.po.po_no),
-                    (this.poDetails.po_qty = data.po.po_qty),
-                    (this.poDetails.booking_no = data.booking_no),
-                    (this.poDetails.good_handover_date = data.vessel_booking.good_handover_date),
-                    (this.fields.id = data.id);
+                this.poDetails.po_delivery_country = data.po.po_delivery_country;
+                    this.poDetails.clr_id = data.po.clr_id;
+                    this.poDetails.po_no = data.po.po_no;
+                    this.poDetails.po_qty = data.po.po_qty;
+                    this.poDetails.booking_no = data.booking_no;
+                    this.poDetails.line_status = parseInt(data.line_status);
+
+                    if(data.line_booking_no != null)
+                    {
+                        this.poDetails.line_booking_no = data.line_booking_no;
+                    }
+                   
+                
+                this.poDetails.good_handover_date = data.vessel_booking.good_handover_date;
+                this.fields.id = data.id;
                 this.fields.index = k;
                 this.dialogEdit = true;
             },
@@ -876,6 +951,8 @@
                         var k = this.fields.index;
                         if (response.data.status === true) {
                             this.filteredData[k].booking_no = response.data.value.booking_no;
+                            this.filteredData[k].key_value = response.data.value.key_value;
+                            this.filteredData[k].line_status = response.data.value.line_status;
                             this.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
                             this.dialogEdit = false;
                         }
@@ -885,6 +962,15 @@
                     console.log(e);
                 }
             },
+            addLineBooking() {
+                this.poDetails.line_booking_no.push({key:'',value:''});
+            },
+            removeLineBooking(index) {
+                if (this.poDetails.line_booking_no.length !== 1) {
+                    this.poDetails.line_booking_no.splice(index, 1);
+                }
+            },
+
         },
     };
 </script>
@@ -909,5 +995,8 @@
         width: 0;
         z-index: 1;
         height: 20px;
+    }
+    td {
+        white-space: nowrap !important;
     }
 </style>

@@ -28350,10 +28350,12 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "poWiseVesselBooking",
   data: function data() {
-    return {
+    var _ref;
+    return _ref = {
       url: window.location.origin,
       resultData: null,
       enableReport: false,
@@ -28368,6 +28370,7 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       po_data: [],
       select_po_data: [],
+      line_status: 0,
       fields: {
         good_handover_date: "",
         shipping_name: "",
@@ -28417,99 +28420,107 @@ __webpack_require__.r(__webpack_exports__);
         clr_id: "",
         po_no: "",
         po_qty: "",
+        line_no: "",
+        line_status: 0,
         booking_no: "",
-        good_handover_date: ""
-      },
-      search: "",
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        //   width: "7%",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Unit",
-        value: "unit",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Buyer",
-        value: "vessel_booking.buyer_id",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Country",
-        value: "po_delivery_country",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "PO No",
-        value: "po.po_no",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Good Handover Date",
-        value: "vessel_booking.good_handover_date",
-        align: "center",
-        //   width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Shipping Name",
-        value: "vessel_booking.shipping_name",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Shipping Line",
-        value: "vessel_booking.shipping_line",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "PO Qty",
-        value: "po.po_qty",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Booking No",
-        value: "booking_no",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Booking Date",
-        value: "booking_date",
-        align: "center",
-        //   width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        //   width: "25%",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: [],
-      errors: {}
-    };
+        good_handover_date: "",
+        line_booking_no: [{
+          key: '',
+          value: ''
+        }]
+      }
+    }, _defineProperty(_ref, "line_status", [{
+      'key': 0,
+      'value': 'Without Line'
+    }, {
+      'key': 1,
+      'value': 'With Line'
+    }]), _defineProperty(_ref, "search", ""), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      //   width: "7%",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Unit",
+      value: "unit",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Buyer",
+      value: "vessel_booking.buyer_id",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Country",
+      value: "po_delivery_country",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "PO No",
+      value: "po.po_no",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Good Handover Date",
+      value: "vessel_booking.good_handover_date",
+      align: "center",
+      //   width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Shipping Name",
+      value: "vessel_booking.shipping_name",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Shipping Line",
+      value: "vessel_booking.shipping_line",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "PO Qty",
+      value: "po.po_qty",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Booking No",
+      value: "booking_no",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Booking Date",
+      value: "booking_date",
+      align: "center",
+      //   width: "25%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Actions",
+      value: "actions",
+      //   width: "25%",
+      align: "center",
+      sortable: false,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "errors", {}), _ref;
   },
   props: ["data"],
   created: function created() {
@@ -28589,12 +28600,36 @@ __webpack_require__.r(__webpack_exports__);
         from_date: "",
         to_date: "",
         po_no: []
+      }, this.poDetails = {
+        po_delivery_country: "",
+        clr_id: "",
+        po_no: "",
+        po_qty: "",
+        line_no: "",
+        line_status: 0,
+        booking_no: "",
+        good_handover_date: "",
+        line_booking_no: [{
+          key: '',
+          value: ''
+        }]
       }, this.po_data = [];
       this.select_po_data = [];
       this.vesselBookingModal = false;
+      this.dialogEdit = false;
     },
     editVesselBooking: function editVesselBooking(data, k) {
-      this.poDetails.po_delivery_country = data.po.po_delivery_country, this.poDetails.clr_id = data.po.clr_id, this.poDetails.po_no = data.po.po_no, this.poDetails.po_qty = data.po.po_qty, this.poDetails.booking_no = data.booking_no, this.poDetails.good_handover_date = data.vessel_booking.good_handover_date, this.fields.id = data.id;
+      this.poDetails.po_delivery_country = data.po.po_delivery_country;
+      this.poDetails.clr_id = data.po.clr_id;
+      this.poDetails.po_no = data.po.po_no;
+      this.poDetails.po_qty = data.po.po_qty;
+      this.poDetails.booking_no = data.booking_no;
+      this.poDetails.line_status = parseInt(data.line_status);
+      if (data.line_booking_no != null) {
+        this.poDetails.line_booking_no = data.line_booking_no;
+      }
+      this.poDetails.good_handover_date = data.vessel_booking.good_handover_date;
+      this.fields.id = data.id;
       this.fields.index = k;
       this.dialogEdit = true;
     },
@@ -28760,6 +28795,8 @@ __webpack_require__.r(__webpack_exports__);
           var k = _this7.fields.index;
           if (response.data.status === true) {
             _this7.filteredData[k].booking_no = response.data.value.booking_no;
+            _this7.filteredData[k].key_value = response.data.value.key_value;
+            _this7.filteredData[k].line_status = response.data.value.line_status;
             _this7.filteredData[k].vessel_booking.good_handover_date = response.data.value.vessel_booking.good_handover_date;
             _this7.dialogEdit = false;
           }
@@ -28767,6 +28804,17 @@ __webpack_require__.r(__webpack_exports__);
         });
       } catch (e) {
         console.log(e);
+      }
+    },
+    addLineBooking: function addLineBooking() {
+      this.poDetails.line_booking_no.push({
+        key: '',
+        value: ''
+      });
+    },
+    removeLineBooking: function removeLineBooking(index) {
+      if (this.poDetails.line_booking_no.length !== 1) {
+        this.poDetails.line_booking_no.splice(index, 1);
       }
     }
   }
@@ -166497,14 +166545,7 @@ var render = function render() {
     staticClass: "fa fa-file-excel-o"
   })]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6 text-right"
-  }, [_c("a", {
-    staticClass: "btn btn-primary btn-sm text-white",
-    attrs: {
-      href: _vm.url + "/commercial/export/vessel_booking"
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-list"
-  }), _vm._v("Vessel Booking List")]), _vm._v(" "), _c("button", {
+  }, [_c("button", {
     staticClass: "btn btn-primary btn-sm",
     on: {
       click: _vm.addVesselBooking
@@ -166565,9 +166606,15 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(item.po != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
       }
     }, {
-      key: "item.booking_qty",
+      key: "item.booking_no",
       fn: function fn(_ref5) {
         var item = _ref5.item;
+        return [item.line_status == 1 ? [_vm._v("\n                                         " + _vm._s(item.key_value) + "\n                                        ")] : [_vm._v("\n                                         " + _vm._s(item.booking_no) + "\n                                        ")]];
+      }
+    }, {
+      key: "item.booking_qty",
+      fn: function fn(_ref6) {
+        var item = _ref6.item;
         return [_c("a", {
           staticClass: "b tn btn-xs btn-link",
           on: {
@@ -166579,8 +166626,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref6) {
-        var item = _ref6.item;
+      fn: function fn(_ref7) {
+        var item = _ref7.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -166590,7 +166637,16 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })])];
+        })]), _vm._v(" "), item.deleteButton == true ? _c("a", {
+          staticClass: "btn btn-xs btn-danger text-white",
+          on: {
+            click: function click($event) {
+              _vm.deleteVesselBooking(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "fa fa-trash"
+        })]) : _vm._e()];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {
@@ -166765,6 +166821,64 @@ var render = function render() {
       id: "address"
     }
   }, [_c("div", {
+    staticClass: "col-sm-6 col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.line_status,
+      label: "value",
+      reduce: function reduce(types) {
+        return types.key;
+      },
+      id: "line_status"
+    },
+    model: {
+      value: _vm.poDetails.line_status,
+      callback: function callback($$v) {
+        _vm.$set(_vm.poDetails, "line_status", $$v);
+      },
+      expression: "poDetails.line_status"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "line_status"
+    }
+  }, [_vm._v("Line Status")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6 col-md-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.poDetails.good_handover_date,
+      expression: "poDetails.good_handover_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date"
+    },
+    domProps: {
+      value: _vm.poDetails.good_handover_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.poDetails, "good_handover_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "line_status"
+    }
+  }, [_vm._v("Good Handover Date")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
     staticClass: "row"
@@ -166800,21 +166914,110 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("PO Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("PO Qty")]), _vm._v(" "), _vm.poDetails.line_status == 1 ? _c("th", {
     staticStyle: {
       "background-color": "#e5faff"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Booking NO")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Line No")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticStyle: {
       "background-color": "#e5faff"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Good Handover Date")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", [_vm._v(_vm._s(_vm.poDetails.po_delivery_country != null ? _vm.data.getCountry[_vm.poDetails.po_delivery_country] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.clr_id != null ? _vm.data.getColor[_vm.poDetails.clr_id] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_qty))]), _vm._v(" "), _c("td", [_c("input", {
+  }, [_vm._v("Booking No")]), _vm._v(" "), _vm.poDetails.line_status == 1 ? _c("th", {
+    staticStyle: {
+      "background-color": "#e5faff"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-xs btn-success text-white",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.addLineBooking
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-plus"
+  })])]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_vm._l(_vm.poDetails.line_booking_no, function (lineBooking, i) {
+    return _vm.poDetails.line_status == 1 ? _c("tr", [_c("td", [_vm._v(_vm._s(_vm.poDetails.po_delivery_country != null ? _vm.data.getCountry[_vm.poDetails.po_delivery_country] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.clr_id != null ? _vm.data.getColor[_vm.poDetails.clr_id] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_qty))]), _vm._v(" "), _vm.poDetails.line_status == 1 ? _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: lineBooking.key,
+        expression: "lineBooking.key"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: lineBooking.key
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(lineBooking, "key", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), _vm.poDetails.line_status == 1 ? _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: lineBooking.value,
+        expression: "lineBooking.value"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: lineBooking.value
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(lineBooking, "value", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), _vm.poDetails.line_status == 0 ? _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: _vm.poDetails.booking_no,
+        expression: "poDetails.booking_no"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text"
+      },
+      domProps: {
+        value: _vm.poDetails.booking_no
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(_vm.poDetails, "booking_no", $event.target.value);
+        }
+      }
+    })]) : _vm._e(), _vm._v(" "), i != 0 && _vm.poDetails.line_status == 1 ? _c("td", [_c("button", {
+      staticClass: "btn btn-xs btn-danger text-white",
+      attrs: {
+        type: "button"
+      },
+      on: {
+        click: _vm.removeLineBooking
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-trash"
+    })])]) : _vm._e()]) : _vm._e();
+  }), _vm._v(" "), _vm.poDetails.line_status == 0 ? _c("tr", [_c("td", [_vm._v(_vm._s(_vm.poDetails.po_delivery_country != null ? _vm.data.getCountry[_vm.poDetails.po_delivery_country] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.clr_id != null ? _vm.data.getColor[_vm.poDetails.clr_id] : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.poDetails.po_qty))]), _vm._v(" "), _c("td", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -166834,27 +167037,7 @@ var render = function render() {
         _vm.$set(_vm.poDetails, "booking_no", $event.target.value);
       }
     }
-  })]), _vm._v(" "), _c("td", [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.poDetails.good_handover_date,
-      expression: "poDetails.good_handover_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date"
-    },
-    domProps: {
-      value: _vm.poDetails.good_handover_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.poDetails, "good_handover_date", $event.target.value);
-      }
-    }
-  })])])])])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  })])]) : _vm._e()], 2)])])])])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -166871,7 +167054,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        _vm.dialogEdit = false;
+        return _vm.closeModel();
       }
     }
   }, [_vm._v("\n                                    Close\n                                ")])], 1)], 1)], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.vesselBookingModal ? _c("div", {
@@ -385008,7 +385191,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\ntd {\n    white-space: nowrap !important;\n}\n", ""]);
 
 // exports
 

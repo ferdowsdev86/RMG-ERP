@@ -655,10 +655,16 @@ class ExportDocumentController extends Controller
                 'a.carton_qty',
                 'a.gross_weight',
                 'b.po_no',
-                'c.booking_no','a.sl_no'
+                'c.booking_no',
+                'a.sl_no',
+                'c.line_booking_no',
+                'c.line_status'
             )
             ->where('a.export_master_id', $id)
             ->get();
+            
+        //dd($export_po);
+           
         $currentDate = date('d-M-y');
         $total_cartons = collect($export_po)->sum('carton_qty');
         $gross_weight = collect($export_po)->sum('gross_weight');

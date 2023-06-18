@@ -7,6 +7,12 @@
                     <div class="row">
                         <div class="col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
+                                <v-select id="pi_type" class="select-data" v-model="fields.pi_type" :options="pi_types" label="name" :reduce="(type) => type.value" placeholder="Choose PI Type..." @input="changePiType"></v-select>
+                                <label for="pi_type">PI Type </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
@@ -17,7 +23,7 @@
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-                        <div class='col-sm-2'>
+                        <div class='col-sm-4'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
                                     <template slot="option.sup_id" slot-scope="option">
@@ -27,34 +33,6 @@
                                     </template>
                                 </v-select>
                                 <label for="supplier"> Supplier </label>
-                            </div>
-                        </div>
-                        <div class="col-sm-2">
-                            <div class="form-group has-float-label has-required">
-                                <input type="text" class="form-control" id="pi-no"
-                                    placeholder="Enter PI Number..." v-model="fields.pi_no" required
-                                    autocomplete="off" />
-                                <label for="pi-no">PI No.</label>
-                            </div>
-                        </div>
-                       <!--  <div class='col-sm-2 p-0'>
-                            <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
-                                    <template slot="option.b_id" slot-scope="option">
-                                      <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.b_name }}</p>
-                                      </div>
-                                    </template>
-                                </v-select>
-                                <label for="buyer">Buyer </label>
-                            </div>
-                        </div> -->
-                        
-                        <div class="col-sm-2">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date" class="form-control" id="piDate" placeholder="PI Date"
-                                    v-model="fields.pi_date" required />
-                                <label for="piDate">PI Date</label>
                             </div>
                         </div>
                         <div class="col-sm-2">
@@ -79,15 +57,42 @@
                                 <label for="ship-mode">Ship Mode </label>
                             </div>
                         </div>
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" class="form-control" id="pi-no"
+                                    placeholder="Enter PI Number..." v-model="fields.pi_no" required
+                                    autocomplete="off" />
+                                <label for="pi-no">PI No.</label>
+                            </div>
+                        </div>
                         
+                        <div class="col-sm-2">
+                            <div class="form-group has-float-label has-required">
+                                <input type="date" class="form-control" id="piDate" placeholder="PI Date"
+                                    v-model="fields.pi_date" required />
+                                <label for="piDate">PI Date</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xs-12 col-sm-3">
+                            <div class="form-group has-float-label mb-0">
+                                <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange"/>
+                                <label for="pi-file">PI Upload</label>
+                            </div>
+                        </div>
                     </div>
                     <table class="table table-bordered table-hover table-fixed table-head item-table-head table-info">
                         <thead>
                             <tr>
                                 <th style="vertical-align: middle;" width="2%"> <button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
-                                <th style="vertical-align: middle;" width="16%">Order/PO</th>
+                                <th v-if="fields.pi_type === 1" style="vertical-align: middle;" width="16%">Order/PO</th>
                                 <th style="vertical-align: middle;" width="15%">Item</th>
-                                <th style="vertical-align: middle;" width="8%">Additional Item</th>
+                                <th style="vertical-align: middle;" width="8%">
+                                    <p v-if="fields.pi_type === 1">
+                                        Additional Item
+                                    </p>
+                                    <p v-else>Item Description</p>
+                                </th>
                                 <th style="vertical-align: middle;" width="8%">UOM</th>
                                 <th style="vertical-align: middle;" width="10%">Unit Price</th>
                                 <th style="vertical-align: middle;" width="8%">Garment Qty</th>
@@ -101,7 +106,7 @@
                             <tr v-for="(item, k) in items" :key="k" class="text-center active">
                                 <td><button class="btn btn-xs btn-outline-danger" @click="removeRow(k, item)"><i class="ace-icon fa fa-trash"></i></button></td>
                                 
-                                <td>
+                                <td v-if="fields.pi_type === 1">
                                     <vue-autosuggest
                                         v-model="item.order_po"
                                         :suggestions="filteredOptionsItem"
@@ -117,12 +122,9 @@
                                 </td>
                                 
                                 <td>
-                                    <v-select v-model="item.item_bom"
-                                        :options="item.bom"
-                                        label="item_name"
-                                        :reduce="(item_name) => item_name"
-                                        @input="itemChoose(item)"
-                                        placeholder="Choose item..."
+                                    <v-select v-if="fields.pi_type === 1" v-model="item.item_bom" :options="item.bom" label="item_name" :reduce="(item_name) => item_name" @input="itemChoose(item)" placeholder="Choose item..."
+                                    ></v-select>
+                                    <v-select v-else v-model="item.item_bom" :options="otherItems" label="item_name" :reduce="(item_name) => item_name" @input="itemChoose(item)" placeholder="Choose item..."
                                     ></v-select>
                                 </td>
                                 <td>
@@ -262,7 +264,9 @@ export default {
             url: window.location.origin,
             style_no: '',
             ex_factory: '',
+            attachments: '',
             fields: {
+                pi_type: 1,
                 unit_id: '',
                 supplier_id: '',
                 buyer_id: '',
@@ -275,8 +279,10 @@ export default {
                 total_qty: '0'
             },
             pi_categories: ['Foreign', 'Local'],
+            pi_types:[{name:'Direct PI',value:1},{name:'Chemical PI',value:2},{name:'Machinery PI',value:3}],
             items:[],
             getItems:[],
+            otherItems:[],
             bomItems:[],
             getStyle:[],
             getBomItems:[],
@@ -371,22 +377,25 @@ export default {
             
             
         },
+        fileChange(e) {
+            this.attachments = e.target.files[0];
+        },
         itemChoose(item){
             let item_bom = item.item_bom;
             if(item_bom !== null){
                 // item.uom_id = item_bom.uom_id;
-                item.price = item_bom.precost_unit_price;
-                item.garments_qty = item_bom.garments_qty;
+                item.price = item_bom.precost_unit_price??0;
+                item.garments_qty = item_bom.garments_qty??0;
                 item.qty = 0;
                 item.value = 0;
-                item.bom_id = item_bom.id;
+                item.bom_id = item_bom.id??0;
                 item.item_id = item_bom.mr_cat_item_id;
-                item.supplier_id = item_bom.supplier_id;
-                item.clr_id = item_bom.clr_id;
-                item.art_id = item_bom.art_id;
-                item.size = item_bom.size;
+                item.supplier_id = item_bom.supplier_id??'';
+                item.clr_id = item_bom.clr_id??'';
+                item.art_id = item_bom.art_id??'';
+                item.size = item_bom.size??'';
                 item.item_cat_id = item_bom.item_cat_id;
-                item.total_consumption = item_bom.total_consumption;
+                item.total_consumption = item_bom.total_consumption??0;
                 item.hs_code = '';
             }
             this.getItems = [];
@@ -465,20 +474,34 @@ export default {
             
             if(flag === 0){
                 $('.app-loader').show();
-                axios.post(this.url+'/merch/direct-pi', this.fields)
+                let formData = new FormData();
+                let files = this.attachments;
+                formData.append("files", files);
+                const config = {headers: {"Content-Type": "multipart/form-data"}};
+                formData.append("fields", JSON.stringify(this.fields));
+                axios.post(this.url + '/merch/direct-pi', formData, config)
                 .then(response => {
                     $('.app-loader').hide();
                     console.log(response.data)
-                    // $.notify(response.data.message, response.data.type);
-                    // if(response.data.type === 'success'){
-                    //     window.location.href = response.data.url;
-                    // }
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        window.location.href = response.data.url;
+                    }
                 })
                 .catch(error => {
                     $('.app-loader').hide();
                     $.notify("Something wrong, please try again!", 'error');
                     console.log(error)
                 })
+            }
+        },
+        changePiType(){
+            if(this.fields.pi_type === 2){
+                this.otherItems = this.attributes.chemical_items;
+            }else if(this.fields.pi_type === 3){
+                this.otherItems = this.attributes.machine_items;
+            }else{
+                this.otherItems = [];
             }
         }
     },
@@ -496,5 +519,8 @@ window.addEventListener('keydown', function(e) {
     .over_making{
         height: calc(100vh - 305px);
         overflow: auto;
+    }
+    #pi-file{
+        line-height: 20px;
     }
 </style>

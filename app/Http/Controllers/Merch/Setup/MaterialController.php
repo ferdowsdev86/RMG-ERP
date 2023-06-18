@@ -113,7 +113,6 @@ class MaterialController extends Controller
             ->make(true);
     }
 
-//, 'item_code'
     public function getMaterialSubcategorySuggestion(Request $request)
     {
         $input = $request->all();

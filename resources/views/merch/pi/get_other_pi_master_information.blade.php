@@ -49,8 +49,8 @@
                     
                 </tr>
                 <tr>
-                    <td><b>Germent Exfactory</b></td>
-                    <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>
+                    <td><b>Garment Ex factory</b></td>
+                    <td>{{ $garment_exfactory_date != ''?date('d-M-y',strtotime($garment_exfactory_date??'')):'' }}</td>
                     <td><b>PI Date</b></td>
                     <td>{{ date('d-M-y',strtotime($pIMaster->first()->pi_date??'')) }}</td>
                     

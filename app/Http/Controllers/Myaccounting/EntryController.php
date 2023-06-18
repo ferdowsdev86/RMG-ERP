@@ -34,14 +34,14 @@ class EntryController extends Controller
     public function headerColumns($value='')
     {
         return array(
-            ['SL', 'SL'], 
+            ['SL', 'SL'],
             ['company', 'company', 'text-center'],
             ['date', 'date', 'text-center'],
             ['reference', 'reference', 'text-center'],
-            ['debit_ledger', 'debit_ledger', 'text-center'], 
-            ['credit_ledger', 'credit_ledger', 'text-center'], 
+            ['debit_ledger', 'debit_ledger', 'text-center'],
+            ['credit_ledger', 'credit_ledger', 'text-center'],
             ['source', 'source', 'text-center'],
-            ['currency', 'currency', 'text-center'], 
+            ['currency', 'currency', 'text-center'],
             ['debit', 'debit', 'text-right'],
             ['credit', 'credit', 'text-right'],
             ['options', 'options', 'text-center','width:15%']
@@ -353,7 +353,7 @@ class EntryController extends Controller
                         'pay_date' => date('Y-m-d', strtotime($request->datetime)),
                         /*'bill_type' => ($request->is_advance == 1 ? 'po-advance' : 'po'),*/
                         'bill_type' => 'po-advance',
-                        'status' => 'pending' 
+                        'status' => 'pending'
                     ]);
 
                     $paymentInfo = $this->checkPaymentType($request);
@@ -374,7 +374,7 @@ class EntryController extends Controller
                     }
                     */
                 }
-                
+
                 DB::commit();
                 return response()->json([
                     'success' => true,
@@ -422,12 +422,13 @@ class EntryController extends Controller
 
     public function show($id)
     {
+
         if(request()->has('source')){
             return view('accounting.backend.pages.entries.source', [
                 'item' => EntryItem::findOrFail($id)
             ]);
         }
-        
+
         if(request()->has('get-purchase-orders')){
             $orders = PurchaseOrder::when($id > 0, function($query) use($id){
                 return $query->whereHas('relQuotation', function($query) use($id){
@@ -442,11 +443,11 @@ class EntryController extends Controller
                     $advance_account = (isset($supplier->advance_account_id) && $supplier->advance_account_id > 0 ? $supplier->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
                     $payable_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                     $credit_account = $accountDefaultSettings['cash_in_hand_account'];
-                    
+
                     $purchaseOrders .= '<option value="'.$order->id.'" data-advance-account="'.$advance_account.'" data-payable-account="'.$payable_account.'" data-credit-account="'.$credit_account.'" data-gross-amount="'.systemDoubleValue($order->gross_price, 2).'" data-paid-amount="'.systemDoubleValue(0, 2).'" data-due-amount="'.systemDoubleValue(0, 2).'" data-supplier-id="'.$order->relQuotation->supplier_id.'">'.$order->reference_no.'&nbsp;|&nbsp;'.date('Y-m-d', strtotime($order->po_date)).'</option>';
                 }
             }
-            
+
             return response()->json([
                 'orders' => $purchaseOrders
             ]);
@@ -459,6 +460,7 @@ class EntryController extends Controller
             'items.chartOfAccount.accountGroup',
             'items.costCentre.company',
         ])->findOrFail($id);
+        dd($entry);
         $systemCurrency = systemCurrency();
         $data = [
             'title' => $entry->entryType->name.' Voucher #'.$entry->code,
@@ -612,7 +614,7 @@ class EntryController extends Controller
                     ]);
                 }
             }
-            
+
             DB::commit();
             session()->flash('alert-type', 'success');
             session()->flash('message', 'Entry has been updated successfully');

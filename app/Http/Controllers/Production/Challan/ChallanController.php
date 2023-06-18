@@ -644,6 +644,7 @@ class ChallanController extends Controller
             collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general, $unit) {
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
+                $q->transport_in_date = date("d-M-y", strtotime($q->transport_in_date)) ?? null;
                 if ($q->challan_type == "0") {
                     $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();
                     $q->no_of_data = $q->child_data->count();

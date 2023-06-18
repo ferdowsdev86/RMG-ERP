@@ -69,12 +69,24 @@
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Roll&nbsp;No.
+                                            <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Sup&nbsp;Roll&nbsp;No.
+                                            <input v-model="filter_sup_roll_no" type="text" name="filter"
+                                                id="filter_sup_roll_no" class="form-control" autocomplete="off"
+                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Supplier Length (Yds.)
+                                            <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
                                             Style | Order
@@ -110,9 +122,17 @@
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shrinkage Group
+                                            <input v-model="filter_shrinkage_group" type="text" name="filter"
+                                                id="filter_shrinkage_group" class="form-control" autocomplete="off"
+                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shade
+                                            <input v-model="filter_shade" type="text" name="filter" id="filter_shade"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px;margin-left: auto; margin-right: auto; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Remarks
@@ -137,15 +157,18 @@
                                                 style="width: 110px;position: static;">
                                                 Length 1
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;position: static;">
                                                 Length 2
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;position: static;">
                                                 Length 3
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
 
                                                 <input type="number" :id="'common-before-wash-width'"
                                                     @input="common_before_wash_width_calc(wash_index - 1)"
@@ -155,25 +178,39 @@
                                                     v-model="common_before_wash_width[wash_index - 1]"
                                                     style="width: 150px;">
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 1
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 2
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 3
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Avg Length
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Avg Width
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Shrinkage Length
                                             </th>
-                                            <th scope="col" class="text-center" :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Shrinkage Width
                                             </th>
                                         </template>
@@ -256,7 +293,7 @@
                                     </tr> -->
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(row, index) in inspection_data" :key="index">
+                                    <tr v-for="(row, index) in filteredInspectionData" :key="index">
                                         <td class="text-center">
                                             {{ index + 1 }}
                                         </td>
@@ -554,6 +591,11 @@ export default {
             common_before_wash_length: [],
             common_before_wash_width: [],
             shrinkage_group: [],
+            filter_roll_no: null,
+            filter_sup_roll_no: null,
+            filter_inv_yds: null,
+            filter_shrinkage_group: null,
+            filter_shade: null,
         };
     },
     props: ["item"],
@@ -565,7 +607,59 @@ export default {
         this.clr_name = this.item.ref_clr_name;
         this.getFabricRollData();
     },
-    computed: {},
+    computed: {
+        filteredInspectionData: function () {
+            let filteredInspection = this.inspection_data;
+
+            if (this.filter_roll_no && this.filter_roll_no.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.roll_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_roll_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.sup_roll_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_sup_roll_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_inv_yds && this.filter_inv_yds.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.inv_yds
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_inv_yds.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_shrinkage_group && this.filter_shrinkage_group.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.shrinkage_group
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_shrinkage_group.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_shade && this.filter_shade.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.shade
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_shade.trim().toLowerCase().trim()
+                        );
+                });
+            }
+
+            return filteredInspection;
+        },
+    },
     methods: {
         no_of_wash_generate(number) {
             this.number_of_wash = this.number_of_wash + number;

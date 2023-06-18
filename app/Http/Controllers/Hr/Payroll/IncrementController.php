@@ -1615,7 +1615,6 @@ class IncrementController extends Controller
             $increment = collect($incrementStage)->whereNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
         }elseif($set['field'] == 'level_2'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNull('level_2_approval')->whereNull('level_3_approval');
-            $increment = collect($incrementStage);
         }elseif($set['field'] == 'level_3'){
             $increment = collect($incrementStage)->whereNotNull('level_1_approval')->whereNotNull('level_2_approval')->whereNull('level_3_approval');
         }else{
@@ -1657,6 +1656,7 @@ class IncrementController extends Controller
         $worker = collect($designations)
             ->whereIn('hr_designation_emp_type', [2,3])
             ->pluck('hr_designation_name', 'hr_designation_id');
+        $increment = array_values($increment->toArray());
         return view('hr.payroll.increment.process_approval', compact('unit','location','department','designation','section','increment','set','last_increment','management','worker','un','input', 'users', 'designations', 'level1Data', 'level2Data', 'level3Data', 'totalSalary'))->render();
         
     }

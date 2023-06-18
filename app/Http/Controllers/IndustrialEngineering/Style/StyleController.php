@@ -150,7 +150,7 @@ class StyleController extends Controller
         }
 
         if ($request->per_page == 'All') {
-            $per_page = $query->count() ?: 1;
+            $per_page = $query->count() ? $query->count() : 1;
         } else {
             $per_page = $request->per_page;
         }

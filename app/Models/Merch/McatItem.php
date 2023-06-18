@@ -3,7 +3,6 @@
 namespace App\Models\Merch;
 
 use App\Models\Merch\MainCategory;
-use App\Models\Merch\McatItem;
 use App\Models\Merch\OrderBomCostingBooking;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;

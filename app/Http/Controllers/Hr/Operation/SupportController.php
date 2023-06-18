@@ -7,18 +7,21 @@ use App\Imports\Merch\PoFileImport;
 use App\Jobs\ProcessUnitWiseSalary;
 use App\Models\Employee;
 use App\Repository\Hr\PartialSalaryRepository;
+use App\Services\Hr\AttModifyService;
 use Carbon\Carbon;
 use DB, Validator, Excel;
-use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class SupportController extends Controller
 {
     protected $partialSalaryRepository;
+    protected $attModifyService;
 
-    public function __construct(PartialSalaryRepository $partialSalaryRepository)
+    public function __construct(PartialSalaryRepository $partialSalaryRepository, AttModifyService $attModifyService)
     {
         $this->partialSalaryRepository = $partialSalaryRepository;
+        $this->attModifyService = $attModifyService;
     }
 
     public function index()
@@ -39,6 +42,10 @@ class SupportController extends Controller
         }
         if(in_array($type, ['rocket-account', 'attendance-excel'])){
             return view('hr.operation.support.report_submit', $data);
+        }
+        if($type == 'ot-modify'){
+            $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [2,8])->sortBy('hr_unit_id')->pluck('hr_unit_name', 'hr_unit_id');
+            return view('hr.operation.support.incrementally_index', $data);
         }
         return view('hr.operation.support.report', $data);
     }
@@ -693,4 +700,20 @@ class SupportController extends Controller
             return back()->with('error', 'Something wrong, please try again');
         }
     }
+
+    public function incremental(Request $request)
+    {
+        // dd($request->all());
+        $data['dates'] = get_dates($request->from_date, $request->to_date);
+        $data['input'] = $request->all();
+        return view('hr.operation.support.incrementally_process', $data);
+    }
+
+    public function incrementalProcess(Request $request)
+    {
+        $unit = $request->unit;
+        $date = $request->getdata;
+        $data = $this->attModifyService->processDataModify($unit, $date);
+    }
+
 }

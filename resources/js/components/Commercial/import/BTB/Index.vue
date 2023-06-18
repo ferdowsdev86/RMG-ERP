@@ -363,6 +363,7 @@
                                                                     <th class="text-center">Action</th>
                                                                     <th class="text-center" style="width:120px;">Amendment No<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center" style="width:210px;">Amendment Date<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:210px;">Insurance Charge</th>
                                                                     <th class="text-center" style="width:200px;">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center"  style="width:200px;">Amount<sup class="text-danger">*</sup></th>
@@ -395,6 +396,9 @@
                                                                         <input type="date" v-model="btb_child.amend_date" class="form-control" style="width:180px;" :class="errors[`btb_child.${i}.amend_date`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
+                                                                        <input type="text" v-model="btb_child.insurance_charge" @input="calculateToalInsuranceCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
+                                                                    </td>
+                                                                    <td>
                                                                         <input type="text" v-model="btb_child.amend_value" :disabled="!btb_child.amend_no" @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
@@ -421,8 +425,10 @@
                                                                         <i class="ace-icon fa fa-th-list"></i>
                                                                         </button>
                                                                     </td>
-                                                                    <td colspan="4"></td>
-                                                                    <td><input type="text" v-model="fields.total_amend_amount" class="form-control text-right" readonly /></td>
+                                                                    <td colspan="2" class="text-right"><b>Total</b></td>
+                                                                    <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
+                                                                    <td colspan="2"></td>
+                                                                    <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
                                                                 </tr>
                                                             </tbody>
@@ -959,11 +965,12 @@ export default {
                 close_date:"",
                 insurance_company_id:"",
                 btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
+                total_ic:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -1318,11 +1325,12 @@ export default {
                 close_date:"",
                 insurance_company_id:"",
                 btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
+                total_ic:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -1480,7 +1488,7 @@ export default {
             this.fields.close_date="";
             this.fields.insurance_company_id="";
             this.fields.btb_child=[{
-                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                 marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                 }];
@@ -1614,6 +1622,14 @@ export default {
                 sum_value += item.amount ? parseFloat(item.amount) : 0;
             });
             this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+        },
+        calculateToalInsuranceCharge(){
+            let total = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                total += item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+            });
+            this.fields.total_ic = parseFloat(total).toFixed(2);
+
         },
         save(){
             if(this.fields.btb_child[0].currency_id && this.fields.btb_child[0].expiry_date)

@@ -339132,7 +339132,7 @@ var render = function render() {
         staticClass: "text-center",
         on: {
           click: function click($event) {
-            return _vm.printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : "" + item.color.clr_name ? item.color.clr_name : "");
+            return _vm.printSlip(roll.roll_no, roll, item.art_name, item.reference_clr_name ? item.reference_clr_name : "" + item.clr_name ? item.clr_name : "");
           }
         }
       }, [_c("barcode", {

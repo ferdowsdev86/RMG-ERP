@@ -172,7 +172,7 @@
                                                                             @keydown.left="focusLeft($event, roll, 5)">
                                                                     </td>
                                                                     <td v-if="roll.roll_no"
-                                                                        @click="printSlip(roll.roll_no, roll, item.color.article_name, item.color.reference_clr_name ? item.color.reference_clr_name : '' + item.color.clr_name ? item.color.clr_name : '');"
+                                                                        @click="printSlip(roll.roll_no, roll, item.art_name, item.reference_clr_name ? item.reference_clr_name : '' + item.clr_name ? item.clr_name : '');"
                                                                         class="text-center">
                                                                         <barcode :value="roll.roll_no" tag="svg"
                                                                             :options="{ height: 25, width: 0.8, displayValue: false, }">

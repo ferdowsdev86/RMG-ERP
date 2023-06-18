@@ -61,6 +61,11 @@ Route::group(['prefix' => 'commercial'], function () {
 /*----------- Import Data Entry Routes -------------------*/
 
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::resource('insurance-charge', 'InsuranceCharge\InsuranceChargeController');
+    Route::get('insurance-charge-list', 'InsuranceCharge\InsuranceChargeController@dataTable');
+    Route::get('insurance-charge/btb-lc-list/{search_text}', 'InsuranceCharge\InsuranceChargeController@btb_lc_list');
+});
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('tt-payment', 'TT\TTPaymentController');
     Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
     Route::get('btb-lc-list/{search_text}', 'TT\TTPaymentController@btb_lc_list');

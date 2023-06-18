@@ -187,6 +187,7 @@ export default {
                     value: "delivery_date",
                     align: "center",
                     // width: "20%",
+                    cellClass: 'text-success',
                     filterable: true,
                     divider: true,
                 },

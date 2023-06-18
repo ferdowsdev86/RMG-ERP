@@ -20,7 +20,7 @@
               
               <li class="top-nav-btn">
                 
-                <a href="{{ url('/merch/orders')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> Order List </a> &nbsp;
+                <a href="{{ url('/merch/proforma_invoice')}}" class="btn btn-outline-primary btn-sm pull-right"> <i class="fa fa-list"></i> PI List </a> &nbsp;
               </li>
             </ul><!-- /.breadcrumb -->
             

@@ -211,7 +211,7 @@
                                             <th scope="col" class="w-50">
                                                 <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
                                                     class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                    :readonly="selectedOrderId != null ? true : false" />
+                                                    :readonly="selectedStyleOrderExist ? true : false" />
                                             </th>
 
                                         </tr>
@@ -234,7 +234,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div v-if="selectedOrderId != null"
+                                    <div v-if="selectedStyleOrderExist"
                                         style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
                                         <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
                                     </div>
@@ -270,7 +270,7 @@ export default {
             operation: null,
             selected_style_id: null,
             selectedIndex: null,
-            selectedOrderId: null,
+            selectedStyleOrderExist: null,
             total_smv: null,
             production_smv: null,
             loader: true,
@@ -582,7 +582,7 @@ export default {
 
         },
         get_operation_wise_smv(item) {
-            // if (item.order_id != null) {
+            // if (!item.order_exist) {
             //     $.notify("Already Order Placed!", "error");
             // } else {
             this.dialog = true;
@@ -593,7 +593,7 @@ export default {
             this.selectedIndex = this.tableData.indexOf(item);
             this.total_smv = item.stl_smv;
             this.production_smv = item.production_smv;
-            this.selectedOrderId = item.order_id;
+            this.selectedStyleOrderExist = item.order_exist;
             axios
                 .get(
                     "/industrial_engineering/style/get_operation_wise_smv",

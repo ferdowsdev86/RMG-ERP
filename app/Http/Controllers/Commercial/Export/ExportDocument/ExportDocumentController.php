@@ -661,19 +661,53 @@ class ExportDocumentController extends Controller
                 'c.line_status'
             )
             ->where('a.export_master_id', $id)
+            ->whereNotNull('b.po_no')
             ->get();
+
+            $export_po_info = [];
+
+            foreach ($export_po as $key=>$value)
+             {
+               if($value->line_status==1)
+               {
+               
+                foreach (json_decode($value->line_booking_no) as $key1=>$value1)
+                {
+                           $export_po_info[] = 
+                           [
+                            'carton_qty' => $value->carton_qty,
+                            'gross_weight' =>$value->gross_weight,
+                            'po_no' =>$value->po_no.'-'.$value1->key,
+                            'booking_no' =>$value1->value,
+                            'sl_no' =>$value->sl_no
+                           ];
+                }
+               }
+               else
+               {
+                            $export_po_info[] = 
+                            [
+                            'carton_qty' => $value->carton_qty,
+                            'gross_weight' =>$value->gross_weight,
+                            'po_no' =>$value->po_no,
+                            'booking_no' =>$value->booking_no,
+                            'sl_no' =>$value->sl_no
+                            ];
+               }
+             }
+
             
-        //dd($export_po);
+        // dd($export_po_info);
            
         $currentDate = date('d-M-y');
-        $total_cartons = collect($export_po)->sum('carton_qty');
-        $gross_weight = collect($export_po)->sum('gross_weight');
+        $total_cartons = collect($export_po_info)->sum('carton_qty');
+        $gross_weight = collect($export_po_info)->sum('gross_weight');
 
         // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
         //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
 
         if ($request['type'] == 'apl_vgm') {
-            $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data', 'export_po', 'currentDate', 'signatureImage', 'gross_weight'))->download('apl_vgm.pdf');
+            $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data', 'export_po_info', 'currentDate', 'signatureImage', 'gross_weight'))->download('apl_vgm.pdf');
         }
         if ($request['type'] == 'vgm') {
             // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));

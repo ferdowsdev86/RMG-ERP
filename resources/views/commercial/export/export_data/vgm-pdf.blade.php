@@ -109,44 +109,14 @@
             <tbody>
 
 
-        @foreach($export_po as $key=>$export_po_data)
-
-        @if ($export_po_data->line_status == 1)
-
-      @foreach(json_decode($export_po_data->line_booking_no)  as $key1=>$value)
-         <tr>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">
-            {{$export_po_data->sl_no ? $export_po_data->po_no.'-'.$export_po_data->sl_no : $export_po_data->po_no.'-'.$value->key}}
-           </td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$value->value}}</td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->gross_weight}}</td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">  <input type="checkbox" id="actual1" name="actual1" value="actual"><label for="actual1"> 1-actual</label>
-           <input type="checkbox" id="calculated2" name="calculated2" value="calculated" checked>
-           <label for="calculated2"> 2-calculated</label></td>
-
-           @if($key==0)
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{ $currentDate !=null ? date('d-M-y',strtotime($currentDate)):''  }}</td>
-           @else
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">"</td>
-           @endif
-
-           @if($key==0)
-            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;" rowspan="<?php print($export_po->count()==0?1:$export_po->count()+1); ?>">
-                    <img 
-                src="{{ public_path($signatureImage)}}" style="vertical-align: text-top; margin:0px; padding:0px;" width="80" height="50" alt="No Image">
-            
-                </td>
-            @endif
-           </tr> 
-        @endforeach
-        @else
-
+        @foreach($export_po_info as $key=>$export_po_data)
            <tr>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">
-            {{$export_po_data->sl_no ? $export_po_data->po_no.'-'.$export_po_data->sl_no : $export_po_data->po_no}}
+         
+            {{$export_po_data['sl_no'] ? $export_po_data['po_no'].'-'.$export_po_data['sl_no'] : $export_po_data['po_no']}}
            </td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->booking_no}}</td>
-           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data->gross_weight}}</td>
+           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data['booking_no']}}</td>
+           <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">{{$export_po_data['gross_weight']}}</td>
            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">  <input type="checkbox" id="actual1" name="actual1" value="actual"><label for="actual1"> 1-actual</label>
            <input type="checkbox" id="calculated2" name="calculated2" value="calculated" checked>
            <label for="calculated2"> 2-calculated</label></td>
@@ -158,7 +128,7 @@
            @endif
 
            @if($key==0)
-            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;" rowspan="<?php print($export_po->count()==0?1:$export_po->count()+1); ?>">
+            <td style="font-size:8px; text-align: center;  width:10%; border:1px solid black;" rowspan="<?php print(count($export_po_info)==0?1:count($export_po_info)+1); ?>">
                     <img 
                 src="{{ public_path($signatureImage)}}" style="vertical-align: text-top; margin:0px; padding:0px;" width="80" height="50" alt="No Image">
             
@@ -166,7 +136,7 @@
             @endif
            </tr>  
 
-        @endif
+      
 
         @endforeach
      

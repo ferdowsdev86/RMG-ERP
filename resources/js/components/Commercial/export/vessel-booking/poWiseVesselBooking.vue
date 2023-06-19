@@ -226,7 +226,7 @@
                                                                                 <input type="text" v-model="poDetails.booking_no" class="form-control" />
                                                                             </td>
                                                                             <td v-if="i!=0 && poDetails.line_status==1">
-                                                                                <button type="button" class="btn btn-xs btn-danger text-white" @click="removeLineBooking" ><i class="ace-icon fa fa-trash"></i></button>
+                                                                                <button type="button" class="btn btn-xs btn-danger text-white" @click="removeLineBooking(i)" ><i class="ace-icon fa fa-trash"></i></button>
                                                                             </td>
                                                                         </tr>
 
@@ -966,6 +966,7 @@
                 this.poDetails.line_booking_no.push({key:'',value:''});
             },
             removeLineBooking(index) {
+                console.log(index);
                 if (this.poDetails.line_booking_no.length !== 1) {
                     this.poDetails.line_booking_no.splice(index, 1);
                 }

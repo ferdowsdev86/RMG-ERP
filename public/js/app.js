@@ -28813,6 +28813,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     removeLineBooking: function removeLineBooking(index) {
+      console.log(index);
       if (this.poDetails.line_booking_no.length !== 1) {
         this.poDetails.line_booking_no.splice(index, 1);
       }
@@ -167089,7 +167090,9 @@ var render = function render() {
         type: "button"
       },
       on: {
-        click: _vm.removeLineBooking
+        click: function click($event) {
+          return _vm.removeLineBooking(i);
+        }
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-trash"

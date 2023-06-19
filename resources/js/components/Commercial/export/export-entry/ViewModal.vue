@@ -1052,7 +1052,7 @@
                                             <p style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
                                                 <b v-html="item.lc_bank_branch_address"></b>
-                                                <b v-if="parseInt(item.country_id) === 99"><br>Swift No: {{ item.lc_bank_branch_swift_code }} Account No: {{ item.lc_bank_branch_acc_no }}</b>
+                                                <b v-if="parseInt(item.country_id) === 99 || parseInt(item.mr_buyer_b_id) === 138"><br>Swift No: {{ item.lc_bank_branch_swift_code }} Account No: {{ item.lc_bank_branch_acc_no }}</b>
                                             </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="parseInt(item.mr_buyer_b_id) === 44">
@@ -1288,6 +1288,9 @@
                                     <tbody>
                                         <tr v-if="parseInt(item.country_id) === 99">
                                             <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>PAYMENT TERM: TT ADVANCE </b></td>
+                                        </tr>
+                                        <tr v-if="parseInt(item.mr_buyer_b_id) === 138" style="text-align: center;">
+                                            <td colspan="4" style="border-top:0px;text-transform:uppercase;padding:5px;"><b>TERMS OF DELIVERY AND PAYMENT: {{ item.incoterm }} {{ item.port_of_loading }}.</b></td>
                                         </tr>
                                         <tr>
                                             <td width="25%" style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin : Bangladesh</b></td>
@@ -1629,6 +1632,15 @@
                                                     the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
                                                 </p>
 
+                                            </td>
+                                        </tr>
+                                        <tr v-if="parseInt(item.mr_buyer_b_id) === 138">
+                                            <td colspan="11" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                                <p>
+                                                    <b>Notes: </b>The exporter of the products covered by this document customs identification number {{ item.shipping_bill_no }} declares that,
+                                                    except where otherwise clearly indicated, these products are of BANGLADESH preferential origin in accordance with
+                                                    the rules of origin of the Generalised Scheme of Preferences of the UK and that the origin criterion met is 'W' "{{ item.declaration_hscode }}".
+                                                </p>
                                             </td>
                                         </tr>
                                     </tbody>

@@ -12,8 +12,8 @@ class AttModifyService
 	public function processDataModify($unit, $date)
 	{
 		$get = $this->attTransfer($unit, $date);
-		dd($get);
 		$modify = $this->dataModify($unit, $date);
+        return 'success';
 	}
 
 	public function attTransfer($unit, $startDate, $endDate=null)
@@ -45,18 +45,18 @@ class AttModifyService
         		$preAtt = $getTemp[$value->in_date.'-'.$value->as_id];
         		if(($value->in_time != $preAtt->in_time) || ($value->out_time != $preAtt->out_time)){
         			$p = $value;
-        			unset($value->key_id, $value->id, $value->in_date);
-        			dd($p);
+        			unset($value->key_id, $value->id, $value->in_date, $value->created_at, $value->updated_by, $value->created_by, $value->updated_at, $value->as_id);
+                    $p = (array)$p;
 	                $updateAtt[] = [
 	                    'data' => $p,
 	                    'keyval' => $value->id
 	                ];
         		}
         	}else{
-        		$insertAtt[] = $value;
+        		$insertAtt[] = (array)$value;
         	}
         }
-        dd($insertAtt, $updateAtt);
+        // dd($insertAtt, $updateAtt);
         // dd(count($getAttendance));
         if(count($insertAtt) > 0){
         	$chunked = array_chunk($insertAtt, 300);
@@ -77,7 +77,7 @@ class AttModifyService
 	        }
         }
         
-        return count($getAttendance);
+        return count($insertAtt).'-'.count($updateAtt);
     }
 
     public function dataModify($unit, $startDate, $endDate=null)
@@ -96,7 +96,7 @@ class AttModifyService
             ->where('ot_hour', '>', 4)
             ->get()
             ->toArray();
-        // dd(count($getAttendance));
+        // dd(($getAttendance));
         $getShiftCode = collect($getAttendance)->pluck('hr_shift_code')->unique();
         $getShiftMaster = DB::table('hr_shift')
             ->select('hr_shift_id', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_night_flag')

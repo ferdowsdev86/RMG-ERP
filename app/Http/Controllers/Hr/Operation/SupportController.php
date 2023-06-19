@@ -713,7 +713,7 @@ class SupportController extends Controller
     {
         $unit = $request->unit;
         $date = $request->getdata;
-        $data = $this->attModifyService->processDataModify($unit, $date);
+        return $this->attModifyService->processDataModify($unit, $date);
     }
 
 }

@@ -43,6 +43,9 @@ class AttModifyService
         foreach ($getAttendance as $key => $value) {
         	if(isset($getTemp[$value->in_date.'-'.$value->as_id])){
         		$preAtt = $getTemp[$value->in_date.'-'.$value->as_id];
+                $p = $value;
+                    unset($value->key_id, $value->id, $value->in_date, $value->created_at, $value->updated_by, $value->created_by, $value->updated_at, $value->as_id);
+                    dd($p);
         		if(($value->in_time != $preAtt->in_time) || ($value->out_time != $preAtt->out_time)){
         			$p = $value;
         			unset($value->key_id, $value->id, $value->in_date);

@@ -112,6 +112,11 @@
                                                         <i class="fa fa-sitemap"></i><span>Item</span>
                                                     </a>
                                                 </div>
+                                                <div id="user" class="wizard-step" :class="step6 === true ? 'active' : ''">
+                                                    <a class="btn btn-default" :class="step6 === true ? 'active' : 'disabled'">
+                                                        <i class="fa fa-leanpub"></i><span>Ledgers</span>
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -787,11 +792,52 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12">
+                                                        <button class="btn btn-primary nextBtn btn-sm pull-right text-white"
+                                                            type="button" @click="nextStep(6)">
+                                                            Continue
+                                                            <i class="las la-angle-double-right f-18"></i>
+                                                        </button>
+                                                        <!-- <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
+                                                            <i class="fa fa-save"></i> Save and Confirm
+                                                        </button> -->
+                                                        <button class="btn btn-warning nextBtn btn-sm pull-right text-white"
+                                                            type="button" @click="backStep(4)">
+                                                            Back
+                                                            <i class="las la-angle-double-left f-18"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row setup-content" id="ledger" v-if="step6"
+                                                style="overflow: scroll; overflow-x: hidden; height: 350px">
+                                                <div class="col-sm-12">
+                                                    <div class="col-md-12 p-0">
+                                                        <div class=" text-left">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <h3 class="mb-1 border-left-heading">Ledgers:</h3>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <label for="payable_account_id"><strong>Payable Account:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                                    <div class="input-group input-group-md mb-3 d-" v-html="payable_account">
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-12">
+                                                                    <label for="advance_account_id"><strong>Advance Account:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                                    <div class="input-group input-group-md mb-3 d-" v-html="advance_account">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-12">
                                                         <button class="btn btn-success btn-sm pull-left text-white" type="button" @click="modalType === 'Add' ? save() : update() ">
                                                             <i class="fa fa-save"></i> Save and Confirm
                                                         </button>
                                                         <button class="btn btn-warning nextBtn btn-sm pull-right text-white"
-                                                            type="button" @click="backStep(4)">
+                                                            type="button" @click="backStep(5)">
                                                             Back
                                                             <i class="las la-angle-double-left f-18"></i>
                                                         </button>
@@ -885,6 +931,7 @@ export default {
             step3:false,
             step4:false,
             step5:false,
+            step6:false,
             fieldsConfirm:{
               status:'',
               id:'',
@@ -921,6 +968,8 @@ export default {
                 ],
                 supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
+                payable_account_id: '',
+                advance_account_id: '',
             },
             
             bankList: [],
@@ -1015,7 +1064,9 @@ export default {
             tableData: [],
             payment_type:[{'key':1,'value':'paid'},{'key':2,'value':'Due'}],
             errors:{},
-            viewData:{}
+            viewData:{},
+            advance_account: '',
+            payable_account: '',
         };
     },
     props: ["attributes"],
@@ -1111,6 +1162,8 @@ export default {
                 ],
                 supllier_bank_account:{id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                 supplier_item:[],
+                payable_account_id: '',
+                advance_account_id: '',
             };
             this.bankBranchList = [];
             this.supplier_photo= "";
@@ -1121,9 +1174,23 @@ export default {
             this.step3=false;
             this.step4=false;
             this.step5=false;
+            this.step6=false;
             this.modalType = 'Add';
             this.modalTitle = `Add New Supplier`;
-             this.errors = {};
+            this.errors = {};
+            try {
+                axios.get('/merch/setup/supplier/create')
+                    .then(response => {
+                        if (response.data.status === true) {
+                            this.payable_account = response.data.payable_account;
+                            this.advance_account = response.data.advance_account;
+                        } else {
+                            $.notify(response.data.message, 'error');
+                        }
+                    })
+            } catch (e) {
+                console.log(e)
+            }
         },
 
         branchList(){
@@ -1190,6 +1257,8 @@ export default {
         },
         save()
         {
+            this.fields.advance_account_id = $("#advance_account_id :selected").val()||this.fields.advance_account_id;
+            this.fields.payable_account_id = $("#payable_account_id :selected").val()||this.fields.payable_account_id;
             const config = {
                 headers: {
                 'content-type': 'multipart/form-data',
@@ -1205,7 +1274,8 @@ export default {
                 step2:this.step2,
                 step3:this.step3,
                 step4:this.step4,
-                step5:this.step5
+                step5:this.step5,
+                step6:this.step6
             }));
 
             this.errors = {};
@@ -1261,6 +1331,8 @@ export default {
                 axios.get('/merch/setup/supplier/'+data.sup_id+'/edit')
                 .then(response => {
                         if(response.data.status === true){
+                            this.payable_account = response.data.payable_account;
+                            this.advance_account = response.data.advance_account;
                             // this.fields.index = k;
                             this.fields= {
                                 id: response.data.supplier.id,
@@ -1286,7 +1358,9 @@ export default {
                                 supllier_contact_person: response.data.supplier_contact.length > 0 ? response.data.supplier_contact : [{scp_id:'',sup_id:'',scp_details:'',contact_no:''}],
                                 supllier_bank_account: response.data.supplier_bank ? response.data.supplier_bank : {id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                                 supplier_item:response.data.supplier_item,
-                                index:k
+                                index:k,
+                                payable_account_id: response.data.supplier.payable_account_id,
+                                advance_account_id: response.data.supplier.advance_account_id,
                             };
                             if(response.data.supplier_bank)
                             {
@@ -1300,6 +1374,7 @@ export default {
                             this.step3=false;
                             this.step4=false;
                             this.step5=false;
+                            this.step6=false;
                             this.modalType = 'Edit';
                             this.modalTitle = `Edit ${this.fields.sup_name}`;
                             this.supplierModal = true;
@@ -1313,6 +1388,8 @@ export default {
         },
         update()
         {
+            this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
+            this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
             const config = {
                 headers: {
                 'content-type': 'multipart/form-data',
@@ -1328,7 +1405,8 @@ export default {
                 step2:this.step2,
                 step3:this.step3,
                 step4:this.step4,
-                step5:this.step5
+                step5:this.step5,
+                step6:this.step6
             }));
 
             this.errors = {};
@@ -1507,6 +1585,37 @@ export default {
                     this.step5=true;
                 }
             }
+            if(step === 6)
+            {
+                // this.errors = {
+                //     [`supllier_address.0.type`]:[],
+                //     [`supllier_address.0.city`]:[],
+                //     [`supllier_address.0.zip`]:[],
+                //     [`supllier_address.0.country_id`]:[],
+                //     [`supllier_address.0.address`]:[],
+                // };
+                // if(!this.fields.supllier_address[0].type)
+                // {
+                //     this.errors[`supllier_address.0.type`] = ["The address type field is required"];
+                // }
+                // if(!this.fields.supllier_address[0].city){
+                //     this.errors[`supllier_address.0.city`] = ["The city field is required"];
+                // }
+                // if(!this.fields.supllier_address[0].zip){
+                //    this.errors[`supllier_address.0.zip`] = ["The zip field is required"];
+                // }
+                // if(!this.fields.supllier_address[0].country_id){
+                //    this.errors[`supllier_address.0.country_id`] = ["The country field is required"];
+                // }
+                // if(!this.fields.supllier_address[0].address){
+                //    this.errors[`supllier_address.0.address`] = ["The address field is required"];
+                // }
+                // if(this.fields.supllier_address[0].type && this.fields.supllier_address[0].address && this.fields.supllier_address[0].city 
+                // && this.fields.supllier_address[0].zip && this.fields.supllier_address[0].country_id){
+                    this.step5=false;
+                    this.step6=true;
+                // }
+            }
         },
         backStep(step)
         {
@@ -1530,6 +1639,11 @@ export default {
             {
                 this.step4=true;
                 this.step5=false;
+            }
+            if(step === 5)
+            {
+                this.step5=true;
+                this.step6=false;
             }
         }
     }

@@ -77461,6 +77461,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       step3: false,
       step4: false,
       step5: false,
+      step6: false,
       fieldsConfirm: {
         status: '',
         id: '',
@@ -77516,7 +77517,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           bank_branch_id: '',
           currency_id: ''
         },
-        supplier_item: []
+        supplier_item: [],
+        payable_account_id: '',
+        advance_account_id: ''
       },
       bankList: [],
       bankBranchList: [],
@@ -77609,7 +77612,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         'value': 'Due'
       }],
       errors: {},
-      viewData: {}
+      viewData: {},
+      advance_account: '',
+      payable_account: ''
     };
   },
   props: ["attributes"],
@@ -77675,7 +77680,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       });
     },
     addSupplier: function addSupplier() {
-      var _ref2;
+      var _ref2,
+        _this = this;
       this.fields = {
         id: "",
         cnt_id: "",
@@ -77725,7 +77731,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           bank_branch_id: '',
           currency_id: ''
         },
-        supplier_item: []
+        supplier_item: [],
+        payable_account_id: '',
+        advance_account_id: ''
       };
       this.bankBranchList = [];
       this.supplier_photo = "";
@@ -77736,14 +77744,27 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.step3 = false;
       this.step4 = false;
       this.step5 = false;
+      this.step6 = false;
       this.modalType = 'Add';
       this.modalTitle = "Add New Supplier";
       this.errors = {};
+      try {
+        axios.get('/merch/setup/supplier/create').then(function (response) {
+          if (response.data.status === true) {
+            _this.payable_account = response.data.payable_account;
+            _this.advance_account = response.data.advance_account;
+          } else {
+            $.notify(response.data.message, 'error');
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
     },
     branchList: function branchList() {
-      var _this = this;
+      var _this2 = this;
       var bankList = this.bankList.filter(function (bank) {
-        return parseInt(bank.id) == parseInt(_this.fields.supllier_bank_account.bank_id);
+        return parseInt(bank.id) == parseInt(_this2.fields.supllier_bank_account.bank_id);
       });
       if (bankList.length) {
         this.bankBranchList = bankList[0].branches;
@@ -77813,7 +77834,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     save: function save() {
-      var _this2 = this;
+      var _this3 = this;
+      this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
+      this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
@@ -77829,17 +77852,18 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         step2: this.step2,
         step3: this.step3,
         step4: this.step4,
-        step5: this.step5
+        step5: this.step5,
+        step6: this.step6
       }));
       this.errors = {};
       axios.post("/merch/setup/supplier", formData, config).then(function (response) {
         if (response.data.status === true) {
-          _this2.filteredData.unshift(response.data.value);
+          _this3.filteredData.unshift(response.data.value);
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-          _this2.supplierModal = false;
+          _this3.supplierModal = false;
         } else {
-          _this2.errors = response.data.errors;
-          console.log(_this2.errors);
+          _this3.errors = response.data.errors;
+          console.log(_this3.errors);
         }
       })["catch"](function (err) {
         return console.log(err);
@@ -77854,12 +77878,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.editStatusDialog = true;
     },
     statusChangeMethod: function statusChangeMethod() {
-      var _this3 = this;
+      var _this4 = this;
       try {
         axios.patch("/merch/setup/supplier_status_change/" + this.fieldsConfirm.id, this.fieldsConfirm).then(function (response) {
           if (response.data.status === true) {
-            _this3.filteredData[_this3.fieldsConfirm.index].status = response.data.value.status;
-            _this3.editStatusDialog = false;
+            _this4.filteredData[_this4.fieldsConfirm.index].status = response.data.value.status;
+            _this4.editStatusDialog = false;
             $.notify('Successfully Status Updated !!', 'success');
           } else {
             $.notify('Something Worng..!!!', 'error');
@@ -77870,14 +77894,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     editItem: function editItem(data, k) {
-      var _this4 = this;
+      var _this5 = this;
       this.errors = {};
       try {
         axios.get('/merch/setup/supplier/' + data.sup_id + '/edit').then(function (response) {
           if (response.data.status === true) {
             var _ref3;
+            _this5.payable_account = response.data.payable_account;
+            _this5.advance_account = response.data.advance_account;
             // this.fields.index = k;
-            _this4.fields = {
+            _this5.fields = {
               id: response.data.supplier.id,
               cnt_id: parseInt(response.data.supplier.cnt_id),
               sup_name: response.data.supplier.sup_name,
@@ -77927,21 +77953,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
                 currency_id: ''
               },
               supplier_item: response.data.supplier_item,
-              index: k
+              index: k,
+              payable_account_id: response.data.supplier.payable_account_id,
+              advance_account_id: response.data.supplier.advance_account_id
             };
             if (response.data.supplier_bank) {
-              _this4.branchList();
+              _this5.branchList();
             }
-            _this4.supplier_photo = "";
-            _this4.bank_guarantee = "";
-            _this4.step1 = true;
-            _this4.step2 = false;
-            _this4.step3 = false;
-            _this4.step4 = false;
-            _this4.step5 = false;
-            _this4.modalType = 'Edit';
-            _this4.modalTitle = "Edit ".concat(_this4.fields.sup_name);
-            _this4.supplierModal = true;
+            _this5.supplier_photo = "";
+            _this5.bank_guarantee = "";
+            _this5.step1 = true;
+            _this5.step2 = false;
+            _this5.step3 = false;
+            _this5.step4 = false;
+            _this5.step5 = false;
+            _this5.step6 = false;
+            _this5.modalType = 'Edit';
+            _this5.modalTitle = "Edit ".concat(_this5.fields.sup_name);
+            _this5.supplierModal = true;
           } else {
             $.notify(response.data.message, 'error');
           }
@@ -77951,7 +77980,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
     },
     update: function update() {
-      var _this5 = this;
+      var _this6 = this;
+      this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
+      this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
@@ -77967,38 +77998,39 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         step2: this.step2,
         step3: this.step3,
         step4: this.step4,
-        step5: this.step5
+        step5: this.step5,
+        step6: this.step6
       }));
       this.errors = {};
       axios.post("/merch/setup/supplier-update", formData, config).then(function (response) {
         if (response.data.status === true) {
-          var k = _this5.fields.index;
-          _this5.filteredData[k].sup_name = response.data.value.sup_name;
-          _this5.filteredData[k].sup_email = response.data.value.sup_email;
-          _this5.filteredData[k].phone = response.data.value.phone;
-          _this5.filteredData[k].mobile = response.data.value.mobile;
-          _this5.filteredData[k].sup_type = response.data.value.sup_type;
-          _this5.filteredData[k].cnt_name = response.data.value.cnt_name;
+          var k = _this6.fields.index;
+          _this6.filteredData[k].sup_name = response.data.value.sup_name;
+          _this6.filteredData[k].sup_email = response.data.value.sup_email;
+          _this6.filteredData[k].phone = response.data.value.phone;
+          _this6.filteredData[k].mobile = response.data.value.mobile;
+          _this6.filteredData[k].sup_type = response.data.value.sup_type;
+          _this6.filteredData[k].cnt_name = response.data.value.cnt_name;
           // this.filteredData[k].tin = response.data.value.tin;
           // this.filteredData[k].trade = response.data.value.trade;
           // this.filteredData[k].bin = response.data.value.bin;
           // this.filteredData[k].vat = response.data.value.vat;
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-          _this5.supplierModal = false;
+          _this6.supplierModal = false;
         } else {
-          _this5.errors = response.data.errors;
-          console.log(_this5.errors);
+          _this6.errors = response.data.errors;
+          console.log(_this6.errors);
         }
       })["catch"](function (err) {
         return console.log(err);
       });
     },
     viewItem: function viewItem(data) {
-      var _this6 = this;
+      var _this7 = this;
       try {
         axios.get('/merch/setup/supplier/' + data.sup_id).then(function (response) {
           if (response.data.status === true) {
-            _this6.viewData = response.data.value;
+            _this7.viewData = response.data.value;
           }
         })["catch"](function (err) {
           return console.log(err);
@@ -78014,13 +78046,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.index = k;
     },
     deleteConfirm: function deleteConfirm() {
-      var _this7 = this;
+      var _this8 = this;
       try {
         axios["delete"]('/merch/setup/supplier/delete/' + this.fields.id).then(function (response) {
           if (response.data.status === true) {
-            var k = _this7.fields.index;
-            _this7.filteredData.splice(k, 1);
-            _this7.dialogDelete = false;
+            var k = _this8.fields.index;
+            _this8.filteredData.splice(k, 1);
+            _this8.dialogDelete = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
@@ -78119,6 +78151,36 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           this.step5 = true;
         }
       }
+      if (step === 6) {
+        // this.errors = {
+        //     [`supllier_address.0.type`]:[],
+        //     [`supllier_address.0.city`]:[],
+        //     [`supllier_address.0.zip`]:[],
+        //     [`supllier_address.0.country_id`]:[],
+        //     [`supllier_address.0.address`]:[],
+        // };
+        // if(!this.fields.supllier_address[0].type)
+        // {
+        //     this.errors[`supllier_address.0.type`] = ["The address type field is required"];
+        // }
+        // if(!this.fields.supllier_address[0].city){
+        //     this.errors[`supllier_address.0.city`] = ["The city field is required"];
+        // }
+        // if(!this.fields.supllier_address[0].zip){
+        //    this.errors[`supllier_address.0.zip`] = ["The zip field is required"];
+        // }
+        // if(!this.fields.supllier_address[0].country_id){
+        //    this.errors[`supllier_address.0.country_id`] = ["The country field is required"];
+        // }
+        // if(!this.fields.supllier_address[0].address){
+        //    this.errors[`supllier_address.0.address`] = ["The address field is required"];
+        // }
+        // if(this.fields.supllier_address[0].type && this.fields.supllier_address[0].address && this.fields.supllier_address[0].city 
+        // && this.fields.supllier_address[0].zip && this.fields.supllier_address[0].country_id){
+        this.step5 = false;
+        this.step6 = true;
+        // }
+      }
     },
     backStep: function backStep(step) {
       this.errors = {};
@@ -78137,6 +78199,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (step === 4) {
         this.step4 = true;
         this.step5 = false;
+      }
+      if (step === 5) {
+        this.step5 = true;
+        this.step6 = false;
       }
     }
   }
@@ -298205,7 +298271,18 @@ var render = function render() {
     "class": _vm.step5 === true ? "active" : "disabled"
   }, [_c("i", {
     staticClass: "fa fa-sitemap"
-  }), _c("span", [_vm._v("Item")])])])])])]), _vm._v(" "), _c("div", {
+  }), _c("span", [_vm._v("Item")])])]), _vm._v(" "), _c("div", {
+    staticClass: "wizard-step",
+    "class": _vm.step6 === true ? "active" : "",
+    attrs: {
+      id: "user"
+    }
+  }, [_c("a", {
+    staticClass: "btn btn-default",
+    "class": _vm.step6 === true ? "active" : "disabled"
+  }, [_c("i", {
+    staticClass: "fa fa-leanpub"
+  }), _c("span", [_vm._v("Ledgers")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-9"
   }, [_c("form", {
     attrs: {
@@ -299769,6 +299846,64 @@ var render = function render() {
   }), 0)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("button", {
+    staticClass: "btn btn-primary nextBtn btn-sm pull-right text-white",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.nextStep(6);
+      }
+    }
+  }, [_vm._v("\n                                                        Continue\n                                                        "), _c("i", {
+    staticClass: "las la-angle-double-right f-18"
+  })]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-warning nextBtn btn-sm pull-right text-white",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.backStep(4);
+      }
+    }
+  }, [_vm._v("\n                                                        Back\n                                                        "), _c("i", {
+    staticClass: "las la-angle-double-left f-18"
+  })])])])]) : _vm._e(), _vm._v(" "), _vm.step6 ? _c("div", {
+    staticClass: "row setup-content",
+    staticStyle: {
+      overflow: "scroll",
+      "overflow-x": "hidden",
+      height: "350px"
+    },
+    attrs: {
+      id: "ledger"
+    }
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "col-md-12 p-0"
+  }, [_c("div", {
+    staticClass: "text-left"
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
+    staticClass: "input-group input-group-md mb-3 d-",
+    domProps: {
+      innerHTML: _vm._s(_vm.payable_account)
+    }
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_vm._m(8), _vm._v(" "), _c("div", {
+    staticClass: "input-group input-group-md mb-3 d-",
+    domProps: {
+      innerHTML: _vm._s(_vm.advance_account)
+    }
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("button", {
     staticClass: "btn btn-success btn-sm pull-left text-white",
     attrs: {
       type: "button"
@@ -299787,7 +299922,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.backStep(4);
+        return _vm.backStep(5);
       }
     }
   }, [_vm._v("\n                                                        Back\n                                                        "), _c("i", {
@@ -299850,7 +299985,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(6), _vm._v(" "), _c("form", {
+  }, [_vm._m(9), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -299978,6 +300113,36 @@ var staticRenderFns = [function () {
   }, [_c("h3", {
     staticClass: "mb-1 border-left-heading"
   }, [_vm._v("Item:")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("h3", {
+    staticClass: "mb-1 border-left-heading"
+  }, [_vm._v("Ledgers:")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "payable_account_id"
+    }
+  }, [_c("strong", [_vm._v("Payable Account:"), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v(" *")])])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("label", {
+    attrs: {
+      "for": "advance_account_id"
+    }
+  }, [_c("strong", [_vm._v("Advance Account:"), _c("span", {
+    staticClass: "text-danger"
+  }, [_vm._v(" *")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

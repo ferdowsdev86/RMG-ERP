@@ -3259,7 +3259,7 @@ class StyleController extends Controller
         }
     }
 
-    public function getStyleProfile($styleId = null, Request $request)
+    public function getStyleProfile(Request $request, $styleId = null)
     {
         $view_type = $request->view_type;
         $stylebom_id = $styleId;

@@ -204,6 +204,7 @@
                                                               <th class="text-center">Action</th>
                                                               <th class="text-center">Amendment No<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Amendment Date<sup class="text-danger">*</sup></th>
+                                                              <th class="text-center">Insurance Charge</th>
                                                               <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Amount<sup class="text-danger">*</sup></th>
@@ -244,6 +245,10 @@
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_date`]" class="text-danger">{{ errors[`btb_child.${i}.amend_date`][0] }}</small> -->
                                                               </td>
                                                               <td>
+                                                                  <input type="text" v-model="btb_child.insurance_charge"  @input="calculateToalInsuranceCharge"  class="form-control text-right"  :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
+                                                                  <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
+                                                              </td>
+                                                              <td>
                                                                   <input type="text" v-model="btb_child.amend_value"  @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
                                                               </td>
@@ -282,8 +287,10 @@
                                                                         <i class="ace-icon fa fa-plus"></i>
                                                                     </button>
                                                               </td>
-                                                              <td colspan="4"></td>
-                                                              <td><input type="text" v-model="fields.total_amend_amount" class="form-control text-right" readonly /></td>
+                                                              <td colspan="2" class="text-right"><b>Total</b></td>
+                                                              <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
+                                                              <td colspan="2"></td>
+                                                              <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                               <!-- <td colspan="8"></td> -->
                                                           </tr>
                                                       </tbody>
@@ -761,11 +768,12 @@
                     close_date:"",
                     insurance_company_id:"",
                     btb_child:[{
-                        id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                        id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_charge:'',amend_value:'',amend_reason:'',
                         amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                         marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                         }],
                     total_amend_amount:"",
+                    total_ic:"",
                     lc_open_charge:"",
                     stamp_charge:"",
                     credit_report_charge:"",
@@ -819,6 +827,7 @@
             this.fields.close_date= this.item.close_date;
             this.fields.btb_child = this.item.btb_child;
             this.fields.total_amend_amount= this.item.total_amend_amount;
+            this.fields.total_ic= this.item.total_ic;
             this.fields.lc_open_charge= this.item.lc_open_charge;
             this.fields.stamp_charge= this.item.stamp_charge;
             this.fields.credit_report_charge= this.item.credit_report_charge;
@@ -973,6 +982,7 @@
                 // if (this.fields.btb_child.length !== 1) {
                     this.fields.btb_child.splice(index, 1);
                     this.calculateTotalValue();
+                    this.calculateToalInsuranceCharge();
                 // }
             },
 
@@ -1067,7 +1077,14 @@
                 });
                 this.fields.total_amend_amount = sum_value.toFixed(2);
             },
+            calculateToalInsuranceCharge(){
+                let total = 0;
+                Object.values(this.fields.btb_child).forEach((item) => {
+                    total += item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+                });
+                this.fields.total_ic = parseFloat(total).toFixed(2);
 
+            },
             updateData(){
                 this.btnLoader = true;
                 axios.post('btb/update',this.fields)

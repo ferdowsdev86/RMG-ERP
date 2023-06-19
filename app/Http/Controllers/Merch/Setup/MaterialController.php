@@ -44,6 +44,7 @@ class MaterialController extends Controller
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
         // dd($buyerList);
 
+        dd($accounts);
 
         return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList','accounts'));
     }
@@ -113,6 +114,10 @@ class MaterialController extends Controller
             ->make(true);
     }
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> d0540da9e0b91666c5a4242b71e3fa864441b17e
     public function getMaterialSubcategorySuggestion(Request $request)
     {
         $input = $request->all();

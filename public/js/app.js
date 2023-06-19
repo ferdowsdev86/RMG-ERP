@@ -101407,7 +101407,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       operation: null,
       selected_style_id: null,
       selectedIndex: null,
-      selectedOrderId: null,
+      selectedStyleOrderExist: null,
       total_smv: null,
       production_smv: null,
       loader: true,
@@ -101723,7 +101723,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     get_operation_wise_smv: function get_operation_wise_smv(item) {
       var _this3 = this;
-      // if (item.order_id != null) {
+      // if (!item.order_exist) {
       //     $.notify("Already Order Placed!", "error");
       // } else {
       this.dialog = true;
@@ -101734,7 +101734,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.selectedIndex = this.tableData.indexOf(item);
       this.total_smv = item.stl_smv;
       this.production_smv = item.production_smv;
-      this.selectedOrderId = item.order_id;
+      this.selectedStyleOrderExist = item.order_exist;
       axios.get("/industrial_engineering/style/get_operation_wise_smv", {
         params: {
           style_id: item.stl_id
@@ -361782,7 +361782,7 @@ var render = function render() {
         type: "number",
         id: "opr",
         placeholder: opr.opr_name + " SMV",
-        readonly: _vm.selectedOrderId != null ? true : false
+        readonly: _vm.selectedStyleOrderExist ? true : false
       },
       domProps: {
         value: opr.opr_smv
@@ -361863,7 +361863,7 @@ var render = function render() {
     attrs: {
       "for": "production_smv"
     }
-  }, [_vm._v("Production SMV")])])])]), _vm._v(" "), _vm.selectedOrderId != null ? _c("div", {
+  }, [_vm._v("Production SMV")])])])]), _vm._v(" "), _vm.selectedStyleOrderExist ? _c("div", {
     staticStyle: {
       padding: "4px",
       "background-color": "#ffffcc",

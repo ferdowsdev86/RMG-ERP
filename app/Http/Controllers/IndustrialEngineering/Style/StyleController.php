@@ -85,7 +85,7 @@ class StyleController extends Controller
         $getAgents = agents_by_id();
 
         $query = DB::table("mr_style as a")
-            ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
+            // ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
             ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
@@ -108,7 +108,7 @@ class StyleController extends Controller
                 "a.costing_status",
                 "a.local_agent",
                 "a.production_smv",
-                "b.order_id",
+                // "b.order_id",
                 "u.name as created_by",
                 'boc.agent_fob',
             );
@@ -164,13 +164,15 @@ class StyleController extends Controller
             $per_page = $request->per_page;
         }
         $data = $query->get();
-
-        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $getAgents) {
+        $order = DB::table('mr_order_entry')->whereIn('mr_style_stl_id', $data->pluck('stl_id'))->get();
+        $order = $order->groupBy('mr_style_stl_id');
+        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $getAgents, $order) {
             $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? null;
             $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
             $q->se_name = $getSeason[$q->mr_season_se_id]->se_name ?? null;
             $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
+            $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
             $q->stl_img_link = style_picture($q);
             $q->stl_smv = ($q->stl_smv == 0 || $q->stl_smv == null) ? 0 : $q->stl_smv;
@@ -202,7 +204,7 @@ class StyleController extends Controller
         $data = $data->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($data);
     }
-    
+
     // public function list(Request $request)
     // {
     //     // $getBuyer = buyer_by_id();

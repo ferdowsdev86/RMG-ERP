@@ -114,9 +114,9 @@
                         <div class="col-xs-12 col-sm-2">
                             <div class="form-group has-float-label has-required">
                                 <div  class="form-group has-float-label has-required">
-                                    <v-select id="sales_contract" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
+                                    <v-select id="tt_type" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
 
-                                    <label for="sales_contract">TT Type</label>
+                                    <label for="tt_type">TT Type</label>
                                 </div>
                             </div>
                         </div>

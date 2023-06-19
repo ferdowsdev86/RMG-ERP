@@ -172,7 +172,7 @@
             },
             success: function(response){
                 console.log(response);
-                /*if(response.status == 'success'){
+                if(response == 'success'){
                     indKey = parseInt(indKey+1);
                     cur = parseFloat(parseFloat(cur) + parseFloat(per)).toFixed(2);
                     if(cur<100){
@@ -181,19 +181,8 @@
                         $('#progress-bar').attr('aria-valuenow', cur+'%');
                     }
 
-                    if(response.msg.length > 0){
-                        $.each(response.msg, function(ind, val) {
-                            $("#log-section").prepend("<h6>"+val+"</h6>");
-                        });
-                    }
-
-                    if(typeof response.date != "undefined"){
-                        $.each(response.date, function (index, value) {
-                            fileDate.indexOf(value) === -1 ? fileDate.push(value) : '';
-                        });
-                    }
                     if (typeof datas[indKey] === "undefined") {
-                        showLogData([]);
+                        // showLogData([]);
                         if(unit != 1001){
                             // salaryProcess(unit, fileDate);
                         }
@@ -205,13 +194,13 @@
                         
                     }else{
                         val = datas[indKey];
-                        showLogData(val)
+                        // showLogData(val)
                         dataProcess(val, indKey);
                     }
                 }else{
                     showLogData([]);
-                    $("#log-section").prepend("<h6>"+response.result+"</h6>");
-                }*/
+                    $("#log-section").prepend("<h6>"+response+"</h6>");
+                }
             },
             error: function(response) {
                 showLogData([]);

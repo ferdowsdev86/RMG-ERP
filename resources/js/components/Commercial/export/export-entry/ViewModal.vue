@@ -1045,8 +1045,8 @@
                                     <tr>
                                         <td colspan="4" style="text-align:center;text-transform:uppercase;padding:5px;vertical-align:top;">
                                             <div style="margin:0;text-transform:uppercase;" class="custom-address">
-                                                {{ item.negotiating_bank }}<br>
-                                                <span v-html="item.lc_bank_branch_address"></span>
+                                                {{ item.lc_issue_bank }}<br>
+                                                <span v-html="item.buyer_bank_branch_address"></span>
                                             </div>
                                         </td>
                                     </tr>

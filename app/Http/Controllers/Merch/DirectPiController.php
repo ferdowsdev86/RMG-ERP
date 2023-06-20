@@ -47,10 +47,11 @@ class DirectPiController extends Controller
         $data['date'] = date('Y-m-d');
         $otherItems = DB::table('mr_cat_item')
             ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id')
-            ->whereIn('mcat_id', [4,5])
+            // ->whereIn('mcat_id', [4,5,6])
             ->get();
         $data['chemical_items'] = collect($otherItems)->where('item_cat_id', 5)->all();
         $data['machine_items'] = collect($otherItems)->where('item_cat_id', 4)->all();
+        $data['other_items'] = collect($otherItems)->all();
         return view('merch.direct_pi.create', compact('data'));
     }
 

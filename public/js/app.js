@@ -64634,6 +64634,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }, {
         name: 'Machinery PI',
         value: 3
+      }, {
+        name: 'Others PI',
+        value: 4
       }],
       items: [],
       getItems: [],
@@ -64844,6 +64847,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.otherItems = this.attributes.chemical_items;
       } else if (this.fields.pi_type === 3) {
         this.otherItems = this.attributes.machine_items;
+      } else if (this.fields.pi_type === 4) {
+        this.otherItems = this.attributes.other_items;
       } else {
         this.otherItems = [];
       }

@@ -78,7 +78,7 @@ class ProformaInvoiceController extends Controller
             ]);
 
         if (!auth()->user()->hasRole("Super Admin")) {
-            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())->orWhereNull('mr_buyer_b_id');
+            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())->orWhere('mr_buyer_b_id', 0);
         }
 
         $data = $data->orderBy("a.id", "DESC")->get();

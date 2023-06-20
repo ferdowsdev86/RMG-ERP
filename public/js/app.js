@@ -16348,6 +16348,7 @@ __webpack_require__.r(__webpack_exports__);
         mc_code: "",
         address: "",
         email: "",
+        rate: "",
         branch_name: ""
       },
       index: "",
@@ -16387,6 +16388,12 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Email",
         value: "email",
+        align: "center",
+        filterable: false,
+        divider: true
+      }, {
+        text: "Rate",
+        value: "rate",
         align: "center",
         filterable: false,
         divider: true
@@ -16488,6 +16495,7 @@ __webpack_require__.r(__webpack_exports__);
               mc_code: "",
               address: "",
               email: "",
+              rate: "",
               branch_name: ""
             };
           }
@@ -16503,6 +16511,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.mc_code = data.mc_code;
       this.fields.address = data.address;
       this.fields.email = data.email;
+      this.fields.rate = data.rate;
       this.fields.branch_name = data.branch_name;
       this.fields.id = data.id;
       this.index = k;
@@ -16520,6 +16529,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[_this2.index].mc_code = response.data.value.mc_code;
             _this2.filteredData[_this2.index].address = response.data.value.address;
             _this2.filteredData[_this2.index].email = response.data.value.email;
+            _this2.filteredData[_this2.index].rate = response.data.value.rate;
             _this2.filteredData[_this2.index].branch_name = response.data.value.branch_name;
             _this2.fieldsEdit = {
               id: "",
@@ -16528,6 +16538,7 @@ __webpack_require__.r(__webpack_exports__);
               mc_code: "",
               address: "",
               email: "",
+              rate: "",
               branch_name: ""
             };
             _this2.index = "";
@@ -130182,7 +130193,7 @@ var render = function render() {
       "for": "mc_code"
     }
   }, [_vm._v("Marine Cover Code")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
@@ -130214,6 +130225,38 @@ var render = function render() {
       "for": "email"
     }
   }, [_vm._v("Email")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.rate,
+      expression: "fields.rate"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "number",
+      id: "rate",
+      placeholder: "Rate",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.fields.rate
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.$set(_vm.fields, "rate", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "rate"
+    }
+  }, [_vm._v("Rate")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -130538,9 +130581,9 @@ var render = function render() {
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {
-      cols: "12",
-      sm: "12",
-      md: "12"
+      cols: "6",
+      sm: "6",
+      md: "6"
     }
   }, [_c("v-text-field", {
     staticClass: "v-text-custom-font",
@@ -130554,6 +130597,25 @@ var render = function render() {
         _vm.$set(_vm.fields, "email", $$v);
       },
       expression: "fields.email"
+    }
+  })], 1), _vm._v(" "), _c("v-col", {
+    attrs: {
+      cols: "6",
+      sm: "6",
+      md: "6"
+    }
+  }, [_c("v-text-field", {
+    staticClass: "v-text-custom-font",
+    attrs: {
+      placeholder: "Rate",
+      label: "Rate"
+    },
+    model: {
+      value: _vm.fields.rate,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "rate", $$v);
+      },
+      expression: "fields.rate"
     }
   })], 1), _vm._v(" "), _c("v-col", {
     attrs: {

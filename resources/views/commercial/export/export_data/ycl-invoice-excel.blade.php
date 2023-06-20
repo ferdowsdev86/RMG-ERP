@@ -7,7 +7,7 @@
                         COMMERCIAL INVOICE
                     </th>
                 </tr>
-                
+
             </thead>
             <tbody>
                 <tr class="text-center">
@@ -367,20 +367,20 @@
                 </tr>
 
                 <tr class="text-center">
-                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
+                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: bottom; font-size: 9px;">
                         ORDER NO.
                     </th>
-                    <th rowspan="2" colspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
+                    <th rowspan="2" colspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: bottom; font-size: 9px;">
                         STYLE NO.
                     </th>
-                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
+                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: bottom; font-size: 9px;">
                         COLOR
                     </th>
-                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
+                    <th rowspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: bottom; font-size: 9px;">
                         QUANTITY<br />
                         IN PCS
                     </th>
-                    <th rowspan="2" colspan="3" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
+                    <th rowspan="2" colspan="3" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: bottom; font-size: 9px;">
                         DESCRIPTION OF GOODS
                     </th>
                     <th colspan="2" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 9px;">
@@ -418,7 +418,6 @@
                         $ {{$value->value}}
                     </td>
                 </tr>
-
                 @endforeach
 
                 <tr class="text-center">

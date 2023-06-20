@@ -975,7 +975,7 @@
         },
     };
 </script>
-<style>
+<style scoped>
     .vs__search,
     .vs__search:focus {
         -webkit-appearance: none;

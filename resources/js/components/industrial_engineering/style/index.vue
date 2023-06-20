@@ -632,14 +632,13 @@ export default {
                         { operation: this.operation, production_smv: this.production_smv }
                     )
                     .then(function (response) {
-                        if (response.data.type === "success") {
-                            self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
-                            self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
-                            self.dialog = false;
-                            this.getListData();
-                        }
-
                         $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            // self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
+                            // self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
+                            self.dialog = false;
+                            self.getListData();
+                        }
                     });
             }
 

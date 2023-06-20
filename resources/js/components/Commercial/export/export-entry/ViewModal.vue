@@ -1139,24 +1139,29 @@
                                         <td width="40%" style="border-top:0px;vertical-align:middle;padding:5px;border-right: 1px solid;">DESCRIPTION</td>
                                     </tr>
                                     <tr>
+                                        <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">TOTAL QTY</td>
+                                        <td width="35%" style="vertical-align:middle;padding:5px;">{{ parseInt(item.total_invoice_qty)  }}</td>
+                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">COMPOSITION</td>
+                                    </tr>
+                                    <tr>
                                         <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">TOTAL CTN</td>
                                         <td width="35%" style="vertical-align:middle;padding:5px;">{{ parseFloat(item.total_ctn_qty).toFixed(2)  }}</td>
-                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">COMPOSITION</td>
+                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">COLOR/SIZE</td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">TOTAL G.W.</td>
                                         <td width="35%" style="vertical-align:middle;padding:5px;">{{ parseFloat(item.total_gross_weight).toFixed(2) }}</td>
-                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">COLOR/SIZE</td>
+                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">PACKAGE</td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">TOTAL N.W.</td>
                                         <td width="35%" style="vertical-align:middle;padding:5px;">{{ parseFloat(item.total_net_weight).toFixed(2) }}</td>
-                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">PACKAGE</td>
+                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">PACKAGE WEIGHT</td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">CTN Measurement</td>
                                         <td width="35%" style="vertical-align:middle;padding:5px;">AS MENTIONED IN PACKING LIST</td>
-                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">PACKAGE WEIGHT</td>
+                                        <td style="vertical-align:middle;padding:5px;border-right: 1px solid;">QUANTITY</td>
                                     </tr>
                                     <tr>
                                         <td width="25%" style="vertical-align:middle;padding:5px;border-left: 1px solid;">TOTAL CBM:</td>

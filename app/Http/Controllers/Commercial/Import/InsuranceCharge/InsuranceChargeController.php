@@ -25,7 +25,7 @@ class InsuranceChargeController extends Controller
     public function dataTable(Request $request)
     {
         $query = DB::table('mbmcomm.ic_master as icm')
-        ->select('icm.*','btb.lc_number','f.file_no','b.short_code as btb_master_id','s.sup_name as supplier','ic.company_name',DB::raw("DATE_FORMAT(icm.payment_date,'%d-%b-%y') as paid_date"))
+        ->select('icm.*','btb.lc_number','f.file_no','b.short_code as bank','s.sup_name as supplier','ic.company_name',DB::raw("DATE_FORMAT(icm.payment_date,'%d-%b-%y') as paid_date"))
         ->leftJoin('mbmcomm.btb_master as btb','icm.btb_master_id','=','btb.id')
         ->leftJoin('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('bank as b','btb.bank_id','=','b.id')

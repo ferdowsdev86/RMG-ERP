@@ -501,7 +501,7 @@
                                                 {{ selected_ship_mode == 'AIR' ? 'Flight No.' : 'Mother voyage No.' }}
                                             </label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR'">
                                             <v-select class="select-data" v-model="fields.feeder_vessel"
                                                 :options="data.vesselList" label="vessel_name"
                                                 :reduce="(vessel_name) => vessel_name.id"
@@ -509,7 +509,7 @@
 
                                             <label for="vessel_name"> Feeder Vessel </label>
                                         </div>
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-float-label" v-if="selected_ship_mode != 'AIR'">
                                             <input type="text" v-model="fields.feeder_voyage_no" class="form-control"
                                                 autocomplete="off" />
                                             <label for="res_no">Feeder voyage No.</label>

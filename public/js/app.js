@@ -182748,7 +182748,7 @@ var render = function render() {
     attrs: {
       "for": "freight"
     }
-  }, [_vm._v(" Freight ")])], 1) : _vm._e(), _vm._v(" "), _vm.inputField.freight === "Collected" ? _c("div", {
+  }, [_vm._v(" Freight ")])], 1) : _vm._e(), _vm._v(" "), _vm.inputField.freight === "Collect" ? _c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -196630,7 +196630,7 @@ var render = function render() {
     attrs: {
       "for": "mother_voyage_no"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                        ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                        ")])]), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -196653,7 +196653,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v(" Feeder Vessel ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Feeder Vessel ")])], 1) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -196680,7 +196680,7 @@ var render = function render() {
     attrs: {
       "for": "res_no"
     }
-  }, [_vm._v("Feeder voyage No.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Feeder voyage No.")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "row"
@@ -199025,7 +199025,7 @@ var render = function render() {
     attrs: {
       "for": "mother_voyage_no"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                    ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.selected_ship_mode == "AIR" ? "Flight No." : "Mother voyage No.") + "\n                                    ")])]), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -199048,7 +199048,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v(" Feeder Vessel ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Feeder Vessel ")])], 1) : _vm._e(), _vm._v(" "), _vm.selected_ship_mode != "AIR" ? _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -199075,7 +199075,7 @@ var render = function render() {
     attrs: {
       "for": "res_no"
     }
-  }, [_vm._v("Feeder voyage No.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Feeder voyage No.")])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 p-1"
   }, [_c("div", {
     staticClass: "row"

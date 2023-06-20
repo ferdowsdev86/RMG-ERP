@@ -211,7 +211,7 @@
                                             <th scope="col" class="w-50">
                                                 <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
                                                     class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                                    :readonly="selectedStyleOrderExist ? true : false" />
+                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
                                             </th>
 
                                         </tr>
@@ -272,6 +272,7 @@ export default {
             selectedIndex: null,
             selectedStyleOrderExist: null,
             total_smv: null,
+            stl_smv: null,
             production_smv: null,
             loader: true,
             search: null,
@@ -592,6 +593,7 @@ export default {
             this.selected_style_id = item.stl_id;
             this.selectedIndex = this.tableData.indexOf(item);
             this.total_smv = item.stl_smv;
+            this.stl_smv = item.stl_smv;
             this.production_smv = item.production_smv;
             this.selectedStyleOrderExist = item.order_exist;
             axios

@@ -101486,6 +101486,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       selectedIndex: null,
       selectedStyleOrderExist: null,
       total_smv: null,
+      stl_smv: null,
       production_smv: null,
       loader: true,
       search: null,
@@ -101810,6 +101811,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.selected_style_id = item.stl_id;
       this.selectedIndex = this.tableData.indexOf(item);
       this.total_smv = item.stl_smv;
+      this.stl_smv = item.stl_smv;
       this.production_smv = item.production_smv;
       this.selectedStyleOrderExist = item.order_exist;
       axios.get("/industrial_engineering/style/get_operation_wise_smv", {
@@ -362009,7 +362011,7 @@ var render = function render() {
         type: "number",
         id: "opr",
         placeholder: opr.opr_name + " SMV",
-        readonly: _vm.selectedStyleOrderExist ? true : false
+        readonly: _vm.selectedStyleOrderExist && _vm.stl_smv != 0 ? true : false
       },
       domProps: {
         value: opr.opr_smv

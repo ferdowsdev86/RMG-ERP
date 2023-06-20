@@ -170,6 +170,8 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('file_list/{search_text}', 'CFImportBillController@file_list');
     });
     Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
+    Route::resource('provision_charge_import', 'CFImportBill\ProvisionChargeController');
+    Route::get('provision_charge_import_list', 'CFImportBill\ProvisionChargeController@dataTable');
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
@@ -569,4 +571,6 @@ Route::get('commercial/setup/stuffing-location-list', 'Commercial\Setup\ExportSt
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportForwarderController');
 Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
+Route::resource('commercial/setup/daily_bank_lc_charge', 'Commercial\Setup\BankLcChargeController');
+Route::get('commercial/setup/daily_bank_lc_charge_list', 'Commercial\Setup\BankLcChargeController@dataTable');
 // });

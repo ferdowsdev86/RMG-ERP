@@ -65,7 +65,7 @@ class StyleService
             $this->styleWashType($request->wash, $stlId);
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
-            // style techpack
+            // style tech pack
             $this->styleMultiTechpack($request->techpack, $stlId);
 
             // oracle data inset

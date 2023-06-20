@@ -287,7 +287,7 @@ export default {
                     {
                         title: "Bank",
                         type: "text",
-                        key: "btb_master_id",
+                        key: "bank",
                         isVisible: true,
                         orderable: true,
                         textAlign:'center'

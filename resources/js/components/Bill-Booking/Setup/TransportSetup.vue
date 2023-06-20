@@ -350,7 +350,7 @@ export default {
     },
 };
 </script>
-<style>
+<style scoped>
 .v-tag-custom-style .vue-tags-input .ti-input {
     width: 102% !important;
     border-radius: 6px !important;

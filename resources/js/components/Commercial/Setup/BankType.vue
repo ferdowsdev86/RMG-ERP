@@ -366,7 +366,7 @@
     };
 </script>
 
-<style>
+<style scoped>
     /* .table-footer-prepend {
 
   margin-top: -10%;

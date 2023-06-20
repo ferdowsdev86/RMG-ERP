@@ -29,7 +29,7 @@ class InsuranceCompanyNameController extends Controller
 
     public function list(Request $request)
    {
-	$query = InsuranceCompanyName::select('id','company_name','short_code','address','mc_code','status','email','branch_name');
+	$query = InsuranceCompanyName::select('id','company_name','short_code','address','mc_code','status','email','rate','branch_name');
 	return $this->commService->sortPaginate($query, $request);
     }
 
@@ -42,6 +42,7 @@ class InsuranceCompanyNameController extends Controller
             'address' => 'required',
             'mc_code' => 'required',
             'email' => 'required',
+            'rate' => 'required',
             'branch_name' => 'required',
         ]);
 
@@ -55,7 +56,7 @@ class InsuranceCompanyNameController extends Controller
         $data['type'] = 'error';
 
         try {
-            $result = InsuranceCompanyName::create(collect($request->all())->only(['company_name','short_code','address','mc_code','email','branch_name'])->merge(['created_by'=>auth()->user()->id])->all());
+            $result = InsuranceCompanyName::create(collect($request->all())->only(['company_name','short_code','address','mc_code','email','rate','branch_name'])->merge(['created_by'=>auth()->user()->id])->all());
             $last_id  = $result->id;
             $this->logFileWrite("Insurance Company Name Saved", $last_id);
             $data['type'] = 'success';
@@ -81,6 +82,7 @@ class InsuranceCompanyNameController extends Controller
             'address' => 'required',
             'mc_code' => 'required',
             'email' => 'required',
+            'rate' => 'required',
             'branch_name' => 'required'
     	]);
 
@@ -98,7 +100,7 @@ class InsuranceCompanyNameController extends Controller
             $insurance_company = InsuranceCompanyName::find($request->id);
             if($insurance_company)
             {
-                $insurance_company->update(collect($request->all())->only(['company_name','short_code','address','mc_code','email','branch_name'])->merge(['created_by'=>auth()->user()->id])->all());
+                $insurance_company->update(collect($request->all())->only(['company_name','short_code','address','mc_code','email','rate','branch_name'])->merge(['created_by'=>auth()->user()->id])->all());
             }
             $id = $request->id;
             $this->logFileWrite("Insurance Company Updated", $id);

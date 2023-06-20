@@ -334,17 +334,19 @@ export default {
             let k = this.items.length-1;
             let itemLength = this.items.length;
 
-            if (typeof this.items[k] !== 'undefined') {
+            /*if (typeof this.items[k] !== 'undefined') {
                 if(this.items[k].order_id === ''){
                     itemLength = 0
                     this.removeRow(k, this.items[k]);
                 }
-            }
+            }*/
             
-            if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
+            /*if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
                 let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
                 this.items.push(emptyItem)
-            }
+            }*/
+            let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
+            this.items.push(emptyItem)
         },
         onInputChange(item) {
             let code = item.order_po;

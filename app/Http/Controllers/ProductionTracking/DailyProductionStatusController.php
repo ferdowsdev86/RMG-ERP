@@ -414,7 +414,8 @@ class DailyProductionStatusController extends Controller
             /*$p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->number_worker*(int)$target->hour*60))*100), 2, '.', ''):0;
             $p->targetEfficiency = $p->stl_smv!=0 ?number_format((float)((((int)$target->number_worker*(int)$target->hour*60)/(float)$p->stl_smv)*0.8), 2, '.', ''):0;*/
             $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
-            $p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+            // $p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+            $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
         //   $wantedEfficiency = $target->line_Style_smv > 0?$target->line_Style_smv/100:0.8;
         //   $p->targetEfficiency = $p->stl_smv!=0 ?number_format((float)((((int)$target->number_worker*(float)$target->hour*60)/(float)$p->stl_smv)*$wantedEfficiency), 2, '.', ''):0;
                $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());

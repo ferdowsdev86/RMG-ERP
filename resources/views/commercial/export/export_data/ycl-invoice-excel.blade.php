@@ -3,7 +3,7 @@
         <table class="table table-bordered" style="width: 100% !important;">
             <thead>
                 <tr class="text-center">
-                    <th colspan="10" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 16px;">
+                    <th colspan="10" style="text-align: center; font-weight: bold; border: 1px solid black; vertical-align: middle; font-size: 14px;">
                         COMMERCIAL INVOICE
                     </th>
                 </tr>

@@ -34,10 +34,16 @@
                                         <label for="mc_code">Marine Cover Code</label>
                                     </div>
                                 </div>
-                                <div class="col-12">
+                                <div class="col-6">
                                     <div class="form-group has-required has-float-label">
                                         <input type="text" id="email" placeholder="Email" class="form-control" v-model="fields.email" autocomplete="off" required />
                                         <label for="email">Email</label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-required has-float-label">
+                                        <input type="number" id="rate" placeholder="Rate" class="form-control" v-model="fields.rate" autocomplete="off" required />
+                                        <label for="rate">Rate</label>
                                     </div>
                                 </div>
                                 <div class="col-12">
@@ -145,8 +151,11 @@
                                                 <v-col cols="6" sm="6" md="6">
                                                     <v-text-field v-model="fields.mc_code" placeholder="Marine Cover Code" label="Marine Cover Code" class="v-text-custom-font"></v-text-field>
                                                 </v-col>
-                                                <v-col cols="12" sm="12" md="12">
+                                                <v-col cols="6" sm="6" md="6">
                                                     <v-text-field v-model="fields.email" placeholder="Email" label="Email" class="v-text-custom-font"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="6" sm="6" md="6">
+                                                    <v-text-field v-model="fields.rate" placeholder="Rate" label="Rate" class="v-text-custom-font"></v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" sm="12" md="12">
                                                     <v-text-field v-model="fields.address" placeholder="Address" label="Address" class="v-text-custom-font"></v-text-field>
@@ -250,6 +259,7 @@
                     mc_code: "",
                     address: "",
                     email: "",
+                    rate: "",
                     branch_name: "",
                 },
                 index: "",
@@ -269,6 +279,7 @@
                     { text: "Short COde", value: "short_code", align: "center", filterable: true, divider: true },
                     { text: "MC Code", value: "mc_code", align: "center", filterable: false, divider: true },
                     { text: "Email", value: "email", align: "center", filterable: false, divider: true },
+                    { text: "Rate", value: "rate", align: "center", filterable: false, divider: true },
                     { text: "Address", value: "address", align: "center", filterable: false, divider: true },
                     { text: "Actions", value: "actions", width: "15%", align: "center", sortable: false, divider: true },
                 ],
@@ -361,6 +372,7 @@
                                     mc_code: "",
                                     address: "",
                                     email: "",
+                                    rate: "",
                                     branch_name: "",
                                 };
                             }
@@ -376,6 +388,7 @@
                 this.fields.mc_code = data.mc_code;
                 this.fields.address = data.address;
                 this.fields.email = data.email;
+                this.fields.rate = data.rate;
                 this.fields.branch_name = data.branch_name;
                 this.fields.id = data.id;
                 this.index = k;
@@ -395,6 +408,7 @@
                                 this.filteredData[this.index].mc_code = response.data.value.mc_code;
                                 this.filteredData[this.index].address = response.data.value.address;
                                 this.filteredData[this.index].email = response.data.value.email;
+                                this.filteredData[this.index].rate = response.data.value.rate;
                                 this.filteredData[this.index].branch_name = response.data.value.branch_name;
                                 this.fieldsEdit = {
                                     id: "",
@@ -403,6 +417,7 @@
                                     mc_code: "",
                                     address: "",
                                     email: "",
+                                    rate: "",
                                     branch_name: ""
                                 };
                                 this.index = "";

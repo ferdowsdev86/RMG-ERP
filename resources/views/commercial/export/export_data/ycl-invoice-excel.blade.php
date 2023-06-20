@@ -7,6 +7,7 @@
                         COMMERCIAL INVOICE
                     </th>
                 </tr>
+                
             </thead>
             <tbody>
                 <tr class="text-center">

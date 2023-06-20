@@ -64683,16 +64683,20 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     addRow: function addRow() {
       var k = this.items.length - 1;
       var itemLength = this.items.length;
-      if (typeof this.items[k] !== 'undefined') {
-        if (this.items[k].order_id === '') {
-          itemLength = 0;
-          this.removeRow(k, this.items[k]);
-        }
-      }
-      if (itemLength === 0 || this.items[k] && this.items[k].order_id !== '') {
-        var emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
-        this.items.push(emptyItem);
-      }
+
+      /*if (typeof this.items[k] !== 'undefined') {
+          if(this.items[k].order_id === ''){
+              itemLength = 0
+              this.removeRow(k, this.items[k]);
+          }
+      }*/
+
+      /*if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
+          let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
+          this.items.push(emptyItem)
+      }*/
+      var emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
+      this.items.push(emptyItem);
     },
     onInputChange: function onInputChange(item) {
       var _this = this;

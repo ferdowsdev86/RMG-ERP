@@ -267,7 +267,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
     $data = '';
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
-            $data .= '<option disabled style="color: black !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
+            $data .= '<option disabled style="color: red !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
 
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if($accounts->count() > 0){

@@ -1939,7 +1939,7 @@ class StyleController extends Controller
                     $constraint->aspectRatio();
                 });
                 //dd($file);
-                $dir = "assets/files/style/" . $filename;
+                $dir = "/assets/files/style/" . $filename;
                 //$file->move( public_path($dir) , $filename );
                 $file->save($dir);
                 $stlimg = $dir;
@@ -2033,7 +2033,7 @@ class StyleController extends Controller
                             });
                         }
 
-                        $stlImgLink = "assets/files/style/" . $filename;
+                        $stlImgLink = "/assets/files/style/" . $filename;
                         $img->save($stlImgLink);
                         StyleImage::insert([
                             "mr_stl_id" => $request->style_id,
@@ -2060,7 +2060,7 @@ class StyleController extends Controller
                             });
                         }
                         $id = $request->img_multi_up[$k];
-                        $stlImgLink = "assets/files/style/" . $filename;
+                        $stlImgLink = "/assets/files/style/" . $filename;
                         $img->save($stlImgLink);
 
                         $styleImage = StyleImage::find($id);
@@ -4107,7 +4107,7 @@ class StyleController extends Controller
                     $constraint->aspectRatio();
                 });
                 //dd($file);
-                $dir = "assets/files/style/" . $filename;
+                $dir = "/assets/files/style/" . $filename;
                 //$file->move( public_path($dir) , $filename );
                 $file->save($dir);
                 $stlimg = $dir;
@@ -4199,7 +4199,7 @@ class StyleController extends Controller
                                 });
                             }
 
-                            $stlImgLink = "assets/files/style/" . $filename;
+                            $stlImgLink = "/assets/files/style/" . $filename;
                             $img->save($stlImgLink);
                             StyleImage::insert([
                                 "mr_stl_id" => $stl_id,
@@ -4248,7 +4248,7 @@ class StyleController extends Controller
                                 });
                             }
                             $id = $request->img_multi_up[$k];
-                            $stlImgLink = "assets/files/style/" . $filename;
+                            $stlImgLink = "/assets/files/style/" . $filename;
                             $img->save($stlImgLink);
 
                             $styleImage = StyleImage::find($id);

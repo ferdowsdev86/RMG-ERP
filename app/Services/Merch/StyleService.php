@@ -92,7 +92,7 @@ class StyleService
         // Style Image Upload
         $style['stl_img_link'] = $request->style_img;
         if ($request->style_img_n != "") {
-            $dir = 'assets/files/style/';
+            $dir = '/assets/files/style/';
             $style['stl_img_link'] = $this->fileSore($request->file('style_img_n'), $dir, 'image');
         }
 
@@ -267,7 +267,7 @@ class StyleService
             $ins = [];
             foreach ($images as $k => $img) {
                 if ($img != "") {
-                    $dir = 'assets/files/style/';
+                    $dir = '/assets/files/style/';
                     $stlImgLink = $this->fileSore($img, $dir, 'image');
                     $ins[] = [
                         "mr_stl_id" => $stlId,

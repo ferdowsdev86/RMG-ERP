@@ -104,6 +104,11 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/import/cf_import_bill') }}"><i class="las la-industry"></i>C&F Import Bill List</a>
                 </li>
                 @endif
+               @if (auth()->user()->canany(['Provision Charge Import']))
+                <li class="@if ($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'cf_import_bill') active @endif">
+                    <a href="{{ url('commercial/import/provision_charge_import') }}"><i class="las la-industry"></i>Provision Charge Import</a>
+                </li>
+                @endif
             </ul>
         </li>
         @endif
@@ -275,7 +280,13 @@ $segment5 = request()->segment(5);
         <li class="menu-level @if ($segment2 == 'setup' || $segment1 == 'country_dc_code'|| $segment1 == 'port') active @endif">
             <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-tools"></i><span>Setup</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="setup" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-			  @if (auth()->user()->canany(['Bank Account Type']))
+                @if (auth()->user()->canany(['LC Charge']))
+                <li class="@if ($segment2 == 'setup' && $segment3 == 'lc_charge') active @endif">
+                    <a href="{{ url('commercial/setup/daily_bank_lc_charge') }}"><i class="las la-folder-plus"></i>Daily Bank LC Charge</a>
+                </li>
+				@endif
+
+                @if (auth()->user()->canany(['Bank Account Type']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'bank_account_type') active @endif">
                     <a href="{{ url('commercial/setup/bank_account_type') }}"><i class="las la-folder-plus"></i>Bank Account Type</a>
                 </li>
@@ -365,11 +376,12 @@ $segment5 = request()->segment(5);
                     <a href="{{ url('commercial/setup/shipping_company') }}"><i class="las la-folder-plus"></i>Shipping Company</a>
                 </li>
 				@endif
-				@if (auth()->user()->canany(['LC Charge']))
+
+				{{-- @if (auth()->user()->canany(['LC Charge']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'lc_charge') active @endif">
                     <a href="{{ url('commercial/setup/lc_charge') }}"><i class="las la-folder-plus"></i>LC Charge</a>
                 </li>
-				@endif
+				@endif --}}
 				@if (auth()->user()->canany(['EPZ List']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'epz') active @endif">
                     <a href="{{ url('commercial/setup/epz') }}"><i class="las la-folder-plus"></i>EPZ</a>

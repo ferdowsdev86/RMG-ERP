@@ -89,5 +89,6 @@ Vue.component('commercial-tracking-list', require('./../components/Commercial/im
 Vue.component('foc-entry-list', require('./../components/Commercial/import/foc_entry/index.vue').default);
 Vue.component('tt-payment', require('./../components/Commercial/import/tt-payment/Index.vue').default);
 Vue.component('insurance-charge', require('./../components/Commercial/import/insurance-charge/Index.vue').default);
+Vue.component('daily-bank-lc-charge', require('./../components/Commercial/Setup/DailyBankLcCharge.vue').default);
 
 

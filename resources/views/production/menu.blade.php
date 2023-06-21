@@ -92,6 +92,11 @@ $segment5 = request()->segment(5);
                     <i class="las la-plus-circle"></i><span>Daily Production Entry </span>
                 </a>
             </li>
+            <li class="{{ $segment2 == 'hourly-production-outputs' ? 'active' : '' }}">
+                <a href="{{ url('/production-tracking/hourly-production-outputs') }}" class="iq-waves-effect">
+                    <i class="las la-calendar-day"></i><span>Hourly Production Outputs</span>
+                </a>
+            </li>
 
         @endif
         @if (auth()->user()->canany(['Daily Production List']))

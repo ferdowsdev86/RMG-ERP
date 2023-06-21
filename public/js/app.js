@@ -83398,6 +83398,7 @@ __webpack_require__.r(__webpack_exports__);
     return {
       common_carton_qty: null,
       common_carton_size: null,
+      common_remarks: null,
       loader: false,
       isCheckAll: false,
       dialogConfirm: false,
@@ -83520,8 +83521,14 @@ __webpack_require__.r(__webpack_exports__);
         val.carton_size = _this3.common_carton_size;
       });
     },
-    checkAll: function checkAll() {
+    change_remarks: function change_remarks() {
       var _this4 = this;
+      this.tableData.forEach(function (val) {
+        val.comments = _this4.common_remarks;
+      });
+    },
+    checkAll: function checkAll() {
+      var _this5 = this;
       this.isCheckAll = !this.isCheckAll;
       this.po_id = [];
       this.total_qty = 0;
@@ -83529,8 +83536,8 @@ __webpack_require__.r(__webpack_exports__);
         // Check all
         Object.values(this.tableDataList).forEach(function (item) {
           if (item.request_status === '0' || item.sent_commercial === '2') {
-            _this4.po_id.push(item.po_id);
-            _this4.total_qty += parseInt(item.po_qty);
+            _this5.po_id.push(item.po_id);
+            _this5.total_qty += parseInt(item.po_qty);
             item.checked = "1";
           }
         });
@@ -83542,7 +83549,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     updateCheckall: function updateCheckall() {
-      var _this5 = this;
+      var _this6 = this;
       this.total_qty = 0;
       if (this.po_id.length === this.tableDataList.length) {
         this.isCheckAll = true;
@@ -83551,9 +83558,9 @@ __webpack_require__.r(__webpack_exports__);
       }
       if (this.po_id.length > 0) {
         Object.values(this.tableDataList).forEach(function (item) {
-          if (_this5.po_id.includes(item.po_id)) {
+          if (_this6.po_id.includes(item.po_id)) {
             item.checked = "1";
-            _this5.total_qty += parseInt(item.po_qty);
+            _this6.total_qty += parseInt(item.po_qty);
           } else {
             item.checked = "0";
           }
@@ -83607,7 +83614,7 @@ __webpack_require__.r(__webpack_exports__);
       $("#requestModal").modal('show');
     },
     filter: function filter() {
-      var _this6 = this;
+      var _this7 = this;
       var flag = false;
       var query = $.param(this.search_params);
       if (this.search_params.buyer.length > 0) {
@@ -83634,9 +83641,9 @@ __webpack_require__.r(__webpack_exports__);
         this.isCheckAll = false;
         axios.post('/merch/transfer-shipment-schedule/report-data', this.search_params).then(function (response) {
           if (response.data.type === 'success') {
-            _this6.tableData = response.data.value;
-            _this6.loader = false;
-            _this6.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this6.search_params.report_type;
+            _this7.tableData = response.data.value;
+            _this7.loader = false;
+            _this7.urldata = "/merch/transfer-shipment-schedule/report-data-excel?&" + query + '&sent_commercial=' + _this7.search_params.report_type;
             setTimeout(function () {
               $('html, body').animate({
                 scrollTop: $("#shipmentSchedule").offset().top
@@ -83647,22 +83654,22 @@ __webpack_require__.r(__webpack_exports__);
           }
         })["catch"](function (error) {
           console.log(error);
-          _this6.errors = true;
+          _this7.errors = true;
         });
       }
     },
     buyerFilter: function buyerFilter() {
-      var _this7 = this;
+      var _this8 = this;
       axios.post("/merch/transfer-shipment-schedule/buyer-fliter", this.search_params).then(function (response) {
-        _this7.brandsList = response.data.brands;
-        _this7.stylesList = response.data.styles;
-        _this7.ordersList = response.data.orders;
-        _this7.poList = response.data.po_list;
-        _this7.createdList = response.data.created_list;
+        _this8.brandsList = response.data.brands;
+        _this8.stylesList = response.data.styles;
+        _this8.ordersList = response.data.orders;
+        _this8.poList = response.data.po_list;
+        _this8.createdList = response.data.created_list;
       });
     },
     sendToCommercial: function sendToCommercial() {
-      var _this8 = this;
+      var _this9 = this;
       var flag = 0;
       if (this.search_params.report_type === 1 && this.search_params.reason === null) {
         flag = 1;
@@ -83675,11 +83682,11 @@ __webpack_require__.r(__webpack_exports__);
         }).then(function (response) {
           // console.log(response.data)
           if (response.data.status === true) {
-            _this8.tableData = [];
-            _this8.po_id = [];
-            _this8.dialogConfirm = false;
-            _this8.isCheckAll = false;
-            _this8.search_params = {
+            _this9.tableData = [];
+            _this9.po_id = [];
+            _this9.dialogConfirm = false;
+            _this9.isCheckAll = false;
+            _this9.search_params = {
               unit: [],
               buyer: [],
               brand: [],
@@ -83688,18 +83695,18 @@ __webpack_require__.r(__webpack_exports__);
               po_no: [],
               created_id: []
             };
-            _this8.searchOrder = "", _this8.searchStyle = "", _this8.searchBrand = "", _this8.searchPO = "", _this8.searchSalesContract = "";
+            _this9.searchOrder = "", _this9.searchStyle = "", _this9.searchBrand = "", _this9.searchPO = "", _this9.searchSalesContract = "";
             $(".close").click();
             location.reload();
           } else {
-            _this8.errors = response.data.errors;
-            console.log(_this8.errors);
-            _this8.dialogConfirm = false;
+            _this9.errors = response.data.errors;
+            console.log(_this9.errors);
+            _this9.dialogConfirm = false;
           }
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         })["catch"](function (error) {
           console.log(error);
-          _this8.errors = true;
+          _this9.errors = true;
         });
       }
     }
@@ -87950,13 +87957,13 @@ __webpack_require__.r(__webpack_exports__);
                   tableRow.total_prod = line.total_production;
                   tableRow.balance_prod = line.balance_production;
                   var _newNthClass = [];
-                  for (var _i2 = 0; _i2 <= _this2.largestNthHour; _i2++) {
+                  for (var _i2 = 1; _i2 <= _this2.largestNthHour; _i2++) {
                     _this2.hourData[floorKey][lineKey][_i2] = line.hours[_i2] ? line.hours[_i2] : 0;
-                    tableRow[_this2.ordinal_suffix_of(parseInt(_i2 + 1))] = line.hours[_i2] ? line.hours[_i2] : '-';
+                    tableRow[_this2.ordinal_suffix_of(parseInt(_i2))] = line.hours[_i2] ? line.hours[_i2] : '-';
                     if (line._hours[_i2]) {
-                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2 + 1))] = line._hours[_i2]['class'];
+                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = line._hours[_i2]['class'];
                     } else {
-                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2 + 1))] = 'table-light';
+                      _newNthClass[_this2.ordinal_suffix_of(parseInt(_i2))] = 'table-light';
                     }
                   }
                   // newNthClass.push(_newNthClass);
@@ -87990,8 +87997,8 @@ __webpack_require__.r(__webpack_exports__);
                   return sum + parseFloat(_this2.daily_target[floorKey][key].target_qty || 0);
                 }, 0);
                 // console.log(this.hourSummary);
-                for (var _i3 = 0; _i3 <= _this2.largestNthHour; _i3++) {
-                  tableRow[_this2.ordinal_suffix_of(parseInt(_i3 + 1))] = _this2.hourSummary[floorKey][_i3];
+                for (var _i3 = 1; _i3 <= _this2.largestNthHour; _i3++) {
+                  tableRow[_this2.ordinal_suffix_of(parseInt(_i3))] = _this2.hourSummary[floorKey][_i3];
                 }
                 //     console.log
                 tableRow.total_prod = _this2.totalProductionSummary[floorKey];
@@ -88091,9 +88098,9 @@ __webpack_require__.r(__webpack_exports__);
               tableRow.daily_target = _this2.totalTargetQty;
               tableRow.total_prod = _this2.totalTotalProduction;
               tableRow.balance_prod = _this2.totalBalanceProduction;
-              for (var _i4 = 0; _i4 <= _this2.largestNthHour; _i4++) {
+              for (var _i4 = 1; _i4 <= _this2.largestNthHour; _i4++) {
                 // this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
-                tableRow[_this2.ordinal_suffix_of(parseInt(_i4 + 1))] = _this2.totalHourSummary[_i4];
+                tableRow[_this2.ordinal_suffix_of(parseInt(_i4))] = _this2.totalHourSummary[_i4];
               }
               // // this.rowColors.push({color: "defined-here", class: "table-primary"});
               _this2.resultData.push(tableRow);
@@ -88118,17 +88125,17 @@ __webpack_require__.r(__webpack_exports__);
                 tableRow.total_prod = line.total_production;
                 tableRow.balance_prod = line.balance_production;
                 var newNthClass = [];
-                for (var _i5 = 0; _i5 <= _this2.largestNthHour; _i5++) {
+                for (var _i5 = 1; _i5 <= _this2.largestNthHour; _i5++) {
                   _this2.hourData[key][_i5] = line.hours[_i5] ? line.hours[_i5] : 0;
-                  tableRow[_this2.ordinal_suffix_of(parseInt(_i5 + 1))] = line.hours[_i5] ? line.hours[_i5] : '-';
+                  tableRow[_this2.ordinal_suffix_of(parseInt(_i5))] = line.hours[_i5] ? line.hours[_i5] : '-';
                   if (line.hours[_i5]) {
                     if (parseInt(line.hours[_i5]) < line.average_target) {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5 + 1))] = 'bg-danger text-warning font-weight-bold';
+                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'bg-danger text-warning font-weight-bold';
                     } else {
-                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5 + 1))] = 'table-success';
+                      newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-success';
                     }
                   } else {
-                    newNthClass[_this2.ordinal_suffix_of(parseInt(_i5 + 1))] = 'table-light';
+                    newNthClass[_this2.ordinal_suffix_of(parseInt(_i5))] = 'table-light';
                   }
                 }
                 _this2.nthClass.push(newNthClass);
@@ -313020,7 +313027,33 @@ var render = function render() {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_vm._v("Delay code")]), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
-  }, [_vm._v("Remarks")]), _vm._v(" "), _c("th", {
+  }, [_c("v-select", {
+    staticClass: "form-control",
+    staticStyle: {
+      width: "220px",
+      padding: "0",
+      height: "46px"
+    },
+    attrs: {
+      options: _vm.comments,
+      label: "value",
+      reduce: function reduce(comment) {
+        return comment.value;
+      },
+      id: "comment_remarks",
+      placeholder: "Remarks"
+    },
+    on: {
+      input: _vm.change_remarks
+    },
+    model: {
+      value: _vm.common_remarks,
+      callback: function callback($$v) {
+        _vm.common_remarks = $$v;
+      },
+      expression: "common_remarks"
+    }
+  })], 1), _vm._v(" "), _c("th", {
     staticClass: "capitalize cursor-pointer text-center"
   }, [_c("input", {
     directives: [{

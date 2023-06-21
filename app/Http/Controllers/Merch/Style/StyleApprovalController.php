@@ -150,7 +150,7 @@ class StyleApprovalController extends Controller
                             ->first()??0;
                         if($stlCm > 0 && $smv > 0){
                             $cpm = $stlCm/$smv;
-                            if($cpm <= .04){
+                            if($cpm < .04){
                                 $cpmFlag = 1;
                             }
                         }else{
@@ -272,7 +272,7 @@ class StyleApprovalController extends Controller
                                     ->first()??0;
                                 if($stlCm > 0 && $smv > 0){
                                     $cpm = $stlCm/$smv;
-                                    if($cpm <= .04){
+                                    if($cpm < .04){
                                         $cpmFlag = 1;
                                     }
                                 }else{

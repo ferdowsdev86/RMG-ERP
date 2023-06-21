@@ -1195,6 +1195,8 @@ export default {
                 payable_account_id: '',
                 advance_account_id: '',
             };
+            this.advance_account= [];
+            this.payable_account= [];
             this.bankBranchList = [];
             this.supplier_photo= "";
             this.bank_guarantee= "";

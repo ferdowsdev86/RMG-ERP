@@ -88,7 +88,7 @@ function spaces($value, $extra = 0){
 function spaces2($value, $extra = 0){
 	$spaces = '';
 	for ($i=0; $i < ($value+$extra)*6; $i++) {
-		$spaces .= "*";
+		$spaces .= "\u{00A0}";
 	}
 	return $spaces;
 }

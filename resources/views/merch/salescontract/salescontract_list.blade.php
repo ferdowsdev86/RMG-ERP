@@ -109,8 +109,10 @@
                                             <th width="5%">Quantity</th>
                                             <th width="10%">Value</th>
                                             <th width="10%">Issue Date</th>
-                                            <th width="5%">Latest Amendment</th>
-                                            <th width="10%">Amendment Date</th>
+                                            <th width="5%">Latest<br>Amendment</th>
+                                            <th width="10%">Amendment <br> Date</th>
+                                            <th width="5%">BTB Value</th>
+                                            <th width="5%">Value<br>Used (%)</th>
                                             <th width="5%">Status</th>
                                             <th width="5%">Action</th>
                                         </tr>
@@ -187,6 +189,8 @@
                         {data: 'contract_issue_date', name: 'contract_issue_date'},
                         {data: 'latest_amend_no', name: 'latest_amend_no'},
                         {data: 'amend_date', name: 'amend_date'},
+                        {data: 'btb_value', name: 'btb_value'},
+                        {data: 'percentage', name: 'percentage'},
                         {data: 'buyer_status', name: 'buyer_status'},
                         {data: 'action', name: 'action', orderable: false, searchable: false},
                     ],

@@ -481,14 +481,14 @@
                                             tableRow.balance_prod = line.balance_production;
 
                                             let _newNthClass = [];
-                                            for (let i = 0; i <= this.largestNthHour; i++) {
+                                            for (let i = 1; i <= this.largestNthHour; i++) {
                                                 this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
-                                                tableRow[this.ordinal_suffix_of(parseInt(i+1))] = line.hours[i] ? line.hours[i] : '-';   
+                                                tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';   
                                                 
                                                 if (line._hours[i]) {
-                                                    _newNthClass[this.ordinal_suffix_of(parseInt(i+1))] = line._hours[i]['class'];
+                                                    _newNthClass[this.ordinal_suffix_of(parseInt(i))] = line._hours[i]['class'];
                                                 } else {
-                                                    _newNthClass[this.ordinal_suffix_of(parseInt(i+1))] = 'table-light';
+                                                    _newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                                 }
                                             }
                                             // newNthClass.push(_newNthClass);
@@ -520,8 +520,8 @@
                                         tableRow.line_no = floorName;
                                         tableRow.daily_target = Object.keys(this.daily_target[floorKey]).reduce((sum,key)=>sum+parseFloat(this.daily_target[floorKey][key].target_qty||0),0)
                                         // console.log(this.hourSummary);
-                                        for (let i = 0; i <= this.largestNthHour; i++) {
-                                            tableRow[this.ordinal_suffix_of(parseInt(i+1))] = this.hourSummary[floorKey][i];
+                                        for (let i = 1; i <= this.largestNthHour; i++) {
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = this.hourSummary[floorKey][i];
                                         }
                                         //     console.log
                                         tableRow.total_prod = this.totalProductionSummary[floorKey];
@@ -622,9 +622,9 @@
                                     tableRow.daily_target = this.totalTargetQty;
                                     tableRow.total_prod = this.totalTotalProduction;
                                     tableRow.balance_prod = this.totalBalanceProduction;
-                                    for (let i = 0; i <= this.largestNthHour; i++) {
+                                    for (let i = 1; i <= this.largestNthHour; i++) {
                                         // this.hourData[floorKey][lineKey][i] = line.hours[i] ? line.hours[i] : 0;
-                                        tableRow[this.ordinal_suffix_of(parseInt(i+1))] = this.totalHourSummary[i];
+                                        tableRow[this.ordinal_suffix_of(parseInt(i))] = this.totalHourSummary[i];
                                     }
                                     // // this.rowColors.push({color: "defined-here", class: "table-primary"});
                                     this.resultData.push(tableRow);
@@ -652,18 +652,18 @@
                                         tableRow.balance_prod = line.balance_production;
 
                                         let newNthClass = [];
-                                        for (let i = 0; i <= this.largestNthHour; i++) {
+                                        for (let i = 1; i <= this.largestNthHour; i++) {
                                             this.hourData[key][i] = line.hours[i] ? line.hours[i] : 0;
-                                            tableRow[this.ordinal_suffix_of(parseInt(i+1))] = line.hours[i] ? line.hours[i] : '-';   
+                                            tableRow[this.ordinal_suffix_of(parseInt(i))] = line.hours[i] ? line.hours[i] : '-';   
                                             
                                             if (line.hours[i]) {
                                                 if (parseInt(line.hours[i]) < line.average_target) {
-                                                    newNthClass[this.ordinal_suffix_of(parseInt(i+1))] = 'bg-danger text-warning font-weight-bold';
+                                                    newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'bg-danger text-warning font-weight-bold';
                                                 } else {
-                                                    newNthClass[this.ordinal_suffix_of(parseInt(i+1))] = 'table-success';
+                                                    newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-success';
                                                 }
                                             } else {
-                                                newNthClass[this.ordinal_suffix_of(parseInt(i+1))] = 'table-light';
+                                                newNthClass[this.ordinal_suffix_of(parseInt(i))] = 'table-light';
                                             }
                                         }
                                         this.nthClass.push(newNthClass);

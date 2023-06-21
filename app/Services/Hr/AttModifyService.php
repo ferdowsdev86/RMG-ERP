@@ -45,11 +45,12 @@ class AttModifyService
         		$preAtt = $getTemp[$value->in_date.'-'.$value->as_id];
         		if(($value->in_time != $preAtt->in_time) || ($value->out_time != $preAtt->out_time)){
         			$p = $value;
+                    $attId = $value->id;
         			unset($value->key_id, $value->id, $value->in_date, $value->created_at, $value->updated_by, $value->created_by, $value->updated_at, $value->as_id);
                     $p = (array)$p;
 	                $updateAtt[] = [
 	                    'data' => $p,
-	                    'keyval' => $value->id
+	                    'keyval' => $attId
 	                ];
         		}
         	}else{

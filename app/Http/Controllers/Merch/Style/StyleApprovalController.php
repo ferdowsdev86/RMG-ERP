@@ -84,6 +84,16 @@ class StyleApprovalController extends Controller
             $q->agent_fob = isset($styleOtherCost[$q->stl_id]->agent_fob) ? $styleOtherCost[$q->stl_id]->agent_fob : 0;
             $q->cm = isset($styleOtherCost[$q->stl_id]->cm) ? $styleOtherCost[$q->stl_id]->cm : 0;
             $q->wash_cm = isset($specialOperations[$q->stl_id]->unit_price) ? $specialOperations[$q->stl_id]->unit_price : 0;
+            $q->cpm = 0;
+            $q->cpm_label = 'bg-default';
+            $q->cpm_color = 'text-blue';
+            if($q->cm > 0 && $q->stl_smv > 0){
+                $q->cpm = number_format((float)$q->cm/$q->stl_smv,3,'.', '');
+            }
+            if($q->cpm < .04){
+               $q->cpm_label = 'bg-warning';
+               $q->cpm_color = 'text-white'; 
+            }
             $q->agent_name = isset($getAgents[$q->local_agent]) ?  $getAgents[$q->local_agent]->agent_name : '';
             if(isset($benefitApproval[$q->stl_id])){
                 $q->process = $benefitApproval[$q->stl_id]??[];

@@ -189,6 +189,7 @@ class HourlyProductionController extends Controller
                     ->join("mr_material_color", "mr_material_color.clr_id", "daily_productions.clr_id")
                 ->where("daily_productions.prod_date", $request->production_date)
                 ->where("daily_productions.prod_unit_id", $request->unit_id)
+                ->where("daily_productions.status", 'Out')
                 ->where("pt_sewing_daily_line_targets.hr_unit_id", $request->unit_id)
                 ->where("pt_sewing_daily_line_targets.hr_floor_id", $request->floor_id)
                 ->where("pt_sewing_daily_line_targets.hr_line_id", $request->line_id)->get();

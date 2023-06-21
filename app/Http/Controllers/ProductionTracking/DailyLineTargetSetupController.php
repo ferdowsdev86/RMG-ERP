@@ -98,7 +98,6 @@ class DailyLineTargetSetupController extends Controller
     public function getDateWiseFloors(Request $request)
     {
         try {
-           
            $operation = (int) $request->operation;
            $floorFiltter = DB::table('pt_sewing_daily_line_targets')
             ->where('hr_unit_id', $request->unit_id)
@@ -286,7 +285,6 @@ class DailyLineTargetSetupController extends Controller
     public function getStyles($id)
     {
         try {
-
             $poWiseStyleIds = MrOrderEntry::query()->where('unit_id', $id)->select('order_id', 'mr_style_stl_id')
                 ->whereHas('purchaseOrder', function ($po) {
                     $po->where('po_ex_fty', '>=', now()->format('Y-m-d'));

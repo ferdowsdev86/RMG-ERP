@@ -2,7 +2,6 @@
 
 namespace App\Models\Hr;
 
-use App\Models\Hr\Line;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;

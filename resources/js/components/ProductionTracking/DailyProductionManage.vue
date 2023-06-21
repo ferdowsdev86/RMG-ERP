@@ -233,7 +233,7 @@
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
                                                                 <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key})" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
-                                                                    <i v-if="key === prd_data.value.length - 1" data-v-a40cb7ba="" class="fa fa-plus"></i> {{ key === prd_data.value.length - 1 ? "Set Hourly Output" : "Show Hourly Output"}}
+                                                                    <i data-v-a40cb7ba="" class="fa fa-plus"></i> Set Hourly Output
                                                                 </a>
                                                             </template>
                                                             
@@ -445,8 +445,7 @@
                             <houly-output-table v-if="displayHourlyOutputTable" 
                             :hourlyOutputData="hourlyOutputData" 
                             :heading="hourlyOutputHeadingData" 
-                            :hourlyModalData="hourlyModalData"
-                            :isLast="isLast"></houly-output-table>
+                            :hourlyModalData="hourlyModalData"></houly-output-table>
                         </template>
                     </div>
                 </div>
@@ -923,7 +922,7 @@ export default {
                 });
         },
         sizeQtyCalculation(prd_data, pro) {
-            console.log(this.fields.status);
+            // console.log(this.fields.status);
             this.currentIndex = pro;
             this.po_size = pro.po_size;
             this.productionData = prd_data;
@@ -965,7 +964,7 @@ export default {
         },
         showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
             this.autoSaveFlag = false;
-            console.log(data)
+            // console.log(data)
             if(data.id === ''){
                 this.autoSaveFlag = true;
             }

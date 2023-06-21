@@ -174,6 +174,9 @@ class StyleController extends Controller
             $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
 
+            if (substr($q->stl_img_link, 0, 1) != '/') {
+                $q->stl_img_link = '/' . $q->stl_img_link;
+            }
             $q->stl_img_link = style_picture($q);
             $q->stl_smv = ($q->stl_smv == 0 || $q->stl_smv == null) ? 0 : $q->stl_smv;
             $q->production_smv = ($q->production_smv == 0 || $q->production_smv == null) ? 0 : $q->production_smv;

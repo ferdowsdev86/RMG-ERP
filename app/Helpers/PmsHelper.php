@@ -85,6 +85,13 @@ function spaces($value, $extra = 0){
 	}
 	return $spaces;
 }
+function spaces2($value, $extra = 0){
+	$spaces = '';
+	for ($i=0; $i < ($value+$extra)*6; $i++) {
+		$spaces .= "*";
+	}
+	return $spaces;
+}
 
 function categoryList(){
 	return Category::where('parent_id',null)->get();

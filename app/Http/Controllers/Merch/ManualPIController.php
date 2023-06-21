@@ -81,6 +81,10 @@ class ManualPIController extends Controller
                 'item_key'=> array_key_first(collect($bookItems)->all()),
                 'item_description' => collect($bookItems)->first()->item_description
             ];
+            if(isset($data['summary']['item']->supplier_name)){
+                $data['summary']['item']->supplier_name = collect(supplier_by_id())->where('sup_id', $request->booking_supplier_id)->pluck('sup_name')->first()??'';
+            }
+            
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -1030,7 +1034,7 @@ class ManualPIController extends Controller
                     "unit_id" => $input->unit_id,
                     "booking_master_id" => $booking_master->id,
                     "mr_buyer_b_id" => $input->buyer_id,
-                    "mr_supplier_sup_id" => $costingSupplier,
+                    "mr_supplier_sup_id" => $input->booking_supplier_id,
                     "block_pi_id" => $input->block_pi_id ?? null,
                     "contract_id" => $input->contract_id ?? null,
                     "pi_status" => "Active",

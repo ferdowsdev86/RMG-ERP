@@ -75,24 +75,30 @@ class HourlyProductionStatusController extends Controller
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
+                                ->where("dp.status", "Out")
                                 ->whereIn("h.hr_line_id", $lineId)->get();
 
                 $main = [];
 
-                collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main) {
+                $largestNthHour = 0;
+
+                collect($hourData)->groupBy(['hr_line_id', 'nth_hour'])->map(function($lineQ, $lk) use (&$main, &$largestNthHour) {
                     $main[$lk] = [];
                     
-                    collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk) {
+                    collect($lineQ)->map(function($hQ, $hk) use (&$main, $lk, &$largestNthHour) {
                         $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                         $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
                         $main[$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
+                        $maxNthHrOnThisItr = $hQ->max('nth_hour');
+                        if ($largestNthHour < $maxNthHrOnThisItr) {
+                            $largestNthHour = $maxNthHrOnThisItr;
+                        }
+
                         return $hQ;
                     });
 
                     return $lineQ;
                 });
-
-                $largestNthHour = 0;
 
                 collect($main)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour) {
                     $main[$lineK]['total_production'] = collect($lineQ['hours'])->sum();
@@ -102,10 +108,15 @@ class HourlyProductionStatusController extends Controller
             
                     if ($lastHour >= $main[$lineK]['production_hours']) {
                         $main[$lineK]['current_target'] = $main[$lineK]['balance_production'];
-                        $largestNthHour = $lastHour;
+                        if ($largestNthHour < $lastHour) {
+                            $largestNthHour = $lastHour;
+                        }
                     } else {
                         $main[$lineK]['current_target'] = round($main[$lineK]['balance_production']/($main[$lineK]['production_hours'] - $lastHour));
-                        $largestNthHour = $main[$lineK]['production_hours'];
+                        
+                        if ($largestNthHour < $main[$lineK]['production_hours']) {
+                            $largestNthHour = $main[$lineK]['production_hours'];
+                        }
                     }
                 });
     
@@ -117,7 +128,7 @@ class HourlyProductionStatusController extends Controller
             } catch (\Throwable $e) {
                 Log::debug($e->getMessage());
     
-                $data['message'] = "Something went worng while running update operation. Please try later. Thank you.";
+                $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
             }
         } else {
             try {
@@ -138,16 +149,23 @@ class HourlyProductionStatusController extends Controller
                                 ->join('daily_productions as dp', 'dp.id', 'h.daily_production_id')
                                 ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
                                 ->where("h.production_date", $request->production_date)
+                                ->where("dp.status", "Out")
                                 ->whereIn("h.hr_line_id", $lineId)->get();
                 $main = [];
-                collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main) {
+                $largestNthHour = 0;
+                collect($hourData)->groupBy(['hr_floor_id', 'hr_line_id', 'nth_hour'])->map(function($floorQ, $fk) use (&$main, $largestNthHour) {
                     // $main[$fk] = [];
-                    collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk) {
+                    collect($floorQ)->map(function($lineQ, $lk) use (&$main, $fk, &$largestNthHour) {
                         // $main[$fk][$lk] = [];
-                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk) {
+                        collect($lineQ)->map(function($hQ, $hk) use (&$main, $fk, $lk, &$largestNthHour) {
                             $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
                             $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
                             $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
+                            
+                            $maxNthHrOnThisItr = $hQ->max('nth_hour');
+                            if ($largestNthHour < $maxNthHrOnThisItr) {
+                                $largestNthHour = $maxNthHrOnThisItr;
+                            }
                             return $hQ;
                         });
                         return $lineQ;
@@ -155,7 +173,6 @@ class HourlyProductionStatusController extends Controller
                     return $floorQ;
                 });
 
-                $largestNthHour = 0;
 
                 collect($main)->map(function($floorQ, $floorK) use (&$main, &$largestNthHour) {
                     collect($floorQ)->map(function($lineQ, $lineK) use (&$main, &$largestNthHour, $floorK) {
@@ -166,10 +183,16 @@ class HourlyProductionStatusController extends Controller
                 
                         if ($lastHour >= $main[$floorK][$lineK]['production_hours']) {
                             $main[$floorK][$lineK]['current_target'] = $main[$floorK][$lineK]['balance_production'];
-                            $largestNthHour = $lastHour;
+                            
+                            if ($largestNthHour < $lastHour) {
+                                $largestNthHour = $lastHour;
+                            }
                         } else {
                             $main[$floorK][$lineK]['current_target'] = round($main[$floorK][$lineK]['balance_production']/($main[$floorK][$lineK]['production_hours'] - $lastHour));
-                            $largestNthHour = $main[$floorK][$lineK]['production_hours'];
+                            
+                            if ($largestNthHour < $main[$floorK][$lineK]['production_hours']) {
+                                $largestNthHour = $main[$floorK][$lineK]['production_hours'];
+                            }
                         }
                     });
                 });
@@ -301,7 +324,7 @@ class HourlyProductionStatusController extends Controller
             } catch (\Throwable $e) {
                 Log::debug($e->getMessage());
     
-                $data['message'] = "Something went worng while running update operation. Please try later. Thank you.";
+                $data['message'] = "Something went worng while generating report. Please try later. Thank you.";
             }
             
         }

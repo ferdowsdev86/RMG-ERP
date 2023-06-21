@@ -78,7 +78,7 @@ class ProformaInvoiceController extends Controller
             ]);
 
         if (!auth()->user()->hasRole("Super Admin")) {
-            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())->orWhere('a.created_by', auth()->user()->id);
+            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())->orWhere('mr_buyer_b_id', 0);
         }
 
         $data = $data->orderBy("a.id", "DESC")->get();
@@ -251,6 +251,9 @@ class ProformaInvoiceController extends Controller
                         return 'Chemical PI';
                     }elseif($data->pi_type == 3){
                         $data->block_status_name = 'Machinery PI';
+                        return 'Machinery PI';
+                    }elseif($data->pi_type == 4){
+                        $data->block_status_name = 'Others PI';
                         return 'Machinery PI';
                     }elseif($data->pi_type == 1){
                         $data->block_status_name = 'Direct PI';

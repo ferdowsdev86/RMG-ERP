@@ -2746,7 +2746,7 @@ class BookingPiService
             }
 
             // purchase order lock
-            if(count(array_filter($poids)) > 0){
+            if(isset($poids) && count(array_filter($poids)) > 0){
                 $poids = array_filter(array_unique($poids));
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['po_status'=>1, 'lock_status'=>1]);
             }

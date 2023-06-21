@@ -25,7 +25,11 @@ class TransportNameController extends Controller
             $q->department_id = json_decode($q->department_id);
             $q->hr_department_name = $department->whereIn('hr_department_id', $q->department_id)->pluck('hr_department_name')->join(', ') ?? null;
         });
-
+        $data['bill_category'] = [
+            ['key'=>'import', 'value'=>'Import'],
+            ['key'=>'export', 'value'=>'Export'],
+            ['key'=>'others', 'value'=>'Others']
+        ];
         $data['accountHead'] = AccountHead::get();
         return view('bill-tracking.setup.transport_setup', compact('data'));
     }

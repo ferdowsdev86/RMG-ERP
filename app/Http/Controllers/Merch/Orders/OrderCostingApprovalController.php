@@ -35,7 +35,7 @@ class OrderCostingApprovalController extends Controller
         ->leftJoin('mr_order_entry as mo','mca.subject_id','=','mo.order_id')
         ->leftJoin("mr_style AS ms", "mo.mr_style_stl_id", "=", "ms.stl_id")
         ->leftJoin("approval_process_details AS pd", "mca.process_id", "=", "pd.id")
-        ->select('mca.id as mca_id','pd.label_name','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no', 'ms.stl_id')
+        ->select('mca.id as mca_id','pd.label_name','mo.*','ms.mr_brand_br_id as brand_id','ms.mr_season_se_id as season_id','ms.stl_year','ms.stl_no', 'ms.stl_id', 'ms.stl_smv')
         ->where([['mca.status',0],['mca.approval_name','order_costing']])
         // ->whereIn('ms.mr_team_id', login_user_team())
         ->when($request->buyer != '',function($q) use($request){
@@ -44,16 +44,29 @@ class OrderCostingApprovalController extends Controller
         ->orderBy('mca.id','desc')
         ->get();
         $orderIds = collect($orders)->pluck('order_id');
-        $orderFOB = DB::table('mr_order_bom_other_costing')
+        $orderCost = DB::table('mr_order_bom_other_costing')
+            ->select('mr_order_entry_order_id','agent_fob', 'cm')
             ->whereIn('mr_order_entry_order_id', $orderIds)
-            ->pluck('agent_fob', 'mr_order_entry_order_id');
+            ->get()
+            ->keyBy('mr_order_entry_order_id');
 
-        $orders = collect($orders)->map(function($q) use ($getBuyer,$getBrand,$getSeason,$getUnit,$benefitApproval,$orderFOB){
+        $orders = collect($orders)->map(function($q) use ($getBuyer,$getBrand,$getSeason,$getUnit,$benefitApproval,$orderCost){
             $q->unit = isset($getUnit[$q->unit_id]) ? $getUnit[$q->unit_id]['hr_unit_name'] : '';
             $q->b_name = isset($getBuyer[$q->mr_buyer_b_id]) ? $getBuyer[$q->mr_buyer_b_id]->b_name : '';
             $q->br_name = isset($getBrand[$q->brand_id]) ?  $getBrand[$q->brand_id]->br_name : '';
             $q->se_name = isset($getSeason[$q->season_id]) ?  $getSeason[$q->season_id]->se_name . '-' . $q->stl_year : '';
-            $q->fob = $orderFOB[$q->order_id] ?? 0;
+            $q->fob = $orderCost[$q->order_id]->agent_fob ?? 0;
+            $q->cm = $orderCost[$q->order_id]->cm ?? 0;
+            $q->cpm = 0;
+            $q->cpm_label = 'bg-default';
+            $q->cpm_color = 'text-blue';
+            if($q->cm > 0 && $q->stl_smv > 0){
+                $q->cpm = number_format((float)$q->cm/$q->stl_smv,3,'.', '');
+            }
+            if($q->cpm < .04){
+               $q->cpm_label = 'bg-warning';
+               $q->cpm_color = 'text-white'; 
+            }
             if(isset($benefitApproval[$q->order_id])){
                 $q->process = $benefitApproval[$q->order_id]??[];
                 $processData = collect($benefitApproval[$q->order_id])->where('status',0)->first();

@@ -401,7 +401,10 @@
                                         <th class="capitalize cursor-pointer text-center">cm</th>
                                         <th class="capitalize cursor-pointer text-center">Unit Price</th>
                                         <th class="capitalize cursor-pointer text-center">Delay code</th>
-                                        <th class="capitalize cursor-pointer text-center">Remarks</th>
+                                        <!-- <th class="capitalize cursor-pointer text-center">Remarks</th> -->
+                                        <th class="capitalize cursor-pointer text-center">
+                                            <v-select v-model="common_remarks" @input="change_remarks" :options="comments" class="form-control" label="value" :reduce="comment=>comment.value" id="comment_remarks" placeholder="Remarks" style="width:220px; padding: 0; height: 46px;"> </v-select>
+                                        </th>
                                         <th class="capitalize cursor-pointer text-center">
                                             <input v-model="common_carton_size" @input="change_carton_size" type="text" name="carton_size" id="carton_size" class="form-control" autocomplete="off"  placeholder="Carton Size" :readonly="tableData.length == 0" style="width: 100px;"/>
                                         </th>
@@ -553,6 +556,7 @@ export default {
         return {
             common_carton_qty: null,
             common_carton_size: null,
+            common_remarks: null,
             loader:false,
             isCheckAll: false,
             dialogConfirm: false,
@@ -681,6 +685,11 @@ export default {
         change_carton_size() {
             this.tableData.forEach(val => {
                 val.carton_size = this.common_carton_size;
+            });
+        },
+        change_remarks() {
+            this.tableData.forEach(val => {
+                val.comments = this.common_remarks;
             });
         },
         checkAll(){

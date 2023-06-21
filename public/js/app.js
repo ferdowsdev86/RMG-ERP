@@ -77989,8 +77989,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }],
       errors: {},
       viewData: {},
-      advance_account: '',
-      payable_account: ''
+      advance_account: [],
+      payable_account: []
     };
   },
   props: ["attributes"],
@@ -78211,8 +78211,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     save: function save() {
       var _this3 = this;
-      this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
-      this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
+      // this.fields.advance_account_id = $("#advance_account_id :selected").val()||this.fields.advance_account_id;
+      // this.fields.payable_account_id = $("#payable_account_id :selected").val()||this.fields.payable_account_id;
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
@@ -78330,8 +78330,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
               },
               supplier_item: response.data.supplier_item,
               index: k,
-              payable_account_id: response.data.supplier.payable_account_id,
-              advance_account_id: response.data.supplier.advance_account_id
+              payable_account_id: response.data.supplier.payable_account_id ? parseInt(response.data.supplier.payable_account_id) : '',
+              advance_account_id: response.data.supplier.advance_account_id ? parseInt(response.data.supplier.advance_account_id) : ''
             };
             if (response.data.supplier_bank) {
               _this5.branchList();
@@ -78357,8 +78357,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     },
     update: function update() {
       var _this6 = this;
-      this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
-      this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
+      // this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
+      // this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
       var config = {
         headers: {
           'content-type': 'multipart/form-data'
@@ -301402,6 +301402,18 @@ var render = function render() {
   }), 0)])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("button", {
+    staticClass: "btn btn-success btn-sm text-center text-white pull-left",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.modalType === "Add" ? _vm.save() : _vm.update();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-save"
+  }), _vm._v(" Save Now\n                                                    ")]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-primary nextBtn btn-sm pull-right text-white",
     attrs: {
       type: "button"
@@ -301445,19 +301457,59 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12"
-  }, [_vm._m(7), _vm._v(" "), _c("div", {
-    staticClass: "input-group input-group-md mb-3 d-",
-    domProps: {
-      innerHTML: _vm._s(_vm.payable_account)
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.payable_account,
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Payable Account..."
+    },
+    model: {
+      value: _vm.fields.payable_account_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "payable_account_id", $$v);
+      },
+      expression: "fields.payable_account_id"
     }
-  })]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payable_account"
+    }
+  }, [_vm._v("Payable Account:")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
-  }, [_vm._m(8), _vm._v(" "), _c("div", {
-    staticClass: "input-group input-group-md mb-3 d-",
-    domProps: {
-      innerHTML: _vm._s(_vm.advance_account)
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.advance_account,
+      label: "value",
+      reduce: function reduce(acc) {
+        return acc.id;
+      },
+      selectable: function selectable(acc) {
+        return acc.selectable;
+      },
+      placeholder: "Select Advance Account..."
+    },
+    model: {
+      value: _vm.fields.advance_account_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "advance_account_id", $$v);
+      },
+      expression: "fields.advance_account_id"
     }
-  })])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "advance_account"
+    }
+  }, [_vm._v("Advance Account:")])], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm pull-left text-white",
@@ -301541,7 +301593,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(9), _vm._v(" "), _c("form", {
+  }, [_vm._m(7), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -301679,26 +301731,6 @@ var staticRenderFns = [function () {
   }, [_c("h3", {
     staticClass: "mb-1 border-left-heading"
   }, [_vm._v("Ledgers:")])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "payable_account_id"
-    }
-  }, [_c("strong", [_vm._v("Payable Account:"), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v(" *")])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("label", {
-    attrs: {
-      "for": "advance_account_id"
-    }
-  }, [_c("strong", [_vm._v("Advance Account:"), _c("span", {
-    staticClass: "text-danger"
-  }, [_vm._v(" *")])])]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

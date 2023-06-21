@@ -36,6 +36,7 @@
         "qrcode.vue": "^1.0.0",
         "simple-print": "^1.4.3",
         "tinymce": "^6.1.0",
+        "v-select2-component": "^0.4.7",
         "vue-autosuggest": "^2.2.0",
         "vue-chartjs": "^3.5.1",
         "vue-html-to-paper": "^1.4.4",

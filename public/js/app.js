@@ -270377,7 +270377,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "number"
+        type: "text"
       },
       domProps: {
         value: item.hs_code

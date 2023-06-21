@@ -148,7 +148,7 @@
                                 <td><input type="number" class="form-control" v-model="item.garments_qty" ></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty(item)"></td>
                                 <td><input type="number" class="form-control" v-model="item.value" @input="onChangeValue"></td>
-                                <td><input type="number" class="form-control" v-model="item.hs_code"></td>
+                                <td><input type="text" class="form-control" v-model="item.hs_code"></td>
                             </tr>
                         </tbody>
                     </table>

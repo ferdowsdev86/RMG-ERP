@@ -78,7 +78,7 @@
                         </tr>
                         <tr>
                             <td style="width: 20%;line-height: 25px;">সেকশনঃ</td>
-                            <td id="bn_letter_section">{{ $select[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
+                            <td id="bn_letter_section">{{ $section[$inc->employee->as_section_id]['hr_section_name_bn']??'' }}</td>
                             <br> <br>
                         </tr>
                     </table>

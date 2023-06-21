@@ -122,7 +122,7 @@ class OrderCostingApprovalController extends Controller
                             ->first()??0;
                         if($ordCm > 0 && $smv > 0){
                             $cpm = $ordCm/$smv;
-                            if($cpm <= .04){
+                            if($cpm < .04){
                                 $cpmFlag = 1;
                             }
                         }else{
@@ -247,7 +247,7 @@ class OrderCostingApprovalController extends Controller
                                     ->first()??0;
                                 if($ordCm > 0 && $smv > 0){
                                     $cpm = $ordCm/$smv;
-                                    if($cpm <= .04){
+                                    if($cpm < .04){
                                         $cpmFlag = 1;
                                     }
                                 }else{

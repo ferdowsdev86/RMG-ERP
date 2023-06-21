@@ -67,35 +67,34 @@
                             </td>
                         </tr>
                     </template>
-                    <template v-if="isLast">
-                        <template v-if="displayNewFormRow">
-                            <tr>
-                                <td>&nbsp;</td>
-                                <td>
-                                    <input type="number" v-model="hour" step="any" class="form-control">
-                                </td>
-                                <td><input type="number" v-model="newOutputCount" step="any" class="form-control"></td>
-                                <td>
-                                    <a @click="saveRow" href="javascript:void(0)" title="Save" class="btn btn-sm btn-primary">
-                                        Save
-                                    </a>
-                                    <a href="javascript:void(0)" @click="cancel" title="Cancel" class="btn btn-sm btn-danger">
-                                        Cancel
-                                    </a>
-                                </td>
+                  
+                    <template v-if="displayNewFormRow">
+                        <tr>
+                            <td>&nbsp;</td>
+                            <td>
+                                <input type="number" v-model="hour" step="any" class="form-control">
+                            </td>
+                            <td><input type="number" v-model="newOutputCount" step="any" class="form-control"></td>
+                            <td>
+                                <a @click="saveRow" href="javascript:void(0)" title="Save" class="btn btn-sm btn-primary">
+                                    Save
+                                </a>
+                                <a href="javascript:void(0)" @click="cancel" title="Cancel" class="btn btn-sm btn-danger">
+                                    Cancel
+                                </a>
+                            </td>
 
-                            </tr>
-                        </template>
-                        <template v-else>
-                            <tr>
-                                <td colspan="3">&nbsp;</td>
-                                <td>
-                                    <a class="btn btn-xs btn-primary text-white" title="Add Hourly Output" @click="addRow">
-                                        <i class="ace-icon fa fa-plus bigger-120"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        </template>
+                        </tr>
+                    </template>
+                    <template v-else>
+                        <tr>
+                            <td colspan="3">&nbsp;</td>
+                            <td>
+                                <a class="btn btn-xs btn-primary text-white" title="Add Hourly Output" @click="addRow">
+                                    <i class="ace-icon fa fa-plus bigger-120"></i>
+                                </a>
+                            </td>
+                        </tr>
                     </template>
                 </tbody>
             </table>
@@ -108,7 +107,7 @@ import HourlyOutputTableRow from './HourlyOutputTableRow.vue';
 
 export default {
     name: "HourlyOutputTable",
-    props: [ 'hourlyOutputData', 'heading', 'hourlyModalData', 'isLast' ],
+    props: [ 'hourlyOutputData', 'heading', 'hourlyModalData' ],
     components: { HourlyOutputTableRow },
     data() {
         return {

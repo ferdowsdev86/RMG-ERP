@@ -961,13 +961,13 @@ class SupplierController extends Controller
         try {
             $accountDefaultSettings = accountDefaultSettings();
             $getAllGroupAndLedgers = getAllGroupAndLedgers();
-            $data['payable_account'] = '<select name="payable_account_id" v-model="fields.payable_account_id" id="payable_account_id" class="form-control rounded">';
-            $data['payable_account'] .= chartOfAccountsOptions([],  $accountDefaultSettings['supplier_payable_account'], 0, $getAllGroupAndLedgers);
-            $data['payable_account'] .= '</select>';
+            // $data['payable_account'] = '<select name="payable_account_id" v-model="fields.payable_account_id" id="payable_account_id" class="form-control rounded">';
+            $data['payable_account'] = chartOfAccounts([],  $accountDefaultSettings['supplier_payable_account'], 0, $getAllGroupAndLedgers, []);
+            // $data['payable_account'] .= '</select>';
 
-            $data['advance_account'] = '<select name="advance_account_id" v-model="fields.advance_account_id" id="advance_account_id" class="form-control rounded">';
-            $data['advance_account'] .= chartOfAccountsOptions([],  $accountDefaultSettings['supplier_advance_account'], 0, $getAllGroupAndLedgers);
-            $data['advance_account'] .= '</select>';
+            // $data['advance_account'] = '<select name="advance_account_id" v-model="fields.advance_account_id" id="advance_account_id" class="form-control rounded">';
+            $data['advance_account'] = chartOfAccounts([],  $accountDefaultSettings['supplier_advance_account'], 0, $getAllGroupAndLedgers, []);
+            // $data['advance_account'] .= '</select>';
 
             $data['status'] = true;
         } catch (\Throwable $th) {

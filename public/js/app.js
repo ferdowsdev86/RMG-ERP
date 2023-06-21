@@ -78111,6 +78111,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         payable_account_id: '',
         advance_account_id: ''
       };
+      this.advance_account = [];
+      this.payable_account = [];
       this.bankBranchList = [];
       this.supplier_photo = "";
       this.bank_guarantee = "";

@@ -8,9 +8,6 @@ import vSelect from 'vue-select'
 Vue.component('v-select', vSelect)
 import 'vue-select/dist/vue-select.css';
 
-import Select2 from 'v-select2-component';
-Vue.component('Select2', Select2);
-
 import VueAutosuggest from "vue-autosuggest";
 Vue.use(VueAutosuggest);
 

@@ -792,6 +792,10 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-12">
+                                                        <button class="btn btn-success btn-sm text-center text-white pull-left"
+                                                            type="button"  @click="modalType === 'Add' ? save() : update() ">
+                                                            <i class="fa fa-save"></i> Save Now
+                                                        </button>
                                                         <button class="btn btn-primary nextBtn btn-sm pull-right text-white"
                                                             type="button" @click="nextStep(6)">
                                                             Continue
@@ -820,15 +824,41 @@
                                                             </div>
                                                             <div class="row">
                                                                 <div class="col-md-12">
-                                                                    <label for="payable_account_id"><strong>Payable Account:<span class="text-danger">&nbsp;*</span></strong></label>
-                                                                    <div class="input-group input-group-md mb-3 d-" v-html="payable_account">
+                                                                    <div class="form-group has-float-label">
+                                                                        <v-select
+                                                                            v-model="fields.payable_account_id"
+                                                                            :options="payable_account" label="value" 
+                                                                            :reduce="(acc) => acc.id"
+                                                                            :selectable="acc => acc.selectable"
+                                                                            placeholder="Select Payable Account..."
+                                                                        />
+                                                                        <label for="payable_account">Payable Account:</label>
                                                                     </div>
                                                                 </div>
                                                                 <div class="col-md-12">
+                                                                    <div class="form-group has-float-label">
+                                                                        <v-select
+                                                                            v-model="fields.advance_account_id"
+                                                                            :options="advance_account" label="value" 
+                                                                            :reduce="(acc) => acc.id"
+                                                                            :selectable="acc => acc.selectable"
+                                                                            placeholder="Select Advance Account..."
+                                                                        />
+                                                                        <label for="advance_account">Advance Account:</label>
+                                                                    </div>
+                                                                </div>
+                                                                
+
+                                                                <!-- <div class="col-md-12">
+                                                                    <label for="payable_account_id"><strong>Payable Account:<span class="text-danger">&nbsp;*</span></strong></label>
+                                                                    <div class="input-group input-group-md mb-3 d-" v-html="payable_account">
+                                                                    </div>
+                                                                </div> -->
+                                                                <!-- <div class="col-md-12">
                                                                     <label for="advance_account_id"><strong>Advance Account:<span class="text-danger">&nbsp;*</span></strong></label>
                                                                     <div class="input-group input-group-md mb-3 d-" v-html="advance_account">
                                                                     </div>
-                                                                </div>
+                                                                </div> -->
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1065,8 +1095,8 @@ export default {
             payment_type:[{'key':1,'value':'paid'},{'key':2,'value':'Due'}],
             errors:{},
             viewData:{},
-            advance_account: '',
-            payable_account: '',
+            advance_account: [],
+            payable_account: [],
         };
     },
     props: ["attributes"],
@@ -1257,8 +1287,8 @@ export default {
         },
         save()
         {
-            this.fields.advance_account_id = $("#advance_account_id :selected").val()||this.fields.advance_account_id;
-            this.fields.payable_account_id = $("#payable_account_id :selected").val()||this.fields.payable_account_id;
+            // this.fields.advance_account_id = $("#advance_account_id :selected").val()||this.fields.advance_account_id;
+            // this.fields.payable_account_id = $("#payable_account_id :selected").val()||this.fields.payable_account_id;
             const config = {
                 headers: {
                 'content-type': 'multipart/form-data',
@@ -1359,8 +1389,8 @@ export default {
                                 supllier_bank_account: response.data.supplier_bank ? response.data.supplier_bank : {id:'',mr_supplier_id:'',account_name:'',account_no:'',bank_id:'',bank_branch_id:'',currency_id:''},
                                 supplier_item:response.data.supplier_item,
                                 index:k,
-                                payable_account_id: response.data.supplier.payable_account_id,
-                                advance_account_id: response.data.supplier.advance_account_id,
+                                payable_account_id: response.data.supplier.payable_account_id ? parseInt(response.data.supplier.payable_account_id) : '',
+                                advance_account_id: response.data.supplier.advance_account_id ? parseInt(response.data.supplier.advance_account_id) : '' ,
                             };
                             if(response.data.supplier_bank)
                             {
@@ -1388,8 +1418,8 @@ export default {
         },
         update()
         {
-            this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
-            this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
+            // this.fields.advance_account_id = $("#advance_account_id :selected").val() || this.fields.advance_account_id;
+            // this.fields.payable_account_id = $("#payable_account_id :selected").val() || this.fields.payable_account_id;
             const config = {
                 headers: {
                 'content-type': 'multipart/form-data',

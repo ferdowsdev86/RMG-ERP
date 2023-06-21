@@ -106,7 +106,7 @@
 
                                 <label for="freight"> Freight </label>
                             </div>
-                            <div v-if="inputField.freight === 'Collected'" class="form-group has-required has-float-label">
+                            <div v-if="inputField.freight === 'Collect'" class="form-group has-required has-float-label">
                                 <input type="number" v-model="inputField.freight_charge" class="form-control"
                                     autocomplete="off" />
 

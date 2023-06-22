@@ -86210,6 +86210,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.fields.number_worker = "";
       this.fields.plan_target = "";
       this.fields.monthly_target = "";
+      this.fields.line_Style_smv = 0;
+      this.fields.act_hour = 0;
+      this.fields.act_worker = 0;
       this.fields.style_info_details = [{
         stl_id: "",
         mr_operation_type_id: "",
@@ -87438,9 +87441,11 @@ __webpack_require__.r(__webpack_exports__);
       if (unit_id !== null && production_date !== null) {
         axios.get(this.url + "/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date + "&operation=2").then(function (response) {
           _this.floors = response.data;
-          if (_this.floors.length == 0) {
-            $.notify("Floor Data Empty", "error");
-          }
+
+          /*if(this.floors.length == 0)
+          {
+              $.notify("Floor Data Empty", "error");
+          }*/
         })["catch"](function (err) {
           console.error(err);
         });
@@ -326006,7 +326011,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -326035,7 +326040,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v(" Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required"
   }, [_c("input", {
@@ -326065,7 +326070,7 @@ var render = function render() {
       "for": "incentive-date"
     }
   }, [_vm._v("Production Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -326094,7 +326099,7 @@ var render = function render() {
       "for": "unit_floor"
     }
   }, [_vm._v(" Floors")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col pb-0"
+    staticClass: "col pb-0 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required select-search-group"
   }, [_c("v-select", {
@@ -326145,10 +326150,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-sm-12"
   }, [_c("div", {
-    staticClass: "panel",
-    staticStyle: {
-      "margin-top": "-40px"
-    }
+    staticClass: "panel"
   }, [_c("div", {
     staticClass: "panel-body"
   }, [_c("div", {
@@ -326383,12 +326385,12 @@ var staticRenderFns = [function () {
   }, [_c("tr", [_c("th", {
     staticStyle: {
       "font-size": "24px",
-      width: "3%"
+      width: "20%"
     }
   }, [_vm._v(" ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
-      width: "20%"
+      width: "60%"
     }
   }, [_c("span", {
     staticStyle: {
@@ -326398,7 +326400,7 @@ var staticRenderFns = [function () {
     staticClass: "text-center",
     staticStyle: {
       "font-size": "24px",
-      width: "0%"
+      width: "20%"
     }
   }, [_vm._v("Out/Qty")])])]);
 }, function () {

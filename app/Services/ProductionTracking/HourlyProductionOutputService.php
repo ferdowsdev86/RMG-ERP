@@ -334,7 +334,9 @@ class HourlyProductionOutputService extends BaseService
     private function detectNthHour(): int {
         $this->start = 8;
         $current = \Carbon\Carbon::now()->format('H');
-
+        if($current < 8){
+            $current = 8;
+        }
         return $current - $this->start + 1;
     }
 }

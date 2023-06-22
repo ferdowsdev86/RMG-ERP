@@ -10,7 +10,7 @@
                     </div>
                     <div class="row">
                         
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.unit_id"
@@ -26,14 +26,14 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required">
                                 <input type="date"
                                     @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.floor_id"
@@ -49,7 +49,7 @@
                                 <label for="unit_floor"> Floors</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.line_id"
@@ -88,7 +88,7 @@
             </div>
             <div v-if="!loading && !displayForm" class="row">
                 <div class="col-sm-12">
-                    <div class="panel" style="margin-top: -40px;">
+                    <div class="panel">
                         <div class="panel-body">
                             
                             <div class="report-section-fixed">
@@ -109,11 +109,11 @@
                                 <table class="table table-sm table-bordered table-striped">
                                     <thead class="thead-dark">
                                         <tr>
-                                            <th style="font-size: 24px; width: 3%;">&nbsp;</th>
-                                            <th class="text-center" style="width: 20%;">
+                                            <th style="font-size: 24px; width: 20%;">&nbsp;</th>
+                                            <th class="text-center" style="width: 60%;">
                                                 <span style="font-size: 24px;">Process Info.</span>
                                             </th>
-                                            <th style="font-size: 24px; width: 0%;" class="text-center">Out/Qty</th>
+                                            <th style="font-size: 24px; width: 20%;" class="text-center">Out/Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -276,10 +276,10 @@
                         .then((response) => {
                             this.floors = response.data;
                             
-                            if(this.floors.length == 0)
+                            /*if(this.floors.length == 0)
                             {
                                 $.notify("Floor Data Empty", "error");
-                            }
+                            }*/
                         })
                         .catch((err) => {
                             console.error(err);

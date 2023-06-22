@@ -460,7 +460,7 @@ class EntryController extends Controller
             'items.chartOfAccount.accountGroup',
             'items.costCentre.company',
         ])->findOrFail($id);
-        dd($entry);
+
         $systemCurrency = systemCurrency();
         $data = [
             'title' => $entry->entryType->name.' Voucher #'.$entry->code,

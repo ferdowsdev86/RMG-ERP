@@ -104,7 +104,7 @@
                                 </div>
 
                                     {{-- <div class="col-md-3">
-                                    <p class="mb-1 font-weight-bold"><label for="brand_id">{{ __('Brand') }}<span class="text-danger">&nbsp;*</span></label> 
+                                    <p class="mb-1 font-weight-bold"><label for="brand_id">{{ __('Brand') }}<span class="text-danger">&nbsp;*</span></label>
                                         {!! $errors->has('brand_id')? '<span class="text-danger text-capitalize">'. $errors->first('brand_id').'</span>':'' !!}</p>
                                         <div class="select-search-group  input-group input-group-md mb-3 d-">
                                            {!! Form::Select('brand_id',$brands,old('brand_id', $product->brand_id),['id'=>'brand_id', 'class'=>'form-control selectheighttype select2']) !!}
@@ -134,7 +134,7 @@
                                 </div>
 
                                 <div class="col-md-1">
-                                    <p class="mb-1 font-weight-bold"><label for="product_unit_id"><strong>{{ __('UOM') }}<span class="text-danger">&nbsp;*</span></strong></label> 
+                                    <p class="mb-1 font-weight-bold"><label for="product_unit_id"><strong>{{ __('UOM') }}<span class="text-danger">&nbsp;*</span></strong></label>
                                         {!! $errors->has('product_unit_id')? '<span class="text-danger text-capitalize">'. $errors->first('product_unit_id').'</span>':'' !!}</p>
                                         <div class="select-search-group  input-group input-group-md mb-3 d-">
                                            {!! Form::Select('product_unit_id',$unit,old('product_unit_id', $product->product_unit_id),['id'=>'product_unit_id', 'class'=>'form-control selectheighttype select2']) !!}
@@ -165,7 +165,7 @@
                                             @endforeach
                                             @endif
                                         </select>
-                                    </div> 
+                                    </div>
                                 </div>
                                 <div class="col-md-12">
                                     <div class="row">
@@ -182,7 +182,7 @@
                                                         @endforeach
                                                         @endif
                                                     </select>
-                                                </div> 
+                                                </div>
                                             </div>
                                             {{-- <div class="col-md-1 attributes attribute-{{ $attribute->id }}" style="display: {{ in_array($attribute->id, $categoryAttributes) && in_array($attribute->id, $productAttributes) ? 'block' : 'none' }}">
                                                 <label for="serial_no{{ $attribute->id }}"><strong>{{ __('Serial') }}:<span class="text-danger">&nbsp;*</span></strong></label>
@@ -258,7 +258,7 @@
                                         </div>
 
                                         <div class="col-md-4 ledgers-div consumption-div">
-                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
                                             <div class="input-group input-group-md mb-3 d-">
                                                 <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $product->cogs_account_id }}">
                                                     {!! $chartOfAccountsOptions !!}
@@ -274,7 +274,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
 
@@ -367,7 +367,7 @@
                             </div>
                           {{-- </div>
                           <div class="tab-pane fade" id="nav-attributes" role="tabpanel" aria-labelledby="nav-attributes-tab"> --}}
-                            
+
                           {{-- </div> --}}
                           <div class="col-md-12 pb-5">
                             <a class="btn btn-danger rounded pull-right ml-2" href="{{ url('pms/product-management/product') }}"><i class="la la-times"></i>&nbsp;{{ __('Close') }}</a>
@@ -420,7 +420,7 @@
             });
         });
     });
-    
+
     $(document).ready(function(){
         var tab = location.href.split('?tab=')[1];
         if(tab !== undefined){
@@ -449,7 +449,7 @@
            }
         });
     });
-    
+
     function checkAttributes() {
         if($('#category_id').find(':selected').attr('data-attributes') != undefined){
             var attributes = $('#category_id').find(':selected').attr('data-attributes').split(',');
@@ -463,7 +463,7 @@
                     $(".product-attributes option[value='" + $(this).attr('value') + "']").attr('hidden', 'hidden');
                    }
               });
-              
+
               $(this).select2({
                templateResult: function(option) {
                   if(option.element && (option.element).hasAttribute('hidden')){
@@ -510,7 +510,7 @@
               $.each($(this).find('option'), function(index, val) {
                 $(".product-attributes option[value='" + $(this).attr('value') + "']").removeAttr('hidden');
               });
-              
+
               $(this).select2({
                templateResult: function(option) {
                   return null;
@@ -590,13 +590,13 @@
 
         if(product_type == 'products'){
             $('.fixed-asset-info').hide();
-            
+
             if(is_service == 1){
                 $('.inventory-div').hide();
             }else{
                 $('.inventory-div').show();
             }
-            
+
             $('.consumption-div').show();
             $('.service-div').show();
             $('.asset-div').hide();
@@ -636,7 +636,7 @@
         var depreciation_method = $('#depreciation_method_id');
         var id = depreciation_method.val();
         var code = depreciation_method.find(':selected').attr('data-code');
-        
+
         $('.method-options').hide();
         if(code == "D"){
             $('.base_rate').show();

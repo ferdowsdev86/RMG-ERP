@@ -59,8 +59,8 @@ class HourlyProductionStatusController extends Controller
         if ($request->floor_id != 'all') {
             try {
                 $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty')
-                    ->where('production_date', $request->production_date);
-                if($request->floor_id != 'all'){
+                    ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
+                if($request->floor_id != 'all') {
                     $queryDailyLine->where('hr_floor_id', $request->floor_id);
                 } 
                 $dailyLineTarget = $queryDailyLine->get();
@@ -133,7 +133,7 @@ class HourlyProductionStatusController extends Controller
         } else {
             try {
                 $queryDailyLine = DailyLineTarget::select('id', 'hr_line_id', 'hour', 'target_qty', 'hr_floor_id')
-                        ->where('production_date', $request->production_date);
+                        ->where('production_date', $request->production_date)->where('hr_unit_id', $request->unit_id);
 
                 if($request->floor_id != 'all') {
                     $queryDailyLine->where('hr_floor_id', $request->floor_id);

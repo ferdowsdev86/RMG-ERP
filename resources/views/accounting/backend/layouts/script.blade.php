@@ -8,7 +8,7 @@
             </div>
             <!-- Modal body -->
             <div class="modal-body">
-            
+
             </div>
         </div>
     </div>
@@ -43,16 +43,16 @@
         $('.mask-money').maskMoney(
             {thousands:'', decimal:'.',allowZero: true,allowEmpty:true
         });
-        
+
         var myTree = $('#jstree').jstree({
             "themes" : { "stripes" : true },
             "plugins" : [ "wholerow" ]
         })
         .bind("ready.jstree", function (event, data) {
             $(this).jstree("open_all");
-        }); 
+        });
     });
-    
+
     $(document).ready(function() {
         var datatable_file_name = $('.datatable-exportable').attr('data-table-name');
         var table = $('.datatable-exportable').DataTable({
@@ -64,11 +64,11 @@
             language: {
               emptyTable: "No data available right now"
             },
-            
+
             iDisplayLength: -1,
 
             // sScrollX: "100%",
-            
+
             sScrollXInner: "100%",
             scrollCollapse: true,
 
@@ -110,7 +110,7 @@
                 "visible": false
             }]
         });
-        
+
         $('.buttons-collection').addClass('btn-sm');
         $('.buttons-copy').removeClass('btn-secondary').addClass('btn-sm btn-warning').html('<i class="las la-copy"></i>').attr('title', "Copy");
         $('.buttons-csv').removeClass('btn-secondary').addClass('btn-sm btn-success').html('<i class="las la-file-csv"></i>').attr('title', "CSV");
@@ -450,5 +450,55 @@
                     });
                 }
             });
+    }
+
+    function ShowTransactionSource(id) {
+        $.dialog({
+            title: 'Transaction Source',
+            content: 'url:{{ url('accounting/entries') }}/'+id+'?source',
+            animation: 'scale',
+            columnClass: 'medium',
+            closeAnimation: 'scale',
+            backgroundDismiss: true,
+        });
+    }
+
+    function viewPDFReport(url = '') {
+        var form = $('#report-form');
+        if(form.attr('action')){
+            $('#report_type').val('pdf');
+
+            var link = form.attr('action')+'?';
+            $.each(form.serializeArray(), function(index, val) {
+                link += val['name']+'='+val['value']+'&';
+            });
+
+            window.open(link, '_blank');
+        }else{
+            window.open(url+"?pdf", '_blank');
+        }
+    }
+
+    function exportReportToExcel(filename = '') {
+        var downloadLink;
+        var dataType = 'application/vnd.ms-excel';
+        let tableSelect = document.querySelector(".export-table");
+        var tableHTML = tableSelect.outerHTML.replace(/ /g, '%20');
+
+        filename = filename?filename+'.xls':'Report.xls';
+        downloadLink = document.createElement("a");
+
+        document.body.appendChild(downloadLink);
+
+        if(navigator.msSaveOrOpenBlob){
+            var blob = new Blob(['\ufeff', tableHTML], {
+                type: dataType
+            });
+            navigator.msSaveOrOpenBlob( blob, filename);
+        }else{
+            downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+            downloadLink.download = filename;
+            downloadLink.click();
+        }
     }
 </script>

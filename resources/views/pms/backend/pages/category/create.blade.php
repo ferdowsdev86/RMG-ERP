@@ -67,7 +67,7 @@
 						<form action="{{ route('pms.product-management.category.store') }}" method="post" >
 							@csrf
 							@method('post')
-							
+
 							<div class="row">
 								<div class="col-md-3">
 									<p class="mb-1 font-weight-bold"><label for="code"><strong>{{ __('Code') }} <span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('code')? '<span class="text-danger text-capitalize">'. $errors->first('code').'</span>':'' !!}</p>
@@ -75,7 +75,7 @@
 										<input type="text" readonly name="code" id="code" class="form-control rounded bg-white" aria-label="Large" placeholder="{{__('Category Code')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ $code }}">
 									</div>
 								</div>
-								
+
 								<div class="col-md-3">
 									<p class="mb-1 font-weight-bold"><label for="parent"><strong>{{ __('Categoy Type') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('type')? '<span class="text-danger text-capitalize">'. $errors->first('type').'</span>':'' !!}</p>
 									<div class="select-search-group input-group input-group-md mb-3 d-">
@@ -145,7 +145,7 @@
 										</div>
 
 										<div class="col-md-4 ledgers-div consumption-div">
-											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
 											<div class="input-group input-group-md mb-3 d-">
 												<select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $accountDefaultSettings['cogs_account'] }}">
 													{!! $chartOfAccountsOptions !!}
@@ -161,7 +161,7 @@
 												</select>
 											</div>
 										</div>
-										
+
 									</div>
 								</div>
 
@@ -220,7 +220,7 @@
 									<button type="submit" class="btn btn-success rounded pull-right mr-3"><i class="la la-save"></i>&nbsp;{{ __('Save Category') }}</button>
 								</div>
 							</div>
-							
+
 						</form>
 					</div>
 				</div>
@@ -245,13 +245,13 @@
 
     	if(product_type == 'products'){
     		$('.fixed-asset-info').hide();
-    		
+
     		if(is_service == 1){
     			$('.inventory-div').hide();
     		}else{
     			$('.inventory-div').show();
     		}
-    		
+
     		$('.consumption-div').show();
     		$('.service-div').show();
     		$('.asset-div').hide();

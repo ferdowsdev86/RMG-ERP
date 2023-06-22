@@ -69,7 +69,7 @@
 							" method="post">
 							@csrf
 							@method('PUT')
-							
+
 							<div class="row">
 								<div class="col-md-2">
 									<p class="mb-1 font-weight-bold"><label for="code"><strong>{{ __('Code') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('code')? '<span class="text-danger text-capitalize">'. $errors->first('code').'</span>':'' !!}</p>
@@ -93,7 +93,7 @@
 									</div>
 								</div>
 								@endif
-								
+
 								<div class="col-md-6">
 									<p class="mb-1 font-weight-bold"><label for="name"><strong>{{ __('Name') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('name')? '<span class="text-danger text-capitalize">'. $errors->first('name').'</span>':'' !!}</p>
 									<div class="input-group input-group-md mb-3 d-">
@@ -194,7 +194,7 @@
 										</div>
 
 										<div class="col-md-4 ledgers-div consumption-div">
-											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+											<label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
 											<div class="input-group input-group-md mb-3 d-">
 												<select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded" data-selected="{{ $category->cogs_account_id }}">
 													{!! $chartOfAccountsOptions !!}
@@ -268,7 +268,7 @@
 									<button type="submit" class="btn btn-success rounded pull-right mr-3"><i class="la la-save"></i>&nbsp;{{ __('Save Category') }}</button>
 								</div>
 							</div>
-							
+
 						</form>
 					</div>
 				</div>
@@ -316,13 +316,13 @@
 
         if(product_type == 'products'){
             $('.fixed-asset-info').hide();
-            
+
             if(is_service == 1){
                 $('.inventory-div').hide();
             }else{
                 $('.inventory-div').show();
             }
-            
+
             $('.consumption-div').show();
             $('.service-div').show();
             $('.asset-div').hide();

@@ -292,26 +292,23 @@ function chartOfAccounts($groups, $chosen = 0, $step = 0, $all = [], $data)
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
 
-    // $data = [];
     if ($groups->count() > 0) {
         foreach ($groups as $key => $group) {
-            $data[] = ['id' => null, 'selectable' => false, 'value' => spaces2($step) . '[' . $group->code . '] ' . $group->name, 'selected' => false];
+            // $data[] = ['id' => null, 'selectable' => false, 'value' => spaces2($step) . '[' . $group->code . '] ' . $group->name, 'selected' => false];
 
 
-            // '<option disabled style="color: red !important">' . spaces($step) . '[' . $group->code . '] ' . $group->name . '</option>';
 
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if ($accounts->count() > 0) {
                 foreach ($accounts as $key => $account) {
-                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
-                    
-                    // $data .=    '<option data-closing-balance="0" value="' . $account->id . '" ' . ($chosen == $account->id ? 'selected' : '') . '>' . spaces($step + 2) . '[' . $account->code . '] ' . $account->name . '</option>';
+                    // $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
                 }
             }
 
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
             if ($childrenGroups->count() > 0) {
-                $data = chartOfAccounts($childrenGroups, $chosen, $step + 1, $all,$data);
+                $data = chartOfAccounts($childrenGroups, $chosen, $step + 1, $all, $data);
             }
         }
     }

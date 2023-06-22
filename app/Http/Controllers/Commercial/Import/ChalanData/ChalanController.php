@@ -1867,7 +1867,7 @@ class ChalanController extends Controller
             $pi = DB::table('cm_pi_master as a')
                 ->join('mbmcomm.btb_child_pi as bcp', 'a.id', 'bcp.cm_pi_master_id')
                 ->join('cm_pi_details as b', 'a.id', 'b.pi_id')
-                ->join('mr_order_entry as f', 'b.order_id', 'f.order_id')
+                ->leftJoin('mr_order_entry as f', 'b.order_id', 'f.order_id')
                 ->leftJoin('mr_style as h', 'f.mr_style_stl_id', 'h.stl_id')
                 ->leftJoin('uom as g', 'b.uom', 'g.id')
                 ->leftJoin('mr_article as i', 'b.art_id', 'i.id')

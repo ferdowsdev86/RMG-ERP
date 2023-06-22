@@ -74,7 +74,7 @@ function getAllGroupAndLedgers(){
     ];
 }
 
-function coaLevels($groups, $levels = -1, $step = 0, $all = []){
+function coaLevels($groups, $levels = -2, $step = 0, $all = []){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }

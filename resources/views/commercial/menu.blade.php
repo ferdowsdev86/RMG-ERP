@@ -368,7 +368,7 @@ $segment5 = request()->segment(5);
 				@endif
 				@if (auth()->user()->canany(['Vessel']))
                 <li class="@if ($segment2 == 'setup' && $segment3 == 'vessel') active @endif">
-                    <a href="{{ url('commercial/setup/vessel') }}"><i class="las la-folder-plus"></i>Vessel</a>
+                    <a href="{{ url('commercial/setup/vessel') }}"><i class="las la-folder-plus"></i>Vessel / Airline</a>
                 </li>
 				@endif
 				@if (auth()->user()->canany(['Shipping Company']))

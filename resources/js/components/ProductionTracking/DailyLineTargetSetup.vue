@@ -646,18 +646,21 @@ export default {
                 })
         },
         addNew(isTarget) {
-            this.isEditMode = false
+            this.isEditMode = false;
             this.isTarget = isTarget;
-            this.fields.unit_id = ""
-            this.fields.target_qty = ""
-            this.fields.floor_id = ""
-            this.fields.line_id = ""
-            this.fields.hour = ""
-            this.fields.production_date = ""
-            this.fields.prod_qty = ""
-            this.fields.number_worker= ""
-            this.fields.plan_target= ""
-            this.fields.monthly_target= ""
+            this.fields.unit_id = "";
+            this.fields.target_qty = "";
+            this.fields.floor_id = "";
+            this.fields.line_id = "";
+            this.fields.hour = "";
+            this.fields.production_date = "";
+            this.fields.prod_qty = "";
+            this.fields.number_worker= "";
+            this.fields.plan_target= "";
+            this.fields.monthly_target= "";
+            this.fields.line_Style_smv = 0;
+            this.fields.act_hour = 0;
+            this.fields.act_worker = 0;
             this.fields.style_info_details = [
                 {
                     stl_id: "",

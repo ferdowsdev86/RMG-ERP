@@ -87371,7 +87371,10 @@ __webpack_require__.r(__webpack_exports__);
       displayForm: true,
       time: '',
       date: '',
-      isRequestOpen: true
+      isRequestOpen: true,
+      decrementable_id: null,
+      // daily production id
+      decrementable_index: null
     };
   },
   computed: {
@@ -87524,27 +87527,59 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     decrement: function decrement(dailyProduction, index) {
+      this.decrementable_id = dailyProduction.daily_production_id;
+      this.decrementable_index = index;
+      $("#decrement-concent-modal").modal('show');
+      // let yesIAm = confirm(`Are you sure you wants to decrement the output quantity by 1 for PO: ${dailyProduction.po_no}.`);
+      // if (yesIAm) {
+      //     axios.post(`${this.url}/production-tracking/hourly-production-outputs/decrement`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id })
+      //         .then(response => {
+      //             if (response.data.type && response.data.type == 'success') {
+      //                 this.summery.total_qty = (parseInt(this.summery.total_qty) - 1) < 0 ? 0 : parseInt(this.summery.total_qty) - 1 ;
+      //                 this.dailyData[index].prod_qty = (parseInt(this.dailyData[index].prod_qty) - 1) < 0 ? 0 : parseInt(this.dailyData[index].prod_qty) - 1;
+
+      //                 $.notify("Decrement operation successful!", "success");
+
+      //                 // console.log(response.data)
+      //             }
+
+      //         })
+      //         .catch(err => {
+      //             console.log(err)
+      //             if (err.response && err.response.status == 400) {
+      //                 $.notify(err.response.data.message, "error");
+
+      //                 // console.log("Decrement operation failed!")
+      //             }
+      //         })
+      // }
+    },
+    cancelDecrement: function cancelDecrement() {
+      this.decrementable_id = null;
+      $("#decrement-concent-modal").modal('hide');
+    },
+    confirmDecrement: function confirmDecrement() {
       var _this5 = this;
-      var yesIAm = confirm("Are you sure you wants to decrement the output quantity by 1 for PO: ".concat(dailyProduction.po_no, "."));
-      if (yesIAm) {
+      if (this.decrementable_id) {
+        var index = this.decrementable_index;
         axios.post("".concat(this.url, "/production-tracking/hourly-production-outputs/decrement"), {
-          daily_production_id: dailyProduction.daily_production_id,
+          daily_production_id: this.decrementable_id,
           production_date: this.fields.production_date,
           line_id: this.fields.line_id
         }).then(function (response) {
           if (response.data.type && response.data.type == 'success') {
             _this5.summery.total_qty = parseInt(_this5.summery.total_qty) - 1 < 0 ? 0 : parseInt(_this5.summery.total_qty) - 1;
             _this5.dailyData[index].prod_qty = parseInt(_this5.dailyData[index].prod_qty) - 1 < 0 ? 0 : parseInt(_this5.dailyData[index].prod_qty) - 1;
+            _this5.decrementable_id = null;
             $.notify("Decrement operation successful!", "success");
-
-            // console.log(response.data)
+            $("#decrement-concent-modal").modal('hide');
           }
         })["catch"](function (err) {
           console.log(err);
           if (err.response && err.response.status == 400) {
+            _this5.decrementable_id = null;
             $.notify(err.response.data.message, "error");
-
-            // console.log("Decrement operation failed!")
+            $("#decrement-concent-modal").modal('hide');
           }
         });
       }
@@ -326350,7 +326385,58 @@ var render = function render() {
         innerHTML: _vm._s("".concat(data.prod_qty, "/").concat(data.target_qty))
       }
     })])]);
-  }) : [_vm._m(3)]], 2)])])])])])]) : _vm._e()]], 2);
+  }) : [_vm._m(3)]], 2)])])])])])]) : _vm._e()], _vm._v(" "), _c("v-app", [_c("div", {
+    staticClass: "modal fade",
+    attrs: {
+      id: "decrement-concent-modal",
+      tabindex: "-1",
+      "aria-labelledby": "decrementConcentModal",
+      "aria-hidden": "true"
+    }
+  }, [_c("div", {
+    staticClass: "modal-dialog"
+  }, [_c("div", {
+    staticClass: "modal-content"
+  }, [_c("div", {
+    staticClass: "modal-header"
+  }, [_c("h5", {
+    staticClass: "modal-title",
+    attrs: {
+      id: "decrementConcentModal"
+    }
+  }, [_vm._v("Decrement Consent!")]), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal",
+      "aria-label": "Close"
+    }
+  }, [_c("span", {
+    attrs: {
+      "aria-hidden": "true"
+    }
+  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-body"
+  }, [_c("span", [_vm._v("Are you sure you want to decrement?")])]), _vm._v(" "), _c("div", {
+    staticClass: "modal-footer"
+  }, [_c("button", {
+    staticClass: "btn btn-danger",
+    attrs: {
+      type: "button",
+      "data-dismiss": "modal"
+    },
+    on: {
+      click: _vm.cancelDecrement
+    }
+  }, [_vm._v("No")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-success",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: _vm.confirmDecrement
+    }
+  }, [_vm._v("Yes")])])])])])])], 2);
 };
 var staticRenderFns = [function () {
   var _vm = this,

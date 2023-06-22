@@ -9,13 +9,13 @@
             .container-fluid .row {
                 display: initial;
             }
-            .iq-icons-list i {
-              width: 100%;
-              height: 100%;
-              line-height: normal;
-            }
-        }
             
+        }
+        .iq-icons-list i {
+          width: 100%;
+          height: 100%;
+          line-height: normal;
+        }   
     </style>    
 @endpush
 @section('main-content')

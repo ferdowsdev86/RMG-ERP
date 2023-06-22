@@ -61,19 +61,18 @@ class PackingController extends Controller
                 // ->where('art_name', '!=', null);
                 $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
 
+                // if ($q->mr_cat_item_mcat_id == 1) {
 
-                if ($q->mr_cat_item_mcat_id == 1) {
 
-
-                    $q->reference_clr_name = null;
-                    $q->act_qty = null;
-                    $q->receive_qty = null;
-                    $q->cutable_witdh = null;
-                    $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
-                } else {
-                    $q->receive_qty = null;
-                    $q->act_qty = '';
-                }
+                $q->reference_clr_name = null;
+                $q->act_qty = null;
+                $q->receive_qty = null;
+                $q->cutable_witdh = null;
+                $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
+                // } else {
+                //     $q->receive_qty = null;
+                //     $q->act_qty = '';
+                // }
                 $q->article_name = $import_pi_article_info->pluck('art_name')->unique()->join(', ') ?? null;
                 $q->clr_name = (isset($q->clr_id) && $q->clr_id != "0" && isset($color_by_id[$q->clr_id])) ? ($color_by_id[$q->clr_id]->clr_name . ' ' . $color_by_id[$q->clr_id]->clr_addt_name) : null;
                 $q->pi_uom_id = $q->uom;

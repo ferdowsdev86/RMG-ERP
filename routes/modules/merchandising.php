@@ -1126,3 +1126,5 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('/approval-section/{type}', 'ApprovalSectionController@typeWise');
     Route::post('/approval-section/process/{type}', 'ApprovalSectionController@process');
 });
+
+Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');

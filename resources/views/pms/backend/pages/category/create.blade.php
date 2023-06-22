@@ -120,7 +120,7 @@
 											<p class="mb-1 font-weight-bold"><label for="parent"><strong>{{ __('Product Type') }}<span class="text-danger">&nbsp;*</span></strong></label> {!! $errors->has('product_type')? '<span class="text-danger text-capitalize">'. $errors->first('product_type').'</span>':'' !!}</p>
 											<div class="select-search-group input-group input-group-md mb-3 d-">
 												<select name="product_type" id="product_type" class="form-control select2 types" onchange="updateFinanceSection()">
-													<option value="products">Product</option>
+													<option value="inventory">Inventory</option>
 													<option value="fixed_asset">Fixed Asset</option>
 													<option value="cwip">CWIP</option>
 												</select>
@@ -243,7 +243,7 @@
     	var is_service = $('#is_service').val();
     	$('.ledgers-div').hide();
 
-    	if(product_type == 'products'){
+    	if(product_type == 'inventory'){
     		$('.fixed-asset-info').hide();
 
     		if(is_service == 1){

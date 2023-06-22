@@ -27,9 +27,8 @@
                             </div>
                         </div>
                         <div class="col pb-0 pr-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date"
-                                    @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                            <div class="form-group has-float-label has-required text-left">
+                                <input type="date" @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
@@ -89,10 +88,10 @@
             <div v-if="!loading && !displayForm" class="row">
                 <div class="col-sm-12">
                     <div class="panel">
-                        <div class="panel-body">
+                        <div class="panel-body" :class="{'screenNag':screenZoom}">
                             
-                            <div class="report-section-fixed">
-                                <table class="table table-sm table-bordered">
+                            <div class="report-section-fixed" v-on:dblclick="dbClick()">
+                                <table class="table table-sm table-bordered" v-if="!screenZoom">
                                     <tr>
                                         <td style="width: 0%;">
                                             <button @click="displayForm = true">
@@ -103,8 +102,8 @@
                                         <td class="text-center"><span style="font-size: 24px;" v-html="`${summery.line}`"></span></td>
                                         <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}`"></span></td>
                                     </tr>
+                                    <hr>
                                 </table>
-                                <hr>
                                 
                                 <table class="table table-sm table-bordered table-striped">
                                     <thead class="thead-dark">
@@ -142,7 +141,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="font-size: 18px;">Color</th>
                                                                 <td>
-                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr">({{ data.add_clr }})</em></span>
+                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
                                                                 </td>
                                                             </tr>
                                                         </tbody>
@@ -185,6 +184,7 @@
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
+                screenZoom: false,
                 fields: {
                     unit_id: null,
                     floor_id: null,
@@ -440,12 +440,32 @@
             },
             clearInterval(val){
                 
+            },
+            dbClick(){
+                this.screenZoom = !this.screenZoom;
+                if(this.screenZoom){
+                    $('.iq-sidebar').hide();
+                    $('.iq-top-navbar').hide();
+                    $('body.sidebar-main .content-page').css({'margin-left':'0px'});
+                }else{
+                    $('.iq-sidebar').show();
+                    $('.iq-top-navbar').show();
+                    $('body.sidebar-main .content-page').removeAttr('style');
+                }
             }
         },
     };
 </script>
 <style scoped>
-    
+    .screenNag{
+        margin-top: -65px;
+        transition: all 0.3s ease-in-out;
+        transition: all 0.3s ease-in-out;
+        -moz-transition: all 0.3s ease-in-out;
+        -ms-transition: all 0.3s ease-in-out;
+        -o-transition: all 0.3s ease-in-out;
+        -webkit-transition: all 0.3s ease-in-out;
+    }
     .add-new-line {
         padding-top: 4px !important;
     }

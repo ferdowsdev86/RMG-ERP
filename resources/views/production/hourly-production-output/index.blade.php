@@ -30,5 +30,8 @@
 $(document).ready(function(){
     $('body').addClass('sidebar-main');
 });
+/*$(".main-content-inner").dblclick(function(){
+   alert("The paragraph was double-clicked.");
+});*/
 </script>
 @endpush

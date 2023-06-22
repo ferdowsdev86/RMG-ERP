@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers\Pms\Accounts;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\PmsModels\SupplierPayment;
-use App\Models\PmsModels\SupplierLedgers;
-use App\Models\PmsModels\Suppliers;
-use App\Models\PmsModels\Purchase\PurchaseOrder;
 use DB;
-use Auth;
 use App;
+use Auth;
 use DataTables;
+use Illuminate\Http\Request;
+use App\Models\PmsModels\Suppliers;
+use App\Models\Inventory\MrSupplier;
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\SupplierLedgers;
+use App\Models\PmsModels\SupplierPayment;
+// use Illuminate\Database\Eloquent\Builder;
+use App\Models\PmsModels\Purchase\PurchaseOrder;
 
 class SupplierLedgerController extends Controller
 {
@@ -21,7 +23,7 @@ class SupplierLedgerController extends Controller
      * @return headerColumns
      */
 
-    public function headerColumns($value='')
+    public function headerColumns($value = '')
     {
         $rows =  array(
             ['SL', 'SL'],
@@ -38,80 +40,106 @@ class SupplierLedgerController extends Controller
         return $rows;
     }
 
-     /**
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
     public function index()
     {
+        // Suppliers::where('status', 'Active')->whereHas('supplierLedgers', function (Builder $query) {
+        //     $query->where('supplier_type', '2');
+        // })->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get();
+
         try {
             $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
             $to_date = request()->has('to_date') && !empty(request()->get('to_date')) ? date("Y-m-d", strtotime(request()->get('to_date'))) : date("Y-m-d", strtotime(date('Y-m-t')));
-            $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : null;
-            $selected_supplier = Suppliers::find($supplier_id);
+            $supplier_id_and_type = request()->has('supplier_id_and_type') ? request()->get('supplier_id_and_type') : null;
+            $supplier_id = explode('_', $supplier_id_and_type)[0] ?? null;
+            $supplier_type = explode('_', $supplier_id_and_type)[1] ?? null;
 
-            $suppliers = Suppliers::where('status', 'Active')->has('supplierLedgers')->get(['id', 'name', 'code']);
+            if ($supplier_type == "1") {
+                $selected_supplier = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name', 'email', 'phone', 'mobile as mobile_no', 'tin', 'trade', 'bin', 'vat', 'website', 'owner_name', 'owner_nid', 'owner_photo', 'owner_contact as owner_contact_no', 'payable_account_id', 'advance_account_id', 'created_at', 'updated_at', 'terms_conditions as term_condition', 'status', 'created_by', 'updated_by')
+                    ->selectRaw("null AS owner_email")
+                    ->selectRaw("null AS auth_person_letter")
+                    ->selectRaw("null AS payable_purchase_id")
+                    ->selectRaw("null AS payable_discount_id")
+                    ->selectRaw("null AS deletable")
+                    ->selectRaw("null AS approved_by")
+                    ->selectRaw("null AS deleted_at")
+                    ->find($supplier_id);
+            } else {
+                $selected_supplier = Suppliers::find($supplier_id);
+            }
 
-            $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)
-            ->whereBetween('date', [$from_date, $to_date]);
+            $pms_suppliers = Suppliers::where('status', 'Active')->whereHas('supplierLedgers')->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
 
+            $merch_supplier = MrSupplier::where('status', 1)->has('supplierLedgers')->select('sup_id as id', 'sup_name as name', 'sup_code as code')->selectRaw("'1' AS supplier_type")->get()->toArray();
+            $suppliers = array_merge($pms_suppliers, $merch_supplier);
+
+            $ledgers = SupplierLedgers::where('supplier_id', $supplier_id)->where('supplier_type', $supplier_type)
+                ->whereBetween('date', [$from_date, $to_date]);
 
             if (request()->ajax()) {
                 return Datatables::of($ledgers)
-                ->addIndexColumn()
-                ->addColumn('supplier', function($values){
-                    return $values->supplier->name.' ('.$values->supplier->code.')';
-                })
-                ->filterColumn('supplier', function ($query, $keyword) {
-                    return $query->whereHas('supplier', function ($query) use ($keyword) {
-                        $query->where('name', 'LIKE', '%' . $keyword . '%')
-                              ->orWhere('code', 'LIKE', '%' . $keyword . '%');
-                    });
-                })
-                ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'supplier_ledgers.supplier_id')
-                        ->take(1)
-                    );
-                })
-                ->editColumn('date', function($values){
-                    return date('Y-m-d', strtotime($values->date));
-                })
-                ->addColumn('type', function($values){
-                    return isset(paymentTypes()[$values->payment_type]) ? paymentTypes()[$values->payment_type]['name'] : '';
-                })
-                ->filterColumn('type', function ($query, $keyword) {
-                    return $query->where('payment_type', 'LIKE', '%'.$keyword.'%');
-                })
-                ->editColumn('opening_balance', function($values){
-                    return systemMoneyFormat($values->opening_balance);
-                })
-                ->editColumn('debit', function($values){
-                    return systemMoneyFormat($values->debit);
-                })
-                ->editColumn('credit', function($values){
-                    return systemMoneyFormat($values->credit);
-                })
-                ->editColumn('closing_balance', function($values){
-                    return systemMoneyFormat($values->closing_balance);
-                })
-                ->rawColumns(['date','opening_balance','debit','credit','closing_balance'])
-                ->make(true);
+                    ->addIndexColumn()
+                    ->addColumn('supplier', function ($values) use($selected_supplier){
+                        return $selected_supplier->name . ' (' . $selected_supplier->code . ')';
+                        // return $values->supplier->name . ' (' . $values->supplier->code . ')';
+                    })
+                    // ->filterColumn('supplier', function ($query, $keyword) {
+                    //     return $query->whereHas('supplier', function ($query) use ($keyword) {
+                    //         $query->where('name', 'LIKE', '%' . $keyword . '%')
+                    //             ->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                    //     });
+                    // })
+                    // ->orderColumn('supplier', function ($query, $order) {
+                    //     return pleaseSortMe(
+                    //         $query,
+                    //         $order,
+                    //         Suppliers::select('suppliers.name')
+                    //             ->whereColumn('suppliers.id', 'supplier_ledgers.supplier_id')
+                    //             ->take(1)
+                    //     );
+                    // })
+                    ->editColumn('date', function ($values) {
+                        return date('Y-m-d', strtotime($values->date));
+                    })
+                    ->addColumn('type', function ($values) {
+                        return isset(paymentTypes()[$values->payment_type]) ? paymentTypes()[$values->payment_type]['name'] : '';
+                    })
+                    ->filterColumn('type', function ($query, $keyword) {
+                        return $query->where('payment_type', 'LIKE', '%' . $keyword . '%');
+                    })
+                    ->editColumn('opening_balance', function ($values) {
+                        return systemMoneyFormat($values->opening_balance);
+                    })
+                    ->editColumn('debit', function ($values) {
+                        return systemMoneyFormat($values->debit);
+                    })
+                    ->editColumn('credit', function ($values) {
+                        return systemMoneyFormat($values->credit);
+                    })
+                    ->editColumn('closing_balance', function ($values) {
+                        return systemMoneyFormat($values->closing_balance);
+                    })
+                    ->rawColumns(['date', 'opening_balance', 'debit', 'credit', 'closing_balance'])
+                    ->make(true);
             }
 
             $data = [
                 'title' => 'Supplier Ledger',
                 'from_date' => $from_date,
                 'to_date' => $to_date,
-                'supplier_id' => $supplier_id,
+                // 'supplier_id' => $supplier_id,
+                'supplier_id_and_type' => $supplier_id_and_type,
                 'chooseSuppliers' => $suppliers,
                 'selected_supplier' => $selected_supplier,
                 'headerColumns' => $this->headerColumns()
             ];
 
             return view('pms.backend.pages.accounts.supplier-ledger-list', $data);
-        }catch (\Throwable $th){
+        } catch (\Throwable $th) {
             return $this->backWithError($th->getMessage());
         }
     }

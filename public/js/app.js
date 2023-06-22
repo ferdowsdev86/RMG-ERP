@@ -18518,7 +18518,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
-        text: "Vessel Name",
+        text: "Vessel / Airline Name",
         value: "vessel_name",
         align: "center",
         //   width: "20%",
@@ -135370,7 +135370,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                    Vessel List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
+  }, [_vm._v("\n                                    Vessel / Airline List\n                                    "), _c("v-spacer"), _vm._v(" "), _c("v-text-field", {
     staticClass: "search-modify",
     attrs: {
       "append-icon": "mdi-magnify",
@@ -135708,7 +135708,7 @@ var render = function render() {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Vessel")]), _vm._v(" "), _c("a", {
+  }, [_vm._v("Vessel / Airline")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm",
     attrs: {
       "data-toggle": "tooltip",
@@ -135755,7 +135755,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "vessel_name",
-      placeholder: "Vessel Name",
+      placeholder: "Vessel / Airline Name",
       autocomplete: "off"
     },
     domProps: {
@@ -135771,7 +135771,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v("Vessel Name")]), _vm._v(" "), _vm.errors.vessel_name ? _c("small", {
+  }, [_vm._v("Vessel / Airline Name")]), _vm._v(" "), _vm.errors.vessel_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.vessel_name[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
@@ -135811,7 +135811,7 @@ var render = function render() {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Edit Vessel")]), _vm._v(" "), _c("a", {
+  }, [_vm._v("Edit Vessel / Airline")]), _vm._v(" "), _c("a", {
     staticClass: "btn btn-danger btn-sm",
     attrs: {
       "data-toggle": "tooltip",
@@ -135858,7 +135858,7 @@ var render = function render() {
     attrs: {
       type: "text",
       id: "vessel_name",
-      placeholder: "Vessel Name",
+      placeholder: "Vessel / Airline Name",
       autocomplete: "off"
     },
     domProps: {
@@ -135874,7 +135874,7 @@ var render = function render() {
     attrs: {
       "for": "vessel_name"
     }
-  }, [_vm._v("Vessel Name")]), _vm._v(" "), _vm.errors.vessel_name ? _c("small", {
+  }, [_vm._v("Vessel / Airline Name")]), _vm._v(" "), _vm.errors.vessel_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.vessel_name[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"

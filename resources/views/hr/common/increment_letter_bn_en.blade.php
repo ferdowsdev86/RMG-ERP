@@ -192,7 +192,7 @@
 
                         <tr>
                             <td style="width: 20%;"><b>Issue Date</b> </td>
-                            <td><b>: {{ date('d-F-Y') }}</b> </td>
+                            <td><b>: {{ date('d-F-Y', strtotime($print_date)) }}</b> </td>
                         </tr>
                         <tr>
                             <td colspan="2">&nbsp;</td>

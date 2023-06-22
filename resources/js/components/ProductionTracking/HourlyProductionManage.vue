@@ -10,7 +10,7 @@
                     </div>
                     <div class="row">
                         
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.unit_id"
@@ -26,14 +26,13 @@
                                 <label for="unit"> Unit</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
-                            <div class="form-group has-float-label has-required">
-                                <input type="date"
-                                    @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
+                        <div class="col pb-0 pr-0">
+                            <div class="form-group has-float-label has-required text-left">
+                                <input type="date" @input="getFloors" v-model="fields.production_date" class="form-control" id="incentive-date" required />
                                 <label for="incentive-date">Production Date</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.floor_id"
@@ -49,7 +48,7 @@
                                 <label for="unit_floor"> Floors</label>
                             </div>
                         </div>
-                        <div class="col pb-0">
+                        <div class="col pb-0 pr-0">
                             <div class="form-group has-float-label has-required select-search-group">
                                 <v-select
                                     v-model="fields.line_id"
@@ -88,11 +87,11 @@
             </div>
             <div v-if="!loading && !displayForm" class="row">
                 <div class="col-sm-12">
-                    <div class="panel" style="margin-top: -40px;">
-                        <div class="panel-body">
+                    <div class="panel">
+                        <div class="panel-body" :class="{'screenNag':screenZoom}">
                             
-                            <div class="report-section-fixed">
-                                <table class="table table-sm table-bordered">
+                            <div class="report-section-fixed" v-on:dblclick="dbClick()">
+                                <table class="table table-sm table-bordered" v-if="!screenZoom">
                                     <tr>
                                         <td style="width: 0%;">
                                             <button @click="displayForm = true">
@@ -103,17 +102,17 @@
                                         <td class="text-center"><span style="font-size: 24px;" v-html="`${summery.line}`"></span></td>
                                         <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}`"></span></td>
                                     </tr>
+                                    <hr>
                                 </table>
-                                <hr>
                                 
                                 <table class="table table-sm table-bordered table-striped">
                                     <thead class="thead-dark">
                                         <tr>
-                                            <th style="font-size: 24px; width: 3%;">&nbsp;</th>
-                                            <th class="text-center" style="width: 20%;">
+                                            <th style="font-size: 24px; width: 20%;">&nbsp;</th>
+                                            <th class="text-center" style="width: 60%;">
                                                 <span style="font-size: 24px;">Process Info.</span>
                                             </th>
-                                            <th style="font-size: 24px; width: 0%;" class="text-center">Out/Qty</th>
+                                            <th style="font-size: 24px; width: 20%;" class="text-center">Out/Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -142,7 +141,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="font-size: 18px;">Color</th>
                                                                 <td>
-                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr">({{ data.add_clr }})</em></span>
+                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
                                                                 </td>
                                                             </tr>
                                                         </tbody>
@@ -185,6 +184,7 @@
                 url: window.location.origin,
                 loading: false,
                 po_loading: false,
+                screenZoom: false,
                 fields: {
                     unit_id: null,
                     floor_id: null,
@@ -276,10 +276,10 @@
                         .then((response) => {
                             this.floors = response.data;
                             
-                            if(this.floors.length == 0)
+                            /*if(this.floors.length == 0)
                             {
                                 $.notify("Floor Data Empty", "error");
-                            }
+                            }*/
                         })
                         .catch((err) => {
                             console.error(err);
@@ -440,12 +440,32 @@
             },
             clearInterval(val){
                 
+            },
+            dbClick(){
+                this.screenZoom = !this.screenZoom;
+                if(this.screenZoom){
+                    $('.iq-sidebar').hide();
+                    $('.iq-top-navbar').hide();
+                    $('body.sidebar-main .content-page').css({'margin-left':'0px'});
+                }else{
+                    $('.iq-sidebar').show();
+                    $('.iq-top-navbar').show();
+                    $('body.sidebar-main .content-page').removeAttr('style');
+                }
             }
         },
     };
 </script>
 <style scoped>
-    
+    .screenNag{
+        margin-top: -65px;
+        transition: all 0.3s ease-in-out;
+        transition: all 0.3s ease-in-out;
+        -moz-transition: all 0.3s ease-in-out;
+        -ms-transition: all 0.3s ease-in-out;
+        -o-transition: all 0.3s ease-in-out;
+        -webkit-transition: all 0.3s ease-in-out;
+    }
     .add-new-line {
         padding-top: 4px !important;
     }

@@ -486,10 +486,10 @@ class BTBController extends Controller
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
-        ->when($lc_type == 4, function($q){
+        ->when($lc_type == 7, function($q){
             $q->whereIn('pim.tt_foc_type',[1,2]);
         })
-        ->when($lc_type != 4, function($q){
+        ->when($lc_type != 7, function($q){
             $q->where('pim.tt_foc_type',0);
         })
         ->select(
@@ -577,10 +577,10 @@ class BTBController extends Controller
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['sc.file_no_id',$request->file_id],['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
         ->whereIn('pim.status',[1,6])
-        ->when($request->lc_type_id == 4, function($q){
+        ->when($request->lc_type_id == 7, function($q){
             $q->whereIn('pim.tt_foc_type',[1,2]);
         })
-        ->when($request->lc_type_id != 4, function($q){
+        ->when($request->lc_type_id != 7, function($q){
             $q->where('pim.tt_foc_type',0);
         })
         ->select(

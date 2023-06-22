@@ -4,10 +4,15 @@
     <style>
         @media (max-width: 991px){
             .content-page, body.sidebar-main .content-page {
-              padding: 80px 0 0 !important;
+              padding: 50px 0 0 !important;
             }
             .container-fluid .row {
                 display: initial;
+            }
+            .iq-icons-list i {
+              width: 100%;
+              height: 100%;
+              line-height: normal;
             }
         }
             

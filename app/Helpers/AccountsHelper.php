@@ -13,6 +13,7 @@ use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
+use Illuminate\Support\Facades\DB;
 
 function getCostCentres($ledger = false, $company_id = 0){
     $companies = Company::has('costCentres')
@@ -73,7 +74,7 @@ function getAllGroupAndLedgers(){
     ];
 }
 
-function coaLevels($groups, $levels = -2, $step = 0, $all = []){
+function coaLevels($groups, $levels = -1, $step = 0, $all = []){
     if($step == 0){
         $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
     }
@@ -88,7 +89,6 @@ function coaLevels($groups, $levels = -2, $step = 0, $all = []){
             }
         }
     }
-
     return $levels;
 }
 
@@ -1115,36 +1115,45 @@ function transactionSource($item){
     try{
         if(isset($item->type) && !empty($item->type)){
             $data = [];
-            if($item->type == 'grn'){
-                $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
-            }elseif($item->type == 'product-delivery'){
-                $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
-            }elseif($item->type == 'po-bill'){
-                $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
-            }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
-                $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
-            }elseif($item->type == 'asset-cost-entry'){
-                $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
-            }elseif($item->type == 'cwip-to-asset'){
-                $model = \App\Models\FixedAssets\FixedAssetBatch::findOrFail($item->source);
-            }elseif($item->type == 'final-asset'){
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
-            }elseif($item->type == 'depreciation'){
-                $sources = isset(json_decode($item->source, true)['asset_code']) ? json_decode($item->source, true) : [
-                    'asset_code' => '',
-                    'from' => '',
-                    'to' => '',
-                ];
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $sources['asset_code'])->first();
-                $data['sources'] = $sources;
+            if($item->entry->show_json_data == 1)
+            {
+                $data['model'] = $item;
+                $source = view('accounting.backend.pages.transanctionSources.commercial', $data)->render();
+            }else{
+                if($item->type == 'grn'){
+                    $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
+                }elseif($item->type == 'product-delivery'){
+                    $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
+                }elseif($item->type == 'po-bill'){
+                    $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
+                }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
+                    $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
+                }elseif($item->type == 'asset-cost-entry'){
+                    $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
+                }elseif($item->type == 'cwip-to-asset'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatch::findOrFail($item->source);
+                }elseif($item->type == 'final-asset'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }elseif($item->type == 'depreciation'){
+                    $sources = isset(json_decode($item->source, true)['asset_code']) ? json_decode($item->source, true) : [
+                        'asset_code' => '',
+                        'from' => '',
+                        'to' => '',
+                    ];
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $sources['asset_code'])->first();
+                    $data['sources'] = $sources;
 
-            }elseif($item->type == 'disposal'){
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }elseif($item->type == 'disposal'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }
+                $data['model'] = $model;
+                $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
 
-            $data['model'] = $model;
 
-            $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
+
+
+
         }
     } catch (\Throwable $th) {
         $source = false;
@@ -1214,4 +1223,10 @@ function entryCompanies($entry){
     }
 
     return implode(', ', $companies);
+}
+
+
+function coa_info($code)
+{
+    return DB::table('pms.chart_of_accouns')->where('code',$code)->first();
 }

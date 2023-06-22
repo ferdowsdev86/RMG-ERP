@@ -46,9 +46,8 @@ class ChartOfAccountsController extends Controller
                 'level' => $level,
                 'accountGroupTree' => accountGroupTree([], 0, true, $level, $all),
                 'accountGroups' => accountGroups([], 0, true, $level, $all),
-                'levels' => coaLevels([], -2, 0, $all),
+                'levels' => coaLevels([], -1, 0, $all),
             ];
-
             return view('accounting.backend.pages.chartOfAccounts.index', $data);
         }catch (\Throwable $th){
              return $this->backWithError($th->getMessage());

@@ -69,7 +69,7 @@
 							" method="post">
 							@csrf
 							@method('PUT')
-							<input type="hidden" name="product_type" id="product_type" value="{{ $category->is_fixed_asset == 1 ? 'fixed_asset' : ($category->is_cwip == 1 ? 'cwip' : 'products') }}">
+							<input type="hidden" name="product_type" id="product_type" value="{{ $category->is_fixed_asset == 1 ? 'fixed_asset' : ($category->is_cwip == 1 ? 'cwip' : 'inventory') }}">
 							<input type="hidden" name="is_service" id="is_service" value="{{ $category->is_service }}">
 							<div class="row">
 								<div class="col-md-3">
@@ -219,7 +219,7 @@
     	var is_service = $('#is_service').val();
     	$('.ledgers-div').hide();
 
-    	if(product_type == 'products'){
+    	if(product_type == 'inventory'){
     		$('.fixed-asset-info').hide();
 
     		if(is_service == 1){

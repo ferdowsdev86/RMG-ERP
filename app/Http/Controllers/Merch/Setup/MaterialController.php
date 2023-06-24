@@ -25,7 +25,7 @@ class MaterialController extends Controller
 {
     public function itemForm()
     {
-        $groups = AccountGroup::where('code',1201)->get();
+        $groups = AccountGroup::where('code',10201)->get();
         $categoryList = MainCategory::get();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
         $itemList = DB::table('mr_cat_item AS mi')
@@ -218,7 +218,7 @@ class MaterialController extends Controller
             'item_name' => 'required',
             'depends' => 'required',
             'inventory_account_id' => 'required',
-            'cogs_account_id' => 'required',
+            // 'cogs_account_id' => 'required',
         ]);
         $data = array();
         $data['type'] = 'error';

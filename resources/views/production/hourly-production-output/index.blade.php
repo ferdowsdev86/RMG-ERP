@@ -26,6 +26,7 @@
     </div>
 @endsection
 @push('js')
+<!-- <script src="{{ asset('assets/js/terminal.js') }}"></script> -->
 <script type="text/javascript">
 $(document).ready(function(){
     $('body').addClass('sidebar-main');

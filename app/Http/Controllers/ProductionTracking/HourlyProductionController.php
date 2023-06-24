@@ -214,7 +214,7 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
-
+            
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
 

@@ -222,7 +222,10 @@ class HourlyProductionOutputService extends BaseService
                 'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
                 'action' => 'increment'
             ]);
-
+            $totalQty = ((int)$request['total_qty'] + 1)??1;
+            $message = "Successfully Production ".$totalQty;
+            $data['production_count'] = $totalQty;
+            // $data['player'] = audio_player($message);
             DB::commit();
 
             $data['type'] = 'success';

@@ -89,7 +89,7 @@
                 <div class="col-sm-12">
                     <div class="panel">
                         <div class="panel-body" :class="{'screenNag':screenZoom}">
-                            
+                            <span id="player" style="z-index: -3; position: absolute; left: 0;"></span>
                             <div class="report-section-fixed" v-on:dblclick="dbClick()">
                                 <table class="table table-sm table-bordered" v-if="!screenZoom">
                                     <tr>
@@ -363,13 +363,18 @@
             increment(dailyProduction, index) {
                 if (this.isRequestOpen) {
                     this.isRequestOpen = false;
-
-                    axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id })
+                    $(".app-loader").show();
+                    axios.post(`${this.url}/production-tracking/hourly-production-outputs/increment`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id, total_qty:this.summery.total_qty })
                         .then(response => {
+                            $(".app-loader").hide();
+                            // console.log(response.data);
+                            if(response.data.player !== undefined){
+                                $("#player").html(response.data.player);
+                            }
                             if (response.data.type && response.data.type == 'success') {
                                 this.summery.total_qty = parseInt(this.summery.total_qty) + 1;
                                 this.dailyData[index].prod_qty = parseInt(this.dailyData[index].prod_qty) + 1;
-                            
+                                
                                 $.notify("Increment operation successful!", "success");
                                 // console.log(response.data)
                                 this.isRequestOpen = true;
@@ -431,6 +436,7 @@
             confirmDecrement() {
                 if (this.decrementable_id) {
                     let index = this.decrementable_index;
+                    $(".app-loader").show();
                     axios.post(
                         `${this.url}/production-tracking/hourly-production-outputs/decrement`, { 
                             daily_production_id: this.decrementable_id, 
@@ -438,6 +444,7 @@
                             line_id: this.fields.line_id 
                         })
                         .then(response => {
+                            $(".app-loader").hide();
                             if (response.data.type && response.data.type == 'success') {
                                 this.summery.total_qty = (parseInt(this.summery.total_qty) - 1) < 0 ? 0 : parseInt(this.summery.total_qty) - 1 ;
                                 this.dailyData[index].prod_qty = (parseInt(this.dailyData[index].prod_qty) - 1) < 0 ? 0 : parseInt(this.dailyData[index].prod_qty) - 1;

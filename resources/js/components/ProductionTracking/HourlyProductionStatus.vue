@@ -81,7 +81,7 @@
                         <div class="headline">
                             <div class="row">
                                 
-                                <div class="col-sm-3" style="width: 25%; float:left">
+                                <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                     <div class="panel-heading">
                                         <v-card-title class="custom-header">
                                             <button @click="displayForm = true; backgroundFetch = false; clearInterval(backgroundFetchInterval)" :disabled="!displayBackFlag">
@@ -90,7 +90,7 @@
                                             <button @click="fullScreenBoard = !fullScreenBoard">
                                                 <i class="las" :class="fullScreenBoard?'la-compress-arrows-alt':'la-expand-arrows-alt'" style="margin: 5px 2px; font-size: 30px;"></i>
                                             </button>
-                                            <div class="ml-3 dropdown">
+                                            <div class="" style="display:inline">
                                                 <button class="btn btn-sm btn-outline-success dropdown-toggle"
                                                         type="button" data-toggle="dropdown" aria-expanded="false">
                                                     Choose Table Columns
@@ -105,11 +105,11 @@
                                         </v-card-title>
                                     </div>
                                 </div>
-                                <div class="col-sm-6" style="width: 50%; float:left">
+                                <div class="col-md-6 hidden-xs" style="width: 50%; float:left">
                                     <h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform:capitalize" class="h1 pb-2">Hourly Production Report </h4>
                                     
                                 </div>
-                                <div class="col-sm-3" style="width: 25%; float:left">
+                                <div class="col-md-3 col-xs-6" style="width: 25%; float:left">
                                     <div class="text-center pb-3">
                                         <span class="clock" v-text="date"></span>
                                         <span class="clock" v-text="time"></span>

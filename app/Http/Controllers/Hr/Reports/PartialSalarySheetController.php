@@ -130,7 +130,7 @@ public function create(Request $request)
 
 
                         if ( $month_cheque>0){
-                            toastr()->error('Process can not complite .This unit data process complite. please check view');
+                            toastr()->error('Process can not complete .This unit data process complete. please check view');
                             return redirect('hr/operation/partial-salary-sheet');
                         };
 
@@ -174,7 +174,7 @@ public function create(Request $request)
                         };
                     }
        
-############# conition check end ##############
+############# condition check end ##############
 
        $unit_query = DB::table('hr_unit')
        ->whereIn('hr_unit_id', auth()->user()->unit_permissions());
@@ -1006,11 +1006,11 @@ public function printload(Request $request)
         $printload_date=collect($printload_date)->chunk($chank_size)->toArray();
 
         $partialInfo = DB::table('hr_partial_salary_master')
-            ->select('salary_from_date', 'salary_to_date')
+            ->select('salary_from_date', 'salary_to_date', 'as_status')
             ->whereIn('unit_id', [$unit])
             ->where('salary_from_date', 'like', $request->month.'%')
-            ->get();
-
+            ->get()
+            ->keyBy('as_status');
         if ($request->sheettype=='S') {
    
         return view('hr.operation.salary.partial_salary_printload',compact('printload_date','unit_name','month_year','input','location_name','department_by_id','area_by_id','section_by_id','subsection_by_id','input', 'partialInfo'))->render();

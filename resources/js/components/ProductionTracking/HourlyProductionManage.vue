@@ -102,7 +102,6 @@
                                         <td class="text-center"><span style="font-size: 24px;" v-html="`${summery.line}`"></span></td>
                                         <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}`"></span></td>
                                     </tr>
-                                    <hr>
                                 </table>
                                 
                                 <table class="table table-sm table-bordered table-striped">
@@ -127,7 +126,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="width: 20%; font-size: 18px;">Style (Order)</th>
                                                                 <td>
-                                                                    <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="17202-NDF-02479B-NISHAT GD">{{ data.stl_no }} <em style="font-size: 22px;">({{ data.order_code }})</em></span>
+                                                                    <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :title="`${data.stl_no } (${data.order_code})`">{{ data.stl_no }} <em style="font-size: 22px;">({{ data.order_code }})</em></span>
                                                                 </td>
                                                             </tr>
                                                             <tr style="background-color: inherit;">
@@ -141,7 +140,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="font-size: 18px;">Color</th>
                                                                 <td>
-                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
+                                                                    <span style="font-size: 22px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
                                                                 </td>
                                                             </tr>
                                                         </tbody>

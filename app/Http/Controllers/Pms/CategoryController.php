@@ -151,7 +151,7 @@ class CategoryController extends Controller
 
         try {
             $inputs = $request->all();
-            if($request->product_type == 'products'){
+            if($request->product_type == 'inventory'){
                 $inputs['is_fixed_asset'] = 0;
                 $inputs['is_cwip'] = 0;
             }elseif($request->product_type == 'fixed_asset'){

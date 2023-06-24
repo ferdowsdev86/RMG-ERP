@@ -326207,7 +326207,7 @@ var render = function render() {
       "font-size": "24px"
     },
     domProps: {
-      innerHTML: _vm._s("Date: ".concat(_vm.date, " ").concat(_vm.time))
+      innerHTML: _vm._s("".concat(_vm.date, " ").concat(_vm.time))
     }
   })]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -326216,7 +326216,7 @@ var render = function render() {
       "font-size": "24px"
     },
     domProps: {
-      innerHTML: _vm._s("".concat(_vm.summery.line))
+      innerHTML: _vm._s("Line <br>".concat(_vm.summery.line))
     }
   })]), _vm._v(" "), _c("td", {
     staticClass: "text-center"
@@ -326226,7 +326226,7 @@ var render = function render() {
       "font-size": "40px"
     },
     domProps: {
-      innerHTML: _vm._s("".concat(_vm.summery.total_qty))
+      innerHTML: _vm._s("".concat(_vm.summery.total_qty, "/").concat(_vm.summery.target_qty))
     }
   })])]), _vm._v(" "), _c("hr")]) : _vm._e(), _vm._v(" "), _c("table", {
     staticClass: "table table-sm table-bordered table-striped"
@@ -326323,11 +326323,12 @@ var render = function render() {
         "font-size": "20px"
       }
     }, [_vm._v("(" + _vm._s(data.add_clr) + ")")]) : _vm._e()])])])])])]), _vm._v(" "), _c("td", {
-      staticClass: "iq-waves-effect",
+      staticClass: "iq-waves-effect text-center",
       staticStyle: {
         "padding-top": "20px",
         "padding-bottom": "20px",
-        position: "relative"
+        position: "relative",
+        "text-align": "center"
       }
     }, [_c("button", {
       on: {
@@ -326347,7 +326348,7 @@ var render = function render() {
         "font-size": "24px"
       },
       domProps: {
-        innerHTML: _vm._s("".concat(data.prod_qty, "/").concat(data.target_qty))
+        innerHTML: _vm._s("".concat(data.prod_qty))
       }
     })])]);
   }) : [_vm._m(3)]], 2)])])])])])]) : _vm._e()]], 2);

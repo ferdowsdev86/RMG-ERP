@@ -74,19 +74,20 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-05-21'));
-        $endDate = date('Y-m-d', strtotime('2023-05-31'));
+        $startDate = date('Y-m-d', strtotime('2023-06-01'));
+        $endDate = date('Y-m-d', strtotime('2023-06-20'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_ceil';
+        $tableName = 'hr_attendance_cew';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
-            ->where('ot_hour', '>', 4)
-            // ->where('ot_hour', 0)
+            // ->whereNull('o_time')
+            // ->where('ot_hour', '>', 4)
+            ->where('ot_hour', 0)
             // ->where('remarks', '!=', 'OM')
             ->get()
             ->toArray();
-        // dd(count($getAttendance));
+        // dd(($getAttendance));
         $getShiftCode = collect($getAttendance)->pluck('hr_shift_code')->unique();
         $getShiftMaster = DB::table('hr_shift')
             ->select('hr_shift_id', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_night_flag')
@@ -131,7 +132,12 @@ class AttSalTransferController extends Controller
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
-                $q->new_ot = 4;
+                // $q->new_ot = 4;
+                if($q->ot_hour > 0){
+                    $q->new_ot = 4;
+                }else{
+                    $q->new_ot = 0;
+                }
                 if($q->remarks == 'BM'){
                     $q->remarks = 'BOM';
                 }elseif($q->remarks == 'DSI'){
@@ -155,7 +161,7 @@ class AttSalTransferController extends Controller
             }
         }
         // dd($data);
-        $chunked = array_chunk($data, 100);
+        $chunked = array_chunk($data, 300);
         foreach ($chunked as $key => $update) {
             if(count($update) > 0){
                 (new QueryExtra)

@@ -98,9 +98,9 @@
                                                 <i class="las la-caret-square-left" style="font-size: 90px;"></i>
                                             </button>
                                         </td>
-                                        <td><span style="font-size: 24px;" v-html="`Unit: ${summery.unit}`"></span><br><span style="font-size: 24px;" v-html="`Date: ${date} ${time}`"></span></td>
-                                        <td class="text-center"><span style="font-size: 24px;" v-html="`${summery.line}`"></span></td>
-                                        <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}`"></span></td>
+                                        <td><span style="font-size: 24px;" v-html="`Unit: ${summery.unit}`"></span><br><span style="font-size: 24px;" v-html="`${date} ${time}`"></span></td>
+                                        <td class="text-center"><span style="font-size: 24px;" v-html="`Line <br>${summery.line}`"></span></td>
+                                        <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}/${summery.target_qty}`"></span></td>
                                     </tr>
                                     <hr>
                                 </table>
@@ -148,9 +148,10 @@
                                                     </table>
                                                     
                                                 </td>
-                                                <td style="padding-top: 20px; padding-bottom: 20px; position: relative;" class="iq-waves-effect">
+                                                <td style="padding-top: 20px; padding-bottom: 20px; position: relative; text-align:center" class="iq-waves-effect text-center">
                                                     <button @click="increment(data, index)"><i class="las la-plus-circle txt-success" style="font-size: 90px; color:#27b3456b"></i></button>
-                                                    <div style="font-size: 24px;" class="text-center;" v-html="`${data.prod_qty}/${data.target_qty}`"></div>
+                                                    <!-- <div style="font-size: 24px;" class="text-center;" v-html="`${data.prod_qty}/${data.po_qty}`"></div> -->
+                                                    <div style="font-size: 24px" class="text-center;" v-html="`${data.prod_qty}`"></div>
                                                 </td>
                                             </tr>
                                         </template>

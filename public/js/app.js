@@ -326263,7 +326263,7 @@ var render = function render() {
     domProps: {
       innerHTML: _vm._s("".concat(_vm.summery.total_qty))
     }
-  })])]), _vm._v(" "), _c("hr")]) : _vm._e(), _vm._v(" "), _c("table", {
+  })])])]) : _vm._e(), _vm._v(" "), _c("table", {
     staticClass: "table table-sm table-bordered table-striped"
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm.dailyData.length > 0 ? _vm._l(_vm.dailyData, function (data, index) {
     return _c("tr", {
@@ -326313,7 +326313,7 @@ var render = function render() {
         overflow: "hidden"
       },
       attrs: {
-        title: "17202-NDF-02479B-NISHAT GD"
+        title: "".concat(data.stl_no, " (").concat(data.order_code, ")")
       }
     }, [_vm._v(_vm._s(data.stl_no) + " "), _c("em", {
       staticStyle: {
@@ -326351,7 +326351,11 @@ var render = function render() {
       }
     }, [_vm._v("Color")]), _vm._v(" "), _c("td", [_c("span", {
       staticStyle: {
-        "font-size": "22px"
+        "font-size": "22px",
+        display: "-webkit-box",
+        "-webkit-line-clamp": "1",
+        "-webkit-box-orient": "vertical",
+        overflow: "hidden"
       }
     }, [_vm._v(_vm._s(data.clr_name) + " "), data.add_clr ? _c("em", {
       staticStyle: {

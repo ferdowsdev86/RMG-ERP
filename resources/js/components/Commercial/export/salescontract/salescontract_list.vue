@@ -685,6 +685,20 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "BTB Value",
+                    value: "btb_value",
+                    align: "center",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Value Used (%)",
+                    value: "percentage",
+                    align: "center",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Contract Type",
                     value: "lc_contract_type",
                     align: "center",

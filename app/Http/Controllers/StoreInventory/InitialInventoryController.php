@@ -1851,7 +1851,7 @@ class InitialInventoryController extends Controller
                             'gate_in_id' => $acc_data['gate_in_id'],
                             'gate_in_details_id' => $acc_data['id'],
                             'cm_pi_details_id' => $acc_data['cm_pi_details_id'],
-                            'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'],
+                            'cm_pi_size_details_id' => $acc_data['cm_pi_size_details_id'] ?? null,
                             'import_child_details_id' => $acc_data['import_child_details_id'],
                             'mr_cat_item_id' => $acc_data['mr_cat_item_id'],
                             'st_acc_inspection_id' => $acc_data['acc_inspection_id'],

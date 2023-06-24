@@ -102,7 +102,6 @@
                                         <td class="text-center"><span style="font-size: 24px;" v-html="`Line <br>${summery.line}`"></span></td>
                                         <td class="text-center"><span style="font-size: 40px;" class="text-danger" v-html="`${summery.total_qty}/${summery.target_qty}`"></span></td>
                                     </tr>
-                                    <hr>
                                 </table>
                                 
                                 <table class="table table-sm table-bordered table-striped">
@@ -127,7 +126,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="width: 20%; font-size: 18px;">Style (Order)</th>
                                                                 <td>
-                                                                    <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" title="17202-NDF-02479B-NISHAT GD">{{ data.stl_no }} <em style="font-size: 22px;">({{ data.order_code }})</em></span>
+                                                                    <span style="font-size: 24px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;" :title="`${data.stl_no } (${data.order_code})`">{{ data.stl_no }} <em style="font-size: 22px;">({{ data.order_code }})</em></span>
                                                                 </td>
                                                             </tr>
                                                             <tr style="background-color: inherit;">
@@ -141,7 +140,7 @@
                                                             <tr style="background-color: inherit;">
                                                                 <th scope="row" style="font-size: 18px;">Color</th>
                                                                 <td>
-                                                                    <span style="font-size: 22px;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
+                                                                    <span style="font-size: 22px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">{{ data.clr_name }} <em v-if="data.add_clr" style="font-size: 20px;">({{ data.add_clr }})</em></span>
                                                                 </td>
                                                             </tr>
                                                         </tbody>
@@ -171,7 +170,28 @@
                 </div>
             </div>
         </template>
-        
+        <!-- Show Hourly Output Modal -->
+        <v-app>
+            <div class="modal fade" id="decrement-concent-modal" tabindex="-1" aria-labelledby="decrementConcentModal" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="decrementConcentModal">Decrement Consent!</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <span>Are you sure you want to decrement?</span>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" @click="cancelDecrement">No</button>
+                        <button type="button" class="btn btn-success" @click="confirmDecrement">Yes</button>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </v-app>
     </div>
 </template>
 
@@ -202,6 +222,8 @@
                 time: '',
                 date: '',
                 isRequestOpen: true,
+                decrementable_id: null, // daily production id
+                decrementable_index: null,
             };
         },
         computed: {
@@ -370,27 +392,70 @@
             },
 
             decrement(dailyProduction, index) {
-                let yesIAm = confirm(`Are you sure you wants to decrement the output quantity by 1 for PO: ${dailyProduction.po_no}.`);
-                if (yesIAm) {
-                    axios.post(`${this.url}/production-tracking/hourly-production-outputs/decrement`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id })
+                this.decrementable_id = dailyProduction.daily_production_id;
+                this.decrementable_index = index;
+
+                $("#decrement-concent-modal").modal('show');
+                // let yesIAm = confirm(`Are you sure you wants to decrement the output quantity by 1 for PO: ${dailyProduction.po_no}.`);
+                // if (yesIAm) {
+                //     axios.post(`${this.url}/production-tracking/hourly-production-outputs/decrement`, { daily_production_id: dailyProduction.daily_production_id, production_date: this.fields.production_date, line_id: this.fields.line_id })
+                //         .then(response => {
+                //             if (response.data.type && response.data.type == 'success') {
+                //                 this.summery.total_qty = (parseInt(this.summery.total_qty) - 1) < 0 ? 0 : parseInt(this.summery.total_qty) - 1 ;
+                //                 this.dailyData[index].prod_qty = (parseInt(this.dailyData[index].prod_qty) - 1) < 0 ? 0 : parseInt(this.dailyData[index].prod_qty) - 1;
+                            
+                //                 $.notify("Decrement operation successful!", "success");
+                                
+                                
+                //                 // console.log(response.data)
+                //             }
+                            
+                //         })
+                //         .catch(err => {
+                //             console.log(err)
+                //             if (err.response && err.response.status == 400) {
+                //                 $.notify(err.response.data.message, "error");
+                                
+                //                 // console.log("Decrement operation failed!")
+                //             }
+                //         })
+                // }
+            },
+
+            cancelDecrement() {
+                this.decrementable_id = null;
+
+                $("#decrement-concent-modal").modal('hide');
+            },
+
+            confirmDecrement() {
+                if (this.decrementable_id) {
+                    let index = this.decrementable_index;
+                    axios.post(
+                        `${this.url}/production-tracking/hourly-production-outputs/decrement`, { 
+                            daily_production_id: this.decrementable_id, 
+                            production_date: this.fields.production_date, 
+                            line_id: this.fields.line_id 
+                        })
                         .then(response => {
                             if (response.data.type && response.data.type == 'success') {
                                 this.summery.total_qty = (parseInt(this.summery.total_qty) - 1) < 0 ? 0 : parseInt(this.summery.total_qty) - 1 ;
                                 this.dailyData[index].prod_qty = (parseInt(this.dailyData[index].prod_qty) - 1) < 0 ? 0 : parseInt(this.dailyData[index].prod_qty) - 1;
                             
+                                this.decrementable_id = null;
+
                                 $.notify("Decrement operation successful!", "success");
-                                
-                                
-                                // console.log(response.data)
+                                $("#decrement-concent-modal").modal('hide');
                             }
                             
                         })
                         .catch(err => {
                             console.log(err)
                             if (err.response && err.response.status == 400) {
+                                this.decrementable_id = null;
+
                                 $.notify(err.response.data.message, "error");
-                                
-                                // console.log("Decrement operation failed!")
+                                $("#decrement-concent-modal").modal('hide');
                             }
                         })
                 }

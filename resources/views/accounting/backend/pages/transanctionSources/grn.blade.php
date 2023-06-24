@@ -46,7 +46,7 @@
                 <td style="width: 5%" class="text-center">:</td>
                 <td><strong>{{ systemMoneyFormat($model->discount) }}</strong></td>
             </tr>
-s            <tr>
+            <tr>
                 <td style="width: 35%">Vat</td>
                 <td style="width: 5%" class="text-center">:</td>
                 <td><strong>{{ systemMoneyFormat($model->vat) }}</strong></td>

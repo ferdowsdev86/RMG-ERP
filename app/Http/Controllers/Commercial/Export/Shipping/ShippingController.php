@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\Request;
 use App\Models\Commercial\Export\StuffingLocation;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 
 class ShippingController extends Controller
 {
@@ -16,26 +18,31 @@ class ShippingController extends Controller
      */
     public function index()
     {
-        $data['export'] = DB::table('mbmcomm.export_master as e')
-        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
-        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-        ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
-        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-        ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
-        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-        ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
-        DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
-        DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
-        DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
-        DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
-        ->orderByDesc('e.id')
-        ->get();
+        // $data['export'] = DB::table('mbmcomm.export_master as e')
+        // ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        // ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        // ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+        // ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        // ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        // ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+        // ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+        // ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        // ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+        // ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        // ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+        // DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+        // DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+        // DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+        // DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+        // ->orderByDesc('e.id')
+        // ->get();
         
         $data['permission'] = auth()->user()->hasRole('C&F Admin');
+        $data['files']= DB::table('cm_file')->where('status',1)->get();
+        $data['buyers']= DB::table('mr_buyer')->get();
+        $data['country']= DB::table('mr_country')->get();
+       
+        $data['export']=[];
 
         return view('commercial.export.shipping.index', compact('data'));
     }
@@ -49,6 +56,86 @@ class ShippingController extends Controller
     {
         //
     }
+
+    public function dataTable(Request $request)
+    {
+
+        $query = DB::table('mbmcomm.export_master as e')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+        ->select('e.*', 'f.file_no','byr.b_shortname as b_name','c.cnt_name','ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company')
+        ->when($request->filled('file_no'), function ($q) use ($request) {
+            $q->where('f.file_no', $request->file_no);
+        })
+        ->when($request->filled('b_name'), function ($q) use ($request) {
+            $q->where('byr.b_shortname',$request->b_name);
+        })
+        ->when($request->filled('invoice_no'), function ($q) use ($request) {
+            $q->where('e.invoice_no', $request->invoice_no);
+        })
+        ->when($request->filled('cnt_name'), function ($q) use ($request) {
+            $q->where('c.cnt_name', $request->cnt_name);
+        })
+        ->when($request->filled('ex_factory_date_from') && $request->filled('ex_factory_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.ex_factory_date', [$request->ex_factory_date_from, $request->ex_factory_date_to]);
+        })
+        ->when($request->filled('vessel_sail_from') && $request->filled('vessel_sail_to'), function ($q) use ($request) {
+            $q->whereBetween('e.vessel_sail', [$request->vessel_sail_from, $request->vessel_sail_to]);
+        })
+        ->when($request->filled('doc_sub_buyer_date_from') && $request->filled('doc_sub_buyer_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.doc_sub_buyer_date', [$request->doc_sub_buyer_date_from, $request->doc_sub_buyer_date_to]);
+        })
+        ->when($request->filled('bl_date_from') && $request->filled('bl_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.bl_date', [$request->bl_date_from, $request->bl_date_to]);
+        })
+        ->when($request->filled('eta_feeder_date_from') && $request->filled('eta_feeder_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.eta_feeder', [$request->eta_feeder_date_from, $request->eta_feeder_date_to]);
+        })
+        ->when($request->filled('bl_surrender_date_from') && $request->filled('bl_surrender_date_to'), function ($q) use ($request) {
+            $q->whereBetween('e.bl_surrender_date', [$request->bl_surrender_date_from, $request->bl_surrender_date_to]);
+        })
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_name', 'like', "%{$request->search}%")
+                ->orWhere('byr.b_shortname', 'like', "%{$request->search}%")
+                ->orWhere('c.cnt_name', 'like', "%{$request->search}%")
+                ->orWhere('e.invoice_no', 'like', "%{$request->search}%")
+                ->orWhere('e.ex_factory_date', 'like', "%{$request->search}%")
+                ->orWhere('e.forwarder_name', 'like', "%{$request->search}%")
+                ->orWhere('sc.ship_company_name', 'like', "%{$request->search}%")
+                ->orWhere('e.vessel_sail', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_vessel', 'like', "%{$request->search}%")
+                ->orWhere('e.feeder_voyage_no', 'like', "%{$request->search}%")
+                ->orWhere('e.mother_vessel', 'like', "%{$request->search}%")
+                ->orWhere('e.mother_voyage_no', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('e.id');
+        });
+
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    } 
+
+
 
     /**
      * Store a newly created resource in storage.

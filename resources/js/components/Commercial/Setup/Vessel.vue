@@ -13,7 +13,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                        Vessel List
+                                        Vessel / Airline List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
@@ -110,7 +110,7 @@
                         <div role="document" class="modal-dialog modal-lg">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h4 class="modal-title text-primary">Vessel</h4>
+                                    <h4 class="modal-title text-primary">Vessel / Airline</h4>
                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialog = false">
                                         <i class="fa fa-window-close text-white"></i>
                                     </a>
@@ -121,8 +121,8 @@
                                             <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <input type="text" class="form-control" id="vessel_name" v-model="fields.vessel_name" placeholder="Vessel Name" autocomplete="off" />
-                                                        <label for="vessel_name">Vessel Name</label>
+                                                        <input type="text" class="form-control" id="vessel_name" v-model="fields.vessel_name" placeholder="Vessel / Airline Name" autocomplete="off" />
+                                                        <label for="vessel_name">Vessel / Airline Name</label>
                                                         <small v-if="errors.vessel_name" class="text-danger">{{ errors.vessel_name[0] }}</small>
                                                     </div>
                                                 </div>
@@ -143,7 +143,7 @@
                         <div role="document" class="modal-dialog modal-lg">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h4 class="modal-title text-primary">Edit Vessel</h4>
+                                    <h4 class="modal-title text-primary">Edit Vessel / Airline</h4>
                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back" class="btn btn-danger btn-sm" @click="dialogEdit = false">
                                         <i class="fa fa-window-close text-white"></i>
                                     </a>
@@ -154,8 +154,8 @@
                                             <div class="row">
                                                 <div class="col-12">
                                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                                        <input type="text" class="form-control" id="vessel_name" v-model="fieldsEdit.vessel_name" placeholder="Vessel Name" autocomplete="off" />
-                                                        <label for="vessel_name">Vessel Name</label>
+                                                        <input type="text" class="form-control" id="vessel_name" v-model="fieldsEdit.vessel_name" placeholder="Vessel / Airline Name" autocomplete="off" />
+                                                        <label for="vessel_name">Vessel / Airline Name</label>
                                                         <small v-if="errors.vessel_name" class="text-danger">{{ errors.vessel_name[0] }}</small>
                                                     </div>
                                                 </div>
@@ -210,7 +210,7 @@
                         class: "custom-header",
                     },
                     {
-                        text: "Vessel Name",
+                        text: "Vessel / Airline Name",
                         value: "vessel_name",
                         align: "center",
                         //   width: "20%",

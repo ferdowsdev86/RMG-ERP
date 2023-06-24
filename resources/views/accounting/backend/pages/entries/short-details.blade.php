@@ -39,7 +39,7 @@
                                         'object' => $entry
                                     ])
                                 </strong>
-                            </td>   
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -66,14 +66,17 @@
                             <td>{{ $item->costCentre ? '['.$item->costCentre->code.'] '.$item->costCentre->name : '' }}</td>
                             <td>{{ $item->chartOfAccount ? '['.$item->chartOfAccount->accountGroup->code.'] '.$item->chartOfAccount->accountGroup->name : '' }}</td>
                             <td>
-                                @if(transactionSource($item))
+                                @if($entry->show_json_data == 1)
+                                <a class="text-primary" style="cursor: pointer" onclick="ShowTransactionSource('{{ $item->id }}')">
+                                    {{ isset($item->chartOfAccount) ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}
+                                </a>
+                                @elseif(transactionSource($item))
                                     <a class="text-primary" style="cursor: pointer" onclick="ShowTransactionSource('{{ $item->id }}')">
                                         {{ isset($item->chartOfAccount) ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}
                                     </a>
                                 @else
                                     {{ isset($item->chartOfAccount) ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}
                                 @endif
-
                                 {!! transactionVendor($item) ? transactionVendor($item) : '' !!}
                             </td>
                             <td class="text-center">{{ $currency }}</td>
@@ -138,7 +141,7 @@
                 </table>
 
                 <p class="mb-2">In words ({{ $entry->exchangeRate->currency->code }}): <strong>{{ inWordBn($entry->debit, true, $entry->exchangeRate->currency->name, $entry->exchangeRate->currency->hundreds) }} only.</strong></p>
-                            
+
                 @if(!$same)
                 <p class="mb-2">In words ({{ $systemCurrency->code }}): <strong>{{ inWordBn($entry->debit*$exchangeRate, true, $systemCurrency->name, $systemCurrency->hundreds) }} only.</strong></p>
                 @endif

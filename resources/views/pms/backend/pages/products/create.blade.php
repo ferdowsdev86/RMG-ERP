@@ -87,7 +87,7 @@
                                 </div>
 
                                 {{-- <div class="col-md-3">
-                                    <p class="mb-1 font-weight-bold"><label for="brand_id">{{ __('Brand') }}:</label> 
+                                    <p class="mb-1 font-weight-bold"><label for="brand_id">{{ __('Brand') }}:</label>
                                         {!! $errors->has('brand_id')? '<span class="text-danger text-capitalize">'. $errors->first('brand_id').'</span>':'' !!}</p>
                                         <div class="select-search-group  input-group input-group-md mb-3 d-">
                                            {!! Form::Select('brand_id',$brands,old('brand_id'),['id'=>'brand_id', 'class'=>'form-control selectheighttype select2']) !!}
@@ -113,7 +113,7 @@
                                 </div>
 
                                 <div class="col-md-1">
-                                    <p class="mb-1 font-weight-bold"><label for="product_unit_id"><strong>{{ __('UOM') }}<span class="text-danger">&nbsp;*</span></strong></label> 
+                                    <p class="mb-1 font-weight-bold"><label for="product_unit_id"><strong>{{ __('UOM') }}<span class="text-danger">&nbsp;*</span></strong></label>
                                         {!! $errors->has('product_unit_id')? '<span class="text-danger text-capitalize">'. $errors->first('product_unit_id').'</span>':'' !!}</p>
                                         <div class="select-search-group  input-group input-group-md mb-3 d-">
                                            {!! Form::Select('product_unit_id',$unit,old('product_unit_id'),['id'=>'product_unit_id', 'class'=>'form-control selectheighttype select2']) !!}
@@ -141,7 +141,7 @@
                                             @endforeach
                                             @endif
                                         </select>
-                                    </div> 
+                                    </div>
                                 </div>
                                 <div class="col-md-12">
                                     <div class="row">
@@ -158,7 +158,7 @@
                                                     @endforeach
                                                     @endif
                                                 </select>
-                                            </div> 
+                                            </div>
                                         </div>
                                         {{-- <div class="col-md-1 attributes attribute-{{ $attribute->id }}" style="display: none">
                                             <label for="serial_no{{ $attribute->id }}"><strong>{{ __('Serial') }}:<span class="text-danger">&nbsp;*</span></strong></label>
@@ -225,7 +225,7 @@
                                         </div>
 
                                         <div class="col-md-4 ledgers-div consumption-div">
-                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                            <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
                                             <div class="input-group input-group-md mb-3 d-">
                                                 <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded">
                                                     {!! $accounts !!}
@@ -241,7 +241,7 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        
+
                                     </div>
                                 </div>
 
@@ -400,7 +400,7 @@
         $('#where_to_go').val(where_to_go);
         $('#productForm').submit();
     }
-    
+
     function checkAttributes() {
         if($('#category_id').find(':selected').attr('data-attributes') != undefined){
             var attributes = $('#category_id').find(':selected').attr('data-attributes').split(',');
@@ -414,7 +414,7 @@
                     $(".product-attributes option[value='" + $(this).attr('value') + "']").attr('hidden', 'hidden');
                    }
               });
-              
+
               $(this).select2({
                templateResult: function(option) {
                   if(option.element && (option.element).hasAttribute('hidden')){
@@ -461,7 +461,7 @@
               $.each($(this).find('option'), function(index, val) {
                 $(".product-attributes option[value='" + $(this).attr('value') + "']").removeAttr('hidden');
               });
-              
+
               $(this).select2({
                templateResult: function(option) {
                   return null;
@@ -559,13 +559,13 @@
 
         if(product_type == 'products'){
             $('.fixed-asset-info').hide();
-            
+
             if(is_service == 1){
                 $('.inventory-div').hide();
             }else{
                 $('.inventory-div').show();
             }
-            
+
             $('.consumption-div').show();
             $('.service-div').show();
             $('.asset-div').hide();
@@ -596,7 +596,7 @@
         var code = depreciation_method.find(':selected').attr('data-code');
         var depreciation_rate = depreciation_method.find(':selected').attr('data-depreciation-rate');
         var base_rate = depreciation_method.find(':selected').attr('data-base-rate');
-        
+
         $('.method-options').hide();
         if(code == "D"){
             $('#base_rate').val(base_rate);

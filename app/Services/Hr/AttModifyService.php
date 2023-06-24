@@ -21,7 +21,8 @@ class AttModifyService
     	$tableName = get_att_table($unit);
         $table_columns = Schema::getColumnListing($tableName);
         $exclude_columns = ['id'];
-        $select = array_diff($table_columns, (array) $exclude_columns);
+        // $select = array_diff($table_columns, (array) $exclude_columns);
+        $select = $table_columns;
         $startDate = date('Y-m-d', strtotime($startDate));
         if($endDate==null){
         	$endDate = $startDate;
@@ -44,15 +45,16 @@ class AttModifyService
         	if(isset($getTemp[$value->in_date.'-'.$value->as_id])){
         		$preAtt = $getTemp[$value->in_date.'-'.$value->as_id];
         		if(($value->in_time != $preAtt->in_time) || ($value->out_time != $preAtt->out_time)){
-        			$p = $value;
+                    $attId = $value->id;
         			unset($value->key_id, $value->id, $value->in_date, $value->created_at, $value->updated_by, $value->created_by, $value->updated_at, $value->as_id);
-                    $p = (array)$p;
+                    $p = (array)$value;
 	                $updateAtt[] = [
 	                    'data' => $p,
-	                    'keyval' => $value->id
+	                    'keyval' => $attId
 	                ];
         		}
         	}else{
+                unset($value->id);
         		$insertAtt[] = (array)$value;
         	}
         }

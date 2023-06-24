@@ -140,7 +140,7 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', 'unique:categories'],
+            'code' => ['required', 'string', 'max:255', 'unique:pms.categories'],
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:255'],
             'parent' => ['nullable', 'integer'],
@@ -151,7 +151,7 @@ class CategoryController extends Controller
 
         try {
             $inputs = $request->all();
-            if($request->product_type == 'products'){
+            if($request->product_type == 'inventory'){
                 $inputs['is_fixed_asset'] = 0;
                 $inputs['is_cwip'] = 0;
             }elseif($request->product_type == 'fixed_asset'){
@@ -259,7 +259,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', Rule::unique('categories')->ignore($category->id)],
+            'code' => ['required', 'string', 'max:255', Rule::unique('pms.categories')->ignore($category->id)],
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:255'],
             'parent_id' => ['nullable', 'integer'],

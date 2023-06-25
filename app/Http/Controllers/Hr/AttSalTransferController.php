@@ -75,9 +75,9 @@ class AttSalTransferController extends Controller
     {
         $shift_out_limit = 4;
         $startDate = date('Y-m-d', strtotime('2023-06-01'));
-        $endDate = date('Y-m-d', strtotime('2023-06-20'));
+        $endDate = date('Y-m-d', strtotime('2023-06-21'));
         // $endDate = date('Y-m-t', strtotime($startDate));
-        $tableName = 'hr_attendance_cew';
+        $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])

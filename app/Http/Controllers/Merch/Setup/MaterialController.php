@@ -361,7 +361,7 @@ class MaterialController extends Controller
         $maincategory = MainCategory::get();
         $item = McatItem::where('id', $id)->first();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
-        $groups = AccountGroup::where('code',1201)->get();
+        $groups = AccountGroup::where('code',10201)->get();
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
         $mitem = DB::table('mr_cat_item as m')
             ->Select(
@@ -395,7 +395,7 @@ class MaterialController extends Controller
             // 'item_code' => 'required|max:45',
             'depends' => 'required',
             'inventory_account_id' => 'required',
-            'cogs_account_id' => 'required',
+            // 'cogs_account_id' => 'nullable',
         ]);
 
         if ($validator->fails()) {

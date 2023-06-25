@@ -308,7 +308,7 @@ class DailyProductionController extends Controller
             $color = material_color_by_id();
             $country = country_by_id();
             $unitId = $request['input']['unit_id'];
-            $start_date = date('Y-m-d', strtotime('-2 month'));
+            $start_date = date('Y-m-d', strtotime('-3 month'));
             $end_date = date('Y-m-d', strtotime('+6 months'));
             $oprId = $request['input']['opr_id'];
             $status = $request['input']['status'];
@@ -333,7 +333,7 @@ class DailyProductionController extends Controller
             }
 
             $poWiseSumIn = DB::table('daily_productions as p')
-                            ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
+                            //->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
                             ->groupBy('p.po_id')

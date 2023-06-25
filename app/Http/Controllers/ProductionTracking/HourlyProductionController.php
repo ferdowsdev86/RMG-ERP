@@ -178,7 +178,7 @@ class HourlyProductionController extends Controller
             $data['summery']['line'] = Line::find($request->line_id)->hr_line_name;
 
             $dailyProductions = DB::table("daily_productions")
-                ->select(DB::raw("daily_productions.id as daily_production_id, hr_unit.hr_unit_short_name as unit_name, hr_floor.hr_floor_name as floor_name, mr_style.stl_no, mr_order_entry.order_code, mr_purchase_order.po_no, mr_material_color.clr_name, mr_material_color.clr_addt_name as add_clr, daily_productions.prod_qty, pt_sewing_daily_line_targets.target_qty"))
+                ->select(DB::raw("daily_productions.id as daily_production_id, hr_unit.hr_unit_short_name as unit_name, hr_floor.hr_floor_name as floor_name, mr_style.stl_no, mr_order_entry.order_code, mr_purchase_order.po_no, mr_purchase_order.po_qty, mr_material_color.clr_name, mr_material_color.clr_addt_name as add_clr, daily_productions.prod_qty, pt_sewing_daily_line_targets.target_qty"))
                     ->join("pt_sewing_daily_line_targets", "pt_sewing_daily_line_targets.id", "daily_productions.pt_daily_line_target_id")
                     ->join("hr_unit", "hr_unit.hr_unit_id", "pt_sewing_daily_line_targets.hr_unit_id")
                     ->join("hr_floor", "hr_floor.hr_floor_id", "pt_sewing_daily_line_targets.hr_floor_id")
@@ -197,7 +197,7 @@ class HourlyProductionController extends Controller
             foreach ($dailyProductions as $dailyProduction) {
                 $data['summery']['total_qty'] += intval($dailyProduction->prod_qty);
             }
-
+            $data['summery']['target_qty'] = array_values($dailyProductions->toArray())[0]->target_qty??0;
             $data['data'] = $dailyProductions;
 
             return response()->json($data);
@@ -214,7 +214,7 @@ class HourlyProductionController extends Controller
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
-
+            
             return response()->json($response, $statusCode);
         } catch (\Exception $exception) {
 

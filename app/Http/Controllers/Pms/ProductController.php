@@ -309,7 +309,7 @@ class ProductController extends Controller
             $suppliers = $request->supplier;
             $bufferInventory = $request->buffer_inventory;
             $inputs = $request->all();
-            dd($inputs);
+
             unset($inputs['_token']);
             unset($inputs['_method']);
             unset($inputs['supplier']);

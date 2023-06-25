@@ -95,7 +95,7 @@ class AttModifyService
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
-            ->where('ot_hour', '>', 4)
+            // ->where('ot_hour', '>', 4)
             ->get()
             ->toArray();
         // dd(($getAttendance));
@@ -143,7 +143,11 @@ class AttModifyService
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
-                $q->new_ot = 4;
+                if($q->ot_hour > 0){
+                    $q->new_ot = 4;
+                }else{
+                    $q->new_ot = 0;
+                }
                 if($q->remarks == 'BM'){
                     $q->remarks = 'BOM';
                 }elseif($q->remarks == 'DSI'){

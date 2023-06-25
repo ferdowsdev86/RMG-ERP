@@ -81,10 +81,11 @@ $total_ot_amount_per_page=collect($printload_date1)->sum('ot_amount');
                 </h3>
                 <h5 style="margin:4px 10px;text-align:center;font-weight:600;font-size:11px;">
                     @php
+                        $otKey = $input['otnonot']??0;
                         $numberDays = '';
                         if(count($partialInfo) > 0){
-                            $startTimeStamp = strtotime($partialInfo[0]->salary_from_date);
-                            $endTimeStamp = strtotime($partialInfo[0]->salary_to_date);
+                            $startTimeStamp = strtotime($partialInfo[$otKey]->salary_from_date);
+                            $endTimeStamp = strtotime($partialInfo[$otKey]->salary_to_date);
 
                             $timeDiff = abs($endTimeStamp - $startTimeStamp);
 

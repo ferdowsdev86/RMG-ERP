@@ -164,9 +164,9 @@
                                                     </div>
 
                                                     <div class="col-md-6">
-                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                        <div class="form-group has-float-label select-search-group">
                                                             <label for="consumption_acc">Consumption Account</label>
-                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control" required>
+                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control">
                                                                 <option value="">Select Account</option>
                                                                 {!! $accounts !!}
                                                             </select>

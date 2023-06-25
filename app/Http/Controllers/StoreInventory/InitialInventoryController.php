@@ -805,7 +805,7 @@ class InitialInventoryController extends Controller
                                         'article_name' => null,
                                         'article_id' => null,
                                         'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
-                                        'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
+                                        'unit_price' => (string) $unit_p->avg('pi_unit_price') ?? null,
                                         'reference_clr_name' => $unit_p->first()->clr_name,
                                     ];
 
@@ -832,7 +832,6 @@ class InitialInventoryController extends Controller
 
 
                 $pi_data = collect($pi_data);
-                // dd($pi_data);
             }
             $gate_in_data->pi_data = $pi_data;
             $art_segregate_pi_data = [];
@@ -2107,7 +2106,7 @@ class InitialInventoryController extends Controller
                 ->distinct('a.id')
                 ->get();
             collect($pi)->map(function ($q) use ($getColor) {
-                $q->pi_unit_price = ($q->pi_revision_price != null && $q->pi_revision_price != "0") ? $q->pi_revision_price : $q->pi_unit_price;
+                $q->pi_unit_price = (string)(($q->pi_revision_price != null && $q->pi_revision_price != "0") ? $q->pi_revision_price : $q->pi_unit_price);
                 $q->pi_value = ($q->pi_revision_value != null && $q->pi_revision_value != "0") ? $q->pi_revision_value : $q->pi_value;
                 $q->clr_name = isset($getColor[$q->clr_id]->clr_name) ? $getColor[$q->clr_id]->clr_name : '';
                 $q->clr_name .=  isset($getColor[$q->clr_id]->clr_addt_name) ? ' ' . $getColor[$q->clr_id]->clr_addt_name : '';
@@ -2266,7 +2265,7 @@ class InitialInventoryController extends Controller
                                 $new_item->pi_qty = $dtl3->pi_qty ?? null;
                                 $new_item->receive_qty = $dtl3->receive_qty ?? null;
                                 $new_item->pi_value = $dtl3->pi_value ?? null;
-                                $new_item->pi_unit_price = $dtl3->pi_price ?? null;
+                                $new_item->pi_unit_price = (string)$dtl3->pi_price ?? null;
                                 $new_item->pc_nine = $dtl3->pc_nine ?? null;
                                 $new_item->zipper_details_id = null;
                                 $new_item->size_details_id = $dtl3->id ?? null;
@@ -2342,7 +2341,7 @@ class InitialInventoryController extends Controller
                                 $new_item->pi_qty = $dtl3->pi_qty ?? null;
                                 $new_item->receive_qty = $dtl3->receive_qty ?? null;
                                 $new_item->pi_value = $dtl3->pi_value ?? null;
-                                $new_item->pi_unit_price = $dtl3->pi_price ?? null;
+                                $new_item->pi_unit_price = (string)$dtl3->pi_price ?? null;
                                 $new_item->pc_nine = $dtl3->pc_nine ?? null;
                                 $new_item->zipper_details_id = $dtl3->id ?? null;
                                 $new_item->size_details_id = null;
@@ -2420,7 +2419,7 @@ class InitialInventoryController extends Controller
                                 $item->mr_product_size_id = $detail->first()->size_id ?? null;
                                 $item->pi_qty = $detail->sum('pi_qty') ?? null;
                                 $item->pi_value = $detail->sum('pi_value') ?? null;
-                                $item->pi_unit_price = $detail->avg('pi_price') ?? null;
+                                $item->pi_unit_price = (string)$detail->avg('pi_price') ?? null;
                                 $item->qty = null;
                                 // $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
@@ -2457,7 +2456,7 @@ class InitialInventoryController extends Controller
                                 $item->mr_product_size_id = $detail->first()->size_id ?? null;
                                 $item->pi_qty = $detail->sum('pi_qty') ?? null;
                                 $item->pi_value = $detail->sum('pi_value') ?? null;
-                                $item->pi_unit_price = $detail->avg('pi_price') ?? null;
+                                $item->pi_unit_price = (string)$detail->avg('pi_price') ?? null;
                                 $item->qty = null;
                                 // $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
                                 $item->garment_qty = $detail->first()->garment_qty ?? null;
@@ -2495,7 +2494,7 @@ class InitialInventoryController extends Controller
                                     $item->pi_qty = $dtl->pi_qty ?? null;
                                     // $item->pre_imp_qty = $con_imp_pi_data->where('cm_pi_master_id', $detail->first()->cm_pi_master_id)->where('cm_pi_details_id', $detail->first()->cm_pi_details_id)->where('cm_pi_size_details_id', $detail->first()->id)->sum('qty') ?? null;
                                     $item->pi_value = $dtl->pi_value ?? null;
-                                    $item->pi_unit_price = $dtl->pi_price ?? null;
+                                    $item->pi_unit_price = (string)$dtl->pi_price ?? null;
                                     $item->qty = null;
                                     $item->garment_qty = $dtl->garment_qty ?? null;
                                     $item->consumption = $dtl->pi_unit_consumption ?? null;

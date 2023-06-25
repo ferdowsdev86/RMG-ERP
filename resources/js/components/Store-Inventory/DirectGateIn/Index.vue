@@ -136,8 +136,8 @@
                                                 aria-haspopup="true" aria-expanded="false" title="Action">
                                                 <i class="las la-cog action-icon-group"></i>
                                             </a>
-                                            <div class="dropdown-menu">
-                                                <a :href="`pi/view/${item.id}?view_type=store_view`" type="button"
+                                            <!-- <div class="dropdown-menu"> -->
+                                                <!-- <a :href="`pi/view/${item.id}?view_type=store_view`" type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
                                                         class="ace-icon fa fa-eye bigger-120"></i>
                                                     <span class="text-black">View</span>
@@ -154,7 +154,7 @@
                                                                 : 'text-muted'
                                                         "></i>
                                                     <span class="text-black">Download</span>
-                                                </a>
+                                                </a> -->
 
                                                 <!-- <a @click="
                                                     returnModal(
@@ -194,7 +194,7 @@
                                                     <span class="text-black">Send To
                                                         Commercial</span>
                                                 </a> -->
-                                            </div>
+                                            <!-- </div> -->
                                         </div>
                                     </template>
                                 </v-data-table>

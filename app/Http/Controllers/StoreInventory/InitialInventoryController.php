@@ -705,117 +705,125 @@ class InitialInventoryController extends Controller
                 $pi_data = [];
 
                 if(collect($item_wise_pi_data)->contains('mr_cat_item_mcat_id',1)){
-                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id']);
+                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'clr_id', 'pi_unit_price']);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         foreach ($pi as $item_id => $item) {
                             foreach ($item as $clr_id => $color) {
-                                $pi_info = (object)[
-                                    'id' => null,
-                                    'mr_cat_item_id' => $item_id ?? null,
-                                    'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
-                                    'import_id' => null,
-                                    'import_child_id' => null,
-                                    'cm_pi_master_id' => $pi_id ?? null,
-                                    'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
-                                    'clr_id' => $clr_id ?? null,
-                                    'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
-                                    'uom' => $color->pluck('uom')->unique()->first() ?? null,
-                                    'pi_qty' => $color->sum('pi_qty') ?? null,
-                                    'qty' => null,
-                                    'depends_on' => $color->pluck('depends_on')->unique()->first() ?? null,
-                                    'created_at' => null,
-                                    'updated_at' => null,
-                                    'import_child_pi_id' => null,
-                                    'garment_qty' => $color->sum('garment_qty') ?? null,
-                                    'consumption' => $color->avg('consumption') ?? null,
-                                    'ud_status' => null,
-                                    'item_name' => $color->first()->item_name ?? null,
-                                    'clr_name' => $color->first()->clr_name ?? null,
-                                    'pi_no' => $color->first()->pi_no ?? null,
-                                    'receive_qty' => null,
-                                    'act_qty' => null,
-                                    'cutable_witdh' => null,
-                                    'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
-                                    'pkg_uom_id' => null,
-                                    'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
-                                    'pkg_uom' => null,
-                                    'article_name' => null,
-                                    'article_id' => null,
-                                    'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
-                                ];
+                                foreach ($color as $unit_p) {
+                                    $pi_info = (object)[
+                                        'id' => null,
+                                        'mr_cat_item_id' => $item_id ?? null,
+                                        'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
+                                        'import_id' => null,
+                                        'import_child_id' => null,
+                                        'cm_pi_master_id' => $pi_id ?? null,
+                                        'cm_pi_details_id' => $unit_p->pluck('cm_pi_details_id')->unique()->first() ?? null,
+                                        'clr_id' => $clr_id ?? null,
+                                        'order_id' => $unit_p->pluck('order_id')->unique()->first() ?? null,
+                                        'uom' => $unit_p->pluck('uom')->unique()->first() ?? null,
+                                        'pi_qty' => $unit_p->sum('pi_qty') ?? null,
+                                        'qty' => null,
+                                        'depends_on' => $unit_p->pluck('depends_on')->unique()->first() ?? null,
+                                        'created_at' => null,
+                                        'updated_at' => null,
+                                        'import_child_pi_id' => null,
+                                        'garment_qty' => $unit_p->sum('garment_qty') ?? null,
+                                        'consumption' => $unit_p->avg('consumption') ?? null,
+                                        'ud_status' => null,
+                                        'item_name' => $unit_p->first()->item_name ?? null,
+                                        'clr_name' => $unit_p->first()->clr_name ?? null,
+                                        'pi_no' => $unit_p->first()->pi_no ?? null,
+                                        'receive_qty' => null,
+                                        'act_qty' => null,
+                                        'cutable_witdh' => null,
+                                        'pi_uom_id' => $unit_p->pluck('uom')->unique()->first() ?? null,
+                                        'pkg_uom_id' => null,
+                                        'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
+                                        'pkg_uom' => null,
+                                        'article_name' => null,
+                                        'article_id' => null,
+                                        'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
+                                        'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
+                                        'reference_clr_name' => $unit_p->first()->clr_name,
+                                    ];
 
 
-                                $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
-                                    ->where('clr_id', $clr_id);
-                                if ($gate_in_data->mr_cat_id == "1") {
-                                    $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->where('clr_id', $clr_id)->where('article_id', null)->first()->roll_qty ?? null;
-                                    $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
-                                    $pi_info->receive_qty = $receive_qty_roll;
-                                    $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
-                                } else {
-                                    $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
-                                    $pi_info->act_qty = '';
+                                    $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id)
+                                        ->where('clr_id', $clr_id);
+                                    if ($gate_in_data->mr_cat_id == "1") {
+                                        $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->where('clr_id', $clr_id)->where('article_id', null)->first()->roll_qty ?? null;
+                                        $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                        $pi_info->receive_qty = $receive_qty_roll;
+                                        $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
+                                    } else {
+                                        $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                                        $pi_info->act_qty = '';
+                                    }
+
+                                    $pi_data[] = $pi_info;
                                 }
-
-                                $pi_data[] = $pi_info;
                             }
                         }
                     }
                 }else{
-                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id']);
+                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'pi_unit_price']);
                     // dd($pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         // foreach ($pi as $item_id => $item) {
                             foreach ($pi as $item_id => $color) {
-                                $pi_info = (object)[
-                                    'id' => null,
-                                    'mr_cat_item_id' => $item_id ?? null,
-                                    'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
-                                    'import_id' => null,
-                                    'import_child_id' => null,
-                                    'cm_pi_master_id' => $pi_id ?? null,
-                                    'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
-                                    'clr_id' => null,
-                                    'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
-                                    'uom' => $color->pluck('uom')->unique()->first() ?? null,
-                                    'pi_qty' => $color->sum('pi_qty') ?? null,
-                                    'qty' => null,
-                                    'depends_on' => $color->pluck('depends_on')->unique()->first() ?? null,
-                                    'created_at' => null,
-                                    'updated_at' => null,
-                                    'import_child_pi_id' => null,
-                                    'garment_qty' => $color->sum('garment_qty') ?? null,
-                                    'consumption' => $color->avg('consumption') ?? null,
-                                    'ud_status' => null,
-                                    'item_name' => $color->first()->item_name ?? null,
-                                    'clr_name' => $color->first()->clr_name ?? null,
-                                    'pi_no' => $color->first()->pi_no ?? null,
-                                    'receive_qty' => null,
-                                    'act_qty' => null,
-                                    'cutable_witdh' => null,
-                                    'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
-                                    'pkg_uom_id' => null,
-                                    'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
-                                    'pkg_uom' => null,
-                                    'article_name' => null,
-                                    'article_id' => null,
-                                    'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
-                                ];
+                                foreach ($color as $unit_p) {
+                                    $pi_info = (object)[
+                                        'id' => null,
+                                        'mr_cat_item_id' => $item_id ?? null,
+                                        'mr_cat_item_mcat_id' => $gate_in_data->mr_cat_id ?? null,
+                                        'import_id' => null,
+                                        'import_child_id' => null,
+                                        'cm_pi_master_id' => $pi_id ?? null,
+                                        'cm_pi_details_id' => $unit_p->pluck('cm_pi_details_id')->unique()->first() ?? null,
+                                        'clr_id' => null,
+                                        'order_id' => $unit_p->pluck('order_id')->unique()->first() ?? null,
+                                        'uom' => $unit_p->pluck('uom')->unique()->first() ?? null,
+                                        'pi_qty' => $unit_p->sum('pi_qty') ?? null,
+                                        'qty' => null,
+                                        'depends_on' => $unit_p->pluck('depends_on')->unique()->first() ?? null,
+                                        'created_at' => null,
+                                        'updated_at' => null,
+                                        'import_child_pi_id' => null,
+                                        'garment_qty' => $unit_p->sum('garment_qty') ?? null,
+                                        'consumption' => $unit_p->avg('consumption') ?? null,
+                                        'ud_status' => null,
+                                        'item_name' => $unit_p->first()->item_name ?? null,
+                                        'clr_name' => $unit_p->first()->clr_name ?? null,
+                                        'pi_no' => $unit_p->first()->pi_no ?? null,
+                                        'receive_qty' => null,
+                                        'act_qty' => null,
+                                        'cutable_witdh' => null,
+                                        'pi_uom_id' => $unit_p->pluck('uom')->unique()->first() ?? null,
+                                        'pkg_uom_id' => null,
+                                        'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
+                                        'pkg_uom' => null,
+                                        'article_name' => null,
+                                        'article_id' => null,
+                                        'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
+                                        'unit_price' => (string)$unit_p->avg('pi_unit_price') ?? null,
+                                        'reference_clr_name' => $unit_p->first()->clr_name,
+                                    ];
 
 
-                                $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id);
+                                    $receive_data = collect($gate_in_details)->where('pi_id', $pi_id)->where('mr_cat_item_id', $item_id);
 
-                                if ($gate_in_data->mr_cat_id == "1") {
-                                    $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->sum('roll_qty') ?? null;
-                                    $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
-                                    $pi_info->receive_qty = $receive_qty_roll;
-                                    $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
-                                } else {
-                                    $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
-                                    $pi_info->act_qty = '';
+                                    if ($gate_in_data->mr_cat_id == "1") {
+                                        $receive_qty_roll = $gate_in_details_fabric_summary->where('mr_cat_item_id', $item_id)->sum('roll_qty') ?? null;
+                                        $pi_info->act_qty = count($receive_data) > 0 ? $receive_data->first()->act_qty : '';
+                                        $pi_info->receive_qty = $receive_qty_roll;
+                                        $pi_info->cutable_witdh = count($receive_data) > 0 ? $receive_data->first()->cutable_witdh : '';
+                                    } else {
+                                        $pi_info->receive_qty = count($receive_data) > 0 ? $receive_data->first()->receive_qty : '';
+                                        $pi_info->act_qty = '';
+                                    }
+
+                                    $pi_data[] = $pi_info;
                                 }
-
-                                $pi_data[] = $pi_info;
                             }
                         // }
                     }
@@ -838,7 +846,6 @@ class InitialInventoryController extends Controller
                     $art_segregate_pi_data[] = $clone;
                 }
             }
-
 
             $item_color_article = collect($art_segregate_pi_data)->sortBy('reference_clr_name')->groupBy(['mr_cat_item_id', 'clr_id', 'article_id','unit_price']);
             $item_color_article_data = [];

@@ -5733,15 +5733,14 @@ class ReportBuilderController extends Controller
         ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
         ->where('cpi.btb_master_id',$data->id)
-        ->select('mpi.order_id')
+        ->select('mpi.order_id', 'pi.contract_id')
         ->distinct()
         ->get();
         $pi_data = $all_pi_data->first()??null;
         $data->total_po_qty = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id', $all_pi_data->pluck('order_id'))->distinct()->sum('po_qty')??null;
         $data->style = DB::table('mr_order_entry as a')->leftJoin('mr_style as b','a.mr_style_stl_id', 'b.stl_id')->whereIn('a.order_id',$all_pi_data->pluck('order_id'))->select('stl_garment_description')->distinct()->get();
-        $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
-        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
-
+        $data->lc_contract_no = $sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->lc_contract_no??null;
+        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->contract_issue_date))??null;
         $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
         $data->cm_unit = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first();

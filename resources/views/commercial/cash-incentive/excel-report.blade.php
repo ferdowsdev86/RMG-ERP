@@ -34,7 +34,7 @@
                     <td style="text-align: right;">{{$item->invoice_value}}</td>
                     <td style="text-align: right;">{{$item->invoice_qty}}</td>
                     <td>PCS</td>
-                    <td>{{$item->exp_no}}</td>
+                    <td>{{$item->export_number}}</td>
                     <td style="text-align: right;">{{$item->exp_dt}}</td>
                     <td style="text-align: right;">{{$item->rim_value}}</td>
                     <td style="text-align: right;">{{$item->net_fob_value}}</td>

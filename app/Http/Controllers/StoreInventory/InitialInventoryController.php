@@ -17,14 +17,20 @@ use App\Models\StoreInventory\InspectionMasterDraft;
 use App\Exports\StoreInventory\InitialInventoryExport;
 use App\Models\StoreInventory\AccessoriesInspectionSummary;
 use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
+use App\Models\Commercial\ImportCfCharge;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Services\Finance\FinanceService;
 
 class InitialInventoryController extends Controller
 {
     protected $commService;
+    protected $financeService;
 
-    public function __construct(CommonService $commService)
+    public function __construct(CommonService $commService,FinanceService $financeService)
     {
         $this->commService = $commService;
+        $this->financeService = $financeService;
     }
 
     public function index()
@@ -62,6 +68,7 @@ class InitialInventoryController extends Controller
                 's.sup_name',
                 'uom.measurement_short_name as pkg_uom',
                 'acu.measurement_short_name as acc_uom',
+                'gi.grn_status',
                 'gi.challan_no',
                 'gi.gate_in_code',
                 'gi.id as gate_in_id',
@@ -1874,7 +1881,7 @@ class InitialInventoryController extends Controller
                         ];
                     }
                 }
-                
+
             }
 
 
@@ -3007,4 +3014,184 @@ class InitialInventoryController extends Controller
         }
         return response()->json($data);
     }
+
+    public function store_grn_data(int $gi_id)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $gi_details = DB::table('mbm_store_inventory.gate_in_details as gid')
+            ->leftJoin('mbmcomm.import_master as im','gid.import_master_id','im.id')
+            ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id')
+            ->where('gid.gate_in_id',$gi_id)->get();
+
+            if(!$gi_details->isEmpty())
+            {
+                $lc_no = collect($gi_details)->first()->lc_number;
+                $bl_no = collect($gi_details)->first()->bl_no;
+                $import_master_id = collect($gi_details)->first()->import_master_id;
+                $btb_master_id = collect($gi_details)->first()->btb_master_id;
+                $import_child_details_id = collect($gi_details)->pluck('import_child_details_id')->all();
+
+                $import_child_pi = DB::table('mbmcomm.import_child_pi as icp')
+                ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
+                ->whereIn('icp.import_child_item_details_id',$import_child_details_id)
+                ->select('icp.imp_value','icp.cm_pi_details_id','icp.mr_cat_item_id',
+                'icp.cm_pi_master_id','icp.mr_cat_item_mcat_id','mci.inventory_account_id')->get();
+
+                $items = collect($import_child_pi)->groupBy('mr_cat_item_mcat_id')->map(function($q){
+                    $item = collect($q)->first();
+                    return (object)[
+                        'cm_pi_master_id' => $item->cm_pi_master_id,
+                        'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id,
+                        'inventory_account_id' => $item->inventory_account_id,
+                        'value' => number_format(collect($q)->sum('imp_value'),2,'.',''),
+                    ];
+                })->values();
+
+                $btb_charge = collect(Entry::where('subject_id',$btb_master_id)->whereIn('subject_type',['lc_insurance',
+                'lc_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
+                    return collect($q)->first();
+                });
+                $import_charge = collect(Entry::where('subject_id',$import_master_id)->whereIn('subject_type',['git_bank_acceptane_imp',
+                'git_cnf_commission',
+                'git_custom_duties',
+                'git_port_charge',
+                'git_demmurrage_charge',
+                'git_micellaneous_cost',
+                'git_freight_charge',
+                'git_terminal_handling_charge'])->orderBy('id')->get())->groupBy('subject_type')->map(function($q){
+                    return collect($q)->first();
+                });
+
+
+
+                $systemCurrency = systemCurrency();
+                $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_charge['git_bank_acceptane_imp']->exchange_rate_id);
+                $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
+                $exchangeRate = isset($systemExchangeRates['rates'][2]['rate']) ? $systemExchangeRates['rates'][2]['rate'] : 0;
+
+
+                $item_data = [];
+
+                foreach ($items as $item) {
+                    $inventory_account = DB::table('pms.chart_of_accounts')->where('id',$item->inventory_account_id)->first();
+                    // $btb_amend = DB::table('mbmcomm.btb_child_pi as bcp')
+                    // ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
+                    // ->where('bcp.cm_pi_master_id',$item->cm_pi_master_id)
+                    // ->first();
+                    $product_price = number_format($item->value * $exchangeRate,2,'.','');
+
+                    $consignment_value = isset($import_charge['git_bank_acceptane_imp']) ? $import_charge['git_bank_acceptane_imp']->debit : 0;
+
+                    $lc_charge = isset($btb_charge['lc_charge']) ? number_format(($btb_charge['lc_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $insurance_charge = isset($btb_charge['lc_insurance']) ?  number_format(($btb_charge['lc_insurance']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $cnf_commission = isset($import_charge['git_cnf_commission']) ?  number_format(($import_charge['git_cnf_commission']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $custom_duties = isset($import_charge['git_custom_duties']) ?  number_format(($import_charge['git_custom_duties']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $port_charge = isset($import_charge['git_port_charge']) ?  number_format(($import_charge['git_port_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $demmurrage_charge = isset($import_charge['git_demmurrage_charge']) ?  number_format(($import_charge['git_demmurrage_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $micellaneous_cost = isset($import_charge['git_micellaneous_cost']) ?  number_format(($import_charge['git_micellaneous_cost']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $freight_charge = isset($import_charge['git_freight_charge']) ?  number_format(($import_charge['git_freight_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+                    $terminal_handling_charge = isset($import_charge['git_terminal_handling_charge']) ?  number_format(($import_charge['git_terminal_handling_charge']->debit/$consignment_value) * $product_price,2,'.','') : 0;
+
+                    $total_amount = number_format($product_price + $lc_charge + $insurance_charge + $cnf_commission + $custom_duties
+                     + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
+                    $json_details = [];
+
+
+                    $json_details[] = ['key'=> 'SOURCE','value'=> $inventory_account->name.' ['.$inventory_account->code.']'];
+                    $json_details[] = ['key'=> 'B/L NO.','value'=> $bl_no];
+                    $json_details[] = ['key'=> 'L/C NO.','value'=> $lc_no];
+                    if($product_price > 0)
+                    {
+                        $json_details[] = ['key'=> 'PRODUCT PRICE','value'=> $product_price];
+                    }
+                    if($insurance_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'INSURANCE PREMIUM','value'=> $insurance_charge];
+                    }
+                    if($lc_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'L/C CHARGE','value'=> $lc_charge];
+                    }
+                    if($cnf_commission > 0)
+                    {
+                        $json_details[] = ['key'=> 'C&F COMMISSION','value'=> $cnf_commission];
+                    }
+                    if($custom_duties > 0)
+                    {
+                        $json_details[] = ['key'=> 'CUSTOM DUTIES','value'=> $custom_duties];
+                    }
+                    if($port_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'PORT CHARGE','value'=> $port_charge];
+                    }
+                    if($demmurrage_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'DEMMURRAGE CHARGE','value'=> $demmurrage_charge];
+                    }
+                    if($micellaneous_cost > 0)
+                    {
+                        $json_details[] = ['key'=> 'MICELLANEOUS COST','value'=> $micellaneous_cost];
+                    }
+                    if($freight_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'FREIGHT CHARGE','value'=> $freight_charge];
+                    }
+                    if($terminal_handling_charge > 0)
+                    {
+                        $json_details[] = ['key'=> 'TERMINAL HANDLING CHARGE','value'=> $terminal_handling_charge];
+                    }
+                    $json_details[] =  ['key'=> 'TOTAL AMOUNT','value'=> $total_amount];
+                    $json_details[] =  ['key'=> 'GRN','value'=> 'YES'];
+
+                    $json_data = (object)[
+                        'source_point' => 'GRN AT STORE',
+                        'show_json_data' => 1,
+                        'details' => $json_details,
+                        'subject_id' => $gi_id,
+                        'subject_type' => 'grn_at_store',
+                    ];
+                    array_push($item_data, [
+                        'cost_centre_id' => 2,
+                        'chart_of_account_id' => $item->inventory_account_id,
+                        'debit' => $total_amount,
+                        'credit' => 0,
+                        'narration' => 'GRN :: Inventory Debit',
+                        'type' => 'grn',
+                        'source' => $import_master_id,
+
+                    ]);
+
+                    array_push($item_data, [
+                        'cost_centre_id' => 2,
+                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                        'debit' => 0,
+                        'credit' => $total_amount,
+                        'narration' => 'GRN :: GR/IR Credit',
+                        'type' => 'grn',
+                        'source' => $import_master_id
+                    ]);
+                }
+                $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+                if($result['success'] == true)
+                {
+                    DB::table('mbm_store_inventory.gate_in')->where('id',$gi_id)->update(['grn_status'=>1]);
+                    $data['status'] = 'success';
+                    $data['message'] = 'GRN Data Saved Successfully';
+                }else{
+                    $data['message'] = $result['message'];
+
+                }
+            }
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+
 }

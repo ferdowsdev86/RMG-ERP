@@ -321,7 +321,7 @@ class BankAcceptanceEntryController extends Controller
                 'date' => date('Y-m-d'),
                 'debit' => 0,
                 'credit' => $total_amount,
-                'payment_type' => 'bank_transfer',
+                'payment_type' => 'bank-transfer',
                 'payment_details' => 'GIT Bank Acceptance Trade Payable',
                 'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
                 'bank_account_id' => 0,

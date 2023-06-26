@@ -111,6 +111,7 @@ class FinanceService
             'payment_details' => $supplier_ledger->payment_details,
             'notes' => $supplier_ledger->notes,
             'bank_account_id' => $supplier_ledger->bank_account_id,
+            'supplier_type' => 1
         ]);
     }
 

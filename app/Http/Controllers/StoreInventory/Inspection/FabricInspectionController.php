@@ -803,7 +803,9 @@ class FabricInspectionController extends Controller
                     'clr.clr_name',
                     'f.clr_name as ref_clr_name',
                     'gid.gate_in_id',
-                    'pr.po_id'
+                    'pr.po_id',
+                    'art.composition',
+                    'art.art_name',
                 )
                 ->leftJoin('mbm_store_inventory.gate_in_details AS gid', 'f.gi_child_id', 'gid.id')
                 ->leftJoin('mbm_store_inventory.gate_in AS g', 'gid.gate_in_id', 'g.id')
@@ -814,6 +816,7 @@ class FabricInspectionController extends Controller
                 ->leftJoin('mr_style AS gst', 'gid.stl_id', 'gst.stl_id')
                 ->leftJoin('mr_material_color AS clr', 'f.clr_id', 'clr.clr_id')
                 ->leftJoin('mbm_store_inventory.po_roll as pr', 'f.id', 'pr.st_inspection_fabric_id')
+                ->leftJoin('mr_article AS art', 'gid.art_id', 'art.id')
                 ->where([
                     ['gid.gate_in_id', $request->gate_in_id], ['f.reference_clr_id', $request->reference_clr_id],
                     ['f.reference_clr_code', $request->reference_clr_code], ['f.clr_name', $request->ref_clr_name]
@@ -877,6 +880,16 @@ class FabricInspectionController extends Controller
                 $q->after_clr_name = $color[$q->after_clr_id]->clr_name ?? null;
                 return $q;
             });
+
+            $data['gate'] = DB::table('mbm_store_inventory.gate_in')->where('id', $request->gate_in_id)->first();
+            $data['gate']->unit_name = unit_by_id()[$data['gate']->unit_id]['hr_unit_name'] ?? null;
+            $data['gate']->pkg_uom_name = uom_by_id()[$data['gate']->pkg_uom_id]->measurement_name ?? null;
+            $data['gate']->current_date = date('d-M-y');
+            $data['gate']->buyer_name = buyer_by_id()[$data['gate']->mr_buyer_b_id]->b_shortname ?? null;
+            $data['gate']->supplier_name = supplier_by_id()[$data['gate']->mr_supplier_id]->sup_name ?? null;
+            $data['gate']->composition = $data['inspection_data']->first()->composition ?? null;
+            $data['gate']->art_name = $data['inspection_data']->first()->art_name ?? null;
+            $data['gate']->color = $request->ref_clr_name ?? null;
             $filename = 'fabric_inspection_report';
             $filename .= '.xlsx';
             return Excel::download(new ExportFabricInspection($data), $filename);

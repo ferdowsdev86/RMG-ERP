@@ -1208,38 +1208,35 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4" rowspan="3" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" >
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">01 &nbsp;&nbsp; Shipper/Exporter:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;">01<b style="margin:0;"> &nbsp;&nbsp; Shipper/Exporter:</b></p>
                                             <p style="margin:0;">
-                                                <b>
-                                                    {{ item.hr_unit_name }} <br>
-                                                    {{ item.hr_unit_address }}
-                                                </b>
+                                                <b>{{ item.hr_unit_name }}</b> <br> {{ item.hr_unit_address }}
                                             </p>
                                         </td>
-                                        <td width="35%" colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>10 &nbsp;&nbsp;Invoice No.: {{ item.invoice_no }}</b></td>
-                                        <td width="15%" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>DT: {{ item.invoice_date }}</b></td>
+                                        <td width="35%" colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">10 <b>&nbsp;&nbsp;Invoice No.: {{ item.invoice_no }}</b></td>
+                                        <td width="15%" style="text-align:right;border-top:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.invoice_date }}</b></td>
 
                                     </tr>
                                     <tr>
-                                        <td colspan="3" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>11 &nbsp;&nbsp;{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}: {{ item.elc_no }}</b></td>
-                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>DT: {{ item.elc_date }}</b></td>
+                                        <td colspan="3" style="text-align:left;border-top:0px;border-bottom:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">11 <b>&nbsp;&nbsp;{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}: {{ item.elc_no }}</b></td>
+                                        <td style="text-align:right;border-top:0px;border-bottom:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.elc_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="3" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>12 &nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
-                                        <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>DT: {{ item.exp_date }}</b></td>
+                                        <td colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-left:0px;border-right:0px;padding: 5px;vertical-align: middle;">12 <b>&nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
+                                        <td style="text-align:right;border-top:0px;border-left:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.exp_date }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">02 &nbsp;&nbsp;FOR ACCOUNT &amp; RISK OF:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;">02 <b style="margin:0;">&nbsp;&nbsp;FOR ACCOUNT &amp; RISK OF:</b></p>
                                             <div v-html="item.address"></div>
                                         </td>
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">13 &nbsp;&nbsp;NAME &amp; ADDRESS OF NEGOTIATING BANK:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;">13 <b style="margin:0;">&nbsp;&nbsp;NAME &amp; ADDRESS OF NEGOTIATING BANK:</b></p>
                                             <div style="margin:0;">
                                                 <b>{{ item.negotiating_bank }}</b><br>
-                                                <div v-html="item.lc_bank_branch_address"></div>
-                                                <div>
-                                                    <b>A/C#</b> {{ item.lc_bank_branch_acc_no }}<br></br>
+                                                <div v-html="item.lc_bank_branch_address" style="margin:0;"></div>
+                                                <div style="margin:0;">
+                                                    <b>A/C#</b> {{ item.lc_bank_branch_acc_no }}<br>
                                                     <b>Swift#</b>{{ item.lc_bank_branch_swift_code }}
                                                 </div>
                                             </div>
@@ -1247,38 +1244,117 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">03 &nbsp;&nbsp;NOTIFY PARTY AND CONSIGNEE:</b></p>
-                                            <div v-html="item.np_address"></div>
+                                            <p style="margin:0;">03 <b style="margin:0;">&nbsp;&nbsp;NOTIFY PARTY AND CONSIGNEE:</b></p>
+                                            <div v-html="item.np_address" style="margin:0;margin-top:-5px;"></div>
                                         </td>
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
-                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">14 &nbsp;&nbsp;PAYMENT MODE:</b></p>
+                                            <p style="margin:0;margin-bottom:2px;">14 <b style="margin:0;">&nbsp;&nbsp;PAYMENT MODE:</b></p>
                                             <div style="margin:0;">TT PAYMENT AGAINST COPY OF BILL OF LADING</div>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">04 &nbsp;&nbsp;TERMS OF DELIVERY: {{ item.incoterm }}</td>
-                                        <td colspan="4">15 &nbsp;&nbsp;CONSIGNMENT OF: READYMADE GARMENTS</td>
+                                        <td colspan="4" style="text-transform:uppercase;padding: 5px;">04 &nbsp;&nbsp;TERMS OF DELIVERY: {{ item.incoterm }}, BANGLADESH</td>
+                                        <td colspan="4" style="padding: 5px;">15 &nbsp;&nbsp;CONSIGNMENT OF: READYMADE GARMENTS</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">05 &nbsp;&nbsp;PORT OF LOADING: </td>
-                                        <td colspan="4">16 &nbsp;&nbsp;DISPATCH:</td>
+                                        <td colspan="4" style="text-transform:uppercase;padding: 5px;">05 &nbsp;&nbsp;PORT OF LOADING: {{ item.port_of_loading }}, BANGLADESH</td>
+                                        <td colspan="4" style="text-transform:uppercase;padding: 5px;">16 &nbsp;&nbsp;DISPATCH: BY {{ item.shipping_mode_name }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">06 &nbsp;&nbsp;PORT OF DELIVERY: </td>
-                                        <td colspan="4">17 &nbsp;&nbsp;CONTAINER NO:</td>
+                                        <td colspan="4" style="text-transform:uppercase;padding: 5px;">06 &nbsp;&nbsp;PORT OF DELIVERY: {{ item.port_name }}</td>
+                                        <td colspan="4" style="padding: 5px;">17 &nbsp;&nbsp;CONTAINER NO:</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">07 &nbsp;&nbsp;FEEDER VESSEL: </td>
-                                        <td colspan="4">18 &nbsp;&nbsp;SEAL NO:</td>
+                                        <td colspan="4" style="text-transform:uppercase;padding: 5px;">07 &nbsp;&nbsp;FEEDER VESSEL: {{ item.feeder_vessel }}</td>
+                                        <td colspan="4" style="padding: 5px;">18 &nbsp;&nbsp;SEAL NO:</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">08 &nbsp;&nbsp;SHIPPING ON BOARD: </td>
-                                        <td colspan="4">19 &nbsp;&nbsp;CARGO GROSS WEIGHT:</td>
+                                        <td colspan="4" style="padding: 5px;">08 &nbsp;&nbsp;SHIPPING ON BOARD: </td>
+                                        <td colspan="4" style="padding: 5px;">19 &nbsp;&nbsp;CARGO GROSS WEIGHT: {{ item.total_gross_weight > 0 ? item.total_gross_weight+' KGS' : ''  }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4">09 &nbsp;&nbsp;BILL OF LOADING NO: </td>
-                                        <td colspan="4">20 &nbsp;&nbsp;CARGO VOLUME:</td>
+                                        <td colspan="4" style="padding: 5px;">09 &nbsp;&nbsp;BILL OF LOADING NO: {{ item.bl_no }}</td>
+                                        <td colspan="4" style="padding: 5px;">20 &nbsp;&nbsp;CARGO VOLUME: {{ item.total_cbm > 0 ? item.total_cbm+' CBM' : ''}}</td>
                                     </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td style="border-top:0px;text-align:center;"><b>ITEM NO</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>DESCRIPTION OF GOODS</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>PO NUMBER</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>H.S. CODE NO</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>CTN QNTY</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>QUANTITY</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>UNIT PRICE (FOB CTG.)</b></td>
+                                        <td style="border-top:0px;text-align:center;"><b>AMOUNT</b></td>
+                                    </tr>
+                                    <tr v-for="(po,i) in item.po_info" :key="i">
+                                        <td style="text-align:center;white-space:nowrap;">{{ po.stl_no }}</td>
+                                        <td style="text-align:center;text-transform:uppercase;white-space:nowrap;">{{ po.garment_description }}</td>
+                                        <td style="text-align:center;white-space:nowrap;">{{ po.po_no }}</td>
+                                        <td style="text-align:center;">{{ po.hs_code }}</td>
+                                        <td style="text-align:center;">{{po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                        <td style="text-align:center;">{{parseInt(po.inv_qty) }} PCS</td>
+                                        <td style="text-align:center;">US{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                        <td style="text-align:center;white-space:nowrap;">US{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="height:30px;"></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="text-align:right;"><b>TOTAL</b></td>
+                                        <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
+                                        <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
+                                        <td></td>
+                                        <td style="text-align:center;white-space:nowrap;"><b>US{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="8" style="height:20px;"></td>
+                                    </tr>
+                                    <tr v-if="item.decleration">
+                                        <td colspan="8" style="text-align:justify;text-transform:uppercase;border:0px;padding-top:10px;padding-bottom:10px;">
+                                            <p v-if="parseInt(item.hr_unit_id) === 2">
+                                                The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 1">
+                                                The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union
+                                                and that the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 3">
+                                                The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
+                                                the origin criterion in "W" HS CODE {{ item.declaration_hscode }}
+                                            </p>
+
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 5px;"><b>SHIPPING MARKS</b></td>
+                                        <td colspan="6" style="border-top:0px;border-right:0px;border-bottom:0px;padding:5px;"><b>FABRICATION: {{ item.fabric_description }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 5px;">
+                                            P.O. NUMBER:<br>
+                                            STYLE NO:<br>
+                                            DESCRIPTION:<br>
+                                            COLOUR:<br>
+                                            SIZE:<br>
+                                            QUANTITY:<br>
+                                            MONTH/YEAR:<br>
+                                            CARTON NUMBER:
+                                        </td>
+                                        <td colspan="6" style="border-top:0px;border-right:0px;border-bottom:0px;vertical-align:middle;padding:5px;text-transform:uppercase;"><b>TOTAL U.S. DOLLARS: {{ item.total_invoice_value_in_words }}</b></td>
+                                    </tr>
+
                                 </tbody>
                             </table>
                         </div>

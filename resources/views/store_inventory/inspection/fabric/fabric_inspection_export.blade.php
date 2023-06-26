@@ -2,11 +2,232 @@
 $no_of_wash = $export['inspection_data'][0]->wash_data->count();
 @endphp
 
-{{-- @foreach (range(1, $no_of_wash) as $i )
-{{ $i }}
-@endforeach --}}
 <table>
     <thead>
+        <tr>
+            <td colspan="11" style="text-align: center;font-size: larger;">
+                <b>{{ $export['gate']->unit_name }}</b>
+            </td>
+        </tr>
+        <tr>
+
+            <td colspan="3">
+            </td>
+            <td colspan="5" style="text-align: center;border-bottom:double;">
+                <b>SHRINKAGE TEST &amp; SHADE BAND REPORT .</b>
+            </td>
+            <td colspan="2">
+            </td>
+            <td style="font-size: large;text-align: right;">
+                <b>Package:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->package }}&nbsp;{{ $export['gate']->pkg_uom_name }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    Date:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->current_date }}
+                </b>
+            </td>
+            <td></td>
+            <td style="font-size: large;background: #ffff00;">
+                <b>
+                    Gmt&nbsp;Qty:
+                </b>
+            </td>
+            <td></td>
+            <td colspan="2">
+            </td>
+            <td style="font-size: large;text-align: right;">
+                <b>Fabric&nbsp;Qnty:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['inspection_data']->sum('inv_yds') }}&nbsp;Yds
+                </b>
+            </td>
+        </tr>
+        <tr></tr>
+        <tr></tr>
+        <tr>
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    Buyer:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->buyer_name }}
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                    {{ $export['gate']->buyer_name }}
+                </b>
+            </td>
+            <td style="font-size: large;background: #ffff00;">
+                <b>
+                    Group&nbsp;Qty:
+                </b>
+            </td>
+            <td></td>
+            <td>
+            </td>
+            <td colspan="2" style="font-size: large;text-align: right;">
+                <b>Supplier/Mill:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->supplier_name}}
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['inspection_data']->count()}}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    PC9/Style:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td style="font-size: large;background: #ffff00;">
+                <b>
+                    Ex&nbsp;Fty&nbsp;Dt:
+                </b>
+            </td>
+            <td></td>
+            <td>
+            </td>
+            <td colspan="2" style="font-size: large;text-align: right;">
+                <b> Wash&nbsp;Detail:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    Invoice#
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->challan_no }}
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td></td>
+            <td>
+            </td>
+            <td colspan="2" style="font-size: large;text-align: right;">
+                <b>Fabric&nbsp;content:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->composition }}
+                </b>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    Color:
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+                    {{ $export['gate']->color }}
+                </b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                    Season:
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                </b>
+            </td>
+            <td>
+            </td>
+            <td colspan="2" style="font-size: large;text-align: right;">
+                <b>Fabric&nbsp;Stretchability:</b>
+            </td>
+            <td style="font-size: large;">
+                <b>
+
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                    Fabric&nbsp;weight:
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                </b>
+            </td>
+            <td></td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                    Fab&nbsp;Art:
+                </b>
+            </td>
+            <td style="font-size: large;background:#ffd966;">
+                <b>
+                    {{ $export['gate']->art_name }}
+                </b>
+            </td>
+        </tr>
         <tr>
             <th rowspan="2">
                 Sl NO
@@ -33,13 +254,20 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 Actual Width
             </th>
             @foreach (range(1, $no_of_wash) as $i )
-            <th colspan="12" style="text-align: center;">
+            <th colspan="12"
+                style="text-align: center;{{ ($i % 2) == 0 ?  'background:  #ffc000;':'background: #00b0f0;'  }}">
                 Wash {{ $i }}
             </th>
             @endforeach
 
             <th rowspan="2">
                 After Color
+            </th>
+            <th rowspan="2" style="background: #92d050;">
+                Avg. Shrinkage Length
+            </th>
+            <th rowspan="2" style="background: #92d050;">
+                Avg. Shrinkage Width
             </th>
             <th rowspan="2">
                 Shrinkage Group
@@ -53,7 +281,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         </tr>
         <tr>
             @foreach (range(1, $no_of_wash) as $i )
-            <th>
+            <th style="background: #00b0f0">
                 Before Wash Length
             </th>
             <th>
@@ -65,7 +293,7 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th>
                 Length 3
             </th>
-            <th>
+            <th style="background: #00b0f0">
                 Before Wash Width
             </th>
             <th>
@@ -77,16 +305,16 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <th>
                 Width 3
             </th>
-            <th>
+            <th style="background: #ffff00">
                 Avg Length
             </th>
-            <th>
+            <th style="background: #ffff00">
                 Avg Width
             </th>
-            <th>
+            <th style="background: #ffc000">
                 Shrinkage Length
             </th>
-            <th>
+            <th style="background: #ffc000">
                 Shrinkage Width
             </th>
             @endforeach
@@ -123,6 +351,9 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
 
             @foreach ($row->wash_data as $w_i=>$wash )
+            @php
+            $wash=collect($wash);
+            @endphp
             <td>
                 {{ $wash['before_wash_length'] }}
             </td>
@@ -165,6 +396,12 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
                 {{ $row->after_clr_name }}
             </td>
             <td>
+                {{ $row->avg_shrinkage_length }}
+            </td>
+            <td>
+                {{ $row->avg_shrinkage_width }}
+            </td>
+            <td>
                 {{ $row->shrinkage_group }}
             </td>
             <td>
@@ -177,3 +414,6 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
         @endforeach
     </tbody>
 </table>
+@php
+    // dd('');
+@endphp

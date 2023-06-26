@@ -351588,7 +351588,7 @@ var render = function render() {
       scope: "col",
       rowspan: "2"
     }
-  }, [_vm._v("\n                                        Avg. Shrinkage Length\n                                    ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                        Avg. Shrinkage Width\n                                    ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center bg-primary",
     staticStyle: {
       width: "110px"

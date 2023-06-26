@@ -30,6 +30,7 @@ class BTBFormRequest extends CustomFormRequest
             "from_date_id" => 'required',
             // "bl_date" => 'nullable',
             // "airway_bl_date" => 'nullable',
+            "btb_type" => 'required',
             "interest_type" => 'required',
             "lc_type_id" => 'required',
             "supplier_period" => 'required',

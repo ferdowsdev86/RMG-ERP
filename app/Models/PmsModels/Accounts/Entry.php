@@ -34,10 +34,19 @@ class Entry extends Model
         'is_approved',
         'approved_by',
         'deleted_at',
+        'source_point',
+        'show_json_data',
+        'json_details',
+        'subject_id',
+        'subject_type'
     ];
 
     protected $dates = [
         'created_at', 'updated_at'
+    ];
+
+    protected $casts = [
+        'json_details' => 'array'
     ];
 
     public function items()

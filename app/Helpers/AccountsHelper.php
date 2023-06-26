@@ -89,6 +89,7 @@ function coaLevels($groups, $levels = -2, $step = 0, $all = []){
             }
         }
     }
+
     return $levels;
 }
 
@@ -1258,5 +1259,5 @@ function entryCompanies($entry){
 
 function coa_info($code)
 {
-    return DB::table('pms.chart_of_accouns')->where('code',$code)->first();
+    return DB::table('pms.chart_of_accounts')->where('code',$code)->first();
 }

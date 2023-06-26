@@ -346,6 +346,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::group(['namespace' => 'Shipping'], function () {
         Route::get('shipping_info/{id}/view', 'ShippingController@view');
         Route::resource('shipping_info', ShippingController::class);
+        Route::get('shipping_info_list','ShippingController@dataTable');
+        
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

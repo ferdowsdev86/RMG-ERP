@@ -148,7 +148,7 @@
                                 <td><input type="number" class="form-control" v-model="item.garments_qty" ></td>
                                 <td><input type="number" class="form-control" v-model="item.qty" @input="onChangeQty(item)"></td>
                                 <td><input type="number" class="form-control" v-model="item.value" @input="onChangeValue"></td>
-                                <td><input type="number" class="form-control" v-model="item.hs_code"></td>
+                                <td><input type="text" class="form-control" v-model="item.hs_code"></td>
                             </tr>
                         </tbody>
                     </table>
@@ -279,7 +279,7 @@ export default {
                 total_qty: '0'
             },
             pi_categories: ['Foreign', 'Local'],
-            pi_types:[{name:'Direct PI',value:1},{name:'Chemical PI',value:2},{name:'Machinery PI',value:3}],
+            pi_types:[{name:'Direct PI',value:1},{name:'Chemical PI',value:2},{name:'Machinery PI',value:3},{name:'Others PI',value:4}],
             items:[],
             getItems:[],
             otherItems:[],
@@ -334,17 +334,19 @@ export default {
             let k = this.items.length-1;
             let itemLength = this.items.length;
 
-            if (typeof this.items[k] !== 'undefined') {
+            /*if (typeof this.items[k] !== 'undefined') {
                 if(this.items[k].order_id === ''){
                     itemLength = 0
                     this.removeRow(k, this.items[k]);
                 }
-            }
+            }*/
             
-            if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
+            /*if(itemLength === 0 || (this.items[k] && this.items[k].order_id !== '')){
                 let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
                 this.items.push(emptyItem)
-            }
+            }*/
+            let emptyItem = JSON.parse(JSON.stringify(this.emptyItem));
+            this.items.push(emptyItem)
         },
         onInputChange(item) {
             let code = item.order_po;
@@ -500,6 +502,8 @@ export default {
                 this.otherItems = this.attributes.chemical_items;
             }else if(this.fields.pi_type === 3){
                 this.otherItems = this.attributes.machine_items;
+            }else if(this.fields.pi_type === 4){
+                this.otherItems = this.attributes.other_items;
             }else{
                 this.otherItems = [];
             }

@@ -62,7 +62,7 @@ class FocTrackingController extends Controller
         try {
             $data['buyer'] = buyer_by_id();
             $data['unit'] = unit_by_id();
-            $data['supplier'] = supplier_by_id();
+            $data['supplier'] = collect(supplier_by_id())->where('status', 1);
             $data['items'] = collect(item_by_id())->whereNotIn('item_name', ['Thread', 'Zipper', 'Hidden Zipper', 'Drawcord', 'D-CORE']);
             $data['uom'] = uom_by_id();
             $data['color'] = material_color_by_id();

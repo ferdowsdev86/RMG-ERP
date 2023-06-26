@@ -56,10 +56,10 @@
                         </div>
                         <div class="row">
                             <div class="col-8 py-0">
-                                <div class="row consignment-pi-table table-responsive" style="height: 340px; width: auto">
+                                <div class=" table-responsive" style="height: 340px; width: auto">
                                     <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                         <thead>
-                                            <tr style="background: aliceblue">
+                                            <tr style="background: aliceblue;" class="sticky-top">
                                                 <th scope="col" style="
                                                                                 vertical-align: middle;
                                                                             ">

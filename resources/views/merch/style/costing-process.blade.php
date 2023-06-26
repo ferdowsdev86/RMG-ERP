@@ -21,6 +21,7 @@
                         <th class="text-center">SMV</th>
                         <th class="text-center">FOB</th>
                         <th class="text-center">CM</th>
+                        <th class="text-center">CPM</th>
                         <th class="text-center">Wash CM</th>
                         <th class="text-center">Approval Level</th>
                         <th>&nbsp;</th>
@@ -52,6 +53,10 @@
                             <td class="text-center">{{ $style->stl_smv }}</td>
                             <td class="text-center">{{ $style->agent_fob }}</td>
                             <td class="text-center">{{ $style->cm }}</td>
+                            <td class="text-center {{ $style->cpm_label }}">
+                                <a class="{{ $style->cpm_color }}" data-id="{{ $style->mca_id }}" data-toggle="tooltip" data-placement="top" title="CM: {{ $style->cm }} , SMV: {{ $style->stl_smv }}" >{{ $style->cpm }}</a>
+                                
+                            </td>
                             <td class="text-center">{{ $style->wash_cm }}</td>
                             <td class="text-center">{{ $style->label_name }}</td>
                             <td class="text-center">

@@ -104,9 +104,11 @@
                                                     </span>
                                                     আমদানি করি, যাহার সরবরাহকারী প্রতিষ্ঠানের
                                                     নামঃ {{ item.sup_name }}, ইনভয়েস নং {{ item.invoice_no }} তারিখ :
-                                                    {{ item.invoice_date }} ইং, মাষ্টার এয়ার ওয়ে বিল নং-{{ item.bl_no }}
-                                                    এবং
-                                                    হাউজ এয়ার ওয়ে বিল নং-{{ item.hbl_no }} তারিখ {{ item.bl_date }} ইং,
+                                                    {{ item.invoice_date }} ইং, 
+                                                    <span v-if="item.shipping_mode_name=='Sea/Ship'">বিল অফ লেডিং</span>
+                                                    <span v-else>মাষ্টার এয়ার ওয়ে বিল</span> 
+                                                    নং-{{ item.bl_no }} <span v-if="item.shipping_mode_name!='Sea/Ship'">এবং
+                                                    হাউজ এয়ার ওয়ে বিল নং-{{ item.hbl_no }}</span> তারিখ {{ item.bl_date }} ইং,
                                                     Export Contract No. {{ item.sc_no_date }} এর মাধ্যমে (
                                                     <span v-if="item.item_type == 'fab_and_acc'">
                                                         কাপড় এবং আনু দ্রব্যাদি

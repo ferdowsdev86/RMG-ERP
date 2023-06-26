@@ -21,7 +21,8 @@ class AttModifyService
     	$tableName = get_att_table($unit);
         $table_columns = Schema::getColumnListing($tableName);
         $exclude_columns = ['id'];
-        $select = array_diff($table_columns, (array) $exclude_columns);
+        // $select = array_diff($table_columns, (array) $exclude_columns);
+        $select = $table_columns;
         $startDate = date('Y-m-d', strtotime($startDate));
         if($endDate==null){
         	$endDate = $startDate;
@@ -44,15 +45,16 @@ class AttModifyService
         	if(isset($getTemp[$value->in_date.'-'.$value->as_id])){
         		$preAtt = $getTemp[$value->in_date.'-'.$value->as_id];
         		if(($value->in_time != $preAtt->in_time) || ($value->out_time != $preAtt->out_time)){
-        			$p = $value;
+                    $attId = $value->id;
         			unset($value->key_id, $value->id, $value->in_date, $value->created_at, $value->updated_by, $value->created_by, $value->updated_at, $value->as_id);
-                    $p = (array)$p;
+                    $p = (array)$value;
 	                $updateAtt[] = [
 	                    'data' => $p,
-	                    'keyval' => $value->id
+	                    'keyval' => $attId
 	                ];
         		}
         	}else{
+                unset($value->id);
         		$insertAtt[] = (array)$value;
         	}
         }
@@ -93,7 +95,7 @@ class AttModifyService
         $getAttendance = DB::table($tableName)
             ->select('id', 'as_id', 'in_date', 'in_time', 'out_time', 'hr_shift_code', 'ot_hour', 'remarks')
             ->whereBetween('in_date', [$startDate, $endDate])
-            ->where('ot_hour', '>', 4)
+            // ->where('ot_hour', '>', 4)
             ->get()
             ->toArray();
         // dd(($getAttendance));
@@ -141,7 +143,11 @@ class AttModifyService
                 $addMin = Carbon::parse($f_out_time)->subSeconds(rand(0,539))->format('Y-m-d H:i:s');
                 $q->o_time = $q->out_time;
                 $q->out_time = $addMin;
-                $q->new_ot = 4;
+                if($q->ot_hour > 0){
+                    $q->new_ot = 4;
+                }else{
+                    $q->new_ot = 0;
+                }
                 if($q->remarks == 'BM'){
                     $q->remarks = 'BOM';
                 }elseif($q->remarks == 'DSI'){

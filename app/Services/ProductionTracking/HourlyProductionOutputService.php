@@ -5,6 +5,7 @@ namespace App\Services\ProductionTracking;
 use App\Events\HourlyOutputInserted;
 use App\Events\HourlyOutputUpdated;
 use App\Models\ProductionTracking\HourlyProductionOutput;
+use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Log;
 class HourlyProductionOutputService extends BaseService
 {
     public $dailyProduction;
+
+    public $start;
 
     public function __construct(DailyProduction $dailyProduction)
     {
@@ -25,26 +28,26 @@ class HourlyProductionOutputService extends BaseService
         DB::beginTransaction();
         try {
             // get latest hour
-            $nthHour = $this->generateNthHour($request);
+            // $nthHour = $this->generateNthHour($request);
 
             // dd($nthHour);
 
             // if system suggested nth hour is less than supplied nth hour, system nth hour to supplied nth hour - 1 will take 0;
-            if ($nthHour < intval($request['nth_hour'])) {
-                $data['prev_data'] = [];
-                for ($i = $nthHour; $i < intval($request['nth_hour']); $i++) {
-                    $hourlyInput = HourlyProductionOutput::create([
-                        'daily_production_id' => intval($request['daily_production_id']),
-                        'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
-                        'hr_line_id' => intval($request['hr_line_id']),
-                        'nth_hour' => $i,
-                        'prod_qty' => 0,
-                    ]);
+            // if ($nthHour < intval($request['nth_hour'])) {
+            //     $data['prev_data'] = [];
+            //     for ($i = $nthHour; $i < intval($request['nth_hour']); $i++) {
+            //         $hourlyInput = HourlyProductionOutput::create([
+            //             'daily_production_id' => intval($request['daily_production_id']),
+            //             'production_date' => Carbon::parse($request['production_date'])->format('Y-m-d'),
+            //             'hr_line_id' => intval($request['hr_line_id']),
+            //             'nth_hour' => $i,
+            //             'prod_qty' => 0,
+            //         ]);
 
-                    $data['prev_data'][] = $hourlyInput->toArray();
-                    unset($hourlyInput);
-                }
-            }
+            //         $data['prev_data'][] = $hourlyInput->toArray();
+            //         unset($hourlyInput);
+            //     }
+            // }
 
             $productionDate = Carbon::parse($request['production_date'])->format('Y-m-d');
 
@@ -176,6 +179,145 @@ class HourlyProductionOutputService extends BaseService
         }
     }
 
+    public function increment($request)
+    {
+        DB::beginTransaction();
+        try {
+            $dailyProductionId = intval($request['daily_production_id']);
+            $nthHr = $this->detectNthHour();
+            
+            $hourlyProduction = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)
+                                    ->where('nth_hour', $nthHr)
+                                    ->where('hr_line_id', $request['line_id'])
+                                    ->where('production_date', $request['production_date']);
+
+            if ($hourlyProduction->exists()) {
+                $hourlyProduction = $hourlyProduction->first();
+                $hourlyProduction->prod_qty += 1;
+                $hourlyProduction->save();
+                Log::info("exists hourly row");
+            } else {
+                $hourlyProduction = HourlyProductionOutput::create([
+                    'production_date' => $request['production_date'],
+                    'hr_line_id' => $request['line_id'],
+                    'daily_production_id' => $request['daily_production_id'],
+                    'prod_qty' => 1,
+                    'nth_hour' => $nthHr
+                ]);
+                Log::info("new hourly row created");
+            }
+
+            $dailyProduction = DailyProduction::find($dailyProductionId);
+
+            if (!$dailyProduction) {
+                DB::rollback();
+            }
+
+            $dailyProduction->prod_qty += 1;
+            $dailyProduction->save();
+
+            ProductionOutputAction::create([
+                'production_date' => $dailyProduction->prod_date,
+                'daily_production_id' => $dailyProduction->id,
+                'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                'action' => 'increment'
+            ]);
+            $totalQty = ((int)$request['total_qty'] + 1)??1;
+            $message = "Successfully Production ".$totalQty;
+            $data['production_count'] = $totalQty;
+            // $data['player'] = audio_player($message);
+            DB::commit();
+
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully save';
+
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            
+            Log::debug($e->getMessage());
+            
+            $data['type'] = 'error';
+            $data['message'] = "Something went wrong, Please try later.";
+            
+            return $data;
+        }
+    }
+
+    public function decrement($request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $dailyProductionId = intval($request['daily_production_id']);
+            $nthHr = $this->detectNthHour();
+            $isHourRowMutated = false;
+
+            $hourlyProduction = null;
+            while ($nthHr > 0) {
+
+                $hourlyProduction = HourlyProductionOutput::where('daily_production_id', $dailyProductionId)
+                                    ->where('nth_hour', $nthHr);
+
+                if ($hourlyProduction->exists()) {
+                    
+                    $hourlyProduction = $hourlyProduction->first();
+                    $prevQty = $hourlyProduction->prod_qty;
+                    $hourlyProduction->prod_qty = $hourlyProduction->prod_qty <= 0 ? 0 : $hourlyProduction->prod_qty - 1;
+                    $hourlyProduction->save();
+
+                    $newQty = $hourlyProduction->prod_qty;
+                    if ($prevQty > $newQty) {
+                        $isHourRowMutated = true;
+                    }
+                    break;
+                }
+
+                $nthHr--;
+
+            }
+
+            $dailyProduction = DailyProduction::find($dailyProductionId);
+
+            if (!$dailyProduction) {
+                DB::rollback();
+            }
+           
+            if ($isHourRowMutated) {
+                $dailyProduction->prod_qty = $dailyProduction->prod_qty <= 0 ? 0 : $dailyProduction->prod_qty - 1;
+                $dailyProduction->save();
+
+                ProductionOutputAction::create([
+                    'production_date' => $dailyProduction->prod_date,
+                    'daily_production_id' => $dailyProduction->id,
+                    'hr_line_id' => $dailyProduction->dailyLineTarget->hr_line_id,
+                    'action' => 'decrement'
+                ]);
+
+                DB::commit();
+            }
+            
+            if ($isHourRowMutated) {
+                $data['type'] = 'success';
+                $data['message'] = 'Successfully save';
+            } else {
+                $data['type'] = 'error';
+                $data['message'] = 'Operation failed';
+            }
+            
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            
+            Log::debug($e->getMessage());
+            
+            $data['type'] = 'error';
+            $data['message'] = "Something went wrong, Please try later.";
+            
+            return $data;
+        }
+    }
+
     private function generateNthHour(Array $request): int
     {
         $nthHour = 1;
@@ -190,5 +332,14 @@ class HourlyProductionOutputService extends BaseService
         }
         
         return $nthHour;
+    }
+
+    private function detectNthHour(): int {
+        $this->start = 8;
+        $current = \Carbon\Carbon::now()->format('H');
+        if($current < 8){
+            $current = 8;
+        }
+        return $current - $this->start + 1;
     }
 }

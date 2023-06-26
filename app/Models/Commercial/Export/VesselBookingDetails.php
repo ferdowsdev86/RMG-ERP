@@ -26,6 +26,11 @@ class VesselBookingDetails extends Model
         return $this->belongsTo(VesselBooking::class,'vessel_id','id');
     }
 
+    // public function exportChildPo()
+    // {
+    //     return $this->hasOne(PurchaseOrder::class, 'po_id', 'po_id');
+    // }
+
     
 
 }

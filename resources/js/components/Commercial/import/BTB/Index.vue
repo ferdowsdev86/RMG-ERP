@@ -361,9 +361,10 @@
                                                             <thead class="bg-primary">
                                                                 <tr>
                                                                     <th class="text-center">Action</th>
-                                                                    <th class="text-center" style="width:120px;">Amendment No<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center" style="width:210px;">Amendment Date<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center" style="width:210px;">Insurance Charge</th>
+                                                                    <th class="text-center" style="width:100px;">Amend No<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:150px;">Amend Date<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:150px;">Insurance Charge</th>
+                                                                    <th class="text-center" style="width:150px;">L/C Charge</th>
                                                                     <th class="text-center" style="width:200px;">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center"  style="width:200px;">Amount<sup class="text-danger">*</sup></th>
@@ -399,6 +400,9 @@
                                                                         <input type="text" v-model="btb_child.insurance_charge" @input="calculateToalInsuranceCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
+                                                                        <input type="text" v-model="btb_child.lc_charge" @input="calculateToalLcCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
+                                                                    </td>
+                                                                    <td>
                                                                         <input type="text" v-model="btb_child.amend_value" :disabled="!btb_child.amend_no" @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
@@ -427,6 +431,7 @@
                                                                     </td>
                                                                     <td colspan="2" class="text-right"><b>Total</b></td>
                                                                     <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
+                                                                    <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
                                                                     <td colspan="2"></td>
                                                                     <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
@@ -515,8 +520,8 @@
                                      <table class="table table-sm table-bordered" id="amendment_section">
                                             <thead class="bg-primary">
                                                 <tr>
-                                                    <th class="text-center">Amendment No</th>
-                                                    <th class="text-center">Amendment Date</th>
+                                                    <th class="text-center">Amend No</th>
+                                                    <th class="text-center">Amend Date</th>
                                                     <th class="text-center">Total L/C Amount</th>
                                                     <th class="text-center">Increase/Decrease</th>
                                                     <th class="text-center">Amount</th>
@@ -1325,12 +1330,13 @@ export default {
                 close_date:"",
                 insurance_company_id:"",
                 btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
+                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
                 total_ic:"",
+                total_lc_charge:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -1488,7 +1494,7 @@ export default {
             this.fields.close_date="";
             this.fields.insurance_company_id="";
             this.fields.btb_child=[{
-                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
+                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                 marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                 }];
@@ -1630,6 +1636,13 @@ export default {
             });
             this.fields.total_ic = parseFloat(total).toFixed(2);
 
+        },
+        calculateToalLcCharge (){
+            let total = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                total += item.lc_charge ? parseFloat(item.lc_charge) : 0;
+            });
+            this.fields.total_lc_charge = parseFloat(total).toFixed(2);
         },
         save(){
             if(this.fields.btb_child[0].currency_id && this.fields.btb_child[0].expiry_date)

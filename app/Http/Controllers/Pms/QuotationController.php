@@ -2386,7 +2386,6 @@ class QuotationController extends Controller
 
                     //Notification send to accounts
                     $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
-
                     CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
                 }
             }

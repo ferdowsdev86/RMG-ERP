@@ -1528,7 +1528,23 @@ export default {
                     }
                 });
         },
-
+        grn_modal(gate_in_id)
+        {
+            if (confirm(`Are you sure for GRN?`)) {
+                axios
+                    .get(
+                        this.url +
+                        "/store_inventory/initial_inventory/store_grn_data/" +
+                        gate_in_id
+                    )
+                    .then((response) => {
+                        $.notify(response.data.message,response.data.status);
+                        if (response.data.status == "success") {
+                            this.getListData();
+                        }
+                    });
+                }
+        }
         // filterName(item) {
         //     return item.bank_name
         //         ?.toLowerCase()

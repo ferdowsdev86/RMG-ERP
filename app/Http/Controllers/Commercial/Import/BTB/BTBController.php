@@ -14,12 +14,13 @@ use App\Models\Commercial\cmSalesContractOrder;
 use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-
+use App\Services\Finance\FinanceService;
 class BTBController extends Controller
 {
-
-    public function __construct()
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
     {
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
     }
     public function index()
@@ -105,6 +106,12 @@ class BTBController extends Controller
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
                     if($request->has('btb_child'))
                     {
+                        //102010102=Insurance Premium,102010103=L/C Charge,3020201=Provision Insurance Premium,3020202=Provision LC Charge
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020201,3020202])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                            return collect($q)->first();
+                        });
+                        $exchange_rate = $this->financeService->current_exchange_rate('USD');
+
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
@@ -113,6 +120,8 @@ class BTBController extends Controller
                             }
                             $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])
                             ->merge(['btb_master_id' => $btb_master->id,'created_by'=>auth()->user()->id])->all());
+
+
                             $btb_child_pi = [];
                             foreach ($value['pi_id'] as $pi) {
                                 $btb_child_pi[] = [
@@ -135,6 +144,84 @@ class BTBController extends Controller
                             if(count($btb_child_pi) > 0)
                             {
                                 DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
+                            }
+
+                            //Insurance Charge Journal Create
+                            if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
+                            {
+                                $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
+                                $json_data = (object)[
+                                    'source_point' => 'GIT INSURANCE PREMIUM',
+                                    'show_json_data' => 1,
+                                    'details' => [
+                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                        ['key'=> 'INSURANCE COMPANY','value'=> $insurance_company->company_name],
+                                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                                        ['key'=> 'GIT','value'=> 'YES'],
+                                    ],
+                                    'subject_id' => $btb_master->id,
+                                    'subject_type' => 'lc_insurance',
+                                ];
+
+                                $item_data = [];
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' => $coa_account[102010102]->id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
+                                    'type' => 'git_lc_insurance',
+                                    'source' => $value['id'],
+
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' => $coa_account[3020201]->id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
+                                    'type' => 'git_lc_insurance',
+                                    'source' => $value['id']
+                                ]);
+                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                            }
+                             //L/C Charge Journal Create
+                            if($btb_child->lc_charge > 0)
+                            {
+                                $total_amount = number_format($btb_child->lc_charge * $exchange_rate->rate,2,'.','');
+                                $json_data = (object)[
+                                    'source_point' => 'GIT L/C Charge',
+                                    'show_json_data' => 1,
+                                    'details' => [
+                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                                        ['key'=> 'GIT','value'=> 'YES'],
+                                    ],
+                                    'subject_id' => $btb_master->id,
+                                    'subject_type' => 'lc_charge',
+                                ];
+
+                                $item_data = [];
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' => $coa_account[102010103]->id,
+                                    'debit' => $total_amount,
+                                    'credit' => 0,
+                                    'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                    'type' => 'git_lc_charge',
+                                    'source' => $value['id'],
+
+                                ]);
+                                array_push($item_data, [
+                                    'cost_centre_id' => 2,
+                                    'chart_of_account_id' => $coa_account[3020202]->id,
+                                    'debit' => 0,
+                                    'credit' => $total_amount,
+                                    'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                    'type' => 'git_lc_charge',
+                                    'source' => $value['id']
+                                ]);
+                                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
                             }
                         }
                     }
@@ -238,16 +325,15 @@ class BTBController extends Controller
             {
                 $data['message'] = 'This LC Number is already used!';
             }else{
-                // dd($request->all());
 
                 $collection = collect($request->validated())->only(["lc_number","lc_date","lc_status",
                     "lc_currency","lc_period","from_date_id","interest_type","lc_type_id","supplier_period","remarks","bbk_reference_no",
                     "cancel_amount","cancel_date","close_date","total_amend_amount","lc_open_charge","stamp_charge","credit_report_charge",
                     "vat_on_credit_report_charge","lc_clause_charge","dc_amendment_charge","minimum_charge","insurance_company_id",
-                    "from_port_id", "to_port_id","total_ic"
+                    "from_port_id", "to_port_id","total_ic","total_lc_charge"
                 ])->merge(['updated_by'=>auth()->user()->id,'updated_at' => date('Y-m-d H:i:s')])->all();
 
-                $btb_master = BTBMaster::with('has_btb_child')->find($request->id);
+                $btb_master = BTBMaster::with('has_btb_child','supplier','ins_comp')->find($request->id);
 
 
                 if($btb_master->update($collection))
@@ -269,6 +355,12 @@ class BTBController extends Controller
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     if(collect($request->btb_child)->count() > 0)
                     {
+                        //102010102=Insurance Premium,102010103=L/C Charge,3020201=Provision Insurance Premium,3020202=Provision LC Charge
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020201,3020202])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                            return collect($q)->first();
+                        });
+                        $exchange_rate = $this->financeService->current_exchange_rate('USD');
+
                         foreach ($request->btb_child as $key => $value) {
                             $value['mc_code'] = '';
                             if(!empty($value['marine_cover_no']) && $insurance_company)
@@ -278,10 +370,172 @@ class BTBController extends Controller
                             if(!empty($value['id']))
                             {
                                 $amend = BTBChild::with('amend_pi')->find($value['id']);
+                                // $old_lc_charge = $amend->lc_charge ? $amend->lc_charge : 0;
+                                // $old_insurance_charge = $amend->insurance_charge ? $amend->insurance_charge : 0;
                                 $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());//Amend Update
+                                //Insurance Charge Journal Update If Previous Value Mismatched
+                                if(isset($value['insurance_charge']) && $value['insurance_charge'] > 0)
+                                {
+                                    if($old_insurance_charge != $value['insurance_charge'])
+                                    {
+                                        $total_amount = number_format($value['insurance_charge'] * $exchange_rate->rate,2,'.','');
+                                        $json_data = (object)[
+                                            'source_point' => 'GIT INSURANCE PREMIUM',
+                                            'show_json_data' => 1,
+                                            'details' => [
+                                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                ['key'=> 'INSURANCE COMPANY','value'=> $btb_master->ins_comp->company_name],
+                                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                                ['key'=> 'GIT','value'=> 'YES'],
+                                            ],
+                                            'subject_id' => $btb_master->id,
+                                            'subject_type' => 'lc_insurance',
+                                        ];
+
+                                        $item_data = [];
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $coa_account[102010102]->id,
+                                            'debit' => $total_amount,
+                                            'credit' => 0,
+                                            'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
+                                            'type' => 'git_lc_insurance',
+                                            'source' => $value['id'],
+
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $coa_account[3020201]->id,
+                                            'debit' => 0,
+                                            'credit' => $total_amount,
+                                            'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
+                                            'type' => 'git_lc_insurance',
+                                            'source' => $value['id']
+                                        ]);
+                                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                    }
+                                }
+                                 //L/C Charge Journal Update If Previous Value Mismatched
+                                if(isset($value['lc_charge']) && $value['lc_charge'] > 0)
+                                {
+                                    if($old_lc_charge != $value['lc_charge'])
+                                    {
+                                        $total_amount = number_format($value['lc_charge'] * $exchange_rate->rate,2,'.','');
+                                        $json_data = (object)[
+                                            'source_point' => 'GIT L/C Charge',
+                                            'show_json_data' => 1,
+                                            'details' => [
+                                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                                ['key'=> 'GIT','value'=> 'YES'],
+                                            ],
+                                            'subject_id' => $btb_master->id,
+                                            'subject_type' => 'lc_charge',
+                                        ];
+
+                                        $item_data = [];
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $coa_account[102010103]->id,
+                                            'debit' => $total_amount,
+                                            'credit' => 0,
+                                            'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $value['id'],
+
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => 2,
+                                            'chart_of_account_id' => $coa_account[3020202]->id,
+                                            'debit' => 0,
+                                            'credit' => $total_amount,
+                                            'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $value['id']
+                                        ]);
+                                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                    }
+                                }
                             }else{
                                 $btb_child = BTBChild::create(collect($value)->except(['id','pi_id'])->merge(['btb_master_id' => $request->id,'created_by'=>auth()->user()->id])->all());//Amend Create
                                 $amend     = BTBChild::with('amend_pi')->find($btb_child->id);
+                                //Insurance Charge Journal Create
+                                if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
+                                {
+                                    $total_amount = number_format($btb_child->insurance_charge * $exchange_rate->rate,2,'.','');
+                                    $json_data = (object)[
+                                        'source_point' => 'GIT INSURANCE PREMIUM',
+                                        'show_json_data' => 1,
+                                        'details' => [
+                                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                            ['key'=> 'INSURANCE COMPANY','value'=> $btb_master->ins_comp->company_name],
+                                            ['key'=> 'AMOUNT','value'=> $total_amount],
+                                            ['key'=> 'GIT','value'=> 'YES'],
+                                        ],
+                                        'subject_id' => $btb_master->id,
+                                        'subject_type' => 'lc_insurance',
+                                    ];
+
+                                    $item_data = [];
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa_account[102010102]->id,
+                                        'debit' => $total_amount,
+                                        'credit' => 0,
+                                        'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
+                                        'type' => 'git_lc_insurance',
+                                        'source' => $value['id'],
+
+                                    ]);
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa_account[3020201]->id,
+                                        'debit' => 0,
+                                        'credit' => $total_amount,
+                                        'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
+                                        'type' => 'git_lc_insurance',
+                                        'source' => $value['id']
+                                    ]);
+                                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                }
+                                //  L/C Charge Journal Create
+                                if($btb_child->lc_charge > 0)
+                                {
+                                    $total_amount = number_format($btb_child->lc_charge * $exchange_rate->rate,2,'.','');
+                                    $json_data = (object)[
+                                        'source_point' => 'GIT L/C Charge',
+                                        'show_json_data' => 1,
+                                        'details' => [
+                                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                            ['key'=> 'AMOUNT','value'=> $total_amount],
+                                            ['key'=> 'GIT','value'=> 'YES'],
+                                        ],
+                                        'subject_id' => $btb_master->id,
+                                        'subject_type' => 'lc_charge',
+                                    ];
+
+                                    $item_data = [];
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa_account[102010103]->id,
+                                        'debit' => $total_amount,
+                                        'credit' => 0,
+                                        'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                        'type' => 'git_lc_charge',
+                                        'source' => $value['id'],
+
+                                    ]);
+                                    array_push($item_data, [
+                                        'cost_centre_id' => 2,
+                                        'chart_of_account_id' => $coa_account[3020202]->id,
+                                        'debit' => 0,
+                                        'credit' => $total_amount,
+                                        'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                        'type' => 'git_lc_charge',
+                                        'source' => $value['id']
+                                    ]);
+                                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                }
                             }
                             if(count($value['pi_id']) > 0){
                                 $btb_child_pi = [];
@@ -328,79 +582,6 @@ class BTBController extends Controller
                         DB::table('mbmcomm.btb_child_pi')->where('btb_master_id',$request->id)->whereIn('cm_pi_master_id',$ref_pi_id)->update(['status'=>1]);//Update Revision PI Status
                     }
 
-                    // $new_pi_list = array_diff($new_increased_decreased_pi,$old_increased_decreased_pi);
-
-                    // if(count($new_pi_list) > 0 && count($ref_pi_id) > 0)
-                    // {
-                    //     $ref_cm_pi_master = DB::table("mbmcomm.import_child")->whereIn('cm_pi_master_id',$ref_pi_id)->get();
-
-                    //     $new_pi_list = DB::table('cm_pi_master')->whereIn('id',$new_pi_list)
-                    //     ->whereIn('ref_pi_id',collect($ref_cm_pi_master)->pluck('cm_pi_master_id')->unique()->all())
-                    //     ->where('btb_status',1)
-                    //     ->get();
-
-                    //     foreach ($new_pi_list as $value) {
-                    //         DB::table("mbmcomm.import_child")->where('cm_pi_master_id',$value->ref_pi_id)->update(['cm_pi_master_id'=>$value->id]);
-
-                    //         $cm_pi_details = DB::table("cm_pi_details")->where('pi_id',$value->id)->get();
-
-                    //         foreach ($cm_pi_details as $pi_details) {
-                    //             DB::table("mbmcomm.import_child_item_details as icid")
-                    //             ->join('cm_pi_details as cpd','icid.cm_pi_details_id','cpd.id')
-                    //             ->where([
-                    //                 ['icid.cm_pi_master_id',$value->ref_pi_id],
-                    //                 ['icid.mr_cat_item_id',$pi_details->mr_cat_item_id],
-                    //                 ['cpd.mr_order_bom_costing_booking_id',$pi_details->mr_order_bom_costing_booking_id]
-                    //             ])->update(['icid.cm_pi_master_id'=>$value->id,'icid.cm_pi_details_id'=>$pi_details->id]);
-                    //         }
-
-                    //         $cm_pi_size_details = DB::table("cm_pi_size_details as cpsd")
-                    //         ->join('cm_pi_details as cpd','cpsd.cm_pi_details_id','cpd.id')
-                    //         ->select('cpsd.*','cpd.mr_cat_item_id','cpd.mr_order_bom_costing_booking_id')
-                    //         ->where('cpsd.cm_pi_master_id',$value->id)->get();
-
-                    //         $cm_pi_zipper_details = DB::table("cm_pi_zipper_details as cpzd")
-                    //         ->join('cm_pi_details as cpd','cpzd.cm_pi_details_id','cpd.id')
-                    //         ->select('cpzd.*','cpd.mr_cat_item_id','cpd.mr_order_bom_costing_booking_id')
-                    //         ->where('cpzd.cm_pi_master_id',$value->id)->get();
-
-                    //         if(!$cm_pi_size_details->isEmpty())
-                    //         {
-                    //             foreach ($cm_pi_size_details as $size) {
-
-                    //                 DB::table("mbmcomm.import_child_pi as icp")
-                    //                 ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
-                    //                 ->join('cm_pi_size_details as cpsd','icp.cm_pi_size_details_id','cpsd.id')
-                    //                 ->where([
-                    //                     ['icp.cm_pi_master_id',$value->ref_pi_id],
-                    //                     ['icp.mr_cat_item_id',$size->mr_cat_item_id],
-                    //                     ['cpd.mr_order_bom_costing_booking_id',$size->mr_order_bom_costing_booking_id],
-                    //                     // ['cpd.clr_id',$size->clr_id],
-                    //                     // ['cpd.shade_id',$size->shade_id],
-                    //                     // ['cpd.tex_id',$size->tex_id],
-                    //                     ['icp.mr_product_size_id',$size->size_id],
-                    //                     ['cpsd.po_id',$size->po_id],
-                    //                 ])->update(['icp.cm_pi_master_id'=>$value->id,'icp.cm_pi_details_id'=>$size->cm_pi_details_id,'icp.cm_pi_size_details_id'=>$size->id]);
-                    //             }
-                    //         }
-                    //         if(!$cm_pi_zipper_details->isEmpty())
-                    //         {
-                    //             foreach ($cm_pi_zipper_details as $zipper) {
-                    //                 DB::table("mbmcomm.import_child_pi as icp")
-                    //                 ->join('cm_pi_details as cpd','icp.cm_pi_details_id','cpd.id')
-                    //                 ->where([
-                    //                     ['icp.cm_pi_master_id',$value->ref_pi_id],
-                    //                     ['icp.mr_cat_item_id',$zipper->mr_cat_item_id],
-                    //                     ['cpd.mr_order_bom_costing_booking_id',$zipper->mr_order_bom_costing_booking_id],
-                    //                     ['cpd.clr_id',$zipper->clr_id],
-                    //                     ['cpd.tape_id',$zipper->tape_id],
-                    //                     ['cpd.size_length',$zipper->size_length],
-                    //                 ])->update(['cm_pi_master_id'=>$value->id,'cm_pi_details_id'=>$zipper->cm_pi_details_id,'cm_pi_zipper_details_id'=>$zipper->id]);
-                    //             }
-                    //         }
-                    //     }
-
-                    // }
                     $data['status']=true;
                     $data['message'] = 'BTB Entry Data Has Been Updated Successfully';
                     $this->logFileWrite("BTB Entry Data Updated", $request->id);

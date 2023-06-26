@@ -1210,9 +1210,7 @@
                                         <td colspan="4" rowspan="3" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" >
                                             <p style="margin:0;margin-bottom:2px;">01<b style="margin:0;"> &nbsp;&nbsp; Shipper/Exporter:</b></p>
                                             <p style="margin:0;">
-                                                <b>{{ item.hr_unit_name }}</b> <br>
-                                                    {{ item.hr_unit_address }}
-
+                                                <b>{{ item.hr_unit_name }}</b> <br> {{ item.hr_unit_address }}
                                             </p>
                                         </td>
                                         <td width="35%" colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">10 <b>&nbsp;&nbsp;Invoice No.: {{ item.invoice_no }}</b></td>
@@ -1220,12 +1218,12 @@
 
                                     </tr>
                                     <tr>
-                                        <td colspan="3" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">11 <b>&nbsp;&nbsp;{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}: {{ item.elc_no }}</b></td>
-                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.elc_date }}</b></td>
+                                        <td colspan="3" style="text-align:left;border-top:0px;border-bottom:0px;border-left:0px;border-right:0px;border-bottom:0px;padding: 5px;vertical-align: middle;">11 <b>&nbsp;&nbsp;{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}: {{ item.elc_no }}</b></td>
+                                        <td style="text-align:right;border-top:0px;border-bottom:0px;border-left:0px;border-bottom:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.elc_date }}</b></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="3" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;vertical-align: middle;">12 <b>&nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
-                                        <td style="text-align:right;border-left:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.exp_date }}</b></td>
+                                        <td colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-left:0px;border-right:0px;padding: 5px;vertical-align: middle;">12 <b>&nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
+                                        <td style="text-align:right;border-top:0px;border-left:0px;padding: 5px;vertical-align: middle;"><b>DT: {{ item.exp_date }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -1300,7 +1298,7 @@
                                         <td style="text-align:center;">{{po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
                                         <td style="text-align:center;">{{parseInt(po.inv_qty) }} PCS</td>
                                         <td style="text-align:center;">US{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
-                                        <td style="text-align:center;">US{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                        <td style="text-align:center;white-space:nowrap;">US{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
                                     </tr>
                                     <tr>
                                         <td colspan="4" style="height:30px;"></td>
@@ -1314,7 +1312,7 @@
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }} PCS</b></td>
                                         <td></td>
-                                        <td style="text-align:center;"><b>US{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        <td style="text-align:center;white-space:nowrap;"><b>US{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="8" style="height:20px;"></td>

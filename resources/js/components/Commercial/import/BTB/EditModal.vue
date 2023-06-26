@@ -20,14 +20,22 @@
                                   <div class="col-md-12">
                                       <div class="card" style="z-index: 9 !important;">
                                           <div class="card-body bordered">
-                                              <h5 class="floating-title">{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Information</h5>
+                                              <h5 class="floating-title">Information</h5>
                                               <div class="row py-3">
+                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                            <v-select disabled id="btb_type" v-model="fields.btb_type" @input="setLCType" :options="btb_types" label="key" :reduce="btb_type=>btb_type.value">
+
+                                                            </v-select>
+                                                            <label for="btb_type" >BTB Type</label>
+                                                        </div>
+                                                    </div>
                                                     <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                         <div class="form-group has-required has-float-label">
                                                             <v-select :disabled="parseInt(fields.lc_type_id) === 4 ? true : false" v-model="fields.lc_type_id" :options="lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
                                                             </v-select>
-                                                            <label for="lc_type_id" >{{ parseInt(fields.lc_type_id) === 4 ? '' : 'L/C' }} Type</label>
+                                                            <label for="lc_type_id" >Type</label>
                                                             <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
                                                         </div>
                                                     </div>
@@ -528,10 +536,18 @@
                                                   <span v-else class="text-warning">Decreased</span>
                                               </td>
                                               <td class="text-center">
-                                                    <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.block_status) === 0" class="label label-success">TT</span>
-                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.block_status) === 0" class="label label-warning">FOC TT</span>
-                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.block_status) === 0"  class="label label-primary">REGULAR PI</span>
-                                                    <span v-else class="label label-danger">BLOCK PI</span>
+                                                    <template v-if="parseInt(pi.block_status) === 1">
+                                                        <span class="label label-primary">BLOCK PI</span>
+                                                    </template>
+                                                    <template v-else>
+                                                        <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 2"  class="label label-primary" style="background:darkred !important;">CHEMICAL PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
+                                                    </template>
                                                 </td>
                                               <td class="text-center">
                                                   <input type="checkbox" :checked="pi.checked" @change="changeAmendPICheckedStatus(pi)"
@@ -661,10 +677,18 @@
                                                   <span v-else class="text-warning">Decreased</span>
                                               </td>
                                               <td class="text-center">
-                                                    <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.block_status) === 0" class="label label-success">TT</span>
-                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.block_status) === 0" class="label label-warning">FOC TT</span>
-                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.block_status) === 0"  class="label label-primary">REGULAR PI</span>
-                                                    <span v-else class="label label-danger">BLOCK PI</span>
+                                                    <template v-if="parseInt(pi.block_status) === 1">
+                                                        <span class="label label-primary">BLOCK PI</span>
+                                                    </template>
+                                                    <template v-else>
+                                                        <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 2"  class="label label-primary" style="background:darkred !important;">CHEMICAL PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
+                                                        <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
+                                                    </template>
                                                 </td>
                                               <td class="text-center">
                                                   <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
@@ -744,6 +768,14 @@
                 total_amend_pi_value:0,
                 total_pi_qty:0,
                 total_pi_value:0,
+                btb_types:[
+                    {key:'Regular',value:0},
+                    {key:'TT',value:1},
+                    {key:'FOC TT',value:2},
+                    {key:'Chemical',value:3},
+                    {key:'Machinaris',value:4},
+                    {key:'Others',value:5},
+                ],
                 fields:{
                     id:"",
                     file_id:"",
@@ -788,7 +820,8 @@
                     dc_amendment_charge:"",
                     minimum_charge:"",
                     from_port_id:"",
-                    to_port_id:""
+                    to_port_id:"",
+                    btb_type:''
                 },
                 lc_currencies:['USD','BDT'],
                 lc_interest:[{'key':1,'value':'With Interest'},{'key':2,'value':'Without Interest'}],
@@ -845,6 +878,7 @@
             this.fields.insurance_company_id=parseInt(this.item.insurance_company_id);
             this.fields.from_port_id=this.item.from_port_id;
             this.fields.to_port_id=this.item.to_port_id;
+            this.fields.btb_type=parseInt(this.item.btb_type);
         },
         computed:{
             piList() {
@@ -956,7 +990,7 @@
                 const params = {
                     file_id:this.fields.file_id,
                     mr_supplier_id:this.fields.mr_supplier_id,
-                    lc_type_id:this.fields.lc_type_id,
+                    btb_type:this.fields.btb_type,
                 }
                 axios.post('btb/file-and-supplier-wise-pi-data',params)
                 .then(res => {

@@ -57,10 +57,18 @@
                                                 </template>
                                                 <template v-else-if="column.type === 'text'">
                                                         <template v-if="column.key === 'tt_payment'">
-                                                            <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.block_status) === 0" class="label label-success">TT</span>
-                                                            <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.block_status) === 0" class="label label-warning">FOC TT</span>
-                                                            <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.block_status) === 0"  class="label label-primary">REGULAR PI</span>
-                                                            <span v-else class="label label-danger">BLOCK PI</span>
+                                                            <template v-if="parseInt(row.block_status) === 1">
+                                                                <span  class="label label-primary">BLOCK PI</span>
+                                                            </template>
+                                                            <template v-else>
+                                                                <span v-if="parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 2 && parseInt(row.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 2"  class="label label-danger"  style="background:darkred !important;">CHEMICAL PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 3"  class="label label-info"  style="background:chocolate !important;">MACHINARIS PI</span>
+                                                                <span v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 4"  class="label label-secondary"  style="background:grey !important;">OTHERS PI</span>
+                                                            </template>
                                                         </template>
                                                         <template v-else-if="column.key === 'tt_approval_status'">
                                                             <span v-if="parseInt(row.tt_approval_status) === 1 && parseInt(row.tt_foc_type) !== 0" class="label label-success">Approved</span>

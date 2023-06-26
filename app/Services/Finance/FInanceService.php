@@ -12,81 +12,10 @@ use App\Models\PmsModels\Accounts\ExchangeRate;
 
 class FinanceService
 {
-    public function goodsAndTransitTradePayable($bank_acceptance)
-    {
-        try {
-            $goods_and_transit_account = coa_info('120101');
-
-            $btb_master = DB::table('mbmcomm.btb_master as btb')
-            ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
-            ->select('btb.lc_number','sup.sup_id','sup.sup_name','sup.sup_code','sup.payable_account_id')
-            ->where('btb.id',$bank_acceptance->btb_master_id)
-            ->first();
-
-            $import_bl_numbers = DB::table('mbmcomm.import_masters')->where('cm_bank_acpt_id',$bank_acceptance->id)->pluck('transp_doc_no1');
-
-            $bl_numbers = implode(', ',$import_bl_numbers->toArray());
-            $exchange_rate_data = $this->usd_to_bdt_exchange_rate();
-            $exchange_rate = collect(json_decode($exchange_rate_data->rates))->first()->rate;
-            $total_amount = number_format($bank_acceptance->value * $exchange_rate,2,'.','');
-            $json_data = (object)[
-                'source_point' => 'GIT Bank Acceptance',
-                'show_json_data' => 1,
-                'details' => [
-                    ['key'=> 'B/L NO.','value'=> $bl_numbers],
-                    ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                    ['key'=> 'SUPPLIER','value'=> $btb_master->sup_name.' ['.$btb_master->sup_code.']'],
-                    ['key'=> 'AMOUNT','value'=> $total_amount],
-                    ['key'=> 'GIT','value'=> 'YES'],
-                ]
-            ];
-
-            $item_data = [];
-            array_push($item_data, [
-                'cost_centre_id' => 2,
-                'chart_of_account_id' => $goods_and_transit_account->id,
-                'debit' => $total_amount,
-                'credit' => 0,
-                'narration' => "GIT :: $bl_numbers",
-                'type' => 'git',
-                'source' => $bank_acceptance->id,
-
-            ]);
-            array_push($item_data, [
-                'cost_centre_id' => 2,
-                'chart_of_account_id' => $btb_master->payable_account_id,
-                'debit' => 0,
-                'credit' => $total_amount,
-                'narration' => $btb_master->sup_name.' ['.$btb_master->sup_code.']',
-                'type' => 'git',
-                'source' => $bank_acceptance->id
-            ]);
-            $this->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate_data->id, 0, 0, 0, 0, $json_data);
-            $supplier_ledger = (object)[
-                'supplier_id' => $btb_master->sup_id,
-                'date' => date('Y-m-d'),
-                'debit' => 0,
-                'credit' => $total_amount,
-                'payment_type' => 'bank_transfer',
-                'payment_details' => 'GIT Bank Acceptance Trade Payable',
-                'notes' => 'GIT :: Bank Acceptance Supplier Payable',
-                'bank_account_id' => 0,
-                'supplier_payment_id' => 0,
-                'exchange_rate_id' =>  $exchange_rate_data->id
-            ];
-            $supplier_ledger_data =  $this->saveSupplierLedger($supplier_ledger);
-            return $supplier_ledger_data ? true : false;
-
-        } catch (\Throwable $th) {
-            return false;
-        }
-
-    }
     public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data){
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
-
         if(isset($items[0]) && collect($items)->sum('debit')+collect($items)->sum('credit') > 0){
             DB::beginTransaction();
             try{

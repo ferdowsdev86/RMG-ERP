@@ -1192,6 +1192,98 @@
                         </div>
                         <!--  End :: Yours Clothing Buyer -->
 
+                        <!--  Start :: VAP Sourcing Buyer -->
+                        <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 123">
+                            <table class="table table-bordered custom-table" width="100%">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-transform:uppercase;text-align:center;position:relative;vertical-align:middle;" colspan="8">
+                                            <h3 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 16px;">{{ item.hr_unit_name }}</h3>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-transform:uppercase;text-align:center;position:relative;vertical-align:middle;" colspan="8">
+                                            <h4 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;margin: 5px 0;font-size: 14px;">COMMERCIAL INVOICE</h4>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" rowspan="3" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%" >
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">01 &nbsp;&nbsp; Shipper/Exporter:</b></p>
+                                            <p style="margin:0;">
+                                                <b>
+                                                    {{ item.hr_unit_name }} <br>
+                                                    {{ item.hr_unit_address }}
+                                                </b>
+                                            </p>
+                                        </td>
+                                        <td width="35%" colspan="3" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>10 &nbsp;&nbsp;Invoice No.: {{ item.invoice_no }}</b></td>
+                                        <td width="15%" style="text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0px 5px 5px 5px;"><b>DT: {{ item.invoice_date }}</b></td>
+
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>11 &nbsp;&nbsp;{{ parseInt(item.lc_type) === 1 ?  'Contract No.':'L/C No.' }}: {{ item.elc_no }}</b></td>
+                                        <td style="text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 5px 5px 0px 5px;"><b>DT: {{ item.elc_date }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="3" style="text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;"><b>12 &nbsp;&nbsp;Exp No.: {{ item.exp_no }}</b></td>
+                                        <td style="text-align:right;border-left:0px;border-right:0px;padding: 5px;"><b>DT: {{ item.exp_date }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">02 &nbsp;&nbsp;FOR ACCOUNT &amp; RISK OF:</b></p>
+                                            <div v-html="item.address"></div>
+                                        </td>
+                                        <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">13 &nbsp;&nbsp;NAME &amp; ADDRESS OF NEGOTIATING BANK:</b></p>
+                                            <div style="margin:0;">
+                                                <b>{{ item.negotiating_bank }}</b><br>
+                                                <div v-html="item.lc_bank_branch_address"></div>
+                                                <div>
+                                                    <b>A/C#</b> {{ item.lc_bank_branch_acc_no }}<br></br>
+                                                    <b>Swift#</b>{{ item.lc_bank_branch_swift_code }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">03 &nbsp;&nbsp;NOTIFY PARTY AND CONSIGNEE:</b></p>
+                                            <div v-html="item.np_address"></div>
+                                        </td>
+                                        <td colspan="4" style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
+                                            <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">14 &nbsp;&nbsp;PAYMENT MODE:</b></p>
+                                            <div style="margin:0;">TT PAYMENT AGAINST COPY OF BILL OF LADING</div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">04 &nbsp;&nbsp;TERMS OF DELIVERY: {{ item.incoterm }}</td>
+                                        <td colspan="4">15 &nbsp;&nbsp;CONSIGNMENT OF: READYMADE GARMENTS</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">05 &nbsp;&nbsp;PORT OF LOADING: </td>
+                                        <td colspan="4">16 &nbsp;&nbsp;DISPATCH:</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">06 &nbsp;&nbsp;PORT OF DELIVERY: </td>
+                                        <td colspan="4">17 &nbsp;&nbsp;CONTAINER NO:</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">07 &nbsp;&nbsp;FEEDER VESSEL: </td>
+                                        <td colspan="4">18 &nbsp;&nbsp;SEAL NO:</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">08 &nbsp;&nbsp;SHIPPING ON BOARD: </td>
+                                        <td colspan="4">19 &nbsp;&nbsp;CARGO GROSS WEIGHT:</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4">09 &nbsp;&nbsp;BILL OF LOADING NO: </td>
+                                        <td colspan="4">20 &nbsp;&nbsp;CARGO VOLUME:</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!--  End :: VAP Sourcing Buyer -->
+
 
                         <div style="width:100%;"  id="printArea" v-else>
                             <table class="table table-borderless" width="100%">

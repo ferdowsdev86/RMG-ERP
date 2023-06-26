@@ -14,7 +14,10 @@ use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
-class IncentiveExport extends DefaultValueBinder implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithCustomValueBinder
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+class IncentiveExport implements FromView, WithHeadingRow, ShouldAutoSize, WithEvents,WithColumnFormatting
 {
     use Exportable;
     public $data = [];
@@ -25,16 +28,38 @@ class IncentiveExport extends DefaultValueBinder implements FromView, WithHeadin
         $this->type = $type;
     }
 
-    public function bindValue(Cell $cell, $value)
+    public function columnFormats(): array
     {
-        if (is_numeric($value)) {
-            $cell->setValueExplicit($value, DataType::TYPE_STRING);
-            return true;
-        }
+        if($this->type == 1){
+            if($this->data['type'] == 2)
+            {
+                return [
+                    'B' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+                    'H' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+                ];
+            }else{
+                return [
+                    'B' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+                ];
+            }
 
-        // else return default behavior
-        return parent::bindValue($cell, $value);
+        }else{
+            return [
+                // 'F' => NumberFormat::FORMAT_DATE_DDMMYYYY,
+            ];
+        }
     }
+
+    // public function bindValue(Cell $cell, $value)
+    // {
+    //     if (is_numeric($value)) {
+    //         $cell->setValueExplicit($value, DataType::TYPE_STRING);
+    //         return true;
+    //     }
+
+    //     // else return default behavior
+    //     return parent::bindValue($cell, $value);
+    // }
 
     public function view(): View
     {

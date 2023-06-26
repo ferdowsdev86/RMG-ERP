@@ -50,6 +50,7 @@ class BTBFormRequest extends CustomFormRequest
             "from_port_id" => 'nullable',
             "to_port_id" => 'nullable',
             "total_ic" => 'nullable|numeric',
+            "total_lc_charge" => 'nullable|numeric',
         ];
         if(request()->id)
         {
@@ -82,6 +83,7 @@ class BTBFormRequest extends CustomFormRequest
                 $this->rules["btb_child.$key.amend_no"] = ['required'];
                 $this->rules["btb_child.$key.amend_date"] = ['required'];
                 $this->rules["btb_child.$key.insurance_charge"] = ['nullable','numeric'];
+                $this->rules["btb_child.$key.lc_charge"] = ['nullable','numeric'];
                 $this->rules["btb_child.$key.amend_value"] = ['required'];
                 $this->rules["btb_child.$key.amend_reason"] = ['required'];
                 $this->rules["btb_child.$key.amount"] = ['required'];

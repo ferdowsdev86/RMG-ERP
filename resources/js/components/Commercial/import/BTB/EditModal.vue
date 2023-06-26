@@ -202,9 +202,10 @@
                                                       <thead class="bg-primary">
                                                           <tr>
                                                               <th class="text-center">Action</th>
-                                                              <th class="text-center">Amendment No<sup class="text-danger">*</sup></th>
-                                                              <th class="text-center">Amendment Date<sup class="text-danger">*</sup></th>
+                                                              <th class="text-center">Amend No<sup class="text-danger">*</sup></th>
+                                                              <th class="text-center">Amend Date<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Insurance Charge</th>
+                                                              <th class="text-center">L/C Charge</th>
                                                               <th class="text-center">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                               <th class="text-center">Amount<sup class="text-danger">*</sup></th>
@@ -212,7 +213,7 @@
                                                       </thead>
                                                       <tbody>
                                                           <tr  v-for="(btb_child,i) in fields.btb_child" :key="i" :style="btb_child.amend_reason === 'Cancel' ? 'background: #ffafaf;' : ''">
-                                                              <td>
+                                                              <td style="white-space: nowrap;">
                                                                   <button type="button" :disabled="fields.mr_supplier_id ? false : true"
                                                                           class="btn btn-xs btn-warning mr-2"
                                                                           @click="showAmendPIList(i)"
@@ -249,10 +250,14 @@
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
                                                               </td>
                                                               <td>
-                                                                  <input type="text" v-model="btb_child.amend_value"  @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
+                                                                  <input type="text" v-model="btb_child.lc_charge"  @input="calculateToalLcCharge"  class="form-control text-right"  :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
                                                                   <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
                                                               </td>
                                                               <td>
+                                                                  <input type="text" v-model="btb_child.amend_value"  @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
+                                                                  <!-- <small v-if="errors[`btb_child.${i}.amend_value`]" class="text-danger">{{ errors[`btb_child.${i}.amend_value`][0] }}</small> -->
+                                                              </td>
+                                                              <td style="width:160px;">
                                                                   <v-select v-model="btb_child.amend_reason" @input="setAmendAmount(i)" :options="amend_reason" class="is-invalid">
                                                                       <small v-if="errors[`btb_child.${i}.amend_reason`]" class="text-danger">{{ errors[`btb_child.${i}.amend_reason`][0] }}</small>
 
@@ -289,6 +294,7 @@
                                                               </td>
                                                               <td colspan="2" class="text-right"><b>Total</b></td>
                                                               <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
+                                                              <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
                                                               <td colspan="2"></td>
                                                               <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                               <!-- <td colspan="8"></td> -->
@@ -375,8 +381,8 @@
                                        <table class="table table-sm table-bordered" id="amendment_section">
                                               <thead class="bg-primary">
                                                   <tr>
-                                                      <th class="text-center">Amendment No</th>
-                                                      <th class="text-center">Amendment Date</th>
+                                                      <th class="text-center">Amend No</th>
+                                                      <th class="text-center">Amend Date</th>
                                                       <th class="text-center">Total L/C Amount</th>
                                                       <th class="text-center">Increase/Decrease</th>
                                                       <th class="text-center">Amount</th>
@@ -827,7 +833,8 @@
             this.fields.close_date= this.item.close_date;
             this.fields.btb_child = this.item.btb_child;
             this.fields.total_amend_amount= this.item.total_amend_amount;
-            this.fields.total_ic= this.item.total_ic;
+            this.fields.total_ic= this.item.total_ic ? this.item.total_ic : 0;
+            this.fields.total_lc_charge= this.item.total_lc_charge ? this.item.total_lc_charge : 0;
             this.fields.lc_open_charge= this.item.lc_open_charge;
             this.fields.stamp_charge= this.item.stamp_charge;
             this.fields.credit_report_charge= this.item.credit_report_charge;
@@ -942,7 +949,7 @@
             addMoreChild()
             {
 
-                this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                this.fields.btb_child.push({id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                         amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                         marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""});
                 const amend_index = this.fields.btb_child.length - 1;
@@ -983,6 +990,7 @@
                     this.fields.btb_child.splice(index, 1);
                     this.calculateTotalValue();
                     this.calculateToalInsuranceCharge();
+                    this.calculateToalLcCharge();
                 // }
             },
 
@@ -1083,7 +1091,13 @@
                     total += item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
                 });
                 this.fields.total_ic = parseFloat(total).toFixed(2);
-
+            },
+            calculateToalLcCharge (){
+                let total = 0;
+                Object.values(this.fields.btb_child).forEach((item) => {
+                    total += item.lc_charge ? parseFloat(item.lc_charge) : 0;
+                });
+                this.fields.total_lc_charge = parseFloat(total).toFixed(2);
             },
             updateData(){
                 this.btnLoader = true;

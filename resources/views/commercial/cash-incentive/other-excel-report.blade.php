@@ -106,8 +106,8 @@
 <table class="table table-borderless table-sm" style="width:100%;">
     <tbody>
         <tr>
-            <td colspan="6" style="text-align:center;">
-                <h4 style="font-weight:bold;text-decoration: underline;">PROCEEDS REALIZATION CERTIFICATE</h4>
+            <td colspan="6" style="text-align:center;font-weight:bold;text-decoration: underline;font-size:14px;">
+                PROCEEDS REALIZATION CERTIFICATE
             </td>
         </tr>
         <tr>
@@ -123,7 +123,7 @@
                 </td>
             </tr>
             <tr>
-                <td colspan="6" style="height:200px;">
+                <td colspan="6" style="height:150px;">
                     We certify that we have received USD ${{ $data->total_rim_value }} ({{ $data->total_rim_value_in_words }}) on account of {{ $data->unit_name }} , having their factory at {{$data->unit_address}} and Exporters Registration No.
                     @if ($data->unit_id == 1)
                     260326210032219
@@ -211,8 +211,8 @@
         <tr>
             <td style="border: 1px solid black;text-align:center;">{{ $exp->export_number }}</td>
             <td style="border: 1px solid black;text-align:center;">{{ $exp->bill_no }}</td>
-            <td style="border: 1px solid black;text-align:right;">${{ $exp->invoice_value }}</td>
-            <td style="text-align:right;border: 1px solid black;">${{ $exp->rim_value }}</td>
+            <td style="border: 1px solid black;text-align:right;">$ {{ $exp->invoice_value }}</td>
+            <td style="text-align:right;border: 1px solid black;">$ {{ $exp->rim_value }}</td>
             <td style="text-align:center;border: 1px solid black;">{{ $exp->rcvdt }}</td>
             <td style="text-align:center;border: 1px solid black;">{{ $exp->report_month }}</td>
         </tr>

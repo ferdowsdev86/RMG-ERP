@@ -96837,6 +96837,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   data: function data() {
     return _defineProperty({
       url: window.location.origin,
+      grn_btn_loader: false,
       loading: true,
       totalDesserts: 0,
       dialog: false,
@@ -97520,7 +97521,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       var _this11 = this;
 
       if (confirm("Are you sure for GRN?")) {
+        this.grn_btn_loader = true;
         axios.get(this.url + "/store_inventory/initial_inventory/store_grn_data/" + gate_in_id).then(function (response) {
+          _this11.grn_btn_loader = false;
           $.notify(response.data.message, response.data.status);
 
           if (response.data.status == "success") {
@@ -128686,7 +128689,22 @@ var render = function render() {
     }
   }, [_vm._v("Page Break Before Signature")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 text-right"
-  }, [_c("button", {
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success hidden-print mr-3",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      href: "/commercial/cash-incentive/download-excel?id=".concat(_vm.item.id, "&&type=3"),
+      target: "_blank",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })]), _vm._v(" "), _c("button", {
     staticClass: "btn btn-sm btn-primary hidden-print",
     staticStyle: {
       "font-size": "14px"
@@ -354585,7 +354603,9 @@ var render = function render() {
         return _vm.$parent.$parent.grn_modal(_vm.item.gate_in_id);
       }
     }
-  }, [_vm._v("\n        GRN\n    ")]), _vm._v(" "), _vm.item.mr_cat_id.split(",").includes("1") ? _c("button", {
+  }, [_vm.$parent.$parent.grn_btn_loader === true ? _c("i", {
+    staticClass: "fa fa-spinner fa-spin"
+  }) : _vm._e(), _vm._v(" GRN\n    ")]), _vm._v(" "), _vm.item.mr_cat_id.split(",").includes("1") ? _c("button", {
     staticClass: "btn btn-sm",
     "class": _vm.item.gate_in_status < 2 ? "btn-secondary" : "btn-info",
     attrs: {

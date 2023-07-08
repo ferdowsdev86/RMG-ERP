@@ -20,7 +20,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        {{$export->hr_unit_name}}
+                        {{strtoupper($export->hr_unit_name)}}
                     </th>
                 </tr>
                 <tr class="text-center">
@@ -41,7 +41,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        {{$export->hr_unit_address}}
+                        {{strtoupper($export->hr_unit_address)}}
                     </th>
                 </tr>
                 <tr class="text-center">
@@ -71,8 +71,8 @@
                         style="font-weight: bold; border: 1px solid black; vertical-align: top; font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"
                     >
                         SHIPPER: <br />
-                        {{$export->hr_unit_name}} <br />
-                        {{$export->hr_unit_address}}
+                        {{strtoupper($export->hr_unit_name)}} <br />
+                        {{strtoupper($export->hr_unit_address)}}
                     </th>
                     <th
                         colspan="3"
@@ -88,7 +88,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        INVOICE NO.: {{$export->invoice_no}}
+                        INVOICE NO.: {{strtoupper($export->invoice_no)}}
                     </th>
                     <th
                         colspan="2"
@@ -125,7 +125,7 @@
                             padding-bottom: 0px !important;
                         "
                     >
-                        EXP NO.: {{$export->exp_no}}
+                        EXP NO.: {{strtoupper($export->exp_no)}}
                     </th>
                     <th
                         colspan="2"
@@ -606,9 +606,6 @@
                     >
                         $ {{$value->value}}
                 </td>
-
-
-             
                 </tr>
 
                 @endforeach

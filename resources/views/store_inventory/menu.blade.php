@@ -155,6 +155,35 @@
         </li>
         @endif
 
+        @if (auth()->user()->canany(['Direct Issue Create', 'Direct Issue Material List', 'Direct Issue Maintenance List', 'Direct Issue General Store List']))
+        <li class="@if($segment2 == 'direct_issue') active @endif">
+            <a href="#direct_issue" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Direct Issue</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="direct_issue" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                @if($user->can('Direct Issue Create'))
+                <li class="@if($segment3 == 'direct-issue') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue/create') }}"><i class="las la-boxes"></i> Issue Create</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue Material List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/1') }}"><i class="las la-boxes"></i> Issue Material List</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue Maintenance List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/4') }}"><i class="las la-boxes"></i> Issue Maintenance List</a>
+                </li>
+                @endif
+                @if($user->can('Direct Issue General Store List'))
+                <li class="@if($segment3 == 'direct-issue-list') active @endif">
+                    <a href="{{ url('/store_inventory/direct-issue-list/3') }}"><i class="las la-boxes"></i> Issue General Store List</a>
+                </li>
+                @endif
+
+            </ul>
+        </li>
+        @endif
+
         @if (auth()->user()->canany(['Store Final Inventory']))
         <li class="@if($segment2 == 'final_inventory') active @endif">
             <a href="#final_inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-truck-loading"></i><span>Final Inventory</span><i class="las la-angle-right iq-arrow-right"></i></a>

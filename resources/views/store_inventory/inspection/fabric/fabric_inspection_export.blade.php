@@ -229,93 +229,93 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             </td>
         </tr>
         <tr>
-            <th rowspan="2">
-                Sl NO
+            <th rowspan="2" style="border:solid;">
+                <b>Sl NO</b>
             </th>
-            <th rowspan="2">
-                Roll No.
+            <th rowspan="2" style="border:solid;">
+                <b>Roll No.</b>
             </th>
-            <th rowspan="2">
-                Sup Roll No.
+            <th rowspan="2" style="border:solid;">
+                <b>Sup Roll No.</b>
             </th>
-            <th rowspan="2">
-                Supplier Length (Yds.)
+            <th rowspan="2" style="border:solid;">
+                <b>Supplier Length (Yds.)</b>
             </th>
-            <th rowspan="2">
-                Style | Order
+            <th rowspan="2" style="border:solid;">
+                <b>Style | Order</b>
             </th>
-            <th rowspan="2">
-                PO No
+            <th rowspan="2" style="border:solid;">
+                <b>PO No</b>
             </th>
-            <th rowspan="2">
-                PI No
+            <th rowspan="2" style="border:solid;">
+                <b>PI No</b>
             </th>
-            <th rowspan="2">
-                Actual Width
+            <th rowspan="2" style="border:solid;">
+                <b>Actual Width</b>
             </th>
             @foreach (range(1, $no_of_wash) as $i )
             <th colspan="12"
-                style="text-align: center;{{ ($i % 2) == 0 ?  'background:  #ffc000;':'background: #00b0f0;'  }}">
-                Wash {{ $i }}
+                style="border:solid;text-align: center;{{ ($i % 2) == 0 ?  'background:  #ffc000;':'background: #00b0f0;'  }}">
+                <b>Wash {{ $i }}</b>
             </th>
             @endforeach
 
-            <th rowspan="2">
-                After Color
+            <th rowspan="2" style="border:solid;">
+                <b>After Color</b>
             </th>
-            <th rowspan="2" style="background: #92d050;">
-                Avg. Shrinkage Length
+            <th rowspan="2" style="background: #92d050;border:solid;">
+                <b>Avg. Shrinkage Length</b>
             </th>
-            <th rowspan="2" style="background: #92d050;">
-                Avg. Shrinkage Width
+            <th rowspan="2" style="background: #92d050;border:solid;">
+                <b>Avg. Shrinkage Width</b>
             </th>
-            <th rowspan="2">
-                Shrinkage Group
+            <th rowspan="2" style="border:solid;">
+                <b>Shrinkage Group</b>
             </th>
-            <th rowspan="2">
-                Shade
+            <th rowspan="2" style="border:solid;">
+                <b>Shade</b>
             </th>
-            <th rowspan="2">
-                Remarks
+            <th rowspan="2" style="border:solid;">
+                <b>Remarks</b>
             </th>
         </tr>
         <tr>
             @foreach (range(1, $no_of_wash) as $i )
-            <th style="background: #00b0f0">
-                Before Wash Length
+            <th style="background: #00b0f0;border:solid;">
+                <b>Before Wash Length</b>
             </th>
-            <th>
-                Length 1
+            <th style="border:solid;">
+                <b>Length 1</b>
             </th>
-            <th>
-                Length 2
+            <th style="border:solid;">
+                <b>Length 2</b>
             </th>
-            <th>
-                Length 3
+            <th style="border:solid;">
+                <b>Length 3</b>
             </th>
-            <th style="background: #00b0f0">
-                Before Wash Width
+            <th style="border:solid;background: #00b0f0">
+                <b>Before Wash Width</b>
             </th>
-            <th>
-                Width 1
+            <th style="border:solid;">
+                <b>Width 1</b>
             </th>
-            <th>
-                Width 2
+            <th style="border:solid;">
+                <b>Width 2</b>
             </th>
-            <th>
-                Width 3
+            <th style="border:solid;">
+                <b>Width 3</b>
             </th>
-            <th style="background: #ffff00">
-                Avg Length
+            <th style="border:solid;background: #ffff00">
+                <b>Avg Length</b>
             </th>
-            <th style="background: #ffff00">
-                Avg Width
+            <th style="border:solid;background: #ffff00">
+                <b>Avg Width</b>
             </th>
-            <th style="background: #ffc000">
-                Shrinkage Length
+            <th style="border:solid;background: #ffc000">
+                <b>Shrinkage Length</b>
             </th>
-            <th style="background: #ffc000">
-                Shrinkage Width
+            <th style="border:solid;background: #ffc000">
+                <b>Shrinkage Width</b>
             </th>
             @endforeach
         </tr>
@@ -323,92 +323,92 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
     <tbody>
         @foreach ($export['inspection_data'] as $index => $row)
         <tr>
-            <td>
-                {{ $index + 1 }}
+            <td style="border:solid;">
+                <b>{{ $index + 1 }}</b>
             </td>
-            <td>
+            <td style="border:solid;">
 
-                {{ $row->roll_no ?? '' }}
+                <b>{{ $row->roll_no ?? '' }}</b>
             </td>
-            <td>
-                {{ $row->sup_roll_no ?? '' }}
+            <td style="border:solid;">
+                <b>{{ $row->sup_roll_no ?? '' }}</b>
             </td>
-            <td>
-                {{ $row->inv_yds }}
+            <td style="border:solid;">
+                <b>{{ $row->inv_yds }}</b>
             </td>
-            <td>
-                {{ $row->style_order }}
+            <td style="border:solid;">
+                <b>{{ $row->style_order }}</b>
             </td>
 
-            <td>
-                {{ $row->po_no }}
+            <td style="border:solid;">
+                <b>{{ $row->po_no }}</b>
             </td>
-            <td>
-                {{ $row->pi_no }}
+            <td style="border:solid;">
+                <b>{{ $row->pi_no }}</b>
             </td>
-            <td>
-                {{ $row->act_width }}
+            <td style="border:solid;">
+                <b>{{ $row->act_width }}</b>
             </td>
 
             @foreach ($row->wash_data as $w_i=>$wash )
             @php
             $wash=collect($wash);
             @endphp
-            <td>
-                {{ $wash['before_wash_length'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['before_wash_length'] }}</b>
             </td>
-            <td>
-                {{ $wash['length_1'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['length_1'] }}</b>
             </td>
-            <td>
-                {{ $wash['length_2'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['length_2'] }}</b>
             </td>
-            <td>
-                {{ $wash['length_3'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['length_3'] }}</b>
             </td>
-            <td>
-                {{ $wash['before_wash_width'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['before_wash_width'] }}</b>
             </td>
-            <td>
-                {{ $wash['width_1'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['width_1'] }}</b>
             </td>
-            <td>
-                {{ $wash['width_2'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['width_2'] }}</b>
             </td>
-            <td>
-                {{ $wash['width_3'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['width_3'] }}</b>
             </td>
-            <td>
-                {{ $wash['avg_length'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['avg_length'] }}</b>
             </td>
-            <td>
-                {{ $wash['avg_width'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['avg_width'] }}</b>
             </td>
-            <td>
-                {{ $wash['shrinkage_length'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['shrinkage_length'] }}</b>
             </td>
-            <td>
-                {{ $wash['shrinkage_width'] }}
+            <td style="border:solid;">
+                <b>{{ $wash['shrinkage_width'] }}</b>
             </td>
 
             @endforeach
-            <td>
-                {{ $row->after_clr_name }}
+            <td style="border:solid;">
+                <b>{{ $row->after_clr_name }}</b>
             </td>
-            <td>
-                {{ $row->avg_shrinkage_length }}
+            <td style="border:solid;">
+                <b>{{ $row->avg_shrinkage_length }}</b>
             </td>
-            <td>
-                {{ $row->avg_shrinkage_width }}
+            <td style="border:solid;">
+                <b>{{ $row->avg_shrinkage_width }}</b>
             </td>
-            <td>
-                {{ $row->shrinkage_group }}
+            <td style="border:solid;">
+                <b>{{ $row->shrinkage_group }}</b>
             </td>
-            <td>
-                {{ $row->shade }}
+            <td style="border:solid;">
+                <b>{{ $row->shade }}</b>
             </td>
-            <td>
-                {{ $row->remarks }}
+            <td style="border:solid;">
+                <b>{{ $row->remarks }}</b>
             </td>
         </tr>
         @endforeach

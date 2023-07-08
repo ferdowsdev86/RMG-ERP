@@ -2311,7 +2311,7 @@ class TestXYZController extends Controller
             // ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
             ->where('ot_hour', 4)
             ->whereNoTNull('o_time')
-            ->take(1000)
+            ->take(2000)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {

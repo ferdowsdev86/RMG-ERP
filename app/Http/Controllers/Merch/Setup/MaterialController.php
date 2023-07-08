@@ -563,12 +563,9 @@ class MaterialController extends Controller
 
     public function color()
     {
-        $color = MaterialColor::with('attached_files')
-            ->orderBy('clr_id', 'desc')->get();
+        $color = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
         $tape_color = MrTapeColor::pluck('tape_color', 'id');
-
         $article = Article::whereNotNull('art_name')->pluck('art_name','id');
-
         return view('merch.setup.color', compact('color', 'tape_color','article'));
     }
 

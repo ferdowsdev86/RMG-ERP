@@ -172,6 +172,7 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
     Route::resource('provision_charge_import', 'CFImportBill\ProvisionChargeController');
     Route::get('provision_charge_import_list', 'CFImportBill\ProvisionChargeController@dataTable');
+    Route::get('provision_charge_import_file_list/{search_text}', 'CFImportBill\ProvisionChargeController@file_list');
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {

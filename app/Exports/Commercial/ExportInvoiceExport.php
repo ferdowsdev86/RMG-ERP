@@ -56,15 +56,16 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         }
         elseif ($export->mr_buyer_b_id == 102)
         {
-    
             return view('commercial.export.export_data.winner-invoice-excel', compact('export'));
         }
         elseif ($export->mr_buyer_b_id == 138)
         {
-    
             return view('commercial.export.export_data.ycl-invoice-excel', compact('export'));
         }
-        
+        elseif ($export->mr_buyer_b_id == 123)
+        {
+            return view('commercial.export.export_data.vap-invoice-excel', compact('export'));
+        }
         else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
@@ -91,7 +92,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -156,6 +157,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 {
                   
                    
+                }
+                elseif($export->mr_buyer_b_id == 123)
+                {
+                 $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(90);
                 }
                  else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)

@@ -49,8 +49,8 @@ class AttributeController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', 'unique:attributes'],
-            'name' => ['required', 'string', 'max:255', 'unique:attributes'],
+            'code' => ['required', 'string', 'max:255', 'unique:pms.attributes'],
+            'name' => ['required', 'string', 'max:255', 'unique:pms.attributes'],
         ]);
         try {
             $attribute = Attribute::create($request->all());
@@ -73,7 +73,7 @@ class AttributeController extends Controller
      */
     public function show(Attribute $attribute)
     {
-        
+
     }
 
     /**
@@ -101,8 +101,8 @@ class AttributeController extends Controller
     public function update(Request $request, Attribute $attribute)
     {
         $this->validate($request, [
-            'code' => ['required', 'string', 'max:255', Rule::unique('attributes')->ignore($attribute->id)],
-            'name' => ['required', 'string', 'max:255', Rule::unique('attributes')->ignore($attribute->id)],
+            'code' => ['required', 'string', 'max:255', Rule::unique('pms.attributes')->ignore($attribute->id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('pms.attributes')->ignore($attribute->id)],
         ]);
         try {
             $attribute->fill($request->all())->save();

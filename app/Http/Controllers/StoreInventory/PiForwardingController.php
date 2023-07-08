@@ -63,7 +63,31 @@ class PiForwardingController extends Controller
                 ->whereNull('ic.id')
                 ->orderBy('a.id', 'DESC')
                 ->get()->toArraY();
-            $data = collect(array_merge($data1, $data2))->values();
+            $data3 = DB::table('cm_pi_master as a')
+                ->join('mbm_store_inventory.direct_gate_in_child as dgi', 'a.id', 'dgi.pi_id')
+                ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', '=', 'sm.id')
+                ->select([
+                    'a.id',
+                    'a.pi_no',
+                    'a.mr_supplier_sup_id',
+                    'a.total_pi_qty',
+                    'a.total_pi_value',
+                    'a.pi_category',
+                    'sm.shipping_mode_name as ship_mode',
+                    'a.pi_date',
+                    'a.pi_status',
+                    'a.status',
+                    'b.sup_name as supplier'
+                ])
+                ->where('a.status', 1)
+                ->where('a.c_n_b_approval', 1)
+                ->where('a.pi_category', 'Local')
+                ->whereNotIn('a.id', collect($data2)->pluck('id'))
+                ->groupBy('a.id')
+                ->orderBy('a.id', 'DESC')
+                ->get()->toArraY();
+            $data = collect(array_merge($data1, $data2, $data3))->values();
             $piFile = DB::table('mr_file')->whereIn('subject_type', ['PI', 'PI-REVISED'])->whereIn('subject_id', $data->pluck('id'))->groupBy('subject_id')->get()->keyBy('subject_id');
 
             $order_ids = DB::table("cm_pi_details")

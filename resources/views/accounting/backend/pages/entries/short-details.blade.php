@@ -77,7 +77,11 @@
                                 @else
                                     {{ isset($item->chartOfAccount) ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}
                                 @endif
+                                @if($entry->show_json_data == 1 && $entry->subject_type == 'git_bank_acceptane_imp')
+                                    <br>{{$item->narration}}
+                                @else
                                 {!! transactionVendor($item) ? transactionVendor($item) : '' !!}
+                                @endif
                             </td>
                             <td class="text-center">{{ $currency }}</td>
                             @if(!$same)

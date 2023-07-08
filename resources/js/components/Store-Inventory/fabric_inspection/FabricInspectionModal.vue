@@ -118,7 +118,7 @@
                                             Avg. Shrinkage Length
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
-                                            Avg. Shrinkage Length
+                                            Avg. Shrinkage Width
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shrinkage Group

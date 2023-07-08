@@ -337,6 +337,9 @@ class PoService
                 $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
                 // get style no, color code, ex-factory date, country code
                 $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
+                if(!isset($getRegularEx[1])){
+                    $getRegularEx = explode('Price Item Total Value', $page->getText());
+                }
                 $getRegularInfo = $getRegularEx[1];
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
                 // po price

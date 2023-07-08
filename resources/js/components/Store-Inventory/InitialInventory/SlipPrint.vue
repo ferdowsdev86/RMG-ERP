@@ -11,24 +11,19 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="w-50">
-                        <b>Invoice&nbsp;NO: <br>
-                        {{ data.gate_in_data.inv_no }}</b>
-                    </td>
-                    <td class="w-50">
-                        <b>Package&nbsp;QTY: <br>
-                        {{ data.gate_in_data.package }}</b>
+                    <td colspan="2" class="text-left">
+                        <b>Invoice: {{ data.gate_in_data.inv_no }}</b>
                     </td>
                 </tr>
                 <tr>
                     <td class="w-50">
-                        <b>Factory&nbsp;Roll:
-                        {{ data.roll_no }}</b>
-                    </td>
-                    <td class="w-50">
                         <b>Supplier&nbsp;Roll:
                         {{ data.sup_roll_no }}</b>
                     </td>
+                    <td class="w-50">
+                        <b>Package QTY: {{ data.gate_in_data.package }}</b>
+                    </td>
+                    
                 </tr>
                 <tr>
                     <td colspan="2" class="text-left">

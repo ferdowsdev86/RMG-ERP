@@ -130,7 +130,7 @@
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
-                            <div class="panel border-1">
+                            <div class="border-1 panel" :class="details.sales_contract_id ==='' || details.sales_contract_id === null?' panel-danger':''">
                                 <div class="panel-body pb-0"
                                      :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
@@ -619,11 +619,14 @@
                             </div>
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
+                                    <div v-if="sc_flag === 0" class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"><i class="fa fa-save"></i> Save</button>
+                                    </div>
+                                    <div v-else>
 
-                                    <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"><i
-                                            class="fa fa-save"></i> Save
-                                        </button>
+                                        <h5 class="text-danger text-right">These orders ({{ sc_data }}) are not included in any sales contract</h5>
+                                        <!-- <h5 class="text-danger"> Sales Contract Not Found ! </h5>
+                                        <b class="text-danger">{{ sc_data }}</b> -->
                                     </div>
                                 </div>
                             </div>
@@ -648,6 +651,8 @@ export default {
             qtyFlag: true,
             attachments: "",
             req_value: 0,
+            sc_flag: 0,
+            sc_data: '',
             cal_summary: {
                 qty: 0,
                 value: 0,
@@ -738,6 +743,8 @@ export default {
             let totalVa = 0;
             let totalQty = 0;
             let garmentQty = 0;
+            let scFlag = 0; // sc = sales contract 
+            let scData = '';
             $.each(this.getdata, function (index, details) {
                 $.each(details.orderDetails, function (index1, orderDeta) {
                     if (parseInt(orderDeta.orderBom.depends_on) > 0) {
@@ -750,7 +757,13 @@ export default {
                         garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
                     }
                 });
+                if(details.sales_contract_id === '' || details.sales_contract_id === null){
+                    scFlag = 1;
+                    scData = scData + details.order_code+', ';
+                }
             });
+            this.sc_data = scData;
+            this.sc_flag = scFlag;
             this.cal_summary.qty = parseFloat(totalQty);
             this.cal_summary.value = parseFloat(totalVa).toFixed(2);
             this.req_value = this.cal_summary.value;
@@ -1197,6 +1210,9 @@ export default {
 }
 </script>
 <style scoped>
+.panel-danger{
+    border-color: red !important;
+}
 .fixed_making {
     height: calc(45vh);
     overflow: auto;

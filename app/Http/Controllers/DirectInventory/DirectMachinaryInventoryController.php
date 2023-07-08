@@ -28,6 +28,7 @@ use App\Models\StoreInventory\StoreDirectMatetialReceive;
 use App\Models\StoreInventory\StoreDirectMachinaryReceive;
 use App\Http\Requests\DirectInventory\DirectInventoryRequest;
 use App\Http\Requests\DirectInventory\DirectMachinaryInventoryRequest;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class DirectMachinaryInventoryController extends Controller
 {
@@ -190,7 +191,7 @@ class DirectMachinaryInventoryController extends Controller
         return view('store_inventory.directMachinaryInventory.stocks', compact('data'));
     }
 
-    public function stockReports()
+    public function stockReports(Request $request)
     {
         $stocks = StoreDirectMachinaryStock::query();
         $stocks->select(
@@ -205,6 +206,73 @@ class DirectMachinaryInventoryController extends Controller
         );
 
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_machinary_stock.hr_unit_id');
+
+        if ($request->has('search')) {
+            $searchParams = $request->search;
+            // unit search
+            if (array_key_exists('unit', $searchParams) && (!is_null($searchParams['unit']) || $searchParams['unit'] != '')) {
+                $stocks->where('hr_unit.hr_unit_short_name', 'LIKE', "%".$searchParams['unit']."%");
+            }
+            // category search
+            if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
+                $stocks->where('st_dir_machinary_stock.category', 'LIKE', "%".$searchParams['category']."%");
+            }
+            // item search
+            if (array_key_exists('item', $searchParams) && (!is_null($searchParams['item']) || $searchParams['item'] != '')) {
+                $stocks->where('st_dir_machinary_stock.item_name', 'LIKE', "%".$searchParams['item']."%");
+            }
+            // model search
+            if (array_key_exists('model', $searchParams) && (!is_null($searchParams['model']) || $searchParams['model'] != '')) {
+                $stocks->where('st_dir_machinary_stock.model', 'LIKE', "%".$searchParams['model']."%");
+            }
+            // type search
+            if (array_key_exists('type', $searchParams) && (!is_null($searchParams['type']) || $searchParams['type'] != '')) {
+                $stocks->where('st_dir_machinary_stock.type', 'LIKE', "%".$searchParams['type']."%");
+            }
+            // uom search
+            if (array_key_exists('uom', $searchParams) && (!is_null($searchParams['uom']) || $searchParams['uom'] != '')) {
+                $stocks->where('st_dir_machinary_stock.uom', 'LIKE', "%".$searchParams['uom']."%");
+            }
+        }
+        
+        if ($request->has('action')) {
+            // excel
+            if ($request->action == 'excel') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('machinary-report.xlsx', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Category' => $stock->category,
+                        'Item Name' => $stock->item_name,
+                        'Model' => $stock->model,
+                        'Type' => $stock->type,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            // csv
+            if ($request->action == 'csv') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('machinary-report.csv', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Category' => $stock->category,
+                        'Item Name' => $stock->item_name,
+                        'Model' => $stock->model,
+                        'Type' => $stock->type,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+        }
 
         $stocks = $stocks->paginate(10);
 

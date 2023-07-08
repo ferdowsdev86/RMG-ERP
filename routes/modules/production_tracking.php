@@ -13,6 +13,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('floor-lines', 'DailyLineTargetSetupController@floorLines');
 
     $router->get('date-wise-floors', 'DailyLineTargetSetupController@getDateWiseFloors');
+    $router->get('date-and-floor-wise-lines', 'HourlyProductionController@getDateNFloorWiseLines');
 
     $router->get('style-wise-color/{id}', 'DailyLineTargetSetupController@styleWiseColorInfo');
     $router->get('style/{id}', 'DailyLineTargetSetupController@getStyles');
@@ -29,6 +30,19 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->resource('daily-production', 'DailyProductionController');
     $router->post('daily-production-po', 'DailyProductionController@getPo');
     $router->post('daily-production-size-qty', 'DailyProductionListController@getDailyProductionSizeQty');
+
+    // hourly production
+    $router->post('hourly-production-outputs/increment', 'HourlyProductionController@increment');
+    $router->post('hourly-production-outputs/decrement', 'HourlyProductionController@decrement');
+    $router->get('hourly-production-outputs/get-line-targets', 'HourlyProductionController@getLineTargets');
+    $router->get('hourly-production-outputs', 'HourlyProductionController@index');
+    $router->post('hourly-production-outputs', 'HourlyProductionController@showByDailyProductionId');
+    $router->post('hourly-production-outputs/new', 'HourlyProductionController@store');
+    $router->put('hourly-production-outputs/{id}', 'HourlyProductionController@update');
+
+    // hourly production report
+    $router->get('hourly-production-status', 'HourlyProductionStatusController@index');
+    $router->post('hourly-production-status', 'HourlyProductionStatusController@getHourlyProductionData');
 
     // daily production report
    $router->get('daily-production-status', 'DailyProductionStatusController@index');

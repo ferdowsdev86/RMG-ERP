@@ -28,6 +28,8 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
     {
         $export = $this->data;
 
+       
+
         if($export->mr_buyer_b_id == 132)
         {
             return view('commercial.export.export_data.topten-invoice-excel', compact('export'));
@@ -38,8 +40,31 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         }
         elseif ($export->mr_buyer_b_id == 68)
         {
-    //   dd($export);
             return view('commercial.export.export_data.levis-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 134)
+        {
+            return view('commercial.export.export_data.idkids-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 44)
+        {
+            return view('commercial.export.export_data.jcp-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 56)
+        {
+            return view('commercial.export.export_data.sanmar-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 102)
+        {
+            return view('commercial.export.export_data.winner-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 138)
+        {
+            return view('commercial.export.export_data.ycl-invoice-excel', compact('export'));
+        }
+        elseif ($export->mr_buyer_b_id == 123)
+        {
+            return view('commercial.export.export_data.vap-invoice-excel', compact('export'));
         }
         else
         {
@@ -67,7 +92,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -101,13 +126,43 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                     $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
                     $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(60);
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(60);
-                    $event->sheet->getDelegate()->getRowDimension('15')->setRowHeight(40);
-                    $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(65);
+                    $event->sheet->getDelegate()->getRowDimension('16')->setRowHeight(40);
                 }
                 elseif($export->mr_buyer_b_id == 68)
                 {
                     $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
-                } else{
+                }
+                elseif($export->mr_buyer_b_id == 134)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                }
+                elseif($export->mr_buyer_b_id == 44)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(65);
+                    $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(65);
+                }
+                elseif($export->mr_buyer_b_id == 56)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(265);
+                }
+                elseif($export->mr_buyer_b_id == 102)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(100);
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                    $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(30);
+                    $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(30);
+                    $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(40);
+                }
+                elseif($export->mr_buyer_b_id == 138)
+                {
+                  
+                   
+                }
+                elseif($export->mr_buyer_b_id == 123)
+                {
+                 $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(90);
+                }
+                 else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                     {
                         $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);

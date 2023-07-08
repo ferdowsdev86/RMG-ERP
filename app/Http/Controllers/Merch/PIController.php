@@ -372,7 +372,7 @@ class PIController extends Controller
                     } else {
                         $q->po_size_details = isset($pi_size_details[$q->id]) ? $pi_size_details[$q->id] : [];
                     }
-                    
+
                     if($q->pi_unit_price == 0){
                         $piCount = collect($q->po_size_details)->count()??1;
                         $piUnitPrice = collect($q->po_size_details)->sum('pi_price')??0;
@@ -1884,7 +1884,7 @@ class PIController extends Controller
         $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['suppliers'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['carton_types'] = collect(carton_by_id())->values();
-        
+
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['units'] = $unit->values();
@@ -1916,4 +1916,6 @@ class PIController extends Controller
         }
         return $this->bookingPiService->piReviseCommonStoreProcess($request);
     }
+
+
 }

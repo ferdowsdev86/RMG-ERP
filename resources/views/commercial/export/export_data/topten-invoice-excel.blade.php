@@ -26,12 +26,12 @@
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->exp_date}}</th>
             </tr>
             <tr class="text-center">
-             
-             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">CONTRACT NO: {{strtoupper($export->elc_no)}}</th>
+
+             <th colspan="5" style=" font-weight: bold; border: 1px solid black; border-right: 1px solid white; vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{ $export->lc_type == 1 ? 'CONTRACT' : 'L/C'}} NO: {{strtoupper($export->elc_no)}}</th>
              <th colspan="5" style="text-align: right; font-weight: bold; border-left: 1px solid white; border-right: 1px solid black; border-top: 1px solid black; border-bottom: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">DATE: {{$export->elc_date}}</th>
             </tr>
             <tr class="text-center">
-            
+
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">L/C ISSUING BANK : {{strtoupper($export->lc_issue_bank)}} {{strtoupper($export->buyer_bank_branch_address)}}</th>
 
             </tr>
@@ -39,7 +39,7 @@
              <tr class="text-center">
 
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"></th>
-           
+
             </tr>
 
             <tr class="text-center">
@@ -48,8 +48,8 @@
             </tr>
 
             <tr class="text-center">
-             <th colspan="10" rowspan="2" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{!! str_replace('&','&amp;',$export->address) !!}</th>
-             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{!! str_replace('&','&amp;' ,$export->lc_bank_branch_address) !!}</th>
+             <th colspan="10" rowspan="2" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"> {!! str_replace('&','&amp;' ,Str::upper($export->address)) !!}</th>
+             <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{!! str_replace('&','&amp;' ,Str::upper($export->lc_bank_branch_address)) !!}</th>
             </tr>
 
              <tr class="text-center">
@@ -63,7 +63,7 @@
             </tr>
 
             <tr class="text-center">
-             <th colspan="10" rowspan="4" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{!! str_replace('&','&amp;' ,$export->np_address) !!}</th>
+             <th colspan="10" rowspan="4" style=" font-weight: bold; border: 1px solid black;  vertical-align: top;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{!! str_replace('&','&amp;' ,Str::upper($export->np_address)) !!}</th>
              <th colspan="10" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">COUNTRY OF ORIGIN: BANGLADESH</th>
             </tr>
 
@@ -93,7 +93,7 @@
 
           <tr class="text-center">
             <th colspan="20" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;"></th>
-          </tr>  
+          </tr>
 
            <tr class="text-center">
             <th colspan="3" style=" font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">MARKS &amp; NO'S</th>
@@ -112,12 +112,12 @@
             STYLE: <br>
             SIZE: <br>
             COLOR: <br>
-            CARTON: 
+            CARTON:
             </th>
             @endif
             <th colspan="7" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->garment_description}}</th>
-            <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->carton_qty}}</th>
-            <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->inv_qty}}</th>
+            <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->carton_qty}} CTN</th>
+            <th colspan="2" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->inv_qty}} PCS</th>
             <th colspan="3" style=" text-align: center;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->unit_price}}</th>
             <th colspan="3" style=" text-align: right;  font-weight: bold; border: 1px solid black;  vertical-align: middle;  font-size: 9px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important; height: 60px;">{{$value->value}}</th>
           </tr>
@@ -187,11 +187,6 @@
             Authorised Signature
             </th>
           </tr>
-          
-            
-
-            
-       
             </tbody>
 
 </table>

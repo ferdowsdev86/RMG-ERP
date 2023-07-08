@@ -65,7 +65,7 @@ class StyleService
             $this->styleWashType($request->wash, $stlId);
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
-            // style techpack
+            // style tech pack
             $this->styleMultiTechpack($request->techpack, $stlId);
 
             // oracle data inset
@@ -661,7 +661,7 @@ class StyleService
             $style->update(['bom_status' => 1]);
             $this->styleRepository->tnaBomStore($style->stl_id);
         }
-        if ($type == 'approval' && $style->costing_status == 0) {
+        if ($type == 'approval' && in_array($style->costing_status, [0,3])) {
             $this->styleProcessForApproval($style);
         }
     }
@@ -693,9 +693,10 @@ class StyleService
             $notified_users = [];
 
             // dd($mail_notification_data);
-            $users = User::permission($firstStage->permission)->whereHas('user_team', function ($q) use ($style) {
+            /*$users = User::permission($firstStage->permission)->whereHas('user_team', function ($q) use ($style) {
                 $q->where('mr_team_id', $style->mr_team_id);
-            })->get();
+            })->get();*/
+            $users = User::permission($firstStage->permission)->get();
             if (!$users->isEmpty()) {
                 foreach ($users as $user) {
                     array_push($notified_users, $user->id);

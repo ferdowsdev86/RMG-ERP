@@ -157,7 +157,7 @@
                         <div class="col-md-2 px-1">
                             <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
-                                    v-model="search_params.request_status" label="value" :reduce="comment=>comment.key" 
+                                    v-model="search_params.request_status" label="value" :reduce="comment=>comment.key"
                                     :options="requesting"
                                     placeholder="Choose Status..."
                                 ></v-select>
@@ -225,6 +225,12 @@
                                         >
                                             File No.
                                         </th>
+                                        <th  class="capitalize cursor-pointer text-center">
+                                            Export Invoice No.
+                                        </th>
+                                        <!-- <th  class="capitalize cursor-pointer text-center">
+                                            Export SC/LC No.
+                                        </th> -->
                                         <th
                                             class="capitalize cursor-pointer text-center"
                                         >
@@ -333,7 +339,7 @@
                                     <template v-if="!tableData.length">
                                         <tr>
                                             <td
-                                                colspan="20"
+                                                colspan="21"
                                                 class="text-center"
                                             >
                                                 No Records
@@ -399,6 +405,12 @@
                                             <td class="text-center">
                                                 {{ item.file_no }}
                                             </td>
+                                            <td class="text-center">
+                                                {{ item.invoice_no }}
+                                            </td>
+                                            <!-- <td class="text-center">
+                                                {{ item.elc_no }}
+                                            </td> -->
                                             <td class="text-center">
                                                 {{ item.sales_contract_no }}
                                             </td>
@@ -466,7 +478,7 @@
                                             </td>
                                             <td class="text-center">
                                                 {{ item.carton_qty }}
-                                                
+
                                             </td>
                                             <td class="text-center">{{ item.carton_size }}</td>
                                             <td class="text-center">{{ item.order_month }}</td>

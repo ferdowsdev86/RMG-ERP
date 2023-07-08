@@ -273,6 +273,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            }elseif ($input['report_type'] == 'file_wise_sales_contract_monitoring') {
+                $data = $this->file_wise_sales_contract_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             }elseif ($input['report_type'] == 'file_wise_import_monitoring') {
                 $data = $this->file_wise_import_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -1505,6 +1518,58 @@ class ReportBuilderController extends Controller
 
     }
 
+    public function file_wise_sales_contract_monitoring_report($input)
+    {
+        $file_id = $input['file_id'];
+        $data['file'] = DB::table('cm_file as f')->join('hr_unit as h','f.hr_unit','h.hr_unit_id')->select('f.file_no','f.close_date','f.closed_by','h.hr_unit_short_name as unit')->where('f.id',$file_id)->first();
+        $sales_contract = SalesContract::with('mr_unit','mr_buyer','last_locked_amend','bank_info','branch_info')->where('file_no_id', $file_id)->get();
+        $cm_pi = DB::table("cm_pi_master")->whereIn('contract_id',collect($sales_contract)->pluck('id')->all())->where('btb_status',1)->get();
+        $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+        $btb_pi = collect($cm_pi)->map(function($q){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+            return $q;
+        });
+        if(count($ref_pi_id) > 0)
+        {
+            $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }else{
+            $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }
+
+        $data['buyer'] = collect($sales_contract)->first()->mr_buyer->b_shortname;
+        $data['bank'] = collect($sales_contract)->first()->bank_info->bank_name;
+        $data['bank_address'] = collect($sales_contract)->first()->branch_info->address;
+        $data['sales_contracts'] = collect([]);
+        if(!$sales_contract->isEmpty())
+        {
+            $data['sales_contracts'] = collect($sales_contract)->map(function($q) use ($contract_btb_value){
+                $sc = (object)[];
+                $sc->id = $q->id;
+                $sc->unit = $q->mr_unit->hr_unit_short_name;
+                $sc->buyer = $q->mr_buyer->b_shortname;
+                $sc->sc_no = $q->lc_contract_no;
+                $sc->bank = $q->bank_info->short_code;
+                $sc->contract_date = date('d-M-Y',strtotime($q->contract_issue_date));
+                $sc->sc_value = number_format(optional($q->last_locked_amend)->contract_value,2,'.','');
+                $sc->btb_value = isset($contract_btb_value[$q->id]) ? $contract_btb_value[$q->id] : 0;
+                $sc->percentage = $sc->sc_value > 0 ? number_format(($sc->btb_value/$sc->sc_value) * 100,2,'.','') : 0;
+                return $sc;
+            });
+        }
+
+        $data['total_sc_value'] = $data['sales_contracts']->count() > 0 ?  number_format($data['sales_contracts']->sum('sc_value'),2,'.','') : 0;
+        $data['total_btb_value'] = $data['sales_contracts']->count() > 0 ?  number_format($data['sales_contracts']->sum('btb_value'),2,'.','') : 0;
+        $data['percentage'] =  $data['total_sc_value'] > 0 ? number_format(($data['total_btb_value']/$data['total_sc_value']) * 100,2,'.','') : 0;
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        $data['username'] = auth()->user()->name;
+        return $data;
+    }
+
     public function file_wise_import_monitoring_report($input)
     {
         $file_id = $input['file_id'];
@@ -1680,7 +1745,7 @@ class ReportBuilderController extends Controller
         })
         ->orderBy('id','asc')
         ->get();
-        
+
         $data['incentives'] = collect($incentives)->groupBy('file_no')->map(function($q,$file_no) use ($incentive_one_not_submitted_invoices,$incentive_four_not_submitted_invoices){
             $file = (object)[];
             $file->file_no = $file_no;
@@ -1700,7 +1765,7 @@ class ReportBuilderController extends Controller
             $file->rowspan = collect($q)->count();
             return $file;
         })->values();
-        
+
         $data['total_invoice_value'] = number_format(collect($incentives)->sum('total_invoice_value'),2,'.',',');
         $data['total_rim_value'] = number_format(collect($incentives)->sum('total_rim_value'),2,'.',',');
         $data['total_fread_value'] = number_format(collect($incentives)->sum('total_fread_value'),2,'.',',');
@@ -1991,6 +2056,7 @@ class ReportBuilderController extends Controller
 
     public function export_history_report($input)
     {
+
         $exp_po = DB::table('mbmcomm.export_child_po_info')
             ->select('cbm', 'gross_weight', 'net_weight','net_net_weight',
                 'carton_qty', 'hs_code_id','export_master_id')
@@ -2072,7 +2138,14 @@ class ReportBuilderController extends Controller
             if(isset($input['export_search_dates']) && count($input['export_search_dates']) > 0)
             {
                 foreach ($input['export_search_dates'] as $value) {
-                    $value = json_decode(collect($value));
+                    // dd($value);
+                    if(isset($input['export']) && $input['export'] == 'excel')
+                    {
+                        $value = json_decode(collect($value));
+                    }else{
+                        $value = json_decode($value);
+                    }
+
                     $exports = $exports->when(!empty($value->from_value) && !empty($value->to_value),function($q) use ($value){
                         $column = "e.".$value->search_key;
                         $q->whereBetween($column,[$value->from_value,$value->to_value])->orderBy($column,'asc');
@@ -5660,15 +5733,14 @@ class ReportBuilderController extends Controller
         ->leftJoin('cm_pi_master as pi', 'mpi.pi_id', 'pi.id')
         ->leftJoin('mbmcomm.btb_child_pi as cpi', 'pi.id', 'cpi.cm_pi_master_id')
         ->where('cpi.btb_master_id',$data->id)
-        ->select('mpi.order_id')
+        ->select('mpi.order_id', 'pi.contract_id')
         ->distinct()
         ->get();
         $pi_data = $all_pi_data->first()??null;
         $data->total_po_qty = DB::table('mr_purchase_order')->whereIn('mr_order_entry_order_id', $all_pi_data->pluck('order_id'))->distinct()->sum('po_qty')??null;
         $data->style = DB::table('mr_order_entry as a')->leftJoin('mr_style as b','a.mr_style_stl_id', 'b.stl_id')->whereIn('a.order_id',$all_pi_data->pluck('order_id'))->select('stl_garment_description')->distinct()->get();
-        $data->lc_contract_no = $sales_contact_info[$pi_data->order_id]->lc_contract_no??null;
-        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info[$pi_data->order_id]->contract_issue_date))??null;
-
+        $data->lc_contract_no = $sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->lc_contract_no??null;
+        $data->contract_issue_date = date('d-M-y',strtotime($sales_contact_info->where('cm_sales_contract_id', $pi_data->contract_id)->first()->contract_issue_date))??null;
         $data->buyer = buyer_by_id()[$data->pi_info->first()->mr_buyer_b_id ?? null]->b_shortname ?? null;
         $data->unit = collect(unit_by_id())->where('hr_unit_id', $data->hr_unit)->first();
         $data->cm_unit = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit)->first();

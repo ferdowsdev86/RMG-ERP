@@ -2,146 +2,258 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <v-app>
-                <v-main>
-                    <v-row>
-                        <v-col>
-                            <div class="panel-heading">
-                                <v-card-title class="custom-header">
-                                    Style List
-                                    <v-spacer></v-spacer>
-                                    <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
-                                        label="Search" single-line hide-details></v-text-field>
-                                </v-card-title>
+                <div class="panel panel-info">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-sm-12 col-md-10">
+                                <div class="btn-group" role="group">
+                                    <button id="per-page-dropdown" type="button"
+                                        class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
+                                        aria-haspopup="true" aria-expanded="false">
+                                        {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                    </button>
+                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                        <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                            :key="show_per_page_index" class="dropdown-item"
+                                            @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                    </div>
+                                </div>
+                                <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                    class="btn btn-primary btn-sm  ml-2">
+                                    <i class="la la-refresh"></i> Refresh </a>
                             </div>
-                            <div class="panel-body">
-                                <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search"
-                                    class="elevation-2" :item-class="rowClass">
-                                    <template #item.index="{ item }">
-                                        {{ tableData.indexOf(item) + 1 }}
-                                    </template>
-                                    <template #item.stl_img_link="{ item }">
-                                        <img :src="item.stl_img_link" width="30" height="40">
-                                    </template>
-                                    <template #item.styleStatus="{ item }">
-                                        <td :class="item.backgroundColor">{{ item.styleStatus }}</td>
-                                    </template>
-                                    <template #item.stl_smv="{ item }">
-                                        <td style="border: thin solid rgba(0,0,0,.12); text-align: center;"
-                                            @click="get_operation_wise_smv(item)"><a href="#">{{
-                                                item.stl_smv == null ? 0 : item.stl_smv
-                                            }}</a></td>
-                                    </template>
-                                    <template #item.smv_status="{ item }">
-                                        <td style="border: thin solid rgba(0,0,0,.12); text-align: center; white-space: nowrap;"
-                                            :class="(item.stl_smv == 0 || item.stl_smv == null) ? 'bg-danger' : 'bg-success'">
-                                            {{ (item.stl_smv == 0 || item.stl_smv == null) ? 'Incomplete' : 'Complete' }}
-                                        </td>
-                                    </template>
 
-                                    <template v-slot:item.actions="{ item }">
-                                        <div class="btn-group">
-                                            <a type="button" class="action-btn dropdown-toggle" data-toggle="dropdown"
-                                                aria-haspopup="true" aria-expanded="false" title="Action">
-                                                <i class="las la-cog action-icon-group"></i>
-                                            </a>
-                                            <div class="dropdown-menu"
-                                                style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a :href="'/industrial_engineering/style/style_profile/' + item.stl_id + '?view_type=ie_view'"
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"><i
-                                                        class="ace-icon fa fa-eye bigger-120"></i>
-                                                    <span class="text-black">View</span>
+                            <div class="col-sm-12 col-md-2">
+                                <div class="form-group has-search">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input"
+                                        v-model.trim="options.request.search" autofocus
+                                        placeholder="Type here to search..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <template>
+                            <div class="row">
+                                <div class="col-sm-12 col-md-12">
+                                    <div class="table-container">
+                                        <table class="table table-bordered table-sm c-table" id="app-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-center table-title"
+                                                        v-for="(column, index) in options.columns" v-if="column.isVisible"
+                                                        :key="index">
+                                                        {{ column.title }}
+
+                                                        <template v-if="column.orderable">
+                                                            <span class="pull-right cursor-pointer"
+                                                                v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key"
+                                                                @click.prevent="orderable(column)">
+                                                                &#8595;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer"
+                                                                v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key"
+                                                                @click.prevent="orderable(column)">
+                                                                &#8593;
+                                                            </span>
+                                                            <span class="pull-right cursor-pointer" v-else
+                                                                @click.prevent="orderable(column)">
+                                                                &#8593; &#8595;
+                                                            </span>
+                                                        </template>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <loader v-if="options.loader" :columns="options.columns" />
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index"
+                                                    :style="row.smv_status == 'Incomplete' ? 'background: rgb(255, 202, 202);' : ''">
+                                                    <td :style="`text-align:${column.textAlign}`"
+                                                        v-for="(column, column_index) in options.columns"
+                                                        :key="column_index">
+                                                        <template v-if="column.type === 'sl'">
+                                                            {{ (parseInt(row_index) + parseInt(1)) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'text'">
+                                                            {{ row[column.key] }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'link'">
+                                                            <a @click="get_operation_wise_smv(row)"
+                                                                style=" color: #6900ff;">{{
+                                                                    row[column.key] }}</a>
+                                                        </template>
+                                                        <template v-else-if="column.type === 'image'">
+                                                            <img :src="row[column.key]"
+                                                                onerror="this.onerror=null; this.src='/assets/files/style/placeholder.png'"
+                                                                alt="" width="30" height="40">
+                                                        </template>
+                                                        <template v-else-if="column.type === 'object'">
+                                                            {{ column.modifier(row[column.key], row) }}
+                                                        </template>
+                                                        <template v-else-if="column.type === 'component'">
+                                                            <component :is="column.componentName"
+                                                                :value="row[column.key]" />
+                                                        </template>
+                                                        <template v-else-if="column.type === 'action'">
+                                                            <div class="btn-group">
+                                                                <a type="button" data-toggle="dropdown" aria-haspopup="true"
+                                                                    aria-expanded="true" title="Action"
+                                                                    @click.prevent="closeAction">
+                                                                    <i class="las la-cog icon-action action-icon-group"></i>
+                                                                </a>
+                                                                <div class="dropdown-menu dropdown-button-menu">
+                                                                    <a :href="'/industrial_engineering/style/style_profile/' + row.stl_id + '?view_type=ie_view'"
+                                                                        type="button"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                        <i class="ace-icon fa fa-eye bigger-120"></i>
+                                                                        <span class="text-black">View</span>
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                        <template v-else-if="column.type === 'custom-html'">
+                                                            <span :class="column.className"
+                                                                v-html="column.modifier(row[column.key], row)"></span>
+                                                        </template>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row row-pagination pt-3" v-if="options.loader === false">
+                                <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                                    <nav aria-label="Page navigation example">
+                                        <ul class="pagination justify-content-end">
+                                            <li class="page-item"
+                                                :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.first)"> <i
+                                                        class="las la-angle-double-left"></i> First </a>
+                                            </li>
+                                            <li class="page-item"
+                                                :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.prev)"
+                                                    title="Previous">
+                                                    <i class="las la-angle-left"></i>
                                                 </a>
+                                            </li>
+
+                                            <template
+                                                v-for="(pagination, pagination_index) in options.links.pagination_links">
+                                                <li class="page-item"
+                                                    :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                                    <a class="page-link" @click.prevent="getListData(pagination.url)">
+                                                        {{ pagination.label }}
+                                                    </a>
+                                                </li>
+                                            </template>
+
+                                            <li class="page-item"
+                                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" title="Next"
+                                                    @click.prevent="getListData(options.links.next)">
+                                                    <i class="las la-angle-right"></i>
+                                                </a>
+                                            </li>
+                                            <li class="page-item"
+                                                :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                                <a class="page-link" @click.prevent="getListData(options.links.last)"> Last
+                                                    <i class="las la-angle-double-right"></i> </a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+
+
+                        </template>
+                    </div>
+                </div>
+                <v-dialog v-model="dialog" persistent max-width="500px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6 class="font-weight-bold modal-h4 text-center">
+                                {{ dialog_title }}
+                            </h6>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="row" v-if="loader" style="height: 341px;">
+                                    <div class="col">
+                                        <div class="panel">
+                                            <div class="panel-body pt-5">
+                                                <div class="pageload report-section-fixed">
+                                                    <div class="animationLoading">
+                                                        <div id="container-loader">
+                                                            <div id="one"></div>
+                                                            <div id="two"></div>
+                                                            <div id="three"></div>
+                                                        </div>
+                                                        <div id="four"></div>
+                                                        <div id="five"></div>
+                                                        <div id="six"></div>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </template>
-                                </v-data-table>
-                            </div>
-                        </v-col>
-                    </v-row>
-                </v-main>
+                                    </div>
+                                </div>
+                                <div v-else>
+                                    <table class="table table-bordered table-sm">
+                                        <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
+                                            <th scope="col" class="w-50">
+                                                {{ opr.opr_name }}
+                                            </th>
+                                            <th scope="col" class="w-50">
+                                                <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
+                                                    class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
+                                                    :readonly="selectedStyleOrderExist && stl_smv != 0 ? true : false" />
+                                            </th>
+
+                                        </tr>
+                                    </table>
+                                    <div class="row" style="justify-content: space-around;">
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label">
+                                                <input type="number" v-model="total_smv" class="form-control text-center"
+                                                    id="total_smv" readonly />
+                                                <label for="total_smv">Total SMV</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="justify-content: space-around;">
+                                        <div class="col-6">
+                                            <div class="form-group has-float-label">
+                                                <input type="number" v-model="production_smv"
+                                                    class="form-control text-center" id="production_smv" />
+                                                <label for="production_smv">Production SMV</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div v-if="selectedStyleOrderExist"
+                                        style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
+                                        <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
+                                    </div>
+                                </div>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn color="blue darken-1" text @click="dialog = false">
+                                Close
+                            </v-btn>
+                            <v-btn color="blue darken-1" @click="store_operation_cost()">
+                                Save
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
             </v-app>
         </div>
-        <v-dialog v-model="dialog" persistent max-width="500px">
-            <v-card>
-                <v-card-title class="modal-card-title">
-                    <h6 class="font-weight-bold modal-h4 text-center">
-                        {{ dialog_title }}
-                    </h6>
-                </v-card-title>
-
-                <v-card-text class="card-padding">
-                    <v-container>
-                        <div class="row" v-if="loader" style="height: 341px;">
-                            <div class="col">
-                                <div class="panel">
-                                    <div class="panel-body pt-5">
-                                        <div class="pageload report-section-fixed">
-                                            <div class="animationLoading">
-                                                <div id="container-loader">
-                                                    <div id="one"></div>
-                                                    <div id="two"></div>
-                                                    <div id="three"></div>
-                                                </div>
-                                                <div id="four"></div>
-                                                <div id="five"></div>
-                                                <div id="six"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div v-else>
-                            <table class="table table-bordered table-sm">
-                                <tr v-for="( opr, opr_i ) in Object.values(operation)" :key="opr_i">
-                                    <th scope="col" class="w-50">
-                                        {{ opr.opr_name }}
-                                    </th>
-                                    <th scope="col" class="w-50">
-                                        <input type="number" v-model="opr.opr_smv" @input="calculate_total_smv"
-                                            class="form-control" id="opr" :placeholder="opr.opr_name + ' SMV'"
-                                            :readonly="selectedOrderId != null ? true : false" />
-                                    </th>
-
-                                </tr>
-                            </table>
-                            <div class="row" style="justify-content: space-around;">
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="total_smv" class="form-control text-center"
-                                            id="total_smv" readonly />
-                                        <label for="total_smv">Total SMV</label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row" style="justify-content: space-around;">
-                                <div class="col-6">
-                                    <div class="form-group has-float-label">
-                                        <input type="number" v-model="production_smv" class="form-control text-center"
-                                            id="production_smv" />
-                                        <label for="production_smv">Production SMV</label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div v-if="selectedOrderId != null"
-                                style="padding: 4px;background-color: #ffffcc; border-left: 6px solid #ffeb3b;">
-                                <p><strong>Note:</strong> Already Order Placed!.Only Production Smv Update</p>
-                            </div>
-                        </div>
-                    </v-container>
-                </v-card-text>
-                <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="blue darken-1" text @click="dialog = false">
-                        Close
-                    </v-btn>
-                    <v-btn color="blue darken-1" @click="store_operation_cost()">
-                        Save
-                    </v-btn>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
     </div>
 </template>
 
@@ -158,131 +270,192 @@ export default {
             operation: null,
             selected_style_id: null,
             selectedIndex: null,
-            selectedOrderId: null,
+            selectedStyleOrderExist: null,
             total_smv: null,
+            stl_smv: null,
             production_smv: null,
             loader: true,
             search: null,
             headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    // width: "7px",
-                    divider: true,
-                    class: "custom-header",
-                },
-                {
-                    text: "Image",
-                    value: "stl_img_link",
-                    align: "center",
-                    // width: "20%",
-                    divider: true,
-                },
-                {
-                    text: "Product Type",
-                    value: "prd_type_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Style Reference 1",
-                    value: "stl_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Season",
-                    value: "se_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Buyer",
-                    value: "b_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Brand",
-                    value: "br_name",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Style Reference 2",
-                    value: "stl_product_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "SMV",
-                    value: "stl_smv",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "FOB",
-                    value: "agent_fob",
-                    align: "center",
-                    width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Local Agent",
-                    value: "agent_name",
-                    align: "center",
-                    // width: "60px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Created By",
-                    value: "created_by",
-                    align: "center",
-                    // width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "SMV Status",
-                    value: "smv_status",
-                    align: "center",
-                    // width: "105px",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
             ],
+
+
+
+            top: "0px",
+            left: "0px",
+            defaultOrder: "",
+            checkPerPage: "",
+            oldRowIndex: "",
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            dataUrl: window.location.origin + "/industrial_engineering/style/list",
+            options: {
+                loader: false,
+                title: "Custom Datatable",
+                responseData: [],
+                columns: [
+                    {
+                        title: "SL",
+                        type: "sl",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Image",
+                        type: "image",
+                        key: "stl_img_link",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Product Type",
+                        type: "text",
+                        key: "prd_type_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Style Reference 1",
+                        type: "text",
+                        key: "stl_no",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'left'
+                    },
+                    {
+                        title: "Season",
+                        type: "text",
+                        key: "se_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'left'
+                    },
+                    {
+                        title: "Buyer",
+                        type: "text",
+                        key: "b_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Brand",
+                        type: "text",
+                        key: "br_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Style Reference 2",
+                        type: "text",
+                        key: "stl_product_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "SMV",
+                        type: "link",
+                        key: "stl_smv",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Production Smv",
+                        type: "link",
+                        key: "production_smv",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "FOB",
+                        type: "text",
+                        key: "agent_fob",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'right'
+                    },
+                    {
+                        title: "Local Agent",
+                        type: "text",
+                        key: "agent_name",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Created By",
+                        type: "text",
+                        key: "created_by",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "SMV Status",
+                        type: "text",
+                        key: "smv_status",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign: 'center'
+                    },
+                    {
+                        title: "Action",
+                        type: "action",
+                        key: "actions",
+                        isVisible: true,
+                        orderable: false,
+                        componentName: "action-button",
+                        textAlign: 'center'
+                    },
+                ],
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 20,
+                    search: "",
+                    orderBy: "",
+                    orderDir: "",
+                },
+                exports: {
+                    csv: "",
+                    excel: "",
+                    pdf: "",
+                    print: "",
+                },
+                filter: {},
+
+            },
         };
     },
 
     props: ["data"],
 
-    mounted() { },
+    mounted() {
+        this.getListData();
+    },
+    watch: {
+        "options.request.per_page": function () {
+            this.getListData();
+        },
+        "options.request.search": function () {
+            this.getListData();
+        },
+        "options.filter.lc_code": function () {
+            this.getListData();
+        },
+        "options.filter.file_id": function () {
+            this.getListData();
+        },
+        "options.filter.buyer_id": function () {
+            this.getListData();
+        },
+    },
     created() {
         this.tableData = this.data;
     },
@@ -315,6 +488,94 @@ export default {
         },
     },
     methods: {
+        //Start::DataTable
+        async getListData(url) {
+            this.options.loader = true;
+            this.options.responseData = [];
+            this.options.meta = {};
+            this.options.links = {};
+            await axios
+                .get(url ?? this.dataUrl, { params: Object.assign(this.options.request, this.options.filter) })
+                .then((res) => {
+                    this.options.responseData = res.data.data;
+                    this.options.links = res.data.links;
+                    this.options.meta = res.data.meta;
+                    this.options.loader = false;
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        },
+        setOrderable(orderBy, orderDir) {
+            this.options.request.orderBy = orderBy;
+            this.options.request.orderDir = orderDir;
+            this.getListData();
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        resetColumnHide() {
+            this.options.columns.map((item) => {
+                return (item.isVisible = true);
+            });
+        },
+        async exportData(url, type) {
+            let params = {
+                columns: this.options.columns,
+                filter: Object.assign(this.options.filter, this.options.request),
+            };
+
+            if (type === "print") {
+                this.printFunction(url + "&q=" + JSON.stringify(params));
+            } else {
+                window.open(url + "&q=" + JSON.stringify(params), "_blank");
+            }
+        },
+        printFunction(url) {
+            window.open(url, "_blank", "height=600,width=800");
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            for (let keyIndex in this.options.filter) {
+                if (this.options.filter.hasOwnProperty(keyIndex)) {
+                    if (keyIndex === "status") {
+                        this.options.filter[keyIndex] = 1;
+                    } else {
+                        this.options.filter[keyIndex] = "";
+                    }
+                }
+            }
+        },
+        orderable(column) {
+            if (this.defaultOrder === "") {
+                this.defaultOrder = "desc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else if (this.defaultOrder === "desc") {
+                this.defaultOrder = "asc";
+                this.setOrderable(column.key, this.defaultOrder);
+            } else {
+                this.defaultOrder = "";
+                this.setOrderable(column.key, this.defaultOrder);
+            }
+        },
+        openDropDown(row_index) {
+            this.closeAction();
+            this.$nextTick(function () {
+                let e = event;
+                $("#open-dropdown-" + row_index).css({ left: e.pageX - 0, top: e.pageY - 300 });
+            });
+
+            document.getElementById("open-dropdown-" + row_index).classList.toggle("show");
+        },
+        closeAction() {
+            let dropdownCollection = document.getElementsByClassName("dropdown-menu-right");
+            for (let i = 0; i < dropdownCollection.length; ++i) {
+                let item = dropdownCollection[i];
+                item.classList.remove("show");
+            }
+        },
+        //End::DataTable
         rowClass(cellData) {
             if (cellData.stl_smv == 0 || cellData.stl_smv == null) {
                 return 'industrial-engineering-style-smv';
@@ -322,7 +583,7 @@ export default {
 
         },
         get_operation_wise_smv(item) {
-            // if (item.order_id != null) {
+            // if (!item.order_exist) {
             //     $.notify("Already Order Placed!", "error");
             // } else {
             this.dialog = true;
@@ -332,8 +593,9 @@ export default {
             this.selected_style_id = item.stl_id;
             this.selectedIndex = this.tableData.indexOf(item);
             this.total_smv = item.stl_smv;
+            this.stl_smv = item.stl_smv;
             this.production_smv = item.production_smv;
-            this.selectedOrderId = item.order_id;
+            this.selectedStyleOrderExist = item.order_exist;
             axios
                 .get(
                     "/industrial_engineering/style/get_operation_wise_smv",
@@ -370,13 +632,13 @@ export default {
                         { operation: this.operation, production_smv: this.production_smv }
                     )
                     .then(function (response) {
-                        if (response.data.type === "success") {
-                            self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
-                            self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
-                            self.dialog = false;
-                        }
-
                         $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            // self.tableData[self.selectedIndex].stl_smv = response.data.stl_smv;
+                            // self.tableData[self.selectedIndex].production_smv = response.data.production_smv;
+                            self.dialog = false;
+                            self.getListData();
+                        }
                     });
             }
 
@@ -384,8 +646,184 @@ export default {
     },
 };
 </script>
-<style >
-.industrial-engineering-style-smv {
-    background-color: #ceebee;
+<style scoped>
+.sticky-head {
+    position: sticky;
+    top: 0;
+    background: #fff;
+}
+
+.c-table td {
+    white-space: nowrap;
+}
+
+.custom-input-div {
+    border: 1px solid #d7dbda;
+    height: 35px;
+    border-radius: 5px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding-left: 10px;
+}
+
+.icon-input {
+    position: relative;
+}
+
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+
+.sticky-head {
+    position: sticky;
+    top: 0;
+    background: #fff;
+}
+
+.table-title {
+    background-color: #089bab;
+    color: #ffffff;
+}
+
+.per_page {
+    border: 1px solid #089bab;
+}
+
+.has-search {
+    margin-bottom: -5px !important;
+}
+
+.has-search .form-control-feedback {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    pointer-events: none;
+    color: #aaa;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-left: 2px;
+    border-radius: 50%;
+}
+
+.has-search .form-control-clear {
+    position: relative;
+    /*z-index: 2;*/
+    display: block;
+    width: 27.375rem;
+    height: 0;
+    text-align: center;
+    pointer-events: none;
+    color: #aaa;
+}
+
+.search-input {
+    border-radius: 5px !important;
+    padding-left: 30px !important;
+}
+
+#per-page-dropdown:hover {
+    background-color: #089bab !important;
+    color: #ffffff !important;
+}
+
+.scroll {
+    height: 140px;
+    width: 100%;
+    overflow-y: auto;
+}
+
+.scroll:active::-webkit-scrollbar-thumb,
+.scroll:focus::-webkit-scrollbar-thumb,
+.scroll:hover::-webkit-scrollbar-thumb {
+    visibility: visible;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    visibility: hidden;
+}
+
+.scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+.row-pagination {
+    margin-top: 0px;
+}
+
+.dropdown-button-menu {
+    left: -50px !important;
+}
+
+/*Scrollable and fixed column table*/
+.table-container {
+    width: 100%;
+    height: 550px;
+    overflow: scroll;
+}
+
+table#app-table th,
+table#app-table td {
+    white-space: nowrap;
+}
+
+table#app-table tr th:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 11;
+    /* background: #089bab; */
+}
+
+table#app-table td:last-child {
+    position: sticky;
+    width: 10px !important;
+    right: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+table#app-table tr th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #089bab;
+}
+
+.custom-label-warning {
+    background: orange !important;
+    color: #fff !important;
+}
+
+.custom-label-success {
+    background: #2fa360 !important;
+    color: #fff !important;
+}
+
+.c-table {}
+
+table.c-table thead th {
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+table.c-table thead th span {
+    position: absolute;
+    right: 0;
 }
 </style>

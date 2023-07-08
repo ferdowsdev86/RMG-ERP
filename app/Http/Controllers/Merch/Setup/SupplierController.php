@@ -855,7 +855,7 @@ class SupplierController extends Controller
                 }
             }
 
-            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true)
+            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $address = [];
                 foreach ($collection['supllier_address'] as $key => $value) {
@@ -883,7 +883,7 @@ class SupplierController extends Controller
                 }
             }
             
-            if($step->step3 == true || $step->step4 == true || $step->step5 == true)
+            if($step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $contact_person = [];
                 foreach ($collection['supllier_contact_person'] as $key => $value) {
@@ -902,7 +902,7 @@ class SupplierController extends Controller
                     SupplierContact::insert($contact_person);
                 }
             }
-            if($step->step4 == true || $step->step5 == true)
+            if($step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $bank_guarantee = '';
                 if ($request->hasFile("bank_guarantee")) {
@@ -915,7 +915,7 @@ class SupplierController extends Controller
                     'bank_guarantee'=>$bank_guarantee
                 ])->all());
             }
-            if($step->step5 == true)
+            if($step->step5 == true || $step->step6 == true)
             {
                 $item = [];
                 foreach ($collection['supplier_item'] as $key => $value) {
@@ -955,13 +955,33 @@ class SupplierController extends Controller
         
 
     }
+    public function create()
+    {
+        $data['status'] = false;
+        try {
+            $accountDefaultSettings = accountDefaultSettings();
+            $getAllGroupAndLedgers = getAllGroupAndLedgers();
+            // $data['payable_account'] = '<select name="payable_account_id" v-model="fields.payable_account_id" id="payable_account_id" class="form-control rounded">';
+            $data['payable_account'] = chartOfAccounts([],  $accountDefaultSettings['supplier_payable_account'], 0, $getAllGroupAndLedgers, []);
+            // $data['payable_account'] .= '</select>';
 
+            // $data['advance_account'] = '<select name="advance_account_id" v-model="fields.advance_account_id" id="advance_account_id" class="form-control rounded">';
+            $data['advance_account'] = chartOfAccounts([],  $accountDefaultSettings['supplier_advance_account'], 0, $getAllGroupAndLedgers, []);
+            // $data['advance_account'] .= '</select>';
+
+            $data['status'] = true;
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+    }
     public function edit($supplier)
     {
         $data['status'] = false;
         try {
             $supplier_item = SupplierItemType::where('mr_supplier_sup_id',$supplier)->get();
-            $data['supplier'] = DB::table('mr_supplier')->selectRaw('sup_id AS id,
+            $data['supplier'] = DB::table('mr_supplier')->selectRaw('sup_id AS id, payable_account_id, advance_account_id,
             cnt_id,sup_name,sup_email,sup_address,sup_type,tenor_day,phone,
             mobile,tin,trade,bin,vat,website,owner_name,owner_nid,owner_contact,terms_conditions')->where('sup_id',$supplier)->first();
             $supplier_address = SupplierAddress::selectRaw('id, mr_supplier_id,  type, road, village, city, zip, country_id,address')
@@ -978,6 +998,20 @@ class SupplierController extends Controller
                 $q->type = (int) $q->type;
                 return $q;
             });
+
+            $accountDefaultSettings = accountDefaultSettings();
+            $getAllGroupAndLedgers = getAllGroupAndLedgers();
+
+            $data['payable_account'] = chartOfAccounts([], (isset($data['supplier']->payable_account_id) ? $data['supplier']->payable_account_id : $accountDefaultSettings['supplier_payable_account']), 0, $getAllGroupAndLedgers,[]);
+            $data['advance_account'] = chartOfAccounts([], (isset($data['supplier']->advance_account_id) ? $data['supplier']->advance_account_id : $accountDefaultSettings['supplier_advance_account']), 0, $getAllGroupAndLedgers,[]);
+            // $data['payable_account'] = '<select name="payable_account_id" v-model="fields.payable_account_id" id="payable_account_id" class="form-control rounded">';
+            // $data['payable_account'] .= chartOfAccountsOptions([], (isset($data['supplier']->payable_account_id) ? $data['supplier']->payable_account_id : $accountDefaultSettings['supplier_payable_account']), 0, $getAllGroupAndLedgers);
+            // $data['payable_account'] .= '</select>';
+            
+            // $data['advance_account'] = '<select name="advance_account_id" v-model="fields.advance_account_id" id="advance_account_id" class="form-control rounded">';
+            // $data['advance_account'] .= chartOfAccountsOptions([], (isset($data['supplier']->advance_account_id) ? $data['supplier']->advance_account_id : $accountDefaultSettings['supplier_advance_account']), 0, $getAllGroupAndLedgers);
+            // $data['advance_account'] .= '</select>';
+
             $data['status'] = true;
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
@@ -1091,7 +1125,7 @@ class SupplierController extends Controller
                 }
             }
 
-            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true)
+            if($step->step2 == true || $step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $old_supllier_address = collect(SupplierAddress::where('mr_supplier_id',$supplier->sup_id)->pluck('id'))->all();
                 $new_supllier_address    = collect($collection['supllier_address'])->pluck('id')->all();
@@ -1136,7 +1170,7 @@ class SupplierController extends Controller
                 }
             }
             
-            if($step->step3 == true || $step->step4 == true || $step->step5 == true)
+            if($step->step3 == true || $step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $old_contact_person = collect(SupplierContact::where('sup_id',$supplier->sup_id)->pluck('scp_id'))->all();
                 $new_contact_person    = collect($collection['supllier_contact_person'])->pluck('scp_id')->all();
@@ -1159,7 +1193,7 @@ class SupplierController extends Controller
                     SupplierContact::whereIn('scp_id',$remove_contact_person)->delete();
                 }
             }
-            if($step->step4 == true || $step->step5 == true)
+            if($step->step4 == true || $step->step5 == true || $step->step6 == true)
             {
                 $bank = SupplierBankAccount::find($collection['supllier_bank_account']->id);
                 if($bank){
@@ -1186,7 +1220,7 @@ class SupplierController extends Controller
                 }
                
             }
-            if($step->step5 == true)
+            if($step->step5 == true || $step->step6 == true)
             {
                 $old_item = collect( SupplierItemType::where('mr_supplier_sup_id',$supplier->sup_id)
                 ->pluck('mcat_id'))->all();

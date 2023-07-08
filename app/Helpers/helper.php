@@ -1931,3 +1931,26 @@ function taxCalculate($totalIncome, $step, $percent, $totalValAmount, $rebate, $
     $data['totalValAmount'] = $totalValAmount;
     return $data;
 }
+
+function get_dates($from_date, $to_date)
+{
+    $dates = [];
+    $fromDate = strtotime($from_date);
+    $endDate = strtotime($to_date);
+    // 86400 sec = 24 hrs = 60*60*24 = 1 day
+    for ($currentDate = $fromDate; $currentDate <= $endDate; $currentDate += (86400)) {                             
+        $dates[] = date('Y-m-d', $currentDate);
+    }
+    return $dates;
+}
+
+function audio_player($message)
+{
+    $message = htmlspecialchars($message);
+    $message = rawurlencode($message);
+    $message = file_get_contents('https://translate.google.com/translate_tts?ie=UTF-&&client=gtx&q='.$message.'&tl=en-US');
+    $result = "<audio controls='controls' autoplay><source src='data:audio/mpeg;base64,".base64_encode($message)."'></audio>";
+    return $result;
+}
+
+

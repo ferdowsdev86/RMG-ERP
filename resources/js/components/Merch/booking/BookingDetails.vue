@@ -195,8 +195,8 @@
                                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Color"  class="number fwb">
                                                                     {{ po.color_name }}
                                                                 </a>
-                                                                <a v-if="po.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.remarks }}
+                                                                <a v-if="orderDeta.orderBom.depends_on === '5'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PO NO"  class="number fwb">
+                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.po_no }}
                                                                 </a>
                                                                 <a v-if="po.additional_color !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
                                                                 &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.additional_color }}

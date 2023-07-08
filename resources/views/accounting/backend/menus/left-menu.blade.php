@@ -1,7 +1,7 @@
 <div class="iq-sidebar">
     <input type="hidden" value="{{ url('/') }}" id="base_url">
     <div class="iq-sidebar-logo d-flex justify-content-between">
-        <a href="{{ url('accounting') }}">
+        <a href="{{ url('/') }}">
             <img src="{{ asset('images/mbm-logo-w.png') }}" class="img-fluid" alt="MBM">
             {{-- <span>MBM</span> --}}
         </a>
@@ -27,7 +27,17 @@
 
         <nav class="iq-sidebar-menu">
             <ul id="iq-sidebar-toggle" class="iq-menu">
-
+                <li>
+                    <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
+                </li>
+                <li class="{{ $segment2 == '' ? 'active' : '' }}">
+                    <a href="{{ url('/accounting') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Finance Dashboard</span></a>
+                </li>
+                @if (auth()->user()->canany(['Finance Reports']))
+                <li class="@if ($segment2 == 'reports' && $segment3 == 'builder') active @endif">
+                    <a href="{{ url('finance/reports/builder') }}" class="iq-waves-effect"><i class="las la-search"></i><span>Search</span></a>
+                </li>
+                @endif
                 @forelse($menus as $key=>$menu)
 
                     @canany(json_decode($menu->slug,true))

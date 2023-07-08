@@ -69,8 +69,8 @@ class ProformaInvoiceController extends Controller
         $superAdmin = auth()->user()->hasRole("Super Admin");
         $data = DB::table("cm_pi_master as a")
             ->leftJoin("mbmcomm.setup_shipping_mode as sm", "a.ship_mode", "=", "sm.id")
-            ->select(["a.id", "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
-                DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),
+            ->select(["a.id", 'a.pi_type', 'a.booking_master_id', "a.pi_no", "a.mr_supplier_sup_id", "a.total_pi_qty", "a.total_pi_value", "a.pi_category", "a.pi_date", "a.status", "a.btb_status", 'a.created_by', 'a.block_status', 'a.approval', 'a.block_remaining_value', 'a.contract_id', 'a.c_n_b_approval', 'a.c_n_b_comment',"sm.shipping_mode_name as ship_mode",
+                DB::raw("(SELECT mr_booking_masters.mr_booking_id FROM mr_booking_masters WHERE mr_booking_masters.id = a.booking_master_id LIMIT 1) AS booking_no"),"a.tt_foc_type","a.tt_approval_status","a.tt_payment_type"
                 /*DB::raw("(SELECT b.mr_booking_id FROM cm_pi_details AS pid LEFT JOIN mr_booking AS b ON pid.booking_id=b.id
                      WHERE pid.pi_id = a.id ORDER BY pid.id ASC LIMIT 1) AS booking_no"),*/
                 /*DB::raw("(SELECT mbmcomm.btb_child_pi.id FROM mbmcomm.btb_child_pi
@@ -78,7 +78,7 @@ class ProformaInvoiceController extends Controller
             ]);
 
         if (!auth()->user()->hasRole("Super Admin")) {
-            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions());
+            $data->whereIn("mr_buyer_b_id", auth()->user()->buyer_permissions())->orWhere('mr_buyer_b_id', 0);
         }
 
         $data = $data->orderBy("a.id", "DESC")->get();
@@ -234,10 +234,31 @@ class ProformaInvoiceController extends Controller
                 }
             })
             ->addColumn("block_status", function ($data) {
+                if($data->tt_foc_type == 1){
+                    $data->block_status_name = 'TT PI';
+                    return 'TT PI';
+                }
+                if($data->tt_foc_type == 2){
+                    $data->block_status_name = 'TT FOC PI';
+                    return 'TT FOC PI';
+                }
                 if ($data->block_status == 1) {
                     $data->block_status_name = 'Block PI';
                     return 'Block PI';
                 } else {
+                    if($data->pi_type == 2){
+                        $data->block_status_name = 'Chemical PI';
+                        return 'Chemical PI';
+                    }elseif($data->pi_type == 3){
+                        $data->block_status_name = 'Machinery PI';
+                        return 'Machinery PI';
+                    }elseif($data->pi_type == 4){
+                        $data->block_status_name = 'Others PI';
+                        return 'Machinery PI';
+                    }elseif($data->pi_type == 1){
+                        $data->block_status_name = 'Direct PI';
+                        return 'Direct PI';
+                    }
                     $data->block_status_name = 'Regular PI';
                     return 'Regular PI';
                 }
@@ -300,7 +321,7 @@ class ProformaInvoiceController extends Controller
                     $sc_id = isset($sales_contract[$order_id]->lc_contract_no) ? $sales_contract[$order_id]->lc_contract_no : '';
                 }*/
                 $sentFlag = 0;
-                if ($sc_id != "" && $send_to_commercial_or_store) {
+                if (($sc_id != "" || $data->pi_type != 0) && $send_to_commercial_or_store) {
                     if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
                         if($data->block_status == 1){
                             if($data->approval != 1){
@@ -364,13 +385,17 @@ class ProformaInvoiceController extends Controller
                             $piEditFlag = 1;
                         }
                     }
+                    if($data->tt_foc_type == 1 && $data->tt_approval_status != 2)
+                    {
+                        $piEditFlag = 1;
+                    }
                     if($piEditFlag == 0){
                         $piEClass = "";
                         $piEDisble = "";
                     }
 
                 }
-                if ($edit_pi) {
+                if ($edit_pi && $data->booking_master_id != 0) {
                     $urlPi = url("merch/pi-edit/$data->id");
                     if($data->block_status == 1){
                         $urlPi = url("merch/block_pi/$data->id/edit");
@@ -385,7 +410,7 @@ class ProformaInvoiceController extends Controller
                 }
                 if ($data->status == 1) {
                     $urlPi = url("merch/pi-revise/$data->id");
-                    
+
                     $return .= '<a href="' . $urlPi .'" class="dropdown-item btn btn-md iq-header popover-text"><i class="fa fa-copy icon-action"></i> PI REVISE</a>';
                 }
                 if (
@@ -396,7 +421,7 @@ class ProformaInvoiceController extends Controller
                         url("merch/sales_contract/sales_contract_view/$sc_id") .
                         '" class="dropdown-item btn btn-md iq-header popover-text" ><i class="fa fa-eye icon-action"></i> View Sales Contract</a>';
                 }
-                if ($view_booking) {
+                if ($view_booking && $data->booking_master_id != 0) {
                     $return .=
                         '<a href="' .
                         url(
@@ -404,13 +429,13 @@ class ProformaInvoiceController extends Controller
                         ) .
                         '" class="dropdown-item btn btn-md iq-header popover-text"><i class="ace-icon fa fa-eye icon-color-edit bigger-120"></i>  View Booking</a>';
                 }
-                if ($order_list) {
+                if ($order_list && $data->booking_master_id != 0) {
                     $return .=
                         '<a onClick="showOrderList(' .
                         $data->id .
                         ')" class="dropdown-item btn btn-md popover-text"><i class="ace-icon fa fa-list icon-color-edit bigger-120"></i>  Order List</a>';
                 }
-                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && ($data->status != 1 && $data->btb_status != 1)) {
+                if (($delete_pi || $superAdmin || ($userId == $data->created_by)) && $data->tt_foc_type != 1 && ($data->status != 1 && $data->btb_status != 1)) {
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" onClick="rollBackPI(' . $data->id . ')" style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
                 } else {
                     $return .= '<a class="dropdown-item btn btn-md popover-text disabled-color" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="Delete PI" data-pi="' . $data->pi_no . '" disabled style="border-top:1px solid #ccc"><i class="fa fa-trash-o icon-action"></i> PI Delete</a>';
@@ -418,6 +443,19 @@ class ProformaInvoiceController extends Controller
 
                 if(in_array($data->status, [1,3]) && $data->c_n_b_approval == '0' && $cNbApproval){
                     $return .= '<a class="dropdown-item btn btn-md popover-text" data-toggle="tooltip" id="delete_pi_' . $data->id . '" title="C&B Approval Pending" data-pi="' . $data->pi_no . '" onClick="cNnStage(' . $data->id . ','.$data->status . ','.$data->block_status.')" style="border-top:1px solid #ccc"><i class="fa fa-share-square-o icon-action"></i> C&B Process</a>';
+                }
+                $sentFlag = 0;
+                if (($sc_id != "" || $data->pi_type != 0) && $send_to_commercial_or_store) {
+                    if ($data->status != '1' && $data->status != '3' && $data->status != '6') {
+                        if($data->block_status == 1){
+                            if($data->approval != 1){
+                                $sentFlag = 1;
+                            }
+                        }
+                        if($sentFlag == 0){
+                            $return .= '<a class="dropdown-item btn btn-md popover-text add-new" data-toggle="tooltip" title="Send to Commercial or Store" data-pi="' . $data->pi_no . '" onClick="sendToCommercialOrStore(' . $data->id . ','.$data->status . ','.$data->block_status.')" style="border-top:1px solid #ccc"><i class="fa fa-share-square-o icon-action"></i> Commercial or Store</a>';
+                        }
+                    }
                 }
 
                 return $return;

@@ -55,13 +55,24 @@
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.lc_type_id) == 4 ? 'background:#ffe3b0;' : ''">
                                                     <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
+                                                            <template v-if="column.key === 'btb_type'">
+                                                                <span v-if="parseInt(row.btb_type) === 0" class="label label-success">REGULAR</span>
+                                                                <span v-if="parseInt(row.btb_type) === 1" class="label label-success" style="background:green !important;">TT</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 2" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 3"  class="label label-danger"  style="background:darkred !important;">CHEMICAL PI</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 4"  class="label label-info"  style="background:chocolate !important;">MACHINARIS PI</span>
+                                                                <span v-else-if="parseInt(row.btb_type) === 5"  class="label label-secondary"  style="background:grey !important;">OTHERS PI</span>
+                                                            </template>
+                                                            <template v-else>
                                                                 {{ row[column.key] }}
+                                                            </template>
+
                                                         </template>
                                                         <template v-else-if="column.type === 'link'">
                                                             <a :href="column.url">{{ row[column.key] }}</a>
@@ -174,11 +185,28 @@
                                         <div class="col-md-12">
                                             <div class="card" style="z-index: 9 !important;z-index:999;">
                                                 <div class="card-body bordered">
-                                                    <h5 class="floating-title">L/C Information</h5>
+                                                    <h5 class="floating-title">Information</h5>
                                                     <div class="row pt-3 pb-2">
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
+                                                                <v-select id="btb_type" v-model="fields.btb_type" @input="setLCType" :options="btb_types" label="key" :reduce="btb_type=>btb_type.value">
+
+                                                                </v-select>
+                                                                <label for="btb_type" >BTB Type</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select id="lc_type_id" v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
+
+                                                                </v-select>
+                                                                <label for="lc_type_id" >L/C Type</label>
+                                                                <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select :disabled="fields.lc_type_id ? false : true" v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
                                                                  :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ...">
                                                                 <template slot="no-options">
                                                                 Type to search File No. ...
@@ -193,7 +221,7 @@
                                                                 <v-select v-model="fields.lc_status" id="lc_status" :options="lcStatus" label="value" :reduce="status=>status.key" placeholder="Select L/C Status">
 
                                                                 </v-select>
-                                                                <label for="lc_status" >L/C Status</label>
+                                                                <label for="lc_status" >Status</label>
                                                                 <small v-if="errors.lc_status" class="text-danger">{{ errors.lc_status[0] }}</small>
                                                             </div>
                                                         </div>
@@ -231,14 +259,14 @@
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="lc_number" class="form-control" v-model="fields.lc_number" autocomplete="off" />
-                                                                <label for="lc_number" >L/C number</label>
+                                                                <label for="lc_number" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} number</label>
                                                                 <small v-if="errors.lc_number" class="text-danger">{{ errors.lc_number[0] }}</small>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="date" id="lc_date" class="form-control" v-model="fields.lc_date" autocomplete="off" />
-                                                                <label for="lc_date" >L/C Date</label>
+                                                                <label for="lc_date" >{{ parseInt(fields.lc_type_id) === 4 ? 'TT' : 'L/C' }} Date</label>
                                                                 <small v-if="errors.lc_date" class="text-danger">{{ errors.lc_date[0] }}</small>
                                                             </div>
                                                         </div>
@@ -267,20 +295,6 @@
                                                                 <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                             </div>
                                                         </div>
-                                                         <!-- <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="date" id="bl_date" class="form-control" v-model="fields.bl_date" autocomplete="off" />
-                                                                <label for="bl_date" >B/L Date</label>
-                                                                <small v-if="errors.bl_date" class="text-danger">{{ errors.bl_date[0] }}</small>
-                                                            </div>
-                                                        </div>
-                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="date" id="airway_bl_date" class="form-control" v-model="fields.airway_bl_date" autocomplete="off" />
-                                                                <label for="airway_bl_date" >Airway B/L Date</label>
-                                                                <small v-if="errors.airway_bl_date" class="text-danger">{{ errors.airway_bl_date[0] }}</small>
-                                                            </div>
-                                                        </div> -->
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.interest_type" :options="lc_interest" label="value" :reduce="interest=>interest.key" id="interest_type">
@@ -289,15 +303,7 @@
                                                                 <small v-if="errors.interest_type" class="text-danger">{{ errors.interest_type[0] }}</small>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
-                                                                <v-select id="lc_type_id" v-model="fields.lc_type_id" :options="attributes.lc_types" label="lc_type_name" :reduce="lc_type=>lc_type.id">
 
-                                                                </v-select>
-                                                                <label for="lc_type_id" >L/C Type</label>
-                                                                <small v-if="errors.lc_type_id" class="text-danger">{{ errors.lc_type_id[0] }}</small>
-                                                            </div>
-                                                        </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="text" id="supplier_period" class="form-control" v-model="fields.supplier_period" autocomplete="off" />
@@ -374,8 +380,10 @@
                                                             <thead class="bg-primary">
                                                                 <tr>
                                                                     <th class="text-center">Action</th>
-                                                                    <th class="text-center" style="width:120px;">Amendment No<sup class="text-danger">*</sup></th>
-                                                                    <th class="text-center" style="width:210px;">Amendment Date<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:100px;">Amend No<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:150px;">Amend Date<sup class="text-danger">*</sup></th>
+                                                                    <th class="text-center" style="width:150px;">Insurance Charge</th>
+                                                                    <th class="text-center" style="width:150px;">L/C Charge</th>
                                                                     <th class="text-center" style="width:200px;">TOT L/C Amount<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center">Increase/Decrease<sup class="text-danger">*</sup></th>
                                                                     <th class="text-center"  style="width:200px;">Amount<sup class="text-danger">*</sup></th>
@@ -408,6 +416,12 @@
                                                                         <input type="date" v-model="btb_child.amend_date" class="form-control" style="width:180px;" :class="errors[`btb_child.${i}.amend_date`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
+                                                                        <input type="text" v-model="btb_child.insurance_charge" @input="calculateToalInsuranceCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.insurance_chrage`] ? 'is-invalid' : ''" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="text" v-model="btb_child.lc_charge" @input="calculateToalLcCharge" class="form-control text-right" style="width:180px;" :class="errors[`btb_child.${i}.lc_chrage`] ? 'is-invalid' : ''" />
+                                                                    </td>
+                                                                    <td>
                                                                         <input type="text" v-model="btb_child.amend_value" :disabled="!btb_child.amend_no" @input="setAmendAmount(i)"  class="form-control text-right"  :class="errors[`btb_child.${i}.amend_value`] ? 'is-invalid' : ''" />
                                                                     </td>
                                                                     <td>
@@ -434,8 +448,11 @@
                                                                         <i class="ace-icon fa fa-th-list"></i>
                                                                         </button>
                                                                     </td>
-                                                                    <td colspan="4"></td>
-                                                                    <td><input type="text" v-model="fields.total_amend_amount" class="form-control text-right" readonly /></td>
+                                                                    <td colspan="2" class="text-right"><b>Total</b></td>
+                                                                    <td class="text-right pr-4"><b>{{fields.total_ic}}</b></td>
+                                                                    <td class="text-right pr-4"><b>{{fields.total_lc_charge}}</b></td>
+                                                                    <td colspan="2"></td>
+                                                                    <td class="text-right pr-4"><b>{{ fields.total_amend_amount }}</b></td>
                                                                     <!-- <td colspan="8"></td> -->
                                                                 </tr>
                                                             </tbody>
@@ -522,8 +539,8 @@
                                      <table class="table table-sm table-bordered" id="amendment_section">
                                             <thead class="bg-primary">
                                                 <tr>
-                                                    <th class="text-center">Amendment No</th>
-                                                    <th class="text-center">Amendment Date</th>
+                                                    <th class="text-center">Amend No</th>
+                                                    <th class="text-center">Amend Date</th>
                                                     <th class="text-center">Total L/C Amount</th>
                                                     <th class="text-center">Increase/Decrease</th>
                                                     <th class="text-center">Amount</th>
@@ -689,6 +706,7 @@
                                             <th class="text-center sticky-head bg-primary">PI No.</th>
                                             <th class="text-center sticky-head bg-primary">PI Qty</th>
                                             <th class="text-center sticky-head bg-primary">PI Value</th>
+                                            <th class="text-center sticky-head bg-primary">PI Type</th>
                                             <th class="text-center sticky-head bg-primary" style="padding-bottom: 0px;">
                                                 <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll()' />
                                             </th>
@@ -718,6 +736,22 @@
                                             </td>
                                             <td class="text-right">
                                                 {{ pi.total_pi_value }}
+                                            </td>
+                                            <td class="text-center">
+                                                <template v-if="parseInt(pi.block_status) === 1">
+                                                    <span class="label label-primary">BLOCK PI</span>
+                                                </template>
+                                                <template v-else>
+                                                    <span v-if="parseInt(pi.tt_foc_type) === 1 && parseInt(pi.pi_type) === 0" class="label label-success" style="background:green !important;">TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 2 && parseInt(pi.pi_type) === 0" class="label label-warning" style="background:orange !important;">FOC TT</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 0"  class="label label-primary">REGULAR PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 1"  class="label label-primary">DIRECT PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 2"  class="label label-primary" style="background:darkred !important;">CHEMICAL PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 3"  class="label label-primary" style="background:chocolate !important;">MACHINARIS PI</span>
+                                                    <span v-else-if="parseInt(pi.tt_foc_type) === 0 && parseInt(pi.pi_type) === 4"  class="label label-primary" style="background:grey !important;">OTHERS PI</span>
+                                                </template>
+
+
                                             </td>
                                             <td class="text-center">
                                                 <input type="checkbox" v-model="checkedPI" :value="pi.pi_id" @change="updateCheckAll"
@@ -938,6 +972,14 @@ export default {
             isCheckAll: false,
             total_pi_qty:0,
             total_pi_value:0,
+            btb_types:[
+                {key:'Regular',value:0},
+                {key:'TT',value:1},
+                {key:'FOC TT',value:2},
+                {key:'Chemical',value:3},
+                {key:'Machinaris',value:4},
+                {key:'Others',value:5},
+            ],
             fields:{
                 id:"",
                 file_id:"",
@@ -965,11 +1007,12 @@ export default {
                 close_date:"",
                 insurance_company_id:"",
                 btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
+                total_ic:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -978,7 +1021,8 @@ export default {
                 dc_amendment_charge:"",
                 minimum_charge:"",
                 from_port_id:"",
-                to_port_id:""
+                to_port_id:"",
+                btb_type:0
             },
             files:[],
             lc_currencies:['USD','BDT'],
@@ -1056,7 +1100,15 @@ export default {
                         textAlign:'left'
                     },
                     {
-                        title: "LC Number",
+                        title: "BTB Type",
+                        type: "text",
+                        key: "btb_type",
+                        isVisible: true,
+                        orderable: true,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Number",
                         type: "text",
                         key: "lc_number",
                         isVisible: true,
@@ -1065,7 +1117,7 @@ export default {
                     },
 
                     {
-                        title: "LC Date",
+                        title: "Date",
                         type: "text",
                         key: "lc_date",
                         isVisible: true,
@@ -1073,9 +1125,17 @@ export default {
                         textAlign:'center'
                     },
                     {
-                        title: "LC Type",
+                        title: "Status",
                         type: "text",
                         key: "lc_status",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign:'center'
+                    },
+                    {
+                        title: "Type",
+                        type: "text",
+                        key: "lc_type_name",
                         isVisible: true,
                         orderable: false,
                         textAlign:'center'
@@ -1090,7 +1150,7 @@ export default {
                     },
 
                     {
-                        title: "LC Value",
+                        title: "Value",
                         type: "text",
                         key: "total_amend_amount",
                         isVisible: true,
@@ -1286,6 +1346,10 @@ export default {
                 .includes(this.filterLCNumberInput.toLowerCase());
         },
 
+        setLCType(){
+            this.fields.lc_type_id = parseInt(this.fields.btb_type) === 1 || parseInt(this.fields.btb_type) === 2 ? '7' : '';
+        },
+
         addBTB(){
             this.files = [];
             this.editRowData={};
@@ -1316,11 +1380,13 @@ export default {
                 close_date:"",
                 insurance_company_id:"",
                 btb_child:[{
-                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                    id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                     amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                     marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                     }],
                 total_amend_amount:"",
+                total_ic:"",
+                total_lc_charge:"",
                 lc_open_charge:"",
                 stamp_charge:"",
                 credit_report_charge:"",
@@ -1329,7 +1395,8 @@ export default {
                 dc_amendment_charge:"",
                 minimum_charge:"",
                 from_port_id:"",
-                to_port_id:""
+                to_port_id:"",
+                btb_type:0
 
             };
             this.dialog = true;
@@ -1469,7 +1536,7 @@ export default {
             this.fields.bl_date="";
             this.fields.airway_bl_date="";
             this.fields.interest_type=2,
-            this.fields.lc_type_id="";
+            // this.fields.lc_type_id="";
             this.fields.supplier_period="";
             this.fields.remarks="";
             this.fields.bbk_reference_no="";
@@ -1478,7 +1545,7 @@ export default {
             this.fields.close_date="";
             this.fields.insurance_company_id="";
             this.fields.btb_child=[{
-                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',amend_value:'',amend_reason:'',
+                id:'',btb_master_id:'',pi_id:[],amend_no:'',amend_date:'',insurance_chrage:'',lc_charge:'',amend_value:'',amend_reason:'',
                 amount:"",exchange_rate:"",credit_report:"",currency_id:"1",marine_cover_no:"",
                 marine_cover_date:"",lca_no:"",last_ship_date:"",expiry_date:""
                 }];
@@ -1486,7 +1553,8 @@ export default {
             if(this.attributes.btb_from_dates.length > 0) {
                 this.fields.from_date_id = this.attributes.btb_from_dates[0].id;
             }
-            if(this.attributes.lc_types.length > 0) {
+            if(this.attributes.lc_types.length > 0 && !this.fields.lc_type_id) {
+                alert(this.fields.lc_type_id);
                 this.fields.lc_type_id = this.attributes.lc_types[0].id;
             }
 
@@ -1496,7 +1564,7 @@ export default {
             this.editRowData={};
             this.amend_index = 0;
 
-            axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}`)
+            axios.get(`/commercial/import/btb/file_information/${this.fields.file_id}/${this.fields.btb_type}`)
                 .then(response => {
                     if(response.data.bank_id)
                     {
@@ -1611,6 +1679,21 @@ export default {
                 sum_value += item.amount ? parseFloat(item.amount) : 0;
             });
             this.fields.total_amend_amount = parseFloat(sum_value).toFixed(2);
+        },
+        calculateToalInsuranceCharge(){
+            let total = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                total += item.insurance_charge ? parseFloat(item.insurance_charge) : 0;
+            });
+            this.fields.total_ic = parseFloat(total).toFixed(2);
+
+        },
+        calculateToalLcCharge (){
+            let total = 0;
+            Object.values(this.fields.btb_child).forEach((item) => {
+                total += item.lc_charge ? parseFloat(item.lc_charge) : 0;
+            });
+            this.fields.total_lc_charge = parseFloat(total).toFixed(2);
         },
         save(){
             if(this.fields.btb_child[0].currency_id && this.fields.btb_child[0].expiry_date)

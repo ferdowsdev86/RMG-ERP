@@ -35,18 +35,17 @@ class ArticleController extends Controller
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
 
     }else{
-
+     
       $articleList= DB::table('mr_article AS a')
       ->select(
        'a.*',
        DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
-       'con.construction_name',
-       'com.comp_name'
+       'a.composition as construction_name',
+       'a.construction as comp_name'
      )
       ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
-      ->leftJoin('mr_composition AS com', 'com.mr_article_id', 'a.id')
-      ->leftJoin('mr_construction AS con', 'con.mr_article_id', 'a.id')
       ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
+      -> orderBy('id', 'desc')
       ->get();
 
       $supplier= DB::table('mr_supplier')
@@ -57,7 +56,7 @@ class ArticleController extends Controller
   }
   public function articleStore(Request $request){
 
-    // dd($request->all());
+    //  dd($request->all(),'articleStore');
     #-----------------------------------------------------------#
     $validator= Validator::make($request->all(), [
       "supplier"         => "required|max:11",
@@ -75,38 +74,11 @@ class ArticleController extends Controller
     $input = $request->all();
     try {
       $data_ar  = new Article();
-      $data_cons= new Construction();
-      $data_coms= new Composition();
       $data_ar->art_name             = $this->quoteReplaceHtmlEntry($request->art_name) ;
       $data_ar->mr_supplier_sup_id   = $request->supplier ;
+      $data_ar->composition = $request->composition;
+      $data_ar->construction = $request->art_construction ;
       $data_ar->save();
-
-      $article_id= $data_ar->id;
-      if($request->art_construction!=null){
-        $data_cons->construction_name  = $request->art_construction ;
-        $data_cons->mr_supplier_sup_id = $request->supplier ;
-        $data_cons->mr_article_id = $article_id ;
-        $data_cons->save();
-      }
-      else{
-        $data_cons->construction_name  = null ;
-        $data_cons->mr_supplier_sup_id = $request->supplier ;
-        $data_cons->mr_article_id = $article_id ;
-        $data_cons->save();
-      }
-
-      if($request->composition!= null){
-        $data_coms->comp_name          = $request->composition ;
-        $data_coms->mr_supplier_sup_id = $request->supplier ;
-        $data_coms->mr_article_id = $article_id ;
-        $data_coms->save();
-      }
-      else{
-        $data_coms->comp_name          = null;
-        $data_coms->mr_supplier_sup_id = $request->supplier ;
-        $data_coms->mr_article_id = $article_id ;
-        $data_coms->save();
-      }
 
       if($data_ar->save()){
 
@@ -126,17 +98,20 @@ class ArticleController extends Controller
        ->withErrors($validator)
        ->withInput();
       }
+    
     } catch (\Exception $e) {
+     
       $bug = $e->getMessage();
       toastr()->error($bug);
       return back();
+    
     }
 
   }
 
   public function articleAjaxStore(Request $request)
   { 
-    // dd($request->all());
+    // dd($request->all(),'articleAjaxStore');
       $request->validate([
           'supplier'         => 'required',
           'art_name'         => 'required',
@@ -187,9 +162,8 @@ class ArticleController extends Controller
         return response()->json($data);
       }
   }
-  public function articleDelete($art_id){
-
-
+  public function articleDelete($art_id)
+  {
           #-----------------------------------------------------------#
     Article::where('id', $art_id)->delete();
     Composition::where('mr_article_id', $art_id)->delete();
@@ -206,9 +180,8 @@ class ArticleController extends Controller
     ->with('success', "Article deleted successfully!!");
   }
 
-  public function compositionDelete($com_id){
-
-
+  public function compositionDelete($com_id)
+  {
           #-----------------------------------------------------------#
 
     Composition::where('id', $com_id)->delete();
@@ -216,9 +189,8 @@ class ArticleController extends Controller
     ->with('success', "Composition deleted successfully!!");
   }
 
-  public function constructionDelete($cons_id){
-
-
+  public function constructionDelete($cons_id)
+  {
           #-----------------------------------------------------------#
 
     Construction::where('id', $cons_id)->delete();
@@ -334,12 +306,12 @@ class ArticleController extends Controller
     public function updateAjax(Request $request)
     {
         //$input = $request->all();
-      //  dd($request->all());
+      //  dd($request->all(),'updateAjax');
         $data['type'] = 'error';
         $input['art_name'] = $this->quoteReplaceHtmlEntry($request->articleName);
         $input['mr_supplier_sup_id'] = $this->quoteReplaceHtmlEntry($request->supplierId);
-        $composition = $this->quoteReplaceHtmlEntry($request->compName);
-        $construction = $this->quoteReplaceHtmlEntry($request->constructionName);
+        $input['composition'] = $this->quoteReplaceHtmlEntry($request->compName);
+        $input['construction'] = $this->quoteReplaceHtmlEntry($request->constructionName);
         $input['updated_by'] = auth()->user()->id;
 
       //  dd($input);
@@ -360,30 +332,20 @@ class ArticleController extends Controller
                 ->get();
 
 
-            $article_update= Article::where('id', $request->articleId)
+            $article_update = Article::where('id', $request->articleId)
                 ->update($input);
-            $composition_update = Composition::where('mr_article_id', $request->articleId)->update(['comp_name' => $composition]);
-            $construction = Construction::where('mr_article_id',  $request->articleId)->update(['construction_name' => $construction]);
-/*            $data['prd_type_name'] = DB::table('mr_product_type')
-                ->where('prd_type_id', $input['prd_id'])
-                ->pluck('prd_type_name')
-                ->first();*/
 
             $data['articleList']= DB::table('mr_article AS a')
                 ->select(
                     'a.*',
                     DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
-                    'con.construction_name',
-                    'com.comp_name'
+                    'a.composition as construction_name',
+                    'a.construction as comp_name'
                 )
                 ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
-                ->leftJoin('mr_composition AS com', 'com.mr_article_id', 'a.id')
-                ->leftJoin('mr_construction AS con', 'con.mr_article_id', 'a.id')
                 ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
                 ->where('a.id', $request->articleId)
                 ->first();
-
-            //dd($data);
 
 
             $this->logFileWrite("Article Updated", $request->articleId);
@@ -449,8 +411,8 @@ class ArticleController extends Controller
   }
 
   public function addNewByArticle(Request $request){
+
           #-----------------------------------------------------------#
-         //dd($request->all());
     if($request->art_name && $request->sup_id){
       $data= new article();
       $data->art_name            = $this->quoteReplaceHtmlEntry($request->art_name) ;

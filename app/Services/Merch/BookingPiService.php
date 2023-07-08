@@ -2,15 +2,18 @@
 
 namespace App\Services\Merch;
 
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Merch\CmPiSizeDetail;
-use App\Models\Merch\CmPiZipperDetail;
+use App\User;
+use DB, Validator;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrStyleColor;
+use App\Models\Merch\CmPiSizeDetail;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\MrSupplierShade;
-use App\Repository\Merch\BookingPiRepository;
-use DB, Validator;
 use Illuminate\Support\Facades\Cache;
+use App\Models\Merch\CmPiZipperDetail;
+use App\Models\Merch\MrCommonApproval;
+use App\Repository\Merch\BookingPiRepository;
+use App\Notifications\Merch\PITTPaymentApprovalNotification;
 
 class BookingPiService
 {
@@ -254,6 +257,7 @@ class BookingPiService
         try {
 
             $input = json_decode($request->inputs);
+
             $item_names = ['Zipper', 'Hidden Zipper', 'Thread', 'D-CORE', 'Drawcord'];
             $itemDetails = $input->pi_details;
             $total_bk_qty = 0;
@@ -280,7 +284,7 @@ class BookingPiService
                 $input->pi_no = trim($input->pi_no);
             }
             $pi_master = collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","last_shipment_date"
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","last_shipment_date","tt_foc_type","tt_payment_type"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -293,6 +297,48 @@ class BookingPiService
                 'created_by' => auth()->id()])->all();
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            if($input->tt_foc_type == 1)
+            {
+                $getProcess = CmPiMaster::getTTProcess();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'pi_tt_payment',
+                        'description' => 'PI TT Payment Approval',
+                        'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                        'subject_id' => $pi_master_id,
+                        'causer_type' => 'App\User',
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $mail_notification_data = $approval;
+                    $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+                    $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+                    $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+                    pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+                    $notified_users = [];
+
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            array_push($notified_users,$user->id);
+                            $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                            $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                    Cache::forget('typewise_approval_count');
+                }
+            }
+
             if(isset($input->block_pi_id)){
                 DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
                     'block_remaining_value' => $input->block_remaining_value
@@ -500,13 +546,66 @@ class BookingPiService
             $total_pi_qty = $input->total_pi_qty ?? $total_pi_qty;
             $total_pi_value = $input->total_pi_value ?? $total_pi_value;
             $pre_stored_block_pi_id = CmPiMaster::findOrFail($input->id)->block_pi_id ?? null;
-            $pi_master = CmPiMaster::findOrFail($input->id)->update(collect($input)->only([
-                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date"
+            $pi_master = CmPiMaster::findOrFail($input->id);
+            $old_tt_foc_type = $pi_master->tt_foc_type;
+            $pi_master->update(collect($input)->only([
+                "pi_no", "ship_mode", "pi_date", "pi_category", "hs_code", "remarks","mr_supplier_sup_id","unit_id","last_shipment_date","tt_foc_type","tt_payment_type"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "block_pi_id" => $input->block_pi_id ?? null,
                 "contract_id" => $input->contract_id ?? null,
-                'updated_by' => auth()->id()])->all());;
+                'updated_by' => auth()->id()])->all());
+
+            $tt_approval_process = false;
+            if($old_tt_foc_type != 1 && $input->tt_foc_type == 1){
+                $tt_approval_process = true;
+            }
+            if($old_tt_foc_type == 1 && $pi_master->tt_approval_status == 2 && $input->tt_foc_type == 1){
+                $tt_approval_process = true;
+            }
+
+            if($tt_approval_process)
+            {
+                CmPiMaster::findOrFail($input->id)->update(['tt_approval_status' => 0]);
+                $getProcess = CmPiMaster::getTTProcess();
+                if($getProcess != null && count($getProcess->active_process) > 0){
+                    $firstStage = $getProcess->active_process[0];
+                    $approval = [
+                        'process_id' => $firstStage->id,
+                        'approval_name' => 'pi_tt_payment',
+                        'description' => 'PI TT Payment Approval',
+                        'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                        'subject_id' => $input->id,
+                        'causer_type' => 'App\User',
+                        'position' => 1,
+                        'stage_status' => $firstStage->serial,
+                        'permission' => $firstStage->permission,
+                        'created_by' => auth()->user()->id,
+                        'created_at' => date('Y-m-d H:i:s')
+                    ];
+
+                    $mail_notification_data = $approval;
+                    $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+                    $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+                    $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+                    pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+                    $notified_users = [];
+
+                    $users = User::permission($firstStage->permission)->get();
+                    if(!$users->isEmpty())
+                    {
+                        foreach ($users as $user) {
+                            array_push($notified_users,$user->id);
+                            $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                            $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                        }
+                    }
+                    $approval['notified_id'] = implode(",",$notified_users);
+                    MrCommonApproval::insertOrIgnore($approval);
+                    Cache::forget('typewise_approval_count');
+                }
+            }
             // process pi master
             $pi_master_id = $input->id;
             // file upload
@@ -599,7 +698,7 @@ class BookingPiService
             if(isset($input->block_pi_id)){
                 $block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $input->block_pi_id)->sum('total_pi_value') ?? 0;
                 $total_block_value = DB::table('cm_pi_master')->where('id', $input->block_pi_id)->pluck('total_pi_value')->first() ?? 0;
-                
+
                 // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
                 DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
                     'block_remaining_value' => $total_block_value - $block_use_value
@@ -608,7 +707,7 @@ class BookingPiService
             if(isset($pre_stored_block_pi_id)){
                 $pre_block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $pre_stored_block_pi_id)->sum('total_pi_value') ?? 0;
                 $pre_total_block_value = DB::table('cm_pi_master')->where('id', $pre_stored_block_pi_id)->pluck('total_pi_value')->first() ?? 0;
-                
+
                 // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
                 DB::table('cm_pi_master')->where('id', $pre_stored_block_pi_id)->update([
                     'block_remaining_value' => $pre_total_block_value - $pre_block_use_value
@@ -645,8 +744,17 @@ class BookingPiService
             if(isset($input->pi_no)){
                 $input->pi_no = trim($input->pi_no);
             }
+            
+            if(!isset($input->tt_foc_type) || $input->tt_foc_type == null){
+                $input->tt_foc_type = 0;
+                $input->tt_payment_type = 0;
+            }elseif($input->tt_foc_type != null){
+                if($input->tt_payment_type == null){
+                    $input->tt_payment_type = 0;
+                }
+            }
             $pi_master = collect($input)->only([
-                "pi_no","ship_mode","pi_date","pi_category","remarks","last_shipment_date"
+                "pi_no","ship_mode","pi_date","pi_category","remarks","last_shipment_date", "tt_foc_type", "tt_payment_type"
             ])->merge(["total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
                 "unit_id" => $input->booking_master->unit_id,
@@ -662,6 +770,9 @@ class BookingPiService
 
             // process pi master
             $pi_master_id = $this->bookingPiRepository->storePiMaster($pi_master);
+            if($input->tt_foc_type == 1){
+                $this->ttApprovalProcess($pi_master_id, $input);
+            }
             if(isset($input->block_pi_id)){
                 DB::table('cm_pi_master')->where('id', $input->block_pi_id)->update([
                     'block_remaining_value' => $input->block_remaining_value
@@ -956,7 +1067,14 @@ class BookingPiService
                 $total_pi_qty = $input['cal_summary']['qty'];
                 $total_pi_value = $input['cal_summary']['value'];
             }
-
+            if(!isset($input['tt_foc_type']) || $input['tt_foc_type'] == null){
+                $input['tt_foc_type'] = 0;
+                $input['tt_payment_type'] = 0;
+            }elseif($input['tt_foc_type'] != null){
+                if($input['tt_payment_type'] == null){
+                    $input['tt_payment_type'] = 0;
+                }
+            }
             $pi->update([
                 "total_pi_qty" => $total_pi_qty,
                 "total_pi_value" => $total_pi_value,
@@ -969,13 +1087,17 @@ class BookingPiService
                 "mr_supplier_sup_id" => $input['mr_supplier_sup_id'],
                 "block_pi_id" => $input['block_pi_id'] ?? null,
                 "contract_id" => $input['contract_id'] ?? null,
+                "tt_foc_type" => $input['tt_foc_type'],
+                "tt_payment_type" => $input['tt_payment_type'],
                 'updated_by' => auth()->user()->id
             ]);
-
+            if($input['tt_foc_type'] == 1){
+                $this->ttApprovalProcess($pi_master_id, $pi);
+            }
             if(isset($input['block_pi_id'])){
                 $block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $input['block_pi_id'])->sum('total_pi_value') ?? 0;
                 $total_block_value = DB::table('cm_pi_master')->where('id', $input['block_pi_id'])->pluck('total_pi_value')->first() ?? 0;
-                
+
                 // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
                 DB::table('cm_pi_master')->where('id', $input['block_pi_id'])->update([
                     'block_remaining_value' => $total_block_value - $block_use_value
@@ -985,7 +1107,7 @@ class BookingPiService
             if(isset($pre_stored_block_pi_id)){
                 $pre_block_use_value = DB::table('cm_pi_master')->where('block_pi_id', $pre_stored_block_pi_id)->sum('total_pi_value') ?? 0;
                 $pre_total_block_value = DB::table('cm_pi_master')->where('id', $pre_stored_block_pi_id)->pluck('total_pi_value')->first() ?? 0;
-                
+
                 // dd($total_block_value - $block_use_value, $input['block_remaining_value']);
                 DB::table('cm_pi_master')->where('id', $pre_stored_block_pi_id)->update([
                     'block_remaining_value' => $pre_total_block_value - $pre_block_use_value
@@ -1004,6 +1126,48 @@ class BookingPiService
             DB::rollback();
             $data['message'][] = $e->getMessage();
             return response($data);
+        }
+    }
+
+    public function ttApprovalProcess($pi_master_id, $input)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'pi_tt_payment',
+                'description' => 'PI TT Payment Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi_master_id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+            $mail_notification_data['mail_subject'] = $input->pi_no.' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$input->pi_no.'"</b> is
+            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                    $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            MrCommonApproval::insertOrIgnore($approval);
+            Cache::forget('typewise_approval_count');
         }
     }
 
@@ -1113,7 +1277,6 @@ class BookingPiService
         })->filter();
     }
 
-
     public function booking_pi_info($booking_id)
     {
         $booking_master = DB::table('mr_booking_masters as bm')
@@ -1198,7 +1361,7 @@ class BookingPiService
             $itemDetails = collect($getItems)->sortBy('category_name');
 
             $purchaseOrder = DB::table('mr_purchase_order')
-                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'po_delivery_country', 'remarks', 'po_no')
                 ->get()
                 ->groupBy('mr_order_entry_order_id', true);
             collect($purchaseOrder)->map(function ($q) use ($countries) {
@@ -1412,6 +1575,7 @@ class BookingPiService
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
                                 $cs->po_id =  $cns[0]->po_id;
+                                $cs->po_no =  $cns[0]->po_no??'';
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
                                 if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');
@@ -1979,21 +2143,22 @@ class BookingPiService
         $ordId = collect($details)->pluck('order_id')->unique();
         $getOrder = DB::table('mr_order_entry')->whereIn('order_id', $ordId)->pluck('order_code', 'order_id');
         // check zipper exists
-        $zipperItem = collect($details)->where('mr_cat_item_id', 26);        
+        $zipperItem = collect($details)->where('mr_cat_item_id', 26);
         // $getItemIds = array_unique(array_column($accItems->toArray(), 'mr_cat_item_id'));
         $zipperDetails = count($zipperItem) > 0?$this->bookingPiRepository->getZipperDetailsByPiId($piId):[];
         $zipperDetailsGroup = collect($zipperDetails)->groupBy('cm_pi_details_id', true);
         $sizeDetails = $this->bookingPiRepository->getSizeDetailsByPiId($piId);
         $sizeDetailsGroup = collect($sizeDetails)->groupBy('cm_pi_details_id', true);
-        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color){
+        $itemDetail = collect($details)->map(function($q)use($sizeDetailsGroup, $zipperDetailsGroup, $item, $getOrder, $color, $size){
             $q->item_name = $item[$q->mr_cat_item_id]->item_name;
             $q->order_code = $getOrder[$q->order_id];
             if($q->mr_cat_item_id == 26){
                 $q->po_size_details = $zipperDetailsGroup[$q->id]??[];
             }else{
                 $size_details = $sizeDetailsGroup[$q->id]??[];
-                $q->po_size_details = collect($size_details)->map(function($s)use($color){
+                $q->po_size_details = collect($size_details)->map(function($s)use($color, $size){
                     $s->clr_name = $color[$s->clr_id]->clr_name??'';
+                    $s->size = $size[$s->size_id]->mr_product_pallete_name??'';
                     return $s;
                 });
             }
@@ -2170,7 +2335,7 @@ class BookingPiService
             unset($q->id, $q->mr_style_stl_id, $q->mr_article_id, $q->extra_percent, $q->precost_fob, $q->precost_lc, $precost_freight, $q->precost_req_qty, $precost_unit_price, $precost_value, $q->po_no, $q->sl, $q->stl_bom_id, $q->pertotal, $q->garment_size, $q->booking_status, $q->greige_booking_status, $q->booking_ref_id, $q->order_delivery_date, $q->order_type, $q->sales_contract_id, $q->order_type_data, $q->stl_no, $q->stl_product_name, $q->lc_contract_no, $q->extra_qty, $q->total_price, $q->mr_material_category_mcat_id);
             $q->po_size_details = [];
             if(in_array($q->item_name, ['Zipper', 'Hidden Zipper', 'Drawcord', 'Thread', 'D-CORE'])){
-                // not complete 
+                // not complete
                 return [];
             }else{
                 if($q->depends_on > 0){
@@ -2273,7 +2438,7 @@ class BookingPiService
             $op->po_delivery_country_name = '';
             return $op;
         });
-        
+
     }
 
     public function makePoSizeWiseItems($poSizeData, $bd, $size_measurements, $c_info=null)
@@ -2284,7 +2449,7 @@ class BookingPiService
                 $ps = (object)[];
                 if($c_info != null){
                     $ps->clr_id = $c_info->clr_id;
-                    $ps->clr_name = $c_info->color_name; 
+                    $ps->clr_name = $c_info->color_name;
                 }
                 $ps->size = $info->size_name;
                 $ps->size_name = $info->size_name;
@@ -2318,7 +2483,7 @@ class BookingPiService
                 $ps->pi_value = $bd->precost_value;
                 return $ps;
             })->sortBy('size_name')->values();
-        
+
     }
 
     public function makePoSizeIndviPo($poSizeData, $bd, $size_measurements, $c_info=null)
@@ -2327,7 +2492,7 @@ class BookingPiService
             $ps->req_qty = round($ps->qty * $bd->unit_consumption);
             if($c_info != null){
                 $ps->clr_id = $c_info->clr_id;
-                $ps->clr_name = $c_info->color_name; 
+                $ps->clr_name = $c_info->color_name;
             }
             if ($b->uom == 'Gross') {
                 $ps->req_qty = number_format((float)($bd->unit_consumption * $ps->qty) / 144, 2, '.', '');
@@ -2344,7 +2509,7 @@ class BookingPiService
                     }
                 }
             }
-            
+
             $bd->precost_value = number_format((float)$ps->req_qty * $bd->precost_unit_price, 2, '.', '');
             $ps->bk_qty = $ps->req_qty;
             $ps->bk_unit_consumption = $bd->unit_consumption;
@@ -2371,7 +2536,6 @@ class BookingPiService
             if(isset($pi->pi_no)){
                 $pi->pi_no = trim($pi->pi_no);
             }
-            // dd($pi_details);
             $randOrder = date('dh').rand(0, 1000);
             $bookingInfo = [
                 'mr_booking_id' => $randOrder . $pi->mr_supplier_sup_id,
@@ -2390,8 +2554,10 @@ class BookingPiService
             $bookingId = $this->bookingPiRepository->storeBookingMaster($bookingInfo);
             // pi
             $pi_master = collect($pi)->only([
-                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
+                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'ship_mode', 'mr_buyer_b_id', 'unit_id', 'hs_code', 'remarks', 'contract_id', 'last_shipment_date', 'ref_pi_id', 'ref_pi_value'
             ])->merge([
+                'total_pi_qty' => $res->qty,
+                'total_pi_value' => $res->value,
                 "booking_master_id" => $bookingId,
                 'booking_sup_id' => $pi->mr_supplier_sup_id,
                 "pi_status" => "Active",
@@ -2463,9 +2629,9 @@ class BookingPiService
                         'garments_qty' => $details->garments_qty,
                         'description' => $details->description
                     ]);
-                    
+
                     DB::table('mr_order_bom_costing_booking')->where('id',$details->mr_order_bom_costing_booking_id)->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingId]);
-                    
+
                     if($details->depends_on == '1'){
                         foreach ($details->po_size_details as $key => $po) {
                             if($po->pi_qty > 0){
@@ -2503,8 +2669,9 @@ class BookingPiService
                         }
                     }else if($details->depends_on == '2'){
                         foreach ($details->po_size_details as $key => $po) {
-                            $poids[] = $po->po_id;
-                            DB::table('mr_booking_details')
+                            if($po->pi_qty > 0){
+                                $poids[] = $po->po_id;
+                                DB::table('mr_booking_details')
                                 ->insert([
                                     'booking_id' => $id,
                                     'po_id' => $po->po_id,
@@ -2531,6 +2698,7 @@ class BookingPiService
                                     'pi_value' => number_format($po->pi_value,2,'.',''),
                                     'created_at' => date('Y-m-d H:i:s'),
                                 ]);
+                            }
                         }
                     }else if($details->depends_on == '3'){
                         foreach ($details->po_size_details as $key => $po) {
@@ -2573,12 +2741,12 @@ class BookingPiService
                         }
                     }
                 }else{
-                    // 
+                    //
                 }
             }
-            
+
             // purchase order lock
-            if(count(array_filter($poids)) > 0){
+            if(isset($poids) && count(array_filter($poids)) > 0){
                 $poids = array_filter(array_unique($poids));
                 DB::table('mr_purchase_order')->whereIn('po_id',$poids)->update(['po_status'=>1, 'lock_status'=>1]);
             }
@@ -2594,5 +2762,5 @@ class BookingPiService
             return response($data);
         }
     }
-    
+
 }

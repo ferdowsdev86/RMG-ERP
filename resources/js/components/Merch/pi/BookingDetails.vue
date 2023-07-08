@@ -43,18 +43,12 @@
                                 <label for="ship-mode">Ship Mode </label>
                             </div>
                         </div>
-                        <div class="col-xs-12 col-sm-2 pr-0">
-                            <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="booking_master.mr_supplier_sup_id" :options="suppliers"
-                                          label="sup_name" :reduce="sup_name=>sup_name.sup_id"
-                                          placeholder="Choose Supplier..." id="supplier">
-                                    <template slot="option.sup_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
-                                            <p>{{ option.sup_name }}</p>
-                                        </div>
-                                    </template>
-                                </v-select>
-                                <label for="supplier">PI Supplier</label>
+                        <div class="col-xs-12 col-sm-2">
+                            <div  class="form-group has-float-label has-required">
+                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
+                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+
+                                <label for="sales_contract"> Sales Contract </label>
                             </div>
                         </div>
                         <div class="col-xs-12 col-sm-2">
@@ -102,18 +96,41 @@
                                 <label for="block_pi"> Block PI </label>
                             </div>
                         </div>
+                        <div class="col-xs-12 col-sm-2 pr-0">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="booking_master.mr_supplier_sup_id" :options="suppliers"
+                                          label="sup_name" :reduce="sup_name=>sup_name.sup_id"
+                                          placeholder="Choose Supplier..." id="supplier">
+                                    <template slot="option.sup_id" slot-scope="option">
+                                        <div style="display: flex; align-items: baseline">
+                                            <p>{{ option.sup_name }}</p>
+                                        </div>
+                                    </template>
+                                </v-select>
+                                <label for="supplier">PI Supplier</label>
+                            </div>
+                        </div>
+                        
                         <div class="col-xs-12 col-sm-2">
-                            <div  class="form-group has-float-label has-required">
-                                <v-select id="sales_contract" class="select-data" v-model="contract_id" :options="sales_contract"
-                                    label="lc_contract_no" :reduce="(contract) => contract.id" placeholder="Choose Sales Contract..."></v-select>
+                            <div class="form-group has-float-label has-required">
+                                <div  class="form-group has-float-label has-required">
+                                    <v-select id="tt_type" class="select-data" v-model="inputs.tt_foc_type" :options="tt_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Type..."></v-select>
 
-                                <label for="sales_contract"> Sales Contract </label>
+                                    <label for="tt_type">TT Type</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xs-12 col-sm-2">
+                            <div class="form-group has-float-label">
+                                <v-select id="sales_contract" class="select-data" v-model="inputs.tt_payment_type" :options="tt_payment_types" label="name" :reduce="(type) => type.value" placeholder="Choose TT Payment Type..."></v-select>
+
+                                <label for="sales_contract">TT Payment Type</label>
                             </div>
                         </div>
                     </div>
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
-                            <div class="panel border-1">
+                            <div class="border-1 panel" :class="details.sales_contract_id ==='' || details.sales_contract_id === null?' panel-danger':''">
                                 <div class="panel-body pb-0"
                                      :class="(details.depends_on === '2' || details.depends_on === '6' || details.depends_on === '3' || details.depends_on === '5')?'fixed_making':''">
                                     <div class='row'>
@@ -355,11 +372,9 @@
                                                                data-original-title="Garments Color" class="number fwb">
                                                                 {{ po.color_name }}
                                                             </a>
-                                                            <a v-if="po.remarks !== null && inputs.buyer_id === '68'"
-                                                               data-toggle="tooltip" data-placement="top" title=""
-                                                               data-original-title="PC9" class="number fwb">
-                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.remarks }}
-                                                            </a>
+                                                            <a v-if="orderDeta.orderBom.depends_on === '5'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PO NO"  class="number fwb">
+                                                                &nbsp; &nbsp; | &nbsp; &nbsp; {{ po.po_no }}
+                                                                </a>
                                                             <a v-if="po.additional_color !== null && inputs.buyer_id === '68'"
                                                                data-toggle="tooltip" data-placement="top" title=""
                                                                data-original-title="Color Name" class="number fwb">
@@ -604,11 +619,14 @@
                             </div>
                             <div class="row">
                                 <div class='col-xs-12 col-sm-12 pr0'>
+                                    <div v-if="sc_flag === 0" class="submit-invoice invoice-save-btn pull-right">
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"><i class="fa fa-save"></i> Save</button>
+                                    </div>
+                                    <div v-else>
 
-                                    <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"><i
-                                            class="fa fa-save"></i> Save
-                                        </button>
+                                        <h5 class="text-danger text-right">These orders ({{ sc_data }}) are not included in any sales contract</h5>
+                                        <!-- <h5 class="text-danger"> Sales Contract Not Found ! </h5>
+                                        <b class="text-danger">{{ sc_data }}</b> -->
                                     </div>
                                 </div>
                             </div>
@@ -633,6 +651,8 @@ export default {
             qtyFlag: true,
             attachments: "",
             req_value: 0,
+            sc_flag: 0,
+            sc_data: '',
             cal_summary: {
                 qty: 0,
                 value: 0,
@@ -641,10 +661,13 @@ export default {
             block_pi:[],
             sales_contract:[],
             contract_id: null,
+            tt_types:[{name:'No',value:0},{name:'Yes',value:1}],
+            tt_payment_types:[{name:'No',value:0},{name:'Yes',value:1}],
         }
     },
     props: ['getdata', 'booking_master', 'summary', 'inputs', 'ship_modes', 'pi_categories', 'suppliers', 'cartontypes', 'units'],
     created() {
+        
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         setTimeout(function () {
             $('html, body').animate({
@@ -658,21 +681,22 @@ export default {
         // this.onLoadSummary();
         this.summaryCalChange();
         axios.get("/merch/get_block_pi/", {
-                params: {
-                  buyer_id: this.booking_master.mr_buyer_b_id,
-                  booking_id: this.booking_master.mr_booking_id
-                }   
-            })
-            .then((response) => {
-                if (response.data.type === "success") {
-                    this.block_pi = Object.values(response.data.block_pi);
-                    this.sales_contract = Object.values(response.data.sales_contract);
-                    this.contract_id = this.booking_master.contract_id;
-                } else {
-                    this.block_pi = [];
-                    this.sales_contract = [];
-                }
-            });
+            params: {
+              buyer_id: this.booking_master.mr_buyer_b_id,
+              booking_id: this.booking_master.mr_booking_id
+            }   
+        })
+        .then((response) => {
+            if (response.data.type === "success") {
+                this.block_pi = Object.values(response.data.block_pi);
+                this.sales_contract = Object.values(response.data.sales_contract);
+                this.contract_id = this.booking_master.contract_id;
+            } else {
+                this.block_pi = [];
+                this.sales_contract = [];
+            }
+        });
+        
     },
     updated(){
         // this.onLoadSummary();
@@ -719,6 +743,8 @@ export default {
             let totalVa = 0;
             let totalQty = 0;
             let garmentQty = 0;
+            let scFlag = 0; // sc = sales contract 
+            let scData = '';
             $.each(this.getdata, function (index, details) {
                 $.each(details.orderDetails, function (index1, orderDeta) {
                     if (parseInt(orderDeta.orderBom.depends_on) > 0) {
@@ -731,7 +757,13 @@ export default {
                         garmentQty += parseFloat(orderDeta.orderBom.garments_qty);
                     }
                 });
+                if(details.sales_contract_id === '' || details.sales_contract_id === null){
+                    scFlag = 1;
+                    scData = scData + details.order_code+', ';
+                }
             });
+            this.sc_data = scData;
+            this.sc_flag = scFlag;
             this.cal_summary.qty = parseFloat(totalQty);
             this.cal_summary.value = parseFloat(totalVa).toFixed(2);
             this.req_value = this.cal_summary.value;
@@ -1167,15 +1199,20 @@ export default {
         },
     },
     mounted() {
-        // let self = this;
+        let self = this;
         // // console.log(this.fields.supplier_id)
-        // setTimeout(function(){
-        //     self.booking_supplier_id = self.fields.supplier_id;
-        // }, 400);
+        setTimeout(function(){
+            // self.booking_supplier_id = self.fields.supplier_id;
+            // self.inputs.tt_foc_type = 0;
+            // self.inputs.tt_payment_type = 0;
+        }, 400);
     }
 }
 </script>
 <style scoped>
+.panel-danger{
+    border-color: red !important;
+}
 .fixed_making {
     height: calc(45vh);
     overflow: auto;

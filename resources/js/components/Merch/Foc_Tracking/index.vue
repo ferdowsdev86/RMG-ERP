@@ -39,7 +39,8 @@
                                             </a>
                                             <div class="dropdown-menu"
                                                 style=" position: absolute;  will-change: transform; top: -15px; left: 0px; transform: translate3d( -150px, -52px, 0px  ); ">
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print" :style="item.status ? 'color: gray;' : 'color: green;'"
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    :style="item.status ? 'color: gray;' : 'color: green;'"
                                                     data-toggle="tooltip" data-placement="top" title="Consignment Edit"
                                                     @click="
                                                         edit(
@@ -48,7 +49,8 @@
                                                             )
                                                         )
                                                         "><i class="ace-icon fa fa-pencil bigger-120"></i>
-                                                    <span class="text-black" :style="item.status ? 'color: gray;' : 'color: green;'">Edit</span>
+                                                    <span class="text-black"
+                                                        :style="item.status ? 'color: gray;' : 'color: green;'">Edit</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -181,6 +183,15 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Delivery Date",
+                    value: "delivery_date",
+                    align: "center",
+                    // width: "20%",
+                    cellClass: 'text-success',
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "100px",
@@ -227,9 +238,11 @@ export default {
         },
     },
     methods: {
-        edit(item){
+        edit(item) {
             if (item.status) {
                 $.notify("Already Foc Created on the commercial end!", "error");
+            } else if (item.tt_approval_status == '1') {
+                $.notify("Already Management Approved!", "error");
             } else {
                 this.editModal = true;
                 this.editData = item;

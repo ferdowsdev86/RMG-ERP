@@ -13,6 +13,7 @@ use \App\Models\PmsModels\QuotationsItems;
 use \App\Models\FixedAssets\AssetCostingEntry;
 use App\Models\FixedAssets\FixedAssetBatchItemUser;
 use App\Models\PmsModels\Accounts\UnrealizedCurrencyEventSetting;
+use Illuminate\Support\Facades\DB;
 
 function getCostCentres($ledger = false, $company_id = 0){
     $companies = Company::has('costCentres')
@@ -267,7 +268,7 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
     $data = '';
     if($groups->count() > 0){
         foreach ($groups as $key => $group) {
-            $data .= '<option disabled style="color: black !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
+            $data .= '<option disabled style="color: red !important">'.spaces($step).'['.$group->code.'] '.$group->name.'</option>';
 
             $accounts = $all['accounts']->where('account_group_id', $group->id);
             if($accounts->count() > 0){
@@ -279,6 +280,36 @@ function chartOfAccountsOptions($groups, $chosen = 0, $step = 0, $all = []){
             $childrenGroups = $all['groups']->where('parent_id', $group->id);
             if($childrenGroups->count() > 0){
                 $data .= chartOfAccountsOptions($childrenGroups, $chosen, $step+1, $all);
+            }
+        }
+    }
+
+    return $data;
+}
+
+function chartOfAccounts($groups, $chosen = 0, $step = 0, $all = [], $data)
+{
+    if ($step == 0) {
+        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
+
+    if ($groups->count() > 0) {
+        foreach ($groups as $key => $group) {
+            // $data[] = ['id' => null, 'selectable' => false, 'value' => spaces2($step) . '[' . $group->code . '] ' . $group->name, 'selected' => false];
+
+
+
+            $accounts = $all['accounts']->where('account_group_id', $group->id);
+            if ($accounts->count() > 0) {
+                foreach ($accounts as $key => $account) {
+                    // $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
+                }
+            }
+
+            $childrenGroups = $all['groups']->where('parent_id', $group->id);
+            if ($childrenGroups->count() > 0) {
+                $data = chartOfAccounts($childrenGroups, $chosen, $step + 1, $all, $data);
             }
         }
     }
@@ -1115,36 +1146,45 @@ function transactionSource($item){
     try{
         if(isset($item->type) && !empty($item->type)){
             $data = [];
-            if($item->type == 'grn'){
-                $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
-            }elseif($item->type == 'product-delivery'){
-                $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
-            }elseif($item->type == 'po-bill'){
-                $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
-            }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
-                $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
-            }elseif($item->type == 'asset-cost-entry'){
-                $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
-            }elseif($item->type == 'cwip-to-asset'){
-                $model = \App\Models\FixedAssets\FixedAssetBatch::findOrFail($item->source);
-            }elseif($item->type == 'final-asset'){
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
-            }elseif($item->type == 'depreciation'){
-                $sources = isset(json_decode($item->source, true)['asset_code']) ? json_decode($item->source, true) : [
-                    'asset_code' => '',
-                    'from' => '',
-                    'to' => '',
-                ];
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $sources['asset_code'])->first();
-                $data['sources'] = $sources;
+            if($item->entry->show_json_data == 1)
+            {
+                $data['model'] = $item;
+                $source = view('accounting.backend.pages.transanctionSources.commercial', $data)->render();
+            }else{
+                if($item->type == 'grn'){
+                    $model = \App\Models\PmsModels\Grn\GoodsReceivedItemStockIn::findOrFail($item->source);
+                }elseif($item->type == 'product-delivery'){
+                    $model = \App\Models\PmsModels\RequisitionDeliveryItem::findOrFail($item->source);
+                }elseif($item->type == 'po-bill'){
+                    $model = \App\Models\PmsModels\Purchase\PurchaseOrderAttachment::findOrFail($item->source);
+                }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
+                    $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
+                }elseif($item->type == 'asset-cost-entry'){
+                    $model = \App\Models\FixedAssets\AssetCostingEntry::findOrFail($item->source);
+                }elseif($item->type == 'cwip-to-asset'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatch::findOrFail($item->source);
+                }elseif($item->type == 'final-asset'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }elseif($item->type == 'depreciation'){
+                    $sources = isset(json_decode($item->source, true)['asset_code']) ? json_decode($item->source, true) : [
+                        'asset_code' => '',
+                        'from' => '',
+                        'to' => '',
+                    ];
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $sources['asset_code'])->first();
+                    $data['sources'] = $sources;
 
-            }elseif($item->type == 'disposal'){
-                $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }elseif($item->type == 'disposal'){
+                    $model = \App\Models\FixedAssets\FixedAssetBatchItem::where('asset_code', $item->source)->first();
+                }
+                $data['model'] = $model;
+                $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
             }
 
-            $data['model'] = $model;
 
-            $source = view('accounting.backend.pages.transanctionSources.'.$item->type, $data)->render();
+
+
+
         }
     } catch (\Throwable $th) {
         $source = false;
@@ -1214,4 +1254,10 @@ function entryCompanies($entry){
     }
 
     return implode(', ', $companies);
+}
+
+
+function coa_info($code)
+{
+    return DB::table('pms.chart_of_accounts')->where('code',$code)->first();
 }

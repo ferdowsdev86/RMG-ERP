@@ -14,6 +14,7 @@ use App\Models\GlobalSetting\Branch;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Commercial\InsuranceCompany;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class BTBMaster extends Model
@@ -25,9 +26,9 @@ class BTBMaster extends Model
         'lc_period', 'from_date_id', 'interest_type', 'lc_type_id', 'supplier_period', 'bbk_reference_no',
         'remarks', 'cancel_amount', 'cancel_date', 'close_date', 'lc_open_charge', 'stamp_charge',
         'credit_report_charge', 'vat_on_credit_report_charge', 'lc_clause_charge', 'dc_amendment_charge',
-        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at',
+        'minimum_charge', 'total_amend_amount', 'created_by', 'updated_by','deleted_at','total_ic','total_lc_charge',
         // 'bl_date','airway_bl_date',
-        'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address','insurance_company_id','from_port_id', 'to_port_id'
+        'lc_opening_amount','bank_branch_id','insurance_company','insurance_company_address','insurance_company_id','from_port_id', 'to_port_id','btb_type','erq_status'
 
     ];
     protected $appends = ['interest_text'];
@@ -71,10 +72,10 @@ class BTBMaster extends Model
     {
         return $this->belongsTo(Branch::class,'bank_branch_id','id');
     }
-    // public function item()
-    // {
-    //     return $this->belongsTo(McatItem::class,'mr_cat_item_id','id');
-    // }
+    public function ins_comp()
+    {
+        return $this->belongsTo(InsuranceCompany::class,'insurance_company_id','id');
+    }
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');

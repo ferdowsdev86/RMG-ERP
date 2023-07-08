@@ -1127,6 +1127,9 @@ class StyleController extends Controller
 
             ->editColumn("status", function ($data) {
                 $styleStatus = "pending";
+                if($data->stl_smv == 0){
+                    return '<a style="color:white !important"> IE Incomplete</a>';
+                }
                 $backgroundColor = "";
                 if ($data->bom_status == 1 && $data->costing_status == 2) {
                     $styleStatus = "Approval Process";
@@ -1181,19 +1184,17 @@ class StyleController extends Controller
                         " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
                 if (isset($styleOrder[$data->stl_id]) && $style_copy) {
-                    // if (isset($styleOrder[$data->stl_id])) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
 
                 // process to order
                 if (($data->bom_status == 1) && ($data->costing_status == 1) && $place_to_order && isset($data->stl_smv) && $data->stl_smv != 0) {
-                    // if (($data->bom_status == 1) && ($data->costing_status == 1)) {
                     $return .=
                         '<a href="' .
                         url("merch/orders/create?stl_id=" . $data->stl_id) .
                         '" class="dropdown-item btn-dropdown-icon btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
                 }
-                if ($style_costing) {
+                if ($style_costing && $data->stl_smv > 0) {
                     $return .=
                         '<a href="' .
                         url("merch/style-costing/" . $data->stl_id) .
@@ -1298,12 +1299,13 @@ class StyleController extends Controller
                         $ordDisble .
                         '><i class="ace-icon fa fa-cart-plus icon-color-edit bigger-120"></i>  Place To Order</a>';
                 }
-                if ($style_costing) {
-                    $return .=
-                        '<a href="' .
-                        url("merch/style-costing/$data->stl_id") .
-                        '" class="dropdown-item btn btn-md iq-header popover-text"><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
+                $costClass = "disabled-color";
+                $costDisble = "disabled";
+                if ($style_costing && $data->stl_smv > 0) {
+                    $costClass = "";
+                    $costDisble = "";
                 }
+                $return .= '<a href="' .url("merch/style-costing/$data->stl_id") .'" class="dropdown-item btn btn-md iq-header popover-text '.$costClass.'" '.$costDisble.'><i class="las la-dollar-sign icon-action"></i> Style Costing</a>';
                 if ($style_bom_view) {
                     $return .=
                         '<a href="' .
@@ -1407,7 +1409,6 @@ class StyleController extends Controller
 
             return $q;
         });
-
         return view(
             "merch/style/style_costing_approval_history",
             $data
@@ -3258,7 +3259,7 @@ class StyleController extends Controller
         }
     }
 
-    public function getStyleProfile($styleId = null, Request $request)
+    public function getStyleProfile(Request $request, $styleId = null)
     {
         $view_type = $request->view_type;
         $stylebom_id = $styleId;

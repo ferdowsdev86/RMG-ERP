@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\IndustrialEngineering\Style;
 
-use App\Notifications\Merch\NotifyWithEmail;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Merch\Style;
-use App\User;
 use DB;
+use App\User;
+use App\Models\Merch\Style;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 
 class StyleController extends Controller
@@ -19,17 +20,78 @@ class StyleController extends Controller
      */
     public function index()
     {
-        $getBuyer = buyer_by_id();
+        //style smv
+        // $mr_style = DB::table('mr_style')->where('stl_img_link', '!=', null)->get();
+        // foreach ($mr_style as $style) {
+        //     if (substr($style->stl_img_link, 0, 1) != '/') {
+        //         DB::table('mr_style')->where('stl_id', $style->stl_id)->update([
+        //             'stl_img_link' => '/' . $style->stl_img_link,
+        //         ]);
+        //     }
+        // }
+        // $opr_type_swing_mismatch = DB::table('mr_style_operation_n_cost')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->where('mr_operation_opr_id', 2)->where('opr_type','!=', 1)->orWhereNull('opr_type')->get();
+        // foreach($opr_type_swing_mismatch as $opr){
+        //     DB::table('mr_style_operation_n_cost')->where('style_op_id', $opr->style_op_id)->update([
+        //         'opr_type' => 1
+        //     ]);
+        // }
+
+        // $mr_style_operation_n_cost = DB::table('mr_style_operation_n_cost')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->where('mr_operation_opr_id', 2)->get()->keyBy('mr_style_stl_id');
+        // dd($mr_style, $mr_style_operation_n_cost, $opr_type_swing_mismatch);
+        // collect($mr_style)->map(function ($q) use ($mr_style_operation_n_cost) {
+        //     $q->mr_operation_opr_id = $mr_style_operation_n_cost[$q->stl_id]->mr_operation_opr_id ?? null;
+        //     return $q;
+        // });
+        // $null_swing_opr_in_style = $mr_style->where('mr_operation_opr_id', null);
+        // foreach ($null_swing_opr_in_style as $opr) {
+        //     DB::table('mr_style_operation_n_cost')->insert([
+        //         'mr_style_stl_id' => $opr->stl_id,
+        //         'mr_operation_opr_id' => 2,
+        //         'opr_type' => 1
+        //     ]);
+        // }
+        // $mr_style = DB::table('mr_style')->where('stl_smv', '!=', 0)->get();
+        // $mr_style_operation_smv = DB::table('mr_style_operation_smv')->whereIn('mr_style_stl_id', $mr_style->pluck('stl_id'))->get();
+        // $mr_style_operation_smv = $mr_style_operation_smv->groupBy('mr_style_stl_id');
+        // collect($mr_style)->map(function ($q) use ($mr_style_operation_smv) {
+        //     $q->total_operation_smv = isset($mr_style_operation_smv[$q->stl_id]) ? $mr_style_operation_smv[$q->stl_id]->sum('operation_smv') : null;
+        //     $q->mismatch_data = $q->stl_smv == $q->total_operation_smv ? 'match' : 'mismatch';
+        //     return $q;
+        // });
+        // $null_opr_entry_style = $mr_style->where('mismatch_data', 'mismatch');
+        // dd($null_opr_entry_style);
+        // foreach($null_opr_entry_style as $opr){
+        //     DB::table('mr_style_operation_smv')->insert(
+        //         [
+        //             'mr_style_stl_id' => $opr->stl_id,
+        //             'mr_operation_opr_id' => 2,
+        //             'operation_smv' => $opr->stl_smv,
+        //         ]
+        //     );
+        // }
+        $data = [];
+
+        return view('industrial_engineering/style/index', compact('data'));
+    }
+
+    public function list(Request $request)
+    {
+        $buyer_permission = auth()->user()->buyer_permissions();
+
+        $getBuyer = buyer_by_id()->whereIn('b_id', $buyer_permission);
         $getBrand = brand_by_id();
         $getProductType = product_type_by_id();
         $getSeason = season_by_id();
         $getAgents = agents_by_id();
 
-        $data = DB::table("mr_style as a")
-            ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
+        $query = DB::table("mr_style as a")
+            // ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
             ->leftJoin('users as u', 'a.created_by', 'u.id')
-            ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
-            ->where('a.ie_unit_id', auth()->user()->employee->as_unit_id)
+            ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
+            ->whereIn('a.mr_buyer_b_id', $buyer_permission)
+            ->whereNotNull('a.prd_type_id')
+            ->where('a.prd_type_id', '!=', 0)
+            ->groupBy('a.stl_id')
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -37,7 +99,6 @@ class StyleController extends Controller
                 "a.stl_img_link",
                 "a.mr_buyer_b_id",
                 "a.mr_brand_br_id",
-                "a.prd_type_id",
                 "a.stl_no",
                 "a.stl_product_name",
                 "a.stl_smv",
@@ -47,22 +108,79 @@ class StyleController extends Controller
                 "a.costing_status",
                 "a.local_agent",
                 "a.production_smv",
-                "b.order_id",
-                "u.name as created_by"
-            )->orderBy('a.stl_smv', 'asc')->get();
-        $stlIds = collect($data)->pluck("stl_id");
-        $styleFOB = DB::table("mr_stl_bom_other_costing")
-            ->whereIn("mr_style_stl_id", $stlIds)
-            ->pluck("agent_fob", "mr_style_stl_id");
-        collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $styleFOB, $getAgents) {
-            $q->stl_img_link = style_picture($q);
-            $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? "";
-            $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? "";
-            $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? "";
-            $q->se_name = isset($getSeason[$q->mr_season_se_id]) ? $getSeason[$q->mr_season_se_id]->se_name : '' . "-" . $q->stl_year ?? "";
-            $q->agent_fob = $styleFOB[$q->stl_id] ?? 0;
-            $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? "";
+                // "b.order_id",
+                "u.name as created_by",
+                'boc.agent_fob',
+            );
 
+        if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
+            $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
+        }
+
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+
+            $filtered_getBuyer = collect($getBuyer)->filter(function ($item) use ($searchTerm) {
+                return false !== stripos($item->b_name, $searchTerm);
+            });
+            $filtered_getBrand = collect($getBrand)->filter(function ($item) use ($searchTerm) {
+                return false !== stripos($item->br_name, $searchTerm);
+            });
+            $filtered_getProductType = collect($getProductType)->filter(function ($item) use ($searchTerm) {
+                return false !== stripos($item->prd_type_name, $searchTerm);
+            });
+            $filtered_getSeason = collect($getSeason)->filter(function ($item) use ($searchTerm) {
+                return false !== stripos($item->se_name, $searchTerm);
+            });
+            $filtered_getAgents = collect($getAgents)->filter(function ($item) use ($searchTerm) {
+                return false !== stripos($item->agent_name, $searchTerm);
+            });
+
+            $query->where(function ($q) use ($searchTerm, $filtered_getProductType, $filtered_getSeason, $filtered_getBuyer, $filtered_getBrand, $filtered_getAgents) {
+                $q->where('a.stl_no', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_product_name', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.stl_smv', 'like', "%{$searchTerm}%")
+                    ->orWhere('boc.agent_fob', 'like', "%{$searchTerm}%")
+                    ->orWhere('a.created_by', 'like', "%{$searchTerm}%")
+                    ->orWhereIn('a.prd_type_id', $filtered_getProductType->pluck('prd_type_id'))
+                    ->orWhereIn('a.mr_season_se_id', $filtered_getSeason->pluck('se_id'))
+                    ->orWhereIn('a.mr_buyer_b_id', $filtered_getBuyer->pluck('b_id'))
+                    ->orWhereIn('a.mr_brand_br_id', $filtered_getBrand->pluck('br_id'))
+                    ->orWhereIn('a.local_agent', $filtered_getAgents->pluck('id'));
+            });
+        }
+
+        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+            $orderBy = $request->get('orderBy');
+            $orderDir = $request->get('orderDir');
+            $query->orderBy($orderBy, $orderDir);
+        } else {
+            $query->orderBy('a.stl_smv', 'asc');
+        }
+
+        if ($request->per_page == 'All') {
+            $per_page = $query->count() ? $query->count() : 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+        $data = $query->get();
+        $order = DB::table('mr_order_entry')->whereIn('mr_style_stl_id', $data->pluck('stl_id'))->get();
+        $order = $order->groupBy('mr_style_stl_id');
+        $data = collect($data)->map(function ($q) use ($getBuyer, $getBrand, $getProductType, $getSeason, $getAgents, $order) {
+            $q->b_name = $getBuyer[$q->mr_buyer_b_id]->b_name ?? null;
+            $q->br_name = $getBrand[$q->mr_brand_br_id]->br_name ?? null;
+            $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
+            $q->se_name = $getSeason[$q->mr_season_se_id]->se_name ?? null;
+            $q->agent_name = $getAgents[$q->local_agent]->agent_name ?? null;
+            $q->order_exist = isset($order[$q->stl_id]) ? true : false;
+
+            if (substr($q->stl_img_link, 0, 1) != '/') {
+                $q->stl_img_link = '/' . $q->stl_img_link;
+            }
+            $q->stl_img_link = style_picture($q);
+            $q->stl_smv = ($q->stl_smv == 0 || $q->stl_smv == null) ? 0 : $q->stl_smv;
+            $q->production_smv = ($q->production_smv == 0 || $q->production_smv == null) ? 0 : $q->production_smv;
+            $q->smv_status = $q->stl_smv == 0  ? 'Incomplete' : 'Complete';
             if ($q->bom_status == 1 && $q->costing_status == 2) {
                 $q->styleStatus = "Approval Process";
                 $q->backgroundColor = "bg-warning";
@@ -84,8 +202,122 @@ class StyleController extends Controller
             }
             return $q;
         });
-        return view('industrial_engineering/style/index', compact('data'));
+
+
+        $data = $data->paginate($per_page);
+        return new QueryBuilderBaseDataTableCollection($data);
     }
+
+    // public function list(Request $request)
+    // {
+    //     // $getBuyer = buyer_by_id();
+    //     // $getBrand = brand_by_id();
+    //     // $getProductType = product_type_by_id();
+    //     // $getSeason = season_by_id();
+    //     // $getAgents = agents_by_id();
+
+    //     $query = DB::table("mr_style as a")
+    //         ->leftJoin('mr_order_entry as b', 'a.stl_id', 'b.mr_style_stl_id')
+    //         ->leftJoin('users as u', 'a.created_by', 'u.id')
+    //         ->leftJoin('mr_product_type as pt', 'a.prd_type_id', 'pt.prd_type_id')
+    //         ->leftJoin('mr_season as se', 'a.mr_season_se_id', 'se.se_id')
+    //         ->leftJoin('mr_buyer as byr', 'a.mr_buyer_b_id', 'byr.b_id')
+    //         ->leftJoin('mr_brand as br', 'a.mr_brand_br_id', 'br.br_id')
+    //         ->leftJoin('mr_stl_bom_other_costing as boc', 'a.stl_id', 'boc.mr_style_stl_id')
+    //         ->leftJoin('mr_agents as ag', 'a.local_agent', 'ag.id')
+    //         ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions())
+    //         ->whereNotNull('a.prd_type_id')
+    //         ->where('a.prd_type_id', '!=', 0)
+    //         ->groupBy('a.stl_id')
+    //         ->select(
+    //             "a.stl_id",
+    //             "a.stl_type",
+    //             "a.prd_type_id",
+    //             "a.stl_img_link",
+    //             "a.mr_buyer_b_id",
+    //             "a.mr_brand_br_id",
+    //             "a.stl_no",
+    //             "a.stl_product_name",
+    //             "a.stl_smv",
+    //             "a.mr_season_se_id",
+    //             "a.stl_year",
+    //             "a.bom_status",
+    //             "a.costing_status",
+    //             "a.local_agent",
+    //             "a.production_smv",
+    //             "b.order_id",
+    //             "u.name as created_by",
+    //             "pt.prd_type_name",
+    //             'se.se_name',
+    //             'byr.b_name',
+    //             'br.br_name',
+    //             'boc.agent_fob',
+    //             'ag.agent_name',
+    //         );
+
+    //     if (!auth()->user()->hasAnyRole(["Super Admin", "Developer"])) {
+    //         $query->where('a.ie_unit_id', auth()->user()->employee->as_unit_id);
+    //     }
+
+    //     if ($request->filled('search')) {
+    //         $searchTerm = $request->search;
+    //         $query->where(function ($q) use ($searchTerm) {
+    //             $q->where('pt.prd_type_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('a.stl_no', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('se.se_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('byr.b_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('br.br_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('a.stl_product_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('a.stl_smv', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('boc.agent_fob', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('ag.agent_name', 'like', "%{$searchTerm}%")
+    //                 ->orWhere('a.created_by', 'like', "%{$searchTerm}%");
+    //         });
+    //     }
+
+    //     if ($request->filled('orderBy') && $request->filled('orderDir')) {
+    //         $orderBy = $request->get('orderBy');
+    //         $orderDir = $request->get('orderDir');
+    //         $query->orderBy($orderBy, $orderDir);
+    //     } else {
+    //         $query->orderBy('a.stl_smv', 'asc');
+    //     }
+
+    //     if ($request->per_page == 'All') {
+    //         $per_page = $query->count() ? $query->count() : 1;
+    //     } else {
+    //         $per_page = $request->per_page;
+    //     }
+
+    //     $data = $query->paginate($per_page);
+    //     $data->transform(function ($q) {
+    //         $q->stl_img_link = style_picture($q);
+    //         $q->stl_smv = ($q->stl_smv == 0 || $q->stl_smv == null) ? 0 : $q->stl_smv;
+    //         $q->production_smv = ($q->production_smv == 0 || $q->production_smv == null) ? 0 : $q->production_smv;
+    //         $q->smv_status = $q->stl_smv == 0  ? 'Incomplete' : 'Complete';
+    //         if ($q->bom_status == 1 && $q->costing_status == 2) {
+    //             $q->styleStatus = "Approval Process";
+    //             $q->backgroundColor = "bg-warning";
+    //         } elseif (
+    //             $q->bom_status == 1 &&
+    //             $q->costing_status == 1
+    //         ) {
+    //             $q->styleStatus = "Costing Approved";
+    //             $q->backgroundColor = "bg-success";
+    //         } elseif (
+    //             $q->bom_status == 1 &&
+    //             $q->costing_status == 3
+    //         ) {
+    //             $q->styleStatus = "Costing Rejected";
+    //             $q->backgroundColor = "bg-danger";
+    //         } else {
+    //             $q->styleStatus = "Incomplete";
+    //             $q->backgroundColor = "bg-primary";
+    //         }
+    //         return $q;
+    //     });
+    //     return new QueryBuilderBaseDataTableCollection($data);
+    // }
 
     /**
      * Show the form for creating a new resource.

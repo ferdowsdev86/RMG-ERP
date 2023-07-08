@@ -718,7 +718,9 @@
                                                                                 <td>{{ roll_color.item_name }}</td>
                                                                                 <td>{{ roll_color.article_name }}</td>
                                                                                 <td>{{ roll_color.price }}</td>
-                                                                                <td>{{ roll_color.qty }}</td>
+                                                                                <td>
+                                                                                    <input type="text" id="challan_qty" name="challan_qty" class="form-control text-center bg-white" v-model="roll_color.qty" :readonly="options.responseData[inputField.selected_index].direct_status == '1' ? false : true" @input="qty_insert(color)">
+                                                                                </td>
                                                                                 <td>
                                                                                     <input type="text" style="width:70px;" class="form-control" v-model="roll_color.cutable_width" name="" :id="`cutable_width_${i}_${j}`">
                                                                                 </td>
@@ -814,7 +816,7 @@
                 </v-app>
             </div>
         </div>
-        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" @hideModal="rollEntryModal = false" />
+        <RollEntryModal v-if="rollEntryModal" :data="rollEntryData" :fields="fields" :inspection="inspection_data" :gate_data="gate_in_data" @hideModal="rollEntryModal = false" />
         <AccEntryModal v-if="accEntryModal" :data="accEntryData" @hideModal="accEntryModal = false" />
         <!-- <AccEntryModal v-if="accEntryModal" :data="accEntryData" :item="accEntrySelectedItem" @hideModal="accEntryModal = false" /> -->
     </div>
@@ -834,6 +836,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
+            grn_btn_loader: false,
             loading: true,
             totalDesserts: 0,
             dialog: false,
@@ -853,6 +856,7 @@ export default {
             packageTabDisabled:false,
             tableData: [],
             inspection_data:{},
+            gate_in_data:{},
             package_data:[],
             inputField: {
                 gate_in_id: null,
@@ -1507,6 +1511,7 @@ export default {
                         this.rollEntryModal = true;
                         this.rollEntryData = response.data.roll_data;
                         this.inspection_data = response.data.inspection_master;
+                        this.gate_in_data = response.data.gate_in_data;
                         // this.rollEntrySelectedItem = item;
                     }
                 });
@@ -1526,22 +1531,32 @@ export default {
                     }
                 });
         },
-
-        // filterName(item) {
-        //     return item.bank_name
-        //         ?.toLowerCase()
-        //         .includes(this.filterNameInput.toLowerCase());
-        // },
-        // filterShortCode(item) {
-        //     return item.short_code
-        //         ?.toLowerCase()
-        //         .includes(this.filterShortCodeInput.toLowerCase());
-        // },
-        // filterType(item) {
-        //     return item.type
-        //         ?.toLowerCase()
-        //         .includes(this.filterTypeInput.toLowerCase());
-        // },
+        grn_modal(gate_in_id)
+        {
+            if (confirm(`Are you sure for GRN?`)) {
+                this.grn_btn_loader = true;
+                axios
+                .get(
+                    this.url +
+                    "/store_inventory/initial_inventory/store_grn_data/" +
+                    gate_in_id
+                )
+                .then((response) => {
+                    this.grn_btn_loader = false;
+                    $.notify(response.data.message,response.data.status);
+                    if (response.data.status == "success") {
+                        this.getListData();
+                    }
+                });
+            }
+        },
+        qty_insert(color) {
+            let total_qty = 0;
+            Object.values(color.colors).forEach(item => {
+                total_qty += parseFloat(item.qty || 0);
+            });
+            color.total_inv_qty=total_qty;
+        },
     },
 };
 </script>

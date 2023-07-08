@@ -8,14 +8,17 @@ use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
+use App\Models\ProductionTracking\DailyProductionOutput;
+use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DailyProduction extends Model
 {
-	protected $table = 'daily_productions';
-	protected $primaryKey = 'id';
+    protected $table = 'daily_productions';
+    protected $primaryKey = 'id';
 
     protected $fillable = [
         'pt_daily_line_target_id',
@@ -88,6 +91,11 @@ class DailyProduction extends Model
     public function operationType(): BelongsTo
     {
         return $this->belongsTo(Operation::class, 'mr_operation_type_id', 'opr_id');
+    }
+
+    public function outputs(): HasMany
+    {
+        return $this->hasMany(HourlyProductionOutput::class, 'daily_production_id', 'id');
     }
 
     public function get_single_data($id, $selectedField=null)

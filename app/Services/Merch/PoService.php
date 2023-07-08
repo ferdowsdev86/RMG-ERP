@@ -235,6 +235,7 @@ class PoService
     {
         // Summery for master table
         $summery = $this->levisSummery($pages);
+        // dd($summery);
         if ($summery['type'] == 'error') {
             return $summery;
         }
@@ -336,6 +337,9 @@ class PoService
                 $summery['po_no'] = preg_replace('/([\r\n\t])/', '', $poNo);
                 // get style no, color code, ex-factory date, country code
                 $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
+                if(!isset($getRegularEx[1])){
+                    $getRegularEx = explode('Price Item Total Value', $page->getText());
+                }
                 $getRegularInfo = $getRegularEx[1];
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
                 // po price
@@ -343,9 +347,15 @@ class PoService
                 if(strpos($remNewLine, 'EA(Carton)') !== false){
                     $headExlopdePrice = explode('EA(Carton)', $remNewLine);
                 }else{
-                    $headExlopdePrice = explode('EA', $getRegularInfo);
+                    $headExlopdePrice = array_filter(explode('EA', $getRegularInfo));
+                    if(count($headExlopdePrice) == 0){
+                        $headExlopdePrice = explode('EA', $page->getText());
+                    }
                     if(count($headExlopdePrice) > 2){
-                        $headExlopdePrice = explode('EA ', $getRegularInfo);
+                        $regularPrice = array_filter(explode('EA ', $getRegularInfo));
+                        if(count($regularPrice) > 0){
+                            $headExlopdePrice = $regularPrice;
+                        }
                     }
                 }
                 if(count($headExlopdePrice) > 0){
@@ -360,7 +370,7 @@ class PoService
                     array_pop($headExpl);
                     $summery['selling_fob'] = (float)end($headExpl);
                 }
-
+                
                 // additional info vendor, season code
                 if(strpos($page->getText(), 'PO Value') !== false){
                     $additionInfoEx = explode('Season', $page->getText());

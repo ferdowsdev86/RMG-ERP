@@ -290,7 +290,7 @@ class ProductController extends Controller
             'sku' => ['required'],
             'supplier' => ['required'],
             'inventory_account_id' => ['required'],
-            'inventory_adjustments_account_id' => ['required'],
+            // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
         DB::beginTransaction();
@@ -309,6 +309,7 @@ class ProductController extends Controller
             $suppliers = $request->supplier;
             $bufferInventory = $request->buffer_inventory;
             $inputs = $request->all();
+
             unset($inputs['_token']);
             unset($inputs['_method']);
             unset($inputs['supplier']);

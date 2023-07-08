@@ -21,6 +21,7 @@ use App\Models\Merch\Style;
 use App\Models\Merch\StyleSpecialMachine;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Merch\StyleService;
+use App\User;
 use DB;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -79,6 +80,37 @@ class StyleCostingController extends Controller
                 ->where('status', 1)
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
+            $costing_history = [];
+            if(in_array($data['style']->costing_status, [2,3])){
+                $costingHistory = DB::table("mr_common_approval as mca")
+                    ->leftJoin("users as u", "mca.causer_id", "=", "u.id")
+                    ->leftJoin("approval_process_details as apd", "mca.process_id", "=", "apd.id")
+                    ->select("mca.*", "apd.label_name", "apd.serial", "apd.status as process_status", "apd.stage", "u.name as user_name")
+                    ->where([
+                        ["mca.subject_id", $id],
+                        ["mca.approval_name", "style_costing"],
+                    ])
+                    ->orderBy("mca.id", "desc")
+                    ->get();
+                if(count($costingHistory) > 0){
+                    $costing_history[] = $costingHistory[0];
+                }
+                $costing_history = collect($costing_history)->map(function ($q) {
+                    $p = (object)[];
+                    $p->notified_users = "";
+                    if (!empty($q->notified_id) && $q->status == 0) {
+                        $notified_users = explode(",", $q->notified_id);
+                        $users = User::whereIn("id", $notified_users)->get();
+                        $users = collect($users)->pluck("name")->all();
+                        $p->notified_users = implode(", ", $users);
+                    }
+                    $p->comment = $q->comment;
+                    $p->status = $q->status;
+                    $p->user_name = $q->user_name;
+                    return $p;
+                })->first();
+            }
+            $data['style']->costing_history = $costing_history;
             return view('merch.style_costing.create', compact('data', 'input'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();

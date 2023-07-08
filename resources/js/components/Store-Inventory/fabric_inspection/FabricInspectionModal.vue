@@ -2,7 +2,7 @@
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
         aria-modal="true" style="display: block">
         <div class="modal-dialog modal-lg right-modal-width w-100" role="document" style="width:100% !important;">
-            <div class="modal-content">
+            <div class="modal-content" style="overflow-y: hidden; overflow-x: hidden;">
                 <div class="modal-header" style="position: sticky; top: 0; background-color: inherit; z-index: 1055;">
                     <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip" data-dismiss="modal"
                         data-placement="top" title="" data-original-title="Back to BTB List">
@@ -27,7 +27,7 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body p-0">
                     <div class="row" v-if="!loader">
                         <div class="col-sm-12">
                             <div class="pull-right mb-1">
@@ -59,10 +59,9 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else class="w-100 table-responsive" style="height: calc(100vh - 150px); ">
+                    <div v-else class="w-100 table-responsive" style="height: calc(100vh - 190px); ">
                         <form>
-                            <table class="table table-sm table-bordered table-hover table-sm roll_table"
-                                style="display: table;">
+                            <table class="table table-sm table-bordered table-hover roll_table" style="display: table;">
                                 <thead class="sticky-top">
                                     <tr>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width:20px;">
@@ -70,12 +69,24 @@
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Roll&nbsp;No.
+                                            <input v-model="filter_roll_no" type="text" name="filter" id="filter_roll_no"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Sup&nbsp;Roll&nbsp;No.
+                                            <input v-model="filter_sup_roll_no" type="text" name="filter"
+                                                id="filter_sup_roll_no" class="form-control" autocomplete="off"
+                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Supplier Length (Yds.)
+                                            <input v-model="filter_inv_yds" type="text" name="filter" id="filter_inv_yds"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary">
                                             Style | Order
@@ -96,18 +107,32 @@
                                             Actual Width
                                         </th>
                                         <th v-for="wash_index in number_of_wash" :key="wash_index" scope="col" colspan="12"
-                                            class="text-center bg-primary" style="width: 110px;">
+                                            class="text-center " style="width: 110px;"
+                                            :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
                                             Wash {{ wash_index }}
                                         </th>
-
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             After Color
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Avg. Shrinkage Length
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
+                                            Avg. Shrinkage Width
+                                        </th>
+                                        <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shrinkage Group
+                                            <input v-model="filter_shrinkage_group" type="text" name="filter"
+                                                id="filter_shrinkage_group" class="form-control" autocomplete="off"
+                                                placeholder="Filter" :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px; margin-left: auto; margin-right: auto;" />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Shade
+                                            <input v-model="filter_shade" type="text" name="filter" id="filter_shade"
+                                                class="form-control" autocomplete="off" placeholder="Filter"
+                                                :readonly="Object.keys(inspection_data).length == 0"
+                                                style="background: aliceblue;width: 100px;margin-left: auto; margin-right: auto; " />
                                         </th>
                                         <th scope="col" rowspan="2" class="text-center bg-primary" style="width: 110px;">
                                             Remarks
@@ -116,49 +141,81 @@
                                     </tr>
                                     <tr>
                                         <template v-for="wash_index in number_of_wash">
-                                            <th scope="col" class="text-center bg-primary"
-                                                style="width: 110px;position: static;">
-                                                Before Wash Length
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="position: static;">
+                                                <input type="number" :id="'common-before-wash-length'"
+                                                    @input="common_before_wash_length_calc(wash_index - 1)"
+                                                    :name="'common-before-wash-length'"
+                                                    class="form-control text-center bg-white"
+                                                    placeholder="Before Wash Length"
+                                                    v-model="common_before_wash_length[wash_index - 1]"
+                                                    style="width: 150px;">
                                             </th>
-                                            <th scope="col" class="text-center bg-primary"
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;position: static;">
                                                 Length 1
                                             </th>
-                                            <th scope="col" class="text-center bg-primary"
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;position: static;">
                                                 Length 2
                                             </th>
-                                            <th scope="col" class="text-center bg-primary"
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
                                                 style="width: 110px;position: static;">
                                                 Length 3
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                                Before Wash Width
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'">
+
+                                                <input type="number" :id="'common-before-wash-width'"
+                                                    @input="common_before_wash_width_calc(wash_index - 1)"
+                                                    :name="'common-before-wash-width'"
+                                                    class="form-control text-center bg-white"
+                                                    placeholder="Before Wash Width"
+                                                    v-model="common_before_wash_width[wash_index - 1]"
+                                                    style="width: 150px;">
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 1
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 2
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Width 3
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Avg Length
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Avg Width
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Shrinkage Length
                                             </th>
-                                            <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                            <th scope="col" class="text-center"
+                                                :style="(wash_index % 2) == 0 ? 'background: #fc9e5b!important;' : 'background:  #6cb2eb !important;'"
+                                                style="width: 110px;">
                                                 Shrinkage Width
                                             </th>
                                         </template>
                                     </tr>
-                                    <tr>
+                                    <!-- <tr>
                                         <th scope="col" class="text-center bg-primary">
 
                                         </th>
@@ -179,12 +236,6 @@
                                         </th>
                                         <th scope="col" class="text-center bg-primary">
                                         </th>
-
-
-                                        <!-- <th scope="col" class="text-center bg-primary" style="width: 110px;">
-                                            Style No
-                                        </th> -->
-
                                         <th scope="col" class="text-center bg-primary">
 
                                         </th>
@@ -234,11 +285,15 @@
                                         </th>
                                         <th scope="col" class="text-center bg-primary" style="width: 110px;">
                                         </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
+                                        <th scope="col" class="text-center bg-primary" style="width: 110px;">
+                                        </th>
 
-                                    </tr>
+                                    </tr> -->
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(row, index) in inspection_data" :key="index">
+                                    <tr v-for="(row, index) in filteredInspectionData" :key="index">
                                         <td class="text-center">
                                             {{ index + 1 }}
                                         </td>
@@ -261,13 +316,13 @@
 
                                         <td class="text-center">
                                             <v-select :id="`po-id_${index}`" :name="`po-id_${index}`"
-                                                :style="{ width: '200px' }" v-model="row.po_id"
+                                                :style="{ width: '400px' }" v-model="row.po_id"
                                                 :options="Object.values(po_list)" label="po_no" :reduce="(po) => po.po_id"
                                                 placeholder="PO No"></v-select>
                                         </td>
                                         <td class="text-center">
                                             <v-select :id="`pi-id_${index}`" :name="`pi-id_${index}`"
-                                                :style="{ width: '200px' }" v-model="row.gi_child_id"
+                                                :style="{ width: '400px' }" v-model="row.gi_child_id"
                                                 :options="Object.values(pi_list)" label="pi_no" :reduce="(pi) => pi.id"
                                                 placeholder="PI No"></v-select>
                                         </td>
@@ -297,7 +352,7 @@
                                                     @keydown.right="focusRight($event, row, 2, '-' + w_i)"
                                                     @keydown.left="focusLeft($event, row, 2)"
                                                     class="form-control text-center bg-white"
-                                                    v-model="wash.before_wash_length" style="width: 110px;">
+                                                    v-model="wash.before_wash_length" style="width: 150px;">
                                             </td>
                                             <td :class="wash.length_1 ? '' : 'table-danger'">
                                                 <input type="text" :id="`length-1-${w_i}_${index}`"
@@ -344,7 +399,7 @@
                                                     @keydown.right="focusRight($event, row, 6, '-' + w_i)"
                                                     @keydown.left="focusLeft($event, row, 6, '-' + w_i)"
                                                     class="form-control text-center bg-white"
-                                                    v-model="wash.before_wash_width" style="width: 110px;">
+                                                    v-model="wash.before_wash_width" style="width: 150px;">
                                             </td>
                                             <td :class="wash.width_1 ? '' : 'table-danger'">
                                                 <input type="text" :id="`width-1-${w_i}_${index}`"
@@ -399,6 +454,12 @@
                                                 :style="{ width: '150px' }" v-model="row.after_clr_id"
                                                 :options="Object.values(color)" label="clr_name"
                                                 :reduce="(clr) => clr.clr_id" placeholder="After Color"></v-select>
+                                        </td>
+                                        <td class="text-center" :class="row.avg_shrinkage_length ? '' : 'table-danger'">
+                                            {{ row.avg_shrinkage_length }}
+                                        </td>
+                                        <td class="text-center" :class="row.avg_shrinkage_width ? '' : 'table-danger'">
+                                            {{ row.avg_shrinkage_width }}
                                         </td>
                                         <td :class="row.shrinkage_group ? '' : 'table-danger'">
                                             <input type="text" :id="`shrinkage-group_${index}`"
@@ -529,6 +590,12 @@ export default {
             ],
             common_before_wash_length: [],
             common_before_wash_width: [],
+            shrinkage_group: [],
+            filter_roll_no: null,
+            filter_sup_roll_no: null,
+            filter_inv_yds: null,
+            filter_shrinkage_group: null,
+            filter_shade: null,
         };
     },
     props: ["item"],
@@ -540,7 +607,59 @@ export default {
         this.clr_name = this.item.ref_clr_name;
         this.getFabricRollData();
     },
-    computed: {},
+    computed: {
+        filteredInspectionData: function () {
+            let filteredInspection = this.inspection_data;
+
+            if (this.filter_roll_no && this.filter_roll_no.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.roll_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_roll_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_sup_roll_no && this.filter_sup_roll_no.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.sup_roll_no
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_sup_roll_no.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_inv_yds && this.filter_inv_yds.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.inv_yds
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_inv_yds.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_shrinkage_group && this.filter_shrinkage_group.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.shrinkage_group
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_shrinkage_group.trim().toLowerCase().trim()
+                        );
+                });
+            }
+            if (this.filter_shade && this.filter_shade.trim().lenght != 0) {
+                filteredInspection = filteredInspection.filter((value) => {
+                    return value.shade
+                        ?.toLowerCase()
+                        .includes(
+                            this.filter_shade.trim().toLowerCase().trim()
+                        );
+                });
+            }
+
+            return filteredInspection;
+        },
+    },
     methods: {
         no_of_wash_generate(number) {
             this.number_of_wash = this.number_of_wash + number;
@@ -622,6 +741,7 @@ export default {
                             this.order_list = response.data.order_list;
                             this.po_list = response.data.po_list;
                             this.pi_list = response.data.gate_id_details;
+                            this.shrinkage_group = response.data.shrinkage_group;
                             this.loader = false;
                             if (Object.values(this.inspection_data).length > 0) {
                                 this.number_of_wash = Object.values(this.inspection_data[0].wash_data).length;
@@ -739,6 +859,12 @@ export default {
             shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) / parseFloat(row.wash_data[index].before_wash_length ? row.wash_data[index].before_wash_length : 0)) * 100);
             row.wash_data[index].shrinkage_length = parseFloat(shrinkageGroup).toFixed(2) + ' %';
 
+            let avg_shrinkage_length = 0;
+            Object.values(row.wash_data).forEach(val => {
+                avg_shrinkage_length += parseFloat(val.shrinkage_length || 0);
+            });
+            row.avg_shrinkage_length = parseFloat(avg_shrinkage_length / this.number_of_wash).toFixed(2) + ' %';
+            this.calculate_shrinkage_group(row);
         },
         width_1_input(row, index) {
             row.wash_data[index].width_2 = row.wash_data[index].width_3 = row.wash_data[index].width_1;
@@ -753,6 +879,32 @@ export default {
             let shrinkageGroup = 0;
             shrinkageGroup = (((parseFloat(avg) - parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) / parseFloat(row.wash_data[index].before_wash_width ? row.wash_data[index].before_wash_width : 0)) * 100);
             row.wash_data[index].shrinkage_width = parseFloat(shrinkageGroup).toFixed(2) + ' %';
+
+            let avg_shrinkage_width = 0;
+            Object.values(row.wash_data).forEach(val => {
+                avg_shrinkage_width += parseFloat(val.shrinkage_width || 0);
+            });
+            row.avg_shrinkage_width = parseFloat(avg_shrinkage_width / this.number_of_wash).toFixed(2) + ' %';
+            this.calculate_shrinkage_group(row);
+        },
+        calculate_shrinkage_group(row) {
+            if (row.avg_shrinkage_length != null && row.avg_shrinkage_width != null) {
+                let avg_shrinkage_length = parseFloat(row.avg_shrinkage_length);
+                let avg_shrinkage_width = parseFloat(row.avg_shrinkage_width);
+                let shrinkage_group;
+                if (this.number_of_wash == 1) {
+                    shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "one");
+                } else {
+                    shrinkage_group = Object.values(this.shrinkage_group).filter(stage => stage.stage == "many");
+                }
+
+                Object.values(shrinkage_group).forEach(val => {
+                    if (((val.min_length_percentage <= avg_shrinkage_length && val.max_length_percentage >= avg_shrinkage_length) || (val.max_length_percentage <= avg_shrinkage_length && val.min_length_percentage >= avg_shrinkage_length)) && ((val.min_width_percentage <= avg_shrinkage_width && val.max_width_percentage >= avg_shrinkage_width) || (val.max_width_percentage <= avg_shrinkage_width && val.min_width_percentage >= avg_shrinkage_width))) {
+                        row.shrinkage_group = val.group;
+                        console.log(val.group);
+                    }
+                });
+            }
         },
         save(event) {
             event.preventDefault();

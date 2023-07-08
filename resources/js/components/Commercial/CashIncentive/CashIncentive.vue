@@ -699,7 +699,7 @@
                                                             the foreign Currency Regulations Department of Bangladesh Bank Head Office, Dhaka on above,
                                                             we enclose the certified true Copies of the following documents for Export File No.
                                                             {{ viewData.file_no+'/'+viewData.b_shortname }} (Contract No. {{ viewData.sales_contract_text }} ({{ viewData.sc_code }})
-                                                            {{ viewData.erp_code }}) support of our Claim for US$ {{ viewData.total_incentive_value }}
+                                                            {{ viewData.erp_code }}) support of our Claim for <b>US$ {{ viewData.total_incentive_value }}</b>
                                                         </p>
                                                         <p v-else  style="text-align:justify;">
                                                             <b style="text-decoration:underline;">Sub : New Market Exploration assistance (4%) (Unit: {{ viewData.unit_name }})</b>

@@ -23,7 +23,9 @@
                         <th class="text-center">Quantity</th>
                         <th class="text-center">Delivery Date</th>
                         <th class="text-center">FOB</th>
+                        <th class="text-center">CPM</th>
                         <th class="text-center">Approval Level</th>
+                        <th>Stl Costing</th>
                         <th>&nbsp;</th>
                         <th class="text-center"><input type="checkbox" class="checkBoxGroup" onclick="checkAllGroupRecurit(this)" id="check-all" /></th>
                     </tr>
@@ -55,7 +57,14 @@
                             <td class="text-center">{{ $order->order_qty }}</td>
                             <td class="text-center">{{ $order->order_delivery_date }}</td>
                             <td class="text-center">{{ $order->fob }}</td>
+                            <td class="text-center {{ $order->cpm_label }}">
+                                <a class="{{ $order->cpm_color }}" data-id="{{ $order->mca_id }}" data-toggle="tooltip" data-placement="top" title="CM: {{ $order->cm }} , SMV: {{ $order->stl_smv }}" >{{ $order->cpm }}</a>
+                                
+                            </td>
                             <td class="text-center">{{ $order->label_name }}</td>
+                            <td class="text-center">
+                                <a type="button" class="btn btn-primary btn-xs" target="_blank" href='{{ url("merch/style-costing/$order->stl_id") }}' style="font-size: 5px;" data-toggle="tooltip" data-placement="top" title="" data-original-title='Style Costing view'><i class="las la-eye"></i></a>
+                            </td>
                             <td class="text-center p-1">
                                 <div class="action-section" style="position: relative">
                                     <input type="hidden" id="assess_process_id_{{$order->mca_id}}" value="{{ $order->process_id }}">

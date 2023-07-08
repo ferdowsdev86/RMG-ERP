@@ -60,7 +60,7 @@ class Suppliers extends Model
 
     public function supplierLedgers()
     {
-        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id');
+        return $this->hasMany(SupplierLedgers::class, 'supplier_id', 'id')->where('supplier_type', 2);
     }
 
     public function supplierClosingBalance()

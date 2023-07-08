@@ -34,6 +34,7 @@ class LedgerStatementController extends Controller
         $entries = [];
         $opening_balance = 0;
         if(request()->has('chart_of_account_id')){
+
             $fiscalYear = FiscalYear::where('start', '<=', $from)->where('end', '>=', $to)->orderBy('id', 'desc')->first();
             $all = getAllGroupAndLedgers();
             $activeFiscalYear = getActiveFiscalYear(auth()->user()->costCentre->company_id);
@@ -107,7 +108,7 @@ class LedgerStatementController extends Controller
             if(request()->has('report_type') && request()->get('report_type') == 'report'){
                 return $th->getMessage();
             }
-            
+
             return $this->backWithError($th->getMessage());
         }
     }

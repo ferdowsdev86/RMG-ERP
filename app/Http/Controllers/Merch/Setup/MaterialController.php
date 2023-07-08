@@ -2,29 +2,31 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use App\Http\Controllers\Controller;
-use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
+use Validator, DB;
 use App\Models\Merch\Buyer;
-use App\Models\Merch\CatItemUom;
-use App\Models\Merch\MainCategory;
-use App\Models\Merch\MaterialColor;
-use App\Models\Merch\MaterialColorAttach;
-use App\Models\Merch\MaterialSize;
+use Illuminate\Http\Request;
 use App\Models\Merch\McatItem;
+use App\Models\Merch\CatItemUom;
+use Yajra\DataTables\DataTables;
 use App\Models\Merch\MrTapeColor;
-use App\Models\Merch\MrMaterialSubCategory;
+use App\Models\Merch\Article;
 use App\Models\Merch\SubCategory;
+use App\Models\Merch\MainCategory;
+use App\Models\Merch\MaterialSize;
+use App\Models\Merch\MaterialColor;
+use App\Http\Controllers\Controller;
 use Facade\FlareClient\Http\Response;
 use Illuminate\Support\Facades\Cache;
-use Yajra\DataTables\DataTables;
-use Illuminate\Http\Request;
-use Validator, DB;
+use App\Models\Merch\MaterialColorAttach;
+use App\Models\Merch\MrMaterialSubCategory;
+use App\Models\PmsModels\Accounts\AccountGroup;
+use App\Http\Controllers\Merch\ShortCodeLib as ShortCodeLib;
 
 class MaterialController extends Controller
 {
     public function itemForm()
     {
-
+        $groups = AccountGroup::where('code',10201)->get();
         $categoryList = MainCategory::get();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
         $itemList = DB::table('mr_cat_item AS mi')
@@ -40,11 +42,9 @@ class MaterialController extends Controller
 
         $uom = DB::table('uom')->pluck('measurement_name', 'id');
         $buyerList = Buyer::pluck("b_name", "b_id");
+        $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
 
-        // dd($buyerList);
-
-
-        return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList'));
+        return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList','accounts'));
     }
 
     public function itemData(Request $request)
@@ -112,7 +112,6 @@ class MaterialController extends Controller
             ->make(true);
     }
 
-//, 'item_code'
     public function getMaterialSubcategorySuggestion(Request $request)
     {
         $input = $request->all();
@@ -139,7 +138,6 @@ class MaterialController extends Controller
 
     public function itemStore(Request $request)
     {
-
         $validator = Validator::make($request->all(), [
             'mcat_name' => 'required',
             'item_name*' => 'required',
@@ -214,17 +212,20 @@ class MaterialController extends Controller
 
     public function itemStoreAjax(Request $request)
     {
-        //dd($request->all());
+        // dd($request->all());
         $request->validate([
-            'mcat_name' => 'required',
+            'mcat_id' => 'required',
             'item_name' => 'required',
-            'depends' => 'required'
+            'depends' => 'required',
+            'inventory_account_id' => 'required',
+            // 'cogs_account_id' => 'required',
         ]);
         $data = array();
         $data['type'] = 'error';
         $input = $request->all();
+
         // check existing item
-        $input['mcat_id'] = $request->mcat_name;
+        // $input['mcat_id'] = $request->mcat_name;
         $item = McatItem::checkExistItem($input);
         if ($item != null) {
             $data['message'] = ' This Item already exists';
@@ -246,7 +247,7 @@ class MaterialController extends Controller
                 if (empty($sub_cat_exists) || is_null($sub_cat_exists)) {
 
                     $new = new MrMaterialSubCategory();
-                    $new->mcat_id = $request->mcat_name;
+                    $new->mcat_id = $request->mcat_id;
                     $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
                     $new->save();
                     $msub_cat_id = $new->id;
@@ -264,11 +265,13 @@ class MaterialController extends Controller
 
 
             $id = McatItem::insertGetId([
-                'mcat_id' => $request->mcat_name,
+                'mcat_id' => $request->mcat_id,
                 'mr_material_sub_cat_id' => $msub_cat_id,
                 'item_name' => $this->quoteReplaceHtmlEntry($input['item_name']),
                 'description' => $request->description,
                 'dependent_on' => $request->depends,
+                'inventory_account_id' => $request->inventory_account_id,
+                'cogs_account_id' => $request->cogs_account_id,
                 // 'buyer_id'     => $request->buyer_id,
                 'created_by' => auth()->user()->id
             ]);
@@ -355,10 +358,11 @@ class MaterialController extends Controller
 
     public function itemEditAjax($id)
     {
-        $maincategory = MainCategory::where('mcat_id', $id)->first();
+        $maincategory = MainCategory::get();
         $item = McatItem::where('id', $id)->first();
         $cat_list = MainCategory::pluck('mcat_name', 'mcat_id');
-
+        $groups = AccountGroup::where('code',10201)->get();
+        $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
         $mitem = DB::table('mr_cat_item as m')
             ->Select(
                 'm.*',
@@ -380,17 +384,18 @@ class MaterialController extends Controller
             Cache::forget('item_category_by_id');
         }
         Cache::forget('item_by_id');
-        return view('merch/setup/item_edit_drawer', compact('uomThis', 'uom', 'maincategory', 'item', 'cat_list', 'mitem', 'buyerList'));
+        return view('merch/setup/item_edit_drawer', compact('id','uomThis', 'uom', 'maincategory', 'item', 'cat_list', 'mitem', 'buyerList','accounts'));
     }
 
     public function itemUpdate(Request $request)
     {
-        //dd($request->all());
         $validator = Validator::make($request->all(), [
-            'mcat_name' => 'required',
+            'mcat_id' => 'required',
             'item_name' => 'required|max:45',
             // 'item_code' => 'required|max:45',
-            'depends' => 'required'
+            'depends' => 'required',
+            'inventory_account_id' => 'required',
+            // 'cogs_account_id' => 'nullable',
         ]);
 
         if ($validator->fails()) {
@@ -409,7 +414,7 @@ class MaterialController extends Controller
                 if (empty($sub_cat_exists) || is_null($sub_cat_exists)) {
 
                     $new = new MrMaterialSubCategory();
-                    $new->mcat_id = $request->mcat_name;
+                    $new->mcat_id = $request->mcat_id;
                     $new->msubcat_name = $this->quoteReplaceHtmlEntry($request->subcategory_name);
                     $new->save();
                     $msub_cat_id = $new->id;
@@ -458,13 +463,15 @@ class MaterialController extends Controller
             //   }
             // }
 
-            McatItem::where('id', $request->mcat_id)->update([
-                'mcat_id' => $request->mcat_name,
+            McatItem::where('id', $request->id)->update([
+                'mcat_id' => $request->mcat_id,
                 'item_name' => $this->quoteReplaceHtmlEntry($request->item_name),
                 'mr_material_sub_cat_id' => $msub_cat_id,
                 // 'item_code'    => $request->item_code,
                 'description' => $request->description,
                 'dependent_on' => $request->depends,
+                'inventory_account_id' => $request->inventory_account_id,
+                'cogs_account_id' => $request->cogs_account_id,
                 'updated_by' => auth()->user()->id
             ]);
             //dd($request->uom);
@@ -556,17 +563,15 @@ class MaterialController extends Controller
 
     public function color()
     {
-        $color = MaterialColor::with('attached_files')
-            ->orderBy('clr_id', 'desc')->get();
+        $color = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
         $tape_color = MrTapeColor::pluck('tape_color', 'id');
-
-        return view('merch.setup.color', compact('color', 'tape_color'));
+        $article = Article::whereNotNull('art_name')->pluck('art_name','id');
+        return view('merch.setup.color', compact('color', 'tape_color','article'));
     }
 
     /// Color Store
     public function colorStore(Request $request)
     {
-
 
         $validator = Validator::make($request->all(), [
             'march_color' => 'required|max:50|unique:mr_material_color,clr_name'
@@ -585,7 +590,7 @@ class MaterialController extends Controller
             $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
             $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
             $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
-            $data->article = $this->quoteReplaceHtmlEntry($request->march_article);
+            $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
             $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
             $data->created_by = auth()->user()->id;
             $data->save();
@@ -811,7 +816,6 @@ class MaterialController extends Controller
         $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
         $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
         $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
-        $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
         $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
         $input2['updated_by'] = auth()->user()->id;
         try {

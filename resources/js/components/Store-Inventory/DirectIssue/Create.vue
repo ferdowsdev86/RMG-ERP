@@ -1,0 +1,358 @@
+<template>
+    <div>
+        <div class="panel panel-info border-panel">
+            <div class="panel-body">
+                <div class="panel panel-info border-panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                                    <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type" @input="onChangeType"></v-select>
+                                    <label for="item_type">Type</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2" v-if="fields.type === 1 || fields.type === 2">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                    <label for="buyer">Buyer</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-12" v-if="fields.type === 1 || fields.type === 2">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.style_no" :options="styleList" label="label" @input="onChangeStyle()" placeholder="Choose Style..."></v-select>
+                                    <label for="from_date">Style</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-12" v-if="fields.type === 4">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
+                                    <label for="category">Category</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-12" v-if="search_flag">
+                                <div class="form-group has-float-label">
+                                    <input type="text" class="form-control" @click="chooseItem" readonly placeholder="Choose Item ... " id="choose_item">
+                                    <label for="choose_item">Choose Item</label>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        
+                    </div>
+                </div>
+                <!-- show po modal -->
+                <div class="modal fade apps-modal" id="itemsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel"
+                    aria-hidden="true" data-backdrop="static" data-keyboard="false">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content"
+                            style="height:auto; width: 60%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i
+                                    class="fa fa-times"></i></button>
+                            <div class="content-area p-4">
+                                <div class="search_box">
+                                    <div class="row">
+                                        <div class="col">
+                                            Total : <b> {{ selected_items.length }}</b>
+                                        </div>
+                                        <div class="col">
+                                            <input type="text" autofocus class="form-control" ref='search_item' v-model="search_item" placeholder="search item..."  @input="dataChange(2)">
+                                        </div>
+                                        <div class="col"></div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="item_section quick-bom-table">
+                                    <table class="table table-bordered table-hover table-fixed table-head table-quick"
+                                            id="itemList" style="width:100%;">
+                                        <thead>
+                                            <tr class="text-center active">
+                                                <th width="250" class="vertical-align">Item Description</th>
+                                                <th width="80" class="vertical-align">Stock Qty</th>
+                                                <th style="width:2% !important"></th>
+                                            </tr>
+                                        </thead>
+                                        <template v-if="loading">
+                                            <tr>
+                                                <td colspan="3" class="text-center" style="font-size:30px;">
+                                                    <i class="fa fa-spinner fa-spin fa-fw text-center"></i>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <tbody v-else class="xyz-body">
+                                            <tr class="text-center" v-for="item in loadItems">
+                                                <td>{{ item.item_description }}</td>
+                                                <td>{{ item.stock_qty }}</td>
+                                                <td>
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <input type="checkbox" class="custom-control-input" :id="'item-' + item.id" v-model="selected_items" :value="item" @change="itemOnChange(item, $event)">
+                                                        <label class="custom-control-label control-labelbox" :for="'item-' + item.id"></label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="loadItems.length === 0">
+                                                <td class="text-center" colspan="3">No item found!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="row" style="margin-top: 20px !important;">
+                                    <div class="col-sm-8"></div>
+                                    <div class="col-sm-2">
+
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <div class="submit-invoice invoice-save-btn pull-right">
+                                            <button type="button" class="btn btn-outline-success" @click="okModal()"> <i class="fa fa-check"></i> OK &nbsp; </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-info border-panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="item_section">
+                                    <table class="table table-bordered table-hover table-fixed table-head item-table-head" id="itemList">
+                                        <thead>
+                                            <tr class="text-center active">
+                                                <th width="5%">
+                                                    
+                                                </th>
+                                                <th class="vertical-align">SL</th>
+                                                
+                                                <th class="vertical-align">Item Description</th>
+                                                <th class="vertical-align">UOM</th>
+                                                <th class="vertical-align">Available Qty</th>
+                                                <th class="vertical-align">Issue Qty</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody class="xyz-body">
+                                            <tr v-for="(item,i) in selected_items" :key="i" class="active">
+                                                <td>
+                                                    <button class="btn btn-xs btn-outline-danger" @click="removeItemRow(i)"><i class="ace-icon fa fa-trash"></i></button>
+                                                </td>
+                                                <td style="width:10px;">{{i+1}}</td>
+                                                <td class="">{{item.item_description }}</td>
+                                                <td style="width:60px;">{{item.uom }}</td>
+                                                <td style="width:150px;" class="text-center">{{parseFloat(item.stock_qty)}}</td>
+                                                <td style="width:150px;">
+                                                    <input type="number" class="form-control bg-white" v-model="item.issue_qty" @input="qtyCheck(i,item)" />
+                                                </td>
+                                            </tr>
+                                            <tr v-if="selected_items.length === 0">
+                                                <td colspan="6" class="text-center">No Item Select!</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-info border-panel">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-xs-12 col-sm-8 pr0">
+                                <div class="form-group has-float-label mb-0">
+                                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                                    <label for="remarks">Remarks</label>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-sm-2"></div>
+                            <div class="col-xs-12 col-sm-2 pr0">
+                                <div class="submit-invoice invoice-save-btn pull-right">
+                                    <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+    export default {
+        name: "StDirectIssueCreate",
+        data() {
+            return {
+                url: window.location.origin,
+                search_flag: false,
+                search_item: null,
+                loadItems: [],
+                selected_items: [],
+                total_item : 0,
+                fields:{
+                    type:null,
+                    style_no:"",
+                    buyer_id:"",
+                    remarks:"",
+                    unit_id: null,
+                    category: null,
+                },
+                buyerList: [],
+                styleList: [],
+                itemList: [],
+                uomList: [],
+                item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2},{key:"General Store",value:3},{key:"Maintenance",value:4}],
+                categoryList: ['niddle', 'electric', 'spares'],
+                loading:false,
+            };
+        },
+        props: ["attributes"],
+        created() {
+            this.buyerList = this.attributes.buyer_list;
+            this.uomList = this.attributes.uom_list;
+            this.fields.unit_id = parseInt(this.attributes.select_unit);
+        },
+
+
+        methods: {
+            qtyCheck(i,item) {
+                if (parseFloat(item.issue_qty) > parseFloat(item.stock_qty)) {
+                    $.notify("Issue quantity can not exists stock quantity!", "error");
+                    item.issue_qty = parseFloat(item.stock_qty);
+                }
+                if (parseFloat(item.issue_qty) < 0) {
+                    $.notify("Requisition quantity must be greater than 0!", "error");
+                    item.issue_qty = 0;
+                }
+            },
+            removeItemRow(index) {
+                if (this.selected_items.length !== 1) {
+                    this.selected_items.splice(index, 1);
+                }else{
+
+                }
+            },
+            onChangeType(){
+                if(this.fields.type === 3){
+                    this.search_flag = true;
+                }else{
+                    this.search_flag = false;
+                }
+            },
+            dataChange(stage) {
+                let flag = 0;
+                if(this.fields.unit_id === null){
+                    flag = 1;
+                    $.notify('Unit field are required', 'error');
+                }
+                if(stage === 2){
+                    this.loading = true;
+                    if(this.search_item.length < 2){
+                        flag = 1;
+                    }
+                    if(this.search_item.length === 0){
+                        this.loadItems = [];
+                        this.loading = false;
+                    }
+                }
+                if(flag === 0){
+                    axios.get(this.url + "/store_inventory/direct-issue-filter", {
+                        params: {
+                            unit_id: this.fields.unit_id,
+                            buyer_id: this.fields.buyer_id,
+                            style_no: this.fields.style_no,
+                            type: this.fields.type,
+                            category: this.fields.category,
+                            search_item: this.search_item,
+                            stage: stage,
+                        },
+                    })
+                    .then((response) => {
+                        this.loading = false;
+                        let data = response.data;
+                        if (stage == 1) {
+                            this.styleList = [];
+                            this.styleList = response.data;
+                        } else if (stage == 2) {
+                            this.loadItems = [];
+                            this.loadItems = response.data;
+                        }
+                    })
+                    .catch((error) => {
+                        // $.notify("Something wrong, please try again!", "error");
+                        // console.log(error);
+                    });
+                }
+                
+            },
+            onChangeStyle(){
+                this.search_flag = false;
+                if(this.fields.style_no !== null){
+                    this.search_flag = true;
+                }
+            },
+            onChangeCategory(){
+                this.search_flag = false;
+                if(this.fields.category !== null){
+                    this.search_flag = true;
+                }
+            },
+            itemOnChange(item, event) {
+
+            },
+            okModal(){
+                $("#itemsModal").modal('hide');
+            },
+            saveInvoice() {
+                if(this.selected_items.length > 0)
+                {
+                    let count = 0;
+                    Object.values(this.selected_items).forEach((item) => {
+                        if(!item.issue_qty)
+                        {
+                            count++;
+                        }
+                    })
+                    if(count === 0)
+                    {
+                        $('.app-loader').show();
+                        this.fields.items = this.selected_items;
+                        axios.post(this.url + "/store_inventory/direct-issue", this.fields)
+                        .then((response) => {
+                            $('.app-loader').hide();
+                            if (response.data.type === "success") {
+                                window.location.href = response.data.url;
+                            }
+                            $.notify(response.data.message, response.data.type);
+                        })
+                        .catch((error) => {
+                            $.notify("Something wrong, please try again!", "error");
+                        });
+                    }else{
+                        $.notify("Please insert item requisition quantity!", "error");
+                    }
+
+                }else{
+                    $.notify("Please select item!", "error");
+                }
+
+            },
+            chooseItem(){
+                $("#itemsModal").modal('show');
+                this.$refs.search_item.focus();
+            }
+        },
+    };
+</script>
+
+<style scoped>
+
+.table.item-table-head th {
+    background: #b3d7f5;
+    border-color: #b1b1b1;
+}
+</style>

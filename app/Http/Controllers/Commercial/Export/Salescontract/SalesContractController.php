@@ -393,12 +393,14 @@ class SalesContractController extends Controller
                 ->groupBy('co.id')
                 ->get();
 
+            $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get();
+
             $salesContractAmend = SalesContractAmend::get();
             // $salesContractAmend = $amendInfo->where('lock_status',1);
             $salesContractFile = DB::table('mr_file')->where('subject_type', 'sales_contract')->groupBy('subject_id')->get();
     
-            $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile) {
-                
+            $data = collect($data)->map(function ($q) use ($salesContractAmend, $salesContractFile, $cm_pi_all) {
+              
                 $q->last_amend_id = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->id;
                 $q->last_amend_no = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->amend_no;
                 $q->last_amend_lock_status = $salesContractAmend->where('cm_sales_contract_id', $q->id)->last()->lock_status;
@@ -467,6 +469,41 @@ class SalesContractController extends Controller
                 if ($salesContractFile->where('subject_id', $q->id)->first()) {
                     $q->file_exists = true;
                 }
+                $q->file_exists = true;
+
+
+                $cm_pi = collect($cm_pi_all)->where('contract_id',$q->id)->all();
+                if(!empty( $cm_pi))
+                {
+                $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+                $btb_pi = collect($cm_pi)->map(function($q){
+                    $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+                    $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+                    return $q;
+                });
+                if(count($ref_pi_id) > 0)
+                {
+                    $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+                else
+                {
+                    $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+             
+                $q->btb_value = $contract_btb_value[$q->id];
+                $q->percentage = $q->contract_value > 0 ? number_format(($q->btb_value/$q->contract_value) * 100,2,'.','') : 0;
+              
+            }
+            else
+            {
+                $q->btb_value = '';
+                $q->percentage = '';
+            }
+
                 return $q;
             });
             // dd($data);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BillTracking\TrackingBooking;
 use Validator, DB;
 use Illuminate\Http\Request;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class ChallanController extends Controller
 {
@@ -16,17 +17,65 @@ class ChallanController extends Controller
      */
     public function index()
     {
-        $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id', 'DESC')->get();
+        // $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id', 'DESC')->get();
+        // $pr_challan_child = DB::table('mbm_production.pr_challan_child')
+        // ->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
+      
+      
+        // $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
+        // $unit = unit_by_id();
+        // $buyer = buyer_by_id();
+        // $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
+
+        //     $pr_challan_master = collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode, $pr_challan_child, $pr_challan_child_general) {
+        //     $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+        //     $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
+        //     $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
+        //     $q->challan_type_name = null;
+        //     if ($q->challan_type == "0") {
+        //         $q->total_shift_qty = $pr_challan_child[$q->id]->total_shift_qty ?? null;
+        //         $q->total_carton_qty = $pr_challan_child[$q->id]->total_carton_qty ?? null;
+        //         $q->challan_type_name = 'Export';
+        //     } elseif ($q->challan_type == "1") {
+        //         $q->total_shift_qty = $pr_challan_child_general[$q->id]->total_shift_qty ?? null;
+        //         $q->total_carton_qty = $pr_challan_child_general[$q->id]->total_carton_qty ?? null;
+        //         $q->challan_type_name = 'General';
+        //     }
+        //     return $q;
+        // });
+        // $data = $pr_challan_master->paginate(10);
+
+        $data = [];
+        return view('production.challan.list', compact('data'));
+    }
+
+    public function dataTable(Request $request)
+    {
+       $pr_challan_master = DB::table('mbm_production.pr_challan_master as pcm')
+       ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'pcm.ship_mode_id', 'ssm.id')
+       ->leftJoin('hr_unit as u','pcm.unit_id','u.hr_unit_id')
+       ->leftJoin('mr_buyer as b','pcm.mr_buyer_b_id','b.b_id')
+       ->select('pcm.*','u.hr_unit_short_name as hr_unit_short_name','b.b_name as b_name','ssm.shipping_mode_name as shipping_mode_name')
+       ->when($request->filled('search'), function ($q) use ($request) {
+        $q->where(function ($o) use ($request) {
+            $o->where('pcm.challan_no', 'like', "%{$request->search}%")
+             ->orWhere('u.hr_unit_short_name', 'like', "%{$request->search}%")
+             ->orWhere('b.b_shortname', 'like', "%{$request->search}%")
+             ->orWhere('ssm.shipping_mode_name', 'like', "%{$request->search}%");
+        });
+    })
+    ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+        $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+    })
+    ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+        $q->orderByDesc('id');
+    })->get();
+
+
         $pr_challan_child = DB::table('mbm_production.pr_challan_child')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
         $pr_challan_child_general = DB::table('mbm_production.pr_challan_child_general')->groupBy('pr_challan_master_id')->select(['pr_challan_master_id', DB::raw("SUM(shift_qty) as total_shift_qty"), DB::raw("SUM(carton_qty) as total_carton_qty")])->get()->keyBy('pr_challan_master_id');
-        $unit = unit_by_id();
-        $buyer = buyer_by_id();
-        $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
 
-        collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode, $pr_challan_child, $pr_challan_child_general) {
-            $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-            $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
-            $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
+        $query = collect($pr_challan_master)->map(function ($q, $k) use ($pr_challan_child, $pr_challan_child_general) {
             $q->challan_type_name = null;
             if ($q->challan_type == "0") {
                 $q->total_shift_qty = $pr_challan_child[$q->id]->total_shift_qty ?? null;
@@ -39,11 +88,19 @@ class ChallanController extends Controller
             }
             return $q;
         });
-        // dd($pr_challan_master);
-        $data = $pr_challan_master;
 
-        return view('production.challan.list', compact('data'));
-    }
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
+    } 
 
     /**
      * Show the form for creating a new resource.
@@ -644,6 +701,7 @@ class ChallanController extends Controller
             collect($challan_master)->map(function ($q, $k) use ($challan_child, $challan_child_general, $unit) {
                 $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
                 $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
+                $q->transport_in_date = date("d-M-y", strtotime($q->transport_in_date)) ?? null;
                 if ($q->challan_type == "0") {
                     $q->child_data = $challan_child->where('pr_challan_master_id', $q->id)->values();
                     $q->no_of_data = $q->child_data->count();

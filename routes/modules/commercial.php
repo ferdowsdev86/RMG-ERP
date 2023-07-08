@@ -41,7 +41,7 @@ Route::group(['prefix' => 'commercial'], function () {
     Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
         Route::get('lc_list', 'BTBController@lc_list');
         Route::get('file_list/{search_text}', 'BTBController@file_list');
-        Route::get('file_information/{file_id}', 'BTBController@file_information');
+        Route::get('file_information/{file_id}/{lc_type}', 'BTBController@file_information');
         Route::post('store', 'BTBController@store');
         Route::post('update', 'BTBController@update');
         Route::get('show/{id}', 'BTBController@show');
@@ -60,6 +60,16 @@ Route::group(['prefix' => 'commercial'], function () {
 
 /*----------- Import Data Entry Routes -------------------*/
 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::resource('insurance-charge', 'InsuranceCharge\InsuranceChargeController');
+    Route::get('insurance-charge-list', 'InsuranceCharge\InsuranceChargeController@dataTable');
+    Route::get('insurance-charge/btb-lc-list/{search_text}', 'InsuranceCharge\InsuranceChargeController@btb_lc_list');
+});
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::resource('tt-payment', 'TT\TTPaymentController');
+    Route::get('tt-payment-list', 'TT\TTPaymentController@dataTable');
+    Route::get('btb-lc-list/{search_text}', 'TT\TTPaymentController@btb_lc_list');
+});
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
     // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
@@ -160,6 +170,9 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
         Route::get('file_list/{search_text}', 'CFImportBillController@file_list');
     });
     Route::get('cf_import_bill_show/{id}', 'CFImportBill\CFImportBillController@show');
+    Route::resource('provision_charge_import', 'CFImportBill\ProvisionChargeController');
+    Route::get('provision_charge_import_list', 'CFImportBill\ProvisionChargeController@dataTable');
+    Route::get('provision_charge_import_file_list/{search_text}', 'CFImportBill\ProvisionChargeController@file_list');
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
@@ -333,6 +346,8 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
     Route::group(['namespace' => 'Shipping'], function () {
         Route::get('shipping_info/{id}/view', 'ShippingController@view');
         Route::resource('shipping_info', ShippingController::class);
+        Route::get('shipping_info_list','ShippingController@dataTable');
+        
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');
@@ -559,4 +574,6 @@ Route::get('commercial/setup/stuffing-location-list', 'Commercial\Setup\ExportSt
 Route::resource('commercial/setup/incentive-port', 'Commercial\Setup\IncentivePortController');
 Route::resource('commercial/setup/export_forwarder', 'Commercial\Setup\ExportForwarderController');
 Route::get('commercial/setup/export_forwarder_list', 'Commercial\Setup\ExportForwarderController@list');
+Route::resource('commercial/setup/daily_bank_lc_charge', 'Commercial\Setup\BankLcChargeController');
+Route::get('commercial/setup/daily_bank_lc_charge_list', 'Commercial\Setup\BankLcChargeController@dataTable');
 // });

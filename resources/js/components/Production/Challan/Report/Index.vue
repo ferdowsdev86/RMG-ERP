@@ -7,7 +7,7 @@
                         <div class="form-group has-float-label select-search-group">
                             <input type="date" v-model="fields.from_date" class="report_date datepicker form-control"
                                 id="to_date_from" placeholder="Y-m-d" @change="setFromDate" autocomplete="off" />
-                            <label for="ex_factory_from">From Date</label>
+                            <label for="ex_factory_from">Challan From Date</label>
                         </div>
                     </div>
                     <div class="col-2">
@@ -15,7 +15,7 @@
                             <input type="date" v-model="fields.to_date" @change="setToDate"
                                 class="report_date datepicker form-control" id="to_date" placeholder="Y-m-d"
                                 autocomplete="off" />
-                            <label for="ex_factory_to">To Date</label>
+                            <label for="ex_factory_to">Challan To Date</label>
                         </div>
                     </div>
                     <div class="col-2">

@@ -192,7 +192,7 @@
                             </div>
 
                             <div class="col-md-4 ledgers-div consumption-div">
-                                <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                <label for="cogs_account_id"><strong>{{ __('Consumption Account') }}:</strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <select name="cogs_account_id" id="cogs_account_id" class="form-control select-me rounded">
                                         {!! $chartOfAccountsOptions !!}
@@ -208,7 +208,7 @@
                                     </select>
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
 
@@ -305,7 +305,7 @@
             var cwip_asset_account_id = $('#parent').find(':selected').attr('cwip_asset_account_id');
             var cogs_account_id = $('#parent').find(':selected').attr('cogs_account_id');
             var inventory_adjustments_account_id = $('#parent').find(':selected').attr('inventory_adjustments_account_id');
-            
+
             var depreciation_rate = $('#parent').find(':selected').attr('depreciation_rate');
             var sales_account_id = $('#parent').find(':selected').attr('sales_account_id');
             var depreciation_cost_account_id = $('#parent').find(':selected').attr('depreciation_cost_account_id');
@@ -352,13 +352,13 @@
 
         if(product_type == 'products'){
             $('.fixed-asset-info').hide();
-            
+
             if(is_service == 1){
                 $('.inventory-div').hide();
             }else{
                 $('.inventory-div').show();
             }
-            
+
             $('.consumption-div').show();
             $('.service-div').show();
             $('.asset-div').hide();

@@ -263,12 +263,16 @@
                     		<hr>
                     		<div class="action_but_section">
                     			
-                    			<div v-if="params.style.costing_status === '0'" class="submit-invoice invoice-save-btn">
+                    			<div v-if="params.style.costing_status === '0' || params.style.costing_status === '3'" class="submit-invoice invoice-save-btn">
                                     <button type="button" class="btn btn-outline-primary" @click="saveCosting"> <i class="fa fa-save"></i> Save for Draft</button> 
                                     <button type="button" class="btn btn-outline-success pull-right" @click="saveAppCosting"> <i class="fa fa-save"></i> Save For Approval</button> 
                                 </div>
-                                <div v-else>
-                                	
+                                <div v-else-if="params.style.costing_status === '2'">
+                                	<h5 class="text-yellow">Pending approval of this style costing, please contact {{ params.style.costing_history.notified_users }}.</h5>
+                                </div>
+                                <div v-if="params.style.costing_status === '3'">
+                                	<br>
+                                	<h5 class="text-danger">{{ params.style.costing_history.user_name }} rejecting this style because, </h5><b class="text-danger">{{ params.style.costing_history.comment }}.</b>
                                 </div>
                     		</div>
                     	</div>

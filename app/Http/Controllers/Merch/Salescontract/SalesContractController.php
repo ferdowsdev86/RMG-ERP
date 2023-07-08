@@ -1374,7 +1374,9 @@ class SalesContractController extends Controller
                 ->groupBy("co.id")
                 ->get();
 
-        // dd($data);
+
+
+        $cm_pi_all = DB::table("cm_pi_master")->where('btb_status',1)->get();
         $getSales = SalesContractAmend::orderBy('id', 'desc')->get()->groupBy('cm_sales_contract_id', true);
 
         return DataTables::of($data)
@@ -1425,6 +1427,71 @@ class SalesContractController extends Controller
             })
             ->addColumn('contract_issue_date', function ($data)use($getSales) {                
                 return date('d-m-Y', strtotime($data->contract_issue_date));
+
+            })
+            ->addColumn('btb_value', function ($data)use($getSales,$cm_pi_all) {  
+
+                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+                if(!empty($cm_pi))
+                {
+                $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+                $btb_pi = collect($cm_pi)->map(function($q){
+                    $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+                    $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+                    return $q;
+                });
+                if(count($ref_pi_id) > 0)
+                {
+                    $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+                else{
+                    $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+             
+                return $contract_btb_value[$data->id];
+               }
+               else
+               {
+                return '';
+               }
+          
+            })
+            ->addColumn('percentage', function ($data)use($getSales,$cm_pi_all) {    
+                
+                $cm_pi = collect($cm_pi_all)->where('contract_id',$data->id)->all();
+                if(!empty($cm_pi))
+                {
+                $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+                $btb_pi = collect($cm_pi)->map(function($q){
+                    $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+                    $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+                    return $q;
+                });
+                if(count($ref_pi_id) > 0)
+                {
+                    $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+                else{
+                    $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                        return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+                    });
+                }
+             
+                $btb_value = $contract_btb_value[$data->id];
+                $sc_value = collect($getSales[$data->id])->sortByDesc('id')->pluck('contract_value')->first()??0;
+                return  $sc_value > 0 ? number_format(($btb_value/$sc_value) * 100,2,'.','') : 0;
+               }
+               else
+               {
+                return '';
+               }
+               
 
             })
             ->addColumn("buyer_status", function ($data) use($getSales) {

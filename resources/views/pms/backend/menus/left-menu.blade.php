@@ -27,7 +27,9 @@
 
         <nav class="iq-sidebar-menu">
             <ul id="iq-sidebar-toggle" class="iq-menu">
-
+                @php
+                    // dd($menus);
+                @endphp
                 @forelse($menus as $key=>$menu)
 
                     @canany(json_decode($menu->slug,true))
@@ -39,7 +41,7 @@
                     }
                     ?>
                     <li class="iq-menu-main {{$firstLiActiveClass}}">
-                       
+
                         <?php
                         $menuToggle='';
                         $collapsed='';

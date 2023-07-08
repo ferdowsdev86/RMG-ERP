@@ -653,7 +653,7 @@ export default {
             invoice.fc_amount = parseFloat(invoice.rim_value * (this.fields.fc_percentage/100)).toFixed(2);
             invoice.cd_amount = parseFloat(invoice.rim_value * (this.fields.cd_percentage/100)).toFixed(2);
             invoice.fcy_amount = parseFloat(invoice.rim_value * (this.fields.fcy_percentage/100)).toFixed(2);
-            
+
             this.calculateDadValue(invoice);
         },
         calculateDadValue(invoice)

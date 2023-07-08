@@ -84,7 +84,7 @@ class ReportBuilderExport extends DefaultValueBinder implements FromView, WithHe
                 // 'F' => NumberFormat::FORMAT_DATE_DDMMYYYY,
             ];
         }
-        
+
     }
 
     public function registerEvents(): array

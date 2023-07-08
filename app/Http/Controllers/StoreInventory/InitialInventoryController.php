@@ -902,12 +902,12 @@ class InitialInventoryController extends Controller
                         }
                     }
                 } else {
-                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id', 'pi_unit_price']);
+                    $pi_item_color = $item_wise_pi_data->groupBy(['id', 'mr_cat_item_id']);
                     // dd($pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         // foreach ($pi as $item_id => $item) {
                         foreach ($pi as $item_id => $color) {
-                            foreach ($color as $unit_p) {
+                            // foreach ($color as $unit_p) {
                                 $pi_info = (object)[
                                     'id' => null,
                                     'mr_cat_item_id' => $item_id ?? null,
@@ -915,34 +915,34 @@ class InitialInventoryController extends Controller
                                     'import_id' => null,
                                     'import_child_id' => null,
                                     'cm_pi_master_id' => $pi_id ?? null,
-                                    'cm_pi_details_id' => $unit_p->pluck('cm_pi_details_id')->unique()->first() ?? null,
+                                    'cm_pi_details_id' => $color->pluck('cm_pi_details_id')->unique()->first() ?? null,
                                     'clr_id' => null,
-                                    'order_id' => $unit_p->pluck('order_id')->unique()->first() ?? null,
-                                    'uom' => $unit_p->pluck('uom')->unique()->first() ?? null,
-                                    'pi_qty' => $unit_p->sum('pi_qty') ?? null,
+                                    'order_id' => $color->pluck('order_id')->unique()->first() ?? null,
+                                    'uom' => $color->pluck('uom')->unique()->first() ?? null,
+                                    'pi_qty' => $color->sum('pi_qty') ?? null,
                                     'qty' => null,
-                                    'depends_on' => $unit_p->pluck('depends_on')->unique()->first() ?? null,
+                                    'depends_on' => $color->pluck('depends_on')->unique()->first() ?? null,
                                     'created_at' => null,
                                     'updated_at' => null,
                                     'import_child_pi_id' => null,
-                                    'garment_qty' => $unit_p->sum('garment_qty') ?? null,
-                                    'consumption' => $unit_p->avg('consumption') ?? null,
+                                    'garment_qty' => $color->sum('garment_qty') ?? null,
+                                    'consumption' => $color->avg('consumption') ?? null,
                                     'ud_status' => null,
-                                    'item_name' => $unit_p->first()->item_name ?? null,
-                                    'clr_name' => $unit_p->first()->clr_name ?? null,
-                                    'pi_no' => $unit_p->first()->pi_no ?? null,
+                                    'item_name' => $color->first()->item_name ?? null,
+                                    'clr_name' => $color->first()->clr_name ?? null,
+                                    'pi_no' => $color->first()->pi_no ?? null,
                                     'receive_qty' => null,
                                     'act_qty' => null,
                                     'cutable_witdh' => null,
-                                    'pi_uom_id' => $unit_p->pluck('uom')->unique()->first() ?? null,
+                                    'pi_uom_id' => $color->pluck('uom')->unique()->first() ?? null,
                                     'pkg_uom_id' => null,
-                                    'pi_uom' => $unit_p->pluck('measurement_short_name')->unique()->first() ?? null,
+                                    'pi_uom' => $color->pluck('measurement_short_name')->unique()->first() ?? null,
                                     'pkg_uom' => null,
                                     'article_name' => null,
                                     'article_id' => null,
-                                    'pi_date' => $unit_p->pluck('pi_date')->unique()->first() ?? null,
-                                    'unit_price' => (string) $unit_p->avg('pi_unit_price') ?? null,
-                                    'reference_clr_name' => $unit_p->first()->clr_name,
+                                    'pi_date' => $color->pluck('pi_date')->unique()->first() ?? null,
+                                    'unit_price' => (string) $color->avg('pi_unit_price') ?? null,
+                                    'reference_clr_name' => $color->first()->clr_name,
                                 ];
 
 
@@ -959,7 +959,7 @@ class InitialInventoryController extends Controller
                                 }
 
                                 $pi_data[] = $pi_info;
-                            }
+                            // }
                         }
                         // }
                     }

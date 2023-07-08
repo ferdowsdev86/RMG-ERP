@@ -9,6 +9,7 @@ use App\Models\Merch\McatItem;
 use App\Models\Merch\CatItemUom;
 use Yajra\DataTables\DataTables;
 use App\Models\Merch\MrTapeColor;
+use App\Models\Merch\Article;
 use App\Models\Merch\SubCategory;
 use App\Models\Merch\MainCategory;
 use App\Models\Merch\MaterialSize;
@@ -42,7 +43,6 @@ class MaterialController extends Controller
         $uom = DB::table('uom')->pluck('measurement_name', 'id');
         $buyerList = Buyer::pluck("b_name", "b_id");
         $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
-        // dd($buyerList);
 
         return view('merch.setup.item', compact('categoryList', 'cat_list', 'itemList', 'uom', 'buyerList','accounts'));
     }
@@ -563,17 +563,15 @@ class MaterialController extends Controller
 
     public function color()
     {
-        $color = MaterialColor::with('attached_files')
-            ->orderBy('clr_id', 'desc')->get();
+        $color = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
         $tape_color = MrTapeColor::pluck('tape_color', 'id');
-
-        return view('merch.setup.color', compact('color', 'tape_color'));
+        $article = Article::whereNotNull('art_name')->pluck('art_name','id');
+        return view('merch.setup.color', compact('color', 'tape_color','article'));
     }
 
     /// Color Store
     public function colorStore(Request $request)
     {
-
 
         $validator = Validator::make($request->all(), [
             'march_color' => 'required|max:50|unique:mr_material_color,clr_name'
@@ -592,7 +590,7 @@ class MaterialController extends Controller
             $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
             $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
             $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
-            $data->article = $this->quoteReplaceHtmlEntry($request->march_article);
+            $data->article = $this->quoteReplaceHtmlEntry($request->art_name);
             $data->tape_clr_id = $this->quoteReplaceHtmlEntry($request->tape_color);
             $data->created_by = auth()->user()->id;
             $data->save();
@@ -818,7 +816,6 @@ class MaterialController extends Controller
         $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
         $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
         $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
-        $input2['tape_clr_id'] = $this->quoteReplaceHtmlEntry($input['tape_color']);
         $input2['article'] = $this->quoteReplaceHtmlEntry($input['march_article']);
         $input2['updated_by'] = auth()->user()->id;
         try {

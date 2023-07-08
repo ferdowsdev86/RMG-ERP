@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use App\Models\Commercial\CmPiMaster;
 use DB, ACL, DataTables, Auth, Validator;
 use App\Notifications\Commercial\PiReturn;
+use App\Models\Commercial\Setup\CMFile;
 use App\Http\Resources\Commercial\PIForwardingResources;
 
 class PiForwardingController extends Controller
@@ -818,6 +819,35 @@ class PiForwardingController extends Controller
       DB::commit();
       $data['type'] = 'success';
       $data['message'] = 'Successfully Return to Merchandiser';
+
+      return response($data);
+    } catch (\Exception $e) {
+      DB::rollback();
+      $data['message'] = $e->getMessage();
+      return response($data);
+    }
+  }
+  public function searchFile(Request $request)
+  {
+    $data  = CMFile::with('bank')->where('file_no', "LIKE", "%{$request->search}%")->get();
+    return $data;
+  }
+  public function getBranch(Request $request)
+  {
+    $data  = DB::table('bank_branch')->where('bank_id', $request->bank_id)->get();
+    return $data;
+  }
+  public function saveFileAndBranch(Request $request)
+  {
+    DB::beginTransaction();
+    try {
+      DB::table('cm_pi_master')->where('id', $request->pi_master_id)->update([
+        'file_id' => $request->file_id,
+        'branch_id' => $request->branch_id ?? null,
+      ]);
+      DB::commit();
+      $data['type'] = 'success';
+      $data['message'] = 'Successfully file include';
 
       return response($data);
     } catch (\Exception $e) {

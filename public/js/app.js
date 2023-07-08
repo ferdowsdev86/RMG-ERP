@@ -39817,6 +39817,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "SalesContract",
   data: function data() {
     return {
+      file_dialog: false,
+      file_dialog_title: true,
+      file: [],
+      bank_branch: [],
       url: window.location.origin,
       filterSalesContractNo: "",
       filterPiNo: "",
@@ -39824,6 +39828,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       dialogDelete: false,
       dialog: false,
       selectedIndex: "",
+      inputFile: {
+        pi_master_id: null,
+        file_id: null,
+        branch_id: null
+      },
       inputField: {
         comment: "",
         selected_pi_id: null,
@@ -40137,6 +40146,75 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         } catch (e) {
           console.log(e);
         }
+      }
+    },
+    add_file: function add_file(row) {
+      if (row.btb_status == '0') {
+        if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
+          this.file_dialog_title = row.pi_no;
+          this.inputFile.pi_master_id = row.id;
+          console.log(row);
+          this.file_dialog = true;
+        }
+      }
+    },
+    onSearchFile: function onSearchFile(search, loading) {
+      var _this4 = this;
+      if (search.length) {
+        loading(true);
+        axios.get("/commercial/import/pi/search/file_list/", {
+          params: {
+            search: search
+          }
+        }).then(function (response) {
+          _this4.file = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this4.errors = true;
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
+    setFile: function setFile() {
+      var _this5 = this;
+      this.bank_branch = [];
+      this.inputFile.branch_id = null;
+      if (this.inputFile.file_id) {
+        var selectedFile = Object.values(this.file).find(function (obj) {
+          return obj.id === _this5.inputFile.file_id;
+        });
+        if (selectedFile.bank == null) {
+          $.notify("Please include Bank on file setup For Branch", "error");
+        } else {
+          axios.get("/commercial/import/pi/getBranch/", {
+            params: {
+              bank_id: selectedFile.bank.id
+            }
+          }).then(function (response) {
+            _this5.bank_branch = response.data;
+            if (response.data.length == 0) {
+              $.notify("There have no Branch on this file Bank", "error");
+            }
+          })["catch"](function (error) {
+            console.log(error);
+            _this5.errors = true;
+          });
+        }
+      }
+    },
+    saveFileAndBranch: function saveFileAndBranch() {
+      var _this6 = this;
+      if (!this.inputFile.file_id) {
+        $.notify("file is required", "error");
+      } else {
+        axios.post("/commercial/import/pi/saveFileAndBranch", this.inputFile).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+          if (response.data.type == "success") {
+            _this6.getListData();
+            _this6.file_dialog = false;
+          }
+        });
       }
     }
   }
@@ -208231,7 +208309,12 @@ var render = function render() {
     }, _vm._l(_vm.options.columns, function (column, column_index) {
       return _c("td", {
         key: column_index,
-        style: "text-align:".concat(column.textAlign)
+        style: "text-align:".concat(column.textAlign),
+        on: {
+          click: function click($event) {
+            column.key === "file_no" ? _vm.add_file(row) : "";
+          }
+        }
       }, [column.type === "sl" ? [_vm._v("\n                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                            ")] : column.type === "text" ? [column.key === "tt_payment" ? [parseInt(row.block_status) === 1 ? [_c("span", {
         staticClass: "label label-primary"
       }, [_vm._v("BLOCK PI")])] : [parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0 ? _c("span", {
@@ -208517,7 +208600,99 @@ var render = function render() {
     on: {
       click: _vm.returnToMerch
     }
-  }, [_vm._v("\n                            Return\n                        ")])])])])])]) : _vm._e()]);
+  }, [_vm._v("\n                            Return\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.file_dialog,
+      callback: function callback($$v) {
+        _vm.file_dialog = $$v;
+      },
+      expression: "file_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", [_vm._v(_vm._s(_vm.file_dialog_title))]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.file_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "file_no",
+      filterable: false,
+      options: _vm.file,
+      label: "file_no",
+      reduce: function reduce(file) {
+        return file.id;
+      },
+      placeholder: "Choose File No..."
+    },
+    on: {
+      search: _vm.onSearchFile,
+      input: _vm.setFile
+    },
+    model: {
+      value: _vm.inputFile.file_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputFile, "file_id", $$v);
+      },
+      expression: "inputFile.file_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search File No. ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file"
+    }
+  }, [_vm._v("File")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.bank_branch,
+      label: "branch_name",
+      reduce: function reduce(branch) {
+        return branch.id;
+      },
+      placeholder: "Branch"
+    },
+    model: {
+      value: _vm.inputFile.branch_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputFile, "branch_id", $$v);
+      },
+      expression: "inputFile.branch_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "branch"
+    }
+  }, [_vm._v("Branch")])], 1)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "cyan darken-1"
+    },
+    on: {
+      click: _vm.saveFileAndBranch
+    }
+  }, [_vm._v("\n                        Save\n                    ")])], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,

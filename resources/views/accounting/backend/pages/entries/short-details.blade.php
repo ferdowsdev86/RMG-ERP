@@ -2,7 +2,7 @@
     <div class="row" style="overflow: hidden">
         <div class="col-md-12 p-3">
             <hr class="pt-0 mt-0">
-            <div class="export-table">
+            <div class="export-table" style="padding-left: 10px;">
                 <table class="table">
                     <tbody>
                         <tr>
@@ -77,7 +77,7 @@
                                 @else
                                     {{ isset($item->chartOfAccount) ? '['.$item->chartOfAccount->code.'] '.$item->chartOfAccount->name : '' }}
                                 @endif
-                                @if($entry->show_json_data == 1 && $entry->subject_type == 'git_bank_acceptane_imp')
+                                @if($entry->show_json_data == 1)
                                     <br>{{$item->narration}}
                                 @else
                                 {!! transactionVendor($item) ? transactionVendor($item) : '' !!}

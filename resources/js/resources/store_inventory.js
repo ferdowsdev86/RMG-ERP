@@ -55,3 +55,6 @@ Vue.component("final-inventory-action",require("../components/Store-Inventory/fi
 Vue.component('store-pi-forwarding-list', require('../components/Store-Inventory/Pi/Index.vue').default);
 
 Vue.component("direct-gate-in",require("../components/Store-Inventory/DirectGateIn/Index.vue").default);
+
+// issue 
+Vue.component('store-inventory-direct-issue-create', require('../components/Store-Inventory/DirectIssue/Create.vue').default);

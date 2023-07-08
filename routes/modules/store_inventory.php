@@ -211,3 +211,11 @@ Route::group(['prefix' => 'store_inventory','namespace' => 'StoreInventory'], fu
     Route::get('store-issue', 'StoreIssueController@issue');
     Route::get('store-issue-list', 'StoreIssueController@issueList');
 });
+
+// direct issue
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function(){
+    Route::resource('direct-issue', 'DirectIssueController');
+    Route::get('direct-issue-filter', 'DirectIssueController@filter');
+    Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
+    Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');
+});

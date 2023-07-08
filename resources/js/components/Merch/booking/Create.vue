@@ -203,20 +203,20 @@
 
                                         <tbody class="xyz-body">
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
-                                                <td class="text-center" :class="item.lc_contract_no ==''?'bg-warning':''">
+                                                <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper' || item.item_name === 'Drawcord' || item.item_name === 'D-CORE'">
                                                         <div v-if="item.item_name === 'Thread' || item.item_name === 'D-CORE'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="parseInt(item.depends_on) === 0 || item.lc_contract_no==''" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                         <div v-if="item.item_name === 'Zipper' || item.item_name === 'Hidden Zipper' || item.item_name === 'Drawcord'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="(parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3) && item.lc_contract_no !=''? false : true" type="checkbox"  class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <input :disabled="(parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3)? false : true" type="checkbox"  class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :class="parseInt(item.depends_on) === 2 || parseInt(item.depends_on) === 3  ? '' : 'disable-color'" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
                                                     <template v-else>
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input :disabled="item.lc_contract_no ==''" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item" @input="allItemChecked" @change="itemOnChange(item, $event)">
                                                             <label class="custom-control-label control-labelbox" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>

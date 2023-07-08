@@ -314,7 +314,7 @@ class PiForwardingController extends Controller
         'a.pi_category',
         'sm.shipping_mode_name as ship_mode',
         'a.pi_date',
-        'a.pi_status','a.block_status',
+        'a.pi_status','a.block_status','a.pi_type',
         'a.btb_status','a.tt_approval_status','a.tt_foc_type',
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),

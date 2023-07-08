@@ -5,169 +5,135 @@ namespace App\Http\Controllers\Commercial\Import\CFImportBill;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\Commercial\ImportBillCategory;
-
+use App\Models\Commercial\ImportCfCharge;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\ImportMaster;
+use App\Services\Finance\FinanceService;
 class ProvisionChargeController extends Controller
 {
-    public function __construct()
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
     {
+        $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
     }
 
     public function index()
     {
-        $data['categories'] = collect(ImportBillCategory::with('import_types')->where('status','1')->where('imp_exp','LIKE','%1%')->orderBy('sorting','asc')->orderBy('type','asc')->get())->map(function($q){
-            return (object)[
-                'imp_bill_cat_id' => $q->id,
-                'cat_name' => $q->cat_name,
-                'type' => $q->type,
-                'type_list' => collect($q->import_types)->map(function($t){
-                    return (object)[
-                        'type_id'     => $t->id,
-                        'type_name'   => $t->type_name,
-                        'calculation' => $t->calculation,
-                        'amount'      => ''
-                    ];
-                })
-            ];
-        })->groupBy('type');
-        return view('commercial.import.cf-import-bill.index', compact('data'));
+        $data['types'] = ImportCfCharge::$costs;
+        $data['date'] = date('Y-m-d');
+        return view('commercial.import.provision-charge.index', compact('data'));
     }
 
-    public function list(Request $request) {
+    public function dataTable(Request $request)
+    {
+        $query = ImportCfCharge::join('cm_file as f','import_cf_charges.file_id','f.id')
+        ->join('mbmcomm.import_master as im','import_cf_charges.import_master_id','im.id')
+        ->select('import_cf_charges.*','f.file_no','im.transp_doc_no1 as bl_no','im.package','im.pkg_value')
 
-        $query = DB::table('mbmcomm.cf_import_bill_master AS a')
-        ->join('mbmcomm.import_master as im','a.import_master_id','=','im.id')
-        ->join('cm_file as f','a.file_id','=','f.id')
-        ->orderBy('a.id', 'DESC')
-        ->select('a.*','f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.package','im.pkg_value');
-        return $this->commService->sortPaginate($query, $request);
+        ->when($request->filled('search'), function ($q) use ($request) {
+            $q->where(function ($o) use ($request) {
+                $o->where('f.file_no', 'like', "%{$request->search}%")
+                ->orWhere('im.transp_doc_no1', 'like', "%{$request->search}%");
+            });
+        })
+        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+        })
+        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
+            $q->orderByDesc('import_cf_charges.id');
+        });
 
+        if ($request->per_page == 'All' && $query->count() > 0) {
+            $per_page = $query->count();
+        } else if ($request->per_page == 'All' && $query->count() == 0) {
+            $per_page = 1;
+        } else {
+            $per_page = $request->per_page;
+        }
+
+        $query = $query->paginate($per_page);
+
+        return new QueryBuilderBaseDataTableCollection($query);
     }
 
     public function store(Request $request)
     {
-        $data['type'] = 'error';
-        DB::beginTransaction();
-        try {
+        $data['status']='error';
+        if($request->id)
+        {
+            $result = ImportCfCharge::find($request->id);
 
-            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')->where('bill_no',$request->bill_no)->when(!empty($request->id),function($q) use ($request){
-                $q->where('id','<>',$request->id);
-            })->exists();
-            if($bill_no_exist_check)
+            $result->update(
+            collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
+                'updated_by'=> auth()->user()->id
+            ])->all());
+        }else{
+            $result = ImportCfCharge::create(
+            collect($request->all())->only(['file_id','import_master_id','bill_types','bill_date','grand_total'])->merge([
+                'bill_no' => date('ymdHis'),
+                'created_by'=> auth()->user()->id
+            ])->all());
+
+        }
+
+        if($result)
+        {
+            $import_master = ImportMaster::with('btb_master')->find($request->import_master_id);
+            $import_master->update(['cf_charge_status'=>'1']);
+            if(empty($request->id))
             {
-                $data['message'] = "This B/E Number already exist!";
-                return response()->json($data);
-            }
+                $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010104,102010105,102010106,102010107,102010108,102010109,102010110,3020203,3020204,3020205,3020206,3020207,3020208,3020209])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                    return collect($q)->first();
+                });
+                $exchange_rate = $this->financeService->current_exchange_rate('USD');
+                foreach ($result->bill_types as $key => $value) {
+                    if($value['amount'] > 0){
+                        $total_amount = number_format($value['amount'],2,'.','');
+                        $json_data = (object)[
+                            'source_point' => "GIT ".$value['name'],
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                                ['key'=> 'L/C NO.','value'=> $import_master->btb_master->lc_number],
+                                ['key'=> 'AMOUNT','value'=> $total_amount],
+                                ['key'=> 'GIT','value'=> 'YES'],
+                            ],
+                            'subject_id' => $import_master->id,
+                            'subject_type' => 'git_'.str_replace(' ','_',str_replace('&','n',strtolower($value['name']))),
+                        ];
 
-            $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total']);
-            $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge(['updated_by' => auth()->user()->id]);
-            if(!empty($request->id))
-            {
-                $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
-                $bill_master->update($collection->all());
-            }else{
-                $bill_master = CFImportBillMaster::create($collection->all());
-
-                $bill_master = CFImportBillMaster::with('bill_child')->find($bill_master->id);
-            }
-            if($bill_master)
-            {
-                if(empty($request->id))
-                {
-                    DB::table('mbmcomm.import_master')->where('id',$request->import_master_id)->update(['cf_bill_status'=>'1']);
-                }
-
-                $types = [];
-                foreach ($request->category_groups as $group) {
-                    foreach ($group as $category) {
-                        // dd($category);
-                        foreach ($category['type_list'] as $type) {
-                            if(!empty($type['amount']) && ($type['amount'] > 0))
-                            {
-                                $types[] = [
-                                    'bill_master_id' => $bill_master->id,
-                                    'imp_bill_cat_id' => $category['imp_bill_cat_id'],
-                                    'imp_bill_type_id' => $type['type_id'],
-                                    'calculation' => $type['calculation'],
-                                    'amount' => $type['amount'],
-                                    'created_by' => auth()->user()->id
-                                ];
-                            }
-
-                        }
+                        $item_data = [];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $coa_account[$value['git_coa_code']]->id,
+                            'debit' => $total_amount,
+                            'credit' => 0,
+                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
+                            'type' => 'git',
+                            'source' => $result->id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $coa_account[$value['provision_coa_code']]->id,
+                            'debit' => 0,
+                            'credit' => $total_amount,
+                            'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
+                            'type' => 'git',
+                            'source' => $result->id
+                        ]);
+                        $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
                     }
                 }
-                if(count($types) > 0)
-                {
-                    $bill_child = [];
-                    foreach ($types as $key => $value) {
-                        $bill_child[$value['imp_bill_type_id']] = collect($value)->except(['imp_bill_type_id'])->all();
-                    }
-                    $bill_master->bill_child()->sync($bill_child);
-                }
-                $data['type'] = 'success';
-                $data['message'] = 'Data saved successfully';
-
-                $data['value'] =  DB::table('mbmcomm.cf_import_bill_master AS a')
-                ->join('mbmcomm.import_master as im','a.import_master_id','=','im.id')
-                ->join('cm_file as f','a.file_id','=','f.id')
-                ->where('a.id',$bill_master->id)
-                ->orderBy('a.id', 'DESC')
-                ->select('a.*','f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.package','im.pkg_value')
-                ->first();
-            }else{
-                $data['message'] = 'Failed to save data';
             }
-
-            DB::commit();
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            $data['message'] = $th->getMessage();
+            $data['status']='success';
+            $data['message'] = "Data has been saved";
+        }else{
+            $data['message'] = "Failed to save data";
         }
         return response()->json($data);
     }
-    public function show($id)
-    {
-        $data['type'] = 'error';
-        try {
-            $bill_master = CFImportBillMaster::with('import_master','cm_file','has_bill_child')->findOrFail($id);
-            if($bill_master)
-            {
-                $bill = (object)[];
-                $bill->id = $bill_master->id;
-                $bill->import_master_id = $bill_master->import_master_id;
-                $bill->bill_no = $bill_master->bill_no;
-                $bill->bill_date = date('d-M-Y',strtotime($bill_master->created_at));
-                $bill->total_micellaneous_cost = $bill_master->total_micellaneous_cost;
-                $bill->total_charge = $bill_master->total_charge;
-                $bill->grand_total = $bill_master->grand_total;
-                $bill->file_id = $bill_master->file_id;
-                $bill->file_no = $bill_master->cm_file->file_no;
-                $bill->bl_no = $bill_master->import_master->transp_doc_no1;
-                $bill->bl_date = $bill_master->import_master->transp_doc_date;
-                $bill->package = $bill_master->import_master->package;
-                $bill->pkg_value = $bill_master->import_master->pkg_value;
-                $bill->childs = collect($bill_master->has_bill_child)->groupBy('imp_bill_type_id')->map(function($q){
 
-                    return (object)[
-                        'type_id' => $q->first()->imp_bill_type_id,
-                        'calculation' => $q->first()->calculation,
-                        'amount' => $q->first()->amount,
-                    ];
-                })->all();
-
-                $data['bill'] = $bill;
-                $data['type'] = 'success';
-            }else{
-                $data['message'] = 'No Data Found';
-            }
-
-        } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
-        }
-        return response()->json($data);
-    }
     public function file_list(string $search_text)
     {
         $imports = DB::table('mbmcomm.import_master as im')
@@ -175,7 +141,7 @@ class ProvisionChargeController extends Controller
         ->join('cm_file as f','b.file_id','=','f.id')
         ->select('im.id as import_master_id','b.file_id','f.file_no','im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','im.package','im.pkg_value')
         ->where('f.file_no',"LIKE","%{$search_text}%")
-        ->where('im.cf_bill_status','0')
+        ->where('im.cf_charge_status','0')
         ->whereNotNull('im.transp_doc_no1')
         ->orderBy('f.file_no','asc')
         ->orderBy('im.id')
@@ -194,4 +160,5 @@ class ProvisionChargeController extends Controller
         }
         return response()->json($data);
     }
+
 }

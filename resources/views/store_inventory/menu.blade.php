@@ -252,5 +252,40 @@
             </ul>
         </li>
         @endif
+        
+        <li class="menu-level @if ($segment2 == 'direct-inventory') active @endif">
+            <a href="#direct-inventory" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false">
+                <i class="las la-tools"></i>
+                <span>Direct Inventory</span>
+                <i class="las la-angle-right iq-arrow-right"></i>
+            </a>
+            <ul id="direct-inventory" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+                
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-receives') active @endif">
+                    <a href="{{ url('direct-inventory/material-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Receivs</a>
+                </li>
+             
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'material-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/material-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Material Stocks</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-receives') active @endif">
+                    <a href="{{ url('direct-inventory/machinary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinary Receivs</a>
+                </li>
+             
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'machinary-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/machinary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Machinary Stocks</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-receives') active @endif">
+                    <a href="{{ url('direct-inventory/stationary-receives') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Receivs</a>
+                </li>
+
+                <li class="@if ($segment2 == 'direct-inventory' && $segment3 == 'stationary-stocks') active @endif">
+                    <a href="{{ url('direct-inventory/stationary-stocks') }}"><i class="fa fa-yelp" aria-hidden="true"></i>Stationary Stocks</a>
+                </li>
+                
+            </ul>
+        </li>
     </ul>
 </nav>

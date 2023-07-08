@@ -96,7 +96,8 @@ class DirectIssueController extends Controller
         // dd($request->all());
         $validator = Validator::make($request->all(), [
             "type" => "required",
-            "unit_id" => "required"
+            "unit_id" => "required",
+            "requisition_no" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -105,13 +106,14 @@ class DirectIssueController extends Controller
             }
             return $data;
         }
-        $requisition_no = date('ymdHis');
+        $issue_no = date('ymdHis');
 
         DB::beginTransaction();
         try {
             $issueId = DB::table('st_dir_issue')
                 ->insertGetId([
-                    'issue_no' => $requisition_no,
+                    'issue_no' => $issue_no,
+                    'requisition_no' => $request->requisition_no,
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
                     'buyer_id' => $request->buyer_id??'',
@@ -211,7 +213,7 @@ class DirectIssueController extends Controller
         $style_id = $request->style_id ?? "";
         $unit_id = $request->unit_id ?? "";
         $data = DB::table('st_dir_material_stocks')
-            ->select('id', 'mcat_id', 'hr_unit_id', 'uom', 'mr_buyer_id', 'mr_item_id', 'mr_style_no', 'clr_name', 'size', 'art_name', 'stock_qty')
+            ->select('id', 'mcat_id', 'hr_unit_id', 'uom', 'mr_buyer_id', 'mr_item_id', 'mr_style_no', 'clr_name', 'size', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no')
             ->where('mr_buyer_id', $buyer_id)
             ->where('hr_unit_id', $unit_id)
             ->get();
@@ -224,8 +226,10 @@ class DirectIssueController extends Controller
                     $item->item_name = $getItem[$item->mr_item_id]->item_name;
                     $color = $item->clr_name != null?', Color: '.$item->clr_name:'';
                     $size = $item->size != null?', '.$item->size:'';
-                    $art_name = $item->art_name != null?', Article: '.$item->art_name:'';
-                    $item->item_description = $item->item_name.$color.$size.$art_name;
+                    $art_name = $item->art_name != null?', Article/Code: '.$item->art_name:'';
+                    $order_no = $item->mr_order_no != null?', Order No: '.$item->mr_order_no:'';
+                    $po_no = $item->mr_po_no != null?', PO No: '.$item->mr_po_no:'';
+                    $item->item_description = $item->item_name.$color.$size.$art_name.$order_no.$po_no;
                     $item->issue_qty = 0;
                     unset($item->clr_name, $item->mcat_id, $item->hr_unit_id, $item->mr_buyer_id, $item->mr_item_id, $item->mr_style_no, $item->mr_material_color_id, $item->size, $item->art_name);
                     return false !== stristr(strtolower($item->item_name), strtolower($request->search_item));

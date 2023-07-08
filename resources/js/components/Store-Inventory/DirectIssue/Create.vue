@@ -169,7 +169,12 @@
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class="col-xs-12 col-sm-2"></div>
+                            <div class="col-xs-12 col-sm-2">
+                                <div class="form-group has-float-label mb-0 has-required">
+                                    <input type="number" class="form-control bg-white" v-model="fields.requisition_no" required/>
+                                    <label for="remarks">Requisition No</label>
+                                </div>
+                            </div>
                             <div class="col-xs-12 col-sm-2 pr0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
                                     <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
@@ -196,6 +201,7 @@
                 fields:{
                     type:null,
                     style_no:"",
+                    requisition_no:"",
                     buyer_id:"",
                     remarks:"",
                     unit_id: null,

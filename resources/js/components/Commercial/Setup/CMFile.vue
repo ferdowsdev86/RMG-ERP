@@ -75,6 +75,19 @@
                                                         <small v-if="errors.file_no" class="text-danger">{{ errors.file_no[0] }}</small>
                                                     </div>
                                                 </div>
+                                                <div class="col-6">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <v-select
+                                                            v-model="fields.bank_id"
+                                                            label="bank_name"
+                                                            :options="Object.values(banks)"
+                                                            :reduce="bank=>bank.id"
+                                                            placeholder="Choose Bank..."
+                                                        ></v-select>
+                                                        <label for="bank">Bank</label>
+                                                        <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -110,6 +123,19 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <v-select v-model="fieldsEdit.status" label="value" :options="status" :reduce="status=>status.key" placeholder="Choose Status..."></v-select>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                        <v-select
+                                                            v-model="fieldsEdit.bank_id"
+                                                            label="bank_name"
+                                                            :options="Object.values(banks)"
+                                                            :reduce="bank=>bank.id"
+                                                            placeholder="Choose Bank..."
+                                                        ></v-select>
+                                                        <label for="bank">Bank</label>
+                                                        <small v-if="errors.bank_id" class="text-danger">{{ errors.bank_id[0] }}</small>
+                                                    </div>
                                                 </div>
                                             
                                             </div>
@@ -158,17 +184,20 @@
                 modalTitle: "",
                 message: "",
                 units: "",
+                banks: [],
                 fields: {
                     file_no: "",
                     hr_unit: "",
                     file_type: "",
                     status: "",
+                    bank_id: "",
                 },
                 fieldsEdit: {
                     file_no: "",
                     hr_unit: "",
                     file_type: "",
                     status: "",
+                    bank_id: "",
                 },
                 types: [
                     { key: 1, value: "Master For Fabric" },
@@ -207,6 +236,14 @@
                         divider: true,
                     },
                     {
+                        text: "Bank",
+                        value: "bank.short_code",
+                        align: "center",
+                        width: "23%",
+                        filterable: true,
+                        divider: true,
+                    },
+                    {
                         text: "Status",
                         value: "status",
                         align: "center",
@@ -231,6 +268,7 @@
         created() {
             this.tableData = this.attributes.cmFile;
             this.units = this.attributes.unit;
+            this.banks = this.attributes.banks;
         },
         computed: {
             filteredData() {
@@ -389,6 +427,7 @@
                 this.fieldsEdit.id = data.id;
                 this.fieldsEdit.file_no = data.file_no;
                 this.fieldsEdit.hr_unit = data.hr_unit;
+                this.fieldsEdit.bank_id = data.bank_id ? parseInt(data.bank_id) : "";
                 if (data.status == 1) {
                     this.fieldsEdit.status = "created";
                 } else {
@@ -398,7 +437,7 @@
                 this.dialogEdit = true;
             },
             update() {
-                console.log(this.fieldsEdit);
+                // console.log(this.fieldsEdit);
                 if (this.fieldsEdit.status == "created") {
                     this.fieldsEdit.status = 1;
                 }
@@ -409,11 +448,13 @@
                 try {
                     axios.patch("/commercial/setup/file/" + this.fieldsEdit.id, this.fieldsEdit).then((response) => {
                         var k = this.fieldsEdit.index;
-                        console.log(this.filteredData[k]);
+                        // console.log(this.filteredData[k]);
                         this.filteredData[k].file_no = response.data.value.file_no;
                         this.filteredData[k].hr_unit = response.data.value.hr_unit;
                         this.filteredData[k].file_type = response.data.value.file_type;
                         this.filteredData[k].status = response.data.value.status;
+                        this.filteredData[k].bank_id = response.data.value.bank_id;
+                        this.filteredData[k].bank.short_code = response.data.value.bank.short_code;
 
                         this.fieldsEdit = {
                             id: "",
@@ -421,6 +462,7 @@
                             hr_unit: "",
                             file_type: "",
                             status: "",
+                            bank_id: "",
                         };
 
                         this.dialogEdit = false;
@@ -434,11 +476,15 @@
                 this.errors = {
                     file_no: [],
                     hr_unit: [],
+                    bank_id: [],
                 };
-
-                if (!this.fields.file_no && !this.fields.short_code) {
-                    this.errors[`file_no`] = ["The file no field is required"];
-                    this.errors[`hr_unit`] = ["The unit field is required"];
+                
+                if(!this.fields.hr_unit){
+                    this.errors['hr_unit'] = ["The unit field is required"];
+                } else if (!this.fields.file_no) {
+                    this.errors['file_no'] = ["The file no field is required"];
+                }   else if(!this.fields.bank_id){
+                    this.errors['bank_id'] = ["The Bank field is required"];
                 } else {
                     axios.post("/commercial/setup/file", this.fields).then((response) => {
                         console.log(this.filteredData);

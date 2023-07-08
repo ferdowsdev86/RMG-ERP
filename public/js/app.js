@@ -13307,17 +13307,20 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       message: "",
       units: "",
+      banks: [],
       fields: {
         file_no: "",
         hr_unit: "",
         file_type: "",
-        status: ""
+        status: "",
+        bank_id: ""
       },
       fieldsEdit: {
         file_no: "",
         hr_unit: "",
         file_type: "",
-        status: ""
+        status: "",
+        bank_id: ""
       },
       types: [{
         key: 1,
@@ -13357,6 +13360,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Bank",
+        value: "bank.short_code",
+        align: "center",
+        width: "23%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Status",
         value: "status",
         align: "center",
@@ -13379,6 +13389,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.cmFile;
     this.units = this.attributes.unit;
+    this.banks = this.attributes.banks;
   },
   computed: {
     filteredData: function filteredData() {
@@ -13522,6 +13533,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.file_no = data.file_no;
       this.fieldsEdit.hr_unit = data.hr_unit;
+      this.fieldsEdit.bank_id = data.bank_id ? parseInt(data.bank_id) : "";
       if (data.status == 1) {
         this.fieldsEdit.status = "created";
       } else {
@@ -13532,7 +13544,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this3 = this;
-      console.log(this.fieldsEdit);
+      // console.log(this.fieldsEdit);
       if (this.fieldsEdit.status == "created") {
         this.fieldsEdit.status = 1;
       }
@@ -13542,17 +13554,20 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.patch("/commercial/setup/file/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this3.fieldsEdit.index;
-          console.log(_this3.filteredData[k]);
+          // console.log(this.filteredData[k]);
           _this3.filteredData[k].file_no = response.data.value.file_no;
           _this3.filteredData[k].hr_unit = response.data.value.hr_unit;
           _this3.filteredData[k].file_type = response.data.value.file_type;
           _this3.filteredData[k].status = response.data.value.status;
+          _this3.filteredData[k].bank_id = response.data.value.bank_id;
+          _this3.filteredData[k].bank.short_code = response.data.value.bank.short_code;
           _this3.fieldsEdit = {
             id: "",
             file_no: "",
             hr_unit: "",
             file_type: "",
-            status: ""
+            status: "",
+            bank_id: ""
           };
           _this3.dialogEdit = false;
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -13565,11 +13580,15 @@ __webpack_require__.r(__webpack_exports__);
       var _this4 = this;
       this.errors = {
         file_no: [],
-        hr_unit: []
+        hr_unit: [],
+        bank_id: []
       };
-      if (!this.fields.file_no && !this.fields.short_code) {
-        this.errors["file_no"] = ["The file no field is required"];
-        this.errors["hr_unit"] = ["The unit field is required"];
+      if (!this.fields.hr_unit) {
+        this.errors['hr_unit'] = ["The unit field is required"];
+      } else if (!this.fields.file_no) {
+        this.errors['file_no'] = ["The file no field is required"];
+      } else if (!this.fields.bank_id) {
+        this.errors['bank_id'] = ["The Bank field is required"];
       } else {
         axios.post("/commercial/setup/file", this.fields).then(function (response) {
           console.log(_this4.filteredData);
@@ -126773,7 +126792,36 @@ var render = function render() {
     }
   }, [_vm._v("File No")]), _vm._v(" "), _vm.errors.file_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.file_no[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.file_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "bank_name",
+      options: Object.values(_vm.banks),
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      placeholder: "Choose Bank..."
+    },
+    model: {
+      value: _vm.fields.bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "bank_id", $$v);
+      },
+      expression: "fields.bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _vm.errors.bank_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -126892,7 +126940,36 @@ var render = function render() {
       },
       expression: "fieldsEdit.status"
     }
-  })], 1)])])]), _vm._v(" "), _c("div", {
+  })], 1), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "bank_name",
+      options: Object.values(_vm.banks),
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      placeholder: "Choose Bank..."
+    },
+    model: {
+      value: _vm.fieldsEdit.bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "bank_id", $$v);
+      },
+      expression: "fieldsEdit.bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _vm.errors.bank_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",

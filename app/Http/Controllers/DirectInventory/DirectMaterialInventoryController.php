@@ -25,6 +25,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\StoreDirectMatetialStock;
 use App\Models\StoreInventory\StoreDirectMatetialReceive;
 use App\Http\Requests\DirectInventory\DirectInventoryRequest;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class DirectMaterialInventoryController extends Controller
 {
@@ -182,8 +183,9 @@ class DirectMaterialInventoryController extends Controller
         return view('store_inventory.directMaterialInventory.stocks', compact('data'));
     }
 
-    public function materialStockReports()
+    public function materialStockReports(Request $request)
     {
+        // DB::connection()->enableQueryLog();
         $stocks = StoreDirectMatetialStock::query();
         $stocks->select(
             'mr_material_category.mcat_name',
@@ -207,8 +209,138 @@ class DirectMaterialInventoryController extends Controller
         $stocks->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_stocks.mcat_id');
         $stocks->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_stocks.mr_buyer_id');
 
+        if ($request->has('search')) {
+            $searchParams = $request->search;
+            // unit search
+            if (array_key_exists('unit', $searchParams) && (!is_null($searchParams['unit']) || $searchParams['unit'] != '')) {
+                $stocks->where('hr_unit.hr_unit_short_name', 'LIKE', "%".$searchParams['unit']."%");
+            }
+            // category search
+            if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
+                $stocks->where('mr_material_category.mcat_name', 'LIKE', "%".$searchParams['category']."%");
+            }
+            // buyer search
+            if (array_key_exists('buyer', $searchParams) && (!is_null($searchParams['buyer']) || $searchParams['buyer'] != '')) {
+                $stocks->where('mr_buyer.b_name', 'LIKE', "%".$searchParams['buyer']."%");
+            }
+            // item search
+            if (array_key_exists('item', $searchParams) && (!is_null($searchParams['item']) || $searchParams['item'] != '')) {
+                $stocks->where('mr_cat_item.item_name', 'LIKE', "%".$searchParams['item']."%");
+            }
+            // style search
+            if (array_key_exists('style', $searchParams) && (!is_null($searchParams['style']) || $searchParams['style'] != '')) {
+                $stocks->where('st_dir_material_stocks.mr_style_no', 'LIKE', "%".$searchParams['style']."%");
+            }
+            // article search
+            if (array_key_exists('article', $searchParams) && (!is_null($searchParams['article']) || $searchParams['article'] != '')) {
+                $stocks->where('st_dir_material_stocks.art_name', 'LIKE', "%".$searchParams['article']."%");
+            }
+            // color search
+            if (array_key_exists('color', $searchParams) && (!is_null($searchParams['color']) || $searchParams['color'] != '')) {
+                $stocks->where('st_dir_material_stocks.clr_name', 'LIKE', "%".$searchParams['color']."%");
+            }
+            // order search
+            if (array_key_exists('order', $searchParams) && (!is_null($searchParams['order']) || $searchParams['order'] != '')) {
+                $stocks->where('st_dir_material_stocks.mr_order_no', 'LIKE', "%".$searchParams['order']."%");
+            }
+            // po search
+            if (array_key_exists('po', $searchParams) && (!is_null($searchParams['po']) || $searchParams['po'] != '')) {
+                $stocks->where('st_dir_material_stocks.mr_po_no', 'LIKE', "%".$searchParams['po']."%");
+            }
+        }
+        
+        if ($request->has('action')) {
+            // excel
+            if ($request->action == 'excel') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('material-report.xlsx', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Buyer' => $stock->b_name,
+                        'Category' => $stock->mcat_name,
+                        'Item Name' => $stock->item_name,
+                        'Style' => $stock->mr_style_no,
+                        'Size' => $stock->size,
+                        'Color' => $stock->clr_name,
+                        'Article' => $stock->art_name,
+                        'Order' => $stock->mr_order_no,
+                        'PO' => $stock->mr_po_no,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            // csv
+            if ($request->action == 'csv') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('material-report.csv', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Buyer' => $stock->b_name,
+                        'Category' => $stock->mcat_name,
+                        'Item Name' => $stock->item_name,
+                        'Style' => $stock->mr_style_no,
+                        'Size' => $stock->size,
+                        'Color' => $stock->clr_name,
+                        'Article' => $stock->art_name,
+                        'Order' => $stock->mr_order_no,
+                        'PO' => $stock->mr_po_no,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+        }
+
+        $stocks = $stocks->paginate(10);
+        // $queries = DB::getQueryLog();
+        // dd($queries);
+        return JsonResource::collection($stocks);
+    }
+
+    public function materialStockSearch(Request $request)
+    {
+        // dd($request->all());
+        $stocks = StoreDirectMatetialStock::query();
+        $stocks->select(
+            'mr_material_category.mcat_name',
+            'mr_cat_item.item_name',
+            'st_dir_material_stocks.mr_style_no',
+            'st_dir_material_stocks.size',
+            'st_dir_material_stocks.clr_name',
+            'st_dir_material_stocks.art_name',
+            'st_dir_material_stocks.mr_order_no',
+            'st_dir_material_stocks.mr_po_no',
+            'st_dir_material_stocks.art_name',
+            'st_dir_material_stocks.stock_qty',
+            'st_dir_material_stocks.uom',
+            'hr_unit.hr_unit_short_name',
+            'mr_material_category.mcat_name',
+            'mr_buyer.b_name',
+        );
+
+        $stocks->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_stocks.mr_item_id');
+        $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_stocks.hr_unit_id');
+        $stocks->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_stocks.mcat_id');
+        $stocks->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_stocks.mr_buyer_id');
+
+        if ($request->has('unit') && ($request->unit != '' || !is_null($request->unit))) {
+            $stocks->where('hr_unit.hr_unit_short_name', 'LIKE', "%$request->unit%");
+        }
+
         $stocks = $stocks->paginate(10);
 
         return JsonResource::collection($stocks);
+    }
+
+    public function materialStockDownload(Request $request)
+    {
+        //
     }
 }

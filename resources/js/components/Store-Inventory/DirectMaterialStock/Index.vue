@@ -17,6 +17,21 @@
                             <v-main>
                                 <!-- <v-container> -->
                                 <v-row>
+                                    <div class="col-sm-12 col-md-10">
+                                        <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1" @click="exportWithCSV()">CSV</a>
+                                        <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1" @click="exportWithExcel()">EXCEL</a>
+                                        <!-- <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm rounded-pill mr-1" @click="exportWithPDF()">PDF</a>
+                                        <a href="javascript:void(0)" class="btn btn-outline-secondary btn-sm rounded-pill mr-1" @click="print()">PRINT</a> -->
+                                        <a href="javascript:void(0)" class="btn btn-primary btn-sm rounded-pill mr-1" @click="getDataLoad()"><i class="la la-refresh"></i> Refresh</a>
+                                    </div>
+                                    <!-- <div class="col-sm-12 col-md-2">
+                                        <div class="form-group has-search" style="position: relative;">
+                                            <span class="fa fa-search form-control-feedback" style="position: absolute; right: 10px; top: 10px"></span>
+                                            <input type="search" autofocus="autofocus" placeholder="Type here to search..." class="form-control border-primary search-input clearable">
+                                        </div>
+                                    </div> -->
+                                </v-row>
+                                <v-row>
                                     <v-col>
                                         <!-- <v-card> -->
                                         <div class="panel-heading">
@@ -35,14 +50,105 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
-                                                        <th class="text-center">Unit</th>
-                                                        <th class="text-center">Category</th>
-                                                        <th class="text-center">Buyer</th>
-                                                        <th class="text-center">Item</th>
-                                                        <th class="text-center">Style</th>
-                                                        <th class="text-center">Color</th>
-                                                        <th class="text-center">Order</th>
-                                                        <th class="text-center">PO</th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.unit"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Unit"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.unit && search.unit.length > 0" @click="search.unit = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.category"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Category"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.category && search.category.length > 0" @click="search.category = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.buyer"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Buyer"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.buyer && search.buyer.length > 0" @click="search.buyer = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.item"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Item"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.item && search.item.length > 0" @click="search.item = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.style"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Style"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.style && search.style.length > 0" @click="search.style = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.article"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Article"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.article && search.article.length > 0" @click="search.article = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.color"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Color"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.color && search.color.length > 0" @click="search.color = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.order"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="Order"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.order && search.order.length > 0" @click="search.order = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input
+                                                                type="text"
+                                                                v-model="search.po"
+                                                                @keyup.enter="searchByFilter"
+                                                                class="form-control"
+                                                                placeholder="PO"
+                                                            />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.po && search.po.length > 0" @click="search.po = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
                                                         <th class="text-center">Size</th>
                                                         <th class="text-center">Stock</th>
                                                     </tr>
@@ -50,7 +156,7 @@
                                                 <tbody>
                                                     <template v-if="loading">
                                                         <tr>
-                                                            <td colspan="8">
+                                                            <td colspan="15">
                                                                 <div class="panel">
                                                                     <div class="panel-body pt-5">
                                                                         <div class="pageload report-section-fixed">
@@ -70,6 +176,7 @@
                                                                 <td class="text-center" v-html="row.b_name"></td>
                                                                 <td class="text-center" v-html="row.item_name"></td>
                                                                 <td class="text-center" v-html="row.mr_style_no"></td>
+                                                                <td class="text-center" v-html="row.art_name"></td>
                                                                 <td class="text-center">{{ row.clr_name ? row.clr_name : '-' }}</td>
                                                                 <td class="text-center">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
                                                                 <td class="text-center">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
@@ -114,176 +221,27 @@ export default {
     data() {
         return {
             itemLoading: false,
-            hr_units: [],
-            mr_styles: [],
-            purchase_orders: [],
-            material_colors: [],
-            product_sizes: [],
-            lines: [],
-            floors: [],
-            attributes: {},
-            operation_types: [],
-            fields: {
-                pt_daily_line_target_id: "",
-                unit_id: "",
-                target_qty: 0,
-                floor_id: "",
-                line_id: "",
-                hour: 0,
-                production_date: "",
-                number_worker: 0,
-                plan_target: 0,
-                monthly_target: 0,
-                line_Style_smv: 0,
-                act_hour:0,
-                act_worker:0,
-                style_info_details: [
-                    {
-                        stl_id: "",
-                        mr_operation_type_id: "",
-                        status: "",
-                        order_id: "",
-                        po_id: "",
-                        clr_id: "",
-                        prod_qty: "",
-                        clr_qty: 0,
-                        remainQty: 0,
-                        totalProdQty: 0,
-                        prod_qty_duplicate: 0,
-                        orders: [],
-                        purchase_orders: [],
-                        colors: [],
-                        washing_status: "",
-                    }
-                ],
-                item:{},
-                totalQty: 0,
+            search: {
+                unit: null,
+                category: null,
+                buyer: null,
+                item: null,
+                style: null,
+                article: null,
+                color: null,
+                order: null,
+                po: null
             },
-            search: "",
-            options: {},
             loading: true,
-            totalDesserts: 0,
-            headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    checked: true,
-                    sortable: false,
-                    value: "index",
-                    divider: true,
-                    width: "10%",
-                },
-                {
-                    text: "Unit Name",
-                    value: "unit.hr_unit_short_name",
-                    align: "center",
-                    checked: true,
-                    //   width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Floor",
-                    value: "floor.hr_floor_name",
-                    align: "center",
-                    checked: true,
-                    //   width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Lines",
-                    value: "line.hr_line_name",
-                    align: "center",
-                    checked: true,
-                    //   width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Production Date",
-                    value: "production_date",
-                    align: "center",
-                    checked: true,
-                    width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Operation",
-                    value: "operation_name",
-                    align: "center",
-                    checked: true,
-                    width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Target Qty",
-                    value: "target_qty",
-                    align: "center",
-                    checked: true,
-                    divider: true,
-                    //   width: "25%",
-                    filterable: true,
-                },
-                {
-                    text: "Hour",
-                    value: "hour",
-                    align: "center",
-                    checked: true,
-                    filterable: true,
-                    sortable: false,
-                    divider: true,
-                },
-                {
-                    text: "Total Input Qty",
-                    value: "totalInQty",
-                    align: "center",
-                    checked: true,
-                    // width: "15%",
-                    filterable: true,
-                    sortable: false,
-                    divider: true,
-                },
-                {
-                    text: "Total Output Qty",
-                    value: "totalOutQty",
-                    align: "center",
-                    checked: true,
-                    // width: "15%",
-                    filterable: true,
-                    sortable: false,
-                    divider: true,
-                },
-
-                {
-                    text: "Actions",
-                    value: "actions",
-                    width: "15%",
-                    align: "center",
-                    checked: true,
-                    sortable: false,
-                    divider: true
-                },
-            ],
             tableData: [],
-            errors: {},
-            dialogDelete: false,
-            itemTempId: true,
-            isEditMode: false,
-            achieveHistory: [],
-            operationtype:[],
-            poNo: "",
             isTarget: true,
-            filter: {
-                unit_name: "",
-                floor: "",
-                lines: "",
-                production_date: ""
-            },
+            // filter: {
+            //     unit_name: "",
+            //     floor: "",
+            //     lines: "",
+            //     production_date: ""
+            // },
             page: 1,
-            tableData: [],
             links: {},
             meta: {
                 per_page: 10,
@@ -295,6 +253,56 @@ export default {
         this.getDataLoad()
     },
     methods: {
+        async exportWithCSV() {
+            let action = 'csv'
+            await axios.post("/direct-inventory/material-stocks", {'search': this.search, action: 'csv'})
+                .then((response) => {
+                    if (action == 'csv' && response.data.download) {
+                        window.open(response.data.download, '_blank');
+                    }
+                    
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+
+        async exportWithExcel() {
+            let action = 'excel'
+            await axios.post("/direct-inventory/material-stocks", {'search': this.search, action: 'excel'})
+                .then((response) => {
+                    if (action == 'excel' && response.data.download) {
+                        window.open(response.data.download, '_blank');
+                    }
+                    
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+
+        async searchByFilter() {
+            this.loading = true;
+            let self = this;
+            this.page = 1;
+            await axios.post("/direct-inventory/material-stocks", {'search': this.search, params: { page: this.page }})
+                .then((response) => {
+                    this.tableData = response.data.data;
+                    this.links = response.data.links;
+                    this.meta = response.data.meta;
+                    this.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+
         async getDataLoad() {
             this.loading = true;
             let self = this;

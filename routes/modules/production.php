@@ -36,6 +36,7 @@ Route::group(['prefix' => 'production'], function () {
     });
     Route::group(['prefix' => 'challan', 'namespace' => 'Production\Challan'], function () {
         Route::resource('list', ChallanController::class);
+        Route::get('challan_list','ChallanController@dataTable');
         Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
         Route::get('getCatItem', 'ChallanController@getCatItem');
         Route::get('getTransport/{unit_id}/{date}', 'ChallanController@getTransport');

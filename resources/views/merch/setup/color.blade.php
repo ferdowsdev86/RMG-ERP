@@ -62,11 +62,16 @@
                                             <label for="tape_color_id">Tape Color</label>
                                         </div>
 
-                                        <div class="form-group has-float-label">
+                                         <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('art_name',$article, null, ['placeholder'=>'Article','id'=>'march_article_id','class'=> 'form-control']) }}
+                                            <label for="march_article_id">Article</label>
+                                        </div>
+
+                                        {{-- <div class="form-group has-float-label">
                                             <input type="text" id="march_article" name="march_article" value="{{ old('march_article') }}"
                                                    placeholder="Enter Article" class="form-control" autocomplete="off"/>
                                             <label for="march_article">Article</label>
-                                        </div>
+                                        </div> --}}
 
                                         {{-- <div id="addmoreAttach">
                                           <div class="form-group">
@@ -109,13 +114,14 @@
                                         <tbody>
                                         @php $i=0; @endphp
                                         @foreach($color as $col)
+                                        {{-- {{dd($col->article)}} --}}
                                             <tr id="row-{{ $col->clr_id }}">
                                                 <td>{{ ++$i }}</td>
                                                 <td>{{ $col->clr_name }}</td>
                                                 <td>{{ $col->clr_code }}</td>
                                                 <td>{{ $col->clr_addt_name }}</td>
                                                 <td>{{ $col->tape_clr_id != null ? $tape_color[$col->tape_clr_id]:'' }}</td>
-                                                <td>{{ $col->article ?? '' }}</td>
+                                                <td>{{ $col->article != null ?$article[$col->article]:'' }}</td>
 
                                                 {{-- <td>
                                                   @foreach($col->attached_files AS $file)
@@ -212,10 +218,15 @@
                                 <label for="tape_color">Tape Color</label>
                             </div>
 
-                            <div class="form-group has-float-label">
+                            {{-- <div class="form-group has-float-label">
                                 <input type="text" id="article" name="march_article" placeholder="Enter Article"
                                        class="form-control" autocomplete="off"/>
                                 <label for="article">Article</label>
+                            </div> --}}
+
+                             <div class="form-group has-float-label select-search-group">
+                                            {{ Form::select('art_name',$article, null, ['placeholder'=>'Article','id'=>'article','class'=> 'form-control']) }}
+                                            <label for="article">Article</label>
                             </div>
 
                         </div>
@@ -253,8 +264,8 @@
                 $("#main_reference").val($(this).data('main'));
                 $("#second_reference").val($(this).data('second'));
                 $("#additional_reference").val($(this).data('additional'));
-                $("#article").val($(this).data('article'));
                 $("#tape_color").val($(this).data('tape')).trigger('change');
+                $("#article").val($(this).data('article')).trigger('change');
                 $('#exampleModalLong').modal('show');
 
             });

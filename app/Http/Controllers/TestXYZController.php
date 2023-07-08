@@ -2303,15 +2303,15 @@ class TestXYZController extends Controller
 
         $tb = 'hr_attendance_ceil';
         $data = DB::table($tb)
-            // ->where('in_date', 'like', '2023-06-%')
-            ->whereIn('in_date', ['2023-06-10', '2023-06-10'])
+            ->where('in_date', 'like', '2023-06-%')
+            // ->whereIn('in_date', ['2023-06-10', '2023-06-10'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
             // ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
             ->where('ot_hour', 4)
             ->whereNoTNull('o_time')
-            // ->take(1000)
+            ->take(1000)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {

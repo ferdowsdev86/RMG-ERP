@@ -33,11 +33,13 @@ class AttSalTransferController extends Controller
     public function attTransfer()
     {
         $table_columns = Schema::getColumnListing('hr_attendance_ceil');
+        // $tableName = 'hr_attendance_cew';
         $exclude_columns = ['id'];
         $select = array_diff($table_columns, (array) $exclude_columns);
-        $startDate = date('Y-m-d', strtotime('2023-05-29'));
-        $endDate = date('Y-m-d', strtotime('2023-05-31'));
+        $startDate = date('Y-m-d', strtotime('2023-06-26'));
+        $endDate = date('Y-m-d', strtotime('2023-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
+
         $getAttendance = AttCEIL::select($select)
             ->whereBetween('in_date', [$startDate, $endDate])
             ->get()
@@ -58,7 +60,7 @@ class AttSalTransferController extends Controller
         // $endDate = date('Y-m-t', strtotime($startDate));
         $getSalary = HrMonthlySalary::select($select)
             ->where('year', 2023)
-            ->where('month', '05')
+            ->where('month', '06')
             ->where('unit_id', 2)
             ->get()
             ->toArray();
@@ -74,8 +76,8 @@ class AttSalTransferController extends Controller
     public function dataModify()
     {
         $shift_out_limit = 4;
-        $startDate = date('Y-m-d', strtotime('2023-06-01'));
-        $endDate = date('Y-m-d', strtotime('2023-06-21'));
+        $startDate = date('Y-m-d', strtotime('2023-06-21'));
+        $endDate = date('Y-m-d', strtotime('2023-06-30'));
         // $endDate = date('Y-m-t', strtotime($startDate));
         $tableName = 'hr_attendance_ceil';
         $getAttendance = DB::table($tableName)
@@ -83,11 +85,11 @@ class AttSalTransferController extends Controller
             ->whereBetween('in_date', [$startDate, $endDate])
             // ->whereNull('o_time')
             // ->where('ot_hour', '>', 4)
-            ->where('ot_hour', 0)
+            // ->where('ot_hour', 0)
             // ->where('remarks', '!=', 'OM')
             ->get()
             ->toArray();
-        // dd(($getAttendance));
+        // dd(count($getAttendance));
         $getShiftCode = collect($getAttendance)->pluck('hr_shift_code')->unique();
         $getShiftMaster = DB::table('hr_shift')
             ->select('hr_shift_id', 'hr_shift_code', 'hr_shift_start_time', 'hr_shift_end_time', 'hr_shift_break_time', 'hr_shift_night_flag')

@@ -1,7 +1,7 @@
 <template>
     <div>
         <button class="btn btn-sm"  @click="$parent.$parent.grn_modal(item.gate_in_id)" :class="item.gate_in_status < 2 ? 'btn-secondary' : (parseInt(item.grn_status) === 1 ? 'btn-success' : 'btn-warning' )" :disabled="item.gate_in_status < 2 || parseInt(item.grn_status) === 1 ? true : false">
-            GRN
+           <i class="fa fa-spinner fa-spin" v-if="$parent.$parent.grn_btn_loader === true"></i> GRN
         </button>
         <button
             v-if="item.mr_cat_id.split(',').includes('1')"

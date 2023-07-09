@@ -3118,7 +3118,7 @@ class InitialInventoryController extends Controller
             $gi_details = DB::table('mbm_store_inventory.gate_in_details as gid')
             ->leftJoin('mbmcomm.import_master as im','gid.import_master_id','im.id')
             ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id')
+            ->select('gid.*','im.transp_doc_no1 as bl_no','btb.lc_number','im.btb_master_id','btb.lc_status')
             ->where('gid.gate_in_id',$gi_id)->get();
 
             if(!$gi_details->isEmpty())
@@ -3127,6 +3127,7 @@ class InitialInventoryController extends Controller
                 $bl_no = collect($gi_details)->first()->bl_no;
                 $import_master_id = collect($gi_details)->first()->import_master_id;
                 $btb_master_id = collect($gi_details)->first()->btb_master_id;
+                $lc_status = collect($gi_details)->first()->lc_status;
                 $import_child_details_id = collect($gi_details)->pluck('import_child_details_id')->all();
 
                 $import_child_pi = DB::table('mbmcomm.import_child_pi as icp')
@@ -3167,11 +3168,10 @@ class InitialInventoryController extends Controller
                 $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
                 $exchangeRate = isset($systemExchangeRates['rates'][2]['rate']) ? $systemExchangeRates['rates'][2]['rate'] : 0;
 
-
                 $item_data = [];
-
                 foreach ($items as $item) {
                     $inventory_account = DB::table('pms.chart_of_accounts')->where('id',$item->inventory_account_id)->first();
+                    $git_account = DB::table('pms.chart_of_accounts')->where('code',1020105)->first();
                     // $btb_amend = DB::table('mbmcomm.btb_child_pi as bcp')
                     // ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
                     // ->where('bcp.cm_pi_master_id',$item->cm_pi_master_id)
@@ -3194,10 +3194,10 @@ class InitialInventoryController extends Controller
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
                     $json_details = [];
 
-
                     $json_details[] = ['key'=> 'SOURCE','value'=> $inventory_account->name.' ['.$inventory_account->code.']'];
                     $json_details[] = ['key'=> 'B/L NO.','value'=> $bl_no];
                     $json_details[] = ['key'=> 'L/C NO.','value'=> $lc_no];
+
                     if($product_price > 0)
                     {
                         $json_details[] = ['key'=> 'PRODUCT PRICE','value'=> $product_price];
@@ -3256,15 +3256,14 @@ class InitialInventoryController extends Controller
                         'narration' => 'GRN :: Inventory Debit',
                         'type' => 'grn',
                         'source' => $import_master_id,
-
                     ]);
 
                     array_push($item_data, [
                         'cost_centre_id' => 2,
-                        'chart_of_account_id' => accountDefaultSettings()['grir_account'],
+                        'chart_of_account_id' => $lc_status == 'Foreign' ? $git_account->id : accountDefaultSettings()['grir_account'],
                         'debit' => 0,
                         'credit' => $total_amount,
-                        'narration' => 'GRN :: GR/IR Credit',
+                        'narration' => $lc_status == 'Foreign' ? 'GRN :: GIT Credit' : 'GRN :: GR/IR Credit',
                         'type' => 'grn',
                         'source' => $import_master_id
                     ]);

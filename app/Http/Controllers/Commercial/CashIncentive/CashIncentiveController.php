@@ -25,6 +25,8 @@ class CashIncentiveController extends Controller
 
     public function incentive_percentage_list()
     {
+        // $oracleDB = oracle_db();
+        // dd($oracleDB->table('EXPORT_CASH_INCENTIVE')->where([['fno','CB474'],['pct',4],['cash_incentive','B']])->whereNotNull('ram')->get());
 
         return view('commercial.cash-incentive.index');
     }
@@ -396,14 +398,29 @@ class CashIncentiveController extends Controller
     {
         $ci_master = CashIncentiveMaster::ci_master($request->id);
 
-        $invoices = CashIncentiveMaster::invoice_list($request->id);
+        $invoices = collect(CashIncentiveMaster::invoice_list($request->id))->map(function($q){
+            $q->inv_dt = date('j-M-y',strtotime($q->inv_dt));
+            $q->exp_dt = date('j-M-y',strtotime($q->exp_dt));
+            $q->vsl_sail = date('j-M-y',strtotime($q->vsl_sail));
+            $q->rdt = date('j-M-y',strtotime($q->rdt));
+            return $q;
+        });
 
+        $result['ci_master'] = $ci_master;
         $result['invoices'] = $invoices;
         $result['type'] = $request->type;
 
         $type = 1;
-
-        $filename = $ci_master->file_no.'_'.$ci_master->code.'_'.($request->type == 1 ? 'destinations' : 'invoices').'.xlsx';
+        if($request->type == 1)
+        {
+            $name = 'destinations';
+        }elseif ($request->type == 2) {
+            $name = 'invoices';
+        }else{
+            $name = 'form-kaa';
+        }
+        // dd($ci_master,$invoices,$name);
+        $filename = $ci_master->file_no.'_'.$ci_master->code.'_'.$name.'.xlsx';
         return Excel::download(new IncentiveExport($result,$type), $filename);
     }
 

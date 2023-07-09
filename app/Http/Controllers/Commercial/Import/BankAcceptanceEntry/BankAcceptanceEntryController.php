@@ -20,6 +20,7 @@ class BankAcceptanceEntryController extends Controller
     public function __construct(FinanceService $financeService)
     {
         $this->financeService = $financeService;
+        ini_set('zlib.output_compression', 1);
     }
 
     public function index(){
@@ -126,14 +127,14 @@ class BankAcceptanceEntryController extends Controller
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
             if($bank_acceptance){
                 $bank_acceptance->update(collect($request->validated())->merge(['updated_by'=>auth()->user()->id])->all());
-                $result = $this->ledger_data($bank_acceptance);
-                if($result){
+                // $result = $this->ledger_data($bank_acceptance);
+                // if($result){
                     $data['value'] = $bank_acceptance;
                     $data['status'] = true;
                     $data['message'] = 'Data Has Been Updated';
-                }else{
-                    $data['message'] = 'Failed To Update Data';
-                }
+                // }else{
+                //     $data['message'] = 'Failed To Update Data';
+                // }
 
             }else{
                 $data['message'] = 'Failed To Update Data';
@@ -222,13 +223,15 @@ class BankAcceptanceEntryController extends Controller
         try{
             // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
-            ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id',
-            's.sup_name','btb.lc_number',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
+            ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
+            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','btb.lc_type_id',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->where('acc.id', $request->id)->first();
+
+            $import_master = DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->first();
 
             DB::table('mbmcomm.cm_dad')
             ->updateOrInsert( ['bank_acceptance_id' => $request->id],
@@ -255,6 +258,61 @@ class BankAcceptanceEntryController extends Controller
                 'currency_id' => $request->currency_id,
                 'dad_status'=>1
             ]);
+            if(!in_array($cm_bank_acpt->lc_type_id,[2,3])){
+                $bank_coa_account = coa_info(102080202);
+                $exchange_rate = $this->financeService->current_exchange_rate('USD');
+
+                $total_amount = number_format($request->dad_amount * $exchange_rate->rate,2,'.','');
+                $json_data = (object)[
+                    'source_point' => 'TT SUPPLIER ADVANCE',
+                    'show_json_data' => 1,
+                    'details' => [
+                        ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
+                        ['key'=> 'SUPPLIER','value'=> $cm_bank_acpt->sup_name.' ['.$cm_bank_acpt->sup_code.']'],
+                        ['key'=> 'AMOUNT','value'=> $total_amount],
+                        ['key'=> 'SUPPLIER PAYMENT','value'=> 'YES'],
+                    ],
+                    'subject_id' => $import_master->id,
+                    'subject_type' => 'supplier_payment',
+                ];
+
+                $item_data = [];
+                array_push($item_data, [
+                    'cost_centre_id' => 2,
+                    'chart_of_account_id' => $cm_bank_acpt->advance_account_id,
+                    'debit' => $total_amount,
+                    'credit' => 0,
+                    'narration' => $cm_bank_acpt->sup_name.' ['.$cm_bank_acpt->sup_code.']',
+                    'type' => 'supplier_payment',
+                    'source' => $import_master->id
+                ]);
+                array_push($item_data, [
+                    'cost_centre_id' => 2,
+                    'chart_of_account_id' => $bank_coa_account->id,
+                    'debit' => 0,
+                    'credit' => $total_amount,
+                    'narration' => "B/L NO :: $import_master->transp_doc_no1",
+                    'type' => 'supplier_payment',
+                    'source' => $import_master->id,
+                ]);
+
+                $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'SP', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                $supplier_ledger = (object)[
+                    'supplier_id' => $cm_bank_acpt->sup_id,
+                    'date' => date('Y-m-d'),
+                    'debit' => $total_amount,
+                    'credit' => 0,
+                    'payment_type' => 'bank-transfer',
+                    'payment_details' => 'Supplier Payment - Bank Advise',
+                    'notes' =>  "B/L NO :: $import_master->transp_doc_no1",
+                    'bank_account_id' => $bank_coa_account->id,
+                    'supplier_payment_id' => 0,
+                    'exchange_rate_id' =>  $exchange_rate->id
+                ];
+
+                $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger);
+
+            }
 
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully payment bill stored.';
@@ -270,7 +328,7 @@ class BankAcceptanceEntryController extends Controller
     protected function ledger_data($bank_acceptance)
     {
         try {
-            $git_coa_account = coa_info(102010101);
+            $git_coa_account = coa_info(1020105);//1020105= Goods in transit-Import
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
             $btb_master = DB::table('mbmcomm.btb_master as btb')
@@ -311,7 +369,7 @@ class BankAcceptanceEntryController extends Controller
                 'chart_of_account_id' => $btb_master->payable_account_id,
                 'debit' => 0,
                 'credit' => $total_amount,
-                'narration' => $btb_master->sup_name.' ['.$btb_master->sup_code.']',
+                'narration' => "GIT :: ".$btb_master->sup_name.' ['.$btb_master->sup_code.']',
                 'type' => 'git',
                 'source' => $bank_acceptance->id
             ]);
@@ -322,7 +380,7 @@ class BankAcceptanceEntryController extends Controller
                 'debit' => 0,
                 'credit' => $total_amount,
                 'payment_type' => 'bank-transfer',
-                'payment_details' => 'GIT Bank Acceptance Trade Payable',
+                'payment_details' => 'GIT Supplier Trade Payable',
                 'notes' => "GIT :: [B/L NO.:$import_master->transp_doc_no1] Trade Payable",
                 'bank_account_id' => 0,
                 'supplier_payment_id' => 0,

@@ -836,6 +836,7 @@ export default {
     data() {
         return {
             url: window.location.origin,
+            grn_btn_loader: false,
             loading: true,
             totalDesserts: 0,
             dialog: false,
@@ -1533,6 +1534,7 @@ export default {
         grn_modal(gate_in_id)
         {
             if (confirm(`Are you sure for GRN?`)) {
+                this.grn_btn_loader = true;
                 axios
                 .get(
                     this.url +
@@ -1540,6 +1542,7 @@ export default {
                     gate_in_id
                 )
                 .then((response) => {
+                    this.grn_btn_loader = false;
                     $.notify(response.data.message,response.data.status);
                     if (response.data.status == "success") {
                         this.getListData();

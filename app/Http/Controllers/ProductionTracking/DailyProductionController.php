@@ -425,6 +425,7 @@ class DailyProductionController extends Controller
                     $q->wpInQty = 0;
                     $q->wp = (int)  $q->wpInQty - $q->out_qty;
                     $q->totalQty = 0;
+                    $q->totalOutBalance = 0;
                 }
 
                 if($status === 'Out' && $oprId != 1 ) {

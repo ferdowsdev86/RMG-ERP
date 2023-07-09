@@ -6373,10 +6373,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _args, _development, _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _spec, _where, author, browser, bugs, bundlesize, dependencies, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_args\":[[\"axios@0.21.4\",\"D:\\\\fuad.fahim\\\\erpdev\"]],\"_development\":true,\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_spec\":\"0.21.4\",\"_where\":\"D:\\\\fuad.fahim\\\\erpdev\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -13307,17 +13307,20 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: "",
       message: "",
       units: "",
+      banks: [],
       fields: {
         file_no: "",
         hr_unit: "",
         file_type: "",
-        status: ""
+        status: "",
+        bank_id: ""
       },
       fieldsEdit: {
         file_no: "",
         hr_unit: "",
         file_type: "",
-        status: ""
+        status: "",
+        bank_id: ""
       },
       types: [{
         key: 1,
@@ -13357,6 +13360,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Bank",
+        value: "bank.short_code",
+        align: "center",
+        width: "23%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Status",
         value: "status",
         align: "center",
@@ -13379,6 +13389,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.tableData = this.attributes.cmFile;
     this.units = this.attributes.unit;
+    this.banks = this.attributes.banks;
   },
   computed: {
     filteredData: function filteredData() {
@@ -13522,6 +13533,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.file_no = data.file_no;
       this.fieldsEdit.hr_unit = data.hr_unit;
+      this.fieldsEdit.bank_id = data.bank_id ? parseInt(data.bank_id) : "";
       if (data.status == 1) {
         this.fieldsEdit.status = "created";
       } else {
@@ -13532,7 +13544,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     update: function update() {
       var _this3 = this;
-      console.log(this.fieldsEdit);
+      // console.log(this.fieldsEdit);
       if (this.fieldsEdit.status == "created") {
         this.fieldsEdit.status = 1;
       }
@@ -13542,17 +13554,20 @@ __webpack_require__.r(__webpack_exports__);
       try {
         axios.patch("/commercial/setup/file/" + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
           var k = _this3.fieldsEdit.index;
-          console.log(_this3.filteredData[k]);
+          // console.log(this.filteredData[k]);
           _this3.filteredData[k].file_no = response.data.value.file_no;
           _this3.filteredData[k].hr_unit = response.data.value.hr_unit;
           _this3.filteredData[k].file_type = response.data.value.file_type;
           _this3.filteredData[k].status = response.data.value.status;
+          _this3.filteredData[k].bank_id = response.data.value.bank_id;
+          _this3.filteredData[k].bank.short_code = response.data.value.bank.short_code;
           _this3.fieldsEdit = {
             id: "",
             file_no: "",
             hr_unit: "",
             file_type: "",
-            status: ""
+            status: "",
+            bank_id: ""
           };
           _this3.dialogEdit = false;
           $.notify(response.data.message, response.data.status === true ? "success" : "error");
@@ -13565,11 +13580,15 @@ __webpack_require__.r(__webpack_exports__);
       var _this4 = this;
       this.errors = {
         file_no: [],
-        hr_unit: []
+        hr_unit: [],
+        bank_id: []
       };
-      if (!this.fields.file_no && !this.fields.short_code) {
-        this.errors["file_no"] = ["The file no field is required"];
-        this.errors["hr_unit"] = ["The unit field is required"];
+      if (!this.fields.hr_unit) {
+        this.errors['hr_unit'] = ["The unit field is required"];
+      } else if (!this.fields.file_no) {
+        this.errors['file_no'] = ["The file no field is required"];
+      } else if (!this.fields.bank_id) {
+        this.errors['bank_id'] = ["The Bank field is required"];
       } else {
         axios.post("/commercial/setup/file", this.fields).then(function (response) {
           console.log(_this4.filteredData);
@@ -39798,6 +39817,10 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   name: "SalesContract",
   data: function data() {
     return {
+      file_dialog: false,
+      file_dialog_title: true,
+      file: [],
+      bank_branch: [],
       url: window.location.origin,
       filterSalesContractNo: "",
       filterPiNo: "",
@@ -39805,6 +39828,11 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       dialogDelete: false,
       dialog: false,
       selectedIndex: "",
+      inputFile: {
+        pi_master_id: null,
+        file_id: null,
+        branch_id: null
+      },
       inputField: {
         comment: "",
         selected_pi_id: null,
@@ -40118,6 +40146,83 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         } catch (e) {
           console.log(e);
         }
+      }
+    },
+    add_file: function add_file(row) {
+      var _this4 = this;
+      if (row.btb_status == '0') {
+        if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
+          this.file_dialog_title = row.pi_no;
+          this.inputFile.pi_master_id = row.id;
+          this.onSearchFile(row.file_no);
+          this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
+          setTimeout(function () {
+            _this4.setFile();
+            _this4.inputFile.branch_id = row.branch_id;
+            _this4.file_dialog = true;
+          }, 1000);
+        }
+      }
+    },
+    onSearchFile: function onSearchFile(search) {
+      var _this5 = this;
+      if (search.length) {
+        // this.searchFile(search);
+        // loading(true);
+        axios.get("/commercial/import/pi/search/file_list/", {
+          params: {
+            search: search
+          }
+        }).then(function (response) {
+          _this5.file = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+          _this5.errors = true;
+        })["finally"](function () {
+          // loading(false);
+        });
+      }
+    },
+    setFile: function setFile() {
+      var _this6 = this;
+      this.bank_branch = [];
+      this.inputFile.branch_id = null;
+      if (this.inputFile.file_id) {
+        console.log(this.file);
+        var selectedFile = Object.values(this.file).find(function (obj) {
+          return obj.id === _this6.inputFile.file_id;
+        });
+        if (selectedFile.bank == null) {
+          $.notify("Please include Bank on file setup For Branch", "error");
+        } else {
+          axios.get("/commercial/import/pi/getBranch/", {
+            params: {
+              bank_id: selectedFile.bank.id
+            }
+          }).then(function (response) {
+            _this6.bank_branch = response.data;
+            if (response.data.length == 0) {
+              $.notify("There have no Branch on this file Bank", "error");
+            }
+          })["catch"](function (error) {
+            console.log(error);
+            _this6.errors = true;
+          });
+        }
+      }
+    },
+    saveFileAndBranch: function saveFileAndBranch() {
+      var _this7 = this;
+      if (!this.inputFile.file_id) {
+        $.notify("file is required", "error");
+      } else {
+        axios.post("/commercial/import/pi/saveFileAndBranch", this.inputFile).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+          if (response.data.type == "success") {
+            _this7.getListData();
+            _this7.file_dialog = false;
+          }
+        });
       }
     }
   }
@@ -128364,7 +128469,36 @@ var render = function render() {
     }
   }, [_vm._v("File No")]), _vm._v(" "), _vm.errors.file_no ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.file_no[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.file_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "bank_name",
+      options: Object.values(_vm.banks),
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      placeholder: "Choose Bank..."
+    },
+    model: {
+      value: _vm.fields.bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "bank_id", $$v);
+      },
+      expression: "fields.bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _vm.errors.bank_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -128483,7 +128617,36 @@ var render = function render() {
       },
       expression: "fieldsEdit.status"
     }
-  })], 1)])])]), _vm._v(" "), _c("div", {
+  })], 1), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      label: "bank_name",
+      options: Object.values(_vm.banks),
+      reduce: function reduce(bank) {
+        return bank.id;
+      },
+      placeholder: "Choose Bank..."
+    },
+    model: {
+      value: _vm.fieldsEdit.bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "bank_id", $$v);
+      },
+      expression: "fieldsEdit.bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank")]), _vm._v(" "), _vm.errors.bank_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()], 1)])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -209745,7 +209908,12 @@ var render = function render() {
     }, _vm._l(_vm.options.columns, function (column, column_index) {
       return _c("td", {
         key: column_index,
-        style: "text-align:".concat(column.textAlign)
+        style: "text-align:".concat(column.textAlign),
+        on: {
+          click: function click($event) {
+            column.key === "file_no" ? _vm.add_file(row) : "";
+          }
+        }
       }, [column.type === "sl" ? [_vm._v("\n                                                " + _vm._s(parseInt(row_index) + parseInt(1)) + "\n                                            ")] : column.type === "text" ? [column.key === "tt_payment" ? [parseInt(row.block_status) === 1 ? [_c("span", {
         staticClass: "label label-primary"
       }, [_vm._v("BLOCK PI")])] : [parseInt(row.tt_foc_type) === 1 && parseInt(row.pi_type) === 0 ? _c("span", {
@@ -209859,7 +210027,18 @@ var render = function render() {
         "class": parseInt(row.status) == 1 || parseInt(row.status) == 6 ? "" : "text-muted"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Return")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Return")])]) : _vm._e(), _vm._v(" "), row.btb_status == "0" && (row.pi_type == "1" || row.pi_type == "2" || row.pi_type == "3" || row.pi_type == "4") ? _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        on: {
+          click: function click($event) {
+            return _vm.add_file(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("File")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))
@@ -210031,7 +210210,99 @@ var render = function render() {
     on: {
       click: _vm.returnToMerch
     }
-  }, [_vm._v("\n                            Return\n                        ")])])])])])]) : _vm._e()]);
+  }, [_vm._v("\n                            Return\n                        ")])])])])])]) : _vm._e(), _vm._v(" "), _c("v-app", [_c("v-dialog", {
+    attrs: {
+      persistent: "",
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.file_dialog,
+      callback: function callback($$v) {
+        _vm.file_dialog = $$v;
+      },
+      expression: "file_dialog"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "modal-card-title"
+  }, [_c("h6", [_vm._v(_vm._s(_vm.file_dialog_title))]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "close",
+    attrs: {
+      type: "button"
+    },
+    on: {
+      click: function click($event) {
+        _vm.file_dialog = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times"
+  })])], 1), _vm._v(" "), _c("v-card-text", {
+    staticClass: "card-padding"
+  }, [_c("v-container", [_c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "file_no",
+      filterable: false,
+      options: _vm.file,
+      label: "file_no",
+      reduce: function reduce(file) {
+        return file.id;
+      },
+      placeholder: "Choose File No..."
+    },
+    on: {
+      search: _vm.onSearchFile,
+      input: _vm.setFile
+    },
+    model: {
+      value: _vm.inputFile.file_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputFile, "file_id", $$v);
+      },
+      expression: "inputFile.file_id"
+    }
+  }, [_c("template", {
+    slot: "no-options"
+  }, [_vm._v("\n                                    Type to search File No. ...\n                                ")])], 2), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "file"
+    }
+  }, [_vm._v("File")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: _vm.bank_branch,
+      label: "branch_name",
+      reduce: function reduce(branch) {
+        return branch.id;
+      },
+      placeholder: "Branch"
+    },
+    model: {
+      value: _vm.inputFile.branch_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputFile, "branch_id", $$v);
+      },
+      expression: "inputFile.branch_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "branch"
+    }
+  }, [_vm._v("Branch")])], 1)])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticStyle: {
+      color: "white"
+    },
+    attrs: {
+      color: "cyan darken-1"
+    },
+    on: {
+      click: _vm.saveFileAndBranch
+    }
+  }, [_vm._v("\n                        Save\n                    ")])], 1)], 1)], 1)], 1)], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -609023,8 +609294,13 @@ Vue.component("direct-stationary-inventory-stock", __webpack_require__(/*! ../co
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
+<<<<<<< HEAD
+__webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+=======
 __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
 module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+>>>>>>> 9208a8b75e92d296aeca6ecd3521ec136ea743f6
 
 
 /***/ })

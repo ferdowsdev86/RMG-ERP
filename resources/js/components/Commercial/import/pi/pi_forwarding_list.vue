@@ -51,7 +51,7 @@
                                     <tbody>
                                         <loader v-if="options.loader" :columns="options.columns" />
                                         <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.btb_status) === 1 ? '' : 'background:#ffcaca;'">
-                                            <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index">
+                                            <td :style="`text-align:${column.textAlign}`" v-for="(column, column_index) in options.columns" :key="column_index" @click="column.key === 'file_no' ? add_file(row) : ''">
                                                 <template v-if="column.type === 'sl'">
                                                     {{ (parseInt(row_index) + parseInt(1)) }}
                                                 </template>
@@ -118,6 +118,11 @@
                                                                 class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
+                                                            </a>
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)" 
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                <i class="fa fa-file"></i>
+                                                                <span class="text-black">File</span>
                                                             </a>
                                                         </div>
                                                     </div>
@@ -208,6 +213,50 @@
                 </div>
             </div>
         </div>
+        <v-app>
+            <v-dialog v-model="file_dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6>{{ file_dialog_title }}</h6>
+                        <v-spacer></v-spacer>
+                        <button type="button" class="close" @click="file_dialog = false">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="form-group has-required has-float-label">
+                                <v-select class="select-data" id="file_no" :filterable="false" v-model="inputFile.file_id"
+                                    :options="file" label="file_no" :reduce="(file) => file.id"
+                                    @search="onSearchFile" placeholder="Choose File No..." @input="setFile">
+                                    <template slot="no-options">
+                                        Type to search File No. ...
+                                    </template>
+                                </v-select>
+
+                                <label for="file">File</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select class="select-data" v-model="inputFile.branch_id"
+                                    :options="bank_branch" label="branch_name"
+                                    :reduce="(branch) => branch.id" placeholder="Branch">
+                                </v-select>
+
+                                <label for="branch">Branch</label>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+
+                        <v-btn color="cyan darken-1" style="color: white" @click="saveFileAndBranch">
+                            Save
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+        </v-app>
         <!-- <v-dialog v-model="dialog" persistent max-width="500px">
             <v-card>
                 <v-card-title class="modal-card-title">
@@ -244,6 +293,10 @@ export default {
     name: "SalesContract",
     data() {
         return {
+            file_dialog: false,
+            file_dialog_title: true,
+            file: [],
+            bank_branch: [],
             url: window.location.origin,
             filterSalesContractNo: "",
             filterPiNo: "",
@@ -251,6 +304,11 @@ export default {
             dialogDelete: false,
             dialog: false,
             selectedIndex: "",
+            inputFile: {
+                pi_master_id: null,
+                file_id: null,
+                branch_id: null,
+            },
             inputField: {
                 comment: "",
                 selected_pi_id: null,
@@ -561,6 +619,89 @@ export default {
                 }
             }
         },
+        add_file(row) {
+            if (row.btb_status == '0') {
+                if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
+                    this.file_dialog_title = row.pi_no;
+                    this.inputFile.pi_master_id = row.id;
+                    this.onSearchFile(row.file_no)
+                    this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
+                    setTimeout(() => {
+                        this.setFile();
+                        this.inputFile.branch_id = row.branch_id;
+                        this.file_dialog = true;
+                    }, 1000);
+                }
+            }
+        },
+        onSearchFile(search) {
+            if (search.length) {
+                // this.searchFile(search);
+                // loading(true);
+                axios.get("/commercial/import/pi/search/file_list/",
+                    {
+                        params: {
+                            search: search,
+                        },
+                    })
+                    .then(response => {
+                        this.file = response.data;
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    })
+                    .finally(() => {
+                        // loading(false);
+                    })
+            }
+        },
+        setFile(){
+            this.bank_branch = [];
+            this.inputFile.branch_id = null;
+            if(this.inputFile.file_id){
+                console.log(this.file);
+                let selectedFile = Object.values(this.file).find(obj => obj.id === this.inputFile.file_id);
+                if(selectedFile.bank==null){
+                    $.notify("Please include Bank on file setup For Branch", "error");
+                }else{
+                    axios.get("/commercial/import/pi/getBranch/",
+                    {
+                        params: {
+                            bank_id: selectedFile.bank.id,
+                        },
+                    })
+                    .then(response => {
+                        this.bank_branch = response.data;
+                        if(response.data.length==0){
+                            $.notify("There have no Branch on this file Bank", "error");
+                        }
+                    })
+                    .catch(error => {
+                        console.log(error)
+                        this.errors = true
+                    });
+                }
+            }
+        },
+        saveFileAndBranch(){
+            if(!this.inputFile.file_id){
+                $.notify("file is required", "error");
+            }else{
+                axios
+                    .post(
+                        "/commercial/import/pi/saveFileAndBranch",
+                        this.inputFile
+                    )
+                    .then((response) => {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type == "success") {
+                            this.getListData();
+                            this.file_dialog = false;
+                        }
+                    });
+            }
+        }
 
     },
 };

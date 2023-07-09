@@ -216,17 +216,16 @@
                                             'required']) }}
                                             <label for="mr_brand_br_id">Brand</label>
                                         </div>
-
                                         <div class="form-group has-float-label select-search-group has-required">
 
-                                            {{ Form::select('prd_type_id', $productTypeList, null,
+                                            {{ Form::select('prd_type_id', $productTypeList, $style->prd_type_id,
                                             ['placeholder'=>'Select Product Type', 'class'=> 'col-xs-12 form-control',
                                             'id'=>'prd_type_id', 'data-validation' => 'required']) }}
                                             <label for="prd_type_id"> Product Type </label>
                                         </div>
 
                                         <div class="form-group has-float-label select-search-group has-required">
-                                            {{ Form::select('gmt_id', $garmentsTypeList, null,
+                                            {{ Form::select('gmt_id', $garmentsTypeList, $style->gmt_id,
                                             ['placeholder'=>'Select Garments Type', 'id'=>'gmt_id', 'class'=>
                                             'col-xs-12', 'data-validation' => 'required']) }}
                                             <label for="gmt_id"> Garments Type </label>
@@ -293,6 +292,12 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="form-group has-float-label " id="style-form">
+                                            <input type="text" id="stl_no_old" name="stl_no_old"
+                                                placeholder="Enter Style No" class="col-xs-12 form-control"
+                                                autocomplete="off" value="{{ $style->stl_no }}" readonly/>
+                                            <label for="stl_no">Copied Style Reference 1 </label>
+                                        </div>
+                                        <div class="form-group has-float-label " id="style-form">
                                             {{-- <input type="text" id="stl_no" name="stl_no"
                                                 placeholder="Enter Style No" class="col-xs-12 form-control"
                                                 autocomplete="off"
@@ -301,20 +306,14 @@
                                             <input type="text" id="stl_no" name="stl_no" placeholder="Enter Style No"
                                                 class="col-xs-12 form-control" autocomplete="off" required
                                                 value="{{ $style->stl_no }}" />
-                                            <label for="stl_no"> New Style Reference </label>
+                                            <label for="stl_no">Style Reference 1</label>
                                         </div>
                                         <div class="form-group">
                                             <span id="error_stl_no"></span>
                                         </div>
                                         <div class="form-group">
                                             <span id="error_stl_max_character"></span>
-                                        </div>
-                                        <div class="form-group has-float-label " id="style-form">
-                                            <input type="text" id="stl_no_old" name="stl_no_old"
-                                                placeholder="Enter Style No" class="col-xs-12 form-control"
-                                                autocomplete="off" value="{{ $style->stl_no }}" />
-                                            <label for="stl_no"> Style Reference 1 </label>
-                                        </div>
+                                        </div>                                        
 
 
                                         <div class="form-group has-float-label ">

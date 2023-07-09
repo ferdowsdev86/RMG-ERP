@@ -183,12 +183,15 @@ class DailyProductionController extends Controller
             
 
                 if($status === 'Out' && $operationId == 1 ) {
-                    $p->wpInQty = DB::table('daily_productions as p')
-                                        ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
-                                        ->where(['p.status'=>'In','dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id])
-                                        ->sum('prod_qty');
-                    $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    $p->wpInQty = 0;
+                    $p->wp = 0;
                     $p->totalQty = 0;
+                    $p->totalOutQ = collect($productionData)
+                    ->where('status','Out')
+                    ->where('po_id',$p->po_id)
+                    ->where('mr_operation_type_id',1)
+                    ->sum('prod_qty');
+                    
                 }
 
                 if($status==='Out' && $operationId != 1 ) {

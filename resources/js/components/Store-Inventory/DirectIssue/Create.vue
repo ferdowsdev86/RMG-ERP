@@ -7,7 +7,7 @@
                         <div class="row">
                             <div class="col-md-2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType"></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
@@ -185,6 +185,24 @@
                 </div>
             </div>
         </div>
+        <!-- slip modal -->
+        <div class="modal fade apps-modal" id="slipModal" tabindex="-1" role="dialog" aria-labelledby="appsSlipModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content"
+                    style="height:auto; width: 60%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-left">
+                            Issue Details 
+                            <!-- print area -->
+                        </h4>
+                    </div>
+                    <hr>
+                    <div class="modal-body-content"></div>
+                </div>
+                
+            </div>
+        </div>
     </div>
 </template>
 <script>
@@ -236,11 +254,12 @@
                 }
             },
             removeItemRow(index) {
-                if (this.selected_items.length !== 1) {
+                this.selected_items.splice(index, 1);
+                /*if (this.selected_items.length !== 1) {
                     this.selected_items.splice(index, 1);
                 }else{
-
-                }
+                    $.notify('First Item Can not be remove', 'error');
+                }*/
             },
             onChangeType(){
                 if(this.fields.type === 3){
@@ -248,6 +267,8 @@
                 }else{
                     this.search_flag = false;
                 }
+                this.fields.buyer_id = '';
+                this.fields.style_no = '';
             },
             dataChange(stage) {
                 let flag = 0;
@@ -257,13 +278,13 @@
                 }
                 if(stage === 2){
                     this.loading = true;
-                    if(this.search_item.length < 2){
+                    /*if(this.search_item.length < 1){
                         flag = 1;
-                    }
-                    if(this.search_item.length === 0){
+                    }*/
+                    /*if(this.search_item.length === 0){
                         this.loadItems = [];
                         this.loading = false;
-                    }
+                    }*/
                 }
                 if(flag === 0){
                     axios.get(this.url + "/store_inventory/direct-issue-filter", {
@@ -280,6 +301,7 @@
                     .then((response) => {
                         this.loading = false;
                         let data = response.data;
+                        // console.log(response.data);
                         if (stage == 1) {
                             this.styleList = [];
                             this.styleList = response.data;
@@ -350,8 +372,26 @@
             chooseItem(){
                 $("#itemsModal").modal('show');
                 this.$refs.search_item.focus();
+                this.dataChange(2)
+            },
+            previewSlip(issueId){
+                $("#slipModal").modal('show');
+                console.log(issueId)
+                $('.modal-body-content').html('<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>');
+                axios.get(this.url + "/store_inventory/direct-issue/"+issueId)
+                .then((response) => {
+                    $('.modal-body-content').html(response.data);
+                })
+                .catch((error) => {
+                    //
+                });
             }
         },
+        mounted() {
+            if(typeof this.attributes.issue_id !== 'undefined'){
+                this.previewSlip(this.attributes.issue_id);
+            }
+        }
     };
 </script>
 

@@ -6,8 +6,8 @@
                     <div class="well col-6 pb-0">
                         <ul class="list-unstyled mb0">
                             <li><strong>Unit :</strong> {{ $unitList[$issue->unit_id]['hr_unit_name'] }}</li>
-                            <li><strong>Buyer :</strong> {{ $buyer_list[$issue->buyer_id]->b_name }}</li>
-                            <li><strong>Style :</strong> {{ $issue->style_no }}</li>
+                            <li><strong>Buyer :</strong> {{ $buyer_list[$issue->buyer_id]->b_name??'' }}</li>
+                            <li><strong>Style :</strong> {{ $issue->style_no??'' }}</li>
                             <li><strong>Requisition No:</strong> {{ $issue->requisition_no }}</li>
                         </ul>
                     </div>

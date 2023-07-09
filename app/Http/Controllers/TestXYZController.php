@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->bonusArea();
+        return $this->ceilBill();
         return "";
     }
 
@@ -983,17 +983,17 @@ class TestXYZController extends Controller
         
     }
     public function ceilBill(){
-        $date = '2023-05-';
+        $date = '2023-06-';
         $data = [];
         $insert = [];
         $getBill = DB::table('hr_bill')
             ->select(DB::raw("CONCAT(bill_date,as_id) AS asdate"), 'bill_date', 'bill_type')
-            ->whereBetween('bill_date', ['2023-05-01', '2023-05-31'])
+            ->whereBetween('bill_date', ['2023-06-01', '2023-06-30'])
             ->where('bill_type', 1)
             ->get()
             ->keyBy('asdate')
             ->toArray();
-        for ($i=01; $i <= 31; $i++) { 
+        for ($i=01; $i <= 30; $i++) { 
             $day = date('Y-m-d', strtotime($date.$i));
             $addEndDate = date('Y-m-d', strtotime("+1 day", strtotime($day)));
             $getatt = DB::table('hr_att_temp AS m')

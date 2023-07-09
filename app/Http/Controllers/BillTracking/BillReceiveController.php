@@ -42,7 +42,7 @@ class BillReceiveController extends Controller
     public function index()
     {
         $data['billType'] = [];
-        if (auth()->user()->hasRole('Super Admin')) {
+        if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
             $data['billType'] = BillType::select('id', 'bill_type', 'department_id')->get();
         } else {
             if (count(auth()->user()->userPriorities) != 0) {

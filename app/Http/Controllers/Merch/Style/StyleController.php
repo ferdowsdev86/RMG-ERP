@@ -1993,13 +1993,15 @@ class StyleController extends Controller
                 "stl_type" => $stl_type,
                 "mr_buyer_b_id" => $request->b_id,
                 "local_agent" => $request->agent_id,
+                "prd_type_id" => $request->prd_type_id==null ? $getStyle->prd_type_id : $request->prd_type_id,
                 // "prd_type_id" => $request->prd_type_id,
                 "stl_product_name" => $this->quoteReplaceHtmlEntry(
                     $request->stl_product_name
                 ),
                 "stl_smv" => $this->quoteReplaceHtmlEntry($request->stl_smv),
                 "stl_no" => $this->quoteReplaceHtmlEntry($request->stl_no),
-                "gmt_id" => $request->gmt_id == null ? $getStyle->gmt_id : $request->gmt_id,
+                // "gmt_id" => $request->gmt_id == null ? $getStyle->gmt_id : $request->gmt_id,
+                "gmt_id" => $request->gmt_id,
                 "stl_description" => $this->quoteReplaceHtmlEntry(
                     preg_replace("/\r|\n/", " ", $request->stl_description)
                 ),

@@ -174,7 +174,10 @@
 var dt;
 $(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
-    // var selectable = [5];
+    var selectable = [11];
+    var dropdownList = {
+      '11':['pending', 'IE Incomplete', 'Approval Process', 'Costing Approved', 'Costing Rejected', 'Incomplete']
+    };
     var exportColName = ['Sl','Image','Product Type','Style Reference 1', 'Season', 'Buyer','Brand','Style Reference 2','Sewing SMV','FOB','Local Agent'];
     // var dropdownList = {
 
@@ -311,6 +314,27 @@ $(document).ready(function(){
                     $('input', this.column(column).header()).on('click', function(e) {
                         e.stopPropagation();
                     });
+                });
+
+                api.columns(selectable).every( function (i, x) {
+                    var column = this;
+
+                    var select = $('<select style="width: 140px; height:25px; border:1px solid whitesmoke; font-size: 12px; font-weight:bold;"><option value="">'+$(column.header()).text()+'</option></select>')
+                        .appendTo($(column.header()).empty())
+                        .on('change', function(e){
+                            var val = $.fn.dataTable.util.escapeRegex(
+                                $(this).val()
+                            );
+                            
+                            column.search(val ? '^'+val+'$' : '', true, false ).draw();
+                            column.search(val ? val.toUpperCase().replace("'S","").replace( /&/g, '&amp;' ): '', true, false ).draw();
+                            e.stopPropagation();
+                        });
+
+                    $.each(dropdownList[i], function(j, v) {
+                        select.append('<option value="'+v+'">'+v+'</option>')
+                    });
+                // }, 1000);
                 });
                 
              }

@@ -94,6 +94,8 @@ class CashIncentiveMaster extends Model
             ->get();
     }
 
+
+
     public static function invoice_list($id)
     {
         return DB::table('mbmcomm.cm_cash_incentive_child as oc')
@@ -104,11 +106,13 @@ class CashIncentiveMaster extends Model
             'c.hr_unit_short_name as unit',
             DB::raw("CASE WHEN oc.invoice_source = '2' THEN CONCAT(SUBSTR(f.file_no,3),oc.invoice_no) ELSE REPLACE(oc.invoice_no,'-','_') END as inv_no"),
             DB::raw("DATE_FORMAT(oc.invoice_date,'%d-%b-%y') as invdt"),
-            DB::raw("DATE_FORMAT(oc.invoice_date,'%d/%m/%Y') as inv_dt"),
+            "oc.invoice_date as inv_dt",
             DB::raw("DATE_FORMAT(oc.exp_date,'%d-%b-%y') as expdt"),
-            DB::raw("DATE_FORMAT(oc.exp_date,'%d/%m/%Y') as exp_dt"),
+            "oc.exp_date as exp_dt",
+            "oc.vsl_sail",
             DB::raw("DATE_FORMAT(oc.vsl_sail,'%d-%b-%y') as vslsail"),
             DB::raw("DATE_FORMAT(oc.vsl_sail,'%d/%m/%Y') as vsl_sail_dt"),
+            "oc.rdt",
             DB::raw("DATE_FORMAT(oc.rdt,'%d-%b-%y') as rcvdt"),
             DB::raw("DATE_FORMAT(DATE_ADD(oc.rdt, INTERVAL 1 MONTH),'%b-%y') as report_month"),
             DB::raw("CONCAT(CONCAT(SUBSTR(oc.exp_no,1,4),'-',SUBSTR(oc.exp_no,5,6)),'-',SUBSTR(oc.exp_no,11)) as export_number"),

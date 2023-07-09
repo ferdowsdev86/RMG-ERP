@@ -106,8 +106,8 @@ class BTBController extends Controller
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
                     if($request->has('btb_child'))
                     {
-                        //102010102=Insurance Premium,102010103=L/C Charge,3020201=Provision Insurance Premium,3020202=Provision LC Charge
-                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020201,3020202])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        //1020105= Goods in transit-Import,3020305=Provision for LC Related charges
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -166,17 +166,17 @@ class BTBController extends Controller
                                 $item_data = [];
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[102010102]->id,
+                                    'chart_of_account_id' => $coa_account[1020105]->id,
                                     'debit' => $total_amount,
                                     'credit' => 0,
-                                    'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
                                     'type' => 'git_lc_insurance',
                                     'source' => $value['id'],
 
                                 ]);
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[3020201]->id,
+                                    'chart_of_account_id' => $coa_account[3020305]->id,
                                     'debit' => 0,
                                     'credit' => $total_amount,
                                     'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
@@ -204,20 +204,20 @@ class BTBController extends Controller
                                 $item_data = [];
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[102010103]->id,
+                                    'chart_of_account_id' => $coa_account[1020105]->id,
                                     'debit' => $total_amount,
                                     'credit' => 0,
-                                    'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                     'type' => 'git_lc_charge',
                                     'source' => $value['id'],
 
                                 ]);
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[3020202]->id,
+                                    'chart_of_account_id' => $coa_account[3020305]->id,
                                     'debit' => 0,
                                     'credit' => $total_amount,
-                                    'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge Provision",
                                     'type' => 'git_lc_charge',
                                     'source' => $value['id']
                                 ]);
@@ -356,8 +356,8 @@ class BTBController extends Controller
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     if(collect($request->btb_child)->count() > 0)
                     {
-                        //102010102=Insurance Premium,102010103=L/C Charge,3020201=Provision Insurance Premium,3020202=Provision LC Charge
-                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020201,3020202])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        //1020105= Goods in transit-Import,3020305=Provision for LC Related charges
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -371,8 +371,8 @@ class BTBController extends Controller
                             if(!empty($value['id']))
                             {
                                 $amend = BTBChild::with('amend_pi')->find($value['id']);
-                                // $old_lc_charge = $amend->lc_charge ? $amend->lc_charge : 0;
-                                // $old_insurance_charge = $amend->insurance_charge ? $amend->insurance_charge : 0;
+                                $old_lc_charge = $amend->lc_charge ? $amend->lc_charge : 0;
+                                $old_insurance_charge = $amend->insurance_charge ? $amend->insurance_charge : 0;
                                 $amend->update(collect($value)->except(['id','pi_id','btb_master_id'])->merge(['updated_by'=>auth()->user()->id])->all());//Amend Update
                                 //Insurance Charge Journal Update If Previous Value Mismatched
                                 if(isset($value['insurance_charge']) && $value['insurance_charge'] > 0)
@@ -396,17 +396,17 @@ class BTBController extends Controller
                                         $item_data = [];
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[102010102]->id,
+                                            'chart_of_account_id' => $coa_account[1020105]->id,
                                             'debit' => $total_amount,
                                             'credit' => 0,
-                                            'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
+                                            'narration' => "GIT :: [L/C No.: $btb_master->lc_number] Insurance Premium",
                                             'type' => 'git_lc_insurance',
                                             'source' => $value['id'],
 
                                         ]);
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[3020201]->id,
+                                            'chart_of_account_id' => $coa_account[3020305]->id,
                                             'debit' => 0,
                                             'credit' => $total_amount,
                                             'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
@@ -437,20 +437,20 @@ class BTBController extends Controller
                                         $item_data = [];
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[102010103]->id,
+                                            'chart_of_account_id' => $coa_account[1020105]->id,
                                             'debit' => $total_amount,
                                             'credit' => 0,
-                                            'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
+                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                             'type' => 'git_lc_charge',
                                             'source' => $value['id'],
 
                                         ]);
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[3020202]->id,
+                                            'chart_of_account_id' => $coa_account[3020305]->id,
                                             'debit' => 0,
                                             'credit' => $total_amount,
-                                            'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge Provision",
                                             'type' => 'git_lc_charge',
                                             'source' => $value['id']
                                         ]);
@@ -644,13 +644,11 @@ class BTBController extends Controller
 
     public function file_list(string $search_text)
     {
-        $files = DB::table('cm_sales_contract as sc')
-        ->join('cm_file as f','sc.file_no_id','=','f.id')
-        ->where('f.file_no',"LIKE","%{$search_text}%")
-        ->where('f.status',1)
-        ->select('f.id','f.file_no')
-        ->orderBy('f.file_no')
-        ->distinct()
+        $files = DB::table('cm_file')
+        ->where('file_no',"LIKE","%{$search_text}%")
+        ->where('status',1)
+        ->select('id','file_no')
+        ->orderBy('file_no')
         ->get();
 
 
@@ -660,10 +658,11 @@ class BTBController extends Controller
     public function file_information(int $file_id, int $lc_type)
     {
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
+
         $pi_data = DB::table("cm_pi_master as pim")
-        ->join('cm_sales_contract as sc','pim.contract_id','=','sc.id')
-        ->join('cm_file as f','sc.file_no_id','=','f.id')
-        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->leftJoin('cm_sales_contract as sc','pim.contract_id','=','sc.id')
+        ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
+        ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
@@ -701,6 +700,8 @@ class BTBController extends Controller
         ->get()
         ->groupBy('pi_id');
 
+        dd($file_id,$lc_type,$pi_data);
+
         $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;
@@ -726,7 +727,6 @@ class BTBController extends Controller
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())
         {
-
             if($pi_data->count()){
                 $piData =  collect($pi_data)->first();
                 $file_data->bank_id = $piData->lc_open_bank_id;
@@ -762,9 +762,9 @@ class BTBController extends Controller
     {
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
         $pi_data = DB::table("cm_pi_master as pim")
-        ->join('cm_sales_contract as sc','pim.contract_id','=','sc.id')
-        ->join('cm_file as f','sc.file_no_id','=','f.id')
-        ->join('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->leftJoin('cm_sales_contract as sc','pim.contract_id','=','sc.id')
+        ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
+        ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')

@@ -83,7 +83,8 @@ class ProvisionChargeController extends Controller
             $import_master->update(['cf_charge_status'=>'1']);
             if(empty($request->id))
             {
-                $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010104,102010105,102010106,102010107,102010108,102010109,102010110,3020203,3020204,3020205,3020206,3020207,3020208,3020209])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                //1020105= Goods in transit-Import,3020305=Provision for LC Related charges
+                $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                     return collect($q)->first();
                 });
                 $exchange_rate = $this->financeService->current_exchange_rate('USD');
@@ -94,6 +95,7 @@ class ProvisionChargeController extends Controller
                             'source_point' => "GIT ".$value['name'],
                             'show_json_data' => 1,
                             'details' => [
+                                ['key'=> 'SOURCE','value'=> $value['name']],
                                 ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
                                 ['key'=> 'L/C NO.','value'=> $import_master->btb_master->lc_number],
                                 ['key'=> 'AMOUNT','value'=> $total_amount],
@@ -106,7 +108,7 @@ class ProvisionChargeController extends Controller
                         $item_data = [];
                         array_push($item_data, [
                             'cost_centre_id' => 2,
-                            'chart_of_account_id' => $coa_account[$value['git_coa_code']]->id,
+                            'chart_of_account_id' => $coa_account[1020105]->id,
                             'debit' => $total_amount,
                             'credit' => 0,
                             'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],
@@ -115,7 +117,7 @@ class ProvisionChargeController extends Controller
                         ]);
                         array_push($item_data, [
                             'cost_centre_id' => 2,
-                            'chart_of_account_id' => $coa_account[$value['provision_coa_code']]->id,
+                            'chart_of_account_id' => $coa_account[3020305]->id,
                             'debit' => 0,
                             'credit' => $total_amount,
                             'narration' => "GIT :: [B/L NO.: $import_master->transp_doc_no1] ".$value['name'],

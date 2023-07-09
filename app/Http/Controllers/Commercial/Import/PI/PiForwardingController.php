@@ -306,6 +306,7 @@ class PiForwardingController extends Controller
         // ->leftJoin('mbmcomm.btb_master as btb', 'bpi.btb_master_id', 'btb.id')
         ->leftJoin('cm_sales_contract as sc', 'a.contract_id', 'sc.id')
         ->leftJoin('cm_file as f', 'sc.file_no_id', 'f.id')
+        ->leftJoin('cm_file as fi', 'a.file_id', 'fi.id')
         ->select(
         'a.id',
         'a.pi_no',
@@ -327,7 +328,8 @@ class PiForwardingController extends Controller
         // 'btba.amend_no',
         DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
         'sc.lc_contract_no',
-        'f.file_no',DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
+        DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
+        DB::raw("(SELECT COUNT(id) FROM mr_file WHERE subject_type IN ('PI','PI-REVISED') AND subject_id = a.id)  as total_file")
         )
         ->whereIn('a.status', [1,6])
         ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',3]])

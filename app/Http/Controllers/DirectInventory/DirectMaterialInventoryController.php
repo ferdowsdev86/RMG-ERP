@@ -64,8 +64,8 @@ class DirectMaterialInventoryController extends Controller
 
     public function store(DirectInventoryRequest $request)
     {
-        DB::beginTransaction(); 
-        try {
+        // DB::beginTransaction(); 
+        // try {
             if ($request->category == 'fabrics' || $request->category == 'accessories') {
                
                 // $mcat_id = MrCatItem::find($request->mr_item_id)->mcat_id;
@@ -73,6 +73,8 @@ class DirectMaterialInventoryController extends Controller
                 // unset($dataToBeStore['category']);
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
+                $dataToBeStore['unit_price'] = intval($dataToBeStore['unit_price']) == 0 ? 0 : intval($dataToBeStore['unit_price']);
+                $dataToBeStore['value'] = intval($dataToBeStore['value']) == 0 ? 0 : intval($dataToBeStore['value']);
 
                 $receive = StoreDirectMatetialReceive::create($dataToBeStore);
                 
@@ -121,16 +123,16 @@ class DirectMaterialInventoryController extends Controller
 
                 return response()->json($data, 200);
             }
-        } catch (\Exception $e) {
-            DB::rollback();
+        // } catch (\Exception $e) {
+        //     DB::rollback();
             
-            Log::debug($e->getMessage());
+        //     Log::debug($e->getMessage());
             
-            $data['type'] = 'error';
-            $data['message'] = "Something went wrong, Please try later.";
+        //     $data['type'] = 'error';
+        //     $data['message'] = "Something went wrong, Please try later.";
             
-            return response()->json($data, 400);
-        }
+        //     return response()->json($data, 400);
+        // }
     }
 
     function getAllWithPagination()

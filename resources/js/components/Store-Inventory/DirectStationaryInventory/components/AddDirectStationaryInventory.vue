@@ -17,6 +17,7 @@
                                     />
                                     <label for="category">Category <span
                                         class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.category" class="text-danger">{{ $parent.errors.category[0] }}</small>
                                 </div>
                             </div>
 
@@ -37,6 +38,7 @@
                                     </v-select>
                                     <label for="hr_unit">Unit <span
                                         class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.hr_unit_id" class="text-danger">{{ $parent.errors.hr_unit_id[0] }}</small>
                                 </div>
                             </div>
 
@@ -54,8 +56,8 @@
                                             Type to search type ...
                                         </template>
                                     </v-select>
-                                    <label for="mr_operation_type_id">Item <span
-                                        class="text-danger">*</span></label>
+                                    <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
                             </div>
 
@@ -74,6 +76,7 @@
                                         </template>
                                     </v-select>
                                     <label for="uom">UOM</label>
+                                    <small v-if="$parent.errors.uom" class="text-danger">{{ $parent.errors.uom[0] }}</small>
                                 </div>
                             </div>
 
@@ -87,6 +90,7 @@
                                         id="quantity"
                                     />
                                     <label for="quantity">Quantity <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.quantity" class="text-danger">{{ $parent.errors.quantity[0] }}</small>
                                 </div>
                             </div>
 
@@ -101,9 +105,7 @@
                                         id="value"
                                     />
                                     <label for="value">Value <span class="text-danger">*</span></label>
-                                    <small v-if="$parent.errors.hour" class="text-danger">{{
-                                            $parent.errors.hour[0]
-                                        }}</small>
+                                    <small v-if="$parent.errors.value" class="text-danger">{{ $parent.errors.value[0] }}</small>
                                 </div>
                             </div>
 

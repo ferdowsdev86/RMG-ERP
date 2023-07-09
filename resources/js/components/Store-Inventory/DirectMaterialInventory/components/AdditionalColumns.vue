@@ -61,7 +61,7 @@ export default {
     methods: {
         addOrRemoveRow(index) {
             if (this.additionals.length - 1 == index) {
-                this.additionals.push({ 'column': `column${index+2}`, 'value': `value${index+2}` });
+                this.additionals.push({ 'column': ``, 'value': `` });
             } else {
                 this.additionals.splice(index, 1)
             }

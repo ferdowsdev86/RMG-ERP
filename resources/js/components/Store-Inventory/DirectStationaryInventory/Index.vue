@@ -191,8 +191,8 @@ export default {
                     value: 0,
                     additionals: [
                         {
-                            column: "column1",
-                            value: "value1"
+                            column: null,
+                            value: null
                         }
                     ]
                 },
@@ -204,18 +204,22 @@ export default {
     },
     methods: {
         async addStationaryInventory() {
-            await axios.post('/direct-inventory/stationary-receives', this.passDataToForm.fields)
-                        .then(response => {
-                            $.notify(response.data.message, response.data.type);
-                            this.getDataLoad();
-                            $("#addNewDirectStationaryModal").modal('hide');
-                        })
-                        .catch(error => {
-                            if (error && error.response && error.response.data && error.response.data.message) {
-                                $.notify(error.response.data.message, response.data.type);
-                                $("#addNewDirectStationaryModal").modal('hide');
-                            }
-                        });
+            await axios
+                .post('/direct-inventory/stationary-receives', this.passDataToForm.fields)
+                .then(response => {
+                    $.notify(response.data.message, response.data.type);
+                    this.getDataLoad();
+                    $("#addNewDirectStationaryModal").modal('hide');
+                })
+                .catch(error => {
+                    if (error && error.response && error.response.status == 422) {
+                        this.errors = error.response.data.errors
+                    }
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, "error");
+                        // $("#addNewDirectStationaryModal").modal('hide');
+                    }
+                });
         },
         async getDataLoad() {
             this.loading = true;
@@ -255,8 +259,8 @@ export default {
                     value: 0,
                     additionals: [
                         {
-                            column: "column1",
-                            value: "value1"
+                            column: "",
+                            value: ""
                         }
                     ]
                 },

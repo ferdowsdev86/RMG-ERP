@@ -136,8 +136,8 @@ class SalaryRepository implements SalaryInterface
             $q->partial_bank = 0;
             if($q->partial_amount > 0){
                 $emp = $employee[$q->as_id];
-                $q->partial_cash = $getPartialSal[$emp->id]->cash_payable;
-                $q->partial_bank = $getPartialSal[$emp->id]->bank_payable;
+                $q->partial_cash = $getPartialSal[$emp->id]->cash_payable??0;
+                $q->partial_bank = $getPartialSal[$emp->id]->bank_payable??0;
             }
             unset($q->unit_id, $q->location_id, $q->sub_section_id, $q->designation_id);
             return $q;

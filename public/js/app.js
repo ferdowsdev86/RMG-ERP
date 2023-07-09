@@ -91545,7 +91545,7 @@ __webpack_require__.r(__webpack_exports__);
         key: "Maintenance",
         value: 4
       }],
-      categoryList: ['niddle', 'electric', 'spares'],
+      categoryList: ['niddle', 'electric', 'spare'],
       loading: false
     };
   },

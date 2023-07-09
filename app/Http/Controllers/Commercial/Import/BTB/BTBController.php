@@ -700,8 +700,6 @@ class BTBController extends Controller
         ->get()
         ->groupBy('pi_id');
 
-        dd($file_id,$lc_type,$pi_data);
-
         $pi_data = collect($pi_data)->map(function($q) use ($pi_details){
             $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
             $pi_value =  $q->pi_value;

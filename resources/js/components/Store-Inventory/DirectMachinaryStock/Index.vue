@@ -16,6 +16,7 @@
                         <v-app>
                             <v-main>
                                 <!-- <v-container> -->
+                                
                                 <v-row>
                                     <v-col>
                                         <!-- <v-card> -->
@@ -25,9 +26,11 @@
                                     
                                                 <v-spacer></v-spacer>
 
-                                                <!-- <v-text-field class="search-modify" v-model="search"
-                                                              append-icon="mdi-magnify"
-                                                              label="Search" single-line hide-details></v-text-field> -->
+                                                <div class="pull-right">
+                                                    <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success" @click="exportWithCSV()">CSV</a>
+                                                    <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning" @click="exportWithExcel()">EXCEL</a>
+                                                    <a href="javascript:void(0)" class="btn btn-primary btn-sm rounded-pill mr-1 text-white" @click="getDataLoad()"><i class="la la-refresh"></i> Refresh</a>
+                                                </div>
                                             </v-card-title>
                                         </div>
 
@@ -35,13 +38,38 @@
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
-                                                        <th class="text-center">Unit</th>
-                                                        <th class="text-center">Category</th>
-                                                        <th class="text-center">Item</th>
-                                                        <th class="text-center">Model</th>
-                                                        <th class="text-center">Type</th>
-                                                        <th class="text-center">UOM</th>
-                                                        <th class="text-center">Stock</th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.unit" @keyup.enter="searchByFilter" class="form-control" placeholder="Unit" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.unit && search.unit.length > 0" @click="search.unit = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.category" @keyup.enter="searchByFilter" class="form-control" placeholder="Category" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.category && search.category.length > 0" @click="search.category = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.item" @keyup.enter="searchByFilter" class="form-control" placeholder="Item" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.item && search.item.length > 0" @click="search.item = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.model" @keyup.enter="searchByFilter" class="form-control" placeholder="Model" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.model && search.model.length > 0" @click="search.model = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.type" @keyup.enter="searchByFilter" class="form-control" placeholder="Type" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.type && search.type.length > 0" @click="search.type = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">
+                                                            <input type="text" v-model="search.uom" @keyup.enter="searchByFilter" class="form-control" placeholder="UOM" />
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            v-if="search.uom && search.uom.length > 0" @click="search.uom = null; searchByFilter()" class="las la-times-circle"></i>
+                                                        </th>
+                                                        <th class="text-center" style="position: relative;">Stock
+                                                        </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -108,7 +136,14 @@ export default {
     data() {
         return {
             itemLoading: false,
-            search: "",
+            search: {
+                unit: null,
+                category: null,
+                item: null,
+                model: null,
+                type: null,
+                uom: null,
+            },
             loading: true,
             tableData: [],
             isTarget: true,
@@ -122,30 +157,77 @@ export default {
         }
     },
     created() {
-        this.hr_units = this.data.hr_units;
-        this.operation_types = this.data.operation_types;
-        this.tableData = this.data.daily_line_targets;
-        this.operationtype = this.data.operationtypes;
-
         this.getDataLoad()
     },
-    watch: {
-        //
-    },
-    computed: {
-        //
-    },
     methods: {
-        
+        async exportWithCSV() {
+            let action = 'csv'
+            await axios.post("/direct-inventory/machinary-stocks", {'search': this.search, action: 'csv'})
+                .then((response) => {
+                    if (action == 'csv' && response.data.download) {
+                        window.open(response.data.download, '_blank');
+                    }
+                    
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+
+        async exportWithExcel() {
+            let action = 'excel'
+            await axios.post("/direct-inventory/machinary-stocks", {'search': this.search, action: 'excel'})
+                .then((response) => {
+                    if (action == 'excel' && response.data.download) {
+                        window.open(response.data.download, '_blank');
+                    }
+                    
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
+
+        async searchByFilter() {
+            this.loading = true;
+            let self = this;
+            this.page = 1;
+            await axios.post("/direct-inventory/machinary-stocks", {'search': this.search, params: { page: this.page }})
+                .then((response) => {
+                    this.tableData = response.data.data;
+                    this.links = response.data.links;
+                    this.meta = response.data.meta;
+                    this.loading = false;
+                })
+                .catch((error) => {
+                    $(".app-loader").hide();
+                    $.notify("Something wrong, please try again!", "error");
+                    console.log(error);
+                });
+        },
         async getDataLoad() {
             this.loading = true;
             let self = this;
 
-            await axios.post("/direct-inventory/machinary-stocks", {
-                params: {
-                    page: this.page
-                },
-            })
+            this.search = {
+                unit: null,
+                category: null,
+                item: null,
+                model: null,
+                type: null,
+                uom: null,
+            };
+
+            await axios
+                .post("/direct-inventory/machinary-stocks", {
+                    params: {
+                        page: this.page
+                    },
+                })
                 .then((response) => {
                     this.tableData = response.data.data;
                     this.links = response.data.links;

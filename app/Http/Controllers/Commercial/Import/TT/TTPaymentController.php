@@ -22,11 +22,6 @@ class TTPaymentController extends Controller
     }
     public function index()
     {
-        // $groups = AccountGroup::where('code',10208)->get();
-        // $accounts = chartOfAccountsOptions(!$groups->isEmpty() ? $groups : [], 0, 2, getAllGroupAndLedgers());
-        // echo '<pre>';
-        // print_r($accounts);
-        // exit;
         $data = [];
         return view('commercial.import.TT.index',compact('data'));
     }

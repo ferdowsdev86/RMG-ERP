@@ -74,7 +74,7 @@
                                                             <template v-if="tableData.length > 0">
                                                                 <tr v-for="(row, index) in tableData" :key="index">
                                                                     <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                    <td class="text-center" v-html="row.mcat_name"></td>
+                                                                    <td class="text-center" v-html="row.category"></td>
                                                                     <td class="text-center" v-html="row.b_name"></td>
                                                                     <td class="text-center" v-html="row.sup_name"></td>
                                                                     <td class="text-center" v-html="row.item_name"></td>
@@ -212,7 +212,7 @@ export default {
                     mr_buyer_id: null,
                     mr_supplier_id: null,
                     cm_file_id: null,
-                    mr_item_id: null,
+                    item_name: null,
                     mr_item_description: null,
                     art_name: null,
                     mr_style_no: null,
@@ -228,8 +228,8 @@ export default {
                     remarks: null,
                     additionals: [
                         {
-                            column: "column1",
-                            value: "value1"
+                            column: null,
+                            value: null
                         }
                     ]
                 },
@@ -253,19 +253,23 @@ export default {
     },
     methods: {
         async saveDailyLineTarget() {
-
-            await axios.post('/direct-inventory/material-receives', this.passDataToForm.fields)
-                        .then(response => {
-                            $.notify(response.data.message, response.data.type);
-                            this.getDataLoad();
-                            $("#addNewDirectMaterialModal").modal('hide');
-                        })
-                        .catch(error => {
-                            if (error && error.response && error.response.data && error.response.data.message) {
-                                $.notify(error.response.data.message, response.data.type);
-                                $("#addNewDirectMaterialModal").modal('hide');
-                            }
-                        });
+            this.errors = {};
+            await axios
+                .post('/direct-inventory/material-receives', this.passDataToForm.fields)
+                .then(response => {
+                    $.notify(response.data.message, response.data.type);
+                    this.getDataLoad();
+                    $("#addNewDirectMaterialModal").modal('hide');
+                })
+                .catch(error => {
+                    if (error && error.response && error.response.status == 422) {
+                        this.errors = error.response.data.errors
+                    }
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, 'error');
+                        // $("#addNewDirectMaterialModal").modal('hide');
+                    }
+                });
         },
         async getDataLoad() {
             this.loading = true;
@@ -310,7 +314,7 @@ export default {
                     mr_buyer_id: null,
                     mr_supplier_id: null,
                     cm_file_id: null,
-                    mr_item_id: null,
+                    item_name: null,
                     mr_item_description: null,
                     art_name: null,
                     mr_style_no: null,
@@ -326,8 +330,8 @@ export default {
                     remarks: null,
                     additionals: [
                         {
-                            column: "column1",
-                            value: "value1"
+                            column: null,
+                            value: null
                         }
                     ]
                 },

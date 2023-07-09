@@ -231,7 +231,7 @@
                 itemList: [],
                 uomList: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2},{key:"General Store",value:3},{key:"Maintenance",value:4}],
-                categoryList: ['niddle', 'electric', 'spares'],
+                categoryList: ['niddle', 'electric', 'spare'],
                 loading:false,
             };
         },

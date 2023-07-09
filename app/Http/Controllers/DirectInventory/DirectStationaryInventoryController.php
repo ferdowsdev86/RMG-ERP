@@ -18,6 +18,7 @@ use App\Models\Merch\MaterialColor;
 use App\Models\Merch\PurchaseOrder;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Inventory\MrOrderEntry;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Inventory\MrMatarialCatagory;
@@ -146,7 +147,7 @@ class DirectStationaryInventoryController extends Controller
         return view('store_inventory.directStationaryInventory.stocks', compact('data'));
     }
 
-    public function stockReports()
+    public function stockReports(Request $request)
     {
         $stocks = StoreDirectStationaryStock::query();
         $stocks->select(
@@ -158,6 +159,61 @@ class DirectStationaryInventoryController extends Controller
         );
 
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_stationary_stock.hr_unit_id');
+
+        if ($request->has('search')) {
+            $searchParams = $request->search;
+            // unit search
+            if (array_key_exists('unit', $searchParams) && (!is_null($searchParams['unit']) || $searchParams['unit'] != '')) {
+                $stocks->where('hr_unit.hr_unit_short_name', 'LIKE', "%".$searchParams['unit']."%");
+            }
+            // category search
+            if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
+                $stocks->where('st_dir_stationary_stock.category', 'LIKE', "%".$searchParams['category']."%");
+            }
+            // item search
+            if (array_key_exists('item', $searchParams) && (!is_null($searchParams['item']) || $searchParams['item'] != '')) {
+                $stocks->where('st_dir_stationary_stock.item_name', 'LIKE', "%".$searchParams['item']."%");
+            }
+            // uom search
+            if (array_key_exists('uom', $searchParams) && (!is_null($searchParams['uom']) || $searchParams['uom'] != '')) {
+                $stocks->where('st_dir_stationary_stock.uom', 'LIKE', "%".$searchParams['uom']."%");
+            }
+        }
+        
+        if ($request->has('action')) {
+            // excel
+            if ($request->action == 'excel') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('stationary-report.xlsx', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Category' => $stock->category,
+                        'Item Name' => $stock->item_name,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+            // csv
+            if ($request->action == 'csv') {
+                $exportedFilePath = (new FastExcel($stocks->get()))->export('stationary-report.csv', function($stock) {
+                    return [
+                        'Unit' => $stock->hr_unit_short_name,
+                        'Category' => $stock->category,
+                        'Item Name' => $stock->item_name,
+                        'UOM' => $stock->uom,
+                        'Stock' => $stock->stock_qty,
+                    ];
+                });
+                $explodedPath = explode('/', $exportedFilePath);
+                $fileName = $explodedPath[count($explodedPath) - 1];
+
+                return response()->json(['download' => config('app.url').'/'.$fileName]);
+            }
+        }
 
         $stocks = $stocks->paginate(10);
 

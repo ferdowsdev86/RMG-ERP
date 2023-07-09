@@ -307,6 +307,18 @@ export default {
             this.loading = true;
             let self = this;
 
+            this.search = {
+                unit: null,
+                category: null,
+                buyer: null,
+                item: null,
+                style: null,
+                article: null,
+                color: null,
+                order: null,
+                po: null
+            };
+
             await axios.post("/direct-inventory/material-stocks", {
                 params: {
                     page: this.page

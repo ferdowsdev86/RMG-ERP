@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->incrementEntryManual();
+        return $this->jobcardupdate();
         return "";
     }
 
@@ -2264,26 +2264,59 @@ class TestXYZController extends Controller
 
         return 'success';
     }
+    public function outTimeOTimeUpdate($value='')
+    {
+        $tb = 'hr_attendance_ceil';
 
+        $data = DB::table($tb)
+            ->select('id', 'out_time', 'o_time')
+            ->where('in_date', 'like', '2023-06-%')
+            ->whereNoTNull('o_time')
+            ->whereRaw('out_time != o_time')
+            ->get()
+            ->take(1500);
+        $x = [];
+        foreach ($data as $key => $value) {
+            $p = [
+                'out_time' => date('Y-m-d H:i:s', strtotime($value->o_time))
+            ];
+            $x[] =
+            [
+                'data' => $p,
+                'keyval' => $value->id
+            ];
+        }
+        $chunked = array_chunk($x, 100);
+        // dd($chunked);
+        foreach ($chunked as $key => $update) {
+            if(count($update) > 0){
+                (new QueryExtra)
+                ->table($tb)
+                ->whereKey('id')
+                ->bulkup($update);
+            }
+        }
+        dd(count($data));
+    }
     public function jobcardupdate()
     {
 
         $tb = 'hr_attendance_ceil';
         $data = DB::table($tb)
-            ->where('in_date', 'like', '2023-04-%')
-            // ->whereIn('in_date', ['2023-04-07', '2023-04-19'])
+            ->where('in_date', 'like', '2023-06-%')
+            // ->whereIn('in_date', ['2023-06-10', '2023-06-10'])
             // ->where('remarks', '!=', 'DSI')
             ->whereNotNull('in_time')
             ->whereNotNull('out_time')
-            ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
-            // ->where('ot_hour', '>', 0)
-            ->where('break_minute', 0)
-            ->take(500)
+            // ->whereIn('hr_shift_code', ['TWORDETWORDE2'])
+            ->where('ot_hour', 4)
+            ->whereNoTNull('o_time')
+            ->take(2000)
             ->get();
         // dd($data);
         foreach ($data as $key => $v) {
             if ($v->in_time && $v->out_time) {
-                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 1))
+                $queue = (new ProcessAttendanceOuttime($tb, $v->id, 2))
                     ->delay(Carbon::now()->addSeconds(2));
                 dispatch($queue);
             }
@@ -5757,6 +5790,378 @@ class TestXYZController extends Controller
         }
         $unitName = $unit[$aunit]['hr_unit_short_name'];
         return (new FastExcel(collect($data)))->download($unitName.'-'.$yrMon.'-punch mismatch.xlsx');
+    }
+
+    public function storeDirBulkUpload($value='')
+    {
+        $type = 1;
+        $data = array(
+            0 => array('hr_unit_id' => '2', 'mr_buyer_id' => '131', 'mr_style_no' => 'KANT OUT', 'item' => 'Fabric', 'art_name' => 'T4098', 'clr_name' => 'ELEGANT BLUE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            1 => array('hr_unit_id' => '2', 'mr_buyer_id' => '131', 'mr_style_no' => '145193/156441/275588/275592/375337', 'item' => 'Fabric', 'art_name' => 'RE-520', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            2 => array('hr_unit_id' => '2', 'mr_buyer_id' => '131', 'mr_style_no' => '151415/151258', 'item' => 'Fabric', 'art_name' => 'PDL-CLS-1593', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            3 => array('hr_unit_id' => '2', 'mr_buyer_id' => '131', 'mr_style_no' => '156438', 'item' => 'Fabric', 'art_name' => 'PDL-SPS-4804', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            4 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21371-C072-B212', 'item' => 'Fabric', 'art_name' => '23Q1', 'clr_name' => 'Smoke olive', 'uom' => 'Yds', 'stock_qty' => '100'),
+            5 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23634-C900-C531', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            6 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23634-C900-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            7 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-C962-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            8 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-D296-5781', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            9 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-C962-G144', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G144-dk black blurry camo', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            10 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-D296-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            11 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            12 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-868', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            13 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-995', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '995-asfalt', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            14 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-B444', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'B444-safari', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            15 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            16 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21038-D305-G106', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            17 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21371-C072-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            18 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21973-D387-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            19 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21973-D387-868', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            20 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21973-D387-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            21 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21973-D387-D607', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'D607-oyster mushroom', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            22 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21974-C105-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            23 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21974-C105-868', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            24 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21974-C105-995', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '995-asfalt', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            25 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21974-C105-B444', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'B444-safari', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            26 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21974-C105-G106', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            27 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21975-D504-5781', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '5781-axis', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            28 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21975-D504-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            29 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21975-D504-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            30 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21975-D504-G052', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G052-rooibos tea', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            31 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D21975-D504-G106', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            32 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22904-D387-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            33 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22904-D387-868', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            34 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22904-D387-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            35 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D190-248', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '248-tobacco', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            36 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D190-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            37 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D213-992', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '992-shadow', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            38 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D213-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            39 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D213-G106', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            40 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D326-G143', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G143-tobacco blurry camo', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            41 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D02190-D326-G144', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G144-dk black blurry camo', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            42 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D20147-D190-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            43 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D20147-D190-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            44 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D20147-D190-G106', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G106-elephant skin', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            45 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22556-D384-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            46 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22556-D384-996', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '996-graphite', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            47 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22889-C900-C531', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C531-westpoint khaki', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            48 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22889-D190-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            49 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D22889-D386-G144', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G144-dk black blurry camo', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            50 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23571-C973-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            51 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23575-D387-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            52 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23575-D387-868', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '868-rank blue', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            53 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23634-C900-C531', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C531-westpoint khaki', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            54 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23634-C900-C744', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'C744-dark olive', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            55 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-C962-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            56 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-D296-5781', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '5781-axis', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            57 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-C962-2199', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '2199-shamrock', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            58 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-C962-G144', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => 'G144-dk black blurry camo', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            59 => array('hr_unit_id' => '2', 'mr_buyer_id' => '49', 'mr_style_no' => 'D23677-D296-6484', 'item' => 'Fabric', 'art_name' => '23Q3', 'clr_name' => '6484-dk black', 'uom' => 'Mtr', 'stock_qty' => '100'),
+            60 => array('hr_unit_id' => '2', 'mr_buyer_id' => '47', 'mr_style_no' => 'NN Kameko Cargo Jeans Beige', 'item' => 'Fabric', 'art_name' => '53259GR2', 'clr_name' => 'ECRU', 'uom' => 'Yds', 'stock_qty' => '100'),
+            61 => array('hr_unit_id' => '2', 'mr_buyer_id' => '47', 'mr_style_no' => 'Bermuda Straight HW Marley', 'item' => 'Fabric', 'art_name' => 'SC-2625PCW', 'clr_name' => 'INDIGO DARK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            62 => array('hr_unit_id' => '2', 'mr_buyer_id' => '47', 'mr_style_no' => 'MOM DUNGAREE', 'item' => 'Fabric', 'art_name' => 'SC-1981-A-PCW', 'clr_name' => 'INDIGO DARK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            63 => array('hr_unit_id' => '2', 'mr_buyer_id' => '135', 'mr_style_no' => 'JAGO UNIFORM', 'item' => 'Fabric', 'art_name' => '100% POLYESTER', 'clr_name' => 'NAVY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            64 => array('hr_unit_id' => '2', 'mr_buyer_id' => '135', 'mr_style_no' => 'JAGO UNIFORM', 'item' => 'Fabric', 'art_name' => '65% Poly 35% Cotton TC', 'clr_name' => 'WHITE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            65 => array('hr_unit_id' => '2', 'mr_buyer_id' => '135', 'mr_style_no' => 'JAGO UNIFORM', 'item' => 'Fabric', 'art_name' => 'TR WASH FABRIC', 'clr_name' => 'NAVY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            66 => array('hr_unit_id' => '2', 'mr_buyer_id' => '135', 'mr_style_no' => 'JAGO UNIFORM', 'item' => 'Fabric', 'art_name' => 'TR WASH FABRIC', 'clr_name' => 'NAVY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            67 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '304133/304134/33100/331002/331684/345608', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => 'DTM BLUE MAGIC CHAMBRO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            68 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '307391&347335', 'item' => 'Fabric', 'art_name' => 'NZ-5831-0425', 'clr_name' => 'LIGHT INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            69 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '315936/327015/327537', 'item' => 'Fabric', 'art_name' => 'PDL-VSD4887BFR', 'clr_name' => 'WHITE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            70 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '339763/339767/340932', 'item' => 'Fabric', 'art_name' => 'PLD-SRD-3855-5PCW', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            71 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '340925/340923', 'item' => 'Fabric', 'art_name' => '6705JI', 'clr_name' => 'Blue', 'uom' => 'YDS', 'stock_qty' => '100'),
+            72 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '345890/302282', 'item' => 'Fabric', 'art_name' => 'F705JI', 'clr_name' => 'BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            73 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '335688', 'item' => 'Fabric', 'art_name' => '(FA222SJB1076_A)', 'clr_name' => 'RED BUFFALO PLD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            74 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '339195', 'item' => 'Fabric', 'art_name' => 'LP1039B', 'clr_name' => 'Indigo', 'uom' => 'YDS', 'stock_qty' => '100'),
+            75 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '303293/303287', 'item' => 'Fabric', 'art_name' => 'LP1039B', 'clr_name' => 'Indigo', 'uom' => 'YDS', 'stock_qty' => '100'),
+            76 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '340779', 'item' => 'Fabric', 'art_name' => 'CF814', 'clr_name' => 'PONY BROWN', 'uom' => 'Yds', 'stock_qty' => '100'),
+            77 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '341606', 'item' => 'Fabric', 'art_name' => 'CF814', 'clr_name' => 'TENNESSEE SAGE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            78 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '342657', 'item' => 'Fabric', 'art_name' => 'LQ-T1761', 'clr_name' => 'WHITE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            79 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '342947', 'item' => 'Fabric', 'art_name' => 'CB458', 'clr_name' => 'MUKTI PALM BEACH', 'uom' => 'Yds', 'stock_qty' => '100'),
+            80 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '345215', 'item' => 'Fabric', 'art_name' => 'RC-289', 'clr_name' => 'INDIGO DARK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            81 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346817', 'item' => 'Fabric', 'art_name' => 'LP1039P', 'clr_name' => 'Black', 'uom' => 'YDS', 'stock_qty' => '100'),
+            82 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '325852', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'HUTTOM BROWN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            83 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '325852', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'POTOMAC BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            84 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '325852', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'PALE KHAKI', 'uom' => 'YDS', 'stock_qty' => '100'),
+            85 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            86 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'PALE KHAKI', 'uom' => 'YDS', 'stock_qty' => '100'),
+            87 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'SIGNATURE NAVY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            88 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'CHINA BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            89 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'DARK OLIVE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            90 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            91 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'EXECUTIVE GREY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            92 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'SIGNATURE NAVY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            93 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'EXECUTIVE GREY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            94 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'EXECUTIVE GREY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            95 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'DUFFEL GREEN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            96 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '334479', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'TAFFY BROWN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            97 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LP1039B', 'clr_name' => 'Indigo', 'uom' => 'YDS', 'stock_qty' => '100'),
+            98 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'EXECUTIVE GREY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            99 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'CHINA BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            100 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'DUFFEL GREEN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            101 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'TAFFY BROWN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            102 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'HUTTOM BROWN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            103 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'POTOMAC BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            104 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '346552', 'item' => 'Fabric', 'art_name' => 'LQ-T2048', 'clr_name' => 'PALE KHAKI', 'uom' => 'YDS', 'stock_qty' => '100'),
+            105 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '345908', 'item' => 'Fabric', 'art_name' => 'LP1039B', 'clr_name' => 'NAVY DOBBY SS 25881', 'uom' => 'YDS', 'stock_qty' => '100'),
+            106 => array('hr_unit_id' => '2', 'mr_buyer_id' => '44', 'mr_style_no' => '335689', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => 'CHAR HTR BROS B65', 'uom' => 'YDS', 'stock_qty' => '100'),
+            107 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'SMOKEY HAZELNUT (DOCKERS)', 'uom' => 'Yds', 'stock_qty' => '100'),
+            108 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'PEMBROKE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            109 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'NEW BRITISH  KHAKI', 'uom' => 'Yds', 'stock_qty' => '100'),
+            110 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'Magical Forest', 'uom' => 'Yds', 'stock_qty' => '100'),
+            111 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'LEATHER', 'uom' => 'Yds', 'stock_qty' => '100'),
+            112 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'BURMA GREY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            113 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'BLACK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            114 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'STEELHEAD', 'uom' => 'Yds', 'stock_qty' => '100'),
+            115 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'DOCKERS KHAKI', 'uom' => 'Yds', 'stock_qty' => '100'),
+            116 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '56790', 'item' => 'Fabric', 'art_name' => 'LQ-T1971', 'clr_name' => 'DOCKERS NAVY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            117 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0066', 'item' => 'Fabric', 'art_name' => 'LQ-T646-304', 'clr_name' => 'STEEL GREY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            118 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0167', 'item' => 'Fabric', 'art_name' => 'LQ-T646--304', 'clr_name' => 'METEORITE-REPREVE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            119 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1779', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'BRITISH KHAKI X', 'uom' => 'YDS', 'stock_qty' => '100'),
+            120 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1780', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'INDIA INK SHADY CCU G', 'uom' => 'YDS', 'stock_qty' => '100'),
+            121 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1781', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'LODEN GREEN SHADY CCU G', 'uom' => 'YDS', 'stock_qty' => '100'),
+            122 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1782', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'MERLOT CCU G', 'uom' => 'YDS', 'stock_qty' => '100'),
+            123 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1783', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'PUMICE STONE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            124 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-1784', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'SHARKSKIN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            125 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-0407', 'item' => 'Fabric', 'art_name' => 'SLG-6041PG', 'clr_name' => 'TRUE CHINO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            126 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '00514-0531', 'item' => 'Fabric', 'art_name' => 'SLG-6041PG', 'clr_name' => 'CAREWAY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            127 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '04511-5455', 'item' => 'Fabric', 'art_name' => 'LQ-T2048-304', 'clr_name' => 'DARK OLIVE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            128 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'Will be use  for MBM Style', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'NIGHT WATCH BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            129 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '08513-0947', 'item' => 'Fabric', 'art_name' => 'NA-2301427', 'clr_name' => 'GRAPHITE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            130 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '18181-0720', 'item' => 'Fabric', 'art_name' => 'LQ-T2048-304', 'clr_name' => 'NAVAL ACADEMY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            131 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '18181-0529', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'MINARAL BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            132 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '18181-0800', 'item' => 'Fabric', 'art_name' => '98%COTTON/2%ELASTANE STRETCH', 'clr_name' => 'DECADENT CHOCOLATE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            133 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '18181-0532', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'TRUE CHINO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            134 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '18181-0798', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'DARK OLIVE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            135 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '29507-0639', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'HARVEST GOLD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            136 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '35412-0808', 'item' => 'Fabric', 'art_name' => 'FABRIC', 'clr_name' => 'ESTATE BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            137 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '35412-0803', 'item' => 'Fabric', 'art_name' => 'FABRIC', 'clr_name' => 'MINARAL BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            138 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '35412-0824', 'item' => 'Fabric', 'art_name' => 'SLG-6029PG', 'clr_name' => 'TRADITIONAL CAMO OLIVE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            139 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '35412-0284', 'item' => 'Fabric', 'art_name' => 'SLG-6008PG', 'clr_name' => 'FOREST FOG', 'uom' => 'YDS', 'stock_qty' => '100'),
+            140 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39441-0001', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'PIRATE BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            141 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '58988-0048', 'item' => 'Fabric', 'art_name' => 'SA-3546', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            142 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39760-0031', 'item' => 'Fabric', 'art_name' => 'SA-3553', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            143 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '94175-0173', 'item' => 'Fabric', 'art_name' => 'SA-3549', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            144 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39760-0041', 'item' => 'Fabric', 'art_name' => 'SA-3550', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            145 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39760-0039', 'item' => 'Fabric', 'art_name' => 'SA-3550', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            146 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39760-0042', 'item' => 'Fabric', 'art_name' => 'SA-3550', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            147 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A6164-0000', 'item' => 'Fabric', 'art_name' => 'SA-3550', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            148 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A6164-0001', 'item' => 'Fabric', 'art_name' => 'SA-3550', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            149 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '58828-0006', 'item' => 'Fabric', 'art_name' => '98% COTTON 2% STRETCH', 'clr_name' => 'BALCK CANVAS', 'uom' => 'YDS', 'stock_qty' => '100'),
+            150 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '58828-0005', 'item' => 'Fabric', 'art_name' => 'CS-0061-F', 'clr_name' => 'Nightwatch Blue Canvas Ww', 'uom' => 'YDS', 'stock_qty' => '100'),
+            151 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '59178-0128', 'item' => 'Fabric', 'art_name' => '# 2680', 'clr_name' => 'Indigo', 'uom' => 'Yds', 'stock_qty' => '100'),
+            152 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '72334-0223/67792/07158', 'item' => 'Fabric', 'art_name' => 'FA114661', 'clr_name' => 'BLACK STONE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            153 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '74321-0048/0049', 'item' => 'Fabric', 'art_name' => 'NB-00426-FF', 'clr_name' => 'OCEAN  FRONT', 'uom' => 'Yds', 'stock_qty' => '100'),
+            154 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '74321-0001', 'item' => 'Fabric', 'art_name' => 'SLG-8105PG', 'clr_name' => 'LSS BRITISH KHAKI', 'uom' => 'YDS', 'stock_qty' => '100'),
+            155 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '74321-0023', 'item' => 'Fabric', 'art_name' => 'SLG8105PG', 'clr_name' => 'LSS RAVEN', 'uom' => 'Yds', 'stock_qty' => '100'),
+            156 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A1136-0003', 'item' => 'Fabric', 'art_name' => 'AMX-52225-C', 'clr_name' => 'AMPERE WW/SHALLOW STONE WW', 'uom' => 'YDS', 'stock_qty' => '100'),
+            157 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A1136-0007', 'item' => 'Fabric', 'art_name' => 'AMX-52225-C', 'clr_name' => 'AMPERE WW/SHALLOW STONE WW', 'uom' => 'YDS', 'stock_qty' => '100'),
+            158 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5756-0003', 'item' => 'Fabric', 'art_name' => 'AMX-52225-C', 'clr_name' => 'AMPERE WW/SHALLOW STONE WW', 'uom' => 'YDS', 'stock_qty' => '100'),
+            159 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '58830-0006', 'item' => 'Fabric', 'art_name' => 'AMX-50266-A', 'clr_name' => 'MEDIUM STONEWASH WW', 'uom' => 'YDS', 'stock_qty' => '100'),
+            160 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5676-0001', 'item' => 'Fabric', 'art_name' => 'QA649L5-29', 'clr_name' => 'DEEP BLUE L5', 'uom' => 'YDS', 'stock_qty' => '100'),
+            161 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85745-0080+81+82', 'item' => 'Fabric', 'art_name' => '52370', 'clr_name' => 'ECRO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            162 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '47821-0001', 'item' => 'Fabric', 'art_name' => 'T4074', 'clr_name' => 'PRIME BLUE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            163 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '59178-0128/0133/162', 'item' => 'Fabric', 'art_name' => 'T4086', 'clr_name' => 'BLUE GYPSY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            164 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '72334-0130', 'item' => 'Fabric', 'art_name' => 'T4216', 'clr_name' => 'MORPHO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            165 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5666-0000', 'item' => 'Fabric', 'art_name' => 'T4450', 'clr_name' => 'ZELVE', 'uom' => 'Yds', 'stock_qty' => '100'),
+            166 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5666-0001', 'item' => 'Fabric', 'art_name' => 'T4441', 'clr_name' => 'VINTAGE BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            167 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A3421-0020', 'item' => 'Fabric', 'art_name' => '28C03', 'clr_name' => 'Sharkskin Stonewash', 'uom' => 'YDS', 'stock_qty' => '100'),
+            168 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0146/39447-0005/39441-0003', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'OLIVE NIGHT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            169 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0052', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'NAVY BAZER', 'uom' => 'YDS', 'stock_qty' => '100'),
+            170 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0049/A2263-0000/39447-0001/85227-0044', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'MINARAL BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            171 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85226-0184', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'FONDUE FUDGE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            172 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85745-0074', 'item' => 'Fabric', 'art_name' => '9122STF#(BCI)-0650', 'clr_name' => 'B-BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            173 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A2263-0001/85226-0069/85227-0059', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'TRUE CHINO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            174 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A2263-0002', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'Dark Gull Gray Shady Ccu G', 'uom' => 'YDS', 'stock_qty' => '100'),
+            175 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A2263-0003', 'item' => 'Fabric', 'art_name' => 'LQ-T2295-304', 'clr_name' => 'DEEP ALOE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            176 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A3373-0004/A3459-0001', 'item' => 'Fabric', 'art_name' => '1553CZ-PL02', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            177 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4764-0024', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => 'ALOE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            178 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4764-0016', 'item' => 'Fabric', 'art_name' => 'HARVEST GOLD', 'clr_name' => 'HARVEST GOLD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            179 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4764-0015', 'item' => 'Fabric', 'art_name' => '71% COTTON, 28% CORDURA, 1% ELASTANE', 'clr_name' => 'PIRATE BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            180 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4761-0001/A4763-0000', 'item' => 'Fabric', 'art_name' => 'OLIVE NIGHT', 'clr_name' => 'OLIVE NIGHT', 'uom' => 'Yds', 'stock_qty' => '100'),
+            181 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4761-0006', 'item' => 'Fabric', 'art_name' => 'INDIA INK', 'clr_name' => 'INDIA INK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            182 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4761-0000', 'item' => 'Fabric', 'art_name' => 'METEORITE', 'clr_name' => 'METEORITE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            183 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4761-0004', 'item' => 'Fabric', 'art_name' => 'HARVEST GOLD', 'clr_name' => 'HARVEST GOLD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            184 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'Use For MBM Style', 'item' => 'Fabric', 'art_name' => 'GREY OLIVE CANVAS', 'clr_name' => 'GREY OLIVE CANVAS', 'uom' => 'YDS', 'stock_qty' => '100'),
+            185 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5728-0000', 'item' => 'Fabric', 'art_name' => '71% COTTON, 28% CORDURA, 1% ELASTANE', 'clr_name' => 'UMBER LOT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            186 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5728-0000', 'item' => 'Fabric', 'art_name' => '76 % COTTON 16 NYLON (CONTRAST FABRIC)', 'clr_name' => 'ANTHRACITE NIGHT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            187 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A5728-0000', 'item' => 'Fabric', 'art_name' => 'INSIDE BODY LININGB FABRIC', 'clr_name' => 'SUNDAN BROWN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            188 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '04511-3376', 'item' => 'Fabric', 'art_name' => '2295', 'clr_name' => 'HARVEST GOLD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            189 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'SAMPLE FABRIC', 'item' => 'Fabric', 'art_name' => 'SD-4388W/22', 'clr_name' => 'ECRU', 'uom' => 'YDS', 'stock_qty' => '100'),
+            190 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85227-0047', 'item' => 'Fabric', 'art_name' => 'SHELL FABRIC', 'clr_name' => 'NAVY BLAZER', 'uom' => 'YDS', 'stock_qty' => '100'),
+            191 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '85227-0059', 'item' => 'Fabric', 'art_name' => 'LQ-T2353-204', 'clr_name' => 'TRUE CHINO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            192 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '04511-3681', 'item' => 'Fabric', 'art_name' => 'LQ-T2048-304', 'clr_name' => 'NIGHTWATCH BLUE SORBTEK WT G', 'uom' => 'YDS', 'stock_qty' => '100'),
+            193 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A7467-0001', 'item' => 'Fabric', 'art_name' => '100% TENCEL P/D TWILL', 'clr_name' => '18-5611 TCX DARK FOREST', 'uom' => 'YDS', 'stock_qty' => '100'),
+            194 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A7467-0002', 'item' => 'Fabric', 'art_name' => '100% TENCEL P/D TWILL', 'clr_name' => '15-1116 TCX SAFARI', 'uom' => 'YDS', 'stock_qty' => '100'),
+            195 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A7467-0003', 'item' => 'Fabric', 'art_name' => '100% TENCEL P/D TWILL', 'clr_name' => '12-2902 TCX MAUVE CHALK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            196 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A1042-0001', 'item' => 'Fabric', 'art_name' => '75%COTTON23%POLYESTER2%ELASTANE', 'clr_name' => 'CAMO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            197 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => 'A4761-0005', 'item' => 'Fabric', 'art_name' => '98% CTN 2% LYCRA', 'clr_name' => 'DECADENT CHOCOLATE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            198 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '29599-0049', 'item' => 'Fabric', 'art_name' => 'SLG-4046 RB', 'clr_name' => 'PFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            199 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '29599-0050', 'item' => 'Fabric', 'art_name' => 'SLG-4046 RB', 'clr_name' => 'PFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            200 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '29599-0052', 'item' => 'Fabric', 'art_name' => 'SLG-4046 RB', 'clr_name' => 'PFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            201 => array('hr_unit_id' => '2', 'mr_buyer_id' => '68', 'mr_style_no' => '39760-0021', 'item' => 'Fabric', 'art_name' => 'SLG-8036RG', 'clr_name' => 'GOTHIK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            202 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0703174-PALOMAY 5 POCHES-Slim', 'item' => 'Fabric', 'art_name' => 'CD LDFK-8976-IND-110', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            203 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0702718-CHIPIE-BLOUSE-CHARLIE', 'item' => 'Fabric', 'art_name' => 'CD-1605-5291-IND-6', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            204 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0702712  JEAN BILLIE', 'item' => 'Fabric', 'art_name' => 'ND-4706 ICON', 'clr_name' => 'SBIT', 'uom' => 'Yds', 'stock_qty' => '100'),
+            205 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0702391 P GALAXIE', 'item' => 'Fabric', 'art_name' => 'ND-4706 ICON', 'clr_name' => 'SBIT', 'uom' => 'Yds', 'stock_qty' => '100'),
+            206 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0703475  C LAAM', 'item' => 'Fabric', 'art_name' => 'NZ: 1462 Indigo', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            207 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0703572 / R LOVE', 'item' => 'Fabric', 'art_name' => 'NZ: 1462 Indigo', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            208 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '0703594-JEANLARGE', 'item' => 'Fabric', 'art_name' => 'Spring-6527-Ind-20', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            209 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '703174/704172', 'item' => 'Fabric', 'art_name' => 'CD LDFK-8976-IND-110', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            210 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '703521', 'item' => 'Fabric', 'art_name' => '97% BCI Cotton 3% Spandex.', 'clr_name' => 'K0216', 'uom' => 'Yds', 'stock_qty' => '100'),
+            211 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '702497/702188', 'item' => 'Fabric', 'art_name' => 'BLUE-BELL-2020-432-875', 'clr_name' => 'BLACK /BLACK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            212 => array('hr_unit_id' => '2', 'mr_buyer_id' => '134', 'mr_style_no' => '2021184-NORVEGE JACKDI', 'item' => 'Fabric', 'art_name' => '98%  ORGINAL COTTON 2%ELASTANE', 'clr_name' => 'NAVY', 'uom' => 'Yds', 'stock_qty' => '100'),
+            213 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232DRS002-230/232TRO006-230/232TRO004-230', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'Yds', 'stock_qty' => '100'),
+            214 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232DRS059-227/232JEG020-227/232JEG025-227/232JEG028-227', 'item' => 'Fabric', 'art_name' => 'PDL-REG-3777-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'Yds', 'stock_qty' => '100'),
+            215 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232DRS200P+232SHI204P+232SHI001-230', 'item' => 'Fabric', 'art_name' => 'NZ-7132DF', 'clr_name' => 'Faded Denim', 'uom' => 'YDS', 'stock_qty' => '100'),
+            216 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232GLTVALERIE-90', 'item' => 'Fabric', 'art_name' => 'PDL-SRD-3776-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            217 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232HJK206P-269', 'item' => 'Fabric', 'art_name' => 'YC1144', 'clr_name' => 'CRABAPPLE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            218 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232JEG012B-230', 'item' => 'Fabric', 'art_name' => 'YC6072', 'clr_name' => 'DARK BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            219 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232JEG026-227', 'item' => 'Fabric', 'art_name' => '6S3224', 'clr_name' => 'BLUE BLACK/WHITE WEFT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            220 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232JOD010-226', 'item' => 'Fabric', 'art_name' => 'PDL-SRL-3717-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            221 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232JOD011-226', 'item' => 'Fabric', 'art_name' => 'PDL-OSL-6845-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            222 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK002-6155', 'item' => 'Fabric', 'art_name' => '100% VIRGIN CONSTRUCTION', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            223 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK008-230', 'item' => 'Fabric', 'art_name' => '15-2718 TCX FUCHSIA PINK', 'clr_name' => '15-2718 TCX FUCHSIA PINK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            224 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK008-230', 'item' => 'Fabric', 'art_name' => '19-3921 TCX NAVY ', 'clr_name' => '19-3921 TCX NAVY ', 'uom' => 'YDS', 'stock_qty' => '100'),
+            225 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK009-226', 'item' => 'Fabric', 'art_name' => '14-0755 TCX SULPHUR', 'clr_name' => '14-0755 TCX SULPHUR', 'uom' => 'YDS', 'stock_qty' => '100'),
+            226 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK009-226', 'item' => 'Fabric', 'art_name' => '19-3921 TCX NAVY ', 'clr_name' => '19-3921 TCX NAVY ', 'uom' => 'YDS', 'stock_qty' => '100'),
+            227 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK204P-367', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            228 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJK204P-367', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => '3VH343507-05', 'uom' => 'MTR', 'stock_qty' => '100'),
+            229 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJKFTT154W-6172', 'item' => 'Fabric', 'art_name' => '13-1105 TCX BROWN RICE (2859)', 'clr_name' => '13-1105 TCX BROWN RICE (2859)', 'uom' => 'YDS', 'stock_qty' => '100'),
+            230 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJKFTT154W-6172', 'item' => 'Fabric', 'art_name' => '17-1609 TCX MESA ROSE (2672)', 'clr_name' => '17-1609 TCX MESA ROSE (2672)', 'uom' => 'YDS', 'stock_qty' => '100'),
+            231 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJKFTT154W-6172', 'item' => 'Fabric', 'art_name' => '19-0510 TCX KALAMATA (2079)', 'clr_name' => '19-0510 TCX KALAMATA (2079)', 'uom' => 'YDS', 'stock_qty' => '100'),
+            232 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232LJKFTT154W-6172', 'item' => 'Fabric', 'art_name' => '19-3832 TCX NAVY BLUE (2002)', 'clr_name' => '19-3832 TCX NAVY BLUE (2002)', 'uom' => 'YDS', 'stock_qty' => '100'),
+            233 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI002-222', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => 'OFF WHITE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            234 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI002-222', 'item' => 'Fabric', 'art_name' => 'SHELL FABRIC', 'clr_name' => 'PLACID BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            235 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI002-223', 'item' => 'Fabric', 'art_name' => 'SZY 2210180', 'clr_name' => 'Black/White', 'uom' => 'MTR', 'stock_qty' => '100'),
+            236 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI003-223', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => 'Brown check', 'uom' => 'MTR', 'stock_qty' => '100'),
+            237 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI004-223', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => 'BLACK IRIS', 'uom' => 'MTR', 'stock_qty' => '100'),
+            238 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI004-223', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => 'CORONET BLUE', 'uom' => 'MTR', 'stock_qty' => '100'),
+            239 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI005-B-223', 'item' => 'Fabric', 'art_name' => '100% BCI COTTON', 'clr_name' => 'BLUE', 'uom' => 'MTR', 'stock_qty' => '100'),
+            240 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI145-227', 'item' => 'Fabric', 'art_name' => 'C-983', 'clr_name' => 'FREIGHT CHARGE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            241 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHI207P-367/232SHI008-226', 'item' => 'Fabric', 'art_name' => 'PDL-CSL-5442-10RC', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            242 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHISHIRTPIO-66&232SHI046RP-65', 'item' => 'Fabric', 'art_name' => 'NZ-4771-0600', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            243 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHR001-6155/232TRO004-6155', 'item' => 'Fabric', 'art_name' => 'PDL-COS-021-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            244 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SHR542-6140/232TRO0507-6140/232TRO733-6142', 'item' => 'Fabric', 'art_name' => 'PDL-REG-3777-10RC', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            245 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SKR006-222/232TRO033-222', 'item' => 'Fabric', 'art_name' => '100% BCI CTN', 'clr_name' => 'VY GREEN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            246 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SKR006-222/232TRO033-222', 'item' => 'Fabric', 'art_name' => '100% BCI CTN', 'clr_name' => 'BLACK BEAUTY', 'uom' => 'MTR', 'stock_qty' => '100'),
+            247 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SKR146-227/232DRS153-227', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => '13.3207 TPG', 'uom' => 'YDS', 'stock_qty' => '100'),
+            248 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SKR146-227/232DRS153-227', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => '17-2036 TPG', 'uom' => 'YDS', 'stock_qty' => '100'),
+            249 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232SKR200SC-222/232DRS200SC-222/232TRO200SC-222/232TRO202SC-223', 'item' => 'Fabric', 'art_name' => '65% POLY 35% RAYAN', 'clr_name' => 'CAVIAR', 'uom' => 'YDS', 'stock_qty' => '100'),
+            250 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO002-6154', 'item' => 'Fabric', 'art_name' => 'PDL-PCS-5065-10RC', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            251 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO003-6154/232TRO020-6156', 'item' => 'Fabric', 'art_name' => 'PDL-PCS-5178-10RC', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            252 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO007-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1640-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            253 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO009-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            254 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO008-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            255 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO010-226/232TRO041-226', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'Yds', 'stock_qty' => '100'),
+            256 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO012-6153/232TRO014-6153', 'item' => 'Fabric', 'art_name' => 'PDL-SRD-654-10RC', 'clr_name' => '', 'uom' => 'YDS', 'stock_qty' => '100'),
+            257 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO019-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1640-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            258 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO019-6153', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1640-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            259 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO018-6155', 'item' => 'Fabric', 'art_name' => 'PDL-COS-021-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            260 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO019-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            261 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO013-222', 'item' => 'Fabric', 'art_name' => 'YC8040', 'clr_name' => 'BLUE/BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            262 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO015-222', 'item' => 'Fabric', 'art_name' => 'PDL-OVD-1870-10RC', 'clr_name' => 'ECRU+BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            263 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO014-222', 'item' => 'Fabric', 'art_name' => 'L4493', 'clr_name' => 'DEEP INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            264 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO01-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'BISCUIT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            265 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO01-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'ANGORA', 'uom' => 'YDS', 'stock_qty' => '100'),
+            266 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO01-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'SHAVED CHOCOLATE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            267 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO016P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'VULCAN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            268 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO016P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'OTTER', 'uom' => 'YDS', 'stock_qty' => '100'),
+            269 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO020-226', 'item' => 'Fabric', 'art_name' => '30% CTN 60% TENCEL2% SPAN', 'clr_name' => 'CAVALRY TWILL', 'uom' => 'YDS', 'stock_qty' => '100'),
+            270 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO020-6153', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% ELAS', 'clr_name' => 'RDF', 'uom' => 'YDS', 'stock_qty' => '100'),
+            271 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO020P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2%SPAN', 'clr_name' => 'CANADA GINGER', 'uom' => 'YDS', 'stock_qty' => '100'),
+            272 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO020P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2%SPAN', 'clr_name' => 'DARK NAVY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            273 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO022-222/232TRO023-222', 'item' => 'Fabric', 'art_name' => 'PDL-REG-1001-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            274 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO027-226', 'item' => 'Fabric', 'art_name' => 'F2090', 'clr_name' => 'PURE CASHMERE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            275 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO027-226', 'item' => 'Fabric', 'art_name' => 'F2090', 'clr_name' => 'DARK SAPPHIRE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            276 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO027-226', 'item' => 'Fabric', 'art_name' => 'F2090', 'clr_name' => 'GOLDEN ROD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            277 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO031-6154', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'RFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            278 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO026-6091', 'item' => 'Fabric', 'art_name' => '65% POLY 35% COTTON', 'clr_name' => 'BEIGE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            279 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO026-6091', 'item' => 'Fabric', 'art_name' => '65% POLY 35% COTTON', 'clr_name' => 'BOTANICAL GARDEN GREEN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            280 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO028P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'BLACK BEAUTY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            281 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO028P-223', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'DEEP DEPTHS', 'uom' => 'YDS', 'stock_qty' => '100'),
+            282 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO062-282', 'item' => 'Fabric', 'art_name' => 'FS3342', 'clr_name' => 'PFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            283 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO039-222', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'BLACK BEAUTY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            284 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO039-222', 'item' => 'Fabric', 'art_name' => '98% BCI COTTON 2% SPAN', 'clr_name' => 'WINTER WHITE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            285 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO057-226', 'item' => 'Fabric', 'art_name' => 'YC8040', 'clr_name' => 'DK INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            286 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO043PJ-223', 'item' => 'Fabric', 'art_name' => 'PDL-POS-2995-10RC', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            287 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO054-226', 'item' => 'Fabric', 'art_name' => 'PFGD8048', 'clr_name' => 'OLIVE NIGHT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            288 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO054-226', 'item' => 'Fabric', 'art_name' => 'PFGD8048', 'clr_name' => 'CURDS & WHEY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            289 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO062-282', 'item' => 'Fabric', 'art_name' => 'FS3342', 'clr_name' => 'PFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            290 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO057-226', 'item' => 'Fabric', 'art_name' => 'YC8040', 'clr_name' => 'DK INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            291 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO063-226', 'item' => 'Fabric', 'art_name' => 'YC1168', 'clr_name' => 'CARAFE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            292 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO063-226', 'item' => 'Fabric', 'art_name' => 'YC1168', 'clr_name' => 'OMBRE BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            293 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO063-226', 'item' => 'Fabric', 'art_name' => 'YC1168', 'clr_name' => 'MAJOLICA BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            294 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO063-226', 'item' => 'Fabric', 'art_name' => 'YC1168', 'clr_name' => 'LONDON FOG', 'uom' => 'YDS', 'stock_qty' => '100'),
+            295 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO082-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'BISCUIT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            296 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO082-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'ANGORA', 'uom' => 'YDS', 'stock_qty' => '100'),
+            297 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO082-6091', 'item' => 'Fabric', 'art_name' => '98% cotton 2% SPANDEX', 'clr_name' => 'SHAVED CHOCOLATE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            298 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO151-227', 'item' => 'Fabric', 'art_name' => '100% COTTON', 'clr_name' => 'RFD', 'uom' => 'YDS', 'stock_qty' => '100'),
+            299 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO205P-269', 'item' => 'Fabric', 'art_name' => '100% COTTON TWILL', 'clr_name' => 'BEIGE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            300 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROIW-SILVIA-6176', 'item' => 'Fabric', 'art_name' => '6S3224', 'clr_name' => 'BLUE BLACK/WHITE WEFT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            301 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROIW-SILVIA-6176', 'item' => 'Fabric', 'art_name' => '6S3224', 'clr_name' => 'BLACK/ BLACK WEFT', 'uom' => 'YDS', 'stock_qty' => '100'),
+            302 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO207P-269', 'item' => 'Fabric', 'art_name' => '100% COTTON BCI', 'clr_name' => 'BEFORE WASH -DEEP PURPLE OPT.A', 'uom' => 'YDS', 'stock_qty' => '100'),
+            303 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO206P-269', 'item' => 'Fabric', 'art_name' => '100% COTTON BCI', 'clr_name' => 'BEFORE WASH -DEEP PURPLE OPT.A', 'uom' => 'YDS', 'stock_qty' => '100'),
+            304 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROCARRO2624-217', 'item' => 'Fabric', 'art_name' => 'PDL-MOE-2641-10RC', 'clr_name' => 'SHADOW', 'uom' => 'YDS', 'stock_qty' => '100'),
+            305 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRORELAX2624-217/232TROCARRO2624-217', 'item' => 'Fabric', 'art_name' => 'PDL-MOE-2624-10RC', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            306 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRORELAX2624-217/232TROCARRO2624-217', 'item' => 'Fabric', 'art_name' => 'PDL-MOE-2623-10RC', 'clr_name' => 'TOPPING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            307 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROSKI208BLK-217', 'item' => 'Fabric', 'art_name' => 'PDL-COS-208BLK-10RC', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            308 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROSLI208FAN-217', 'item' => 'Fabric', 'art_name' => 'PDL-COS-208BB-10RC', 'clr_name' => 'BLUE BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            309 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROSKI208FAN-217', 'item' => 'Fabric', 'art_name' => 'PDL-COS-208BB-10RC', 'clr_name' => 'BLUE BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            310 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROW23P61-6082', 'item' => 'Fabric', 'art_name' => 'SOLID DYED', 'clr_name' => 'COFFEE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            311 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROW23P61-6082', 'item' => 'Fabric', 'art_name' => 'SOLID DYED', 'clr_name' => 'DARK GREEN', 'uom' => 'YDS', 'stock_qty' => '100'),
+            312 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROW23P61-6082', 'item' => 'Fabric', 'art_name' => 'SOLID DYED', 'clr_name' => 'NAVY BLUE', 'uom' => 'YDS', 'stock_qty' => '100'),
+            313 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROW23P61-6082', 'item' => 'Fabric', 'art_name' => 'SOLID DYED', 'clr_name' => 'BLACK', 'uom' => 'YDS', 'stock_qty' => '100'),
+            314 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TROW23P80-6082', 'item' => 'Fabric', 'art_name' => 'PLD-COS-1207-10RC', 'clr_name' => 'BOTTOMING', 'uom' => 'YDS', 'stock_qty' => '100'),
+            315 => array('hr_unit_id' => '2', 'mr_buyer_id' => '51', 'mr_style_no' => '232TRO021-6153', 'item' => 'Fabric', 'art_name' => 'FS2269TB', 'clr_name' => 'BLACK BEAUTY', 'uom' => 'YDS', 'stock_qty' => '100'),
+            316 => array('hr_unit_id' => '2', 'mr_buyer_id' => '136', 'mr_style_no' => 'SAMPLE FABRIC', 'item' => 'Fabric', 'art_name' => 'ND-5811D', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            317 => array('hr_unit_id' => '2', 'mr_buyer_id' => '136', 'mr_style_no' => 'SAMPLE FABRIC', 'item' => 'Fabric', 'art_name' => 'PDL-SRD-117', 'clr_name' => 'INDIGO', 'uom' => 'YDS', 'stock_qty' => '100'),
+            318 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2449', 'item' => 'Fabric', 'art_name' => '5815', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            319 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2462', 'item' => 'Fabric', 'art_name' => 'RE-04', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            320 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2462', 'item' => 'Fabric', 'art_name' => 'RE-19', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            321 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2462', 'item' => 'Fabric', 'art_name' => 'RE-35', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            322 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2449', 'item' => 'Fabric', 'art_name' => '5815', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            323 => array('hr_unit_id' => '2', 'mr_buyer_id' => '56', 'mr_style_no' => 'WSCE-2462', 'item' => 'Fabric', 'art_name' => 'RE-35', 'clr_name' => 'INDIGO', 'uom' => 'Yds', 'stock_qty' => '100'),
+            324 => array('hr_unit_id' => '2', 'mr_buyer_id' => '132', 'mr_style_no' => 'MSD5DP2901E/MSD5DP1902D/MSD5DP2906A', 'item' => 'Fabric', 'art_name' => 'R2534', 'clr_name' => 'BLACK', 'uom' => 'Yds', 'stock_qty' => '100'),
+            325 => array('hr_unit_id' => '2', 'mr_buyer_id' => '132', 'mr_style_no' => 'MKD3002111A', 'item' => 'Fabric', 'art_name' => 'SIS22-OSL352DF', 'clr_name' => 'INDIGO DARK', 'uom' => 'Yds', 'stock_qty' => '100'),
+        );
+        $getItems = collect(item_by_id())->pluck('id', 'item_name');
+        
+        // $getData = DB::table('st_dir_material_stocks')->get();
+        $issueData = [];
+        $insert = [];
+        $update = [];
+        $problemData = [];
+        foreach ($data as $key => $value) {
+            if(!isset($value['item'])){
+                $problemData[] = $value;
+            }
+            $item_id = $getItems[$value['item']]??'';
+            if($item_id == ''){
+                $problemData[] = $value;
+            }
+            $value['mcat_id'] = 1;
+            $value['mr_item_id'] = $item_id;
+            unset($value['item']);
+            $value['size'] = '';
+            $checkStock = DB::table('st_dir_material_stocks')->where('hr_unit_id', $value['hr_unit_id'])->where('mr_buyer_id', $value['mr_buyer_id'])->where('mr_item_id', $value['mr_item_id'])->where('art_name', $value['art_name'])->where('mr_style_no', $value['mr_style_no'])->where('clr_name', $value['clr_name'])->whereNull('mr_order_no')->whereNull('mr_po_no')->where('size', $value['size'])->first();
+            if($checkStock != null){
+                // update
+                $value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];
+                DB::table('st_dir_material_stocks')->where('id', $checkStock->id)->update(['stock_qty'=>$value['stock_qty']]);
+                $update[] = $value;
+            }else{
+                // insert
+                $insert[] = $value;
+            }
+            $issueData[] = $value;
+        }
+        if(count($insert) > 0){
+            $chunk = collect($insert)->chunk(100);
+            foreach ($chunk as $key => $n) {        
+                DB::table('st_dir_material_stocks')->insertOrIgnore(collect($n)->toArray());
+            }
+        }
+        dd(count($problemData), count($insert), count($update));
+
     }
 } 
 

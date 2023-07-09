@@ -1,0 +1,158 @@
+<template>
+   
+   <div class="">
+        <div class="row mt-3 border-bottom">
+            <div class="col-sm-12">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="row my-auto border-bottom">
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.category"
+                                        class="form-control"
+                                        id="category"
+                                    />
+                                    <label for="category">Category <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="$parent.passDataToForm.fields.hr_unit_id"
+                                              :options="$parent.passDataToForm.data.hr_units"
+                                              label="label"
+                                              :reduce="hr_units=>hr_units.value"
+                                              id="hr_unit"
+                                              placeholder="Type to search type ..."
+                                              required
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select>
+                                    <label for="hr_unit">Unit <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="$parent.passDataToForm.fields.item_name"
+                                              :options="$parent.passDataToForm.data.items"
+                                              label="label"
+                                              :reduce="item=>item.label"
+                                              id="mr_operation_type_id"
+                                              placeholder="Type to search type ..."
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select>
+                                    <label for="mr_operation_type_id">Item <span
+                                        class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="$parent.passDataToForm.fields.uom"
+                                            :options="$parent.passDataToForm.data.uoms"
+                                            label="measurement_short_name"
+                                            :reduce="uom=>uom.measurement_name"
+                                            id="uom"
+                                            placeholder="Type to search type ..."
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select>
+                                    <label for="uom">UOM</label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.quantity"
+                                        class="form-control"
+                                        id="quantity"
+                                    />
+                                    <label for="quantity">Quantity <span class="text-danger">*</span></label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.value"
+                                        
+                                        class="form-control"
+                                        id="value"
+                                    />
+                                    <label for="value">Value <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.hour" class="text-danger">{{
+                                            $parent.errors.hour[0]
+                                        }}</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <additional-columns :additionals="$parent.passDataToForm.fields.additionals"></additional-columns>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>
+
+<script>
+import AdditionalColumns from './AdditionalColumns.vue';
+import { VueAutosuggest } from "vue-autosuggest";
+export default {
+    name: "AddDirectMaterialInventory",
+    props: ['data'],
+    components: { AdditionalColumns, VueAutosuggest },
+    data() {
+        return {
+            limit: 10
+        }
+    },
+    methods: {
+        // setValue() {
+        //     console.log(this.$parent.passDataToForm.fields.quantity);
+        //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
+        //     let unitPrice = parseInt(this.$parent.passDataToForm.fields.unit_price);
+        //     if (!isNaN(quantity) && !isNaN(unitPrice)) {
+        //         this.$parent.passDataToForm.fields.value = quantity * unitPrice;
+        //     }
+        // },
+        // setUnitPrice() {
+        //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
+        //     let value = parseFloat(this.$parent.passDataToForm.fields.value);
+        //     if (!isNaN(quantity) && !isNaN(value)) {
+        //         this.$parent.passDataToForm.fields.unit_price = (value / quantity).toFixed(2);
+        //     }
+        // },
+        // styleInputOnSelected(item) {
+        //     this.$parent.passDataToForm.fields.mr_style_no = item.item.label;
+        // },
+    },
+}
+</script>
+
+<style scoped>
+
+</style>

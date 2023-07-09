@@ -47,6 +47,7 @@
                                 <th width="5%">Unit</th>
                                 <th width="5%">Buyer</th>
                                 <th width="10%">Style No</th>
+                                <th width="7%">Requisition No</th>
                                 <th width="7%">Issue No</th>
                                 <th width="7%">Issue Date</th>
                                 <th width="20%">Items</th>
@@ -84,11 +85,11 @@
 <script type="text/javascript">
     var dt;
     $(document).ready(function() {
-        var searchable = [1,2,3,4,5];
+        var searchable = [1,2,3,4,5,6];
         var selectable = [];
         var dropdownList = {};
-        var exportCol = [0,1,2,3,4,5,6,7,8];
-        var exportColName = ['Sl','Unit','Buyer','Style No', 'Issue No', 'Issue Date','Items', 'Total quantity','Issue By'];
+        var exportCol = [0,1,2,3,4,5,6,7,8,9];
+        var exportColName = ['Sl','Unit','Buyer','Style No', 'Issue No', 'Requisition No', 'Issue Date','Items', 'Total quantity','Issue By'];
         dt = $('#example').DataTable({
             order: [], //reset auto order
             lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
@@ -178,6 +179,7 @@
                 { data: 'buyer_name', name: 'buyer_name',orderable: false },
                 { data: 'style_no', name: 'style_no',orderable: false },
                 { data: 'issue_no', name: 'issue_no' },
+                { data: 'requisition_no', name: 'requisition_no' },
                 { data: 'issue_date', name: 'issue_date'},
                 { data: 'items', name: 'items'},
                 { data: 'total_qty', name: 'total_qty'},

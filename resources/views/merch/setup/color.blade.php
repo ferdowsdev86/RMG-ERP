@@ -121,7 +121,7 @@
                                                 <td>{{ $col->clr_code }}</td>
                                                 <td>{{ $col->clr_addt_name }}</td>
                                                 <td>{{ $col->tape_clr_id != null ? $tape_color[$col->tape_clr_id]:'' }}</td>
-                                                <td>{{ $col->article != null ?$article[$col->article]:'' }}</td>
+                                                <td>{{ isset($article[$col->article]) ?$article[$col->article]:'' }}</td>
 
                                                 {{-- <td>
                                                   @foreach($col->attached_files AS $file)

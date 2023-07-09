@@ -119,6 +119,11 @@
                                                                 <i class="fa fa-arrow-circle-left" :class="parseInt(row.status) == 1 || parseInt(row.status) == 6 ? '' : 'text-muted'"></i>
                                                                 <span class="text-black">Return</span>
                                                             </a>
+                                                            <a v-if="row.btb_status=='0'&&(row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4')" @click="add_file(row)" 
+                                                                class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                <i class="fa fa-file"></i>
+                                                                <span class="text-black">File</span>
+                                                            </a>
                                                         </div>
                                                     </div>
                                                     <!-- </center> -->
@@ -615,18 +620,24 @@ export default {
             }
         },
         add_file(row) {
-            if(row.btb_status=='0'){
+            if (row.btb_status == '0') {
                 if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
                     this.file_dialog_title = row.pi_no;
                     this.inputFile.pi_master_id = row.id;
-                    console.log(row);
-                    this.file_dialog = true;
+                    this.onSearchFile(row.file_no)
+                    this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
+                    setTimeout(() => {
+                        this.setFile();
+                        this.inputFile.branch_id = row.branch_id;
+                        this.file_dialog = true;
+                    }, 1000);
                 }
             }
         },
-        onSearchFile(search, loading) {
+        onSearchFile(search) {
             if (search.length) {
-                loading(true);
+                // this.searchFile(search);
+                // loading(true);
                 axios.get("/commercial/import/pi/search/file_list/",
                     {
                         params: {
@@ -641,7 +652,7 @@ export default {
                         this.errors = true
                     })
                     .finally(() => {
-                        loading(false);
+                        // loading(false);
                     })
             }
         },
@@ -649,6 +660,7 @@ export default {
             this.bank_branch = [];
             this.inputFile.branch_id = null;
             if(this.inputFile.file_id){
+                console.log(this.file);
                 let selectedFile = Object.values(this.file).find(obj => obj.id === this.inputFile.file_id);
                 if(selectedFile.bank==null){
                     $.notify("Please include Bank on file setup For Branch", "error");

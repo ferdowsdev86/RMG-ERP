@@ -40149,40 +40149,48 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       }
     },
     add_file: function add_file(row) {
+      var _this4 = this;
       if (row.btb_status == '0') {
         if (row.pi_type == '1' || row.pi_type == '2' || row.pi_type == '3' || row.pi_type == '4') {
           this.file_dialog_title = row.pi_no;
           this.inputFile.pi_master_id = row.id;
-          console.log(row);
-          this.file_dialog = true;
+          this.onSearchFile(row.file_no);
+          this.inputFile.file_id = row.file_id ? parseInt(row.file_id) : null;
+          setTimeout(function () {
+            _this4.setFile();
+            _this4.inputFile.branch_id = row.branch_id;
+            _this4.file_dialog = true;
+          }, 1000);
         }
       }
     },
-    onSearchFile: function onSearchFile(search, loading) {
-      var _this4 = this;
+    onSearchFile: function onSearchFile(search) {
+      var _this5 = this;
       if (search.length) {
-        loading(true);
+        // this.searchFile(search);
+        // loading(true);
         axios.get("/commercial/import/pi/search/file_list/", {
           params: {
             search: search
           }
         }).then(function (response) {
-          _this4.file = response.data;
+          _this5.file = response.data;
         })["catch"](function (error) {
           console.log(error);
-          _this4.errors = true;
+          _this5.errors = true;
         })["finally"](function () {
-          loading(false);
+          // loading(false);
         });
       }
     },
     setFile: function setFile() {
-      var _this5 = this;
+      var _this6 = this;
       this.bank_branch = [];
       this.inputFile.branch_id = null;
       if (this.inputFile.file_id) {
+        console.log(this.file);
         var selectedFile = Object.values(this.file).find(function (obj) {
-          return obj.id === _this5.inputFile.file_id;
+          return obj.id === _this6.inputFile.file_id;
         });
         if (selectedFile.bank == null) {
           $.notify("Please include Bank on file setup For Branch", "error");
@@ -40192,27 +40200,27 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
               bank_id: selectedFile.bank.id
             }
           }).then(function (response) {
-            _this5.bank_branch = response.data;
+            _this6.bank_branch = response.data;
             if (response.data.length == 0) {
               $.notify("There have no Branch on this file Bank", "error");
             }
           })["catch"](function (error) {
             console.log(error);
-            _this5.errors = true;
+            _this6.errors = true;
           });
         }
       }
     },
     saveFileAndBranch: function saveFileAndBranch() {
-      var _this6 = this;
+      var _this7 = this;
       if (!this.inputFile.file_id) {
         $.notify("file is required", "error");
       } else {
         axios.post("/commercial/import/pi/saveFileAndBranch", this.inputFile).then(function (response) {
           $.notify(response.data.message, response.data.type);
           if (response.data.type == "success") {
-            _this6.getListData();
-            _this6.file_dialog = false;
+            _this7.getListData();
+            _this7.file_dialog = false;
           }
         });
       }
@@ -210019,7 +210027,18 @@ var render = function render() {
         "class": parseInt(row.status) == 1 || parseInt(row.status) == 6 ? "" : "text-muted"
       }), _vm._v(" "), _c("span", {
         staticClass: "text-black"
-      }, [_vm._v("Return")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
+      }, [_vm._v("Return")])]) : _vm._e(), _vm._v(" "), row.btb_status == "0" && (row.pi_type == "1" || row.pi_type == "2" || row.pi_type == "3" || row.pi_type == "4") ? _c("a", {
+        staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+        on: {
+          click: function click($event) {
+            return _vm.add_file(row);
+          }
+        }
+      }, [_c("i", {
+        staticClass: "fa fa-file"
+      }), _vm._v(" "), _c("span", {
+        staticClass: "text-black"
+      }, [_vm._v("File")])]) : _vm._e()])])] : column.type === "custom-html" ? [_c("span", {
         "class": column.className,
         domProps: {
           innerHTML: _vm._s(column.modifier(row[column.key], row))

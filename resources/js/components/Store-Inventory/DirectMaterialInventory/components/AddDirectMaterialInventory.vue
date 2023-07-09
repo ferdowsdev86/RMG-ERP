@@ -62,25 +62,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.mr_style_no"
-                                            :options="$parent.passDataToForm.data.styles"
-                                            label="label"
-                                            :reduce="style=>style.label"
-                                            id="style"
-                                            placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select>
-                                    <label for="mr_operation_type_id">Style<span
-                                        class="text-danger">*</span></label>
-                                </div>
-                            </div> -->
-
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
@@ -118,29 +99,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.mr_order_no"
-                                            :options="$parent.passDataToForm.data.orders"
-                                            label="label"
-                                            :reduce="order=>order.label"
-                                            id="order"
-                                            placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select>
-                                    <label for="order">Order</label>
-                                    <small
-                                        v-if="$parent.errors[`style_info_details.${0}.mr_operation_type_id`]"
-                                        class="text-danger">{{
-                                            $parent.errors[`style_info_details.${0}.mr_operation_type_id`][0]
-                                        }}</small>
-                                </div>
-                            </div> -->
-
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
@@ -159,29 +117,6 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.cm_file_id"
-                                              :options="$parent.passDataToForm.data.files"
-                                              label="label"
-                                              :reduce="file=>file.value"
-                                              id="file"
-                                              placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select>
-                                    <label for="file">File</label>
-                                    <small
-                                        v-if="$parent.errors[`style_info_details.${0}.mr_operation_type_id`]"
-                                        class="text-danger">{{
-                                            $parent.errors[`style_info_details.${0}.mr_operation_type_id`][0]
-                                        }}</small>
-                                </div>
-                            </div> -->
-
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
@@ -199,29 +134,6 @@
                                     <label for="mr_operation_type_id">File</label>
                                 </div>
                             </div>
-
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.mr_po_no"
-                                            :options="$parent.passDataToForm.data.pos"
-                                            label="label"
-                                            :reduce="po=>po.label"
-                                            id="po"
-                                            placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
-                                        </template>
-                                    </v-select>
-                                    <label for="po">PO</label>
-                                    <small
-                                        v-if="$parent.errors[`style_info_details.${0}.mr_operation_type_id`]"
-                                        class="text-danger">{{
-                                            $parent.errors[`style_info_details.${0}.mr_operation_type_id`][0]
-                                        }}</small>
-                                </div>
-                            </div> -->
 
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
@@ -244,18 +156,18 @@
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.mr_item_id"
+                                    <v-select v-model="$parent.passDataToForm.fields.item_name"
                                               :options="$parent.passDataToForm.data.items"
                                               label="label"
-                                              :reduce="item=>item.value"
-                                              id="mr_operation_type_id"
+                                              :reduce="item=>item.label"
+                                              id="item_name"
                                               placeholder="Type to search type ..."
                                     >
                                         <template slot="no-options">
                                             Type to search type ...
                                         </template>
                                     </v-select>
-                                    <label for="mr_operation_type_id">Item<span
+                                    <label for="item_name">Item <span
                                         class="text-danger">*</span></label>
                                 </div>
                             </div>
@@ -277,24 +189,6 @@
                                     <label for="color">Color</label>
                                 </div>
                             </div>
-
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <vue-autosuggest
-                                        v-model="$parent.passDataToForm.fields.mr_material_color_id"
-                                        :suggestions="colors"
-                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
-                                        @input="colorInputOnInputChange"
-                                        @selected="colorInputOnSelected"
-                                    >  
-                                    <template slot-scope="{suggestion}">
-                                        <span class="my-suggestion-item">{{suggestion.item.label}}</span>
-                                    </template>
-                                    </vue-autosuggest>
-                                    <label for="mr_operation_type_id">Colors</label>
-                                </div>
-                            </div> -->
 
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
@@ -330,39 +224,6 @@
                                     <label for="article">Atricle/ Code</label>
                                 </div>
                             </div>
-
-                            
-
-
-
-                            <!-- <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <vue-autosuggest v-model="fields.style"
-                                        :suggestions="filteredOptions" @focus="styleFocus"
-                                        @click="styleClickHandler(0)" @input="styleOnInputChange"
-                                        @selected="styleOnSelected" :get-suggestion-value="getSuggestionValue"
-                                        :input-props="{ id: 'autosuggest__input', class: 'form-control', placeholder: 'Choose Style...' }">
-                                        <div slot-scope="{suggestion}"
-                                            style="display: flex; align-items: center;">
-                                            <div style="{ display: 'flex', color: 'navyblue'}">
-                                                {{ suggestion.item.value }}</div>
-                                        </div>
-                                    </vue-autosuggest>
-                                    <label for="mr_operation_type_id">Style<span
-                                        class="text-danger">*</span></label>
-                                    <small
-                                        v-if="$parent.errors[`style_info_details.${0}.mr_operation_type_id`]"
-                                        class="text-danger">{{
-                                            $parent.errors[`style_info_details.${0}.mr_operation_type_id`][0]
-                                        }}</small>
-                                </div>
-                            </div> -->
-
-                            
-                            
-
-                            
 
                             <div class="col-sm-12 col-md-6 px-1" v-if="$parent.passDataToForm.isFabric">
                                 <div

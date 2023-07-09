@@ -22,13 +22,13 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        if(auth()->user()->hasRole('Gate Permission')){
-            return redirect('pms/grn/po-list');
-        }
+        // if(auth()->user()->hasRole('Gate Permission')){
+        //     return redirect('pms/grn/po-list');
+        // }
 
-        if(auth()->user()->hasRole('Accounts-Requester') || auth()->user()->hasRole('Accounts-Reviewer') || auth()->user()->hasRole('Accounts-Assessment') || auth()->user()->hasRole('Accounts')){
-            return redirect('accounting');
-        }
+        // if(auth()->user()->hasRole('Accounts-Requester') || auth()->user()->hasRole('Accounts-Reviewer') || auth()->user()->hasRole('Accounts-Assessment') || auth()->user()->hasRole('Accounts')){
+        //     return redirect('accounting');
+        // }
 
         $title='PMS Dashboard';
 

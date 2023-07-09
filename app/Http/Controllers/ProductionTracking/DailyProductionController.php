@@ -186,7 +186,7 @@ class DailyProductionController extends Controller
                     $p->wpInQty = 0;
                     $p->wp = 0;
                     $p->totalQty = 0;
-                    $p->totalOutQ = collect($productionData)
+                    $p->totalOutBalance = collect($productionData)
                     ->where('status','Out')
                     ->where('po_id',$p->po_id)
                     ->where('mr_operation_type_id',1)

@@ -367,7 +367,7 @@
                                                             {{ pro.totalQty }}</td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>
-                                                        <td v-if="fields.opr_id == 1">{{ pro.totalOutQ }}</td>
+                                                        <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td>
                                                         <td v-else>{{ pro.wp }}</td>
                                                     </tr>
 

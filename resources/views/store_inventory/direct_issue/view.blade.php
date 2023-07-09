@@ -11,7 +11,7 @@
                         </ul>
                     </div>
                     <div class="col-6">
-                        <ul class="list-unstyled mb0 pull-right">
+                        <ul class="list-unstyled mb0 pull-right issue-right">
                             <li><strong>Issue Date :</strong> {{ $issue->issue_date }}</li>
                             <li><strong>Issue No:</strong> {{ $issue->issue_no }}</li>
                             <li><strong>Issue By:</strong> {{ $user[$issue->created_by]??'' }}</li>
@@ -38,13 +38,13 @@
                             <td>{{ ++$i }}</td>
                             <td>{{ $details->item_description }}</td>
                             <td>{{ $details->uom }}</td>
-                            <td class="text-right">{{ $details->stock_qty }}</td>
-                            <td class="text-right">{{ $details->issue_qty }}</td>
+                            <td class="text-right stock-qty">{{ $details->stock_qty }}</td>
+                            <td class="text-right issue-qty">{{ $details->issue_qty }}</td>
                         </tr>
                         @endforeach
                         <tr>
-                            <td colspan="4" class="text-right"><strong>Total Quantity</strong></td>
-                            <td class="text-right"><strong> {{ $total_qty }}</strong></td>
+                            <td colspan="4" class="text-right total-quantity" ><strong>Total Quantity</strong></td>
+                            <td class="text-right total-quantity-number"><strong> {{ $total_qty }}</strong></td>
                         </tr>
                     </tbody>
                 </table>

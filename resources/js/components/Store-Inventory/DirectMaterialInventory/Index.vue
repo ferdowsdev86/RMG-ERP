@@ -197,11 +197,11 @@ export default {
             passDataToForm: {
                 data: this.data,
                 categories: [
-                    {
+                    { // id 1
                         slug: "fabrics",
                         label: "Fabrics"
                     },
-                    {
+                    { // id 2
                         slug: "accessories",
                         label: "Accessories"
                     }

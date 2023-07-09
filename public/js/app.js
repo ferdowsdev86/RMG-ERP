@@ -92181,9 +92181,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     }), _defineProperty(_ref, "passDataToForm", {
       data: this.data,
       categories: [{
+        // id 1
         slug: "fabrics",
         label: "Fabrics"
       }, {
+        // id 2
         slug: "accessories",
         label: "Accessories"
       }],

@@ -340338,7 +340338,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.buyerList,
-      label: "b_shortname",
+      label: "b_name",
       reduce: function reduce(buyer) {
         return buyer.b_id;
       },

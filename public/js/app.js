@@ -39821,6 +39821,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       file_dialog_title: true,
       file: [],
       bank_branch: [],
+      selected_bank: '',
       url: window.location.origin,
       filterSalesContractNo: "",
       filterPiNo: "",
@@ -40187,14 +40188,16 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this6 = this;
       this.bank_branch = [];
       this.inputFile.branch_id = null;
+      this.selected_bank = '';
       if (this.inputFile.file_id) {
-        console.log(this.file);
+        // console.log(this.file);
         var selectedFile = Object.values(this.file).find(function (obj) {
           return obj.id === _this6.inputFile.file_id;
         });
         if (selectedFile.bank == null) {
           $.notify("Please include Bank on file setup For Branch", "error");
         } else {
+          this.selected_bank = selectedFile.bank.bank_name;
           axios.get("/commercial/import/pi/getBranch/", {
             params: {
               bank_id: selectedFile.bank.id
@@ -210270,6 +210273,35 @@ var render = function render() {
       "for": "file"
     }
   }, [_vm._v("File")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.selected_bank,
+      expression: "selected_bank"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bank",
+      placeholder: "Bank",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.selected_bank
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.selected_bank = $event.target.value;
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank :")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -609294,13 +609326,8 @@ Vue.component("direct-stationary-inventory-stock", __webpack_require__(/*! ../co
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-<<<<<<< HEAD
 __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\js\app.js */"./resources/js/app.js");
 module.exports = __webpack_require__(/*! D:\fuad.fahim\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
-=======
-__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
->>>>>>> 9208a8b75e92d296aeca6ecd3521ec136ea743f6
 
 
 /***/ })

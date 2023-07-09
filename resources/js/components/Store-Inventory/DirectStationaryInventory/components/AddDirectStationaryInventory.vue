@@ -66,8 +66,8 @@
                                     class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.uom"
                                             :options="$parent.passDataToForm.data.uoms"
-                                            label="measurement_short_name"
-                                            :reduce="uom=>uom.measurement_name"
+                                            label="label"
+                                            :reduce="uom=>uom.label"
                                             id="uom"
                                             placeholder="Type to search type ..."
                                     >
@@ -75,7 +75,7 @@
                                             Type to search type ...
                                         </template>
                                     </v-select>
-                                    <label for="uom">UOM</label>
+                                    <label for="uom">UOM <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.uom" class="text-danger">{{ $parent.errors.uom[0] }}</small>
                                 </div>
                             </div>
@@ -104,7 +104,7 @@
                                         class="form-control"
                                         id="value"
                                     />
-                                    <label for="value">Value <span class="text-danger">*</span></label>
+                                    <label for="value">Value</label>
                                     <small v-if="$parent.errors.value" class="text-danger">{{ $parent.errors.value[0] }}</small>
                                 </div>
                             </div>

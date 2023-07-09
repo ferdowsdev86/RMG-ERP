@@ -119,15 +119,17 @@ class HourlyProductionOutputService extends BaseService
             'created_by' => auth()->user()->id
         ]);
 
-        foreach($daily_production['po_size'] as $key => $value) {
-            DailyProductionSize::create([
-                'production_id' => $dailyProduction->id,
-                'po_id' => $value['po_id'],
-                'size_id' => $value['mr_product_size_id'],
-                'po_qty' => $value['po_qty']==null ? 0 : $value['po_qty'],
-                'qty' => (int) $value['output_qty'],
-                'created_by' => auth()->user()->id
-            ]);
+        if (isset($daily_production['po_size'])) {
+            foreach($daily_production['po_size'] as $key => $value) {
+                DailyProductionSize::create([
+                    'production_id' => $dailyProduction->id,
+                    'po_id' => $value['po_id'],
+                    'size_id' => $value['mr_product_size_id'],
+                    'po_qty' => $value['po_qty']==null ? 0 : $value['po_qty'],
+                    'qty' => (int) $value['output_qty'],
+                    'created_by' => auth()->user()->id
+                ]);
+            }
         }
 
         return $dailyProduction;

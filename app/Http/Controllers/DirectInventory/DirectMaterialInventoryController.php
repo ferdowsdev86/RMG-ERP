@@ -71,6 +71,12 @@ class DirectMaterialInventoryController extends Controller
                 // $mcat_id = MrCatItem::find($request->mr_item_id)->mcat_id;
                 $dataToBeStore = $request->validated();
                 // unset($dataToBeStore['category']);
+                if ($request->category == 'fabrics') {
+                    $dataToBeStore['category'] = 1;
+                }
+                if ($request->category == 'accessories') {
+                    $dataToBeStore['category'] = 2;
+                }
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
                 $dataToBeStore['unit_price'] = intval($dataToBeStore['unit_price']) == 0 ? 0 : intval($dataToBeStore['unit_price']);
@@ -152,7 +158,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_rcv.mr_item_description',
             'st_dir_material_rcv.cm_file_id',
             'hr_unit.hr_unit_short_name',
-            'st_dir_material_rcv.category',
+            'mr_material_category.mcat_name as category',
             'st_dir_material_rcv.art_name',
             'mr_buyer.b_name',
             'st_dir_material_rcv.clr_name',
@@ -160,7 +166,7 @@ class DirectMaterialInventoryController extends Controller
         );
         // $receives->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_rcv.mr_item_id');
         $receives->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_rcv.hr_unit_id');
-        // $receives->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.mcat_id');
+        $receives->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_rcv.category');
         $receives->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_rcv.mr_buyer_id');
         $receives->join('mr_supplier', 'mr_supplier.sup_id', 'st_dir_material_rcv.mr_supplier_id');
         $receives->whereIn('st_dir_material_rcv.hr_unit_id', [1,2,3,8]);
@@ -193,7 +199,7 @@ class DirectMaterialInventoryController extends Controller
         // DB::connection()->enableQueryLog();
         $stocks = StoreDirectMatetialStock::query();
         $stocks->select(
-            'st_dir_material_stocks.category',
+            'mr_material_category.mcat_name as category',
             'st_dir_material_stocks.item_name',
             'st_dir_material_stocks.mr_style_no',
             'st_dir_material_stocks.size',
@@ -210,7 +216,7 @@ class DirectMaterialInventoryController extends Controller
 
         // $stocks->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_stocks.mr_item_id');
         $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_stocks.hr_unit_id');
-        // $stocks->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_stocks.mcat_id');
+        $stocks->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_stocks.category');
         $stocks->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_stocks.mr_buyer_id');
 
         if ($request->has('search')) {
@@ -221,7 +227,7 @@ class DirectMaterialInventoryController extends Controller
             }
             // category search
             if (array_key_exists('category', $searchParams) && (!is_null($searchParams['category']) || $searchParams['category'] != '')) {
-                $stocks->where('st_dir_material_stocks.category', 'LIKE', "%".$searchParams['category']."%");
+                $stocks->where('mr_material_category.mcat_name', 'LIKE', "%".$searchParams['category']."%");
             }
             // buyer search
             if (array_key_exists('buyer', $searchParams) && (!is_null($searchParams['buyer']) || $searchParams['buyer'] != '')) {

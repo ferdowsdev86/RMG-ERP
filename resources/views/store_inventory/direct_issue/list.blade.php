@@ -72,7 +72,7 @@
                 <h4 class="font-weight-bold text-left">
                     Issue Details 
                     <!-- print area -->
-                    <button type="button" class="btn btn-primary btn-sm" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                    <button type="button" class="btn btn-xs btn-primary" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
 
                 </h4>
             </div>
@@ -180,8 +180,8 @@
                 { data: 'unit_name', name: 'unit_name' },
                 { data: 'buyer_name', name: 'buyer_name',orderable: false },
                 { data: 'style_no', name: 'style_no',orderable: false },
-                { data: 'issue_no', name: 'issue_no' },
                 { data: 'requisition_no', name: 'requisition_no' },
+                { data: 'issue_no', name: 'issue_no' },
                 { data: 'issue_date', name: 'issue_date'},
                 { data: 'items', name: 'items'},
                 { data: 'total_qty', name: 'total_qty'},

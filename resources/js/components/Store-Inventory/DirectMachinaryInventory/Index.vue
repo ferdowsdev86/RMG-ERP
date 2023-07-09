@@ -114,7 +114,7 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize font-bolder"
                                     id="modal-title-right">
                                     {{
-                                        isTarget ? `${isEditMode ? 'Edit' : 'Add'} Direct Material Inventory` : ''
+                                        isTarget ? `${isEditMode ? 'Edit' : 'Add'} Direct Machinary Inventory` : ''
                                     }}</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
@@ -319,7 +319,8 @@ export default {
 }
 
 .modal-content {
-    left: 10% !important;
+    left: 40% !important;
+    width: 70% !important;
 }
 
 .modal-dialog-right {

@@ -278,7 +278,8 @@ export default {
 }
 
 .modal-content {
-    left: 10% !important;
+    left: 40% !important;
+    width: 70% !important;
 }
 
 .modal-dialog-right {

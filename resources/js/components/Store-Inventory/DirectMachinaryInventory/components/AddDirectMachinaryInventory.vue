@@ -24,6 +24,20 @@
                                     <small v-if="$parent.errors.category" class="text-danger">{{ $parent.errors.category[0] }}</small>
                                 </div>
                             </div>
+                            
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.model"
+                                        class="form-control"
+                                        id="model"
+                                    />
+                                    <label for="width">Model</label>
+                                    <small v-if="$parent.errors.model" class="text-danger">{{ $parent.errors.model[0] }}</small>
+                                </div>
+                            </div>
 
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
@@ -43,6 +57,20 @@
                                     <label for="hr_unit">Unit <span
                                         class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.hr_unit_id" class="text-danger">{{ $parent.errors.hr_unit_id[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.type"
+                                        class="form-control"
+                                        id="type"
+                                    />
+                                    <label for="type">Type</label>
+                                    <small v-if="$parent.errors.type" class="text-danger">{{ $parent.errors.type[0] }}</small>
                                 </div>
                             </div>
 
@@ -78,42 +106,14 @@
                                     <small v-if="$parent.errors.item_description" class="text-danger">{{ $parent.errors.item_description[0] }}</small>
                                 </div>
                             </div>
-                            
-                            <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <input
-                                        type="text"
-                                        v-model="$parent.passDataToForm.fields.model"
-                                        class="form-control"
-                                        id="model"
-                                    />
-                                    <label for="width">Model</label>
-                                    <small v-if="$parent.errors.model" class="text-danger">{{ $parent.errors.model[0] }}</small>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-12 col-md-6 px-1">
-                                <div
-                                    class="form-group m-0 has-float-label select-search-group">
-                                    <input
-                                        type="text"
-                                        v-model="$parent.passDataToForm.fields.type"
-                                        class="form-control"
-                                        id="type"
-                                    />
-                                    <label for="type">Type</label>
-                                    <small v-if="$parent.errors.type" class="text-danger">{{ $parent.errors.type[0] }}</small>
-                                </div>
-                            </div>
 
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
                                     <v-select v-model="$parent.passDataToForm.fields.uom"
                                             :options="$parent.passDataToForm.data.uoms"
-                                            label="measurement_short_name"
-                                            :reduce="uom=>uom.measurement_name"
+                                            label="label"
+                                            :reduce="uom=>uom.label"
                                             id="uom"
                                             placeholder="Type to search type ..."
                                     >
@@ -131,12 +131,12 @@
                                     class="form-group m-0 has-float-label select-search-group">
                                     <input
                                         type="text"
-                                        v-model="$parent.passDataToForm.fields.quantity"
+                                        v-model="$parent.passDataToForm.fields.value"
                                         class="form-control"
-                                        id="quantity"
+                                        id="value"
                                     />
-                                    <label for="quantity">Quantity <span class="text-danger">*</span></label>
-                                    <small v-if="$parent.errors.quantity" class="text-danger">{{ $parent.errors.quantity[0] }}</small>
+                                    <label for="value">Value</label>
+                                    <small v-if="$parent.errors.value" class="text-danger">{{ $parent.errors.value[0] }}</small>
                                 </div>
                             </div>
 
@@ -145,12 +145,12 @@
                                     class="form-group m-0 has-float-label select-search-group">
                                     <input
                                         type="text"
-                                        v-model="$parent.passDataToForm.fields.value"
+                                        v-model="$parent.passDataToForm.fields.quantity"
                                         class="form-control"
-                                        id="value"
+                                        id="quantity"
                                     />
-                                    <label for="value">Value</label>
-                                    <small v-if="$parent.errors.value" class="text-danger">{{ $parent.errors.value[0] }}</small>
+                                    <label for="quantity">Quantity <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.quantity" class="text-danger">{{ $parent.errors.quantity[0] }}</small>
                                 </div>
                             </div>
 

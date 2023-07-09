@@ -26,6 +26,7 @@
                                     v-model="additionals[index].column"
                                     onfocus="this.select();"
                                     class="form-control"
+                                    placeholder="column"
                                 />
                                 <label>Column</label>
                             </div>
@@ -38,6 +39,7 @@
                                     v-model="additionals[index].value"
                                     onfocus="this.select();"
                                     class="form-control"
+                                    placeholder="value"
                                 />
                                 <label>Value</label>
                             </div>

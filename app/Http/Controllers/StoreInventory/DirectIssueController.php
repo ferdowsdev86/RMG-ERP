@@ -76,7 +76,7 @@ class DirectIssueController extends Controller
         $data["unitList"] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3,8])->values();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = DB::table("mr_buyer")
-            ->select("b_id", "b_shortname")
+            ->select("b_id", "b_name")
             ->get();
         $data["uom_list"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")

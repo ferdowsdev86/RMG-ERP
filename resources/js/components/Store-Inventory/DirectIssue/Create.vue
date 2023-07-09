@@ -19,7 +19,7 @@
                             </div>
                             <div class="col-md-2" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>

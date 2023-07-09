@@ -74,7 +74,7 @@
                                                             <template v-if="tableData.length > 0">
                                                                 <tr v-for="(row, index) in tableData" :key="index">
                                                                     <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                    <td class="text-center" v-html="row.mcat_name"></td>
+                                                                    <td class="text-center" v-html="row.category"></td>
                                                                     <td class="text-center" v-html="row.b_name"></td>
                                                                     <td class="text-center" v-html="row.sup_name"></td>
                                                                     <td class="text-center" v-html="row.item_name"></td>
@@ -212,7 +212,7 @@ export default {
                     mr_buyer_id: null,
                     mr_supplier_id: null,
                     cm_file_id: null,
-                    mr_item_id: null,
+                    item_name: null,
                     mr_item_description: null,
                     art_name: null,
                     mr_style_no: null,
@@ -310,7 +310,7 @@ export default {
                     mr_buyer_id: null,
                     mr_supplier_id: null,
                     cm_file_id: null,
-                    mr_item_id: null,
+                    item_name: null,
                     mr_item_description: null,
                     art_name: null,
                     mr_style_no: null,

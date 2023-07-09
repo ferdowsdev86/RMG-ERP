@@ -238,6 +238,11 @@
                                 <label for="file">File</label>
                             </div>
                             <div class="form-group has-float-label">
+                                <input type="text" v-model="selected_bank" class="form-control" id="bank"
+                                    placeholder="Bank" readonly />
+                                <label for="bank">Bank :</label>
+                            </div>
+                            <div class="form-group has-float-label">
                                 <v-select class="select-data" v-model="inputFile.branch_id"
                                     :options="bank_branch" label="branch_name"
                                     :reduce="(branch) => branch.id" placeholder="Branch">
@@ -297,6 +302,7 @@ export default {
             file_dialog_title: true,
             file: [],
             bank_branch: [],
+            selected_bank: '',
             url: window.location.origin,
             filterSalesContractNo: "",
             filterPiNo: "",
@@ -659,12 +665,14 @@ export default {
         setFile(){
             this.bank_branch = [];
             this.inputFile.branch_id = null;
+            this.selected_bank = '';
             if(this.inputFile.file_id){
-                console.log(this.file);
+                // console.log(this.file);
                 let selectedFile = Object.values(this.file).find(obj => obj.id === this.inputFile.file_id);
                 if(selectedFile.bank==null){
                     $.notify("Please include Bank on file setup For Branch", "error");
                 }else{
+                    this.selected_bank = selectedFile.bank.bank_name;
                     axios.get("/commercial/import/pi/getBranch/",
                     {
                         params: {

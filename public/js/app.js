@@ -91875,7 +91875,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         mr_buyer_id: null,
         mr_supplier_id: null,
         cm_file_id: null,
-        mr_item_id: null,
+        item_name: null,
         mr_item_description: null,
         art_name: null,
         mr_style_no: null,
@@ -91989,7 +91989,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           mr_buyer_id: null,
           mr_supplier_id: null,
           cm_file_id: null,
-          mr_item_id: null,
+          item_name: null,
           mr_item_description: null,
           art_name: null,
           mr_style_no: null,
@@ -340725,10 +340725,14 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body pb-0"
-  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("div", {
-    staticClass: "col-sm-12 col-md-10"
+  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("v-card-title", {
+    staticClass: "custom-header"
+  }, [_vm._v("\n                                            Machinary Inventory Stocks\n                                \n                                            "), _c("v-spacer"), _vm._v(" "), _c("div", {
+    staticClass: "pull-right"
   }, [_c("a", {
-    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1 text-success",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -340738,7 +340742,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("CSV")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -340748,7 +340752,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("EXCEL")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-primary btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-primary btn-sm rounded-pill mr-1 text-white",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -340759,11 +340763,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh")])])]), _vm._v(" "), _c("v-row", [_c("v-col", [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("v-card-title", {
-    staticClass: "custom-header"
-  }, [_vm._v("\n                                            Machinary Inventory Stocks\n                                \n                                            "), _c("v-spacer")], 1)], 1), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh")])])], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("table", {
     staticClass: "table table-bordered"
@@ -341297,7 +341297,7 @@ var render = function render() {
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
-        innerHTML: _vm._s(row.mcat_name)
+        innerHTML: _vm._s(row.category)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
@@ -341804,17 +341804,17 @@ var render = function render() {
       options: _vm.$parent.passDataToForm.data.items,
       label: "label",
       reduce: function reduce(item) {
-        return item.value;
+        return item.label;
       },
-      id: "mr_operation_type_id",
+      id: "item_name",
       placeholder: "Type to search type ..."
     },
     model: {
-      value: _vm.$parent.passDataToForm.fields.mr_item_id,
+      value: _vm.$parent.passDataToForm.fields.item_name,
       callback: function callback($$v) {
-        _vm.$set(_vm.$parent.passDataToForm.fields, "mr_item_id", $$v);
+        _vm.$set(_vm.$parent.passDataToForm.fields, "item_name", $$v);
       },
-      expression: "$parent.passDataToForm.fields.mr_item_id"
+      expression: "$parent.passDataToForm.fields.item_name"
     }
   }, [_c("template", {
     slot: "no-options"
@@ -342138,9 +342138,9 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("label", {
     attrs: {
-      "for": "mr_operation_type_id"
+      "for": "item_name"
     }
-  }, [_vm._v("Item"), _c("span", {
+  }, [_vm._v("Item "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
 }, function () {
@@ -342299,10 +342299,14 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body pb-0"
-  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("div", {
-    staticClass: "col-sm-12 col-md-10"
+  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("v-card-title", {
+    staticClass: "custom-header"
+  }, [_vm._v("\n                                            Direct Material Inventory Stocks\n                                            \n                                            "), _c("v-spacer"), _vm._v(" "), _c("div", {
+    staticClass: "pull-right"
   }, [_c("a", {
-    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1 text-success",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -342312,7 +342316,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("CSV")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -342322,7 +342326,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("EXCEL")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-primary btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-primary btn-sm rounded-pill mr-1 text-white",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -342333,11 +342337,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh")])])]), _vm._v(" "), _c("v-row", [_c("v-col", [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("v-card-title", {
-    staticClass: "custom-header"
-  }, [_vm._v("\n                                            Direct Material Inventory Stocks\n                                            \n                                            "), _c("v-spacer")], 1)], 1), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh")])])], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("table", {
     staticClass: "table table-bordered"
@@ -342801,7 +342801,7 @@ var render = function render() {
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       domProps: {
-        innerHTML: _vm._s(row.mcat_name)
+        innerHTML: _vm._s(row.category)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center",
@@ -343546,10 +343546,14 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body pb-0"
-  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("div", {
-    staticClass: "col-sm-12 col-md-10"
+  }, [_c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+    staticClass: "panel-heading"
+  }, [_c("v-card-title", {
+    staticClass: "custom-header"
+  }, [_vm._v("\n                                            Direct Stationary Inventory Listing\n                                           \n                                            "), _c("v-spacer"), _vm._v(" "), _c("div", {
+    staticClass: "pull-right"
   }, [_c("a", {
-    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1 text-success",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -343559,7 +343563,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("CSV")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -343569,7 +343573,7 @@ var render = function render() {
       }
     }
   }, [_vm._v("EXCEL")]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-primary btn-sm rounded-pill mr-1",
+    staticClass: "btn btn-primary btn-sm rounded-pill mr-1 text-white",
     attrs: {
       href: "javascript:void(0)"
     },
@@ -343580,11 +343584,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "la la-refresh"
-  }), _vm._v(" Refresh")])])]), _vm._v(" "), _c("v-row", [_c("v-col", [_c("div", {
-    staticClass: "panel-heading"
-  }, [_c("v-card-title", {
-    staticClass: "custom-header"
-  }, [_vm._v("\n                                            Direct Stationary Inventory Listing\n                                           \n                                            "), _c("v-spacer")], 1)], 1), _vm._v(" "), _c("div", {
+  }), _vm._v(" Refresh")])])], 1)], 1), _vm._v(" "), _c("div", {
     staticClass: "panel-body approval-panel-body web-view"
   }, [_c("table", {
     staticClass: "table table-bordered"

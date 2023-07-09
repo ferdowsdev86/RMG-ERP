@@ -194,11 +194,12 @@
                     <div class="content-area pt-4 pl-4 pb-0">
                         <h4 class="font-weight-bold text-left">
                             Issue Details 
+                            <button type="button" class="btn btn-xs btn-primary" @click="printFunction" tabindex="0"><i class="fa fa-print"></i> Print</button>
                             <!-- print area -->
                         </h4>
                     </div>
                     <hr>
-                    <div class="modal-body-content"></div>
+                    <div class="modal-body-content" id="printId"></div>
                 </div>
                 
             </div>
@@ -385,6 +386,14 @@
                 .catch((error) => {
                     //
                 });
+            },
+            printFunction() {
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/direct-issue-report.css"],
+                });
+
+                print.render(document.getElementById("printId"));
             }
         },
         mounted() {

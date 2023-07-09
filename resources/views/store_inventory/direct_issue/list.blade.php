@@ -72,7 +72,7 @@
                 <h4 class="font-weight-bold text-left">
                     Issue Details 
                     <!-- print area -->
-                    <button type="button" class="btn btn-primary btn-sm" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                    <button type="button" class="btn btn-xs btn-primary" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
 
                 </h4>
             </div>

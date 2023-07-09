@@ -188,7 +188,7 @@ class DirectIssueController extends Controller
         $data["unitList"] = unit_by_id();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = buyer_by_id();
-        $data['issue'] = DB::table('st_dir_issue')->select('id', 'issue_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by', 'remarks')->where('id', $id)->first();
+        $data['issue'] = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by', 'remarks')->where('id', $id)->first();
         $data['issue_details'] = DB::table('st_dir_issue_details')->select('id', 'item_name', 'issue_qty', 'item_description', 'stock_qty', 'uom')->where('issue_id', $id)->orderBy('id', 'asc')->get();
         $data['total_qty'] = collect($data['issue_details'])->sum('issue_qty')??0;
         $data['user'] = DB::table('users')->pluck('name', 'id');

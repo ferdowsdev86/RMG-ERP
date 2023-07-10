@@ -45317,6 +45317,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BFBuyerDetailsReport",
   props: ["not_stage_data", "start_date", "end_date", "type", "total_value", "total_po_value", "total_diff"],
@@ -45325,6 +45328,13 @@ __webpack_require__.r(__webpack_exports__);
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printNotReceivedData").html());
       location.href = url;
       return false;
+    },
+    countDays: function countDays(exp_date) {
+      var now = moment__WEBPACK_IMPORTED_MODULE_0___default()(new Date()); //todays date
+      var end = moment__WEBPACK_IMPORTED_MODULE_0___default()(exp_date); // another date
+      var duration = moment__WEBPACK_IMPORTED_MODULE_0___default.a.duration(now.diff(end));
+      var days = duration.asDays();
+      return parseInt(days);
     }
   }
 });
@@ -228634,6 +228644,13 @@ var render = function render() {
           "text-align": "center"
         }
       }, [_vm._v(_vm._s(po.expected_dt))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": _vm.countDays(po.expected_dt) > 7 ? "text-danger" : "",
+        staticStyle: {
+          border: "1px solid #dee2e6",
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(_vm.countDays(po.expected_dt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-right",
         staticStyle: {
           border: "1px solid #dee2e6",
@@ -228730,6 +228747,12 @@ var staticRenderFns = [function () {
       border: "1px solid #dee2e6",
       "text-align": "center"
     }
+  }, [_vm._v("Overdue Days")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-white text-center sticky-head2",
+    staticStyle: {
+      border: "1px solid #dee2e6",
+      "text-align": "center"
+    }
   }, [_vm._v("Value")])]);
 }, function () {
   var _vm = this,
@@ -228741,7 +228764,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total PO Value")])]);
 }, function () {
@@ -228754,7 +228777,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total Invoice Value")])]);
 }, function () {
@@ -228767,7 +228790,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total Difference")])]);
 }, function () {
@@ -228776,7 +228799,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "10"
+      colspan: "11"
     }
   }, [_c("b", [_vm._v("No Data Found")])])]);
 }];

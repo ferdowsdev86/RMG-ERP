@@ -110,6 +110,7 @@ class BTBController extends Controller
                         $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
+                        $bank_coa = coa_info(102080202);//HSBC
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
                         foreach ($request->btb_child as $key => $value) {
@@ -214,10 +215,10 @@ class BTBController extends Controller
                                 ]);
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[3020305]->id,
+                                    'chart_of_account_id' => $bank_coa->id,
                                     'debit' => 0,
                                     'credit' => $total_amount,
-                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge Provision",
+                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                     'type' => 'git_lc_charge',
                                     'source' => $value['id']
                                 ]);
@@ -360,6 +361,7 @@ class BTBController extends Controller
                         $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
+                        $bank_coa = coa_info(102080202);//HSBC
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
                         foreach ($request->btb_child as $key => $value) {
@@ -447,10 +449,10 @@ class BTBController extends Controller
                                         ]);
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[3020305]->id,
+                                            'chart_of_account_id' => $bank_coa->id,
                                             'debit' => 0,
                                             'credit' => $total_amount,
-                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge Provision",
+                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
                                             'type' => 'git_lc_charge',
                                             'source' => $value['id']
                                         ]);
@@ -528,10 +530,10 @@ class BTBController extends Controller
                                     ]);
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[3020202]->id,
+                                        'chart_of_account_id' => $bank_coa->id,
                                         'debit' => 0,
                                         'credit' => $total_amount,
-                                        'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge Provision",
+                                        'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",
                                         'type' => 'git_lc_charge',
                                         'source' => $value['id']
                                     ]);
@@ -664,11 +666,13 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
+        ->leftJoin('cm_file as fi','pim.file_id','=','fi.id')
+        ->leftJoin('bank as bnk','fi.bank_id','=','bnk.id')
+        ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id){
-
             $q->whereIn('pim.tt_foc_type',[1,2])->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//1=TT,2=FOC TT PI
         })
         ->when($lc_type == 0, function($q) use ($file_id){
@@ -685,9 +689,14 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
-            'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
+            DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
+            DB::raw("COALESCE(sc.lc_open_bank_id,fi.bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(b.bank_name,bnk.bank_name) as bank_name"),
+            DB::raw("COALESCE(sc.lc_bank_branch_id,pim.branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(bb.branch_name,bnbr.branch_name) as branch_name"),
+            'pim.ref_pi_id','pim.ref_pi_value',
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -764,6 +773,9 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','sc.file_no_id','=','f.id')
         ->leftJoin('bank as b','sc.lc_open_bank_id','=','b.id')
         ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
+        ->leftJoin('cm_file as fi','pim.file_id','=','fi.id')
+        ->leftJoin('bank as bnk','fi.bank_id','=','bnk.id')
+        ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where([['pim.mr_supplier_sup_id',$request->mr_supplier_id],['pim.btb_status','<>',1]])
@@ -785,9 +797,14 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name',
-            'sc.lc_bank_branch_id as bank_branch_id','bb.branch_name','pim.ref_pi_id','pim.ref_pi_value',
-            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','f.file_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day',
+            DB::raw("COALESCE(f.file_no,fi.file_no) as file_no"),
+            DB::raw("COALESCE(sc.lc_open_bank_id,fi.bank_id) as lc_open_bank_id"),
+            DB::raw("COALESCE(b.bank_name,bnk.bank_name) as bank_name"),
+            DB::raw("COALESCE(sc.lc_bank_branch_id,pim.branch_id) as bank_branch_id"),
+            DB::raw("COALESCE(bb.branch_name,bnbr.branch_name) as branch_name"),
+            'pim.ref_pi_id','pim.ref_pi_value',
+            'pim.revision_status','pim.pi_revision_value','sc.lc_contract_no','rpm.pi_no as ref_pi_no','pim.tt_foc_type','pim.block_status','pim.pi_type')
         ->orderBy('pim.id','asc')
         ->get();
 
@@ -864,7 +881,6 @@ class BTBController extends Controller
             $data['data'] = $btb_master;
         }
         return response()->json($data);
-
     }
 
     public function bank_term_conditions($id)
@@ -884,7 +900,6 @@ class BTBController extends Controller
         $btb->terms_conditions = $bank_terms_conditions;
 
         return response()->json($btb);
-
     }
 
     public function amendment_letter($id)

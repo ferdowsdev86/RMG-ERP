@@ -8,7 +8,7 @@
                             <li><strong>Unit :</strong> {{ $unitList[$issue->unit_id]['hr_unit_name'] }}</li>
                             <li><strong>Buyer :</strong> {{ $buyer_list[$issue->buyer_id]->b_name??'' }}</li>
                             <li><strong>Style :</strong> {{ $issue->style_no??'' }}</li>
-                            <li><strong>Requisition No:</strong> {{ $issue->requisition_no }}</li>
+                            <li><strong>PO No:</strong> {{ $issue->po_no }}</li>
                         </ul>
                     </div>
                     <div class="col-6 pb-0">
@@ -16,6 +16,7 @@
                             <li><strong>Issue Date :</strong> {{ $issue->issue_date }}</li>
                             <li><strong>Issue No:</strong> {{ $issue->issue_no }}</li>
                             <li><strong>Issue By:</strong> {{ $user[$issue->created_by]??'' }}</li>
+                            <li><strong>Requisition No:</strong> {{ $issue->requisition_no }}</li>
                         </ul>
                     </div>
                 </div>
@@ -59,4 +60,4 @@
             </div>
         </div>
     </div>
-</div>  
+</div>

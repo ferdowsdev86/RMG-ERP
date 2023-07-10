@@ -25,9 +25,6 @@ class CashIncentiveController extends Controller
 
     public function incentive_percentage_list()
     {
-        // $oracleDB = oracle_db();
-        // dd($oracleDB->table('EXPORT_CASH_INCENTIVE')->where([['fno','CB474'],['pct',4],['cash_incentive','B']])->whereNotNull('ram')->get());
-
         return view('commercial.cash-incentive.index');
     }
     public function incentive_percentage_list_data(Request $request)

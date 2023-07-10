@@ -1,17 +1,18 @@
 <div class="row1">
     <div class="col">
         <div class="panel panel-info">
-            <div class="col-lg-12 invoiceBody">
+            <div class="col-lg-12 invoiceBody mt-0" style="background: #eee; padding: 10px;">
                 <div class="invoice-details mt25 row">
-                    <div class="well col-6">
+                    <div class="well col-6 pb-0">
                         <ul class="list-unstyled mb0">
                             <li><strong>Unit :</strong> {{ $unitList[$issue->unit_id]['hr_unit_name'] }}</li>
-                            <li><strong>Buyer :</strong> {{ $buyer_list[$issue->buyer_id]->b_name }}</li>
-                            <li><strong>Style :</strong> {{ $issue->style_no }}</li>
+                            <li><strong>Buyer :</strong> {{ $buyer_list[$issue->buyer_id]->b_name??'' }}</li>
+                            <li><strong>Style :</strong> {{ $issue->style_no??'' }}</li>
+                            <li><strong>Requisition No:</strong> {{ $issue->requisition_no }}</li>
                         </ul>
                     </div>
-                    <div class="col-6">
-                        <ul class="list-unstyled mb0 pull-right">
+                    <div class="col-6 pb-0">
+                        <ul class="list-unstyled mb0 pull-right issue-right">
                             <li><strong>Issue Date :</strong> {{ $issue->issue_date }}</li>
                             <li><strong>Issue No:</strong> {{ $issue->issue_no }}</li>
                             <li><strong>Issue By:</strong> {{ $user[$issue->created_by]??'' }}</li>
@@ -38,13 +39,13 @@
                             <td>{{ ++$i }}</td>
                             <td>{{ $details->item_description }}</td>
                             <td>{{ $details->uom }}</td>
-                            <td class="text-right">{{ $details->stock_qty }}</td>
-                            <td class="text-right">{{ $details->issue_qty }}</td>
+                            <td class="text-right stock-qty">{{ $details->stock_qty }}</td>
+                            <td class="text-right issue-qty">{{ $details->issue_qty }}</td>
                         </tr>
                         @endforeach
                         <tr>
-                            <td colspan="4" class="text-right"><strong>Total Quantity</strong></td>
-                            <td class="text-right"><strong> {{ $total_qty }}</strong></td>
+                            <td colspan="4" class="text-right total-quantity" ><strong>Total Quantity</strong></td>
+                            <td class="text-right total-quantity-number"><strong> {{ $total_qty }}</strong></td>
                         </tr>
                     </tbody>
                 </table>

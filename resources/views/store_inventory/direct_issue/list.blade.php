@@ -68,14 +68,16 @@
         <div class="modal-content"
             style="height:auto; width: 60%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-            <div class="content-area pt-4 pl-4 pb-0">
+            <div class="content-area pt-4 pl-4 pb-0" >
                 <h4 class="font-weight-bold text-left">
                     Issue Details 
                     <!-- print area -->
+                    <button type="button" class="btn btn-xs btn-primary" onclick="printFunction()" tabindex="0"><i class="fa fa-print"></i> Print</button>
+
                 </h4>
             </div>
             <hr>
-            <div class="modal-body-content"></div>
+            <div class="modal-body-content" id="printId"></div>
         </div>
         
     </div>
@@ -178,8 +180,8 @@
                 { data: 'unit_name', name: 'unit_name' },
                 { data: 'buyer_name', name: 'buyer_name',orderable: false },
                 { data: 'style_no', name: 'style_no',orderable: false },
-                { data: 'issue_no', name: 'issue_no' },
                 { data: 'requisition_no', name: 'requisition_no' },
+                { data: 'issue_no', name: 'issue_no' },
                 { data: 'issue_date', name: 'issue_date'},
                 { data: 'items', name: 'items'},
                 { data: 'total_qty', name: 'total_qty'},
@@ -228,5 +230,15 @@
             }
         });
     });
+
+     function printFunction() {
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/direct-issue-report.css"],
+                });
+
+                print.render(document.getElementById("printId"));
+            }
+
     </script>
 @endpush

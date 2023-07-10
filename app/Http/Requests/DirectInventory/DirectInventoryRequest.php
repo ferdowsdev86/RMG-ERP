@@ -10,11 +10,11 @@ class DirectInventoryRequest extends BaseRequest
     {
         return [
             "category" => "required",
-            "hr_unit_id" => "nullable|exists:hr_unit,hr_unit_id",
-            "mr_buyer_id" => "nullable|exists:mr_buyer,b_id",
+            "hr_unit_id" => "required|exists:hr_unit,hr_unit_id",
+            "mr_buyer_id" => "required|exists:mr_buyer,b_id",
             "mr_supplier_id" => "nullable",
             "cm_file_id" => "nullable",
-            "mr_item_id" => "required",
+            "item_name" => "required",
             "mr_item_description" => "nullable",
             "art_name" => "nullable",
             "mr_style_no" => "required",
@@ -25,7 +25,7 @@ class DirectInventoryRequest extends BaseRequest
             "size" => "nullable",
             "uom" => "required",
             "quantity" => "required",
-            "unit_price" => "required",
+            "unit_price" => "nullable",
             "value" => "nullable",
             "remarks" => "nullable",
             "additionals" => "nullable"
@@ -41,11 +41,14 @@ class DirectInventoryRequest extends BaseRequest
     {
         return [
             "category.required" => "Please select a category.",
-            "hr_unit.required" => "Please select an unit",
-            "item.required" => "Please select an item",
+            "hr_unit_id.required" => "Please select an unit",
+            "mr_buyer_id.required" => "Please select a buyer",
+            "item_name.required" => "Please select an item",
+            "mr_style_no.required" => "Please select a style",
             "uom.required" => "Please select an unit of measurement",
             "quantity.required" => "Please mention quantity",
             "unit_price.required" => "Please mention unit price",
+            "value.required" => "Please mention value",
         ];
     }
 }

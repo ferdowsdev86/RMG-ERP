@@ -16,21 +16,7 @@
                         <v-app>
                             <v-main>
                                 <!-- <v-container> -->
-                                <v-row>
-                                    <div class="col-sm-12 col-md-10">
-                                        <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1" @click="exportWithCSV()">CSV</a>
-                                        <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1" @click="exportWithExcel()">EXCEL</a>
-                                        <!-- <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm rounded-pill mr-1" @click="exportWithPDF()">PDF</a>
-                                        <a href="javascript:void(0)" class="btn btn-outline-secondary btn-sm rounded-pill mr-1" @click="print()">PRINT</a> -->
-                                        <a href="javascript:void(0)" class="btn btn-primary btn-sm rounded-pill mr-1" @click="getDataLoad()"><i class="la la-refresh"></i> Refresh</a>
-                                    </div>
-                                    <!-- <div class="col-sm-12 col-md-2">
-                                        <div class="form-group has-search" style="position: relative;">
-                                            <span class="fa fa-search form-control-feedback" style="position: absolute; right: 10px; top: 10px"></span>
-                                            <input type="search" autofocus="autofocus" placeholder="Type here to search..." class="form-control border-primary search-input clearable">
-                                        </div>
-                                    </div> -->
-                                </v-row>
+                                
                                 <v-row>
                                     <v-col>
                                         <!-- <v-card> -->
@@ -40,9 +26,11 @@
                                                 
                                                 <v-spacer></v-spacer>
 
-                                                <!-- <v-text-field class="search-modify" v-model="search"
-                                                              append-icon="mdi-magnify"
-                                                              label="Search" single-line hide-details></v-text-field> -->
+                                                <div class="pull-right">
+                                                    <a href="javascript:void(0)" class="btn btn-outline-success btn-sm rounded-pill mr-1 text-success" @click="exportWithCSV()">CSV</a>
+                                                    <a href="javascript:void(0)" class="btn btn-outline-warning btn-sm rounded-pill mr-1 text-warning" @click="exportWithExcel()">EXCEL</a>
+                                                    <a href="javascript:void(0)" class="btn btn-primary btn-sm rounded-pill mr-1 text-white" @click="getDataLoad()"><i class="la la-refresh"></i> Refresh</a>
+                                                </div>
                                             </v-card-title>
                                         </div>
 
@@ -172,7 +160,7 @@
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(row, index) in tableData" :key="index">
                                                                 <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                <td class="text-center" v-html="row.mcat_name"></td>
+                                                                <td class="text-center" v-html="row.category"></td>
                                                                 <td class="text-center" v-html="row.b_name"></td>
                                                                 <td class="text-center" v-html="row.item_name"></td>
                                                                 <td class="text-center" v-html="row.mr_style_no"></td>

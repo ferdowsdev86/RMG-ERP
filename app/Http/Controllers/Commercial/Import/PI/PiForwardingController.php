@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use App\Models\Commercial\CmPiMaster;
 use DB, ACL, DataTables, Auth, Validator;
 use App\Notifications\Commercial\PiReturn;
+use App\Models\Commercial\Setup\CMFile;
 use App\Http\Resources\Commercial\PIForwardingResources;
 
 class PiForwardingController extends Controller
@@ -316,7 +317,7 @@ class PiForwardingController extends Controller
         'sm.shipping_mode_name as ship_mode',
         'a.pi_date',
         'a.pi_status','a.block_status','a.pi_type',
-        'a.btb_status','a.tt_approval_status','a.tt_foc_type',
+        'a.btb_status','a.tt_approval_status','a.tt_foc_type', 'a.file_id', 'a.branch_id',
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("(CASE WHEN a.revision_status = '1' THEN a.pi_revision_value ELSE a.total_pi_value END) as total_pi_value"),
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT'
@@ -820,6 +821,35 @@ class PiForwardingController extends Controller
       DB::commit();
       $data['type'] = 'success';
       $data['message'] = 'Successfully Return to Merchandiser';
+
+      return response($data);
+    } catch (\Exception $e) {
+      DB::rollback();
+      $data['message'] = $e->getMessage();
+      return response($data);
+    }
+  }
+  public function searchFile(Request $request)
+  {
+    $data  = CMFile::with('bank')->where('file_no', "LIKE", "%{$request->search}%")->get();
+    return $data;
+  }
+  public function getBranch(Request $request)
+  {
+    $data  = DB::table('bank_branch')->where('bank_id', $request->bank_id)->get();
+    return $data;
+  }
+  public function saveFileAndBranch(Request $request)
+  {
+    DB::beginTransaction();
+    try {
+      DB::table('cm_pi_master')->where('id', $request->pi_master_id)->update([
+        'file_id' => $request->file_id,
+        'branch_id' => $request->branch_id ?? null,
+      ]);
+      DB::commit();
+      $data['type'] = 'success';
+      $data['message'] = 'Successfully file include';
 
       return response($data);
     } catch (\Exception $e) {

@@ -45317,6 +45317,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BFBuyerDetailsReport",
   props: ["not_stage_data", "start_date", "end_date", "type", "total_value", "total_po_value", "total_diff"],
@@ -45325,6 +45328,13 @@ __webpack_require__.r(__webpack_exports__);
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printNotReceivedData").html());
       location.href = url;
       return false;
+    },
+    countDays: function countDays(exp_date) {
+      var now = moment__WEBPACK_IMPORTED_MODULE_0___default()(new Date()); //todays date
+      var end = moment__WEBPACK_IMPORTED_MODULE_0___default()(exp_date); // another date
+      var duration = moment__WEBPACK_IMPORTED_MODULE_0___default.a.duration(now.diff(end));
+      var days = duration.asDays();
+      return parseInt(days);
     }
   }
 });
@@ -91524,6 +91534,7 @@ __webpack_require__.r(__webpack_exports__);
         style_no: "",
         requisition_no: "",
         buyer_id: "",
+        po_id: null,
         remarks: "",
         unit_id: null,
         category: null
@@ -91546,7 +91557,10 @@ __webpack_require__.r(__webpack_exports__);
         value: 4
       }],
       categoryList: ['niddle', 'electric', 'spare'],
-      loading: false
+      loading: false,
+      displayPOField: false,
+      poOptions: [],
+      allowedTypeForDisplayPOField: [1, 2]
     };
   },
   props: ["attributes"],
@@ -91556,6 +91570,31 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.unit_id = parseInt(this.attributes.select_unit);
   },
   methods: {
+    displayPOFieldCond: function displayPOFieldCond() {
+      this.displayPOField = false;
+      this.poOptions = [];
+      if ((parseInt(this.fields.type) == 1 || parseInt(this.fields.type) == 2) && parseInt(this.fields.buyer_id) > 0) {
+        this.displayPOField = true;
+      }
+    },
+    onSearch: function onSearch(search, loading) {
+      var _this = this;
+      if (search.length) {
+        this.poOptions = [];
+        loading(true);
+        axios.post(this.url + "/store_inventory/get-po-with-buyer", {
+          buyer_id: this.fields.buyer_id,
+          limit: 20,
+          search: search
+        }).then(function (response) {
+          _this.poOptions = response.data;
+        })["catch"](function (error) {
+          console.log(error);
+        })["finally"](function () {
+          loading(false);
+        });
+      }
+    },
     qtyCheck: function qtyCheck(i, item) {
       if (parseFloat(item.issue_qty) > parseFloat(item.stock_qty)) {
         $.notify("Issue quantity can not exists stock quantity!", "error");
@@ -91582,9 +91621,11 @@ __webpack_require__.r(__webpack_exports__);
       }
       this.fields.buyer_id = '';
       this.fields.style_no = '';
+      this.displayPOFieldCond();
     },
     dataChange: function dataChange(stage) {
-      var _this = this;
+      var _this2 = this;
+      this.displayPOFieldCond();
       var flag = 0;
       if (this.fields.unit_id === null) {
         flag = 1;
@@ -91613,15 +91654,15 @@ __webpack_require__.r(__webpack_exports__);
             stage: stage
           }
         }).then(function (response) {
-          _this.loading = false;
+          _this2.loading = false;
           var data = response.data;
           // console.log(response.data);
           if (stage == 1) {
-            _this.styleList = [];
-            _this.styleList = response.data;
+            _this2.styleList = [];
+            _this2.styleList = response.data;
           } else if (stage == 2) {
-            _this.loadItems = [];
-            _this.loadItems = response.data;
+            _this2.loadItems = [];
+            _this2.loadItems = response.data;
           }
         })["catch"](function (error) {
           // $.notify("Something wrong, please try again!", "error");
@@ -228634,6 +228675,13 @@ var render = function render() {
           "text-align": "center"
         }
       }, [_vm._v(_vm._s(po.expected_dt))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center",
+        "class": _vm.countDays(po.expected_dt) > 7 ? "text-danger" : "",
+        staticStyle: {
+          border: "1px solid #dee2e6",
+          "text-align": "center"
+        }
+      }, [_vm._v(_vm._s(_vm.countDays(po.expected_dt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-right",
         staticStyle: {
           border: "1px solid #dee2e6",
@@ -228730,6 +228778,12 @@ var staticRenderFns = [function () {
       border: "1px solid #dee2e6",
       "text-align": "center"
     }
+  }, [_vm._v("Overdue Days")]), _vm._v(" "), _c("th", {
+    staticClass: "bg-primary text-white text-center sticky-head2",
+    staticStyle: {
+      border: "1px solid #dee2e6",
+      "text-align": "center"
+    }
   }, [_vm._v("Value")])]);
 }, function () {
   var _vm = this,
@@ -228741,7 +228795,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total PO Value")])]);
 }, function () {
@@ -228754,7 +228808,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total Invoice Value")])]);
 }, function () {
@@ -228767,7 +228821,7 @@ var staticRenderFns = [function () {
       "text-align": "right"
     },
     attrs: {
-      colspan: "9"
+      colspan: "10"
     }
   }, [_c("b", [_vm._v("Total Difference")])]);
 }, function () {
@@ -228776,7 +228830,7 @@ var staticRenderFns = [function () {
   return _c("tr", [_c("td", {
     staticClass: "text-center text-danger",
     attrs: {
-      colspan: "10"
+      colspan: "11"
     }
   }, [_c("b", [_vm._v("No Data Found")])])]);
 }];
@@ -340667,7 +340721,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-8 pr0"
+    staticClass: "col-xs-12 col-sm-4 pr0"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0"
   }, [_c("textarea", {
@@ -340696,6 +340750,34 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-xs-12 col-sm-4 pr0"
+  }, [_vm.displayPOField ? _c("div", {
+    staticClass: "form-group has-float-label has-required"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.poOptions,
+      label: "label",
+      reduce: function reduce(po) {
+        return po.value;
+      },
+      placeholder: "Choose PO...",
+      id: "po"
+    },
+    on: {
+      search: _vm.onSearch
+    },
+    model: {
+      value: _vm.fields.po_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "po_id", $$v);
+      },
+      expression: "fields.po_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po"
+    }
+  }, [_vm._v("PO")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "col-xs-12 col-sm-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label mb-0 has-required"
@@ -340771,7 +340853,7 @@ var render = function render() {
     staticClass: "content-area pt-4 pl-4 pb-0"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-left"
-  }, [_vm._v("\n                        Issue Details \n                        "), _c("button", {
+  }, [_vm._v("\n                        Issue Details\n                        "), _c("button", {
     staticClass: "btn btn-xs btn-primary",
     attrs: {
       type: "button",

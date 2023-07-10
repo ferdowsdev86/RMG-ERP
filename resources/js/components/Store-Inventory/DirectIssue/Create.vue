@@ -41,9 +41,9 @@
                                     <label for="choose_item">Choose Item</label>
                                 </div>
                             </div>
-                            
+
                         </div>
-                        
+
                     </div>
                 </div>
                 <!-- show po modal -->
@@ -126,10 +126,10 @@
                                         <thead>
                                             <tr class="text-center active">
                                                 <th width="5%">
-                                                    
+
                                                 </th>
                                                 <th class="vertical-align">SL</th>
-                                                
+
                                                 <th class="vertical-align">Item Description</th>
                                                 <th class="vertical-align">UOM</th>
                                                 <th class="vertical-align">Available Qty</th>
@@ -163,10 +163,16 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-xs-12 col-sm-8 pr0">
+                            <div class="col-xs-12 col-sm-4 pr0">
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
                                     <label for="remarks">Remarks</label>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-sm-4 pr0">
+                                <div class="form-group has-float-label has-required" v-if="displayPOField">
+                                    <v-select v-model="fields.po_id" :options="poOptions" label="label" :reduce="(po) => po.value" @search="onSearch" placeholder="Choose PO..." id="po"></v-select>
+                                    <label for="po">PO</label>
                                 </div>
                             </div>
                             <div class="col-xs-12 col-sm-2">
@@ -193,7 +199,7 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area pt-4 pl-4 pb-0">
                         <h4 class="font-weight-bold text-left">
-                            Issue Details 
+                            Issue Details
                             <button type="button" class="btn btn-xs btn-primary" @click="printFunction" tabindex="0"><i class="fa fa-print"></i> Print</button>
                             <!-- print area -->
                         </h4>
@@ -201,7 +207,7 @@
                     <hr>
                     <div class="modal-body-content" id="printId"></div>
                 </div>
-                
+
             </div>
         </div>
     </div>
@@ -222,6 +228,7 @@
                     style_no:"",
                     requisition_no:"",
                     buyer_id:"",
+                    po_id: null,
                     remarks:"",
                     unit_id: null,
                     category: null,
@@ -233,6 +240,9 @@
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2},{key:"General Store",value:3},{key:"Maintenance",value:4}],
                 categoryList: ['niddle', 'electric', 'spare'],
                 loading:false,
+                displayPOField: false,
+                poOptions: [],
+                allowedTypeForDisplayPOField: [1, 2],
             };
         },
         props: ["attributes"],
@@ -244,6 +254,33 @@
 
 
         methods: {
+            displayPOFieldCond() {
+                this.displayPOField = false;
+                this.poOptions = [];
+
+                if ((parseInt(this.fields.type) == 1 || parseInt(this.fields.type) == 2) && parseInt(this.fields.buyer_id) > 0) {
+                    this.displayPOField = true;
+                }
+            },
+
+            onSearch(search, loading){
+                if(search.length) {
+                    this.poOptions = [];
+                    loading(true);
+                    axios
+                        .post(this.url + "/store_inventory/get-po-with-buyer", { buyer_id: this.fields.buyer_id, limit: 20, search: search })
+                        .then(response => {
+                            this.poOptions = response.data;
+                        })
+                        .catch(error => {
+                            console.log(error)
+                        })
+                        .finally(() => {
+                            loading(false);
+                        })
+                }
+            },
+
             qtyCheck(i,item) {
                 if (parseFloat(item.issue_qty) > parseFloat(item.stock_qty)) {
                     $.notify("Issue quantity can not exists stock quantity!", "error");
@@ -270,8 +307,12 @@
                 }
                 this.fields.buyer_id = '';
                 this.fields.style_no = '';
+
+                this.displayPOFieldCond();
             },
             dataChange(stage) {
+                this.displayPOFieldCond();
+
                 let flag = 0;
                 if(this.fields.unit_id === null){
                     flag = 1;
@@ -316,7 +357,7 @@
                         // console.log(error);
                     });
                 }
-                
+
             },
             onChangeStyle(){
                 this.search_flag = false;

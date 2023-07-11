@@ -99987,39 +99987,35 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           isVisible: true,
           orderable: false
         }, {
-          title: 'Before Wash Length',
+          title: 'Style',
           type: 'text',
-          key: 'before_wash_length',
+          key: 'stl_no',
           isVisible: true,
           orderable: false
         }, {
-          title: 'Before Wash width',
+          title: 'Order',
           type: 'text',
-          key: 'before_wash_width',
+          key: 'order_code',
+          isVisible: true,
+          orderable: false
+        },
+        // {
+        //     title: 'PO NO',
+        //     type: 'text',
+        //     key: 'po_no',
+        //     isVisible: true,
+        //     orderable: false
+        // },
+        {
+          title: 'Shrinkage Group',
+          type: 'text',
+          key: 'shrinkage_group',
           isVisible: true,
           orderable: false
         }, {
-          title: 'Average Length',
+          title: 'Shade',
           type: 'text',
-          key: 'avg_length',
-          isVisible: true,
-          orderable: false
-        }, {
-          title: 'Average width',
-          type: 'text',
-          key: 'avg_width',
-          isVisible: true,
-          orderable: false
-        }, {
-          title: 'Shrinkage Length',
-          type: 'text',
-          key: 'shrinkage_length',
-          isVisible: true,
-          orderable: false
-        }, {
-          title: 'Shrinkage Width',
-          type: 'text',
-          key: 'shrinkage_width',
+          key: 'shade',
           isVisible: true,
           orderable: false
         }, {

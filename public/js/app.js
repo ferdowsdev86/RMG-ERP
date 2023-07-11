@@ -91740,7 +91740,7 @@ __webpack_require__.r(__webpack_exports__);
         style_no: "",
         requisition_no: "",
         buyer_id: "",
-        po_id: null,
+        po: {},
         remarks: "",
         unit_id: null,
         category: null
@@ -341225,7 +341225,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-md-2"
+    staticClass: "col-md-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -341253,7 +341253,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-2"
+    staticClass: "col-md-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -341281,7 +341281,7 @@ var render = function render() {
       "for": "item_type"
     }
   }, [_vm._v("Type")])], 1)]), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-2"
+    staticClass: "col-md-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -341311,7 +341311,7 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Buyer")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 1 || _vm.fields.type === 2 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12"
+    staticClass: "col-md-3 col-sm-12 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -341337,7 +341337,7 @@ var render = function render() {
       "for": "from_date"
     }
   }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fields.type === 4 ? _c("div", {
-    staticClass: "col-md-3 col-sm-12"
+    staticClass: "col-md-3 col-sm-12 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -341361,7 +341361,7 @@ var render = function render() {
       "for": "category"
     }
   }, [_vm._v("Category")])], 1)]) : _vm._e(), _vm._v(" "), _vm.search_flag ? _c("div", {
-    staticClass: "col-md-3 col-sm-12"
+    staticClass: "col-md-3 col-sm-12 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
@@ -341601,6 +341601,25 @@ var render = function render() {
           return _vm.qtyCheck(i, item);
         }]
       }
+    }), _vm._v(" "), _c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: item.unit_price,
+        expression: "item.unit_price"
+      }],
+      attrs: {
+        type: "hidden"
+      },
+      domProps: {
+        value: item.unit_price
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+          _vm.$set(item, "unit_price", $event.target.value);
+        }
+      }
     })])]);
   }), _vm._v(" "), _vm.selected_items.length === 0 ? _c("tr", [_c("td", {
     staticClass: "text-center",
@@ -341651,7 +341670,7 @@ var render = function render() {
       options: _vm.poOptions,
       label: "label",
       reduce: function reduce(po) {
-        return po.value;
+        return po;
       },
       placeholder: "Choose PO...",
       id: "po"
@@ -341660,11 +341679,11 @@ var render = function render() {
       search: _vm.onSearch
     },
     model: {
-      value: _vm.fields.po_id,
+      value: _vm.fields.po,
       callback: function callback($$v) {
-        _vm.$set(_vm.fields, "po_id", $$v);
+        _vm.$set(_vm.fields, "po", $$v);
       },
-      expression: "fields.po_id"
+      expression: "fields.po"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {

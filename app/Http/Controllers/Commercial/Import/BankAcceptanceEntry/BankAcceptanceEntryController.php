@@ -24,7 +24,7 @@ class BankAcceptanceEntryController extends Controller
         $this->financeService = $financeService;
         ini_set('zlib.output_compression', 1);
     }
-    
+
     public function index(){
         try {
             $imports = collect(DB::table('mbmcomm.import_master as im')
@@ -230,7 +230,8 @@ class BankAcceptanceEntryController extends Controller
             // dd($request->all());
             $cm_bank_acpt = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
             ->select('acc.*','f.file_no','b.bank_name','btb.file_id','btb.bank_id','s.sup_id',
-            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number','btb.lc_type_id',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
+            's.sup_name','s.sup_code','s.advance_account_id','btb.lc_number',
+            'btb.lc_type_id',DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"))
             ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
             ->join('bank as b','btb.bank_id','=','b.id')
             ->join('cm_file as f','btb.file_id','=','f.id')
@@ -286,11 +287,11 @@ class BankAcceptanceEntryController extends Controller
                     'source_point' => 'INTEREST CHARGING',
                     'show_json_data' => 1,
                     'details' => [
-                        ['key'=> 'B/L NO.','value'=> $cm_bank_acpt->transp_doc_no1],
+                        ['key'=> 'B/L NO.','value'=> $import_master->transp_doc_no1],
                         ['key'=> 'AMOUNT','value'=> $total_amount],
                         ['key'=> 'INTEREST CHARGING','value'=> 'YES'],
                     ],
-                    'subject_id' => $cm_bank_acpt->import_master_id,
+                    'subject_id' => $import_master->id,
                     'subject_type' => 'interest_charging',
                 ];
 
@@ -300,18 +301,18 @@ class BankAcceptanceEntryController extends Controller
                     'chart_of_account_id' => $upas_interest_coa_account->id,
                     'debit' => $total_amount,
                     'credit' => 0,
-                    'narration' => "UPAS Interest :: [B/L NO. - $cm_bank_acpt->transp_doc_no1]",
+                    'narration' => "UPAS Interest :: [B/L NO. - $import_master->transp_doc_no1]",
                     'type' => 'interest_charging',
-                    'source' => $cm_bank_acpt->import_master_id
+                    'source' => $import_master->id
                 ]);
                 array_push($item_data, [
                     'cost_centre_id' => 2,
                     'chart_of_account_id' => $bank_upas_coa_account->id,
                     'debit' => 0,
                     'credit' => $total_amount,
-                    'narration' => "UPAS :: [B/L NO. - $cm_bank_acpt->transp_doc_no1]",
+                    'narration' => "UPAS :: [B/L NO. - $import_master->transp_doc_no1]",
                     'type' => 'interest_charging',
-                    'source' => $cm_bank_acpt->import_master_id,
+                    'source' => $import_master->id,
                 ]);
             }
 
@@ -345,7 +346,7 @@ class BankAcceptanceEntryController extends Controller
             ]);
             if(!in_array($cm_bank_acpt->lc_type_id,[1,7,9]))
             {
-                $loan_provision_amount = Entry::where('subject_id',$cm_bank_acpt->import_master_id)->whereIn('subject_type',['supplier_loan_creation',
+                $loan_provision_amount = Entry::where('subject_id',$import_master->id)->whereIn('subject_type',['supplier_loan_creation',
                 'interest_charging'])->sum('debit');
 
                 if($loan_provision_amount  > 0 && ($total_amount != number_format($loan_provision_amount,2,'.','')))

@@ -411,47 +411,40 @@
                             orderable: false
                         },
                         {
-                            title: 'Before Wash Length',
+                            title: 'Style',
                             type: 'text',
-                            key: 'before_wash_length',
+                            key: 'stl_no',
                             isVisible: true,
                             orderable: false
                         },
                         {
-                            title: 'Before Wash width',
+                            title: 'Order',
                             type: 'text',
-                            key: 'before_wash_width',
+                            key: 'order_code',
+                            isVisible: true,
+                            orderable: false
+                        },
+                        // {
+                        //     title: 'PO NO',
+                        //     type: 'text',
+                        //     key: 'po_no',
+                        //     isVisible: true,
+                        //     orderable: false
+                        // },
+                        {
+                            title: 'Shrinkage Group',
+                            type: 'text',
+                            key: 'shrinkage_group',
                             isVisible: true,
                             orderable: false
                         },
                         {
-                            title: 'Average Length',
+                            title: 'Shade',
                             type: 'text',
-                            key: 'avg_length',
+                            key: 'shade',
                             isVisible: true,
                             orderable: false
-                        },
-                        {
-                            title: 'Average width',
-                            type: 'text',
-                            key: 'avg_width',
-                            isVisible: true,
-                            orderable: false
-                        },
-                        {
-                            title: 'Shrinkage Length',
-                            type: 'text',
-                            key: 'shrinkage_length',
-                            isVisible: true,
-                            orderable: false
-                        },
-                        {
-                            title: 'Shrinkage Width',
-                            type: 'text',
-                            key: 'shrinkage_width',
-                            isVisible: true,
-                            orderable: false
-                        },
+                        },                       
                         {
                             title: 'Action',
                             type: 'action',
@@ -602,7 +595,7 @@
                 this.fields.uom_id = data.pi_uom_id;
                 this.fields.item_id = data.mr_cat_item_id;
                 this.fields.order_id = data.order_id;
-                this.fields.roll_act_yds = data.act_yds;
+                this.fields.roll_act_yds = data.inv_yds;
                 this.fields.cm_pi_details_id = data.cm_pi_details_id;
                 // console.log(this.fields.sup_id)
                 await axios

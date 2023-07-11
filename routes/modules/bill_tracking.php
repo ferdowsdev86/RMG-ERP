@@ -3,6 +3,8 @@ Route::resource('bill-tracking', 'BillTracking\BillTrackingController');
 Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::get('bill-receive-list', 'BillTracking\BillReceiveController@list');
+Route::get('bill_tracking/bill_receive/getCategories', 'BillTracking\BillReceiveController@getCategories');
+Route::post('bill_tracking/bill_receive/cnf_bill_store', 'BillTracking\BillReceiveController@cnf_bill_store');
 Route::get('transport-info', 'BillTracking\BillReceiveController@transportInfo');
 Route::resource('bill-tracking-approval', 'BillTracking\BillApprovalController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');

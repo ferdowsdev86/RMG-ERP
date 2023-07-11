@@ -99,7 +99,7 @@ class PackingController extends Controller
                     $art_segregate_pi_data[] = $clone;
                 }
             }
-
+            $data['pi_data']=collect($art_segregate_pi_data);
             $item_color_article = collect($art_segregate_pi_data)->sortBy('reference_clr_name')->groupBy(['mr_cat_item_id', 'clr_id', 'article_id', 'unit_price']);
             $item_color_article_data = [];
 
@@ -177,10 +177,14 @@ class PackingController extends Controller
 
             $color_data = [];
             $gate_in_details_data = [];
-            foreach ($colors as $color) {
-                $roll_id = [];
 
+            // dd($inputs->pi_data,$colors);
+            foreach ($colors as $ckey => $color) {
+                $roll_id = [];
+    
                 foreach ($color->colors as $key => $clr) {
+
+
                     $clr->inv_qty = 0;
                     $clr_qty = $clr->qty;
                     $clr->clr_roll_ids = [];
@@ -190,6 +194,8 @@ class PackingController extends Controller
                         ->where('unit_price', $clr->price)
                         ->sortBy('pi_date')
                         ->values()->all();
+
+                    // dd($clr,$clr_pi_data,$inputs->pi_data);
 
                     foreach ($color->rolls as $roll) {
                         if ($clr_qty >= $roll->inv_yds) {
@@ -209,8 +215,14 @@ class PackingController extends Controller
                                     $clr->inv_qty += $roll->inv_yds;
                                 }
                             }
+                        }else {
+                            $roll_id[] = $roll->id;
+                            $clr->clr_roll_ids[] = $roll;
+                            $clr->inv_qty += $roll->inv_yds;
                         }
                     }
+
+                    
 
                     $color_data[] = [
                         'inspection_id' => $inspection->id,
@@ -231,12 +243,16 @@ class PackingController extends Controller
                         'created_at' => date('Y-m-d H:i:s')
                     ];
 
+                    // dd($clr_pi_data);
+
                     $pi_roll_id = [];
                     foreach ($clr_pi_data as $pkey => $pi) {
                         $pi->inv_qty = 0;
                         $pi->roll_ids = [];
                         $pi_qty = $pi->qty;
+                        
                         foreach ($clr->clr_roll_ids as $roll) {
+                            // dd($pi, $roll->inv_yds);
                             if ($pi_qty >= $roll->inv_yds) {
                                 if (!in_array($roll->id, $pi_roll_id)) {
                                     if (($pkey + 1) != count($clr_pi_data)) {
@@ -252,6 +268,10 @@ class PackingController extends Controller
                                         $pi->inv_qty += $roll->inv_yds;
                                     }
                                 }
+                            } else {
+                                $pi_roll_id[] = $roll->id;
+                                $pi->roll_ids[] = $roll->id;
+                                $pi->inv_qty += $roll->inv_yds;
                             }
                         }
                         $gate_in_details_data[] = [
@@ -281,6 +301,8 @@ class PackingController extends Controller
 
                 // dd($color);
             }
+
+            // dd($color_data,$gate_in_details_data);
 
             $fabric_summary = DB::table('mbmcomm.gate_in_details_fabric_summary')->insert($color_data);
 

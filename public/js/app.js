@@ -254727,7 +254727,8 @@ var render = function render() {
           staticClass: "form-control cursor-pointer price-amount",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            readonly: item.qty > 0 ? false : true
           },
           domProps: {
             value: item.booking_qty
@@ -274567,7 +274568,8 @@ var render = function render() {
           staticClass: "form-control cursor-pointer price-amount",
           attrs: {
             type: "number",
-            step: "any"
+            step: "any",
+            readonly: item.qty > 0 ? false : true
           },
           domProps: {
             value: item.booking_qty

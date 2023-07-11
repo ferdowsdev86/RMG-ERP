@@ -602,7 +602,7 @@
                 this.fields.uom_id = data.pi_uom_id;
                 this.fields.item_id = data.mr_cat_item_id;
                 this.fields.order_id = data.order_id;
-                this.fields.roll_act_yds = data.act_yds;
+                this.fields.roll_act_yds = data.inv_yds;
                 this.fields.cm_pi_details_id = data.cm_pi_details_id;
                 // console.log(this.fields.sup_id)
                 await axios

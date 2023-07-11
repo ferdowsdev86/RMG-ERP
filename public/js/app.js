@@ -100188,7 +100188,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
                 _this2.fields.uom_id = data.pi_uom_id;
                 _this2.fields.item_id = data.mr_cat_item_id;
                 _this2.fields.order_id = data.order_id;
-                _this2.fields.roll_act_yds = data.act_yds;
+                _this2.fields.roll_act_yds = data.inv_yds;
                 _this2.fields.cm_pi_details_id = data.cm_pi_details_id;
                 // console.log(this.fields.sup_id)
                 _context2.next = 22;

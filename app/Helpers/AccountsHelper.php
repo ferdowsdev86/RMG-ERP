@@ -316,6 +316,33 @@ function chartOfAccounts($groups, $chosen = 0, $step = 0, $all = [], $data)
 
     return $data;
 }
+function chartOfAccountsWithGroup($groups, $step = 0, $all = [], $data)
+{
+    if ($step == 0) {
+        $groups = $all['groups']->where('parent_id', 0)->sortBy('code');
+    }
+
+    if ($groups->count() > 0) {
+        foreach ($groups as $key => $group) {
+            $data[] = ['id' => null, 'selectable' => false, 'value' => spaces2($step) . '[' . $group->code . '] ' . $group->name];
+
+            $accounts = $all['accounts']->where('account_group_id', $group->id);
+            if ($accounts->count() > 0) {
+                foreach ($accounts as $key => $account) {
+                    $data[] = ['id' => $account->id, 'selectable' => true, 'value' => spaces2($step + 2) . '[' . $account->code . '] ' . $account->name];
+                    // $data[] = ['id' => $account->id, 'selectable' => true, 'value' =>  '[' . $account->code . '] ' . $account->name, 'selected' => $chosen == $account->id ? true : false];
+                }
+            }
+
+            $childrenGroups = $all['groups']->where('parent_id', $group->id);
+            if ($childrenGroups->count() > 0) {
+                $data = chartOfAccountsWithGroup($childrenGroups, $step + 1, $all, $data);
+            }
+        }
+    }
+
+    return $data;
+}
 
 function getAccounts($account_group_id){
     return ChartOfAccount::where('account_group_id', $account_group_id)->get();

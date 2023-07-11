@@ -2,30 +2,32 @@
 
 namespace App\Http\Controllers\BillTracking;
 
-use App\Exports\BillReceive\BillReceiveReportExport;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
-use App\Models\BillTracking\BillReceive;
-use App\Models\BillTracking\BillReceiveHistory;
-use App\Models\BillTracking\BillTrackingTruck;
-use App\Models\BillTracking\BillReceiveFile;
-use App\Models\BillTracking\Setup\BillType;
-use App\Models\BillTracking\Setup\TransportName;
-use App\Models\Merch\Supplier;
-use App\Services\Common\CommonService;
-use Illuminate\Support\Facades\File;
-use App\Models\Hr\Unit;
 use App\User;
-use Barryvdh\DomPDF\Facade as PDF;
-use DB, Validator, Excel, ZipArchive;
+use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
-use App\Models\BillTracking\AccountHead;
-use App\Models\BillTracking\ChildAccountHead;
-use App\Models\BillTracking\accountJournal;
+use App\Models\Merch\Supplier;
+use Barryvdh\DomPDF\Facade as PDF;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\File;
+use DB, Validator, Excel, ZipArchive;
 use App\Models\BillTracking\BtInvoice;
-use App\Models\BillTracking\BtCommercialInvoice;
+use App\Services\Common\CommonService;
+use App\Models\BillTracking\AccountHead;
+use App\Models\BillTracking\BillReceive;
 use Illuminate\Database\Eloquent\Builder;
-
+use App\Models\BillTracking\accountJournal;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\BillTracking\BillReceiveFile;
+use App\Models\BillTracking\ChildAccountHead;
+use App\Models\Commercial\CFImportBillMaster;
+use App\Models\Commercial\ImportBillCategory;
+use App\Models\BillTracking\BillTrackingTruck;
+use App\Models\BillTracking\BillReceiveHistory;
+use App\Models\BillTracking\BtCommercialInvoice;
+use App\Models\BillTracking\Setup\TransportName;
+use App\Models\Commercial\ImportBillCategoryType;
+use App\Exports\BillReceive\BillReceiveReportExport;
+use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
 
 class BillReceiveController extends Controller
 {
@@ -717,5 +719,127 @@ class BillReceiveController extends Controller
         }
 
         return response()->json(['messages' => 'No File Found!']);
+    }
+    public function getCategories()
+    {
+        $data['internal_categories'] = collect(ImportBillCategory::with('import_types')->where('status', '1')->where('imp_exp', 'LIKE', '%1%')->orderBy('sorting', 'asc')->orderBy('type', 'asc')->get())->map(function ($q) {
+            return (object)[
+                'imp_bill_cat_id' => $q->id,
+                'cat_name' => $q->cat_name,
+                'type' => $q->type,
+                'type_list' => collect($q->import_types)->map(function ($t) {
+                    return (object)[
+                        'type_id'     => $t->id,
+                        'type_name'   => $t->type_name,
+                        'calculation' => $t->calculation,
+                        'amount'      => ''
+                    ];
+                })
+            ];
+        })->groupBy('type');
+        $data['external_categories'] = ImportBillCategoryType::where('status', '1')->where([['imp_bill_cat_id', 8], ['imp_exp', 'LIKE', '%1%']])->orderBy('id', 'asc')->get();
+        $getAllGroupAndLedgers = getAllGroupAndLedgers();
+        $data['chart_of_accounts'] = chartOfAccountsWithGroup([], 0, $getAllGroupAndLedgers, []);
+        return $data;
+    }
+    public function cnf_bill_store(Request $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            dd($request->all());
+            $bill_no_exist_check = DB::table('mbmcomm.cf_import_bill_master')->where('bill_no', $request->bill_no)->when(!empty($request->id), function ($q) use ($request) {
+                $q->where('id', '<>', $request->id);
+            })->exists();
+            if ($bill_no_exist_check) {
+                $data['message'] = "This B/E Number already exist!";
+                return response()->json($data);
+            }
+
+            $collection = collect($request->all())->only(['bill_no', 'file_id', 'import_master_id', 'total_micellaneous_cost', 'total_charge', 'grand_total','type']);
+            $collection = empty($request->id) ? $collection->merge(['created_by' => auth()->user()->id]) : $collection->merge([
+                'miscellaneous_coa_id' => isset($request->internal) ? $request->internal['miscellaneous_account_id'] : null,
+                'updated_by' => auth()->user()->id
+            ]);
+            if (!empty($request->id)) {
+                $bill_master = CFImportBillMaster::with('bill_child')->findOrFail($request->id);
+                $bill_master->update($collection->all());
+            } else {
+                $bill_master = CFImportBillMaster::create($collection->all());
+
+                $bill_master = CFImportBillMaster::with('bill_child')->find($bill_master->id);
+            }
+            if ($bill_master) {
+                if (empty($request->id)) {
+                    DB::table('mbmcomm.import_master')->where('id', $request->import_master_id)->update(['cf_bill_status' => '1']);
+                }
+
+                $types = [];
+                if($request->type == 'Internal')
+                {
+                    foreach ($request->internal['category_groups'] as $group) {
+                        foreach ($group as $category) {
+                            // dd($category);
+                            foreach ($category['type_list'] as $type) {
+                                if (!empty($type['amount']) && ($type['amount'] > 0)) {
+                                    $types[] = [
+                                        'bill_master_id' => $bill_master->id,
+                                        'imp_bill_cat_id' => $category['imp_bill_cat_id'],
+                                        'imp_bill_type_id' => $type['type_id'],
+                                        'calculation' => $type['calculation'],
+                                        'amount' => $type['amount'],
+                                        'coa_id' => isset($type['account_id']) ? $type['account_id'] : null,
+                                        'created_by' => auth()->user()->id
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }else{
+                    foreach ($request->external['category'] as $type) {
+                        if (!empty($type['amount']) && ($type['amount'] > 0)) {
+                            $types[] = [
+                                'bill_master_id' => $bill_master->id,
+                                'imp_bill_cat_id' => $type['imp_bill_cat_id'],
+                                'imp_bill_type_id' => $type['id'],
+                                'calculation' => $type['calculation'],
+                                'amount' => $type['amount'],
+                                'coa_id' => isset($type['account_id']) ? $type['account_id'] : null,
+                                'created_by' => auth()->user()->id
+                            ];
+                        }
+                    }
+                }
+                
+                if (count($types) > 0) {
+                    $bill_child = [];
+                    foreach ($types as $key => $value) {
+                        $bill_child[$value['imp_bill_type_id']] = collect($value)->except(['imp_bill_type_id'])->all();
+                    }
+                    $bill_master->bill_child()->sync($bill_child);
+                }
+
+
+                
+                $data['type'] = 'success';
+                $data['message'] = 'Data saved successfully';
+
+                $data['value'] =  DB::table('mbmcomm.cf_import_bill_master AS a')
+                    ->join('mbmcomm.import_master as im', 'a.import_master_id', '=', 'im.id')
+                    ->join('cm_file as f', 'a.file_id', '=', 'f.id')
+                    ->where('a.id', $bill_master->id)
+                    ->orderBy('a.id', 'DESC')
+                    ->select('a.*', 'f.file_no', 'im.transp_doc_no1 as bl_no', 'im.transp_doc_date as bl_date', 'im.package', 'im.pkg_value')
+                    ->first();
+            } else {
+                $data['message'] = 'Failed to save data';
+            }
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

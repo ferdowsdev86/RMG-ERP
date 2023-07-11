@@ -59,7 +59,7 @@ class PackingController extends Controller
                     ->where('cm_pi_master_id', $q->cm_pi_master_id)
                     ->where('mr_cat_item_id', $q->mr_cat_item_id);
                 // ->where('art_name', '!=', null);
-                $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
+                $q->article_id = $import_pi_article_info->pluck('art_id')->join(', ') ?? null;
 
                 // if ($q->mr_cat_item_mcat_id == 1) {
 
@@ -69,8 +69,8 @@ class PackingController extends Controller
                 $q->receive_qty = null;
                 $q->cutable_witdh = null;
                 // $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
-                $q->unit_price = $import_pi_article_info->pluck('pi_unit_price')->unique()->join(',') ?? null;;
-                $q->qty = $import_pi_article_info->pluck('qty')->unique()->join(',') ?? null;;
+                $q->unit_price = $import_pi_article_info->pluck('pi_unit_price')->join(',') ?? null;;
+                $q->qty = $import_pi_article_info->pluck('qty')->join(',') ?? null;;
                 // } else {
                 //     $q->receive_qty = null;
                 //     $q->act_qty = '';

@@ -343357,7 +343357,7 @@ var render = function render() {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header"
-  }, [_vm._v("\n                                            Direct Material Inventory Stocks\n                                            \n                                            "), _c("v-spacer"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                            Direct Material Inventory Stocks\n\n                                            "), _c("v-spacer"), _vm._v(" "), _c("div", {
     staticClass: "pull-right"
   }, [_c("a", {
     staticClass: "btn btn-outline-success btn-sm rounded-pill mr-1 text-success",
@@ -343804,9 +343804,11 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm._v("Size")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
-  }, [_vm._v("Stock")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
+  }, [_vm._v("Stock")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("tbody", [_vm.loading ? [_c("tr", [_c("td", {
     attrs: {
-      colspan: "15"
+      colspan: "16"
     }
   }, [_c("div", {
     staticClass: "panel"
@@ -343889,6 +343891,11 @@ var render = function render() {
       staticClass: "text-center",
       domProps: {
         innerHTML: _vm._s(row.stock_qty)
+      }
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center",
+      domProps: {
+        innerHTML: _vm._s(row.unit_price)
       }
     })]);
   }) : [_c("tr", [_c("td", {

@@ -277,7 +277,7 @@ class ProductsizeController extends Controller
 
     public function productSizeUpdate(Request $request)
     {
-        return back()->with('error', "Something wrong, please contact IT Team");
+        // return back()->with('error', "Something wrong, please contact IT Team");
         //dd($request->all());
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
@@ -294,7 +294,7 @@ class ProductsizeController extends Controller
             $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
             // dd($productType);
 
-            $Productsizegrp = ProductSizeGroup::where('id', $request->prod_id)->update([
+            /*$Productsizegrp = ProductSizeGroup::where('id', $request->prod_id)->update([
                 'b_id' => $request->buyer,
                 'br_id' => $request->brand,
                 'size_grp_product_type' => $productType[$request->product_type],
@@ -302,7 +302,7 @@ class ProductsizeController extends Controller
                 'size_grp_name' => $this->quoteReplaceHtmlEntry($request->sg_name),
                 'updated_by' => auth()->user()->id,
                 'updated_at' => date('Y-m-d H:i:s')
-            ]);
+            ]);*/
 
             //productsize::where('mr_product_size_group_id', $request->prod_id)->delete();
             if (isset($request->seleted_sizes)) {
@@ -326,7 +326,7 @@ class ProductsizeController extends Controller
             }
 
             return redirect("merch/setup/productsize")
-                ->with('success', "Product Size Successfully updated.");
+                ->with('success', "Product Size Successfully New Inserted.");
         }
 
     }

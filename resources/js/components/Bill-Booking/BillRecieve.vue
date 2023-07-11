@@ -434,7 +434,7 @@
                             <div class="row">
                                 <div class="col-6 pb-0">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.bill_receive_type" :options="billTypeList"
+                                        <v-select v-model="fields.bill_receive_type" :options="billTypeList" @input="set_bill_type()"
                                                   label="bill_type" :reduce="(bill_type) => bill_type.id"
                                                   placeholder="Choose Bill Receive..."></v-select>
                                         <label :for="'bill_receive_type'">Bill Type</label>
@@ -793,18 +793,22 @@
             </div>
         </div>
         <!-- bill Receive history modal -->
+
+        <CNFChargeImportModal v-if="CNFChargeImport" @hideModal="CNFChargeImport = false" />
     </div>
 </template>
 <script>
 
 import StatusComponent from "./components/StatusComponent.vue";
 import ActionComponent from "./components/ActionComponent.vue";
+import CNFChargeImportModal from "./CNFChargeImportModal";
 
 export default {
     name: "billReceive",
-    components: {StatusComponent, ActionComponent},
+    components: {StatusComponent, ActionComponent, CNFChargeImportModal},
     data() {
         return {
+            CNFChargeImport: false,
             confirmButton: false,
             commentBox: false,
             expenseDialog: false,
@@ -1407,6 +1411,12 @@ export default {
                 this.setOrderable(column.key, this.defaultOrder)
             }
         },
+        set_bill_type(){
+            if(this.fields.bill_receive_type=='22'){
+                $("#billReceiveDialog").modal("hide");
+                this.CNFChargeImport = true;
+            }
+        }
     },
 };
 </script>

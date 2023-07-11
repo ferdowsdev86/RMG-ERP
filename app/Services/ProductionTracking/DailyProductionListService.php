@@ -228,7 +228,6 @@ class DailyProductionListService extends BaseService
                             'clr_id' => $value['clr_id'],
                             'clr_qty' => $value['clr_qty'],
                             'po_status' => $value['po_status'],
-                            'po_status' => $value['po_status'],
                             'prod_qty' => $value[$qtyColum],
                             'status' => $request['input']['status'],
                             'washing_status' => $value['washing_status'],

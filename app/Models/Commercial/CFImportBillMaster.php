@@ -29,7 +29,7 @@ class CFImportBillMaster extends Model
     public function bill_child()
     {
         return $this->belongsToMany(ImportBillCategoryType::class,'mbmcomm.cf_import_bill_child','bill_master_id','imp_bill_type_id','id','id')
-        ->withPivot('id', 'imp_bill_cat_id','bill_master_id','imp_bill_type_id', 'calculation', 'amount', 'created_by', 'updated_by')
+        ->withPivot('id', 'imp_bill_cat_id','bill_master_id','imp_bill_type_id', 'calculation', 'amount', 'coa_id','created_by', 'updated_by')
         ->withTimestamps();
     }
 

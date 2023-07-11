@@ -5,37 +5,37 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType"></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type" @input="onChangeType"></v-select>
                                     <label for="item_type">Type</label>
                                 </div>
                             </div>
-                            <div class="col-md-2" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-2 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.style_no" :options="styleList" label="label" @input="onChangeStyle()" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="fields.type === 4">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 4">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
                                     <label for="category">Category</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="search_flag">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="search_flag">
                                 <div class="form-group has-float-label">
                                     <input type="text" class="form-control" @click="chooseItem" readonly placeholder="Choose Item ... " id="choose_item">
                                     <label for="choose_item">Choose Item</label>
@@ -148,6 +148,7 @@
                                                 <td style="width:150px;" class="text-center">{{parseFloat(item.stock_qty)}}</td>
                                                 <td style="width:150px;">
                                                     <input type="number" class="form-control bg-white" v-model="item.issue_qty" @input="qtyCheck(i,item)" />
+                                                    <input type="hidden" v-model="item.unit_price">
                                                 </td>
                                             </tr>
                                             <tr v-if="selected_items.length === 0">
@@ -171,7 +172,7 @@
                             </div>
                             <div class="col-xs-12 col-sm-4 pr0">
                                 <div class="form-group has-float-label has-required" v-if="displayPOField">
-                                    <v-select v-model="fields.po_id" :options="poOptions" label="label" :reduce="(po) => po.value" @search="onSearch" placeholder="Choose PO..." id="po"></v-select>
+                                    <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearch" placeholder="Choose PO..." id="po"></v-select>
                                     <label for="po">PO</label>
                                 </div>
                             </div>
@@ -228,7 +229,7 @@
                     style_no:"",
                     requisition_no:"",
                     buyer_id:"",
-                    po_id: null,
+                    po: {},
                     remarks:"",
                     unit_id: null,
                     category: null,

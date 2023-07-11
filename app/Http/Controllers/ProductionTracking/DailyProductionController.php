@@ -339,6 +339,7 @@ class DailyProductionController extends Controller
                             //->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
+                            ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -346,6 +347,7 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
                             ->where('p.mr_operation_type_id','!=',1)
+                            ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 

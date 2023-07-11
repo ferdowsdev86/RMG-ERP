@@ -88350,10 +88350,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       outputUpdateKeyMap: {},
       isLast: false,
       hourlyOutputLoading: false,
-      autoSaveFlag: false // on hourly modal close 
+      autoSaveFlag: false,
+      // on hourly modal close 
+
+      targetFloorKey: null,
+      targetLineKey: null,
+      firstOperandQty: null
     };
   },
-
   computed: {
     poList: function poList() {
       var _this = this;
@@ -88630,8 +88634,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
       }, 0);
     },
-    showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
+    showHourlyOutput: function showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
       var _this6 = this;
+      // console.log(outputUpdateKeyMap)
+      this.targetFloorKey = outputUpdateKeyMap.floor_key;
+      this.targetLineKey = outputUpdateKeyMap.line_key;
+      this.firstOperandQty = prevQty;
       this.autoSaveFlag = false;
       // console.log(data)
       if (data.id === '') {
@@ -88761,6 +88769,35 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.line = {};
       this.hourlyOutputHeadingData = {};
       axios.get("/production-tracking/daily-production/".concat(daily_production_id)).then(function (response) {
+        // console.log("floor:"+this.targetFloorKey);
+        // console.log("line:" + this.targetLineKey);  
+        // console.log("--------------");
+
+        var firstOperandQty = _this7.firstOperandQty;
+        var floor = parseInt(_this7.targetFloorKey);
+        var line = parseInt(_this7.targetLineKey);
+        var floorTotalRef = _this7.$refs["floorTotal_".concat(floor)];
+        var lineTotalRef = _this7.$refs["lineTotal_".concat(line)];
+        if (floorTotalRef != undefined && floorTotalRef.length > 0) {
+          var floorTotalValue = parseInt(floorTotalRef[0].getAttribute('data-ref-value'));
+          var floorTotalNewValue = floorTotalValue - firstOperandQty + parseInt(response.data.prod_qty);
+          floorTotalRef[0].innerHTML = floorTotalNewValue;
+          floorTotalRef[0].setAttribute('data-ref-value', floorTotalNewValue);
+        }
+        if (lineTotalRef != undefined && lineTotalRef.length > 0) {
+          var lineTotalValue = parseInt(lineTotalRef[0].getAttribute('data-ref-value'));
+          var lineTotalNewValue = lineTotalValue - firstOperandQty + parseInt(response.data.prod_qty);
+          lineTotalRef[0].innerHTML = lineTotalNewValue;
+          lineTotalRef[0].setAttribute('data-ref-value', lineTotalNewValue);
+        }
+
+        // console.log(floorTotalRef[0].getAttribute('data-ref-value'));
+        // console.log(lineTotalRef[0].getAttribute('data-ref-value'));
+        // console.log(this.firstOperandQty)
+        // console.log("--------------");
+        // console.log(floorTotalNewValue);
+        // console.log(lineTotalNewValue);
+
         _this7.result_data[_this7.outputUpdateKeyMap.floor_key][_this7.outputUpdateKeyMap.line_key].value[_this7.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
         if (_this7.autoSaveFlag === true) {
           _this7.result_data[_this7.outputUpdateKeyMap.floor_key][_this7.outputUpdateKeyMap.line_key].value[_this7.outputUpdateKeyMap.daily_production_key].id = daily_production_id;
@@ -331125,9 +331162,12 @@ var render = function render() {
         colspan: "3"
       }
     }, [_vm._v("\n                                                    " + _vm._s(_vm.floorWiseTotalIn(tar_data)) + "\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.show_in ? _c("td") : _vm._e(), _vm._v(" "), _vm.show_in ? _c("td", {
+      ref: "floorTotal_" + fk,
+      refInFor: true,
       staticClass: "text-left fwb",
       attrs: {
-        colspan: "2"
+        colspan: "2",
+        "data-ref-value": _vm.floorWiseTotalOut(tar_data)
       }
     }, [_vm._v("\n                                                    " + _vm._s(_vm.floorWiseTotalOut(tar_data)) + "\n                                                ")]) : _vm._e()])]), _vm._v(" "), _c("tbody", [_vm._l(tar_data, function (prd_data, lk) {
       return [_c("tr", {
@@ -331428,7 +331468,7 @@ var render = function render() {
                 floor_key: parseInt(fk),
                 line_key: parseInt(lk),
                 daily_production_key: key
-              });
+              }, pro.out_qty);
             }
           }
         }, [_c("i", {
@@ -331652,7 +331692,13 @@ var render = function render() {
         })]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v("\n                                                        " + _vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td", [_vm._v("\n                                                        " + _vm._s(pro.totalQty))]) : _vm._e(), _vm._v(" "), _vm.fields.opr_id == 1 ? _c("td", [_vm._v(_vm._s(pro.totalOutBalance))]) : _c("td", [_vm._v(_vm._s(pro.wp))])]);
       }), _vm._v(" "), prd_data.value.length > 1 ? _c("tr", {
         staticClass: "type-active"
-      }, [_vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _c("td")]) : _vm._e()];
+      }, [_vm._m(2, true), _vm._v(" "), _vm._m(3, true), _vm._v(" "), _c("td", [_c("h5", [_vm._v(_vm._s(prd_data.target_qty))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm.show_out ? _c("h5", [_vm._v(_vm._s(prd_data.in_qty))]) : _vm._e()]), _vm._v(" "), _c("td", [_vm.show_in ? _c("h5", {
+        ref: "lineTotal_" + lk,
+        refInFor: true,
+        attrs: {
+          "data-ref-value": prd_data.out_qty
+        }
+      }, [_vm._v(_vm._s(prd_data.out_qty))]) : _vm._e()]), _vm._v(" "), _vm.fields.status == "In" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _vm.fields.status == "Out" && _vm.fields.opr_id != 1 ? _c("td") : _vm._e(), _vm._v(" "), _c("td")]) : _vm._e()];
     })], 2)];
   })], 2)]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "action_but_section"

@@ -97,6 +97,7 @@ $yearMonth = $order->order_year.'-'.$order->order_month;
 							<option value="1" @if($order->order_type == 1) selected @endif>Bulk</option>
 							<option value="2" @if($order->order_type == 2) selected @endif>Sample</option>
 							<option value="3" @if($order->order_type == 3) selected @endif>Combined</option>
+							<option value="5" @if($order->order_type == 5) selected @endif>SMS</option>
 						</select>
 						<label for="ord-type" > Order Type </label>
 					</div>

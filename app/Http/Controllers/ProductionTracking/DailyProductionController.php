@@ -466,7 +466,7 @@ class DailyProductionController extends Controller
             ->pluck('id');*/
            // dd($value['opr_id']);
             $query = DB::table('daily_productions as p')
-            ->leftJoin('mr_po_operation_n_cost as o', 'o.id', 'p.po_id')
+            ->leftJoin('mr_po_operation_n_cost as o', 'o.po_id', 'p.po_id')
             ->select('p.po_id','o.mr_operation_opr_id')
             ->when($value['opr_id'] == 9, function ($q) {
                 return $q->where('o.mr_operation_opr_id', 9);

@@ -346,7 +346,7 @@ class DashboardController extends Controller
 
                     $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan)??0;
                     $p->productionWeek[$wkey]['divi'] = $proDivi;
-                    if($proDivi != 0){
+                    if($proDivi != 0 && $proPlan != 0){
                         $p->productionWeek[$wkey]['divi_per'] = number_format((float)($proDivi/$proPlan)*100??0, 2, '.', '');
                     }elseif($proDivi == 0){
                         $p->productionWeek[$wkey]['divi_per'] = 100.00;

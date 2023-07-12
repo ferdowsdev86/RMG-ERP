@@ -61,7 +61,7 @@ class OrderCostingApprovalController extends Controller
             $q->cpm_label = 'bg-default';
             $q->cpm_color = 'text-blue';
             if($q->cm > 0 && $q->stl_smv > 0){
-                $q->cpm = number_format((float)$q->cm/$q->stl_smv,3,'.', '');
+                $q->cpm = number_format((float)$q->cm/$q->stl_smv,2,'.', '');
             }
             if($q->cpm < .04){
                $q->cpm_label = 'bg-warning';
@@ -134,7 +134,7 @@ class OrderCostingApprovalController extends Controller
                             ->pluck('cm')
                             ->first()??0;
                         if($ordCm > 0 && $smv > 0){
-                            $cpm = $ordCm/$smv;
+                            $cpm = number_format((float)$ordCm/$smv,2,'.', '');
                             if($cpm < .04){
                                 $cpmFlag = 1;
                             }
@@ -259,7 +259,7 @@ class OrderCostingApprovalController extends Controller
                                     ->pluck('cm')
                                     ->first()??0;
                                 if($ordCm > 0 && $smv > 0){
-                                    $cpm = $ordCm/$smv;
+                                    $cpm = number_format((float)$ordCm/$smv,2,'.', '');
                                     if($cpm < .04){
                                         $cpmFlag = 1;
                                     }

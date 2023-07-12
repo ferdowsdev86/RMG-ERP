@@ -51,7 +51,6 @@ class ReportBuilderController extends Controller
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
-
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -262,6 +261,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'import_monitoring') {
                 $data = $this->import_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'sales_contract_monitoring') {
+                $data = $this->sales_contract_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -1729,9 +1741,7 @@ class ReportBuilderController extends Controller
          ELSE b.b_shortname END) as buyer"),
          DB::raw("(SELECT REPLACE(FORMAT(SUM(cc.invoice_value),2),',','') FROM mbmcomm.cm_cash_incentive_child as cc WHERE
           cc.cash_incentive_master_id = cim.id) as total_invoice_value"),
-         DB::raw("(SELECT DATE_FORMAT(cc.vsl_sail,'%d-%b-%y') FROM mbmcomm.cm_cash_incentive_child as cc INNER JOIN mbmcomm.cm_cash_incentive_master as ccm
-         ON cc.cash_incentive_master_id = ccm.id
-         WHERE ccm.file_id = cim.file_id ORDER BY cc.vsl_sail ASC LIMIT 1) as first_shipped_dt"),
+         DB::raw("(SELECT DATE_FORMAT(cc.vsl_sail,'%d-%b-%y') FROM mbmcomm.cm_cash_incentive_child as cc WHERE cc.cash_incentive_master_id = cim.id ORDER BY cc.vsl_sail ASC LIMIT 1) as first_shipped_dt"),
          DB::raw("CONCAT(f.file_no,'_',cim.incentive_type) as file_incentive"),
          DB::raw("DATE_FORMAT(cim.bs_dt,'%d-%b-%y') as bs_dt"),
          DB::raw("DATE_FORMAT(cim.cr_dt,'%d-%b-%y') as cr_dt"),
@@ -2171,6 +2181,84 @@ class ReportBuilderController extends Controller
                     return $p;
                 });
         return $exports;
+    }
+
+    public function sales_contract_monitoring_report($input)
+    {
+        $unit_id = isset($input['unit']) ? $input['unit'] : null;
+        $buyer_ids = isset($input['erp_buyers']) ? $input['erp_buyers'] : [];
+        $sales_contracts = SalesContract::with('last_locked_amend')
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('hr_unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('mr_buyer_b_id',$buyer_ids);
+        })
+        ->orderBy('hr_unit_id','asc')
+        ->orderBy('mr_buyer_b_id','asc')
+        ->orderBy('id','asc')
+        ->get();
+        //BTB
+        $cm_pi = DB::table("cm_pi_master")->whereIn('contract_id',collect($sales_contracts)->pluck('id')->all())->where('btb_status',1)->get();
+        $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+        $btb_pi = collect($cm_pi)->map(function($q){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+            return $q;
+        });
+        if(count($ref_pi_id) > 0)
+        {
+            $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }else{
+            $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }
+        //Exports
+        $exports = collect(DB::table('mbmcomm.export_master as e')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id','elc.id')
+        ->leftJoin('contract_pi as cpi', 'elc.id','cpi.elc_id')
+        ->select('e.total_invoice_value',DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"))
+        ->get())->groupBy('contract_id')->map(function($q){
+            return number_format(collect($q)->sum('total_invoice_value'),2,'.','');
+        });
+
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports){
+            $unit = (object)[];
+            $unit->id = $unit_id;
+            $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports){
+                $buyer = (object)[];
+                $buyer->id = $buyer_id;
+                $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports){
+                    $sc = (object)[];
+                    $sc->sc_no = $s->lc_contract_no;
+                    $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
+                    $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
+                    $sc->exp_value = number_format(isset($exports[$s->id]) ? $exports[$s->id] : 0,2,'.','');
+                    return $sc;
+                })->values();
+                $buyer->sc_value = number_format(collect($buyer->contracts)->sum('sc_value'),2,'.','');
+                $buyer->imp_value = number_format(collect($buyer->contracts)->sum('imp_value'),2,'.','');
+                $buyer->exp_value = number_format(collect($buyer->contracts)->sum('exp_value'),2,'.','');
+                $buyer->rows = count($buyer->contracts);
+                return $buyer;
+            })->values();
+            $unit->sc_value = number_format(collect($unit->buyers)->sum('sc_value'),2,'.','');
+            $unit->imp_value = number_format(collect($unit->buyers)->sum('imp_value'),2,'.','');
+            $unit->exp_value = number_format(collect($unit->buyers)->sum('exp_value'),2,'.','');
+            return $unit;
+        })->values();
+
+        $data['sc_value'] = number_format(collect($data['sales_contracts'])->sum('sc_value'),2,'.','');
+        $data['imp_value'] = number_format(collect($data['sales_contracts'])->sum('imp_value'),2,'.','');
+        $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+
+        return $data;
     }
 
     public function fund_position_summary($input)
@@ -2913,7 +3001,7 @@ class ReportBuilderController extends Controller
             OR EXPORT123_ERP_INT.dest = 'KOREA'
             OR EXPORT123_ERP_INT.dest = 'CANADA'
             ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start])
+            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($start)))])
             ->get();
 
             $erp_transit_one_exports = DB::table('mbmcomm.export_master as e')
@@ -4442,7 +4530,7 @@ class ReportBuilderController extends Controller
                         OR EXPORT123_ERP_INT.dest = 'KOREA'
                         OR EXPORT123_ERP_INT.dest = 'CANADA'
                         ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-                        ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
+                        ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($start_date)))])
                     ->get();
                     $erp_transit_two_exports = DB::table('mbmcomm.export_master as e')
                         ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
@@ -4664,7 +4752,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123_ERP_INT.dest = 'KOREA'
                             OR EXPORT123_ERP_INT.dest = 'CANADA'
                             ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',$start_date])
+                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($start_date)))])
                         ->get();
 
                         $erp_transit_two_po = DB::table('mbmcomm.export_child_po_info as epo')

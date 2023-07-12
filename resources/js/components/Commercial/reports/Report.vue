@@ -157,8 +157,142 @@
             </div>
             <!-- End :: Import Due Summary Report -->
 
-             <!-- Start :: File Wise Import Monitoring Report -->
-             <div v-else-if="fields.report_type === 'file_wise_sales_contract_monitoring'">
+            <!-- Start :: Contract Monitoring Report -->
+            <div v-else-if="fields.report_type === 'sales_contract_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row pt-5">
+                    <div class="col-sm-12" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="report-section-fixed">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printImportMonitoringReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <button @click="excelImportMonitoringReport" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </button>
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                        text-align: center;
+                                                        text-transform: capitalize;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>SC NO.</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>SC VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>IMPORT VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT VALUE</b></td>
+                                            </tr>
+                                            <template v-for="(unit, i) in Object.values(resultData.sales_contracts)">
+                                                <tr :key="i+'_unit_name'">
+                                                    <td style="text-align:left;vertical-align:top !important;background-color: #eee;" colspan="5"><b>{{ unit.name }}</b></td>
+                                                </tr>
+                                                <template v-for="(buyer, j) in Object.values(unit.buyers)">
+                                                    <tr v-for="(data, k) in Object.values(buyer.contracts)" :key="i+'_'+j+'_'+k">
+                                                        <td :rowspan="buyer.rows" v-if="parseInt(k) === 0" style="text-align:left;vertical-align:top !important;">{{ buyer.name }}</td>
+                                                        <td style="text-align:right;vertical-align:top !important;">{{ data.sc_no }}</td>
+                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
+                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.imp_value }}</td>
+                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.exp_value }}</td>
+                                                    </tr>
+                                                    <tr :key="i+'_'+j+'_buyer_total'">
+                                                        <td style="text-align:left;" colspan="2"><b>{{ buyer.name }} Total</b></td>
+                                                        <td style="text-align:right;"><b>${{ buyer.sc_value }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ buyer.imp_value }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ buyer.exp_value }}</b></td>
+                                                    </tr>
+                                                    <tr :key="i+'_'+j+'_buyer_gap'">
+                                                        <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="5"></td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="i+'_unit_total'">
+                                                    <td style="text-align:left;background-color: lightblue;" colspan="2"><b>{{ unit.name }} Total</b></td>
+                                                    <td style="text-align:right;background-color: lightblue;"><b>${{ unit.sc_value }}</b></td>
+                                                    <td style="text-align:right;background-color: lightblue;"><b>${{ unit.imp_value }}</b></td>
+                                                    <td style="text-align:right;background-color: lightblue;"><b>${{ unit.exp_value }}</b></td>
+                                                </tr>
+                                                <tr :key="i+'_unit_name_gap'">
+                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="5"></td>
+                                                </tr>
+                                            </template>
+
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:left;" colspan="2"><b>Grand Total</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.sc_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.imp_value }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.exp_value }}</b></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Contract Monitoring Report -->
+
+            <!-- Start :: File Wise Sales Contract Monitoring Report -->
+            <div v-else-if="fields.report_type === 'file_wise_sales_contract_monitoring'">
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -275,7 +409,7 @@
                     </div>
                 </div>
             </div>
-            <!-- End :: File Wise Import Monitoring Report -->
+            <!-- End :: File Wise Sales Contract Monitoring Report -->
 
              <!-- Start :: File Wise Import Monitoring Report -->
              <div v-else-if="fields.report_type === 'file_wise_import_monitoring'">
@@ -2037,6 +2171,7 @@
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INCENTIVE AMOUNT</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK SUB. DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>WORK IN PROCESS</b></td>
+                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE RECEIVE DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE AMOUNT</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>FUND CREDIT DATE</b></td>
                                                 <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>AUDIT FIRM</b></td>
@@ -2049,24 +2184,25 @@
                                                         <td :rowspan="file.rowspan" v-if="j === 0" style="vertical-align: top !important;text-align:center;white-space: nowrap;">{{ file.file_no }}</td>
                                                         <td :rowspan="file.rowspan" v-if="j === 0" style="vertical-align: top !important;text-align:center;white-space: nowrap;">{{ file.buyer }}</td>
                                                         <td :rowspan="file.rowspan" v-if="j === 0" style="vertical-align: top !important;text-align:center;white-space: nowrap;">{{ file.bank }}</td>
-                                                        <td style="white-space: nowrap;text-align:center;">{{ incentive.code }}</td>
-                                                        <td style="text-align:center;white-space: nowrap;text-align: right;">${{ incentive.total_invoice_value }}</td>
-                                                        <td style="white-space: nowrap;text-align: right;">${{ incentive.total_rim_value }}</td>
-                                                        <td style="text-align:center;white-space: nowrap;text-align: right;">${{ incentive.total_net_fob_value }}</td>
-                                                        <td style="white-space: nowrap;text-align:center;">{{ incentive.incentive_type }}</td>
-                                                        <td style="white-space: nowrap;text-align: right;">${{ incentive.total_incentive_value }}</td>
-                                                        <td style="white-space: nowrap;text-align: center;">{{ incentive.bs_dt }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ incentive.code }}</td>
+                                                        <td style="vertical-align: top !important;text-align:center;white-space: nowrap;text-align: right;">${{ incentive.total_invoice_value }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align: right;">${{ incentive.total_rim_value }}</td>
+                                                        <td style="vertical-align: top !important;text-align:center;white-space: nowrap;text-align: right;">${{ incentive.total_net_fob_value }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ incentive.incentive_type }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align: right;">${{ incentive.total_incentive_value }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align: center;">{{ incentive.bs_dt }}</td>
                                                         <td :rowspan="file.rowspan" style="vertical-align: top !important;" v-if="j === 0" >
                                                             <ul style="list-style:none;margin:0;display:flex;flex-direction:column;">
                                                                 <li style="text-align:center;"><span style="float:left;">1%:</span>{{ file.incentive_one_under_process }}</li>
                                                                 <li style="text-align:center;"><span style="float:left;">4%:</span>{{ file.incentive_four_under_process }}</li>
                                                             </ul>
                                                         </td>
-                                                        <td style="text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;">BDT {{ incentive.rcv_amount_bdt }}</td>
-                                                        <td style="text-align:center;white-space: nowrap;text-align:center;">{{ incentive.fc_dt }}</td>
-                                                        <td style="white-space: nowrap;">{{ incentive.afn }}</td>
-                                                        <td style="text-align:center;white-space: nowrap;text-align:center;">{{ incentive.status }}</td>
-                                                        <td :rowspan="file.rowspan" v-if="j === 0" style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ incentive.first_shipped_dt }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align: center;">{{ incentive.cr_dt }}</td>
+                                                        <td style="vertical-align: top !important;text-align:center;white-space: nowrap;text-transform: uppercase;text-align: right;">BDT {{ incentive.rcv_amount_bdt ? incentive.rcv_amount_bdt : '0.00' }}</td>
+                                                        <td style="vertical-align: top !important;text-align:center;white-space: nowrap;text-align:center;">{{ incentive.fc_dt }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;">{{ incentive.afn }}</td>
+                                                        <td style="vertical-align: top !important;text-align:center;white-space: nowrap;text-align:center;">{{ incentive.status }}</td>
+                                                        <td style="vertical-align: top !important;white-space: nowrap;text-align:center;">{{ incentive.first_shipped_dt }}</td>
                                                     </tr>
                                                 </template>
                                                 <tr>
@@ -2076,7 +2212,7 @@
                                                     <td style="text-align: right;"><b>${{ resultData.total_net_fob_value }}</b></td>
                                                     <td></td>
                                                     <td style="text-align: right;"><b>${{ resultData.total_incentive_value }}</b></td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                     <td style="text-align: right;"><b>BDT {{ resultData.total_rcv_amount_bdt }}</b></td>
                                                     <td colspan="4"></td>
                                                 </tr>
@@ -4056,7 +4192,8 @@ export default {
                 "export_monitoring","file_wise_export_monitoring",
                 "file_wise_import_monitoring",
                 "cash_incentive_monitoring",
-                "file_wise_sales_contract_monitoring"
+                "file_wise_sales_contract_monitoring",
+                "sales_contract_monitoring"
             ],
             previous_balance: 0,
             current_balance: 0,

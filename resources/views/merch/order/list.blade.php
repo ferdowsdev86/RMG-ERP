@@ -100,6 +100,7 @@
                                     <th width="9%">ODD</th>
                                     <th width="9%">PCD</th>
                                     <th width="5%">FOB</th>
+                                    <th width="5%">Type</th>
                                     <th width="5%">Cost</th>
                                     <th width="5%">PO</th>
                                     <!-- <th width="10%">Unit</th> -->
@@ -486,6 +487,7 @@ $(document).ready(function(){
             { data: 'order_delivery_date', name: 'order_delivery_date' },
             { data: 'pcd', name: 'pcd' },
             { data: 'fob', name: 'fob' },
+            { data: 'order_type_name', name: 'order_type_name' },
             { data: 'costing_status', name: 'costing_status' },
             { data: 'po_status', name: 'po_status' },
             // { data: 'status', name: 'status' },

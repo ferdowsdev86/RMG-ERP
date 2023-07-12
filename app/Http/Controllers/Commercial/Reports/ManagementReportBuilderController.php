@@ -67,7 +67,21 @@ class ManagementReportBuilderController extends Controller
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
                 $result['input']    = $input;
-                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'sales_contract_status') {
+                $data = $this->sales_contract_status_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
@@ -81,7 +95,21 @@ class ManagementReportBuilderController extends Controller
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
                 $result['input']    = $input;
-                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }
+            if ($input['report_type'] == 'fund_position_summary') {
+                $data = $this->fund_position_summary($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
@@ -107,6 +135,7 @@ class ManagementReportBuilderController extends Controller
         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
             $q->whereIn('mr_buyer_b_id',$buyer_ids);
         })
+        ->whereNull('close_date')
         ->orderBy('hr_unit_id','asc')
         ->orderBy('mr_buyer_b_id','asc')
         ->orderBy('id','asc')
@@ -171,6 +200,134 @@ class ManagementReportBuilderController extends Controller
         $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
 
+        return $data;
+    }
+
+    public function sales_contract_status_report($input)
+    {
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $buyer_ids = isset($input['buyers']) ? $input['buyers'] : [];
+        $sales_contracts = SalesContract::with('last_locked_amend')
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('hr_unit_id',$unit_id);
+        })
+        ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            $q->whereIn('mr_buyer_b_id',$buyer_ids);
+        })
+        ->whereNull('close_date')
+        ->orderBy('hr_unit_id','asc')
+        ->orderBy('mr_buyer_b_id','asc')
+        ->orderBy('id','asc')
+        ->get();
+        //BTB
+        $cm_pi = DB::table("cm_pi_master")
+        ->whereIn('contract_id',collect($sales_contracts)->pluck('id')->all())
+        ->where('btb_status',1)
+        ->get();
+
+        $ref_pi_id = collect($cm_pi)->whereNotNull('ref_pi_id')->pluck('ref_pi_id')->all();
+        $btb_pi = collect($cm_pi)->map(function($q){
+            $q->pi_value = $q->revision_status == 1 ?  $q->pi_revision_value :  $q->total_pi_value;//pi value only for showing
+            $q->total_pi_value = $q->ref_pi_id ? number_format($q->pi_value - $q->ref_pi_value,2,'.','') : $q->pi_value;
+            return $q;
+        });
+        if(count($ref_pi_id) > 0)
+        {
+            $contract_btb_value = collect($btb_pi)->whereNotIn('ref_pi_id',$ref_pi_id)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }else{
+            $contract_btb_value = collect($btb_pi)->groupBy('contract_id')->map(function($q){
+                return number_format(collect($q)->sum('total_pi_value'),2,'.','');
+            });
+        }
+
+        $cm_pi_acceptance = collect(DB::table("mbmcomm.import_child_pi as icp")
+        ->join('cm_pi_master as cpm','icp.cm_pi_master_id','cpm.id')
+        ->select("cpm.contract_id","icp.imp_value")
+        ->whereIn('cpm.contract_id',collect($sales_contracts)->pluck('id')->all())
+        ->get())->groupBy('contract_id')->map(function($q){
+            return number_format(collect($q)->sum('imp_value'),2,'.','');
+        });
+
+        $cm_pi_paid = collect(DB::table("mbmcomm.import_child_pi as icp")
+        ->join('cm_pi_master as cpm','icp.cm_pi_master_id','cpm.id')
+        ->join('mbmcomm.import_child as ic','icp.import_child_id','ic.id')
+        ->join('mbmcomm.import_master as im','ic.import_id','im.id')
+        ->select("cpm.contract_id","icp.imp_value")
+        ->whereNotNull('im.cm_bank_acpt_id')
+        ->whereIn('cpm.contract_id',collect($sales_contracts)->pluck('id')->all())
+        ->get())->groupBy('contract_id')->map(function($q){
+            return number_format(collect($q)->sum('imp_value'),2,'.','');
+        });
+
+        //Exports
+        $exports = collect(DB::table('mbmcomm.export_master as e')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id','elc.id')
+        ->leftJoin('contract_pi as cpi', 'elc.id','cpi.elc_id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+        ->select('e.total_invoice_value',DB::raw("IFNULL(ba.rim_value,0) as rim_value"),DB::raw("CASE WHEN IFNULL(ba.rim_value,0) > 0 THEN 0 ELSE e.total_invoice_value END as due_value"),DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"))
+        ->get())->groupBy('contract_id')->map(function($q){
+            $sc = (object)[];
+            $sc->invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.','');
+            $sc->rim_value = number_format(collect($q)->sum('rim_value'),2,'.','');
+            $sc->due_value =  number_format(collect($q)->sum('due_value'),2,'.','');
+            return $sc;
+        });
+
+
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+            $unit = (object)[];
+            $unit->id = $unit_id;
+            $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+                $buyer = (object)[];
+                $buyer->id = $buyer_id;
+                $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+                    $sc = (object)[];
+                    $sc->sc_no = $s->lc_contract_no;
+                    $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
+                    $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
+                    $sc->accpt_value = number_format(isset($cm_pi_acceptance[$s->id]) ? $cm_pi_acceptance[$s->id] : 0,2,'.','');
+                    $sc->paid_value = number_format(isset($cm_pi_paid[$s->id]) ? $cm_pi_paid[$s->id] : 0,2,'.','');
+                    $sc->imp_due_value = number_format(($sc->accpt_value - $sc->paid_value),2,'.','');
+                    $sc->exp_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->invoice_value : 0,2,'.','');
+                    $sc->exp_rim_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->rim_value : 0,2,'.','');
+                    $sc->exp_due_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->due_value : 0,2,'.','');
+                    return $sc;
+                })->values();
+                $buyer->sc_value = number_format(collect($buyer->contracts)->sum('sc_value'),2,'.','');
+                $buyer->imp_value = number_format(collect($buyer->contracts)->sum('imp_value'),2,'.','');
+                $buyer->accpt_value = number_format(collect($buyer->contracts)->sum('accpt_value'),2,'.','');
+                $buyer->paid_value = number_format(collect($buyer->contracts)->sum('paid_value'),2,'.','');
+                $buyer->imp_due_value = number_format(collect($buyer->contracts)->sum('imp_due_value'),2,'.','');
+                $buyer->exp_value = number_format(collect($buyer->contracts)->sum('exp_value'),2,'.','');
+                $buyer->exp_rim_value = number_format(collect($buyer->contracts)->sum('exp_rim_value'),2,'.','');
+                $buyer->exp_due_value = number_format(collect($buyer->contracts)->sum('exp_due_value'),2,'.','');
+                $buyer->rows = count($buyer->contracts);
+                return $buyer;
+            })->values();
+            $unit->sc_value = number_format(collect($unit->buyers)->sum('sc_value'),2,'.','');
+            $unit->imp_value = number_format(collect($unit->buyers)->sum('imp_value'),2,'.','');
+            $unit->accpt_value = number_format(collect($unit->buyers)->sum('accpt_value'),2,'.','');
+            $unit->paid_value = number_format(collect($unit->buyers)->sum('paid_value'),2,'.','');
+            $unit->imp_due_value = number_format(collect($unit->buyers)->sum('imp_due_value'),2,'.','');
+            $unit->exp_value = number_format(collect($unit->buyers)->sum('exp_value'),2,'.','');
+            $unit->exp_rim_value = number_format(collect($unit->buyers)->sum('exp_rim_value'),2,'.','');
+            $unit->exp_due_value = number_format(collect($unit->buyers)->sum('exp_due_value'),2,'.','');
+            return $unit;
+        })->values();
+
+        $data['sc_value'] = number_format(collect($data['sales_contracts'])->sum('sc_value'),2,'.','');
+        $data['imp_value'] = number_format(collect($data['sales_contracts'])->sum('imp_value'),2,'.','');
+        $data['accpt_value'] = number_format(collect($data['sales_contracts'])->sum('accpt_value'),2,'.','');
+        $data['paid_value'] = number_format(collect($data['sales_contracts'])->sum('paid_value'),2,'.','');
+        $data['imp_due_value'] = number_format(collect($data['sales_contracts'])->sum('imp_due_value'),2,'.','');
+        $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
+        $data['exp_rim_value'] = number_format(collect($data['sales_contracts'])->sum('exp_rim_value'),2,'.','');
+        $data['exp_due_value'] = number_format(collect($data['sales_contracts'])->sum('exp_due_value'),2,'.','');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
         return $data;
     }
 
@@ -719,5 +876,291 @@ class ManagementReportBuilderController extends Controller
 
         // dd($data);
         return $data;
+    }
+
+    public function fund_position_summary($input)
+    {
+        $oracleDB = oracle_db();
+        $elc_files = collect($oracleDB->table('ELC')
+        ->whereNull('closedt')
+        ->select('fno','byr','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))
+        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
+            $q->whereIn('fno',$input['file_no']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->whereIn('bbbnk',$input['bank']);
+        })
+        ->distinct()
+        ->orderBy('fno','asc')
+        ->get())
+        ->unique();
+
+        $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+
+        $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $elcFiles = [];
+        foreach ($elc_files as $file) {
+
+            if($file->unit == 'G')
+            {
+                $file->unit_name = 'MBM';
+            }elseif ($file->unit == 'C') {
+                $file->unit_name = 'CEIL';
+            }elseif ($file->unit == 'A') {
+                $file->unit_name = 'AQL';
+            }else{
+                $file->unit_name = 'HO';
+            }
+
+            $btb_amount = collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+
+            $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
+            FROM ELC_AMND
+            WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
+            ");
+            $lc_amount = $lcAmount[0]->lc_amount;
+            $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
+
+            $bills_due = collect($bills)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNull('pmtdt')
+            ->whereNotNull('duedt')
+            ->where('ilc_nbr','<>','FOC')
+            ->sum('value');
+
+            $bills_paid = collect($bills)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('pmtdt')
+            ->where('ilc_nbr','<>','FOC')
+            ->sum('value');
+
+            $accp_due = $btb_amount - $bills_paid - $bills_due;
+
+            $export_done = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value');
+
+            $export_realize = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
+
+
+            $exp_percentage = $lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount) : 0;
+
+            $ex_percentage = $exp_percentage >= 80 ? 0 : 75;
+
+            $x = $ex_percentage - $btb_percentage;
+
+            $btb_due = $x > 0 ? (($lc_amount) * ($x/100)) : 0;
+
+            $total_lib = $bills_due + $accp_due + $btb_due;
+
+            $sfp = collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('bsd')
+            ->whereNull('rdt')
+            ->sum('value');
+
+            $xbd = collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('vsl_sail')
+            ->whereNull('bsd')
+            ->sum('value');
+
+            $xf = collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('ex_fty')
+            ->whereNull('vsl_sail')
+            ->sum('value');
+
+            $dm =  collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNull('ex_fty')
+            ->whereNull('remarks')
+            ->sum('value');
+
+            $exp_s_ship = 0;
+            if($exp_percentage >= 79)
+            {
+                $ss = $lc_amount - $export_done;
+                if($ss < 0)
+                {
+                    $exp_s_ship = 0;
+                }else{
+                    $exp_s_ship = $ss;
+                }
+            }
+            $y = $lc_amount - ($export_done + $exp_s_ship);
+            $export_due = $y > 0 ? ($y * .95) : 0;
+
+            $dad_balance = collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+
+            $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
+
+            $net_position = $total_fund - $total_lib;
+
+
+            $file->btb_opened = (int) round($btb_amount/1000);
+            $file->btb_percentage = (int) $btb_percentage;
+            $file->ex_percentage = (int) $ex_percentage;
+            $file->bills_due = (int) round($bills_due/1000);
+            $file->bills_paid = (int) round($bills_paid/1000);
+            $file->accp_due = (int) round($accp_due/1000);
+            $file->btb_due = (int) round($btb_due/1000);
+            $file->total_lib = (int) round($total_lib/1000);
+            $file->exp_order_value = (int) round($lc_amount/1000);
+            $file->export_done = (int) round($export_done/1000);
+            $file->export_realize = (int) round($export_realize/1000);
+            $file->exp_percentage = (int) $exp_percentage;
+            $file->sfp = (int) round($sfp/1000);
+            $file->xbd = (int) round($xbd/1000);
+            $file->xf = (int) round($xf/1000);
+            $file->dm = (int) round($dm/1000);
+            $file->exp_s_ship = (int) round($exp_s_ship/1000);
+            $file->export_due = (int) round($export_due/1000);
+            $file->dad_balance = (int) round($dad_balance/1000);
+            $file->total_fund = (int) round($total_fund/1000);
+            $file->net_position = (int) round($net_position/1000);
+
+            // dd($file);
+            if(isset($input['unit'])){
+                if(collect($input['unit'])->contains($file->unit_name))
+                {
+                    $elcFiles[] = $file;
+                }
+            }else{
+                $elcFiles[] = $file;
+            }
+
+        }
+
+        $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key) use ($input){
+
+            $bank = new stdClass;
+            $bank->name = $key;
+            $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
+                $unit = new stdClass;
+                $unit->unit_name = collect($u)->first()->unit_name;
+                $unit->files = collect($u)->all();
+                $unit->unit_total_btb_opened = collect($u)->sum('btb_opened');
+                $unit->unit_total_bills_due = collect($u)->sum('bills_due');
+                $unit->unit_total_lib = collect($u)->sum('total_lib');
+                $unit->unit_total_exp_order_value = collect($u)->sum('exp_order_value');
+                $unit->unit_total_sfp = collect($u)->sum('sfp');
+                $unit->unit_total_xbd = collect($u)->sum('xbd');
+                $unit->unit_total_xf = collect($u)->sum('xf');
+                $unit->unit_total_dm = collect($u)->sum('dm');
+                $unit->unit_total_exp_s_ship = collect($u)->sum('exp_s_ship');
+                $unit->unit_total_export_due = collect($u)->sum('export_due');
+                $unit->unit_total_dad_balance = collect($u)->sum('dad_balance');
+                $unit->unit_total_total_fund = collect($u)->sum('total_fund');
+                $unit->unit_total_net_position = collect($u)->sum('net_position');
+                return $unit;
+
+            })->filter()->all();
+            $bank->bank_total_btb_opened = collect($q)->sum('btb_opened');
+            $bank->bank_total_bills_due = collect($q)->sum('bills_due');
+            $bank->bank_total_lib = collect($q)->sum('total_lib');
+            $bank->bank_total_exp_order_value = collect($q)->sum('exp_order_value');
+            $bank->bank_total_sfp = collect($q)->sum('sfp');
+            $bank->bank_total_xbd = collect($q)->sum('xbd');
+            $bank->bank_total_xf = collect($q)->sum('xf');
+            $bank->bank_total_dm = collect($q)->sum('dm');
+            $bank->bank_total_exp_s_ship = collect($q)->sum('exp_s_ship');
+            $bank->bank_total_export_due = collect($q)->sum('export_due');
+            $bank->bank_total_dad_balance = collect($q)->sum('dad_balance');
+            $bank->bank_total_total_fund = collect($q)->sum('total_fund');
+            $bank->bank_total_net_position = collect($q)->sum('net_position');
+            return $bank;
+
+
+
+        })->filter()->all();
+
+        $fund_position_report = new stdClass;
+        $fund_position_report->banks = $report_data;
+        $fund_position_report->grand_total_btb_opened = collect($report_data)->sum('bank_total_btb_opened');
+        $fund_position_report->grand_total_bills_due = collect($report_data)->sum('bank_total_bills_due');
+        $fund_position_report->grand_total_lib = collect($report_data)->sum('bank_total_lib');
+        $fund_position_report->grand_total_exp_order_value = collect($report_data)->sum('bank_total_exp_order_value');
+        $fund_position_report->grand_total_sfp = collect($report_data)->sum('bank_total_sfp');
+        $fund_position_report->grand_total_xbd = collect($report_data)->sum('bank_total_xbd');
+        $fund_position_report->grand_total_xf = collect($report_data)->sum('bank_total_xf');
+        $fund_position_report->grand_total_dm = collect($report_data)->sum('bank_total_dm');
+        $fund_position_report->grand_total_exp_s_ship = collect($report_data)->sum('bank_total_exp_s_ship');
+        $fund_position_report->grand_total_export_due = collect($report_data)->sum('bank_total_export_due');
+        $fund_position_report->grand_total_dad_balance = collect($report_data)->sum('bank_total_dad_balance');
+        $fund_position_report->grand_total_total_fund = collect($report_data)->sum('bank_total_total_fund');
+        $fund_position_report->grand_total_net_position = collect($report_data)->sum('bank_total_net_position');
+
+        return $fund_position_report;
+    }
+
+    protected function buyer_names($name,$type)
+    {
+        if($type == 'oracle') //return buyer name on oracle format
+        {
+            switch ($name) {
+                case 'LEVIS':
+                    return 'LVI';
+                    break;
+                case 'H&M':
+                    return 'HNM';
+                    break;
+                case 'G-STAR':
+                    return 'GST';
+                    break;
+                case 'TOPTEN':
+                    return 'TEN';
+                    break;
+                case 'SANMAR':
+                    return 'SMR';
+                    break;
+                case 'JAAGO':
+                    return 'JGO';
+                    break;
+                case 'Next':
+                    return 'NXT';
+                    break;
+                default:
+                    return $name;
+                    break;
+            }
+        }else{//return buyer name on erp format
+            switch ($name) {
+                case 'LVI':
+                    return 'LEVIS';
+                    break;
+                case 'HNM':
+                    return 'H&M';
+                    break;
+                case 'GST':
+                    return 'G-STAR';
+                    break;
+                case 'TEN':
+                    return 'TOPTEN';
+                    break;
+                case 'SMR':
+                    return 'SANMAR';
+                    break;
+                case 'JGO':
+                    return 'JAAGO';
+                    break;
+                case 'NXT':
+                    return 'Next';
+                    break;
+                default:
+                    return $name;
+                    break;
+            }
+        }
     }
 }

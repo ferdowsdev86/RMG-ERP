@@ -67,6 +67,7 @@
                 :attributes="attributes"
                 :fields="fields"
                 :availcolumn="availableColumn"
+                :static_reports="static_layout_reports"
                 v-if="reportShow">
             </router-view>
         </div>
@@ -138,9 +139,12 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
+                { key: "Sales Contract Status", value: "sales_contract_status" },
                 { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring" },
-
+                { key: "Fund Position Summary", value: "fund_position_summary" },
             ],
+            static_layout_reports:['sales_contract_monitoring','sales_contract_status','monthly_receivable_monitoring','fund_position_summary'],
+            dynamic_layout_reports:[]
         };
     },
     props: ["attributes"],
@@ -210,7 +214,7 @@ export default {
             this.fields.buyers=[];
             this.fields.month = this.attributes.current_month;
             this.reportShow = false;
-            if(this.fields.report_type === ' sales_contract_monitoring' || this.fields.report_type === ' monthly_receivable_monitoring')
+            if(this.static_layout_reports.includes(this.fields.report_type))
             {
                 this.columnSection = false;
             }

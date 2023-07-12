@@ -42,11 +42,12 @@ class DailyProduction extends Model
 
     protected static function boot() {
         parent::boot();
-        static::retrieved(function ($model) {
-            $total_out = $model->outputs()->sum('prod_qty');
-            $model->prod_qty = $total_out;
-            $model->save();
-        });
+        //commented for temporarily zero output
+        // static::retrieved(function ($model) {
+        //     $total_out = $model->outputs()->sum('prod_qty');
+        //     $model->prod_qty = $total_out;
+        //     $model->save();
+        // });
     }
 
     public function getStlIdAttribute($value)

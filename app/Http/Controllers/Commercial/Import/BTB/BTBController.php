@@ -482,7 +482,7 @@ class BTBController extends Controller
                                     $item_data = [];
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[102010102]->id,
+                                        'chart_of_account_id' => $coa_account[1020105]->id,
                                         'debit' => $total_amount,
                                         'credit' => 0,
                                         'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
@@ -492,7 +492,7 @@ class BTBController extends Controller
                                     ]);
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[3020201]->id,
+                                        'chart_of_account_id' => $coa_account[3020305]->id,
                                         'debit' => 0,
                                         'credit' => $total_amount,
                                         'narration' => "GIT :: ".$btb_master->ins_comp->company_name,
@@ -520,7 +520,7 @@ class BTBController extends Controller
                                     $item_data = [];
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[102010103]->id,
+                                        'chart_of_account_id' => $coa_account[1020105]->id,
                                         'debit' => $total_amount,
                                         'credit' => 0,
                                         'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",

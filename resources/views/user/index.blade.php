@@ -238,6 +238,7 @@
                                           </a>
                                         </div>
                                       @endif
+
                                       @if($user->can('Store Search Reports'))
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('store_inventory') }}">
@@ -416,6 +417,18 @@
                                                                 </div>
                                                             </div>
                                                         </a>
+                                                    </div>
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                    <a href="{{ url('commercial/management-reports/builder') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <i class="las la-file-invoice-dollar"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>Commercial Management Report</h5>
+                                                        </div>
+                                                        </div>
+                                                    </a>
                                                     </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('mkt/style-sample/list') }}">

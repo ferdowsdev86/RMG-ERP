@@ -93,12 +93,13 @@
         </section>
         <!-- Sign in END -->
       </div>
-      {{-- <script src="{{ asset('js/app.js') }}"></script> --}}
+      <!-- <script src="{{ asset('js/app.js') }}"></script> -->
+      <!-- <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
       <script>
         $(document).ready(function() {
           $("#email").focus();  
         });
-      </script>
+      </script> -->
    </body>
 
 </html>

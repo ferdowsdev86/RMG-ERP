@@ -59,12 +59,13 @@
 			</style>
 			@php
 				$formatHead = explode('_',$format);
+				$headName = $input['salary_type']??'Salary';
 			@endphp
 			
 			<div class="top_summery_section">
 				<div class="page-header">
 					<div>
-						<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
+						<h4 style="margin:4px 10px; font-weight: bold; text-align: center; text-transform: capitalize;">{{ $headName }} @if($input['report_format'] == 0) Details @else Summary @endif Report </h4>
 					</div>
 		            
 		            

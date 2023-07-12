@@ -543,7 +543,7 @@
                                           </a>
                                         </div>
                                       @endif
-                                      
+
                                       @if($user->can('Manage Document Report'))
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/compliance/details-report') }}">
@@ -893,11 +893,25 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Commercial Management Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('commercial/management-reports/builder') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-file-invoice-dollar"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Commercial Management Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         @if($user->can('Import Monitoring Report'))
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('commercial/reports/builder?report_type=import_monitoring') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
                                                 <i class="las la-file-alt"></i>
                                               </div>
                                               <div class="feature-icon-small">

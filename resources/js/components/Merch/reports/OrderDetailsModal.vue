@@ -376,13 +376,13 @@
 import moment from "moment";
 import OrderPODetailsModal from "./OrderPODetailsModal";
 import groupWiseDetails from "./GroupWiseDetails";
-import PdfBtn from "./../../Common/PdfBtn";
+// import PdfBtn from "./../../Common/PdfBtn";
 export default {
   name: "OrderDetailsModal",
   components: {
     OrderPODetailsModal,
     groupWiseDetails,
-    PdfBtn
+    // PdfBtn
   },
   props: ["serach_params"],
   data() {

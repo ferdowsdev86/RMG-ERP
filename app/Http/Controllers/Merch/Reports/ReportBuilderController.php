@@ -2047,6 +2047,15 @@ class ReportBuilderController extends Controller
         $buyer =  DB::table('mr_buyer')->get()->keyBy('b_id')->toArray();
         // dd($unit,$buyer );
 
+        if (count($input['unit']) > 0) {
+            $unit_by_id =unit_by_id();
+            $transfer_unit_name_to_id = [];
+            foreach ($input['unit'] as $name) {
+                $transfer_unit_name_to_id[] = $unit_by_id->where('hr_unit_short_name', $name)->first()['hr_unit_id'] ?? 0;
+            }
+            $input['unit'] = $transfer_unit_name_to_id;
+        }
+
         // capacity reservation
         $queryReservation = DB::table('mr_capacity_reservation')
             ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')

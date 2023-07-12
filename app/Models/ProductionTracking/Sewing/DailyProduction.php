@@ -8,9 +8,7 @@ use App\Models\Merch\Operation;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\PurchaseOrder;
 use App\Models\Merch\Style;
-use App\Models\ProductionTracking\DailyProductionOutput;
 use App\Models\ProductionTracking\HourlyProductionOutput;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,6 +39,15 @@ class DailyProduction extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected static function boot() {
+        parent::boot();
+        static::retrieved(function ($model) {
+            $total_out = $model->outputs()->sum('prod_qty');
+            $model->prod_qty = $total_out;
+            $model->save();
+        });
+    }
 
     public function getStlIdAttribute($value)
     {

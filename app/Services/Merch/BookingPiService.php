@@ -963,7 +963,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
-
+            
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
 
@@ -1089,6 +1089,7 @@ class BookingPiService
                 "contract_id" => $input['contract_id'] ?? null,
                 "tt_foc_type" => $input['tt_foc_type'],
                 "tt_payment_type" => $input['tt_payment_type'],
+                'remarks' => $input['remarks'],
                 'updated_by' => auth()->user()->id
             ]);
             if($input['tt_foc_type'] == 1){

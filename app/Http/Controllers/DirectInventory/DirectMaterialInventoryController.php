@@ -64,10 +64,10 @@ class DirectMaterialInventoryController extends Controller
 
     public function store(DirectInventoryRequest $request)
     {
-        // DB::beginTransaction(); 
+        // DB::beginTransaction();
         // try {
             if ($request->category == 'fabrics' || $request->category == 'accessories') {
-               
+
                 // $mcat_id = MrCatItem::find($request->mr_item_id)->mcat_id;
                 $dataToBeStore = $request->validated();
                 // unset($dataToBeStore['category']);
@@ -79,11 +79,12 @@ class DirectMaterialInventoryController extends Controller
                 }
                 $dataToBeStore['item_name'] = Str::lower($dataToBeStore['item_name']);
                 $dataToBeStore['item_name'] = trim($dataToBeStore['item_name']);
-                $dataToBeStore['unit_price'] = intval($dataToBeStore['unit_price']) == 0 ? 0 : intval($dataToBeStore['unit_price']);
-                $dataToBeStore['value'] = intval($dataToBeStore['value']) == 0 ? 0 : intval($dataToBeStore['value']);
+                $dataToBeStore['quantity'] = floatval($dataToBeStore['quantity']);
+                $dataToBeStore['unit_price'] = floatval($dataToBeStore['unit_price']);
+                $dataToBeStore['value'] = floatval($dataToBeStore['value']);
 
                 $receive = StoreDirectMatetialReceive::create($dataToBeStore);
-                
+
                 // return $receive->toArray();
                 if (!$receive) {
                     DB::rollback();
@@ -99,6 +100,7 @@ class DirectMaterialInventoryController extends Controller
                                         ->where('mr_order_no', $receive->mr_order_no)
                                         ->where('mr_po_no', $receive->mr_po_no)
                                         ->where('size', $receive->size)
+                                        ->where('unit_price', $receive->unit_price)
                                         ->first();
 
                 if ($stock) {
@@ -117,10 +119,11 @@ class DirectMaterialInventoryController extends Controller
                         "mr_po_no" => $receive->mr_po_no,
                         "size" => $receive->size,
                         "stock_qty" => intval($request->quantity),
+                        "unit_price" => floatval($receive->unit_price),
                         "uom" => $receive->uom
                     ]);
                 }
-                
+
                 DB::commit();
 
                 $data['type'] = 'success';
@@ -131,12 +134,12 @@ class DirectMaterialInventoryController extends Controller
             }
         // } catch (\Exception $e) {
         //     DB::rollback();
-            
+
         //     Log::debug($e->getMessage());
-            
+
         //     $data['type'] = 'error';
         //     $data['message'] = "Something went wrong, Please try later.";
-            
+
         //     return response()->json($data, 400);
         // }
     }
@@ -146,9 +149,9 @@ class DirectMaterialInventoryController extends Controller
         $receives = StoreDirectMatetialReceive::query();
         $receives->select(
             'st_dir_material_rcv.id',
-            'st_dir_material_rcv.mr_order_no', 
-            'st_dir_material_rcv.mr_po_no', 
-            'st_dir_material_rcv.mr_style_no', 
+            'st_dir_material_rcv.mr_order_no',
+            'st_dir_material_rcv.mr_po_no',
+            'st_dir_material_rcv.mr_style_no',
             'st_dir_material_rcv.size',
             'st_dir_material_rcv.width',
             'st_dir_material_rcv.quantity',
@@ -209,6 +212,7 @@ class DirectMaterialInventoryController extends Controller
             'st_dir_material_stocks.mr_po_no',
             'st_dir_material_stocks.art_name',
             'st_dir_material_stocks.stock_qty',
+            'st_dir_material_stocks.unit_price',
             'st_dir_material_stocks.uom',
             'hr_unit.hr_unit_short_name',
             'mr_buyer.b_name',
@@ -258,7 +262,7 @@ class DirectMaterialInventoryController extends Controller
                 $stocks->where('st_dir_material_stocks.mr_po_no', 'LIKE', "%".$searchParams['po']."%");
             }
         }
-        
+
         if ($request->has('action')) {
             // excel
             if ($request->action == 'excel') {
@@ -276,6 +280,7 @@ class DirectMaterialInventoryController extends Controller
                         'PO' => $stock->mr_po_no,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
+                        'Unit Price' => $stock->unit_price,
                     ];
                 });
                 $explodedPath = explode('/', $exportedFilePath);
@@ -299,6 +304,7 @@ class DirectMaterialInventoryController extends Controller
                         'PO' => $stock->mr_po_no,
                         'UOM' => $stock->uom,
                         'Stock' => $stock->stock_qty,
+                        'Unit Price' => $stock->unit_price,
                     ];
                 });
                 $explodedPath = explode('/', $exportedFilePath);
@@ -313,44 +319,4 @@ class DirectMaterialInventoryController extends Controller
         // dd($queries);
         return JsonResource::collection($stocks);
     }
-
-    // public function materialStockSearch(Request $request)
-    // {
-    //     // dd($request->all());
-    //     $stocks = StoreDirectMatetialStock::query();
-    //     $stocks->select(
-    //         'mr_material_category.mcat_name',
-    //         'st_dir_material_stocks.item_name',
-    //         'st_dir_material_stocks.mr_style_no',
-    //         'st_dir_material_stocks.size',
-    //         'st_dir_material_stocks.clr_name',
-    //         'st_dir_material_stocks.art_name',
-    //         'st_dir_material_stocks.mr_order_no',
-    //         'st_dir_material_stocks.mr_po_no',
-    //         'st_dir_material_stocks.art_name',
-    //         'st_dir_material_stocks.stock_qty',
-    //         'st_dir_material_stocks.uom',
-    //         'hr_unit.hr_unit_short_name',
-    //         'mr_material_category.mcat_name',
-    //         'mr_buyer.b_name',
-    //     );
-
-    //     // $stocks->join('mr_cat_item', 'mr_cat_item.id', 'st_dir_material_stocks.mr_item_id');
-    //     $stocks->join('hr_unit', 'hr_unit.hr_unit_id', 'st_dir_material_stocks.hr_unit_id');
-    //     $stocks->join('mr_material_category', 'mr_material_category.mcat_id', 'st_dir_material_stocks.mcat_id');
-    //     $stocks->join('mr_buyer', 'mr_buyer.b_id', 'st_dir_material_stocks.mr_buyer_id');
-
-    //     if ($request->has('unit') && ($request->unit != '' || !is_null($request->unit))) {
-    //         $stocks->where('hr_unit.hr_unit_short_name', 'LIKE', "%$request->unit%");
-    //     }
-
-    //     $stocks = $stocks->paginate(10);
-
-    //     return JsonResource::collection($stocks);
-    // }
-
-    // public function materialStockDownload(Request $request)
-    // {
-    //     //
-    // }
 }

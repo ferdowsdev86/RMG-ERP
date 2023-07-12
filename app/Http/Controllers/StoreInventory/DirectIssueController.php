@@ -104,7 +104,7 @@ class DirectIssueController extends Controller
     public function store(Request $request)
     {
         $data["type"] = "error";
-        if(!isset($request->po['po_id']) || $request->po['po_id'] == ''){
+        if(in_array($request->type, [1,2]) && (!isset($request->po['po_id']) || $request->po['po_id'] == '')){
             $data["message"][] = "PO Not Found!";
             return $data;
         }

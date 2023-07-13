@@ -76,6 +76,20 @@ class ManagementReportBuilderController extends Controller
                 return response()->json($result);
             }
 
+            if ($input['report_type'] == 'monthly_payable_monitoring') {
+                $data = $this->monthly_payable_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }
             if ($input['report_type'] == 'monthly_receivable_monitoring') {
                 $data = $this->monthly_receivable_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -124,7 +138,6 @@ class ManagementReportBuilderController extends Controller
         }
         return response()->json($result);
     }
-
 
     public function sales_contract_monitoring_report($input)
     {
@@ -250,6 +263,58 @@ class ManagementReportBuilderController extends Controller
         $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
         $data['exp_rim_value'] = number_format(collect($data['sales_contracts'])->sum('exp_rim_value'),2,'.','');
         $data['exp_due_value'] = number_format(collect($data['sales_contracts'])->sum('exp_due_value'),2,'.','');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function monthly_payable_monitoring_report($input)
+    {
+        $start = isset($input['month']) ? date('Y-m-d',strtotime($input['month'])) : date('Y-m-01');
+        $end   = isset($input['month']) ? date("Y-m-t", strtotime($input['month'])) : date('Y-m-t');
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $supplier_ids = isset($input['suppliers']) ? $input['suppliers'] : [];
+        $bank_acceptances = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
+        ->select('acc.*',
+        's.sup_name','u.hr_unit_short_name as unit','b.short_code',
+        DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"),
+        DB::raw("DATE_ADD(acc.acceptance_date, INTERVAL IFNULL(acc.days,0) DAY) as payable_date"))
+        ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
+        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->join('bank as b','btb.bank_id','=','b.id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
+        ->join('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+        ->whereRaw("DATE_ADD(acc.acceptance_date, INTERVAL IFNULL(acc.days,0) DAY) BETWEEN ? AND ?",[$start,$end])
+        ->whereNotNull('acc.acceptance_date')
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('f.hr_unit',$unit_id);
+        })
+        ->when(count($supplier_ids) > 0,function($q) use ($supplier_ids){
+            $q->whereIn('btb.mr_supplier_id',$supplier_ids);
+        })
+        ->orderBy('u.hr_unit_id')
+        ->orderBy('s.sup_name')
+        // ->whereNull('acc.dad_date')
+        ->get())->groupBy('unit')->map(function($u,$unit_name){
+            $unit = (object)[];
+            $unit->name = $unit_name;
+            $unit->suppliers = collect($u)->groupBy('sup_name')->map(function($s,$sup_name){
+                $sup = (object)[];
+                $sup->name = $sup_name;
+                $sup->payable_amount = number_format(collect($s)->sum('value'),2,'.','');
+                $sup->paid_amount = number_format(collect($s)->whereNotNull('dad_date')->sum('value'),2,'.','');
+                $sup->due_amount = number_format($sup->payable_amount - $sup->paid_amount,2,'.','');
+                return $sup;
+            })->values();
+            $unit->payable_amount = number_format(collect($unit->suppliers)->sum('payable_amount'),2,'.','');
+            $unit->paid_amount = number_format(collect($unit->suppliers)->sum('paid_amount'),2,'.','');
+            $unit->due_amount = number_format(collect($unit->suppliers)->sum('due_amount'),2,'.','');
+            return $unit;
+        })->values();
+
+        $data['bank_acceptances'] = $bank_acceptances;
+        $data['payable_amount'] = number_format(collect($bank_acceptances)->sum('payable_amount'),2,'.',',');
+        $data['paid_amount'] = number_format(collect($bank_acceptances)->sum('paid_amount'),2,'.',',');
+        $data['due_amount'] = number_format(collect($bank_acceptances)->sum('due_amount'),2,'.',',');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
         return $data;
     }

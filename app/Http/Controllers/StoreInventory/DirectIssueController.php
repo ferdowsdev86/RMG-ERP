@@ -319,7 +319,7 @@ class DirectIssueController extends Controller
     {
         $unit_id = $request->unit_id ?? "";
         return DB::table('st_dir_stationary_stock')
-            ->select('id', 'category', 'hr_unit_id', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
+            ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('hr_unit_id', $unit_id)
             ->where('item_name', 'LIKE', '%'.$request->search_item.'%')
             ->limit(20)
@@ -330,7 +330,7 @@ class DirectIssueController extends Controller
     {
         $unit_id = $request->unit_id ?? "";
         return DB::table('st_dir_machinary_stock')
-            ->select('id', 'category', 'hr_unit_id', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
+            ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('category', $request->category)
             ->where('hr_unit_id', $unit_id)
             ->where('item_name', 'LIKE', '%'.$request->search_item.'%')

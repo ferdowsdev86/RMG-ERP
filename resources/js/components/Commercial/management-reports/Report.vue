@@ -99,79 +99,18 @@
                                     <br>
                                     <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
                                         <tbody>
-
-                                            <!-- <template v-for="(unit, i) in Object.values(resultData.sales_contracts)">
-                                                <tr :key="i+'_unit_name'">
-                                                    <td class="sticky-head" style="text-align:left;vertical-align:top !important;" colspan="10"><b>Unit: {{ unit.name }}</b></td>
-                                                </tr>
-                                                <tr :key="i+'_unit_heading'">
-                                                    <td class="bg-primary" style="text-align:center;"><b>BUYER</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>SC NO.</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>CONTRACT VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>ILC VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>PAID VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>IMPORT DUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>EXPORT VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>RECEIVED VALUE</b></td>
-                                                    <td class="bg-primary" style="text-align:center;"><b>EXPORT DUE</b></td>
-                                                </tr>
-                                                <template v-for="(buyer, j) in Object.values(unit.buyers)">
-                                                    <tr v-for="(data, k) in Object.values(buyer.contracts)" :key="i+'_'+j+'_'+k">
-                                                        <td :rowspan="buyer.rows" v-if="parseInt(k) === 0" style="text-align:center;vertical-align:top !important;">{{ buyer.name }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">{{ data.sc_no }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.imp_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.accpt_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.paid_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.imp_due_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.exp_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.exp_rim_value }}</td>
-                                                        <td style="text-align:right;vertical-align:top !important;">${{ data.exp_due_value }}</td>
-                                                    </tr>
-                                                    <tr :key="i+'_'+j+'_buyer_total'">
-                                                        <td style="text-align:center;border-right: 1px solid white;"><b>{{ buyer.name }} Total</b></td>
-                                                        <td style="border-left: 1px solid white;"></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.sc_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.imp_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.accpt_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.paid_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.imp_due_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.exp_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.exp_rim_value }}</b></td>
-                                                        <td style="text-align:right;"><b>${{ buyer.exp_due_value }}</b></td>
-                                                    </tr>
-                                                    <tr :key="i+'_'+j+'_buyer_gap'">
-                                                        <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="10"></td>
-                                                    </tr>
-                                                </template>
-                                                <tr :key="i+'_unit_total'">
-                                                    <td style="text-align:left;" colspan="2"><b>Unit {{ unit.name }} Total</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.sc_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.imp_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.accpt_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.paid_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.imp_due_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.exp_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.exp_rim_value }}</b></td>
-                                                    <td style="text-align:right;"><b>${{ unit.exp_due_value }}</b></td>
-                                                </tr>
-                                                <tr :key="i+'_unit_name_gap'">
-                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="10"></td>
-                                                </tr>
-                                            </template> -->
                                             <tr :key="i+'_unit_heading'">
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>UNIT</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>CONTRACT VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>ILC VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>PAID VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>IMPORT DUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>RECEIVED VALUE</b></td>
-                                                    <td class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT DUE</b></td>
-                                                </tr>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>UNIT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>CONTRACT VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>ILC VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>PAID VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>IMPORT DUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>RECEIVED VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>EXPORT DUE</b></td>
+                                            </tr>
                                             <template v-for="(unit, i) in Object.values(resultData.sales_contracts)">
                                                 <template v-for="(buyer, j) in Object.values(unit.buyers)">
                                                     <tr :key="i+'_'+j+'_buyer_total'">
@@ -223,6 +162,127 @@
                 </div>
             </div>
             <!-- End :: Sales Contract Status -->
+
+            <!-- Start :: Monthly Payable Monitoring Status -->
+            <div v-else-if="fields.report_type === 'monthly_payable_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printImportMonitoringArea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="report-section-fixed">
+                                    <table class="table table-borderless" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="20%">
+                                                    <!-- <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-warning hidden-print"
+                                                        @click="printImportMonitoringReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <button @click="excelImportMonitoringReport" target="_blank"
+                                                        type="button"
+                                                        class="btn btn-sm btn-success hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </button> -->
+                                                </td>
+                                                <td width="60%" colspan="3" style="text-align:center;" class="report-head">
+                                                    <h5
+                                                    style="
+                                                        margin: 0;
+                                                        font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: uppercase;
+                                                    "
+                                                >
+                                                    {{ reportName }} Report
+                                                </h5>
+                                                </td>
+                                                <td width="20%"></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="5"><b>Run Time:</b> {{resultData.run_time}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-bordered table-sm" style="width:100%;margin:0 !important;">
+                                        <tbody>
+                                            <tr :key="i+'_unit_heading'">
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>UNIT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>SUPPLIER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>PAYABLE AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>PAID AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>DUE AMOUNT</b></td>
+                                            </tr>
+                                            <template v-for="(unit, i) in Object.values(resultData.bank_acceptances)">
+                                                <template v-for="(supplier, j) in Object.values(unit.suppliers)">
+                                                    <tr :key="i+'_'+j+'_buyer_total'">
+                                                        <td style="text-align:center;vertical-align: top !important;" :rowspan="Object.values(unit.suppliers).length" v-if="j==0">{{ unit.name }}</td>
+                                                        <td style="text-align:left;text-transform: uppercase;">{{ supplier.name }}</td>
+                                                        <td style="text-align:right;">${{ supplier.payable_amount }}</td>
+                                                        <td style="text-align:right;">${{ supplier.paid_amount }}</td>
+                                                        <td style="text-align:right;">${{ supplier.due_amount }}</td>
+                                                    </tr>
+                                                </template>
+                                                <tr :key="i+'_unit_total'">
+                                                    <td @click="buyer_sales_contract(unit,1)" style="text-align:left;" colspan="2"><b>{{ unit.name }} Total</b></td>
+                                                    <td @click="buyer_sales_contract(unit,1)" style="text-align:right;"><b>${{ unit.payable_amount }}</b></td>
+                                                    <td @click="buyer_sales_contract(unit,1)" style="text-align:right;"><b>${{ unit.paid_amount }}</b></td>
+                                                    <td @click="buyer_sales_contract(unit,1)" style="text-align:right;"><b>${{ unit.due_amount }}</b></td>
+                                                </tr>
+                                                <tr :key="i+'_unit_name_gap'">
+                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="5"></td>
+                                                </tr>
+                                            </template>
+                                            <tr>
+                                                <td class="bg-primary" style="text-align:left;" colspan="2"><b>Grand Total</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.payable_amount }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.paid_amount }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.due_amount }}</b></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Monthly Payable Monitoring Status -->
 
             <!-- Start :: Monthly Receivable Monitoring Report -->
             <div v-else-if="fields.report_type === 'monthly_receivable_monitoring'">

@@ -1734,3 +1734,6 @@ color:#2fa360 ;
     height: 450px;
     overflow: auto;
 }
+.action_but_section{
+    overflow:auto;
+}

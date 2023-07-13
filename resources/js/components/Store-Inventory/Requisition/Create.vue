@@ -5,32 +5,38 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-lg-2">
+                            <div class="col-sm-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type"></v-select>
                                     <label for="item_type">Type</label>
                                 </div>
                             </div>
-                            <div class="col-lg-2">
+                            <div class="col-sm-2 pr-0">
+                                <div class="form-group has-float-label">
+                                    <v-select v-model="fields.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" @input="changeOnSelect()" placeholder="Choose unit..." id="unit"></v-select>
+                                    <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
-                            <div class="col-lg-3 col-sm-12">
+                            <div class="col-sm-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.style_id" :options="styleList" label="stl_no" :reduce="(style) => style.stl_id" @input="dataChange(2)" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
 
-                            <div class="col-lg-2">
+                            <div class="col-sm-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.order_id" :options="orderList" label="order_code" :reduce="(order) => order.order_id" @input="dataChange(3)" placeholder="Choose Order..."></v-select>
                                     <label for="from_date">Order</label>
                                 </div>
                             </div>
-                            <div class="col-lg-3">
+                            <div class="col-sm-2 pr-0">
                                 <div class="form-group has-required has-float-label">
                                     <v-select v-model="fields.po_id" :filterable="false" @input="getItemData" :options="poList" label="po_no"
                                     :reduce="(po) => po.po_id" @search="onSearch" id="po_no"
@@ -171,6 +177,7 @@
                 fields:{
                     type:"",
                     po_id:"",
+                    unit_id:"",
                     order_id:"",
                     style_id:"",
                     buyer_id:"",
@@ -182,6 +189,7 @@
                         require_qty:"",total_issue_qty:"",available_qty:"",requisition_qty:"",uom_id:""}
                     ]
                 },
+                unitList: [],
                 buyerList: [],
                 styleList: [],
                 orderList: [],
@@ -196,6 +204,7 @@
         created() {
             this.buyerList = this.attributes.buyerList;
             this.uomList = this.attributes.uomList;
+            this.unitList = this.attributes.unitList;
             this.fields.type = 1;
         },
 
@@ -371,12 +380,20 @@
                     this.fields.items.splice(index, 1);
                 }
             },
-
+            changeOnSelect(){
+                this.styleList = [];
+                this.orderList = [];
+                this.poList = [];
+                this.fields.buyer_id = '';
+                this.fields.order_id = '';
+                this.fields.order_id = '';
+                this.fields.style_id = '';
+                this.fields.po_id = '';
+            },
             dataChange(stage) {
-
-                axios
-                    .get(this.url + "/store_inventory/requisition/filter_data", {
+                axios.get(this.url + "/store_inventory/requisition/filter_data", {
                         params: {
+                            unit_id: this.fields.unit_id,
                             buyer_id: this.fields.buyer_id,
                             order_id: this.fields.order_id,
                             style_id: this.fields.style_id,

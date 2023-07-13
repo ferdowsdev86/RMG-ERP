@@ -7800,6 +7800,8 @@ __webpack_require__.r(__webpack_exports__);
       }
       this.fields.buyer_id = '';
       this.fields.style_no = '';
+      this.selected_items = [];
+      this.poOptions = [];
       this.displayPOFieldCond();
     },
     dataChange: function dataChange(stage) {
@@ -11843,7 +11845,6 @@ __webpack_require__.r(__webpack_exports__);
     rollEntry: function rollEntry(item) {
       var _this = this;
       if (item.roll.length === 10) {
-        console.log('hi');
         if (item.roll_lock === 1) {
           $.notify("Issue quantity cannot exists Requisition quantity", "error");
           item.roll = '';
@@ -13105,6 +13106,7 @@ __webpack_require__.r(__webpack_exports__);
       fields: {
         type: "",
         po_id: "",
+        unit_id: "",
         order_id: "",
         style_id: "",
         buyer_id: "",
@@ -13134,6 +13136,7 @@ __webpack_require__.r(__webpack_exports__);
           uom_id: ""
         }]
       },
+      unitList: [],
       buyerList: [],
       styleList: [],
       orderList: [],
@@ -13154,6 +13157,7 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.buyerList = this.attributes.buyerList;
     this.uomList = this.attributes.uomList;
+    this.unitList = this.attributes.unitList;
     this.fields.type = 1;
   },
   methods: {
@@ -13363,10 +13367,21 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.items.splice(index, 1);
       }
     },
+    changeOnSelect: function changeOnSelect() {
+      this.styleList = [];
+      this.orderList = [];
+      this.poList = [];
+      this.fields.buyer_id = '';
+      this.fields.order_id = '';
+      this.fields.order_id = '';
+      this.fields.style_id = '';
+      this.fields.po_id = '';
+    },
     dataChange: function dataChange(stage) {
       var _this4 = this;
       axios.get(this.url + "/store_inventory/requisition/filter_data", {
         params: {
+          unit_id: this.fields.unit_id,
           buyer_id: this.fields.buyer_id,
           order_id: this.fields.order_id,
           style_id: this.fields.style_id,
@@ -41735,8 +41750,7 @@ var render = function render() {
       }],
       staticClass: "form-control",
       attrs: {
-        type: "number",
-        readonly: _vm.fields.item_type === "1"
+        type: "number"
       },
       domProps: {
         value: item.qty
@@ -42960,7 +42974,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-lg-2"
+    staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -42985,7 +42999,37 @@ var render = function render() {
       "for": "item_type"
     }
   }, [_vm._v("Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-lg-2"
+    staticClass: "col-sm-2 pr-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.unitList,
+      label: "hr_unit_short_name",
+      reduce: function reduce(unit) {
+        return unit.hr_unit_id;
+      },
+      placeholder: "Choose unit...",
+      id: "unit"
+    },
+    on: {
+      input: function input($event) {
+        return _vm.changeOnSelect();
+      }
+    },
+    model: {
+      value: _vm.fields.unit_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "unit_id", $$v);
+      },
+      expression: "fields.unit_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "unit"
+    }
+  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -43015,7 +43059,7 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-lg-3 col-sm-12"
+    staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -43044,7 +43088,7 @@ var render = function render() {
       "for": "from_date"
     }
   }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-lg-2"
+    staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -43073,7 +43117,7 @@ var render = function render() {
       "for": "from_date"
     }
   }, [_vm._v("Order")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-lg-3"
+    staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -43805,7 +43849,7 @@ var render = function render() {
       id: "printArea"
     }
   }, [_c("div", {
-    staticClass: "container"
+    staticClass: "container-fluid"
   }, [_c("div", {
     staticClass: "row mb-2"
   }, [_c("div", {
@@ -43848,7 +43892,7 @@ var render = function render() {
       margin: "0px"
     }
   }, [_c("table", {
-    staticClass: "table table-bordered",
+    staticClass: "table table-bordered table-responsive",
     staticStyle: {
       width: "100%"
     }
@@ -43889,7 +43933,7 @@ var render = function render() {
     staticStyle: {
       width: "7% !important"
     }
-  }, [_vm._v("\n                                                Total Issue Qty\n                                            ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                Issue Qty\n                                            ")]), _vm._v(" "), _c("th", {
     staticClass: "text-center",
     staticStyle: {
       width: "7% !important"

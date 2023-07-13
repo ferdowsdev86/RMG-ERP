@@ -21,7 +21,9 @@ Vue.component(
 );
 
 Vue.component("truck-recieve-list", require("../components/Production/Challan/TruckRecieve.vue").default);
+
 //packing section
 Vue.component('packing-list', require('./../components/Commercial/export/packing/list.vue').default);
 Vue.component('packing-entry', require('./../components/Commercial/export/packing/index.vue').default);
 
+Vue.component('production-state-journal', require('../components/Production/Finance/ProductionStateJournal.vue').default);

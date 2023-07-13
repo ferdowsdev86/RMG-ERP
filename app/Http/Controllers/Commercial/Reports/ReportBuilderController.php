@@ -1684,18 +1684,20 @@ class ReportBuilderController extends Controller
 
     public function cash_incentive_monitoring_report($input)
     {
-        $file_id = $input['file_id'];
+        $file_id = isset($input['file_id']) ? $input['file_id'] : '';
 
         $incentive_one_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','1') as file_incentive"))
-        ->whereNull('em.incentive_1')
+        ->where('em.incentive_1','0')
+        ->whereNotNull('bac.rim_value')
         ->when(!empty($file_id),function($q) use ($file_id){
             $q->where('em.file_id',$file_id);
         })
         ->get();
+
         if(!$incentive_one_not_submitted_invoices->isEmpty())
         {
             $incentive_one_not_submitted_invoices = collect($incentive_one_not_submitted_invoices)->groupBy('file_incentive')->map(function($q){
@@ -1704,13 +1706,15 @@ class ReportBuilderController extends Controller
         }else{
             $incentive_one_not_submitted_invoices = collect([]);
         }
+
         $incentive_four_not_submitted_invoices = DB::table("mbmcomm.cm_bank_advice_child as bac")
         ->join('mbmcomm.export_master as em','bac.export_master_id','em.id')
         ->join('cm_file as f', 'em.file_id', 'f.id')
         ->join('mr_country as des', 'em.country_id', 'des.cnt_id')
         ->select('em.invoice_no','des.incentive_type','f.file_no',DB::raw("CONCAT(f.file_no,'_','4') as file_incentive"))
         ->where('des.incentive_type',4)
-        ->whereNull('em.incentive_4')
+        ->where('em.incentive_4','0')
+        ->whereNotNull('bac.rim_value')
         ->when(!empty($file_id),function($q) use ($file_id){
             $q->where('em.file_id',$file_id);
         })
@@ -1724,6 +1728,7 @@ class ReportBuilderController extends Controller
         }else{
             $incentive_four_not_submitted_invoices = collect([]);
         }
+
         $incentives = DB::table('mbmcomm.cm_cash_incentive_master as cim')
         ->leftJoin('cm_file as f','cim.file_id','f.id')
         ->leftJoin('mr_buyer as b','cim.buyer_id','b.b_id')
@@ -1769,8 +1774,8 @@ class ReportBuilderController extends Controller
             $file->total_net_fob_value = number_format(collect($q)->sum('total_net_fob_value'),2,'.',',');
             $file->total_incentive_value = number_format(collect($q)->sum('total_incentive_value'),2,'.',',');
             $file->total_rcv_amount_bdt = number_format(collect($q)->sum('rcv_amount_bdt'),2,'.',',');
-            $file->incentive_one_under_process = isset($incentive_one_not_submitted_invoices[$file_no.'_1']) ? count($incentive_one_not_submitted_invoices[$file_no.'_1']) : 0;
-            $file->incentive_four_under_process = isset($incentive_four_not_submitted_invoices[$file_no.'_4']) ? count($incentive_four_not_submitted_invoices[$file_no.'_4']) : 0;
+            $file->incentive_one_under_process = isset($incentive_one_not_submitted_invoices[$file_no.'_1']) ? $incentive_one_not_submitted_invoices[$file_no.'_1'] : 0;
+            $file->incentive_four_under_process = isset($incentive_four_not_submitted_invoices[$file_no.'_4']) ? $incentive_four_not_submitted_invoices[$file_no.'_4'] : 0;
             $file->applied_incentives = collect($q)->values();
             $file->rowspan = collect($q)->count();
             return $file;

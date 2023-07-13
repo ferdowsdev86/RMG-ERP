@@ -16,7 +16,36 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2">
+                <div class="col-md-2" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.file_id"
+                            multiple
+                            :options="attributes.erp_files"
+                            label="file_no"
+                            :reduce="(file) => file.id"
+                            placeholder="Type To Search File No. ..."
+                        >
+                            <template slot="no-options"
+                                >Type To Search File No.
+                                ...</template
+                            >
+                        </v-select>
+                        <label for="buyer"> File No. </label>
+                    </div>
+                </div>
+                <!-- <div class="col-md-2" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select  v-model="fields.bank_id" multiple
+                                        :options="attributes.erp_banks"
+                                        label="short_code"
+                                        :reduce="(bank) => bank.id"
+                                        placeholder="Choose Banks..."
+                                    ></v-select>
+                        <label for="buyer"> Bank </label>
+                    </div>
+                </div> -->
+                <div class="col-md-2" v-if="fields.report_type !== 'cash_incentive_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -40,6 +69,8 @@
                         <label for="buyer"> Buyer </label>
                     </div>
                 </div>
+
+
                 <div class="col-md-2" v-if="fields.report_type === 'monthly_receivable_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
@@ -50,7 +81,7 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div :class="fields.report_type === 'monthly_receivable_monitoring' ? 'col-md-6' : 'col-md-8'">
+                <div :class="(['monthly_receivable_monitoring']).includes(fields.report_type)  ? 'col-md-6' : 'col-md-8'">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -118,6 +149,8 @@ export default {
                 unit_id:"",
                 buyers:[],
                 month:"",
+                file_id:[],
+                bank_id:[],
                 columns: [
                     { sl: 1, name: "file_no" },
                     { sl: 2, name: "import_l_c_number" },
@@ -139,11 +172,12 @@ export default {
             reportWiseColumn: [],
             getType: [
                 { key: "Sales Contract Monitoring", value: "sales_contract_monitoring" },
-                { key: "Sales Contract Status", value: "sales_contract_status" },
-                { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring" },
+                { key: "Monthly Payable Monitoring", value: "monthly_payable_monitoring"},
+                { key: "Monthly Receivable Monitoring", value: "monthly_receivable_monitoring"},
+                { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring"},
                 { key: "Fund Position Summary", value: "fund_position_summary" },
             ],
-            static_layout_reports:['sales_contract_monitoring','sales_contract_status','monthly_receivable_monitoring','fund_position_summary'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','cash_incentive_monitoring','fund_position_summary'],
             dynamic_layout_reports:[]
         };
     },
@@ -212,6 +246,8 @@ export default {
             this.fields.report_type = report_type;
             this.fields.unit_id="";
             this.fields.buyers=[];
+            this.fields.file_id=[];
+            this.fields.bank_id=[];
             this.fields.month = this.attributes.current_month;
             this.reportShow = false;
             if(this.static_layout_reports.includes(this.fields.report_type))

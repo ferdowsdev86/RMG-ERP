@@ -57,7 +57,7 @@
                         <label for="unit"> Unit </label>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-2" v-if="fields.report_type !== 'monthly_payable_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -69,9 +69,21 @@
                         <label for="buyer"> Buyer </label>
                     </div>
                 </div>
+                <div class="col-md-2" v-if="fields.report_type === 'monthly_payable_monitoring'">
+                    <div class="form-group has-float-label select-search-group">
+                        <v-select
+                            v-model="fields.suppliers" multiple
+                            :options="Object.values(attributes.suppliers)"
+                            label="sup_name"
+                            :reduce="(sup) => sup.sup_id"
+                            placeholder="Choose Supplier..."
+                        ></v-select>
+                        <label for="supplier"> Supplier </label>
+                    </div>
+                </div>
 
 
-                <div class="col-md-2" v-if="fields.report_type === 'monthly_receivable_monitoring'">
+                <div class="col-md-2" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.month"
@@ -81,7 +93,7 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div :class="(['monthly_receivable_monitoring']).includes(fields.report_type)  ? 'col-md-6' : 'col-md-8'">
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)  ? 'col-md-6' : 'col-md-8'">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -148,6 +160,7 @@ export default {
                 report_type: "sales_contract_monitoring",
                 unit_id:"",
                 buyers:[],
+                suppliers:[],
                 month:"",
                 file_id:[],
                 bank_id:[],
@@ -243,17 +256,23 @@ export default {
         },
         //On Change Report Type Show Available Columns Checked According to Report Types
         reportChange(report_type) {
+            this.reportShow = false;
             this.fields.report_type = report_type;
             this.fields.unit_id="";
             this.fields.buyers=[];
             this.fields.file_id=[];
             this.fields.bank_id=[];
-            this.fields.month = this.attributes.current_month;
-            this.reportShow = false;
+
+
+
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
                 this.columnSection = false;
             }
+
+            setTimeout(() => {
+                this.fields.month = this.attributes.current_month;
+            }, 500);
         },
         setFromDate() {
             if (this.fields.from_date) {

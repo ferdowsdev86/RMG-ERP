@@ -38,7 +38,10 @@ class RequisitionController extends Controller
         $data["uomList"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")
             ->get();
-
+        $data["unitList"] = DB::table("hr_unit")
+            ->select("hr_unit_id", "hr_unit_short_name")
+            ->whereIn('hr_unit_id', [1,2,3,8])
+            ->get();
         return view("store_inventory.requisition_create", compact("data"));
     }
 
@@ -50,12 +53,15 @@ class RequisitionController extends Controller
         $order_id = $request->order_id ?? "";
         $search_po = $request->search ?? "";
         $data = (object)[];
+        if(!isset($request->unit_id) || $request->unit_id == ''){
+            return response()->json($data);
+        }
         $data->po_list = DB::table("mr_purchase_order as po")
                 ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id","o.order_id")
                 ->leftJoin("mr_buyer as b", "o.mr_buyer_b_id","b.b_id")
                 ->leftJoin("mr_style as s", "o.mr_style_stl_id","s.stl_id")
-                ->select("po.po_no", "po.po_id", "b.b_shortname", "o.mr_buyer_b_id as buyer_id", "o.mr_style_stl_id as stl_id",
-                "s.stl_no", "po.mr_order_entry_order_id as order_id", "o.order_code")
+                ->select("po.po_no", "po.po_id", "b.b_shortname", "o.mr_buyer_b_id as buyer_id", "o.mr_style_stl_id as stl_id", "s.stl_no", "po.mr_order_entry_order_id as order_id", "o.order_code")
+                ->where('o.unit_id', $request->unit_id)
                 ->when($buyer_id,function($q) use ($buyer_id){
                     $q->where("o.mr_buyer_b_id", $buyer_id);
                 })
@@ -81,6 +87,7 @@ class RequisitionController extends Controller
             $data->order_list = DB::table("mr_order_entry")
                 ->select("order_id", "order_code")
                 ->where("mr_style_stl_id", $request->style_id)
+                ->where('unit_id', $request->unit_id)
                 ->get();
         }
 
@@ -172,6 +179,7 @@ class RequisitionController extends Controller
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
+            "unit_id" => "required",
             "buyer_id" => "required",
             "style_id" => "required",
             "order_id" => "required",
@@ -192,8 +200,7 @@ class RequisitionController extends Controller
 
             $po_no = DB::table('mr_purchase_order')->where('po_id',$request->po_id)->value('po_no');
             $requisition = StoreInventoryRequisition::create(collect($request->all())->only(['po_id','style_id',
-            'order_id',
-            'buyer_id','remarks'])->merge([
+            'order_id','unit_id', 'buyer_id','remarks'])->merge([
                 'po_no' => $po_no,
                 'requisition_no' => $requisition_no,
                 'requisition_date' => date('Y-m-d'),
@@ -284,10 +291,10 @@ class RequisitionController extends Controller
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
 
 
-            $unit_id_get= DB::table("mr_order_entry as me")->select(
+            /*$unit_id_get= DB::table("mr_order_entry as me")->select(
                 "me.*")
                 ->where('order_id',$requisition->order_id)
-            ->first();
+            ->first();*/
 
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
@@ -341,10 +348,10 @@ class RequisitionController extends Controller
                 $requisition->issued_by=$user->where('issue_requisition_id', $id)->first();
                 $requisition->created_by=$user->where('id', $requisition->created_by)->first();
                 $requisition->approve_by=$user->where('id', $requisition->approve_by)->first();
-                $requisition->unit_name = $unit[$unit_id_get->unit_id]['hr_unit_name']??'';
-                $requisition->unit_logo = $unit[$unit_id_get->unit_id]['hr_unit_logo']??'';
-                $requisition->unit_address = $unit[$unit_id_get->unit_id]['hr_unit_address']??'';
-                $requisition->unit_telephone = $unit[$unit_id_get->unit_id]['hr_unit_telephone']??'';
+                $requisition->unit_name = $unit[$requisition->unit_id]['hr_unit_name']??'';
+                $requisition->unit_logo = $unit[$requisition->unit_id]['hr_unit_logo']??'';
+                $requisition->unit_address = $unit[$requisition->unit_id]['hr_unit_address']??'';
+                $requisition->unit_telephone = $unit[$requisition->unit_id]['hr_unit_telephone']??'';
                 $requisition->po_no = $po_get->po_no??'';
                 $requisition->style_no = $style_get->stl_no??'';
                 $requisition->buyer_name = $buyer_get->b_shortname??'';

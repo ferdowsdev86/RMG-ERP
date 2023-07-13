@@ -184,7 +184,7 @@
         @include('hr.modal-menu')
         @include('hr.modal_command')
     </div>
-    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/hr_app.js') }}"></script>
     <script src="{{asset('assets/js/all.js')}}"></script>
     <script>
         var count = 0;

@@ -13,6 +13,7 @@ class TestController extends Controller
 {
     public function check()
     {
+        // return $this->bom_cost();
         // return $this->shrinkageUpdate();
         // return $this->piSalesContractUpdate();
         // return $this->orderPoQtyCheck();
@@ -181,11 +182,20 @@ class TestController extends Controller
     }
     public function bom_cost($value='')
     {
-        $d = DB::table('mr_order_bom_costing_booking')
+        $d = DB::table('mr_order_bom_costing_booking as c')
+            ->select('c.*')
+            ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
+            ->where('c.precost_req_qty', 0)
+            ->where('c.precost_unit_price', '>', 0)
+            ->where('c.consumption', '>', 0)
+            ->where('o.order_qty', '>', 0)
+            ->get();
+        dd($d);
+        /*$d = DB::table('mr_order_bom_costing_booking')
             ->where('precost_req_qty', 0)
             ->where('precost_value', 0)
             ->where('precost_unit_price', '>', 0)
-            ->get();
+            ->get();*/
         
         $ordIds = array_column($d->toArray(), 'order_id');
         $ordIds = array_unique($ordIds);
@@ -193,7 +203,7 @@ class TestController extends Controller
                 ->whereIn('order_id', $ordIds)
                 ->where('order_qty', '>', 0)
                 ->pluck('order_qty', 'order_id');
-        
+        $update = [];
         foreach ($d as $key => $q) {
             $orderQty = $order[$q->order_id]??0;
             if($orderQty > 0){
@@ -209,13 +219,29 @@ class TestController extends Controller
                 $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
                 $pa['garments_qty'] = $q->garments_qty;
                 $pa['precost_value'] = number_format((float)$q->total * $pa['precost_req_qty'], 4, '.', '');
-
-                DB::table('mr_order_bom_costing_booking')
+                // dd($pa);
+                $update[] =
+                [
+                    'data' => $pa,
+                    'keyval' => $q->id
+                ];
+                /*DB::table('mr_order_bom_costing_booking')
                     ->where('id', $q->id)
-                    ->update($pa);
+                    ->update($pa);*/
             }
             
         }
+        $chunked = array_chunk($update, 300);
+        foreach ($chunked as $key => $up) {
+            if(count($up) > 0){
+                (new QueryExtra)
+                ->table('mr_order_bom_costing_booking')
+                ->whereKey('id')
+                ->bulkup($up);
+            }
+        }
+        return count($update);
+        return count($d);
     }
 
     public function totalFobCheckWash($value='')

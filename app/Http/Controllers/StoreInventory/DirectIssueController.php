@@ -177,12 +177,12 @@ class DirectIssueController extends Controller
             $noExpl = explode('-', $getIssueNo);
             if(isset($noExpl[1])){
                 $newNo = (int)$noExpl[1]+1;
-                $no = $date.'-'.$newNo;
+                $no = $date.'dir'.'-'.$newNo;
             }else{
-                $no = $date.'-'.$unitId.'0001';
+                $no = $date.'dir'.'-'.$unitId.'0001';
             }
         }else{
-            $no = $date.'-'.$unitId.'0001';
+            $no = $date.'dir'.'-'.$unitId.'0001';
         }
         return $this->checkIssueNoExists($no);
     }
@@ -195,7 +195,13 @@ class DirectIssueController extends Controller
         if(!$checkIssueId){
             return $isseNo;
         }else{
-            $isseNo = (int)$isseNo + 1;
+            $noExpl = explode('-', $isseNo);
+            if(isset($noExpl[1])){
+                $newNo = (int)$noExpl[1]+1;
+                $isseNo = $noExpl[0].$newNo;
+            }else{
+                $isseNo = (int)$isseNo + 1;
+            }
             return $this->checkIssueNoExists($isseNo);
         }
     }
@@ -369,6 +375,8 @@ class DirectIssueController extends Controller
                     $journalInfo['credit_account_id'] = $request->type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
                     $journalInfo['master_id'] = $issueId;
                     $journalInfo['details_id'] = $dId;
+                    $journalInfo['name'] = 'Dir Issue';
+                    $journalInfo['des'] = 'Direct Issue To Cutting';
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Unit',
@@ -470,7 +478,7 @@ class DirectIssueController extends Controller
         $json_details = $journalInfo['item_details'];
         $item_data = [];
         $json_data = (object)[
-            'source_point' => 'Direct Issue To Cutting',
+            'source_point' => $journalInfo['des'],
             'show_json_data' => 1,
             'details' => $json_details,
             'subject_id' => $journalInfo['master_id'],
@@ -495,6 +503,6 @@ class DirectIssueController extends Controller
             'type' => 'st_dir_issue_details',
             'source' => $journalInfo['details_id']
         ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Dir Issue', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
     }
 }

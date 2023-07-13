@@ -308,7 +308,8 @@
                 }
                 this.fields.buyer_id = '';
                 this.fields.style_no = '';
-
+                this.selected_items = [];
+                this.poOptions = [];
                 this.displayPOFieldCond();
             },
             dataChange(stage) {

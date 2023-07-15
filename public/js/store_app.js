@@ -8130,8 +8130,50 @@ __webpack_require__.r(__webpack_exports__);
   },
   data: function data() {
     return {
-      limit: 10
+      limit: 10,
+      items: [{
+        data: this.$parent.passDataToForm.data.items
+      }]
     };
+  },
+  methods: {
+    itemInputOnSelected: function itemInputOnSelected(item) {
+      this.$parent.passDataToForm.fields.item_name = item.item.label;
+    },
+    itemInputOnInputChange: function itemInputOnInputChange(text) {
+      if (text === '' || text === undefined) {
+        return;
+      }
+      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
+        ;
+        if (item.label.length > 0) {
+          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+        }
+        return false;
+      });
+      this.items = [{
+        data: filteredData
+      }];
+    },
+    getItemByCategory: function getItemByCategory() {
+      var _this = this;
+      axios.post('/machinary-inventory/get-items-by-category', {
+        category: this.$parent.passDataToForm.fields.category
+      }).then(function (response) {
+        _this.$parent.passDataToForm.fields.item_name = null;
+        _this.$parent.passDataToForm.data.items = [];
+        var itemData = response.data.data;
+        var newItemArray = [];
+        for (var i = 0; i <= itemData.length - 1; i++) {
+          newItemArray.push(itemData[i]);
+        }
+        _this.items = [{
+          data: newItemArray
+        }];
+      })["catch"](function (error) {
+        console.log(errer);
+      });
+    }
   }
 });
 
@@ -9127,28 +9169,53 @@ __webpack_require__.r(__webpack_exports__);
   },
   data: function data() {
     return {
-      limit: 10
+      limit: 10,
+      items: [{
+        data: this.$parent.passDataToForm.data.items
+      }]
     };
   },
   methods: {
-    // setValue() {
-    //     console.log(this.$parent.passDataToForm.fields.quantity);
-    //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
-    //     let unitPrice = parseInt(this.$parent.passDataToForm.fields.unit_price);
-    //     if (!isNaN(quantity) && !isNaN(unitPrice)) {
-    //         this.$parent.passDataToForm.fields.value = quantity * unitPrice;
-    //     }
-    // },
-    // setUnitPrice() {
-    //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
-    //     let value = parseFloat(this.$parent.passDataToForm.fields.value);
-    //     if (!isNaN(quantity) && !isNaN(value)) {
-    //         this.$parent.passDataToForm.fields.unit_price = (value / quantity).toFixed(2);
-    //     }
-    // },
-    // styleInputOnSelected(item) {
-    //     this.$parent.passDataToForm.fields.mr_style_no = item.item.label;
-    // },
+    itemInputOnSelected: function itemInputOnSelected(item) {
+      this.$parent.passDataToForm.fields.item_name = item.item.label;
+    },
+    itemInputOnInputChange: function itemInputOnInputChange(text) {
+      if (text === '' || text === undefined) {
+        return;
+      }
+      var filteredData = this.$parent.passDataToForm.data.items.filter(function (item) {
+        ;
+        if (item.label.length > 0) {
+          return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+        }
+        return false;
+      });
+      this.items = [{
+        data: filteredData
+      }];
+    },
+    getItemByCategory: function getItemByCategory() {
+      var _this = this;
+      if (this.$parent.passDataToForm.fields.category.length > 2) {
+        axios.post('/stationary-inventory/get-items-by-category', {
+          category: this.$parent.passDataToForm.fields.category
+        }).then(function (response) {
+          _this.$parent.passDataToForm.fields.item_name = null;
+          _this.$parent.passDataToForm.data.items = [];
+          var itemData = response.data.data;
+          var newItemArray = [];
+          for (var i = 0; i <= itemData.length - 1; i++) {
+            newItemArray.push(itemData[i]);
+          }
+          _this.items = [{
+            data: newItemArray
+          }];
+          console.log(newItemArray);
+        })["catch"](function (error) {
+          console.log(errer);
+        });
+      }
+    }
   }
 });
 
@@ -11212,7 +11279,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       /*if (index < inputs.length) {
           if (column == '3') {
               inputs[index + 1].focus();
-           } else if (column == '4') {
+            } else if (column == '4') {
               inputs[index + 3].focus();
           }
       }*/
@@ -28888,7 +28955,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content",
     staticStyle: {
-      "padding-right": "160px"
+      "padding-right": "175px"
     }
   }, [_c("div", {
     staticClass: "modal-header"
@@ -29056,6 +29123,9 @@ var render = function render() {
       id: "category",
       placeholder: "Type to search category ..."
     },
+    on: {
+      input: _vm.getItemByCategory
+    },
     model: {
       value: _vm.$parent.passDataToForm.fields.category,
       callback: function callback($$v) {
@@ -29159,16 +29229,27 @@ var render = function render() {
     staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
+  }, [_c("vue-autosuggest", {
     attrs: {
-      options: _vm.$parent.passDataToForm.data.items,
-      label: "label",
-      reduce: function reduce(item) {
-        return item.label;
-      },
-      id: "mr_operation_type_id",
-      placeholder: "Type to search type ..."
+      suggestions: _vm.items,
+      "input-props": {
+        id: "autosuggest__input",
+        placeholder: "Type to search type ..."
+      }
     },
+    on: {
+      input: _vm.itemInputOnInputChange,
+      selected: _vm.itemInputOnSelected
+    },
+    scopedSlots: _vm._u([{
+      key: "default",
+      fn: function fn(_ref) {
+        var suggestion = _ref.suggestion;
+        return [_c("span", {
+          staticClass: "my-suggestion-item"
+        }, [_vm._v(_vm._s(suggestion.item.label))])];
+      }
+    }]),
     model: {
       value: _vm.$parent.passDataToForm.fields.item_name,
       callback: function callback($$v) {
@@ -29176,9 +29257,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.item_name"
     }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -29972,7 +30051,7 @@ var render = function render() {
   }, [_c("v-card-title", {
     staticClass: "custom-header"
   }, [_vm._v("\n                                            Direct Inventory Listing\n                                          \n                                            "), _c("v-spacer")], 1)], 1), _vm._v(" "), _c("div", {
-    staticClass: "panel-body approval-panel-body web-view"
+    staticClass: "panel-body approval-panel-body web-view horizontal-scroll"
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_c("thead", [_c("tr", [_c("th", {
@@ -29990,6 +30069,8 @@ var render = function render() {
   }, [_vm._v("File")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Style")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center"
+  }, [_vm._v("Article")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Order")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -30048,54 +30129,59 @@ var render = function render() {
         innerHTML: _vm._s(row.hr_unit_short_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.category)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.b_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.sup_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.item_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.cm_file_id)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.mr_style_no)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
+      domProps: {
+        innerHTML: _vm._s(row.art_name)
+      }
+    }), _vm._v(" "), _c("td", {
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.mr_order_no)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.clr_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.mr_po_no)
       }
     }), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(row.size != null ? "Size: ".concat(row.size) : "") + _vm._s(row.width != null ? "Width: ".concat(row.width) : ""))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s("".concat(row.quantity, " * ").concat(row.unit_price, " = ").concat(row.value))
       }
@@ -31584,36 +31670,36 @@ var render = function render() {
         innerHTML: _vm._s(row.hr_unit_short_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.category)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.b_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.item_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.mr_style_no)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center",
+      staticClass: "text-center text-wrap",
       domProps: {
         innerHTML: _vm._s(row.art_name)
       }
     }), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center text-wrap"
     }, [_vm._v(_vm._s(row.clr_name ? row.clr_name : "-"))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center text-wrap"
     }, [_vm._v(_vm._s(row.mr_order_no ? row.mr_order_no : "-"))]), _vm._v(" "), _c("td", {
-      staticClass: "text-center"
+      staticClass: "text-center text-wrap"
     }, [_vm._v(_vm._s(row.mr_po_no ? row.mr_po_no : "-"))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(row.size ? row.size : "-"))]), _vm._v(" "), _c("td", {
@@ -31849,7 +31935,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content",
     staticStyle: {
-      "padding-right": "160px"
+      "padding-right": "175px"
     }
   }, [_c("div", {
     staticClass: "modal-header"
@@ -32023,6 +32109,7 @@ var render = function render() {
       value: _vm.$parent.passDataToForm.fields.category
     },
     on: {
+      keyup: _vm.getItemByCategory,
       input: function input($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.$parent.passDataToForm.fields, "category", $event.target.value);
@@ -32060,16 +32147,27 @@ var render = function render() {
     staticClass: "col-sm-12 col-md-6 px-1"
   }, [_c("div", {
     staticClass: "form-group m-0 has-float-label select-search-group"
-  }, [_c("v-select", {
+  }, [_c("vue-autosuggest", {
     attrs: {
-      options: _vm.$parent.passDataToForm.data.items,
-      label: "label",
-      reduce: function reduce(item) {
-        return item.label;
-      },
-      id: "mr_operation_type_id",
-      placeholder: "Type to search type ..."
+      suggestions: _vm.items,
+      "input-props": {
+        id: "autosuggest__input",
+        placeholder: "Type to search type ..."
+      }
     },
+    on: {
+      input: _vm.itemInputOnInputChange,
+      selected: _vm.itemInputOnSelected
+    },
+    scopedSlots: _vm._u([{
+      key: "default",
+      fn: function fn(_ref) {
+        var suggestion = _ref.suggestion;
+        return [_c("span", {
+          staticClass: "my-suggestion-item"
+        }, [_vm._v(_vm._s(suggestion.item.label))])];
+      }
+    }]),
     model: {
       value: _vm.$parent.passDataToForm.fields.item_name,
       callback: function callback($$v) {
@@ -32077,9 +32175,7 @@ var render = function render() {
       },
       expression: "$parent.passDataToForm.fields.item_name"
     }
-  }, [_c("template", {
-    slot: "no-options"
-  }, [_vm._v("\n                                         Type to search type ...\n                                     ")])], 2), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
+  }), _vm._v(" "), _vm._m(2), _vm._v(" "), _vm.$parent.errors.item_name ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.$parent.errors.item_name[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-12 col-md-6 px-1"
@@ -66875,7 +66971,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal[data-v-760c0616] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.modal-dialog.modal-dialog-right-full[data-v-760c0616] {\r\n    min-width: 70%;\n}\n.modal-content[data-v-760c0616] {\r\n    left: 32% !important;\r\n    width: 80%;\n}\n.modal-dialog-right[data-v-760c0616] {\r\n    width: 20% !important;\n}\n.modal-dialog-right-full[data-v-760c0616] {\r\n    width: 70% !important;\n}\n.modal.right .modal-body[data-v-760c0616] {\r\n    padding: 15px 15px 0;\n}\n#content-result[data-v-760c0616]{\r\n    height: 85vh;\r\n    overflow-y: auto;\n}\nth[data-v-760c0616] {\r\n    white-space: nowrap;\n}\ntd[data-v-760c0616] {\r\n    white-space: nowrap;\r\n    padding: 10px;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal[data-v-760c0616] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.modal-dialog.modal-dialog-right-full[data-v-760c0616] {\r\n    min-width: 70%;\n}\n.modal-content[data-v-760c0616] {\r\n    left: 32% !important;\r\n    width: 80%;\n}\n.modal-dialog-right[data-v-760c0616] {\r\n    width: 20% !important;\n}\n.modal-dialog-right-full[data-v-760c0616] {\r\n    width: 70% !important;\n}\n.modal.right .modal-body[data-v-760c0616] {\r\n    padding: 15px 15px 0;\n}\n#content-result[data-v-760c0616]{\r\n    height: 85vh;\r\n    overflow-y: auto;\n}\nth[data-v-760c0616] {\r\n    white-space: nowrap;\n}\ntd[data-v-760c0616] {\r\n    white-space: nowrap;\r\n    padding: 10px;\n}\n.horizontal-scroll[data-v-760c0616] {\r\n    width: 100%;\r\n    overflow: auto;\n}\r\n", ""]);
 
 // exports
 
@@ -67084,7 +67180,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\n    width: 102% !important;\n    border-radius: 6px !important;\n    height: auto !important;\n}\n.vs__search,\n.vs__search:focus {\n    -webkit-appearance: none;\n    -moz-appearance: none;\n    appearance: none;\n    background: none;\n    border: 1px solid transparent;\n    border-left: none;\n    box-shadow: none;\n    color: var(--vs-search-input-color);\n    flex-grow: 1;\n    font-size: var(--vs-font-size);\n    line-height: var(--vs-line-height);\n    margin: 4px 0 0;\n    max-width: 100%;\n    outline: none;\n    padding: 0 7px;\n    width: 0;\n    z-index: 1;\n    height: 20px;\n}\n.add-more-icon {\n    position: absolute;\n    top: 35%;\n    left: 3px;\n    font-size: 20px;\n}\n.sticky-top1 {\n    position: sticky;\n    top: 0;\n    z-index: 4;\n    background: white;\n}\n.sticky-top2 {\n    position: sticky;\n    top: 75px;\n    z-index: 3;\n    background: white;\n}\n.sticky-top3 {\n    position: sticky;\n    top: 150px;\n    z-index: 1;\n}\n.sticky-top4{\n    position: sticky;\n    bottom: 0;\n    left: 0;\n    background: white;\n    width: 100%;\n    z-index: 2;\n}\n", ""]);
+exports.push([module.i, "\n.v-tag-custom-style .vue-tags-input .ti-input {\r\n    width: 102% !important;\r\n    border-radius: 6px !important;\r\n    height: auto !important;\n}\n.vs__search,\r\n.vs__search:focus {\r\n    -webkit-appearance: none;\r\n    -moz-appearance: none;\r\n    appearance: none;\r\n    background: none;\r\n    border: 1px solid transparent;\r\n    border-left: none;\r\n    box-shadow: none;\r\n    color: var(--vs-search-input-color);\r\n    flex-grow: 1;\r\n    font-size: var(--vs-font-size);\r\n    line-height: var(--vs-line-height);\r\n    margin: 4px 0 0;\r\n    max-width: 100%;\r\n    outline: none;\r\n    padding: 0 7px;\r\n    width: 0;\r\n    z-index: 1;\r\n    height: 20px;\n}\n.add-more-icon {\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.sticky-top1 {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 4;\r\n    background: white;\n}\n.sticky-top2 {\r\n    position: sticky;\r\n    top: 75px;\r\n    z-index: 3;\r\n    background: white;\n}\n.sticky-top3 {\r\n    position: sticky;\r\n    top: 150px;\r\n    z-index: 1;\n}\n.sticky-top4{\r\n    position: sticky;\r\n    bottom: 0;\r\n    left: 0;\r\n    background: white;\r\n    width: 100%;\r\n    z-index: 2;\n}\r\n", ""]);
 
 // exports
 
@@ -67464,7 +67560,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\n    border: none;\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-2dfcffee] {\r\n    border: none;\r\n    background: white;\n}\n.report-section-fixed[data-v-2dfcffee] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-2dfcffee] {\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-2dfcffee] {\r\n    border-bottom: none !important;\n}\n.table-warning[data-v-2dfcffee] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-2dfcffee] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-2dfcffee] {\r\n    background-color: #4ac223;\n}\n.modal[data-v-2dfcffee] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.roll-table tr td[data-v-2dfcffee]{\r\n    height: 28px !important;padding:2px !important;font-size:10px;\n}\r\n", ""]);
 
 // exports
 

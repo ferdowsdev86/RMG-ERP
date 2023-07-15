@@ -468,7 +468,8 @@
                         .delete("/production/challan/list/" + challan_id)
                         .then((resp) => {
                             $.notify("SuccessFully Challan delete", "success");
-                            this.tableData.splice(index, 1);
+                            // this.tableData.splice(index, 1);
+                            this.getListData();
                         })
                         .catch((error) => {
                             console.log(error);

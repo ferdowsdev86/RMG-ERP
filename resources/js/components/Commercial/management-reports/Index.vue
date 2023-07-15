@@ -385,10 +385,10 @@ export default {
         this.fields.month = this.attributes.current_month;
         if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
             this.fields.report_type = this.attributes.input.report_type;
-            this.reportChange(this.fields.report_type);
+            // this.reportChange(this.fields.report_type);
         } else {
             this.fields.report_type = this.getType[0]["value"];
-            this.reportChange(this.fields.report_type);
+            // this.reportChange(this.fields.report_type);
         }
     },
 };

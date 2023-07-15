@@ -2188,7 +2188,7 @@ module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"descri
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "tapeColor",
+  name: "addPermission",
   data: function data() {
     return {
       url: window.location.origin,
@@ -106662,7 +106662,7 @@ Vue.component('add-permission', __webpack_require__(/*! ./../components/Hr/Admin
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\hr_app.js */"./resources/js/hr_app.js");
 
 
 /***/ })

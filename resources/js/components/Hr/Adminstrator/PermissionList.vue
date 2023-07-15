@@ -144,7 +144,7 @@
 </template>
 <script>
     export default {
-        name: "tapeColor",
+        name: "addPermission",
         data() {
             return {
                 url: window.location.origin,

@@ -1218,6 +1218,7 @@ class ManagementReportBuilderController extends Controller
                     $buyer->files = collect($b)->groupBy('fno')->map(function($f,$file_no){
                         $file                     = (object)[];
                         $file->file_no            = $file_no;
+
                         $file->receivable         = number_format(collect($f)->where('status','1')->sum('value'),2,'.','');
                         $file->overdue            = number_format(collect($f)->where('status','2')->sum('value'),2,'.','');
                         $file->expected           = number_format(collect($f)->where('status','3')->sum('value'),2,'.','');
@@ -1510,10 +1511,10 @@ class ManagementReportBuilderController extends Controller
         //                 ELSE DATE_ADD(e.vessel_sail, INTERVAL mr_buyer.ageing DAY) END) BETWEEN ? AND ?",['2023-01-01',$from_date])
         //                 ->get();
         //     $overdue_po = collect($oracle_overdue_po)->merge($erp_overdue_po)
-        //     // ->where('unit_name',$unit);
-        //     ->where('fno','GB986');
-        //     // ->where('bnk',$bank)
-        //     // ->where('byr',$buyer);
+        //     ->where('unit_name',$unit)
+        //     ->where('fno',$file)
+        //     ->where('bnk',$bank)
+        //     ->where('byr',$buyer);
         //     dd($overdue_po);
         // }
         // dd('ok');

@@ -1,0 +1,254 @@
+
+<div class="row fs-10 m-0">
+    <div class="col-sm-12 table-responsive">
+<table class="table table-bordered" style="width: 100% !important;">
+      <thead>
+             <tr class="text-center">
+                <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 26px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">{{$headerData['unit_name']}}</th>
+            </tr>
+            <tr class="text-center">
+                <th colspan="13" style="text-align: center; font-weight: bold; border: 1px solid white; vertical-align: middle; font-size: 18px; margin-top: 0px !important; margin-bottom: 0px !important; padding-top: 0px !important; padding-bottom: 0px !important;">Wash Production Report</th>
+            </tr>
+           
+        </thead>
+
+</table>
+
+        <table class="table table-bordered" style="width: 100% !important;">
+            <thead>
+             <tr class="text-center">
+                <th colspan="2" style="text-align: left;font-weight: bold; border: 1px solid black; vertical-align: middle;">Date:&nbsp;&nbsp;{{$headerData['production_date']}}</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">{{$headerData['floor_name']}}</th>
+                <th colspan="13" style="text-align: center;font-weight: bold;  vertical-align: middle; border-top: 1px solid white; border-right-color:white;"></th>
+             
+            </tr>
+            <tr class="text-center">
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">BUYER</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">STYLE NO #</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">PO NO #</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">COLOR</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">DELIVERY DATE</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">MBM NO</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">ORDER QTY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN QTY</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;">CUT PLAN %</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY CUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL CUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">BALANCE TO CUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">CUT %</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">DAY INPUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">TOTAL INPUT</th>
+                <th style="text-align: center;font-weight: bold; border: 1px solid black; vertical-align: middle;" class="cutting-bg">INPUT BALANCE</th>
+               
+            </tr>
+            </thead>
+            <tbody>
+            @php
+                $noOfItem =0;
+                $totalOrderQty = 0;
+                $totalPlanQty = 0;
+                $totalCuttingDayQty = 0;
+                $totalCuttingQty = 0;
+                $totalCuttingQtyPercent = 0;
+                $totalInputDayQty = 0;
+                $totalInputQty = 0;
+                $totalInputBalanceQty = 0;
+                $totalSewingDayQty = 0;
+                $totalSewingQty = 0;
+                $totalSewingWIP = 0;
+                $totalDayWashSendQty = 0;
+                $totalWashSendQty = 0;
+                $totalWashSendWIP = 0;
+                $totalDayWashReceivedQty = 0;
+                $totalWashReceivedQty = 0;
+                $totalWashReceivedWIP = 0;
+                $totalFinishingDayQty = 0;
+                $totalFinishingQty = 0;
+                $totalFinishingWIP = 0;
+                $totalCuttingTotalBalance = 0;
+                $cuttingTotalBalance = 0;
+                $planPercent = 103;
+                $dayInputSewing = 0;
+                $dayInputTotalSewing = 0;
+                $dayInputBalance = 0;
+                $totalDayInputSewing = 0;
+                $totalDayInputTotalSewing = 0;
+                $totalDayInputBalance = 0;
+                $colSpan = [];
+            @endphp
+            @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
+                @php $buyerWiseColSpan = 0  @endphp
+                @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
+                    @php $styleWiseColSpan = 0  @endphp
+                    @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+                        @php $orderWiseColSpan = 0  @endphp
+                        @foreach ($orderWiseData as $poWiseKey => $poWiseData)
+                        @foreach ($poWiseData as $poWiseKey2 => $poWiseData2)
+                            @php
+                                $buyerWiseColSpan++;
+                                $styleWiseColSpan++;
+                                $orderWiseColSpan++;
+                                $colSpan[$buyerWiseKey]['buyerWiseColSpan'] = $buyerWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] = $styleWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] = $orderWiseColSpan;
+                                $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] = count($poWiseData);
+                            @endphp
+                        @endforeach
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endforeach
+
+            {{-- @php
+            dd($dailyProductionReportData);
+            @endphp --}}
+
+            @foreach($dailyProductionReportData as $buyerWiseKey =>$buyerWiseData)
+                @foreach ($buyerWiseData as $styleWiseKey => $styleWiseData)
+                    @foreach ($styleWiseData as $orderWiseDataKey => $orderWiseData)
+                        @foreach ($orderWiseData as $poWiseKey => $poWiseData)
+                            @foreach ($poWiseData as $colorWiseKey => $colorWiseData)
+                                @php
+                                    $noOfItem++;
+                                    $cuttingInColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+//                                  $cuttingOutColor = isset($colorWiseData['Cutting']) ? $colorWiseData['Cutting']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+                                 
+                                   
+                                    $sewingInColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
+                                    
+                                    $sewingOutColor = isset($colorWiseData['Sewing']) ? $colorWiseData['Sewing']->filter(fn($sewing)=> $sewing->status == 'Out')->first() ?? [] : [];
+                                   
+                                    $finishingInColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'In')->first() ?? [] : [];
+                                    $finishingOutColor = isset($colorWiseData['Finishing']) ? $colorWiseData['Finishing']->filter(fn($sewing)=> $sewing->status == 'Out' )->first() ?? [] : [];
+                                    
+                                    $washingSendColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Send' && $sewing->status == 'Out' )->first() ?? [] : [];
+                                    $washingReceivedColor = isset($colorWiseData['Wash']) ? $colorWiseData['Wash']->filter(fn($sewing)=> $sewing->washing_status == 'Received' && $sewing->status == 'In')->first() ?? [] : [];
+                                    $orderQty = $colorWiseData->first()->first()->clr_qty ?? 0;
+                                    $deliveryDate = $colorWiseData->first()->first()->po_ex_fty ?? 0;
+                                    $totalOrderQty +=$orderQty;
+                                    $planPercent = 103;
+                                    $planQty = $orderQty > 0 ? ceil($orderQty*($planPercent/100)) : 0;
+                                    $totalPlanQty += $planQty;
+
+                                    $cuttingDay = !empty($cuttingInColor)  ? $cuttingInColor->prod_qty : 0;
+                                    $cuttingTotal = !empty($cuttingInColor)  ? $cuttingInColor->totalProdQty : 0;
+
+                                    $dayInputSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputSewing : 0;
+                                    $dayInputTotalSewing = !empty($cuttingInColor)  ? $cuttingInColor->dayInputTotalSewing : 0;
+                                   
+                                    $totalDayInputSewing += $dayInputSewing;
+                                    $totalDayInputTotalSewing += $dayInputTotalSewing;
+                                         
+                                    $cuttingPercent = number_format((float)((int)$cuttingTotal / (int) $orderQty)*100, 2, '.', '');
+                                    $cuttingTotalBalance = (int) $planQty - (int) $cuttingTotal;
+                                    $totalCuttingDayQty += $cuttingDay;
+                                    $totalCuttingQty += $cuttingTotal;
+                                    $totalCuttingQtyPercent += (float) $cuttingPercent;
+
+                                    $totalCuttingTotalBalance += $cuttingTotalBalance;
+
+                                    $dayInputBalance = $cuttingTotal-$dayInputTotalSewing;
+
+                                    $totalDayInputBalance += $dayInputBalance;
+
+                                    $inputDay = !empty($sewingInColor) ? $sewingInColor->prod_qty : 0;
+                                    $inputTotal = !empty($sewingInColor) ? $sewingInColor->totalProdQty : 0;
+                                    $inputBalance = $cuttingTotal > 0 ? (int)$cuttingTotal - (int)$inputTotal : 0;
+
+                                    $totalInputDayQty += $inputDay;
+                                    $totalInputQty +=$inputTotal;
+                                    $totalInputBalanceQty +=$inputBalance;
+
+                                    $sewingDay = !empty($sewingOutColor)  ? $sewingOutColor->prod_qty : 0;
+                                    $sewingTotal = !empty($sewingOutColor)  ? $sewingOutColor->totalProdQty : 0;
+                                    $sewingWIP = $inputTotal > 0 ? (int)$inputTotal - (int)$sewingTotal : 0;
+
+                                    $totalSewingDayQty += $sewingDay;
+                                    $totalSewingQty += $sewingTotal;
+                                    $totalSewingWIP += $sewingWIP;
+
+                                    $dayWashSend = !empty($washingSendColor)  ? $washingSendColor->prod_qty : 0;
+                                    $totalWashSend = !empty($washingSendColor)  ? $washingSendColor->totalProdQty : 0;
+                                    $washSendWIP = $sewingTotal > 0 ? (int)$sewingTotal - (int)$totalWashSend : 0;
+
+                                    $totalDayWashSendQty += $dayWashSend;
+                                    $totalWashSendQty += $totalWashSend;
+                                    $totalWashSendWIP += $washSendWIP;
+
+                                    $dayWashReceived = !empty($washingReceivedColor) ? $washingReceivedColor->prod_qty : 0;
+                                    $totalWashReceived = !empty($washingReceivedColor)  ? $washingReceivedColor->totalProdQty : 0;
+                                    $washReceivedWIP = $totalWashSend > 0 ? (int)$totalWashSend - (int)$totalWashReceived : 0;
+
+                                    $totalDayWashReceivedQty += $dayWashReceived;
+                                    $totalWashReceivedQty += $totalWashReceived;
+                                    $totalWashReceivedWIP += $washReceivedWIP;
+
+
+
+                                    $finishingInTotal = !empty($finishingInColor)  ? $finishingInColor->totalProdQty : 0;
+
+                                    $finishingDay = !empty($finishingOutColor)  ? $finishingOutColor->prod_qty : 0;
+                                    $finishingTotal = !empty($finishingOutColor)  ? $finishingOutColor->totalProdQty : 0;
+                                    $finishingWIP = $finishingInTotal > 0 ? (int)$finishingInTotal - (int)$finishingTotal : 0;
+
+
+                                    $totalFinishingDayQty += $finishingDay;
+                                    $totalFinishingQty += $finishingTotal;
+                                    $totalFinishingWIP += $finishingWIP;
+                                @endphp
+                                <tr class="text-center">
+                                    @if($loop->parent->parent->parent->index == 0 && $loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey]['buyerWiseColSpan']}}">{{$buyerWiseKey}}</td>
+                                    @endif
+                                    {{-- <td >{{ $styleWiseKey }}</td> --}}
+                                    @if($loop->parent->parent->index == 0  && $loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey]['styleWiseColSpan'] }}">{{ $styleWiseKey }}</td>
+                                    @endif
+                                    @if($loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{  $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey][$poWiseKey]['poWiseColSpan'] }}">{{ $poWiseKey }}</td>
+                                    @endif
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $colorWiseKey ?? '' }}</td>
+                                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$deliveryDate}}</td>
+                                    @if($loop->parent->index == 0 && $loop->index == 0)
+                                        <td style="border: 1px solid black; vertical-align: middle; text-align: center;" rowspan="{{ $colSpan[$buyerWiseKey][$styleWiseKey][$orderWiseDataKey]['orderWiseColSpan'] }}">{{ $orderWiseDataKey }}</td>
+                                    @endif
+                                    {{-- <td >{{ $orderWiseDataKey }}</td> --}}
+                                 
+                                    {{-- <td>{{ $poWiseKey }}</td> --}}
+
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $orderQty }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;">{{ $planQty  }}</td>  
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingDay }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotal }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $cuttingTotalBalance }}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{ $cuttingPercent }}%</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputTotalSewing}}</td>
+                                    <td style="border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$dayInputBalance}}</td>
+                             </tr>
+                            @endforeach
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endforeach
+
+            <tr class="font-bold ">
+                <td colspan="6" style="font-weight: bold; border: 1px solid black; vertical-align: middle; color:blue; text-transform:uppercase;">Grand Total ({{$headerData['floor_name']}})</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;">{{ $totalOrderQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;">{{ $totalPlanQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;">{{ $planPercent }}%</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingDayQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingQty }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{ $totalCuttingTotalBalance }}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: center;" class="cutting-bg">{{$noOfItem!=0? number_format((float)($totalCuttingQtyPercent / $noOfItem), 2, '.', ''):0}}
+                    %
+                </td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputTotalSewing}}</td>
+                <td style="font-weight: bold; border: 1px solid black; vertical-align: middle; text-align: right;" class="cutting-bg">{{$totalDayInputBalance}}</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

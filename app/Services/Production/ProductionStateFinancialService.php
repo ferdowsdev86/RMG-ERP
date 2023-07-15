@@ -45,6 +45,29 @@ class ProductionStateFinancialService extends BaseService
         ],
     ];
 
+    public $journalMap = [
+        'cutting' => [
+            'debit' => '102010302', // sewing
+            'credit' => '102010301' // cutting
+        ],
+        'sewing' => [
+            'debit' => '102010303', // wash
+            'credit' => '102010302' // sewing
+        ],
+        'wash' => [
+            'debit' => '102010304', // finishing
+            'credit' => '102010303' // wash
+        ],
+        'finishing' => [
+            'debit' => '102010305', // packing
+            'credit' => '102010304' // finishing
+        ],
+        'packing' => [
+            'debit' => '1020104', // faq Finish goods
+            'credit' => '102010305' // packing
+        ],
+    ];
+
     public function __construct(DailyProduction $dailyProduction)
     {
         $this->dailyProduction = $dailyProduction;
@@ -159,12 +182,14 @@ class ProductionStateFinancialService extends BaseService
         $cost = $data['value'][$formData['operation']]['cost'];
         // dd($data['value'][$formData['operation']]);
         $operationOut = $formData['operation'];
+        $debitAccount = $this->journalMap[$formData['operation']]['debit'];
+        $creditAccount = $this->journalMap[$formData['operation']]['credit'];
 
         $journalInfo = [];
-        $journalInfo['narration'] = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
+        $journalInfo['narration'] = '';
         $journalInfo['price'] = $cost;
-        $journalInfo['debit_account_id'] = coa_info('102010302')->id??'';
-        $journalInfo['credit_account_id'] = coa_info('102010301')->id??'';
+        $journalInfo['debit_account_id'] = coa_info($debitAccount)->id??'';
+        $journalInfo['credit_account_id'] = coa_info($creditAccount)->id??'';
         $journalInfo['item_details'] = [
             [
                 'key' => 'Unit',
@@ -214,7 +239,7 @@ class ProductionStateFinancialService extends BaseService
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
-                'narration' => $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ',
+                'narration' => '',
                 'subject_id' => 'daily_productions',
                 'subject_type' => 'table',
             ]);
@@ -224,7 +249,7 @@ class ProductionStateFinancialService extends BaseService
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
-                'narration' => $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ',
+                'narration' => '',
                 'subject_id' => 'daily_productions',
                 'subject_type' => 'table',
             ]);

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Events\HourlyOutputUpdated;
 use Illuminate\Support\Facades\Log;
 use App\Events\HourlyOutputInserted;
+use App\Models\Hr\Unit;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\ProductionTracking\HourlyProductionOutput;
@@ -137,6 +138,8 @@ class ProductionStateFinancialService extends BaseService
             return $data;
         });
 
+        // dd($financialData);
+
         $packingFinancialData = DB::table('mbm_production.pr_po_packing as pk')->select(
             'pk.po_id',
             'pk.packing_qty as prod_qty',
@@ -184,6 +187,8 @@ class ProductionStateFinancialService extends BaseService
         $operationOut = $formData['operation'];
         $debitAccount = $this->journalMap[$formData['operation']]['debit'];
         $creditAccount = $this->journalMap[$formData['operation']]['credit'];
+        
+        $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
 
         $journalInfo = [];
         $journalInfo['narration'] = '';
@@ -193,7 +198,7 @@ class ProductionStateFinancialService extends BaseService
         $journalInfo['item_details'] = [
             [
                 'key' => 'Unit',
-                'value' => $formData['unit_id']
+                'value' => $unitName
             ],
             [
                 'key' => 'Production Date',
@@ -201,11 +206,11 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => $data['value'][$formData['operation']]['prod_qty']
+                'value' => $data['value'][$operationOut]['prod_qty']
             ],
             [
                 'key' => 'Operation',
-                'value' => $formData['operation']
+                'value' => $operationOut
             ]
         ];
 
@@ -264,6 +269,8 @@ class ProductionStateFinancialService extends BaseService
             // dd($queries);
             // dd($allUnitJournalEntries);
 
+            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
+
             $isUpdatable = false;
             $unitMatch = false;
             $productionDateMatch = false;
@@ -274,7 +281,7 @@ class ProductionStateFinancialService extends BaseService
                 foreach($jsonDetails as $details) {
                     // dump($details->key);
                     // dump($details);
-                    if ($details->key == 'Unit' && $details->value == $formData['unit_id']) {
+                    if ($details->key == 'Unit' && $details->value == $unitName) {
                         // dump('match Unit');
                         $unitMatch = $entries->id;
                     }

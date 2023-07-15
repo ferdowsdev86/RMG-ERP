@@ -4757,7 +4757,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123_ERP_INT.dest = 'KOREA'
                             OR EXPORT123_ERP_INT.dest = 'CANADA'
                             ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($start_date)))])
+                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($from_date)))])
                         ->get();
 
                         $erp_transit_two_po = DB::table('mbmcomm.export_child_po_info as epo')
@@ -5430,10 +5430,10 @@ class ReportBuilderController extends Controller
 
             $order_amount = count($exp_orders) > 0 ? collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value') : 0;
             $order_po_amount = count($merch_po) > 0 ? collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value') : 0;
-// dd(collect($received)->sum('ram'),collect($transit)->sum('value'),collect($expected)->sum('value'),
-// collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
-// collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
-// collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_qty'));
+            // dd(collect($received)->sum('ram'),collect($transit)->sum('value'),collect($expected)->sum('value'),
+            // collect($exp_orders)->whereBetween('exp_date',[$from_date,$to_date])->sum('order_value'),
+            // collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_value'),
+            // collect($merch_po)->whereBetween('expected_date',[$from_date,$to_date])->sum('po_qty'));
             $total_amount = $expected_amount + $order_amount + $order_po_amount;
 
             //Bank Advise Received

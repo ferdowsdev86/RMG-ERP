@@ -1267,6 +1267,11 @@ class ManagementReportBuilderController extends Controller
         return $data;
     }
 
+    // public function monthly_receivable_monitoring_details_report($input)
+    // {
+
+    // }
+
     public function cash_incentive_monitoring_report($input)
     {
         $file_id = isset($input['file_id']) ? $input['file_id'] : [];

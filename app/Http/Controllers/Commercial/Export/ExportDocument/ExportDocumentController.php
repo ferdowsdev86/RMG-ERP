@@ -735,7 +735,10 @@ class ExportDocumentController extends Controller
         if($accountInfo['des'] == 'GITE to COGS'){
             $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_purchase_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
             $poIds = array_column($getChildPo->toArray(), 'mr_purchase_order_id');
-            $po = DB::table('mr_purchase_order')->whereIn('po_id', $poIds)->pluck('country_fob', 'po_id');
+            $po = DB::table('mr_purchase_order as p')
+                ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
+                ->whereIn('p.po_id', $poIds)
+                ->pluck('c.agent_fob', 'p.po_id');
             $totalAmount = 0;
             foreach ($getChildPo as $key => $value) {
                 $qty = $value->inv_qty??0;

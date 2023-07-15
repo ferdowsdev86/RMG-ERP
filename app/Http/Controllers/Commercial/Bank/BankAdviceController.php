@@ -586,7 +586,7 @@ class BankAdviceController extends Controller
     {
         // account journal
         $journalInfo = [];
-        $buyer = unit_by_id();
+        $buyer = buyer_by_id();
         $journalInfo['price'] = $value['rim_value'];
         $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
         $journalInfo['credit_account_id'] = coa_info('1020301')->id??'';

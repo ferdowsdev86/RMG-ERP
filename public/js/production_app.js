@@ -4319,7 +4319,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this3 = this;
       if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
         $.notify("SuccessFully Challan delete", "success");
-        _this3.tableData.splice(index, 1);
+        // this.tableData.splice(index, 1);
+        _this3.getListData();
       })["catch"](function (error) {
         console.log(error);
       });
@@ -21096,11 +21097,11 @@ var render = function render() {
     staticClass: "table table-bordered"
   }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", [_c("th", [_vm._v("Cutting")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.cutting.prod_qty))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.cutting.cost))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.cost : 0.0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.cutting.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.cutting && _vm.data.cutting.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21114,11 +21115,11 @@ var render = function render() {
     staticClass: "las la-plus-square"
   }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Sewing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.sewing.prod_qty))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.sewing ? _vm.data.sewing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.sewing.cost))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.sewing ? _vm.data.sewing.cost : 0.0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.sewing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.sewing && _vm.data.sewing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21132,11 +21133,11 @@ var render = function render() {
     staticClass: "las la-plus-square"
   }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.wash.prod_qty))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.wash.cost))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.cost : 0.0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.wash.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.wash && _vm.data.wash.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21150,11 +21151,11 @@ var render = function render() {
     staticClass: "las la-plus-square"
   }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.finishing.prod_qty))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.finishing.cost))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.cost : 0.0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.finishing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.finishing && _vm.data.finishing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21168,11 +21169,11 @@ var render = function render() {
     staticClass: "las la-plus-square"
   }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Packing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.packing.prod_qty))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.packing.cost))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.cost : 0.0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.packing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.packing && _vm.data.packing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"

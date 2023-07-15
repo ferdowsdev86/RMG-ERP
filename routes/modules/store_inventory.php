@@ -171,6 +171,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
       // Stock
       Route::get('stock', 'StockController@index');
       Route::get('stock_qty_list', 'StockController@stockQty');
+      Route::get('stock_list','StockController@dataTable');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {

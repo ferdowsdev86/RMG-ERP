@@ -2188,7 +2188,7 @@ module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"descri
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "tapeColor",
+  name: "addPermission",
   data: function data() {
     return {
       url: window.location.origin,

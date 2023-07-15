@@ -101,6 +101,7 @@ class DailyProductionController extends Controller
             $poWiseSumIn = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
+                            ->where('p.mr_operation_type_id', $request->opr_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -108,6 +109,7 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
                             ->where('p.mr_operation_type_id','!=',1)
+                            ->where('p.mr_operation_type_id', $request->opr_id)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 

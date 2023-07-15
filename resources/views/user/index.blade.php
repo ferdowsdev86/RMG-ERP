@@ -617,7 +617,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
+                      @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -746,7 +746,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
+                      @if($user->canany(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -879,7 +879,7 @@
                       </div>
                       @endif
 
-                      @if($user->can(['Budget and Forcasting','Import Monitoring Report']))
+                      @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">

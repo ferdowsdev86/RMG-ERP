@@ -1,26 +1,11 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
-use Carbon\Carbon;
-use App\Models\Merch\Brand;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\Style;
-use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use App\Http\Controllers\Controller;
-use App\Models\Commercial\Setup\Epz;
-use App\Models\Commercial\ImportMaster;
-use App\Models\Commercial\SalesContract;
-use Illuminate\Database\Eloquent\Builder;
-use App\Models\Commercial\BudgetForcasting;
-use App\Exports\Commercial\ReportBuilderExport;
-use App\Exports\Commercial\BFOrderDetailsExport;
-use App\Exports\Commercial\CanadaCustomsInvoice;
-use App\Models\Commercial\Bank\CmFile;
-use App\Models\Commercial\BudgetForcastingDetail;
-use App\Models\Commercial\Setup\SetupShippingMode;
-use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Commercial\SalesContract;
+use App\Exports\Commercial\CommercialManagementReportExport;
+use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
 class ManagementReportBuilderController extends Controller
 {
     public function __construct()
@@ -71,11 +56,25 @@ class ManagementReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
                 }
                 return response()->json($result);
             }
 
+            if ($input['report_type'] == 'monthly_payable_monitoring') {
+                $data = $this->monthly_payable_monitoring_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/management-reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
+                }
+                return response()->json($result);
+            }
             if ($input['report_type'] == 'monthly_receivable_monitoring') {
                 $data = $this->monthly_receivable_monitoring_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -86,7 +85,7 @@ class ManagementReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
                 }
                 return response()->json($result);
             }
@@ -100,7 +99,7 @@ class ManagementReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
                 }
                 return response()->json($result);
             }
@@ -114,7 +113,7 @@ class ManagementReportBuilderController extends Controller
                 if (isset($input['export']) && $input['export'] == 'excel') {
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(new CommercialManagementReportExport($result), $filename);
                 }
                 return response()->json($result);
             }
@@ -124,7 +123,6 @@ class ManagementReportBuilderController extends Controller
         }
         return response()->json($result);
     }
-
 
     public function sales_contract_monitoring_report($input)
     {
@@ -184,72 +182,181 @@ class ManagementReportBuilderController extends Controller
             return number_format(collect($q)->sum('imp_value'),2,'.','');
         });
 
+        $sc_po_qty = collect(DB::select("SELECT sca.cm_sales_contract_id,MAX(sca.id) as sc_amend_id,(
+            SELECT SUM(po.po_qty) FROM cuttingedgedb.mr_purchase_order as po
+            INNER JOIN cuttingedgedb.cm_sales_contract_order as sco ON
+            po.mr_order_entry_order_id = sco.mr_order_entry_order_id WHERE
+            sco.cm_sales_contract_amend_id = max(sca.id)) as contract_qty
+         FROM cuttingedgedb.cm_sales_contract_amend as sca WHERE sca.lock_status='1'
+         GROUP BY sca.cm_sales_contract_id"))->pluck('contract_qty','cm_sales_contract_id')->filter()->all();
+
         //Exports
         $exports = collect(DB::table('mbmcomm.export_master as e')
         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id','elc.id')
         ->leftJoin('contract_pi as cpi', 'elc.id','cpi.elc_id')
         ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
-        ->select('e.total_invoice_value',DB::raw("IFNULL(ba.rim_value,0) as rim_value"),DB::raw("CASE WHEN IFNULL(ba.rim_value,0) > 0 THEN 0 ELSE e.total_invoice_value END as due_value"),DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"))
+        ->select('e.total_invoice_value',DB::raw("IFNULL(ba.rim_value,0) as rim_value"),
+        DB::raw("CASE WHEN IFNULL(ba.rim_value,0) > 0 THEN 0 ELSE e.total_invoice_value END as due_value"),
+        DB::raw("(CASE WHEN e.cm_sales_contract_id = 0 THEN cpi.cm_sales_contract_id ELSE e.cm_sales_contract_id END) as contract_id"),'e.total_invoice_qty')
         ->get())->groupBy('contract_id')->map(function($q){
             $sc = (object)[];
             $sc->invoice_value = number_format(collect($q)->sum('total_invoice_value'),2,'.','');
             $sc->rim_value = number_format(collect($q)->sum('rim_value'),2,'.','');
             $sc->due_value =  number_format(collect($q)->sum('due_value'),2,'.','');
+            $sc->export_qty =  collect($q)->sum('total_invoice_qty');
             return $sc;
         });
 
 
-        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+        $data['sales_contracts'] = collect($sales_contracts)->groupBy('hr_unit_id')->map(function($u,$unit_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
             $unit = (object)[];
             $unit->id = $unit_id;
             $unit->name = unit_by_id()[$unit_id]['hr_unit_short_name'];
-            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+            $unit->buyers = collect($u)->groupBy('mr_buyer_b_id')->map(function($b,$buyer_id) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
                 $buyer = (object)[];
                 $buyer->id = $buyer_id;
                 $buyer->name = buyer_by_id()[$buyer_id]->b_shortname;
-                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid){
+                $buyer->contracts = collect($b)->map(function($s) use ($contract_btb_value,$exports,$cm_pi_acceptance,$cm_pi_paid,$sc_po_qty){
                     $sc = (object)[];
                     $sc->sc_no = $s->lc_contract_no;
                     $sc->sc_value = number_format(optional($s->last_locked_amend)->contract_value,2,'.','');
                     $sc->imp_value = number_format(isset($contract_btb_value[$s->id]) ? $contract_btb_value[$s->id] : 0,2,'.','');
+                    $sc->imp_due = number_format((($sc->sc_value * 0.75) - $sc->imp_value),2,'.','');
+                    $sc->sc_percentage = number_format((($sc->sc_value > 0 ? $sc->imp_value/$sc->sc_value : 0 ) * 100),2,'.','');
                     $sc->accpt_value = number_format(isset($cm_pi_acceptance[$s->id]) ? $cm_pi_acceptance[$s->id] : 0,2,'.','');
                     $sc->paid_value = number_format(isset($cm_pi_paid[$s->id]) ? $cm_pi_paid[$s->id] : 0,2,'.','');
-                    $sc->imp_due_value = number_format(($sc->accpt_value - $sc->paid_value),2,'.','');
+                    $sc->payment_due_value = number_format(($sc->accpt_value - $sc->paid_value),2,'.','');
                     $sc->exp_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->invoice_value : 0,2,'.','');
                     $sc->exp_rim_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->rim_value : 0,2,'.','');
                     $sc->exp_due_value = number_format(isset($exports[$s->id]) ? $exports[$s->id]->due_value : 0,2,'.','');
+                    $sc->sc_po_qty = isset($sc_po_qty[$s->id]) ? $sc_po_qty[$s->id] : 0;
+                    $sc->exp_po_qty = isset($exports[$s->id]) ? $exports[$s->id]->export_qty : 0;
                     return $sc;
                 })->values();
                 $buyer->sc_value = number_format(collect($buyer->contracts)->sum('sc_value'),2,'.','');
+                $buyer->imp_due = number_format(collect($buyer->contracts)->sum('imp_due'),2,'.','');
                 $buyer->imp_value = number_format(collect($buyer->contracts)->sum('imp_value'),2,'.','');
                 $buyer->accpt_value = number_format(collect($buyer->contracts)->sum('accpt_value'),2,'.','');
                 $buyer->paid_value = number_format(collect($buyer->contracts)->sum('paid_value'),2,'.','');
-                $buyer->imp_due_value = number_format(collect($buyer->contracts)->sum('imp_due_value'),2,'.','');
+                $buyer->payment_due_value = number_format(collect($buyer->contracts)->sum('payment_due_value'),2,'.','');
                 $buyer->exp_value = number_format(collect($buyer->contracts)->sum('exp_value'),2,'.','');
                 $buyer->exp_rim_value = number_format(collect($buyer->contracts)->sum('exp_rim_value'),2,'.','');
                 $buyer->exp_due_value = number_format(collect($buyer->contracts)->sum('exp_due_value'),2,'.','');
+                $buyer->sc_po_qty = collect($buyer->contracts)->sum('sc_po_qty');
+                $buyer->exp_po_qty = collect($buyer->contracts)->sum('exp_po_qty');
                 $buyer->rows = count($buyer->contracts);
                 return $buyer;
             })->values();
             $unit->sc_value = number_format(collect($unit->buyers)->sum('sc_value'),2,'.','');
+            $unit->imp_due = number_format(collect($unit->buyers)->sum('imp_due'),2,'.','');
             $unit->imp_value = number_format(collect($unit->buyers)->sum('imp_value'),2,'.','');
             $unit->accpt_value = number_format(collect($unit->buyers)->sum('accpt_value'),2,'.','');
             $unit->paid_value = number_format(collect($unit->buyers)->sum('paid_value'),2,'.','');
-            $unit->imp_due_value = number_format(collect($unit->buyers)->sum('imp_due_value'),2,'.','');
+            $unit->payment_due_value = number_format(collect($unit->buyers)->sum('payment_due_value'),2,'.','');
             $unit->exp_value = number_format(collect($unit->buyers)->sum('exp_value'),2,'.','');
             $unit->exp_rim_value = number_format(collect($unit->buyers)->sum('exp_rim_value'),2,'.','');
             $unit->exp_due_value = number_format(collect($unit->buyers)->sum('exp_due_value'),2,'.','');
+            $unit->sc_po_qty = collect($unit->buyers)->sum('sc_po_qty');
+            $unit->exp_po_qty = collect($unit->buyers)->sum('exp_po_qty');
             return $unit;
         })->values();
 
         $data['sc_value'] = number_format(collect($data['sales_contracts'])->sum('sc_value'),2,'.','');
+        $data['imp_due'] = number_format(collect($data['sales_contracts'])->sum('imp_due'),2,'.','');
         $data['imp_value'] = number_format(collect($data['sales_contracts'])->sum('imp_value'),2,'.','');
         $data['accpt_value'] = number_format(collect($data['sales_contracts'])->sum('accpt_value'),2,'.','');
         $data['paid_value'] = number_format(collect($data['sales_contracts'])->sum('paid_value'),2,'.','');
-        $data['imp_due_value'] = number_format(collect($data['sales_contracts'])->sum('imp_due_value'),2,'.','');
+        $data['payment_due_value'] = number_format(collect($data['sales_contracts'])->sum('payment_due_value'),2,'.','');
         $data['exp_value'] = number_format(collect($data['sales_contracts'])->sum('exp_value'),2,'.','');
         $data['exp_rim_value'] = number_format(collect($data['sales_contracts'])->sum('exp_rim_value'),2,'.','');
         $data['exp_due_value'] = number_format(collect($data['sales_contracts'])->sum('exp_due_value'),2,'.','');
+        $data['sc_po_qty'] = collect($data['sales_contracts'])->sum('sc_po_qty');
+        $data['exp_po_qty'] = collect($data['sales_contracts'])->sum('exp_po_qty');
+        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        return $data;
+    }
+
+    public function monthly_payable_monitoring_report($input)
+    {
+        $start = isset($input['month']) ? date('Y-m-d',strtotime($input['month'])) : date('Y-m-01');
+        $end   = isset($input['month']) ? date("Y-m-t", strtotime($input['month'])) : date('Y-m-t');
+        $unit_id = isset($input['unit_id']) ? $input['unit_id'] : null;
+        $supplier_ids = isset($input['suppliers']) ? $input['suppliers'] : [];
+        $bank_acceptances = collect(DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
+        ->select('acc.*','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value',
+        's.sup_name','u.hr_unit_short_name as unit','b.short_code as bank',
+        DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"),
+        DB::raw("DATE_ADD(acc.acceptance_date, INTERVAL IFNULL(acc.days,0) DAY) as payable_date"))
+        ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
+        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->join('bank as b','btb.bank_id','=','b.id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
+        ->join('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+        ->whereRaw("DATE_ADD(acc.acceptance_date, INTERVAL IFNULL(acc.days,0) DAY) BETWEEN ? AND ?",[$start,$end])
+        ->whereNotNull('acc.acceptance_date')
+        ->when($unit_id != '',function($q) use ($unit_id){
+            $q->where('f.hr_unit',$unit_id);
+        })
+        ->when(count($supplier_ids) > 0,function($q) use ($supplier_ids){
+            $q->whereIn('btb.mr_supplier_id',$supplier_ids);
+        })
+        ->orderBy('u.hr_unit_id')
+        ->orderBy('s.sup_name')
+        // ->whereNull('acc.dad_date')
+        ->get())->groupBy('unit')->map(function($u,$unit_name) use ($start,$end){
+            $unit = (object)[];
+            $unit->name = $unit_name;
+            $unit->banks = collect($u)->groupBy('bank')->map(function($b,$bank_name) use ($start,$end){
+                $bank = (object)[];
+                $bank->name = $bank_name;
+                $bank->files = collect($b)->groupBy('file_no')->map(function($f,$file_no) use ($start,$end){
+                    $file = (object)[];
+                    $file->file_no = $file_no;
+                    $file->suppliers = collect($f)->groupBy('sup_name')->map(function($s,$sup_name) use ($start,$end){
+                        $sup = (object)[];
+                        $sup->name = $sup_name;
+                        $sup->imports = collect($s)->groupBy('lc_number')->map(function($btb,$lc_number) use ($start,$end){
+                            $imp = (object)[];
+                            $imp->lc_no = $lc_number;
+                            $imp->lc_value = collect($btb)->first()->lc_value;
+                            $imp->payable_amount = number_format(collect($btb)->sum('value'),2,'.','');
+                            $imp->paid_amount = number_format(collect($btb)->whereNotNull('dad_date')->whereBetween('dad_date',[$start,$end])->sum('value'),2,'.','');
+                            $imp->due_amount = number_format($imp->payable_amount - $imp->paid_amount,2,'.','');
+                            return $imp->due_amount > 0 ? $imp : null;
+                        })->filter()->values();
+                        $sup->lc_value = number_format(collect($sup->imports)->sum('lc_value'),2,'.','');
+                        $sup->payable_amount = number_format(collect($sup->imports)->sum('payable_amount'),2,'.','');
+                        $sup->paid_amount = number_format(collect($sup->imports)->sum('paid_amount'),2,'.','');
+                        $sup->due_amount = number_format($sup->payable_amount - $sup->paid_amount,2,'.','');
+                        $sup->rows = collect($sup->imports)->count();
+                        return $sup->due_amount > 0 ? $sup : null;
+                    })->filter()->values();
+                    $file->lc_value = number_format(collect($file->suppliers)->sum('lc_value'),2,'.','');
+                    $file->payable_amount = number_format(collect($file->suppliers)->sum('payable_amount'),2,'.','');
+                    $file->paid_amount = number_format(collect($file->suppliers)->sum('paid_amount'),2,'.','');
+                    $file->due_amount = number_format($file->payable_amount - $file->paid_amount,2,'.','');
+                    $file->rows = collect($file->suppliers)->sum('rows');
+                    return $file->due_amount > 0 ? $file : null;
+                })->filter()->values();
+                $bank->lc_value = number_format(collect($bank->files)->sum('lc_value'),2,'.','');
+                $bank->payable_amount = number_format(collect($bank->files)->sum('payable_amount'),2,'.','');
+                $bank->paid_amount = number_format(collect($bank->files)->sum('paid_amount'),2,'.','');
+                $bank->due_amount = number_format($bank->payable_amount - $bank->paid_amount,2,'.','');
+                $bank->rows = collect($bank->files)->sum('rows');
+                return $bank->due_amount > 0 ? $bank : null;
+            })->filter()->values();
+            $unit->lc_value = number_format(collect($unit->banks)->sum('lc_value'),2,'.','');
+            $unit->payable_amount = number_format(collect($unit->banks)->sum('payable_amount'),2,'.','');
+            $unit->paid_amount = number_format(collect($unit->banks)->sum('paid_amount'),2,'.','');
+            $unit->due_amount = number_format($unit->payable_amount - $unit->paid_amount,2,'.','');
+            return $unit->due_amount > 0 ? $unit : null;
+        })->filter()->values();
+        $data['bank_acceptances'] = $bank_acceptances;
+        $data['lc_value'] = number_format(collect($bank_acceptances)->sum('lc_value'),2,'.','');
+        $data['payable_amount'] = number_format(collect($bank_acceptances)->sum('payable_amount'),2,'.','');
+        $data['paid_amount'] = number_format(collect($bank_acceptances)->sum('paid_amount'),2,'.','');
+        $data['due_amount'] = number_format(($data['payable_amount'] - $data['paid_amount']),2,'.','');
+        $data['month'] = isset($input['month']) ? $input['month'] : date('M-Y');
         $data['run_time'] = date('l, F d Y').' '.date('h:i A');
         return $data;
     }
@@ -775,6 +882,189 @@ class ManagementReportBuilderController extends Controller
             ->get();
         $receiveable = collect($oracle_receivable)->merge($erp_receivable);
 
+
+        $oracle_expected = $oracleDB->table('EXPORT123_ERP_INT')
+            ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
+            ->select('EXPORT123_ERP_INT.fno',DB::raw("CASE WHEN EXPORT123_ERP_INT.unit = 'CEG' THEN 'CEIL' ELSE EXPORT123_ERP_INT.unit END as unit_name"),
+            DB::raw("CASE
+                WHEN EXPORT123_ERP_INT.unit = 'MBM' THEN '1'
+                WHEN EXPORT123_ERP_INT.unit = 'CEG' THEN '2'
+                WHEN EXPORT123_ERP_INT.unit = 'CEIL' THEN '2'
+                WHEN EXPORT123_ERP_INT.unit = 'AQL' THEN '3'
+                WHEN EXPORT123_ERP_INT.unit = 'CEW' THEN '4'
+                WHEN EXPORT123_ERP_INT.unit = 'FCL' THEN '5'
+                WHEN EXPORT123_ERP_INT.unit = 'GSL' THEN '6'
+                ELSE '7' END as sorting"),DB::raw("'3' as status"),
+            'EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.dest','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
+            'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt','EXPORT123_ERP_INT.invno',
+            DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
+            DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) as expected_dt"),
+            DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(EXPORT123_ERP_INT.fno, '_'), EXPORT123_ERP_INT.invno), '_'),to_char(EXPORT123_ERP_INT.invdt,'yyyy_mm_dd')) AS fno_invno_invdt")
+            )
+            ->whereNotNull('EXPORT123_ERP_INT.ex_fty')
+            ->whereNotNull('EXPORT123_ERP_INT.invdt')
+            ->whereNull('EXPORT123_ERP_INT.vsl_sail')
+            ->whereRaw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PAKISTAN'
+            OR EXPORT123_ERP_INT.dest = 'BRAZIL'
+            OR EXPORT123_ERP_INT.dest = 'EGYPT'
+            OR EXPORT123_ERP_INT.dest = 'LEBANON'
+            OR EXPORT123_ERP_INT.dest = 'MONACO'
+            OR EXPORT123_ERP_INT.dest = 'CHINA'
+            OR EXPORT123_ERP_INT.dest = 'ALGERIA'
+            OR EXPORT123_ERP_INT.dest = 'UAE'
+            OR EXPORT123_ERP_INT.dest = 'SAUDI ARABIA'
+            OR EXPORT123_ERP_INT.dest = 'GUAM'
+            OR EXPORT123_ERP_INT.dest = 'LYBIA'
+            OR EXPORT123_ERP_INT.dest = 'SINGAPORE'
+            OR EXPORT123_ERP_INT.dest = 'VIETNAM'
+            OR EXPORT123_ERP_INT.dest = 'QATAR'
+            OR EXPORT123_ERP_INT.dest = 'IRAQ'
+            ) THEN to_char(EXPORT123_ERP_INT.ex_fty + 90,'yyyy-mm-dd')
+            WHEN EXPORT123_ERP_INT.byr = 'HNM' AND (EXPORT123_ERP_INT.dest = 'CHILE'
+            OR EXPORT123_ERP_INT.dest = 'TAIWAN'
+            OR EXPORT123_ERP_INT.dest = 'INDIA'
+            OR EXPORT123_ERP_INT.dest = 'PHILIPPINE'
+            OR EXPORT123_ERP_INT.dest = 'SERBIA'
+            OR EXPORT123_ERP_INT.dest = 'PERU'
+            OR EXPORT123_ERP_INT.dest = 'KOREA'
+            OR EXPORT123_ERP_INT.dest = 'CANADA'
+            ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.ex_fty + 63),'yyyy-mm-dd')
+            ELSE to_char(EXPORT123_ERP_INT.ex_fty + 10 + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",[$start,$end])
+            ->get();
+
+        $erp_expected_exports = DB::table('mbmcomm.export_master as e')
+            ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            ->leftJoin('hr_unit as h', 'f.hr_unit', '=', 'h.hr_unit_id')
+            ->leftJoin('mr_buyer', 'e.buyer_id', '=', 'mr_buyer.b_id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+            ->leftJoin('mr_country as des', 'e.country_id', '=', 'des.cnt_id')
+            ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+            ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name',
+            DB::raw("CASE
+            WHEN h.hr_unit_short_name = 'MBM' THEN '1'
+            WHEN h.hr_unit_short_name = 'CEG' THEN '2'
+            WHEN h.hr_unit_short_name = 'CEIL' THEN '2'
+            WHEN h.hr_unit_short_name = 'AQL' THEN '3'
+            WHEN h.hr_unit_short_name = 'CEW' THEN '4'
+            WHEN h.hr_unit_short_name = 'FCL' THEN '5'
+            WHEN h.hr_unit_short_name = 'GSL' THEN '6'
+            ELSE '7' END as sorting"),DB::raw("'3' as status"),
+            'e.invoice_no as invno','e.invoice_date as invdt',
+            DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+            DB::raw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' THEN 'LVI'
+            WHEN mr_buyer.b_shortname = 'H&M' THEN 'HNM'
+            WHEN mr_buyer.b_shortname = 'G-STAR' THEN 'GST'
+            WHEN mr_buyer.b_shortname = 'TOPTEN' THEN 'TEN'
+            WHEN mr_buyer.b_shortname = 'SANMAR' THEN 'SMR'
+            WHEN mr_buyer.b_shortname = 'JAAGO' THEN 'JGO'
+            WHEN mr_buyer.b_shortname = 'Next' THEN 'NXT'
+                ELSE mr_buyer.b_shortname END) as byr"),
+            DB::raw("CONCAT(CONCAT(f.file_no, '_',REPLACE(e.invoice_no,'-','_')), '_',REPLACE(e.invoice_date,'-','_')) AS fno_invno_invdt"),
+            DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+            'e.ex_factory_date as ex_fty',
+            'e.ex_factory_date as exp_fty_date',
+            'e.vessel_sail as vsl_sail',
+            DB::raw("DATE_ADD(e.vessel_sail, INTERVAL mr_buyer.ageing DAY) as exp_vsl_sail_date"),
+            'e.bank_sub_date as bsd',
+            'ba.rdt',
+            'ba.rim_value as ram',
+            DB::raw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Pakistan'
+            OR des.cnt_name = 'Brazil'
+            OR des.cnt_name = 'Egypt'
+            OR des.cnt_name = 'Lebanon'
+            OR des.cnt_name = 'Monaco'
+            OR des.cnt_name = 'China'
+            OR des.cnt_name = 'Algeria'
+            OR des.cnt_name = 'United Arab Emirates'
+            OR des.cnt_name = 'Saudi Arabia'
+            OR des.cnt_name = 'Guam'
+            OR des.cnt_name = 'Libya'
+            OR des.cnt_name = 'Singapore'
+            OR des.cnt_name = 'Vietnam'
+            OR des.cnt_name = 'Qatar'
+            OR des.cnt_name = 'Iraq'
+            ) THEN DATE_ADD(e.ex_factory_date,INTERVAL 90 DAY)
+            WHEN mr_buyer.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+            OR des.cnt_name = 'Taiwan'
+            OR des.cnt_name = 'India'
+            OR des.cnt_name = 'Philippines'
+            OR des.cnt_name = 'Serbia'
+            OR des.cnt_name = 'Peru'
+            OR des.cnt_name = 'Korea'
+            OR des.cnt_name = 'Canada'
+            ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
+            ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mr_buyer.ageing) DAY) END) as expected_dt")
+                )
+                ->whereNotNull('e.ex_factory_date')
+                ->whereNotNull('e.invoice_date')
+                ->whereNull('e.vessel_sail')
+                ->whereRaw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' AND (des.cnt_name = 'Turkey'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Pakistan'
+                OR des.cnt_name = 'Brazil'
+                OR des.cnt_name = 'Egypt'
+                OR des.cnt_name = 'Lebanon'
+                OR des.cnt_name = 'Monaco'
+                OR des.cnt_name = 'China'
+                OR des.cnt_name = 'Algeria'
+                OR des.cnt_name = 'United Arab Emirates'
+                OR des.cnt_name = 'Saudi Arabia'
+                OR des.cnt_name = 'Guam'
+                OR des.cnt_name = 'Libya'
+                OR des.cnt_name = 'Singapore'
+                OR des.cnt_name = 'Vietnam'
+                OR des.cnt_name = 'Qatar'
+                OR des.cnt_name = 'Iraq'
+                ) THEN DATE_ADD(e.ex_factory_date,INTERVAL 90 DAY)
+                WHEN mr_buyer.b_shortname = 'H&M' AND (des.cnt_name = 'Chile'
+                OR des.cnt_name = 'Taiwan'
+                OR des.cnt_name = 'India'
+                OR des.cnt_name = 'Philippines'
+                OR des.cnt_name = 'Serbia'
+                OR des.cnt_name = 'Peru'
+                OR des.cnt_name = 'Korea'
+                OR des.cnt_name = 'Canada'
+                ) THEN LAST_DAY(DATE_ADD(e.ex_factory_date,INTERVAL 63 DAY))
+                ELSE DATE_ADD(e.ex_factory_date, INTERVAL (10 + mr_buyer.ageing) DAY) END) BETWEEN ? AND ?",[$start,$end])
+                ->orderBy('e.id','asc')
+                ->get();
+        $expected = collect($oracle_expected)->merge($erp_expected_exports);
+
+
         $oracle_received = $oracleDB->table('EXPORT123_ERP_INT')
             ->leftjoin('BYER_PAYMENT_PLAN','EXPORT123_ERP_INT.byr','=','BYER_PAYMENT_PLAN.buyer_name')
             ->select('EXPORT123_ERP_INT.fno',DB::raw("CASE WHEN EXPORT123_ERP_INT.unit = 'CEG' THEN 'CEIL' ELSE EXPORT123_ERP_INT.unit END as unit_name"),
@@ -789,7 +1079,7 @@ class ManagementReportBuilderController extends Controller
                 ELSE '7' END as sorting"),
             'EXPORT123_ERP_INT.bnk','EXPORT123_ERP_INT.value','EXPORT123_ERP_INT.ram','EXPORT123_ERP_INT.bsd','EXPORT123_ERP_INT.rdt',
             'EXPORT123_ERP_INT.vsl_sail','EXPORT123_ERP_INT.ex_fty','EXPORT123_ERP_INT.REMRKS','EXPORT123_ERP_INT.byr','EXPORT123_ERP_INT.invdt',
-            'EXPORT123_ERP_INT.invno',DB::raw("'3' as status"),
+            'EXPORT123_ERP_INT.invno',DB::raw("'4' as status"),
             DB::raw("to_char(EXPORT123_ERP_INT.rdt,'yyyy-mm-dd') AS expected_dt"),
             DB::raw("to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') as exp_vsl_sail_date"),
             DB::raw("(CASE WHEN EXPORT123_ERP_INT.byr = 'LVI' AND (EXPORT123_ERP_INT.dest = 'TURKEY'
@@ -852,7 +1142,7 @@ class ManagementReportBuilderController extends Controller
             WHEN h.hr_unit_short_name = 'CEW' THEN '4'
             WHEN h.hr_unit_short_name = 'FCL' THEN '5'
             WHEN h.hr_unit_short_name = 'GSL' THEN '6'
-            ELSE '7' END as sorting"),DB::raw("'3' as status"),
+            ELSE '7' END as sorting"),DB::raw("'4' as status"),
             'e.invoice_no as invno','e.invoice_date as invdt',
             DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
             DB::raw("(CASE WHEN mr_buyer.b_shortname = 'LEVIS' THEN 'LVI'
@@ -914,40 +1204,73 @@ class ManagementReportBuilderController extends Controller
         $received = collect($oracle_received)->merge($erp_received);
 
         $result = collect($not_received_yet)->merge($receiveable);
+        $result = collect($result)->merge($expected);
 
         $result = collect($result)->merge($received)->sortBy('sorting')->groupBy('unit_name')->map(function($u,$unit_name){
             $unit = (object)[];
             $unit->name = $unit_name;
-            $unit->buyers = collect($u)->groupBy('byr')->map(function($b,$buyer_name){
-                $buyer = (object)[];
-                $buyer->name = $buyer_name;
-                $buyer->receivable = number_format(collect($b)->where('status','1')->sum('value'),2,'.','');
-                $buyer->overdue = number_format(collect($b)->where('status','2')->sum('value'),2,'.','');
-                $buyer->total_receivable = number_format(($buyer->receivable+$buyer->overdue),2,'.','');
-                $buyer->received = number_format(collect($b)->where('status','3')->sum('ram'),2,'.','');
-                $buyer->total = number_format(($buyer->total_receivable+$buyer->received),2,'.','');
-                return $buyer;
-            })->values();
-            $unit->receivable = number_format(collect($unit->buyers)->sum('receivable'),2,'.','');
-            $unit->overdue = number_format(collect($unit->buyers)->sum('overdue'),2,'.','');
-            $unit->total_receivable = number_format(collect($unit->buyers)->sum('total_receivable'),2,'.','');
-            $unit->received = number_format(collect($unit->buyers)->sum('received'),2,'.','');
-            $unit->total = number_format(collect($unit->buyers)->sum('total'),2,'.','');
-            return $unit;
-        })->values();
+            $unit->banks = collect($u)->groupBy('bnk')->map(function($bn,$bank_name){
+                $bank = (object)[];
+                $bank->name   = $bank_name;
+                $bank->buyers = collect($bn)->groupBy('byr')->map(function($b,$buyer_name){
+                    $buyer       = (object)[];
+                    $buyer->name = $buyer_name;
+                    $buyer->files = collect($b)->groupBy('fno')->map(function($f,$file_no){
+                        $file                     = (object)[];
+                        $file->file_no            = $file_no;
+                        $file->receivable         = number_format(collect($f)->where('status','1')->sum('value'),2,'.','');
+                        $file->overdue            = number_format(collect($f)->where('status','2')->sum('value'),2,'.','');
+                        $file->expected           = number_format(collect($f)->where('status','3')->sum('value'),2,'.','');
+                        $file->total_receivable   = number_format(($file->receivable+$file->overdue+$file->expected),2,'.','');
+                        $file->received           = number_format(collect($f)->where('status','4')->sum('ram'),2,'.','');
+                        $file->total              = number_format(($file->total_receivable+$file->received),2,'.','');
+                        return $file->total > 0 ? $file : null;
+                    })->filter()->values();
+                    $buyer->receivable                  = number_format(collect($buyer->files)->sum('receivable'),2,'.','');
+                    $buyer->overdue                     = number_format(collect($buyer->files)->sum('overdue'),2,'.','');
+                    $buyer->expected                    = number_format(collect($buyer->files)->sum('expected'),2,'.','');
+                    $buyer->total_receivable            = number_format(collect($buyer->files)->sum('total_receivable'),2,'.','');
+                    $buyer->received                    = number_format(collect($buyer->files)->sum('received'),2,'.','');
+                    $buyer->total                       = number_format(collect($buyer->files)->sum('total'),2,'.','');
+                    $buyer->rows = collect($buyer->files)->count();
+                    return $buyer->total > 0 ? $buyer   : null;
+                })->filter()->values();
+                $bank->receivable                 = number_format(collect($bank->buyers)->sum('receivable'),2,'.','');
+                $bank->overdue                    = number_format(collect($bank->buyers)->sum('overdue'),2,'.','');
+                $bank->expected                   = number_format(collect($bank->buyers)->sum('expected'),2,'.','');
+                $bank->total_receivable           = number_format(collect($bank->buyers)->sum('total_receivable'),2,'.','');
+                $bank->received                   = number_format(collect($bank->buyers)->sum('received'),2,'.','');
+                $bank->total                      = number_format(collect($bank->buyers)->sum('total'),2,'.','');
+                $bank->rows                       = collect($bank->buyers)->sum('rows');
+                return $bank->total > 0 ? $bank   : null;
+            })->filter()->values();
+            $unit->receivable                 = number_format(collect($unit->banks)->sum('receivable'),2,'.','');
+            $unit->overdue                    = number_format(collect($unit->banks)->sum('overdue'),2,'.','');
+            $unit->expected                   = number_format(collect($unit->banks)->sum('expected'),2,'.','');
+            $unit->total_receivable           = number_format(collect($unit->banks)->sum('total_receivable'),2,'.','');
+            $unit->received                   = number_format(collect($unit->banks)->sum('received'),2,'.','');
+            $unit->total                      = number_format(collect($unit->banks)->sum('total'),2,'.','');
+            return $unit->total > 0 ? $unit   : null;
+        })->filter()->values();
 
-        $data['master_data'] = $result;
-        $data['receivable'] = number_format(collect($result)->sum('receivable'),2,'.','');
-        $data['overdue'] =number_format(collect($result)->sum('overdue'),2,'.','');
-        $data['total_receivable'] =number_format(collect($result)->sum('total_receivable'),2,'.','');
-        $data['received'] =number_format(collect($result)->sum('received'),2,'.','');
-        $data['total'] =number_format(collect($result)->sum('total'),2,'.','');
-        $data['month'] = isset($input['month']) ? $input['month'] : date('M-Y');
-        $data['run_time'] = date('l, F d Y').' '.date('h:i A');
+        $data['master_data']        = $result;
+        $data['receivable']         = number_format(collect($result)->sum('receivable'),2,'.','');
+        $data['overdue']            = number_format(collect($result)->sum('overdue'),2,'.','');
+        $data['expected']           = number_format(collect($result)->sum('expected'),2,'.','');
+        $data['total_receivable']   = number_format(collect($result)->sum('total_receivable'),2,'.','');
+        $data['received']           = number_format(collect($result)->sum('received'),2,'.','');
+        $data['total']              = number_format(collect($result)->sum('total'),2,'.','');
+        $data['month']              = isset($input['month']) ? $input['month'] : date('M-Y');
+        $data['run_time']           = date('l, F d Y').' '.date('h:i A');
 
         // dd($data);
         return $data;
     }
+
+    // public function monthly_receivable_monitoring_details_report($input)
+    // {
+
+    // }
 
     public function cash_incentive_monitoring_report($input)
     {

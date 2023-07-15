@@ -60,7 +60,7 @@
                                     <td>{{ item.available_qty }}</td>
                                     <td>{{ item.req_qty }}</td>
                                     <td>
-                                        <input type="number" class="form-control" v-model="item.qty" :readonly="fields.item_type === '1'" @input="changeQty(item)">
+                                        <input type="number" class="form-control" v-model="item.qty" @input="changeQty(item)">
                                     </td>
                                     <td v-if="fields.item_type === '1'" >
                                         <input type="number" class="form-control" v-model="item.roll" @input="rollEntry(item)" @focus="$event.target.select()" autofocus>
@@ -104,7 +104,6 @@ export default {
         rollEntry(item){
             
             if(item.roll.length === 10){
-                console.log('hi')
                 if(item.roll_lock === 1){
                     $.notify("Issue quantity cannot exists Requisition quantity", "error");
                     item.roll = '';

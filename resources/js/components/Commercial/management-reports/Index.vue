@@ -16,7 +16,7 @@
 
         <div class="report-section bg-white" id="report-section-container" style="min-height: 500px;">
             <div class="row px-3">
-                <div class="col-md-2" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.file_id"
@@ -34,7 +34,7 @@
                         <label for="buyer"> File No. </label>
                     </div>
                 </div>
-                <!-- <div class="col-md-2" v-if="fields.report_type === 'cash_incentive_monitoring'">
+                <!-- <div class="col-md-2 pb-0" v-if="fields.report_type === 'cash_incentive_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select  v-model="fields.bank_id" multiple
                                         :options="attributes.erp_banks"
@@ -45,7 +45,7 @@
                         <label for="buyer"> Bank </label>
                     </div>
                 </div> -->
-                <div class="col-md-2" v-if="fields.report_type !== 'cash_incentive_monitoring'">
+                <div class="col-md-2 pb-0" v-if="fields.report_type !== 'cash_incentive_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -57,7 +57,7 @@
                         <label for="unit"> Unit </label>
                     </div>
                 </div>
-                <div class="col-md-2" v-if="fields.report_type !== 'monthly_payable_monitoring'">
+                <div class="col-md-2 pb-0" v-if="fields.report_type !== 'monthly_payable_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -69,7 +69,7 @@
                         <label for="buyer"> Buyer </label>
                     </div>
                 </div>
-                <div class="col-md-2" v-if="fields.report_type === 'monthly_payable_monitoring'">
+                <div class="col-md-2 pb-0" v-if="fields.report_type === 'monthly_payable_monitoring'">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.suppliers" multiple
@@ -83,7 +83,7 @@
                 </div>
 
 
-                <div class="col-md-2" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.month"
@@ -93,7 +93,7 @@
                         <label for="buyer"> Month </label>
                     </div>
                 </div>
-                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)  ? 'col-md-6' : 'col-md-8'">
+                <div :class="(['monthly_payable_monitoring','monthly_receivable_monitoring']).includes(fields.report_type)  ? 'col-md-6 pb-0' : 'col-md-8 pb-0'">
                     <div class="form-group text-center pull-right mt-2">
                         <button
                             type="button"
@@ -263,8 +263,6 @@ export default {
             this.fields.file_id=[];
             this.fields.bank_id=[];
 
-
-
             if(this.static_layout_reports.includes(this.fields.report_type))
             {
                 this.columnSection = false;
@@ -272,7 +270,10 @@ export default {
 
             setTimeout(() => {
                 this.fields.month = this.attributes.current_month;
+                this.filter();
             }, 500);
+
+
         },
         setFromDate() {
             if (this.fields.from_date) {

@@ -732,7 +732,7 @@ class ExportDocumentController extends Controller
         // account journal
         $journalInfo = [];
         $buyer = buyer_by_id();
-        if($accountInfo['des'] == 'GIT to COGS'){
+        if($accountInfo['des'] == 'GITE to COGS'){
             $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_purchase_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
             $poIds = array_column($getChildPo->toArray(), 'mr_purchase_order_id');
             $po = DB::table('mr_purchase_order')->whereIn('po_id', $poIds)->pluck('country_fob', 'po_id');
@@ -777,7 +777,6 @@ class ExportDocumentController extends Controller
             ]
         ];
 
-        // $this->issueJournal($journalInfo);
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
         $exchangeRateId = $systemExchangeRates->id;
         $exchangeRate = $systemExchangeRates->rate;
@@ -811,7 +810,7 @@ class ExportDocumentController extends Controller
             'source' => $data->id,
         ]);
         $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
-        if($accountInfo['des'] == 'GIT to COGS'){
+        if($accountInfo['des'] == 'GITE to COGS'){
             $accountInfo['debit_account_id'] = coa_info('1020301')->id??'';
             $accountInfo['credit_account_id'] = coa_info('40101')->id??'';
             $accountInfo['des'] = 'TRE to RE';

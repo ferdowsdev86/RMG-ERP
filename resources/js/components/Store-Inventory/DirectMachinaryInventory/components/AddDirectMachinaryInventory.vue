@@ -15,6 +15,7 @@
                                               :reduce="categories=>categories.slug"
                                               id="category"
                                               placeholder="Type to search category ..."
+                                              @input="getItemByCategory"
                                     >
                                         <template slot="no-options">
                                             Type to search type ...
@@ -77,17 +78,17 @@
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.item_name"
-                                              :options="$parent.passDataToForm.data.items"
-                                              label="label"
-                                              :reduce="item=>item.label"
-                                              id="mr_operation_type_id"
-                                              placeholder="Type to search type ..."
-                                    >
-                                        <template slot="no-options">
-                                            Type to search type ...
+                                    <vue-autosuggest
+                                        v-model="$parent.passDataToForm.fields.item_name"
+                                        :suggestions="items"
+                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
+                                        @input="itemInputOnInputChange"
+                                        @selected="itemInputOnSelected"
+                                    >  
+                                        <template slot-scope="{suggestion}">
+                                            <span class="my-suggestion-item">{{suggestion.item.label}}</span>
                                         </template>
-                                    </v-select>
+                                    </vue-autosuggest>
                                     <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
@@ -174,7 +175,49 @@ export default {
     components: { AdditionalColumns, VueAutosuggest },
     data() {
         return {
-            limit: 10
+            limit: 10,
+            items: [{data:this.$parent.passDataToForm.data.items}],
+        }
+    },
+    methods: {
+        itemInputOnSelected(item) {
+            this.$parent.passDataToForm.fields.item_name = item.item.label;
+        },
+        itemInputOnInputChange(text) {
+            if (text === '' || text === undefined) {
+                return;
+            }
+
+            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+                if (item.label.length > 0) {
+                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+                }
+                return false;
+            });
+            
+            this.items = [{data: filteredData}];
+        },
+
+        getItemByCategory() {
+            axios
+                .post('/machinary-inventory/get-items-by-category', {
+                    category: this.$parent.passDataToForm.fields.category
+                })
+                .then(response => {
+                    this.$parent.passDataToForm.fields.item_name = null;
+                    this.$parent.passDataToForm.data.items = [];
+                    let itemData = response.data.data;
+                    let newItemArray = [];
+                    for(let i = 0; i <= itemData.length - 1; i++) {
+                        newItemArray.push(itemData[i]);
+                    }
+
+                    this.items = [{data: newItemArray}];
+                    
+                })
+                .catch(error => {
+                    console.log(errer)
+                });
         }
     }
 }

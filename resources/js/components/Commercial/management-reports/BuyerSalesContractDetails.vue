@@ -46,97 +46,127 @@
                                 <tbody>
                                     <template v-if="type === 1">
                                         <tr :key="i+'_unit_name'">
-                                            <td class="sticky-head" style="text-align:left;vertical-align:top !important;" colspan="10"><b>Unit: {{ sc_data.name }}</b></td>
+                                            <td class="sticky-head" style="text-align:left;vertical-align:top !important;" :colspan="imp_exp === 1 ? 8 : 5"><b>Unit: {{ sc_data.unit }}</b></td>
                                         </tr>
                                         <tr :key="i+'_unit_heading'">
-                                            <td class="bg-primary" style="text-align:center;"><b>BUYER</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>SC NO.</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>CONTRACT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>ILC VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>PAID VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>IMPORT DUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>EXPORT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>RECEIVED VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>EXPORT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>BUYER</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>SC NO.</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>CONTRACT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>IMPORT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>SC VALUE USED (%)</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>ILC VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>PAID VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>PAYMENT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>RECEIVED VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>CONTRACT QTY</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT QTY</b></td>
                                         </tr>
-                                        <template v-for="(buyer, j) in Object.values(sc_data.buyers)">
+                                        <template v-for="(buyer, j) in Object.values(sc_data.data.buyers)">
                                             <tr v-for="(data, k) in Object.values(buyer.contracts)" :key="i+'_'+j+'_'+k">
                                                 <td :rowspan="buyer.rows" v-if="parseInt(k) === 0" style="text-align:center;vertical-align:top !important;">{{ buyer.name }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">{{ data.sc_no }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.imp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.accpt_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.paid_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.imp_due_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_rim_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_due }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">{{ data.sc_percentage }}%</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.accpt_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.paid_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.payment_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_rim_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">{{ data.sc_po_qty }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">{{ data.exp_po_qty }}</td>
                                             </tr>
                                             <tr :key="i+'_'+j+'_buyer_total'">
-                                                <td style="text-align:center;border-right: 1px solid white;"><b>{{ buyer.name }} Total</b></td>
+                                                <td style="border-right: 1px solid white;"><b>{{ buyer.name }} Total</b></td>
                                                 <td style="border-left: 1px solid white;"></td>
                                                 <td style="text-align:right;"><b>${{ buyer.sc_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.imp_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.accpt_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.paid_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.imp_due_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.exp_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.exp_rim_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ buyer.exp_due_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.imp_due }}</b></td>
+                                                <td v-if="imp_exp === 1"></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.imp_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.accpt_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.paid_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ buyer.payment_due_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ buyer.exp_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ buyer.exp_rim_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ buyer.exp_due_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ buyer.sc_po_qty }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ buyer.exp_po_qty }}</b></td>
                                             </tr>
                                             <tr :key="i+'_'+j+'_buyer_gap'">
-                                                <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="10"></td>
+                                                <td style="text-align:left;vertical-align:top !important;height:25px;" :colspan="imp_exp === 1 ? 8 : 5"></td>
                                             </tr>
                                         </template>
                                         <tr :key="i+'_unit_total'">
-                                            <td style="text-align:left;" colspan="2"><b>Unit {{ sc_data.name }} Total</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.sc_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.imp_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.accpt_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.paid_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.imp_due_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.exp_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.exp_rim_value }}</b></td>
-                                            <td style="text-align:right;"><b>${{ sc_data.exp_due_value }}</b></td>
+                                            <td style="text-align:left;" colspan="2"><b>Unit {{ sc_data.unit }} Total</b></td>
+                                            <td style="text-align:right;"><b>${{ sc_data.data.sc_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_due }}</b></td>
+                                            <td v-if="imp_exp === 1"></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.accpt_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.paid_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.payment_due_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_rim_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_due_value }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ sc_data.data.sc_po_qty }}</b></td>
+                                            <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ sc_data.data.exp_po_qty }}</b></td>
                                         </tr>
                                     </template>
                                     <template v-else>
-                                        <tr :key="i+'_unit_heading'">
-                                            <td class="bg-primary" style="text-align:center;"><b>BUYER</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>SC NO.</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>CONTRACT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>ILC VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>PAID VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>IMPORT DUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>EXPORT VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>RECEIVED VALUE</b></td>
-                                            <td class="bg-primary" style="text-align:center;"><b>EXPORT DUE</b></td>
+                                        <tr :key="i+'_unit_name'">
+                                            <td class="sticky-head" style="text-align:left;vertical-align:top !important;" :colspan="imp_exp === 1 ? 8 : 5"><b>Unit: {{ sc_data.unit }}</b></td>
                                         </tr>
-                                            <tr v-for="(data, k) in Object.values(sc_data.contracts)" :key="i+'_'+j+'_'+k">
-                                                <td :rowspan="sc_data.rows" v-if="parseInt(k) === 0" style="text-align:center;vertical-align:top !important;">{{ sc_data.name }}</td>
+                                        <tr :key="i+'_unit_heading'">
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>BUYER</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>SC NO.</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;"><b>CONTRACT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>IMPORT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>SC VALUE USED (%)</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>ILC VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>ACCEPTANCE DOCUMENT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>PAID VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 1"><b>PAYMENT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>RECEIVED VALUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT DUE</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>CONTRACT QTY</b></td>
+                                            <td class="bg-primary sticky-head2" style="text-align:center;" v-if="imp_exp === 2"><b>EXPORT QTY</b></td>
+                                        </tr>
+                                            <tr v-for="(data, k) in Object.values(sc_data.data.contracts)" :key="i+'_'+j+'_'+k">
+                                                <td :rowspan="sc_data.data.rows" v-if="parseInt(k) === 0" style="vertical-align:top !important;">{{ sc_data.data.name }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">{{ data.sc_no }}</td>
                                                 <td style="text-align:right;vertical-align:top !important;">${{ data.sc_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.imp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.accpt_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.paid_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.imp_due_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_rim_value }}</td>
-                                                <td style="text-align:right;vertical-align:top !important;">${{ data.exp_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_due }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">{{ data.sc_percentage }}%</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.imp_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.accpt_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.paid_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 1">${{ data.payment_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_rim_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">${{ data.exp_due_value }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">{{ data.sc_po_qty }}</td>
+                                                <td style="text-align:right;vertical-align:top !important;" v-if="imp_exp === 2">{{ data.exp_po_qty }}</td>
                                             </tr>
                                             <tr :key="i+'_'+j+'_buyer_total'">
-                                                <td style="text-align:center;border-right: 1px solid white;"><b>{{ sc_data.name }} Total</b></td>
-                                                <td style="border-left: 1px solid white;"></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.sc_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.imp_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.accpt_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.paid_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.imp_due_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.exp_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.exp_rim_value }}</b></td>
-                                                <td style="text-align:right;"><b>${{ sc_data.exp_due_value }}</b></td>
+                                                <td style="border-right: 1px solid white;" colspan="2"><b>{{ sc_data.data.name }} Total</b></td>
+                                                <td style="text-align:right;"><b>${{ sc_data.data.sc_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_due }}</b></td>
+                                                <td v-if="imp_exp === 1"></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.imp_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.accpt_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.paid_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 1"><b>${{ sc_data.data.payment_due_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_rim_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>${{ sc_data.data.exp_due_value }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ sc_data.data.sc_po_qty }}</b></td>
+                                                <td style="text-align:right;" v-if="imp_exp === 2"><b>{{ sc_data.data.exp_po_qty }}</b></td>
                                             </tr>
                                     </template>
                                 </tbody>
@@ -152,7 +182,7 @@
 <script>
 export default {
     name: "BuyerSalesContractDetails",
-    props: ["sc_data","type"],
+    props: ["sc_data","type","imp_exp"],
     methods: {
         excelBFDetailsDownload() {
             // alert('ok');
@@ -175,9 +205,14 @@ export default {
 </script>
 
 <style scoped>
-  .sticky-head2{
+.sticky-head {
     position: sticky;
-    top:0px;
-    z-index: 999;
-  }
+    top: 0;
+    background: white;
+}
+.sticky-head2 {
+    position: sticky;
+    top: 25px;
+    background: white;
+}
 </style>

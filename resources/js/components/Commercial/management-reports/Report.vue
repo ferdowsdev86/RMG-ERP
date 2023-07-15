@@ -420,7 +420,7 @@
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>(EXPECTED + OVERDUE + RECEIVABLE) RECEIVABLE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>(OVERDUE + RECEIVABLE + EXPECTED) RECEIVABLE</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>RECEIVED</b></td>
                                                 <td class="bg-primary sticky-head" style="text-align:center;"><b>TOTAL</b></td>
                                             </tr>
@@ -439,21 +439,24 @@
                                                                 <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
                                                                 <td style="text-align:right;vertical-align:top !important;">
                                                                     <span style="float: left;">
-                                                                        ( <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,3)" style="color:navy;" :style="parseFloat(file.expected) > 0 ? 'cursor: pointer;' : ''">${{ file.expected }}</span> +
-                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,2)" style="color:red;" :style="parseFloat(file.overdue) > 0 ? 'cursor: pointer;' : ''"> ${{ file.overdue }}</span> +
-                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,1)" style="color:green;" :style="parseFloat(file.receivable) > 0 ? 'cursor: pointer;' : ''"> ${{ file.receivable }}</span> )
+                                                                        ( <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,2)" style="color:red;" :style="parseFloat(file.overdue) > 0 ? 'cursor: pointer;' : ''"> ${{ file.overdue }}</span> +
+                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,1)" style="color:green;" :style="parseFloat(file.receivable) > 0 ? 'cursor: pointer;' : ''"> ${{ file.receivable }}</span> +
+                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,3)" style="color:navy;" :style="parseFloat(file.expected) > 0 ? 'cursor: pointer;' : ''">${{ file.expected }}</span>
+
+                                                                         )
                                                                     </span>
-                                                                    <span style="float: right;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,2,5)">${{ file.total_receivable }}</span>
+                                                                    <span style="float: right;color: rgb(0 130 205) !important;cursor:pointer;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,2,5)">${{ file.total_receivable }}</span>
                                                                 </td>
-                                                                <td style="text-align:right;vertical-align:top !important;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,4)">${{ file.received }}</td>
+                                                                <td style="text-align:right;vertical-align:top !important;color: rgb(0 130 205) !important;cursor:pointer;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,4)">${{ file.received }}</td>
                                                                 <td style="text-align:right;vertical-align:top !important;">${{ file.total }}</td>
                                                             </tr>
                                                             <tr :key="i+'_'+j+'_'+k+'_buyer_total'">
                                                                 <td style="text-align:left;" colspan="2"><b style="margin-left: 10px;">{{ buyer.name }} Total</b></td>
                                                                 <td style="text-align:right;"><span style="float: left;">
-                                                                        (<span style="color:navy;"><b>${{ buyer.expected }}</b></span> +
-                                                                        <span style="color:red;"><b> ${{ buyer.overdue }}</b></span> +
-                                                                        <span style="color:green;"><b>${{ buyer.receivable }}</b></span>)
+                                                                        (
+                                                                        <span><b> ${{ buyer.overdue }}</b></span> +
+                                                                        <span><b>${{ buyer.receivable }}</b></span> +
+                                                                        <span><b>${{ buyer.expected }}</b></span>)
                                                                     </span>
                                                                     <span style="float: right;"><b>${{ buyer.total_receivable }}</b></span></td>
                                                                 <td style="text-align:right;"><b>${{ buyer.received }}</b></td>
@@ -464,9 +467,10 @@
                                                         <td style="text-align:left;" colspan="3"><b style="margin-left: 10px;">{{ bank.name }} Total</b></td>
                                                         <td style="text-align:right;">
                                                             <span style="float: left;">
-                                                                        (<span style="color:navy;"><b>${{ bank.expected }}</b></span> +
-                                                                        <span style="color:red;"><b> ${{ bank.overdue }}</b></span> +
-                                                                        <span style="color:green;"><b>${{ bank.receivable }}</b></span>)
+                                                                        (
+                                                                        <span><b> ${{ bank.overdue }}</b></span> +
+                                                                        <span><b>${{ bank.receivable }}</b></span> +
+                                                                        <span><b>${{ bank.expected }}</b></span> +)
                                                                     </span>
                                                                     <span style="float: right;"><b>${{ bank.total_receivable }}</b></span>
                                                         </td>
@@ -478,9 +482,10 @@
                                                     <td style="text-align:left;background-color: #eee;" colspan="3"><b>{{ unit.name }} Total</b></td>
                                                     <td style="text-align:right;background-color: #eee">
                                                         <span style="float: left;">
-                                                                        (<span style="color:navy;"><b>${{ unit.expected }}</b></span> +
-                                                                        <span style="color:red;"><b> ${{ unit.overdue }}</b></span> +
-                                                                        <span style="color:green;"><b>${{ unit.receivable }}</b></span>)
+                                                                        (
+                                                                        <span><b> ${{ unit.overdue }}</b></span> +
+                                                                        <span><b>${{ unit.receivable }}</b></span> +
+                                                                        <span><b>${{ unit.expected }}</b></span> +)
                                                                     </span>
                                                                     <span style="float: right;"><b>${{ unit.total_receivable }}</b></span>
 
@@ -497,9 +502,10 @@
                                                 <td class="bg-primary" style="text-align:left;" colspan="3"><b>Grand Total</b></td>
                                                 <td class="bg-primary" style="text-align:right;">
                                                     <span style="float: left;">
-                                                                        (<span><b>${{ resultData.expected }}</b></span> +
+                                                                        (
                                                                         <span><b> ${{ resultData.overdue }}</b></span> +
-                                                                        <span><b>${{ resultData.receivable }}</b></span>)
+                                                                        <span><b>${{ resultData.receivable }}</b></span> +
+                                                                        <span><b>${{ resultData.expected }}</b></span> +)
                                                                     </span>
                                                                     <span style="float: right;"><b>${{ resultData.total_receivable }}</b></span>
                                                 </td>
@@ -1177,6 +1183,7 @@
             <!-- End :: Dynamic Report Builder-->
         </div>
         <BuyerSalesContractDetails v-if="BSCDetails" :sc_data="sc_data" :type="sc_report_type" :imp_exp="imp_exp" @hideModal="BSCDetails = false" />
+        <MonthlyReceivedDetailsReport v-if="MonthlyReceivedDetails" :received_data="received_data" :loader="subloader" @hideModal="MonthlyReceivedDetails = false" />
     </div>
 
 </template>
@@ -1195,6 +1202,7 @@ export default {
         return {
             base_url: window.location.origin,
             loader: true,
+            subloader: true,
             bfloader: false,
             availableColumnSection: false,
             BSCDetails: false,
@@ -1413,7 +1421,18 @@ export default {
         },
         monthlyReceivedDetailsReport(unit,bank,buyer,file,show_type,report_type)
         {
-            this.MonthlyReceivedDetails = false;
+            this.received_data = {
+                unit:unit,
+                bank:bank,
+                buyer:buyer,
+                file:file,
+                show_type:show_type,
+                report_type:report_type,
+                month:this.fields.month,
+                data:{}
+            };
+            this.MonthlyReceivedDetails = true;
+            this.subloader = true;
             axios.get("/commercial/management-reports/monthly-received-details-report", {params:{
                 unit:unit,
                 bank:bank,
@@ -1424,13 +1443,12 @@ export default {
                 month:this.fields.month
             }})
             .then((response) => {
-                this.received_data = {};
-                if (response.data.status === "success") {
-                    this.received_data = response.data;
-                    this.MonthlyReceivedDetails = true;
-                } else {
-                    $.notify(response.data.message, response.data.type);
-                }
+                this.subloader = false;
+
+                this.received_data.data = response.data;
+
+                console.log(this.received_data);
+
             })
             .catch((error) => {
                 console.log(error);

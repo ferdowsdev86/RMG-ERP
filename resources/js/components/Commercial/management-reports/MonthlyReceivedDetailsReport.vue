@@ -394,18 +394,14 @@ export default {
     created()  {
         if(parseInt(this.received_data.report_type) === 1)
         {
-            alert(this.received_data.report_type);
             this.colspan = 11;
         }else if(parseInt(this.received_data.report_type) === 2)
         {
-            alert(this.received_data.report_type);
             this.colspan = 12;
         }else if(parseInt(this.received_data.report_type) === 3)
         {
-            alert(this.received_data.report_type);
             this.colspan = 10;
         }else{
-            alert(this.received_data.report_type);
             this.colspan = 11;
         }
     },

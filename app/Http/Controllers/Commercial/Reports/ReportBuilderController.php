@@ -4757,7 +4757,7 @@ class ReportBuilderController extends Controller
                             OR EXPORT123_ERP_INT.dest = 'KOREA'
                             OR EXPORT123_ERP_INT.dest = 'CANADA'
                             ) THEN to_char(LAST_DAY(EXPORT123_ERP_INT.vsl_sail + 63),'yyyy-mm-dd')
-                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($start_date)))])
+                            ELSE to_char(EXPORT123_ERP_INT.vsl_sail + NUMTODSINTERVAL(BYER_PAYMENT_PLAN.ageing,'DAY'),'yyyy-mm-dd') END) BETWEEN ? AND ?",['2022-01-01',date('Y-m-d',strtotime('-1 day', strtotime($from_date)))])
                         ->get();
 
                         $erp_transit_two_po = DB::table('mbmcomm.export_child_po_info as epo')

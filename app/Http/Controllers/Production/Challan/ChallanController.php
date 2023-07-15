@@ -246,7 +246,10 @@ class ChallanController extends Controller
         // account journal
         $journalInfo = [];
         if($request->challan_type == 0){
-            $price = DB::table('mr_purchase_order')->where('po_id', $childInsert['po_id'])->pluck('country_fob')->first()??0;
+            $price = DB::table('mr_purchase_order as p')
+                ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
+                ->where('p.po_id', $childInsert['po_id'])
+                ->pluck('c.agent_fob')->first()??0;
             $qty = $childInsert['shift_qty']??0;
             $price = $price*$qty;
             $detailsTable = 'mbm_production.pr_challan_child';
@@ -254,7 +257,7 @@ class ChallanController extends Controller
             return '';
         }
         $unit = unit_by_id();
-        $buyer = unit_by_id();
+        $buyer = buyer_by_id();
         $journalInfo['price'] = $price;
         $journalInfo['debit_account_id'] = coa_info('1020105')->id??'';
         $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';

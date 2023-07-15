@@ -948,6 +948,20 @@ class OrderController extends Controller
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Completed"><i class="las la-check-circle text-green f-25"></i></a>';
                 }
             })
+            ->addColumn("order_type_name", function ($data) {
+
+                if ($data->order_type == 1) {
+                    return 'Bulk';
+                } elseif ($data->order_type == 2) {
+                    return 'Sample';
+                } elseif ($data->order_type == 3) {
+                    return 'Combine';
+                } elseif ($data->order_type == 4) {
+                    return 'Chemical';
+                } elseif ($data->order_type == 5) {
+                    return 'SMS';
+                }
+            })
             ->editColumn('ord_year_month', function($data){
                 $monthName = date('M', mktime(0, 0, 0, $data->order_month, 10));
                 return $monthName.' '.substr($data->order_year, -2);
@@ -1287,6 +1301,7 @@ class OrderController extends Controller
                 "pcd",
                 "action",
                 "hidden_action",
+                "order_type_name",
             ])
             ->make(true);
     }

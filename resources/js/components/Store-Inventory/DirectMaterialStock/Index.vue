@@ -16,14 +16,14 @@
                         <v-app>
                             <v-main>
                                 <!-- <v-container> -->
-                                
+
                                 <v-row>
                                     <v-col>
                                         <!-- <v-card> -->
                                         <div class="panel-heading">
                                             <v-card-title class="custom-header">
                                                 Direct Material Inventory Stocks
-                                                
+
                                                 <v-spacer></v-spacer>
 
                                                 <div class="pull-right">
@@ -46,7 +46,7 @@
                                                                 class="form-control"
                                                                 placeholder="Unit"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.unit && search.unit.length > 0" @click="search.unit = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -57,7 +57,7 @@
                                                                 class="form-control"
                                                                 placeholder="Category"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.category && search.category.length > 0" @click="search.category = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -68,7 +68,7 @@
                                                                 class="form-control"
                                                                 placeholder="Buyer"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.buyer && search.buyer.length > 0" @click="search.buyer = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -79,7 +79,7 @@
                                                                 class="form-control"
                                                                 placeholder="Item"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.item && search.item.length > 0" @click="search.item = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -90,7 +90,7 @@
                                                                 class="form-control"
                                                                 placeholder="Style"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.style && search.style.length > 0" @click="search.style = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -101,7 +101,7 @@
                                                                 class="form-control"
                                                                 placeholder="Article"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.article && search.article.length > 0" @click="search.article = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -112,7 +112,7 @@
                                                                 class="form-control"
                                                                 placeholder="Color"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.color && search.color.length > 0" @click="search.color = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -123,7 +123,7 @@
                                                                 class="form-control"
                                                                 placeholder="Order"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.order && search.order.length > 0" @click="search.order = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center" style="position: relative;">
@@ -134,17 +134,18 @@
                                                                 class="form-control"
                                                                 placeholder="PO"
                                                             />
-                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;" 
+                                                            <i style="position: absolute; top: 17px; right: 17px; font-size: 20px; cursor: pointer;"
                                                             v-if="search.po && search.po.length > 0" @click="search.po = null; searchByFilter()" class="las la-times-circle"></i>
                                                         </th>
                                                         <th class="text-center">Size</th>
                                                         <th class="text-center">Stock</th>
+                                                        <th class="text-center">Unit Price</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
                                                     <template v-if="loading">
                                                         <tr>
-                                                            <td colspan="15">
+                                                            <td colspan="16">
                                                                 <div class="panel">
                                                                     <div class="panel-body pt-5">
                                                                         <div class="pageload report-section-fixed">
@@ -160,16 +161,17 @@
                                                         <template v-if="tableData.length > 0">
                                                             <tr v-for="(row, index) in tableData" :key="index">
                                                                 <td class="text-center" v-html="row.hr_unit_short_name"></td>
-                                                                <td class="text-center" v-html="row.category"></td>
-                                                                <td class="text-center" v-html="row.b_name"></td>
-                                                                <td class="text-center" v-html="row.item_name"></td>
-                                                                <td class="text-center" v-html="row.mr_style_no"></td>
-                                                                <td class="text-center" v-html="row.art_name"></td>
-                                                                <td class="text-center">{{ row.clr_name ? row.clr_name : '-' }}</td>
-                                                                <td class="text-center">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
-                                                                <td class="text-center">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
+                                                                <td class="text-center text-wrap" v-html="row.category"></td>
+                                                                <td class="text-center text-wrap" v-html="row.b_name"></td>
+                                                                <td class="text-center text-wrap" v-html="row.item_name"></td>
+                                                                <td class="text-center text-wrap" v-html="row.mr_style_no"></td>
+                                                                <td class="text-center text-wrap" v-html="row.art_name"></td>
+                                                                <td class="text-center text-wrap">{{ row.clr_name ? row.clr_name : '-' }}</td>
+                                                                <td class="text-center text-wrap">{{ row.mr_order_no ? row.mr_order_no : '-' }}</td>
+                                                                <td class="text-center text-wrap">{{ row.mr_po_no ? row.mr_po_no : '-' }}</td>
                                                                 <td class="text-center">{{ row.size ? row.size : '-' }}</td>
                                                                 <td class="text-center" v-html="row.stock_qty"></td>
+                                                                <td class="text-center" v-html="row.unit_price"></td>
                                                             </tr>
                                                         </template>
                                                         <template v-else>
@@ -177,7 +179,7 @@
                                                                 <td colspan="8" class="text-center">No record found!</td>
                                                             </tr>
                                                         </template>
-                                                            
+
                                                     </template>
                                                 </tbody>
                                             </table>
@@ -248,7 +250,7 @@ export default {
                     if (action == 'csv' && response.data.download) {
                         window.open(response.data.download, '_blank');
                     }
-                    
+
                 })
                 .catch((error) => {
                     $(".app-loader").hide();
@@ -264,7 +266,7 @@ export default {
                     if (action == 'excel' && response.data.download) {
                         window.open(response.data.download, '_blank');
                     }
-                    
+
                 })
                 .catch((error) => {
                     $(".app-loader").hide();
@@ -324,7 +326,7 @@ export default {
                     console.log(error);
                 });
         },
-        
+
     }
 }
 </script>

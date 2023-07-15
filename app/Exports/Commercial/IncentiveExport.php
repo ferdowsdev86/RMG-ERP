@@ -28,6 +28,7 @@ class IncentiveExport implements FromView, WithHeadingRow, ShouldAutoSize, WithE
         $this->type = $type;
     }
 
+
     public function columnFormats(): array
     {
         if($this->type == 1){

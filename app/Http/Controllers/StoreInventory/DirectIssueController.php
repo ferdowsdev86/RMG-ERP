@@ -3,11 +3,19 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Services\Finance\FinanceService;
 use DB, Validator, DataTables, Str;
+use App\Packages\QueryExtra\QueryExtra;
+use Illuminate\Http\Request;
 
 class DirectIssueController extends Controller
 {
+    protected $financeService;
+
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+    }
     /**
      * Display a listing of the resource.
      *
@@ -28,7 +36,7 @@ class DirectIssueController extends Controller
 
     public function getList(Request $request, $type)
     {
-        $data = DB::table('st_dir_issue')->select('id', 'issue_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->where('type', $type)->get();
+        $data = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->where('type', $type)->orderBy('id', 'desc')->get();
         $issueTableModel = $this->getTypeWiseTypeTable($type);
         // dd($issueModel);
         $unit = unit_by_id();
@@ -60,7 +68,7 @@ class DirectIssueController extends Controller
             ->addColumn("action", function ($data) {
                 $action_buttons = '<a class="btn btn-sm btn-outline-primary open-modal" data-id="'.$data->id.'"><i class="fa fa-eye"></i></a>';
                 return $action_buttons;
-                        
+
             })
             ->rawColumns(['unit_name', 'buyer_name', 'style_no', 'issue_no', 'issue_date', 'items', 'total_qty', 'issue_by', 'action'])
             ->make(true);
@@ -71,16 +79,19 @@ class DirectIssueController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
-        $data["unitList"] = collect(unit_authorization_by_id())->values();
+        $data["unitList"] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3,8])->values();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = DB::table("mr_buyer")
-            ->select("b_id", "b_shortname")
+            ->select("b_id", "b_name")
             ->get();
         $data["uom_list"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")
             ->get();
+        if(isset($request->issue_id)){
+            $data['issue_id'] = $request->issue_id;
+        }
         return view("store_inventory.direct_issue.create", compact("data"));
     }
 
@@ -93,7 +104,10 @@ class DirectIssueController extends Controller
     public function store(Request $request)
     {
         $data["type"] = "error";
-        // dd($request->all());
+        if(in_array($request->type, [1,2]) && (!isset($request->po['po_id']) || $request->po['po_id'] == '')){
+            $data["message"][] = "PO Not Found!";
+            return $data;
+        }
         $validator = Validator::make($request->all(), [
             "type" => "required",
             "unit_id" => "required",
@@ -106,10 +120,18 @@ class DirectIssueController extends Controller
             }
             return $data;
         }
-        $issue_no = date('ymdHis');
-
+        
+        $issue_no = $this->getIssueNo($request->unit_id);
         DB::beginTransaction();
         try {
+            $totalAmount = 0;
+            foreach ($request->items as $key => $item) {
+                if($item['stock_qty'] > 0){
+                    $qty = $item['stock_qty'];
+                    $price = (float)$item['unit_price']??0;
+                    $totalAmount += number_format((float)($qty * $price), 2, '.', '');
+                } 
+            }
             $issueId = DB::table('st_dir_issue')
                 ->insertGetId([
                     'issue_no' => $issue_no,
@@ -117,26 +139,71 @@ class DirectIssueController extends Controller
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
                     'buyer_id' => $request->buyer_id??'',
+                    'po_id' => $request->po['po_id']??'',
                     'style_no' => $request->style_no??'',
                     'remarks' => $request->remarks,
                     'issue_date' => date('Y-m-d'),
+                    'total_amount' => $totalAmount,
                     'created_by' => auth()->user()->id,
                 ]);
-            $res = $this->issueDetails($request->items, $issueId, $request->type);
+            $res = $this->issueDetails($issueId, $request);
             if($res['type'] == 'error'){
                 DB::rollback();
                 return $res;
             }
-            $data["url"] = url("store_inventory/direct-issue/create");
+            
+            $data["url"] = url("store_inventory/direct-issue/create?issue_id=$issueId");
             $data["type"] = "success";
             $data["message"] = "Data Saved Successfully";
-
+            $data['issue_no'] = $issue_no;
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data["message"] = $th->getMessage();
         }
         return $data;
+    }
+
+    public function getIssueNo($unitId)
+    {
+        $date = date('ymd');
+        $getIssueNo = DB::table('st_dir_issue')
+            ->where('unit_id', $unitId)
+            ->where('issue_date', date('Y-m-d'))
+            ->orderBy('id', 'desc')
+            ->pluck('issue_no')
+            ->first();
+        if($getIssueNo != ''){
+            $noExpl = explode('-', $getIssueNo);
+            if(isset($noExpl[1])){
+                $newNo = (int)$noExpl[1]+1;
+                $no = $date.'dir'.'-'.$newNo;
+            }else{
+                $no = $date.'dir'.'-'.$unitId.'0001';
+            }
+        }else{
+            $no = $date.'dir'.'-'.$unitId.'0001';
+        }
+        return $this->checkIssueNoExists($no);
+    }
+
+    public function checkIssueNoExists($isseNo)
+    {
+        $checkIssueId = DB::table('st_dir_issue')
+            ->where('issue_no', $isseNo)
+            ->exists();
+        if(!$checkIssueId){
+            return $isseNo;
+        }else{
+            $noExpl = explode('-', $isseNo);
+            if(isset($noExpl[1])){
+                $newNo = (int)$noExpl[1]+1;
+                $isseNo = $noExpl[0].$newNo;
+            }else{
+                $isseNo = (int)$isseNo + 1;
+            }
+            return $this->checkIssueNoExists($isseNo);
+        }
     }
 
     /**
@@ -150,7 +217,9 @@ class DirectIssueController extends Controller
         $data["unitList"] = unit_by_id();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = buyer_by_id();
-        $data['issue'] = DB::table('st_dir_issue')->select('id', 'issue_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by', 'remarks')->where('id', $id)->first();
+        $data['issue'] = DB::table('st_dir_issue')->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
+                            ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
+                            ->where('st_dir_issue.id', $id)->first();
         $data['issue_details'] = DB::table('st_dir_issue_details')->select('id', 'item_name', 'issue_qty', 'item_description', 'stock_qty', 'uom')->where('issue_id', $id)->orderBy('id', 'asc')->get();
         $data['total_qty'] = collect($data['issue_details'])->sum('issue_qty')??0;
         $data['user'] = DB::table('users')->pluck('name', 'id');
@@ -205,25 +274,30 @@ class DirectIssueController extends Controller
         }elseif(in_array($request->type, [4])){
             return $this->getMaintenanceItem($request);
         }
-        
+
     }
     public function getMaterialItem($request)
     {
         $buyer_id = $request->buyer_id ?? "";
         $style_id = $request->style_id ?? "";
         $unit_id = $request->unit_id ?? "";
-        $data = DB::table('st_dir_material_stocks')
-            ->select('id', 'mcat_id', 'hr_unit_id', 'uom', 'mr_buyer_id', 'mr_item_id', 'mr_style_no', 'clr_name', 'size', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no')
+        $query = DB::table('st_dir_material_stocks')
+            ->select('id', 'category', 'hr_unit_id', 'uom', 'mr_buyer_id', 'item_name', 'mr_style_no', 'clr_name', 'size', 'art_name', 'stock_qty', 'mr_order_no', 'mr_po_no', 'unit_price')
             ->where('mr_buyer_id', $buyer_id)
             ->where('hr_unit_id', $unit_id)
-            ->get();
+            ->where('stock_qty', '>', 0);
+        if($request->type == 2){
+            $query->where('category', [2,3]);
+        }elseif($request->type == 1){
+            $query->where('category', [1]);
+        }
+        $data = $query->get();
         if($request->stage == '1'){
-            $data = collect($data)->pluck('mr_style_no')->unique();
+            $data = collect($data)->pluck('mr_style_no')->unique()->values();
         }elseif($request->stage == '2'){
             $getItem = item_by_id();
             $data = collect($data)->where('mr_style_no', $request->style_no)
                 ->filter(function ($item) use ($request, $getItem) {
-                    $item->item_name = $getItem[$item->mr_item_id]->item_name;
                     $color = $item->clr_name != null?', Color: '.$item->clr_name:'';
                     $size = $item->size != null?', '.$item->size:'';
                     $art_name = $item->art_name != null?', Article/Code: '.$item->art_name:'';
@@ -231,7 +305,10 @@ class DirectIssueController extends Controller
                     $po_no = $item->mr_po_no != null?', PO No: '.$item->mr_po_no:'';
                     $item->item_description = $item->item_name.$color.$size.$art_name.$order_no.$po_no;
                     $item->issue_qty = 0;
-                    unset($item->clr_name, $item->mcat_id, $item->hr_unit_id, $item->mr_buyer_id, $item->mr_item_id, $item->mr_style_no, $item->mr_material_color_id, $item->size, $item->art_name);
+                    unset($item->clr_name, $item->category, $item->hr_unit_id, $item->mr_buyer_id, $item->mr_style_no, $item->mr_material_color_id, $item->size, $item->art_name);
+                    if($request->search_item == ''){
+                        return $item;
+                    }
                     return false !== stristr(strtolower($item->item_name), strtolower($request->search_item));
                 });
             $data = collect($data)->take(20);
@@ -242,7 +319,7 @@ class DirectIssueController extends Controller
     {
         $unit_id = $request->unit_id ?? "";
         return DB::table('st_dir_stationary_stock')
-            ->select('id', 'category', 'hr_unit_id', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
+            ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
             ->where('hr_unit_id', $unit_id)
             ->where('item_name', 'LIKE', '%'.$request->search_item.'%')
             ->limit(20)
@@ -253,48 +330,119 @@ class DirectIssueController extends Controller
     {
         $unit_id = $request->unit_id ?? "";
         return DB::table('st_dir_machinary_stock')
-            ->select('id', 'category', 'hr_unit_id', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
+            ->select('id', 'category', 'hr_unit_id', 'unit_price', 'uom', 'item_name', 'stock_qty', DB::raw("CONCAT_WS(' - ', category, item_name) as item_description"), DB::raw("0 as issue_qty"))
+            ->where('category', $request->category)
             ->where('hr_unit_id', $unit_id)
             ->where('item_name', 'LIKE', '%'.$request->search_item.'%')
             ->limit(20)
             ->get();
 
     }
-    public function issueDetails($m_items, $issueId, $type)
+    public function issueDetails($issueId, $request)
     {
         $data['type'] = 'error';
         try {
-            if($type == 3){
+            if($request->type == 3){
                 $stock_type = 'App\Models\StoreInventory\StoreDirectStationaryStock';
                 $stock_table = 'st_dir_stationary_stock';
-            }elseif($type == 4){
+            }elseif($request->type == 4){
                 $stock_type = 'App\Models\StoreInventory\StoreDirectMachinaryStock';
                 $stock_table = 'st_dir_machinary_stock';
             }else{
                 $stock_type = 'App\Models\StoreInventory\StoreDirectMatetialStock';
                 $stock_table = 'st_dir_material_stocks';
             }
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
             $items = [];
-            foreach ($m_items as  $value) {
+
+            foreach ($request->items as  $value) {
                 $item_data = collect($value)->only([
                     'stock_qty','item_name', 'item_description', 'issue_qty', 'uom'
                 ])->merge(['issue_id'=>$issueId, "stock_id" => $value['id'],'created_by' => auth()->user()->id])->all();
                 $item_data['stock_type'] = $stock_type;
+                $qty = $value['issue_qty'];
+                $price = (float)$value['unit_price']??0;
+                $item_data['item_price'] = number_format((float)($qty * $price), 2, '.', '');
+                // dd($item_data);
+                $dId = DB::table('st_dir_issue_details')->insertGetId($item_data);
+                if(in_array($request->type, [1,2])){
+                    // account journal
+                    $journalInfo = [];
+                    $journalInfo['item_name'] = $value['item_name'];
+                    $journalInfo['price'] = $item_data['item_price'];
+                    $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
+                    $journalInfo['credit_account_id'] = $request->type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
+                    $journalInfo['master_id'] = $issueId;
+                    $journalInfo['details_id'] = $dId;
+                    $journalInfo['name'] = 'Dir Issue';
+                    $journalInfo['des'] = 'Direct Issue To Cutting';
+                    $journalInfo['item_details'] = [
+                        [
+                            'key' => 'Unit',
+                            'value' => $unit[$request->unit_id]['hr_unit_name']
+                        ],[
+                            'key' => 'Buyer',
+                            'value' => $buyer[$request->buyer_id]->b_name
+                        ],[
+                            'key' => 'Style No',
+                            'value' => $request->style_no
+                        ],[
+                            'key' => 'PO No',
+                            'value' => $request->po['po_no']??''
+                        ],[
+                            'key' => 'Item Category',
+                            'value' => $request->type == 1?'Fabric':'Trims & Accessories'
+                        ],[
+                            'key' => 'Item Name',
+                            'value' => $value['item_name']
+                        ],[
+                            'key' => 'Issue Qty',
+                            'value' => $value['issue_qty'].' '.$value['uom']
+                        ],[
+                            'key' => 'Unit Price',
+                            'value' => $value['unit_price']
+                        ]
+                    ];
+                    $this->issueJournal($journalInfo);
+                }
+                
                 $items[] = $item_data;
             }
-            if(count($items) > 0)
+            /*if(count($items) > 0)
             {
                 DB::table('st_dir_issue_details')->insert($items);
-            }
+            }*/
             // update stock
-            foreach ($m_items as  $value) {
-                $stock = DB::table($stock_table)->where('id', $value['id'])->first();
-                $stock_qty = $stock->stock_qty - $value['issue_qty'];
+            $stockIds = array_column($request->items, 'id');
+            $getStock = DB::table($stock_table)->whereIn('id', $stockIds)->pluck('stock_qty', 'id');
+            $stockUpdate = [];
+            foreach ($request->items as  $value) {
+                /*$stock = DB::table($stock_table)->where('id', $value['id'])->first();
+                $stock_qty = $stock->stock_qty - $value['issue_qty'];*/
+                $stockQty = $getStock[$value['id']]??'';
+                if($stockQty == ''){
+                    $data["message"] = $value['item_description']." Something wrong!, Please reload the page and try again";
+                    return $data;
+                }
+                $stock_qty = $stockQty - $value['issue_qty'];
                 if($stock_qty < 0){
                     $data["message"] = $value['item_description']." Stock not found!, Please reload the page and try again";
                     return $data;
                 }
-                DB::table($stock_table)->where('id', $stock->id)->update(['stock_qty'=>$stock_qty]);
+                $p = ['stock_qty' => $stock_qty];
+                $stockUpdate[] = [
+                    'data' => $p,
+                    'keyval' => $value['id']
+                ];
+                // DB::table($stock_table)->where('id', $value['id'])->update(['stock_qty'=>$stock_qty]);
+            }
+            // bulk update
+            if(count($stockUpdate) > 0){
+                (new QueryExtra)
+                ->table($stock_table)
+                ->whereKey('id')
+                ->bulkup($stockUpdate);
             }
             $data['type'] = 'success';
         } catch (\Exception $e) {
@@ -319,5 +467,42 @@ class DirectIssueController extends Controller
             'stock_type' => $stock_type,
             'stock_table' => $stock_table,
         ];
+    }
+
+    public function issueJournal($journalInfo)
+    {
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $exchangeRateId = $systemExchangeRates->id;
+        $exchangeRate = $systemExchangeRates->rate;
+        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        $json_details = $journalInfo['item_details'];
+        $item_data = [];
+        $json_data = (object)[
+            'source_point' => $journalInfo['des'],
+            'show_json_data' => 1,
+            'details' => $json_details,
+            'subject_id' => $journalInfo['master_id'],
+            'subject_type' => 'st_dir_issue',
+        ];
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['debit_account_id'],
+            'debit' => $total_amount,
+            'credit' => 0,
+            'narration' => '',
+            'type' => 'st_dir_issue_details',
+            'source' => $journalInfo['details_id'],
+        ]);
+
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['credit_account_id'],
+            'debit' => 0,
+            'credit' => $total_amount,
+            'narration' => 'Item :: '.$journalInfo['item_name'],
+            'type' => 'st_dir_issue_details',
+            'source' => $journalInfo['details_id']
+        ]);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
     }
 }

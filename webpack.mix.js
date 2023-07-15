@@ -12,6 +12,12 @@ const mix = require('laravel-mix');
  */
 
 mix.js('resources/js/app.js', 'public/js')
+    .js('resources/js/hr_app.js', 'public/js')
+    .js('resources/js/merchandising_app.js', 'public/js')
+    .js('resources/js/commercial_app.js', 'public/js')
+    .js('resources/js/store_app.js', 'public/js')
+    .js('resources/js/production_app.js', 'public/js')
+    .js('resources/js/others_app.js', 'public/js')
     .sass('resources/sass/app.scss', 'public/css');
 
 mix.styles([

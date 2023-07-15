@@ -510,7 +510,7 @@ class ProductController extends Controller
 
             'inventory_account_id' => ['required'],
             // 'cogs_account_id' => ['required'],
-            'inventory_adjustments_account_id' => ['required'],
+            // 'inventory_adjustments_account_id' => ['required'],
         ]);
 
         if(freezeProduct($product) && !auth()->user()->hasRole('Super Admin')){

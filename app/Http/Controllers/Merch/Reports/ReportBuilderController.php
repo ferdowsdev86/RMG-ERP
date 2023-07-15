@@ -1182,7 +1182,7 @@ class ReportBuilderController extends Controller
                 ->when($order_month, function ($q) use ($order_month) {
                     $q->where('a.order_month', $order_month);
                 })
-                ->whereIn('a.order_type', [1,3])
+                ->whereIn('a.order_type', [1,3,5])
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get())->all();
@@ -2047,6 +2047,15 @@ class ReportBuilderController extends Controller
         $buyer =  DB::table('mr_buyer')->get()->keyBy('b_id')->toArray();
         // dd($unit,$buyer );
 
+        if (count($input['unit']) > 0) {
+            $unit_by_id =unit_by_id();
+            $transfer_unit_name_to_id = [];
+            foreach ($input['unit'] as $name) {
+                $transfer_unit_name_to_id[] = $unit_by_id->where('hr_unit_short_name', $name)->first()['hr_unit_id'] ?? 0;
+            }
+            $input['unit'] = $transfer_unit_name_to_id;
+        }
+
         // capacity reservation
         $queryReservation = DB::table('mr_capacity_reservation')
             ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')
@@ -2155,7 +2164,7 @@ class ReportBuilderController extends Controller
             ->where('a.unit_id', '<>', 8)
             ->where(DB::raw("CONCAT_WS('-', order_year, order_month)"), '>=', date('Y-m', strtotime($fromDate)))
             ->where('a.order_qty', '>', 0)
-            ->whereIn('a.order_type', [1,3])
+            ->whereIn('a.order_type', [1,3,5])
             ->orderBy('a.unit_id', 'asc')
             ->orderBy('a.mr_buyer_b_id', 'asc')
             ->orderBy('a.order_year', 'desc')
@@ -2490,7 +2499,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('hr_unit as c', 'a.unit_id', '=', 'c.hr_unit_id')
             ->whereNotNull('a.mr_buyer_b_id')
             ->where('a.order_year', '=', $input['year'])
-            ->whereIn('a.order_type', [1,3])
+            ->whereIn('a.order_type', [1,3,5])
             ->where('c.hr_unit_short_name', '=', $input['LvCunit'])
             ->orderBy('a.order_month', 'asc')
             ->get();
@@ -3401,7 +3410,7 @@ class ReportBuilderController extends Controller
                 // ->leftJoin('mr_brand as f', 'a.mr_brand_br_id', '=', 'f.br_id')
                 // ->leftJoin('mr_order_bom_other_costing as bc', 'a.order_id', '=', 'bc.mr_order_entry_order_id')
                 ->where('a.unit_id', '<>', 8)
-                ->whereIn('a.order_type', [1,3])
+                ->whereIn('a.order_type', [1,3,5])
                 ->where('a.order_qty', '>', 0)
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);

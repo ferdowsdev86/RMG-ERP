@@ -62,6 +62,7 @@
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">PO No.</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">BL Date</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Expected Receive Date</th>
+                                        <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Overdue Days</th>
                                         <th class="bg-primary text-white text-center sticky-head2" style="border: 1px solid #dee2e6;text-align: center;">Value</th>
                                     </tr>
                                     <template v-if="Object.values(not_stage_data).length > 0">
@@ -77,26 +78,27 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 7 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{ parseFloat(po.po_value).toFixed(2) }}</td>
                                             </tr>
                                         </template>
 
                                         <tr class="bg-primary text-white">
-                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
+                                            <th colspan="10" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total PO Value</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_po_value}}</th>
                                         </tr>
                                         <tr class="bg-primary text-white">
-                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
+                                            <th colspan="10" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Invoice Value</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_value}}</th>
                                         </tr>
                                         <tr class="bg-primary text-white">
-                                            <th colspan="9" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
+                                            <th colspan="10" class="text-right" style="border: 1px solid #dee2e6;text-align: right;"><b>Total Difference</b></th>
                                             <th class="text-right" style="border: 1px solid #dee2e6;text-align: right;">$ {{total_diff}}</th>
                                         </tr>
                                     </template>
                                     <template v-else>
                                         <tr>
-                                            <td colspan="10" class="text-center text-danger"><b>No Data Found</b></td>
+                                            <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -110,6 +112,7 @@
 </template>
 
 <script>
+import moment from "moment";
 export default {
     name: "BFBuyerDetailsReport",
     props: ["not_stage_data","start_date","end_date","type","total_value","total_po_value","total_diff"],
@@ -121,6 +124,14 @@ export default {
             location.href = url;
             return false;
         },
+        countDays(exp_date)
+        {
+            var now = moment(new Date()); //todays date
+            var end = moment(exp_date); // another date
+            var duration = moment.duration(now.diff(end));
+            var days = duration.asDays();
+            return parseInt(days);
+        }
     },
 }
 </script>

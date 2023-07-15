@@ -84,12 +84,12 @@ class SizeMeasurementController extends Controller
         try {
             $getId = array();
             if(count($input['style_id']) == 0 && count($input['supplier_id']) == 0 && count($input['style_reference']) == 0){
-                $data["message"] = "Style or Supplier and Style Referance entry required!";
+                $data["message"] = "Style or Supplier and Style Reference entry required!";
                 return $data;
             }
 
             if(count($input['style_id']) > 0 && count($input['supplier_id']) > 0 && count($input['style_reference']) > 0){
-                $data["message"] = "Select Either Style or Supplier and Style Referance !";
+                $data["message"] = "Select Either Style or Supplier and Style Reference !";
                 return $data;
             }
 
@@ -105,7 +105,7 @@ class SizeMeasurementController extends Controller
 
 
             if(count($input['style_id']) > 0  && count($input['style_reference']) > 0){
-                $data["message"] = "Select Either Style or Style Referance !";
+                $data["message"] = "Select Either Style or Style Reference !";
                 return $data;
             }
 

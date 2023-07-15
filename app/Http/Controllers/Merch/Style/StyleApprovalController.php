@@ -2,22 +2,30 @@
 
 namespace App\Http\Controllers\Merch\Style;
 
-use App\User;
-use Carbon\Carbon;
-use App\Models\Merch\Style;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Models\Hr\EmployeeApproval;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Hr\EmployeeApproval;
 use App\Models\Hr\HrAllGivenBenefits;
 use App\Models\Merch\BomOtherCosting;
-use Illuminate\Support\Facades\Cache;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\Style;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
+use App\Services\Merch\StyleService;
+use App\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class StyleApprovalController extends Controller
 {
+    protected $styleService;
+
+    public function __construct(StyleService $styleService)
+    {
+        ini_set("zlib.output_compression", 1);
+        $this->styleService = $styleService;
+    }
     public function index(Request $request)
     {
 
@@ -88,7 +96,7 @@ class StyleApprovalController extends Controller
             $q->cpm_label = 'bg-default';
             $q->cpm_color = 'text-blue';
             if($q->cm > 0 && $q->stl_smv > 0){
-                $q->cpm = number_format((float)$q->cm/$q->stl_smv,3,'.', '');
+                $q->cpm = number_format((float)$q->cm/$q->stl_smv,2,'.', '');
             }
             if($q->cpm < .04){
                $q->cpm_label = 'bg-warning';
@@ -159,7 +167,7 @@ class StyleApprovalController extends Controller
                             ->pluck('cm')
                             ->first()??0;
                         if($stlCm > 0 && $smv > 0){
-                            $cpm = $stlCm/$smv;
+                            $cpm = number_format((float)$stlCm/$smv,2,'.', '');
                             if($cpm < .04){
                                 $cpmFlag = 1;
                             }
@@ -220,6 +228,7 @@ class StyleApprovalController extends Controller
                     
                     if($finalFlag == 1){
                         Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
+                        $this->styleService->styleWiseOrderCostingUpdate($getProcess->subject_id);
                     }
                 }else{
                     Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);
@@ -281,7 +290,7 @@ class StyleApprovalController extends Controller
                                     ->pluck('cm')
                                     ->first()??0;
                                 if($stlCm > 0 && $smv > 0){
-                                    $cpm = $stlCm/$smv;
+                                    $cpm = number_format((float)$stlCm/$smv,2,'.', '');
                                     if($cpm < .04){
                                         $cpmFlag = 1;
                                     }
@@ -342,6 +351,7 @@ class StyleApprovalController extends Controller
                             }
                             if($finalFlag == 1){
                                 Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 1]);
+                                $this->styleService->styleWiseOrderCostingUpdate($getProcess->subject_id);
                             }
                         }else{
                             Style::where('stl_id', $getProcess->subject_id)->update(['costing_status' => 3]);

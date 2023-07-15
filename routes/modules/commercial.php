@@ -7,6 +7,12 @@ Route::group(['prefix' => 'commercial'], function () {
     // Route::get('commercial/dashboard','Commercial\DashboardController@index');
     Route::get('/', 'Commercial\DashboardController@index');
 
+    Route::group(['prefix' => 'management-reports'], function () {
+        Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
+        Route::group(['prefix' => 'builder'], function () {
+            Route::get('data', 'Commercial\Reports\ManagementReportBuilderController@report_data');
+        });
+    });
     Route::group(['prefix' => 'reports'], function () {
         Route::get('builder', 'Commercial\Reports\ReportBuilderController@index');
         Route::group(['prefix' => 'builder'], function () {
@@ -350,7 +356,7 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('shipping_info/{id}/view', 'ShippingController@view');
         Route::resource('shipping_info', ShippingController::class);
         Route::get('shipping_info_list','ShippingController@dataTable');
-        
+
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

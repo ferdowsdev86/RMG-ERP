@@ -26,6 +26,10 @@ class HourlyProductionOutputService extends BaseService
     public function store($request)
     {
         DB::beginTransaction();
+
+        $data['type'] = 'error';
+        $data['message'] = 'Something went wrong';
+
         try {
             // get latest hour
             // $nthHour = $this->generateNthHour($request);
@@ -73,11 +77,12 @@ class HourlyProductionOutputService extends BaseService
 
             if (!$dailyProduction) {
                 DB::rollback();
+
+                return $data;
             }
 
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) + intval($hourlyProductionOutput->prod_qty);
             $dailyProduction->save();
-
 
             // event(new HourlyOutputInserted);
             DB::commit();
@@ -119,15 +124,17 @@ class HourlyProductionOutputService extends BaseService
             'created_by' => auth()->user()->id
         ]);
 
-        foreach($daily_production['po_size'] as $key => $value) {
-            DailyProductionSize::create([
-                'production_id' => $dailyProduction->id,
-                'po_id' => $value['po_id'],
-                'size_id' => $value['mr_product_size_id'],
-                'po_qty' => $value['po_qty']==null ? 0 : $value['po_qty'],
-                'qty' => (int) $value['output_qty'],
-                'created_by' => auth()->user()->id
-            ]);
+        if (isset($daily_production['po_size'])) {
+            foreach($daily_production['po_size'] as $key => $value) {
+                DailyProductionSize::create([
+                    'production_id' => $dailyProduction->id,
+                    'po_id' => $value['po_id'],
+                    'size_id' => $value['mr_product_size_id'],
+                    'po_qty' => $value['po_qty']==null ? 0 : $value['po_qty'],
+                    'qty' => (int) $value['output_qty'],
+                    'created_by' => auth()->user()->id
+                ]);
+            }
         }
 
         return $dailyProduction;
@@ -142,6 +149,11 @@ class HourlyProductionOutputService extends BaseService
         }
 
         DB::beginTransaction();
+
+
+        $data['type'] = 'error';
+        $data['message'] = 'Something went wrong';
+
         try {
             $hourlyOutput = HourlyProductionOutput::find($hourlyOutputId);
             $prevQty = $hourlyOutput->prod_qty;
@@ -153,11 +165,12 @@ class HourlyProductionOutputService extends BaseService
 
             if (!$dailyProduction) {
                 DB::rollback();
+
+                return $data;
             }
 
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) - intval($prevQty) + intval($hourlyOutput->prod_qty);
             $dailyProduction->save();
-
 
             // event(new HourlyOutputUpdated);
             DB::commit();

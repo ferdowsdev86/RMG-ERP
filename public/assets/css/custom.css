@@ -1730,3 +1730,10 @@ color:#2fa360 ;
 .has-float-label label, .has-float-label>span {
     z-index: 0;
 }
+.quick-bom-table {
+    height: 450px;
+    overflow: auto;
+}
+.action_but_section{
+    overflow:auto;
+}

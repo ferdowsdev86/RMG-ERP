@@ -36,6 +36,9 @@ class Kernel extends ConsoleKernel
         Commands\AttDeviceToDataSyn::class,
         Commands\OraSynPo::class,
         Commands\OraSynStlOrd::class,
+        Commands\SupplierLoan::class,
+        Commands\UpasInterest::class,
+
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
  ];
@@ -72,7 +75,7 @@ class Kernel extends ConsoleKernel
             ->dailyAt('10:15');
         $schedule->command('ora:syn-stl-ord')
             ->dailyAt('14:15');
-        
+
         $schedule->command('ora:syn-po')
             ->dailyAt('7:20');
         $schedule->command('ora:syn-po')
@@ -109,6 +112,10 @@ class Kernel extends ConsoleKernel
         ->dailyAt('8:00');
         $schedule->command('command:order-log')
         ->dailyAt('7:55');
+        $schedule->command('supplier:loan')
+        ->dailyAt(6, 23);
+        $schedule->command('upas:interest')
+        ->monthlyOn(date('t'), '5:00');
 
         //  $schedule->command('email:fund-position-report')
         // ->dailyAt('9:00');

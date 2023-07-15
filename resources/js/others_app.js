@@ -1,0 +1,42 @@
+require('./bootstrap');
+
+window.Vue = require('vue');
+
+// register global components
+import vSelect from 'vue-select'
+
+Vue.component('v-select', vSelect)
+import 'vue-select/dist/vue-select.css';
+
+import VueAutosuggest from "vue-autosuggest";
+Vue.use(VueAutosuggest);
+
+window.moment = require('moment');
+Vue.use(require('vue-moment'));
+
+import Popper from 'vue-popperjs';
+import 'vue-popperjs/dist/vue-popper.css';
+Vue.component('popper', Popper);
+
+import Vuetify from 'vuetify'
+Vue.use(Vuetify)
+
+require('./resources/compliance');
+require('./resources/billBooking');
+require('./resources/machineInventory');
+require('./resources/indentTracking');
+require('./resources/industrial-engineering');
+
+// Datatable Core Component
+require('./resources/datatable');
+
+const app = new Vue({
+    el: '#app',
+    http: {
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        }
+    },
+    vuetify: new Vuetify(),
+});
+

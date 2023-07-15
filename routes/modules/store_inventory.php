@@ -219,6 +219,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('direct-issue-filter', 'DirectIssueController@filter');
     Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
     Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');
+
+    Route::post('get-po-with-buyer', 'StoreIssueController@getPoWithBuyer');
 });
 
 Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {

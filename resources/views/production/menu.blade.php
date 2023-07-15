@@ -98,6 +98,12 @@ $segment5 = request()->segment(5);
                 </a>
             </li>
 
+            <li class="{{ $segment2 == 'production-state-journal' ? 'active' : '' }}">
+                <a href="{{ url('production/production-state-journal') }}" class="iq-waves-effect">
+                    <i class="las la-plus-circle"></i><span>Production State Journal </span>
+                </a>
+            </li>
+
         @endif
         @if (auth()->user()->canany(['Daily Production List']))
             <li class="{{ $segment2 == 'daily-production-list' ? 'active' : '' }}">

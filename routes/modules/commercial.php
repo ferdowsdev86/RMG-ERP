@@ -9,6 +9,7 @@ Route::group(['prefix' => 'commercial'], function () {
 
     Route::group(['prefix' => 'management-reports'], function () {
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
+        Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
         Route::group(['prefix' => 'builder'], function () {
             Route::get('data', 'Commercial\Reports\ManagementReportBuilderController@report_data');
         });

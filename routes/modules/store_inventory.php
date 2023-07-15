@@ -241,3 +241,11 @@ Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'],
     Route::get('stationary-stocks', 'DirectStationaryInventoryController@stocks');
     Route::post('stationary-stocks', 'DirectStationaryInventoryController@stockReports');
 });
+
+Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getMachinaryItemsByCategory');
+});
+
+Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
+});

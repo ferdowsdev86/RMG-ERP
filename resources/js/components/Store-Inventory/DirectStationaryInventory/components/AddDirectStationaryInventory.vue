@@ -14,6 +14,7 @@
                                         v-model="$parent.passDataToForm.fields.category"
                                         class="form-control"
                                         id="category"
+                                        @keyup="getItemByCategory"
                                     />
                                     <label for="category">Category <span
                                         class="text-danger">*</span></label>
@@ -45,7 +46,18 @@
                             <div class="col-sm-12 col-md-6 px-1">
                                 <div
                                     class="form-group m-0 has-float-label select-search-group">
-                                    <v-select v-model="$parent.passDataToForm.fields.item_name"
+                                    <vue-autosuggest
+                                        v-model="$parent.passDataToForm.fields.item_name"
+                                        :suggestions="items"
+                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
+                                        @input="itemInputOnInputChange"
+                                        @selected="itemInputOnSelected"
+                                    >  
+                                        <template slot-scope="{suggestion}">
+                                            <span class="my-suggestion-item">{{suggestion.item.label}}</span>
+                                        </template>
+                                    </vue-autosuggest>
+                                    <!-- <v-select v-model="$parent.passDataToForm.fields.item_name"
                                               :options="$parent.passDataToForm.data.items"
                                               label="label"
                                               :reduce="item=>item.label"
@@ -55,7 +67,7 @@
                                         <template slot="no-options">
                                             Type to search type ...
                                         </template>
-                                    </v-select>
+                                    </v-select> -->
                                     <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
                                     <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
                                 </div>
@@ -129,28 +141,52 @@ export default {
     components: { AdditionalColumns, VueAutosuggest },
     data() {
         return {
-            limit: 10
+            limit: 10,
+            items: [{data:this.$parent.passDataToForm.data.items}],
         }
     },
     methods: {
-        // setValue() {
-        //     console.log(this.$parent.passDataToForm.fields.quantity);
-        //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
-        //     let unitPrice = parseInt(this.$parent.passDataToForm.fields.unit_price);
-        //     if (!isNaN(quantity) && !isNaN(unitPrice)) {
-        //         this.$parent.passDataToForm.fields.value = quantity * unitPrice;
-        //     }
-        // },
-        // setUnitPrice() {
-        //     let quantity = parseInt(this.$parent.passDataToForm.fields.quantity);
-        //     let value = parseFloat(this.$parent.passDataToForm.fields.value);
-        //     if (!isNaN(quantity) && !isNaN(value)) {
-        //         this.$parent.passDataToForm.fields.unit_price = (value / quantity).toFixed(2);
-        //     }
-        // },
-        // styleInputOnSelected(item) {
-        //     this.$parent.passDataToForm.fields.mr_style_no = item.item.label;
-        // },
+        itemInputOnSelected(item) {
+            this.$parent.passDataToForm.fields.item_name = item.item.label;
+        },
+        itemInputOnInputChange(text) {
+            if (text === '' || text === undefined) {
+                return;
+            }
+
+            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+                if (item.label.length > 0) {
+                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+                }
+                return false;
+            });
+            
+            this.items = [{data: filteredData}];
+        },
+
+        getItemByCategory() {
+            if (this.$parent.passDataToForm.fields.category.length > 2) {
+                axios
+                    .post('/stationary-inventory/get-items-by-category', {
+                        category: this.$parent.passDataToForm.fields.category
+                    })
+                    .then(response => {
+                        this.$parent.passDataToForm.fields.item_name = null;
+                        this.$parent.passDataToForm.data.items = [];
+                        let itemData = response.data.data;
+                        let newItemArray = [];
+                        for(let i = 0; i <= itemData.length - 1; i++) {
+                            newItemArray.push(itemData[i]);
+                        }
+
+                        this.items = [{data: newItemArray}];
+                        console.log(newItemArray)
+                    })
+                    .catch(error => {
+                        console.log(errer)
+                    });
+            }
+        }
     },
 }
 </script>

@@ -2,32 +2,20 @@
 
 namespace App\Http\Controllers\DirectInventory;
 
-use App\Models\UOM;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\Style;
-use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
-use App\Models\Merch\Supplier;
-use App\Models\Merch\Operation;
-use App\Models\Commercial\CmFile;
 use Illuminate\Support\Facades\DB;
-use App\Models\Inventory\MrArticle;
 use App\Models\Inventory\MrCatItem;
 use App\Models\Merch\MaterialColor;
-use App\Models\Merch\PurchaseOrder;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Inventory\MrOrderEntry;
-use Illuminate\Database\Eloquent\Builder;
 use App\Models\Inventory\MrMatarialCatagory;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Models\StoreInventory\StoreDirectMatetialStock;
-use App\Models\StoreInventory\StoreDirectMatetialReceive;
 use App\Models\StoreInventory\StoreDirectStationaryStock;
 use App\Models\StoreInventory\StoreDirectStationaryReceive;
-use App\Http\Requests\DirectInventory\DirectInventoryRequest;
 use App\Http\Requests\DirectInventory\DirectStationaryInventoryRequest;
 
 class DirectStationaryInventoryController extends Controller
@@ -46,7 +34,7 @@ class DirectStationaryInventoryController extends Controller
         $data = [
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'uoms' => DB::table('uom')->select('measurement_name as label')->get()->toArray(),
-            'items' => MrCatItem::select('id as value', 'item_name as label')->get()->toArray(),
+            'items' => [],
             'attributes' => [
                 'current_date' => now()->format('Y-m-d')
             ]

@@ -105,7 +105,7 @@
                 <form
                     @submit.prevent="addDirectMachinaryInventory()">
                     <div role="document" class="modal-dialog modal-dialog-right-full" :style="!isEditMode ? 'min-width : 90%' : ''">
-                        <div class="modal-content"  style="padding-right: 160px;">
+                        <div class="modal-content"  style="padding-right: 175px;">
                             <div class="modal-header">
                                 <a class="view prev_btn-job" @click="" data-toggle="tooltip" data-dismiss="modal"
                                    data-placement="top" title="" data-original-title="Back to BTB List">

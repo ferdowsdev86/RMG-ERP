@@ -21091,14 +21091,14 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       divider: true
     }, {
       text: "Buyer",
-      value: "vessel_booking.buyer_id",
+      value: "buyer",
       align: "center",
       //   width: "20%",
       filterable: true,
       divider: true
     }, {
       text: "Country",
-      value: "po_delivery_country",
+      value: "country",
       align: "center",
       //   width: "20%",
       filterable: true,
@@ -21159,12 +21159,43 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       align: "center",
       sortable: false,
       divider: true
-    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "errors", {}), _ref;
+    }]), _defineProperty(_ref, "tableData", []), _defineProperty(_ref, "filteredData", []), _defineProperty(_ref, "errors", {}), _ref;
   },
   props: ["data"],
+  watch: {
+    // "inputFieldExcel.excel_from_date": function () {
+
+    //    if (this.inputFieldExcel.excel_from_date === "") {
+    //         $.notify("From date is required", "error");
+    //         this.inputFieldExcel.excel_to_date = null;
+    //     } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
+    //         if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
+    //             $.notify("To date must be greater than or equal from date", "error");
+    //             self.enableReport = false;
+    //         } else {
+
+    //             var startDate = new Date(this.inputFieldExcel.excel_from_date);
+    //             var endDate = new Date(this.inputFieldExcel.excel_to_date);
+    //             var filterData = this.tableData;
+
+    //             this.filteredData = filterData.filter(a => {
+    //                    console.log(a.vessel_booking.good_handover_date,'Hi...');
+    //                    var date = new Date(a.vessel_booking.good_handover_date);
+    //                    if(date >= startDate && date <= endDate){
+    //                     return a;
+    //                    }
+
+    //                     });
+
+    //         }
+    //     }
+    // },
+  },
   created: function created() {
     this.resultData = this.data;
     this.tableData = this.data.vesselBooking;
+    this.filteredData = this.tableData;
+    // console.log (this.tableData[0]);
     // current week number calculation
     var currentDate = new Date();
     var startDate = new Date(currentDate.getFullYear(), 0, 1);
@@ -21182,37 +21213,40 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         });
       }
       return filteredPo;
-    },
-    filteredData: function filteredData() {
-      var conditions = [];
-      if (conditions.length > 0) {
-        return this.tableData.filter(function (data) {
-          return conditions.every(function (condition) {
-            return condition(data);
-          });
-        });
-      }
-      return this.tableData;
     }
   },
   methods: {
     setExcelFromDate: function setExcelFromDate() {
       this.inputFieldExcel.excel_to_date = null;
       this.enableReport = false;
+      this.filteredData = this.tableData;
     },
     setExcelToDate: function setExcelToDate() {
       var self = this;
       if (this.inputFieldExcel.excel_from_date === "") {
         $.notify("From date is required", "error");
         this.inputFieldExcel.excel_to_date = null;
+        this.filteredData = this.tableData;
       } else if (this.inputFieldExcel.excel_from_date && this.inputFieldExcel.excel_to_date) {
         if (Date.parse(this.inputFieldExcel.excel_to_date) < Date.parse(this.inputFieldExcel.excel_from_date)) {
           $.notify("To date must be greater than or equal from date", "error");
           self.enableReport = false;
+          this.filteredData = this.tableData;
         } else {
           var query = $.param(self.inputFieldExcel);
           self.enableReport = true;
           self.urldata = this.url + "/commercial/export/excel?" + query;
+          var startDate = new Date(this.inputFieldExcel.excel_from_date);
+          var endDate = new Date(this.inputFieldExcel.excel_to_date);
+          this.filteredData = this.tableData.filter(function (a) {
+            console.log(a.vessel_booking.good_handover_date, 'Hi...');
+            var date = new Date(a.vessel_booking.good_handover_date);
+            if (date >= startDate && date <= endDate) {
+              console.log(a);
+              return a;
+            }
+          });
+          console.log(this.filteredData);
         }
       }
     },
@@ -21456,6 +21490,16 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       if (this.poDetails.line_booking_no.length !== 1) {
         this.poDetails.line_booking_no.splice(index, 1);
       }
+    },
+    poFiltter: function poFiltter() {
+      var _this8 = this;
+      axios.get("/commercial/export/po_data_filter", {
+        params: {
+          buyer: this.inputField.buyer
+        }
+      }).then(function (response) {
+        _this8.resultData.po_list = Object.values(response.data);
+      });
     }
   }
 });
@@ -95597,39 +95641,27 @@ var render = function render() {
       search: _vm.search
     },
     scopedSlots: _vm._u([{
-      key: "item.vessel_booking.buyer_id",
+      key: "item.index",
       fn: function fn(_ref) {
         var item = _ref.item;
-        return [_vm._v("\n                                        " + _vm._s(item.vessel_booking.buyer_id != null ? _vm.data.buyer[item.vessel_booking.buyer_id].b_name : "") + "\n                                    ")];
-      }
-    }, {
-      key: "item.index",
-      fn: function fn(_ref2) {
-        var item = _ref2.item;
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.vessel_booking.unit_id",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
-        return [_vm._v("\n                                        " + _vm._s(item.vessel_booking.unit_id != null ? _vm.data.unit[item.vessel_booking.unit_id].hr_unit_short_name : "") + "\n                                    ")];
-      }
-    }, {
       key: "item.po_delivery_country",
-      fn: function fn(_ref4) {
-        var item = _ref4.item;
+      fn: function fn(_ref2) {
+        var item = _ref2.item;
         return [_vm._v("\n                                        " + _vm._s(item.po != null ? _vm.data.getCountry[item.po.po_delivery_country] : "") + "\n                                    ")];
       }
     }, {
       key: "item.booking_no",
-      fn: function fn(_ref5) {
-        var item = _ref5.item;
+      fn: function fn(_ref3) {
+        var item = _ref3.item;
         return [item.line_status == 1 ? [_vm._v("\n                                         " + _vm._s(item.key_value) + "\n                                        ")] : [_vm._v("\n                                         " + _vm._s(item.booking_no) + "\n                                        ")]];
       }
     }, {
       key: "item.booking_qty",
-      fn: function fn(_ref6) {
-        var item = _ref6.item;
+      fn: function fn(_ref4) {
+        var item = _ref4.item;
         return [_c("a", {
           staticClass: "b tn btn-xs btn-link",
           on: {
@@ -95641,8 +95673,8 @@ var render = function render() {
       }
     }, {
       key: "item.actions",
-      fn: function fn(_ref7) {
-        var item = _ref7.item;
+      fn: function fn(_ref5) {
+        var item = _ref5.item;
         return [_c("a", {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
@@ -96190,6 +96222,9 @@ var render = function render() {
         return b_name.b_id;
       },
       placeholder: "Select Buyer..."
+    },
+    on: {
+      input: _vm.poFiltter
     },
     model: {
       value: _vm.inputField.buyer,

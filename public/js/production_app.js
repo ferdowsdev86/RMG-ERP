@@ -4319,7 +4319,8 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       var _this3 = this;
       if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
         $.notify("SuccessFully Challan delete", "success");
-        _this3.tableData.splice(index, 1);
+        // this.tableData.splice(index, 1);
+        _this3.getListData();
       })["catch"](function (error) {
         console.log(error);
       });

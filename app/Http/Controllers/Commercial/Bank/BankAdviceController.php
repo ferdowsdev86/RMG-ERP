@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers\Commercial\Bank;
 
-use Illuminate\Http\Request;
-use App\Models\Commercial\CmDad;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmBankAdviceChild;
 use App\Models\Commercial\CmBankAdviceMaster;
+use App\Models\Commercial\CmDad;
 use App\Models\Commercial\ExportMaster;
+use App\Services\Finance\FinanceService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BankAdviceController extends Controller
 {
+    protected $financeService;
+    public function __construct(FinanceService $financeService)
+    {
+        $this->financeService = $financeService;
+    }
     public function index()
     {
         $data['current_date'] = date('Y-m-d');
@@ -53,7 +59,6 @@ class BankAdviceController extends Controller
             $dad_data = [];
             if($bank_advice_master)
             {
-
                 foreach (collect($request->invoice_list)->where('checked',true) as $key => $value) {
                     $advice_child = CmBankAdviceChild::create([
                         'cm_bank_advice_master_id' => $bank_advice_master->id,
@@ -74,11 +79,14 @@ class BankAdviceController extends Controller
                         'rate'=> $value['rate'],
                         'rdt'=> $value['rdt'],
                         'created_by' => auth()->user()->id,
-                    ]);
+                    ])->id;
                     if($advice_child)
                     {
                         if($value['rim_value'] > 0)
                         {
+                            // journal create
+                            $this->createChallanJournal($bank_advice_master->id, $advice_child, $value, $request);
+
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
@@ -572,5 +580,73 @@ class BankAdviceController extends Controller
             $data['status'] = 'error';
         }
         return response()->json($data);
+    }
+
+    public function createChallanJournal($mId, $dId, $value, $request)
+    {
+        // account journal
+        $journalInfo = [];
+        $buyer = unit_by_id();
+        $journalInfo['price'] = $value['rim_value'];
+        $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
+        $journalInfo['credit_account_id'] = coa_info('1020301')->id??'';
+        $journalInfo['details_id'] = $dId;
+        $journalInfo['name'] = 'Bank Advice';
+        $journalInfo['des'] = 'TRE to Bank';
+        $bankName = $request->bank_name;
+        $fileName = $value['file_no'];
+        $journalInfo['item_details'] = [
+            [
+                'key' => 'Buyer',
+                'value' => $buyer[$value['buyer_id']]->b_name??''
+            ],[
+                'key' => 'Bill No',
+                'value' => $request->bill_no
+            ],[
+                'key' => 'Bank Name',
+                'value' => $bankName
+            ],[
+                'key' => 'Invoice No',
+                'value' => $value['invoice_no']
+            ],[
+                'key' => 'File No',
+                'value' => $fileName
+            ]
+        ];
+
+        // $this->issueJournal($journalInfo);
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $exchangeRateId = $systemExchangeRates->id;
+        $exchangeRate = $systemExchangeRates->rate;
+        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        $json_details = $journalInfo['item_details'];
+        $item_data = [];
+        $json_data = (object)[
+            'source_point' => $journalInfo['des'],
+            'show_json_data' => 1,
+            'details' => $json_details,
+            'subject_id' => $mId,
+            'subject_type' => 'mbmcomm.cm_bank_advice_master',
+        ];
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['debit_account_id'],
+            'debit' => $total_amount,
+            'credit' => 0,
+            'narration' => 'Bank :: '.$bankName,
+            'type' => 'mbmcomm.cm_bank_advice_child',
+            'source' => $journalInfo['details_id'],
+        ]);
+
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['credit_account_id'],
+            'debit' => 0,
+            'credit' => $total_amount,
+            'narration' => '',
+            'type' => 'mbmcomm.cm_bank_advice_child',
+            'source' => $journalInfo['details_id']
+        ]);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
     }
 }

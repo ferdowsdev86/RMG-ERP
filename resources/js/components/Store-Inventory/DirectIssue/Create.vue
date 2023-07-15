@@ -5,45 +5,45 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                                    <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChangeType"></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-2 pr-0">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Type..." id="item_type" @input="onChangeType"></v-select>
                                     <label for="item_type">Type</label>
                                 </div>
                             </div>
-                            <div class="col-md-2" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-2 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
-                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                    <v-select v-model="fields.buyer_id" :options="buyerList" label="b_name" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
                                     <label for="buyer">Buyer</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="fields.type === 1 || fields.type === 2">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 1 || fields.type === 2">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.style_no" :options="styleList" label="label" @input="onChangeStyle()" placeholder="Choose Style..."></v-select>
                                     <label for="from_date">Style</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="fields.type === 4">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="fields.type === 4">
                                 <div class="form-group has-float-label">
                                     <v-select v-model="fields.category" :options="categoryList" label="label" @input="onChangeCategory" placeholder="Choose Category..."></v-select>
                                     <label for="category">Category</label>
                                 </div>
                             </div>
-                            <div class="col-md-3 col-sm-12" v-if="search_flag">
+                            <div class="col-md-3 col-sm-12 pr-0" v-if="search_flag">
                                 <div class="form-group has-float-label">
                                     <input type="text" class="form-control" @click="chooseItem" readonly placeholder="Choose Item ... " id="choose_item">
                                     <label for="choose_item">Choose Item</label>
                                 </div>
                             </div>
-                            
+
                         </div>
-                        
+
                     </div>
                 </div>
                 <!-- show po modal -->
@@ -126,10 +126,10 @@
                                         <thead>
                                             <tr class="text-center active">
                                                 <th width="5%">
-                                                    
+
                                                 </th>
                                                 <th class="vertical-align">SL</th>
-                                                
+
                                                 <th class="vertical-align">Item Description</th>
                                                 <th class="vertical-align">UOM</th>
                                                 <th class="vertical-align">Available Qty</th>
@@ -148,6 +148,7 @@
                                                 <td style="width:150px;" class="text-center">{{parseFloat(item.stock_qty)}}</td>
                                                 <td style="width:150px;">
                                                     <input type="number" class="form-control bg-white" v-model="item.issue_qty" @input="qtyCheck(i,item)" />
+                                                    <input type="hidden" v-model="item.unit_price">
                                                 </td>
                                             </tr>
                                             <tr v-if="selected_items.length === 0">
@@ -163,13 +164,24 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class="row">
-                            <div class="col-xs-12 col-sm-8 pr0">
+                            <div class="col-xs-12 col-sm-4 pr0">
                                 <div class="form-group has-float-label mb-0">
                                     <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="1"></textarea>
                                     <label for="remarks">Remarks</label>
                                 </div>
                             </div>
-                            <div class="col-xs-12 col-sm-2"></div>
+                            <div class="col-xs-12 col-sm-4 pr0">
+                                <div class="form-group has-float-label has-required" v-if="displayPOField">
+                                    <v-select v-model="fields.po" :options="poOptions" label="label" :reduce="(po) => po" @search="onSearch" placeholder="Choose PO..." id="po"></v-select>
+                                    <label for="po">PO</label>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-sm-2">
+                                <div class="form-group has-float-label mb-0 has-required">
+                                    <input type="number" class="form-control bg-white" v-model="fields.requisition_no" required/>
+                                    <label for="remarks">Requisition No</label>
+                                </div>
+                            </div>
                             <div class="col-xs-12 col-sm-2 pr0">
                                 <div class="submit-invoice invoice-save-btn pull-right">
                                     <button type="button" class="btn btn-outline-success" @click="saveInvoice"><i class="fa fa-save"></i> Save <i v-if="loading" class="fa fa-spinner fa-spin fa-fw text-white"></i></button>
@@ -178,6 +190,25 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <!-- slip modal -->
+        <div class="modal fade apps-modal" id="slipModal" tabindex="-1" role="dialog" aria-labelledby="appsSlipModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content"
+                    style="height:auto; width: 60%; left: 10%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px; border-radius: 10px; min-height: 100px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+                    <div class="content-area pt-4 pl-4 pb-0">
+                        <h4 class="font-weight-bold text-left">
+                            Issue Details
+                            <button type="button" class="btn btn-xs btn-primary" @click="printFunction" tabindex="0"><i class="fa fa-print"></i> Print</button>
+                            <!-- print area -->
+                        </h4>
+                    </div>
+                    <hr>
+                    <div class="modal-body-content" id="printId"></div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -196,7 +227,9 @@
                 fields:{
                     type:null,
                     style_no:"",
+                    requisition_no:"",
                     buyer_id:"",
+                    po: {},
                     remarks:"",
                     unit_id: null,
                     category: null,
@@ -206,8 +239,11 @@
                 itemList: [],
                 uomList: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2},{key:"General Store",value:3},{key:"Maintenance",value:4}],
-                categoryList: ['niddle', 'electric', 'spares'],
+                categoryList: ['niddle', 'electric', 'spare'],
                 loading:false,
+                displayPOField: false,
+                poOptions: [],
+                allowedTypeForDisplayPOField: [1, 2],
             };
         },
         props: ["attributes"],
@@ -219,6 +255,33 @@
 
 
         methods: {
+            displayPOFieldCond() {
+                this.displayPOField = false;
+                this.poOptions = [];
+
+                if ((parseInt(this.fields.type) == 1 || parseInt(this.fields.type) == 2) && parseInt(this.fields.buyer_id) > 0) {
+                    this.displayPOField = true;
+                }
+            },
+
+            onSearch(search, loading){
+                if(search.length) {
+                    this.poOptions = [];
+                    loading(true);
+                    axios
+                        .post(this.url + "/store_inventory/get-po-with-buyer", { buyer_id: this.fields.buyer_id, limit: 20, search: search })
+                        .then(response => {
+                            this.poOptions = response.data;
+                        })
+                        .catch(error => {
+                            console.log(error)
+                        })
+                        .finally(() => {
+                            loading(false);
+                        })
+                }
+            },
+
             qtyCheck(i,item) {
                 if (parseFloat(item.issue_qty) > parseFloat(item.stock_qty)) {
                     $.notify("Issue quantity can not exists stock quantity!", "error");
@@ -230,11 +293,12 @@
                 }
             },
             removeItemRow(index) {
-                if (this.selected_items.length !== 1) {
+                this.selected_items.splice(index, 1);
+                /*if (this.selected_items.length !== 1) {
                     this.selected_items.splice(index, 1);
                 }else{
-
-                }
+                    $.notify('First Item Can not be remove', 'error');
+                }*/
             },
             onChangeType(){
                 if(this.fields.type === 3){
@@ -242,8 +306,15 @@
                 }else{
                     this.search_flag = false;
                 }
+                this.fields.buyer_id = '';
+                this.fields.style_no = '';
+                this.selected_items = [];
+                this.poOptions = [];
+                this.displayPOFieldCond();
             },
             dataChange(stage) {
+                this.displayPOFieldCond();
+
                 let flag = 0;
                 if(this.fields.unit_id === null){
                     flag = 1;
@@ -251,13 +322,13 @@
                 }
                 if(stage === 2){
                     this.loading = true;
-                    if(this.search_item.length < 2){
+                    /*if(this.search_item.length < 1){
                         flag = 1;
-                    }
-                    if(this.search_item.length === 0){
+                    }*/
+                    /*if(this.search_item.length === 0){
                         this.loadItems = [];
                         this.loading = false;
-                    }
+                    }*/
                 }
                 if(flag === 0){
                     axios.get(this.url + "/store_inventory/direct-issue-filter", {
@@ -274,6 +345,7 @@
                     .then((response) => {
                         this.loading = false;
                         let data = response.data;
+                        // console.log(response.data);
                         if (stage == 1) {
                             this.styleList = [];
                             this.styleList = response.data;
@@ -287,7 +359,7 @@
                         // console.log(error);
                     });
                 }
-                
+
             },
             onChangeStyle(){
                 this.search_flag = false;
@@ -344,8 +416,34 @@
             chooseItem(){
                 $("#itemsModal").modal('show');
                 this.$refs.search_item.focus();
+                this.dataChange(2)
+            },
+            previewSlip(issueId){
+                $("#slipModal").modal('show');
+                console.log(issueId)
+                $('.modal-body-content').html('<div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>');
+                axios.get(this.url + "/store_inventory/direct-issue/"+issueId)
+                .then((response) => {
+                    $('.modal-body-content').html(response.data);
+                })
+                .catch((error) => {
+                    //
+                });
+            },
+            printFunction() {
+                var base_url = window.location.origin;
+                var print = new SimplePrint({
+                    styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/direct-issue-report.css"],
+                });
+
+                print.render(document.getElementById("printId"));
             }
         },
+        mounted() {
+            if(typeof this.attributes.issue_id !== 'undefined'){
+                this.previewSlip(this.attributes.issue_id);
+            }
+        }
     };
 </script>
 

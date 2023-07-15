@@ -4,11 +4,12 @@ namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
 use App\Models\StoreInventory\StInventory;
-use App\Models\StoreInventory\StoreInventoryRequisition;
-use App\Services\Common\CommonService;
-use App\Support\Collection;
-use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 use App\Models\StoreInventory\StoreInventoryIssue;
+use App\Models\StoreInventory\StoreInventoryRequisition;
+use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
+use App\Services\Common\CommonService;
+use App\Services\Finance\FinanceService;
+use App\Support\Collection;
 use App\User;
 use DB;
 use Illuminate\Http\Request;
@@ -16,10 +17,11 @@ use Illuminate\Http\Request;
 class StoreIssueController extends Controller
 {
     protected $commService;
-
-    public function __construct(CommonService $commService)
+    protected $financeService;
+    public function __construct(CommonService $commService, FinanceService $financeService)
     {
         $this->commService = $commService;
+        $this->financeService = $financeService;
     }
 
     /**
@@ -51,8 +53,8 @@ class StoreIssueController extends Controller
         ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
         ->select('r.*','i.issue_no','s.stl_no', 'o.order_code','i.id as i_id')
         ->get();
-       
-            
+
+
         $itemCat = item_category_by_id();
         $user = DB::table('users')->pluck('name', 'id');
 
@@ -65,7 +67,7 @@ class StoreIssueController extends Controller
             });
 
         $perPage = $request->itemsPerPage??10;
-        
+
         return (new Collection($getRequisition))->paginate($perPage);
     }
 
@@ -89,24 +91,26 @@ class StoreIssueController extends Controller
      */
     public function store(Request $request)
     {
-
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            $issueNo = date('ymdHs').rand(0,100);
-            // 
+            $issueNo = $this->getIssueNo($request->unit_id);
+            // $issueNo = date('ymdHs').rand(0,100);
+            //
             $issue = [
                 'requisition_id' => $request->id,
                 'issue_no' => $issueNo,
                 'type' => $request->item_type,
+                'unit_id' => $request->unit_id,
                 'po_no' => $request->po_no,
                 'order_no' => $request->order_code,
                 'style_no' => $request->stl_no,
                 'buyer_id' => $request->buyer_id,
                 'po_id' => $request->po_id,
+                'issue_date' => date('Y-m-d'),
                 'created_by' => auth()->user()->id
             ];
-            // dd($request->all());
+            
             $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
             //
             $details = [];
@@ -152,7 +156,7 @@ class StoreIssueController extends Controller
                             }
                         }
                     }
-                    
+
                 }else{
                     $qty_inv_seg = $value['qty_inv_seg'];
                     // stock get / update
@@ -178,8 +182,55 @@ class StoreIssueController extends Controller
                     'qty_seg' => json_encode($qty_inv_seg),
                     'requisition_details_id' => $value['id']
                 ];
+                $dId = DB::table('mbm_store_inventory.st_issue_details')->insert($issueDetails);
                 $details[] = $issueDetails;
                 
+                $orderPrice = DB::table('mr_order_bom_costing_booking')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->pluck('precost_unit_price')->first()??0;
+                if($orderPrice > 0){
+                    // account journal
+                    $journalInfo = [];
+                    $journalInfo['item_name'] = $value['item_name'];
+                    $journalInfo['price'] = $orderPrice;
+                    $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
+                    $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
+                    $journalInfo['master_id'] = $issueId;
+                    $journalInfo['details_id'] = $dId;
+                    $journalInfo['name'] = 'Issue';
+                    $journalInfo['des'] = 'Issue To Cutting';
+                    $journalInfo['item_details'] = [
+                        [
+                            'key' => 'Unit',
+                            'value' => $request->unit_name
+                        ],[
+                            'key' => 'Buyer',
+                            'value' => $request->buyer_name
+                        ],[
+                            'key' => 'Style No',
+                            'value' => $request->stl_no
+                        ],[
+                            'key' => 'Order No',
+                            'value' => $request->order_code
+                        ],[
+                            'key' => 'PO No',
+                            'value' => $request->po_no??''
+                        ],[
+                            'key' => 'Item Category',
+                            'value' => $request->item_type == 1?'Fabric':'Trims & Accessories'
+                        ],[
+                            'key' => 'Item Name',
+                            'value' => $value['item_name']
+                        ],[
+                            'key' => 'Issue Qty',
+                            'value' => $value['qty'].' '.$value['uom_name']
+                        ],[
+                            'key' => 'Unit Price',
+                            'value' => $orderPrice
+                        ]
+                    ];
+                    $this->issueJournal($journalInfo);
+                }
+
+                // stock update
                 if($stock != '' && $stock->qty >= $value['qty']){
                     $qty = $stock->qty - $value['qty'];
                     DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update(['qty' => $qty]);
@@ -189,10 +240,10 @@ class StoreIssueController extends Controller
                     return $data;
                 }
             }
-            // st issue details 
+            // st issue details
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
-                foreach ($chunk as $key => $n) {        
+                foreach ($chunk as $key => $n) {
                     DB::table('mbm_store_inventory.st_issue_details')->insertOrIgnore(collect($n)->toArray());
                 }
             }
@@ -230,17 +281,15 @@ class StoreIssueController extends Controller
             $getShade =thread_shade_by_id();
             $size = size_by_id();
 
+            $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
 
-             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
+            //d('start',$issue);
 
-             //d('start',$issue);
-          
             $po_get= DB::table("mr_purchase_order as mp")->select(
                 "mp.*")
             ->where('po_id',$issue->po_id)
             ->first();
 
-           
             $buyer_get= DB::table("mr_buyer as mb")->select(
                 "mb.*")
             ->where('b_id',$issue->buyer_id)
@@ -279,31 +328,14 @@ class StoreIssueController extends Controller
                     "issue.requisition_id as issue_requisition_id"
                 )
                 ->get();
-                $user =collect($user);
-                $issue->issued_by=$user->where('issue_requisition_id', $id)->first();
-                $issue->created_by=$user->where('id', $issue->created_by)->first();
-                $issue->approve_by=$user->where('id', $issue->approve_by)->first();
-              
-                $issue->buyer_name = $buyer_get->b_shortname??'';
+            $user =collect($user);
+            $issue->issued_by=$user->where('issue_requisition_id', $id)->first();
+            $issue->created_by=$user->where('id', $issue->created_by)->first();
+            $issue->approve_by=$user->where('id', $issue->approve_by)->first();
+            $issue->buyer_name = $buyer_get->b_shortname??'';
 
-
-
-               // dd($requisitionDetails);
-
-                // $requisition->department_name = $department[$requisition->department_id]['hr_department_name']??'';
-
-            $details = collect($issue->details)->map(function ($q) use (
-                $uom,
-                $item,
-                $color,
-                $tapeColor,
-                $getShade
-              
-            ) {
-
+            $details = collect($issue->details)->map(function ($q) use ($uom,$item,$color,$tapeColor,$getShade) {
                 $requisitionDetails= StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
-                
-               
                 $q->item_name = $item[$requisitionDetails->item_id]->item_name??'';
                 $q->color_name = $color[$requisitionDetails->clr_id]->clr_name??'';
                 $q->order_qty = $requisitionDetails->garment_qty??'';
@@ -320,12 +352,7 @@ class StoreIssueController extends Controller
                 return $q;
             });
 
-           // dd($issue);
-
-            return view(
-                "store_inventory.issue_view",
-                compact("issue")
-            );
+            return view("store_inventory.issue_view", compact("issue"));
         } catch (\Exception $e) {
             $data["message"] = $e->getMessage();
             return response($data);
@@ -406,7 +433,7 @@ class StoreIssueController extends Controller
             $tape_color = tape_color_by_id();
 
             $requisition = DB::table('mbm_store_inventory.st_requisition as r')
-                ->select('r.*', 's.stl_no', 'o.order_code', 'o.unit_id')
+                ->select('r.*', 's.stl_no', 'o.order_code')
                 ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
                 ->leftJoin('mr_order_entry as o', 'r.order_id', 'o.order_id')
                 ->where([['r.id', $id],['r.delivery_status','<>',1]])
@@ -417,7 +444,7 @@ class StoreIssueController extends Controller
             $details = DB::table('mbm_store_inventory.st_requisition_details')
                 ->where('requisition_id', $requisition->id)
                 ->get();
-            
+
             $requisition->details = collect($details)->map(function($q)use($item, $color,$uom, $tape_color){
                 $q->item_name = $item[$q->item_id]->item_name??'';
                 $q->color_name = $color[$q->clr_id]->clr_name??'';
@@ -454,6 +481,120 @@ class StoreIssueController extends Controller
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response()->json($data);
+        }
+    }
+
+    public function getPoWithBuyer(Request $request)
+    {
+        if (!$request->has('buyer_id') && intval($request->buyer_id) == 0) {
+            return response()->json(['message' => 'Please provide a buyer.', 'type' => 'error']);
+        }
+
+        try {
+            $poLists = DB::table('mr_order_entry')
+                ->select('mr_purchase_order.po_id', 'mr_purchase_order.po_no', 'mr_material_color.clr_name', 'mr_country.cnt_name')
+                ->join('mr_purchase_order', 'mr_purchase_order.mr_order_entry_order_id', 'mr_order_entry.order_id')
+                ->join('mr_material_color', 'mr_material_color.clr_id', 'mr_purchase_order.clr_id')
+                ->join('mr_country', 'mr_country.cnt_id', 'mr_purchase_order.po_delivery_country')
+                ->where('mr_buyer_b_id', intval($request->buyer_id));
+
+            if ($request->has('search') && strlen($request->search) > 0) {
+                $poLists = $poLists->where('mr_purchase_order.po_no', 'LIKE', '%'.$request->search.'%');
+            }
+
+            $poLists = $poLists->limit(intval($request->limit))->get();
+
+            return collect($poLists)->map(function($po) {
+                $po->label = $po->po_no . '-' . $po->clr_name . '-' . $po->cnt_name;
+                $po->value = $po->po_id;
+
+                return $po;
+            });
+
+        } catch (\Exception $e) {
+            $data = [];
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+
+            return response()->json($data);
+        }
+
+
+    }
+
+    public function issueJournal($journalInfo)
+    {
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+        $exchangeRateId = $systemExchangeRates->id;
+        $exchangeRate = $systemExchangeRates->rate;
+        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+        $json_details = $journalInfo['item_details'];
+        $item_data = [];
+        $json_data = (object)[
+            'source_point' => $journalInfo['des'],
+            'show_json_data' => 1,
+            'details' => $json_details,
+            'subject_id' => $journalInfo['master_id'],
+            'subject_type' => 'mbm_store_inventory.st_issue',
+        ];
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['debit_account_id'],
+            'debit' => $total_amount,
+            'credit' => 0,
+            'narration' => '',
+            'type' => 'mbm_store_inventory.st_issue_details',
+            'source' => $journalInfo['details_id'],
+        ]);
+
+        array_push($item_data, [
+            'cost_centre_id' => 2,
+            'chart_of_account_id' => $journalInfo['credit_account_id'],
+            'debit' => 0,
+            'credit' => $total_amount,
+            'narration' => 'Item :: '.$journalInfo['item_name'],
+            'type' => 'mbm_store_inventory.st_issue_details',
+            'source' => $journalInfo['details_id']
+        ]);
+        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+    }
+
+    public function getIssueNo($unitId)
+    {
+        $date = date('ymd');
+        $getIssueNo = DB::table('mbm_store_inventory.st_issue')
+            ->where('unit_id', $unitId)
+            ->where('issue_date', date('Y-m-d'))
+            ->orderBy('id', 'desc')
+            ->pluck('issue_no')
+            ->first();
+        $no = $date.'-'.$unitId.'0001';
+        if($getIssueNo != ''){
+            $noExpl = explode('-', $getIssueNo);
+            if(isset($noExpl[1])){
+                $newNo = (int)$noExpl[1]+1;
+                $no = $date.'-'.$newNo;
+            }
+        }
+        return $this->checkIssueNoExists($no);
+    }
+
+    public function checkIssueNoExists($isseNo)
+    {
+        $checkIssueId = DB::table('mbm_store_inventory.st_issue')
+            ->where('issue_no', $isseNo)
+            ->exists();
+        if(!$checkIssueId){
+            return $isseNo;
+        }else{
+            $noExpl = explode('-', $isseNo);
+            if(isset($noExpl[1])){
+                $newNo = (int)$noExpl[1]+1;
+                $isseNo = $noExpl[0].$newNo;
+            }else{
+                $isseNo = (int)$isseNo + 1;
+            }
+            return $this->checkIssueNoExists($isseNo);
         }
     }
 }

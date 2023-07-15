@@ -100,7 +100,8 @@
                                                     v-if="fields.status == 'In' && fields.opr_id != 1">Total In Qty</th>
                                                 <th style="vertical-align: middle;" width="8%"
                                                     v-if="fields.status == 'Out' && fields.opr_id != 1">Total Out Qty</th>
-                                                <th style="vertical-align: middle;" width="8%"> WP</th>
+                                                <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">Balance</th>
+                                                <th v-else style="vertical-align: middle;" width="8%">WP</th>
                                             </tr>
                                         </thead>
 
@@ -117,7 +118,7 @@
                                                     </td>
                                                     <td v-if="show_in">
                                                     </td>
-                                                    <td v-if="show_in" colspan="2" class="text-left fwb">
+                                                    <td v-if="show_in" colspan="2" class="text-left fwb" :ref="'floorTotal_' + fk" :data-ref-value="floorWiseTotalOut(tar_data)">
                                                         {{ floorWiseTotalOut(tar_data) }}
                                                     </td>
                                                 </tr>
@@ -232,7 +233,7 @@
                                                         <td v-if="show_in" class="flex-space-between">
                                                             <template v-if="fields.opr_id == 2 || fields.opr_id == 3">
                                                                 <span v-text="pro.out_qty"></span>
-                                                                <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key})" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
+                                                                <a @click="showHourlyOutput(pro, attributes.floors[fk], {id: prd_data.hr_line_id, name: prd_data.line_name}, key === prd_data.value.length - 1, {floor_key: parseInt(fk), line_key: parseInt(lk), daily_production_key: key}, pro.out_qty)" href="javascript:void(0)" title="Hourly Output" class="btn btn-sm btn-primary">
                                                                     <i data-v-a40cb7ba="" class="fa fa-plus"></i> Set Hourly Output
                                                                 </a>
                                                             </template>
@@ -366,7 +367,8 @@
                                                             {{ pro.totalQty }}</td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id != 1">
                                                             {{ pro.totalQty }}</td>
-                                                        <td>{{ pro.wp }}</td>
+                                                        <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td>
+                                                        <td v-else>{{ pro.wp }}</td>
                                                     </tr>
 
                                                     <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -385,7 +387,7 @@
                                                             <h5 v-if="show_out">{{ prd_data.in_qty }}</h5>
                                                         </td>
                                                         <td>
-                                                            <h5 v-if="show_in">{{ prd_data.out_qty }}</h5>
+                                                            <h5 :ref="'lineTotal_' + lk" :data-ref-value="prd_data.out_qty" v-if="show_in">{{ prd_data.out_qty }}</h5>
                                                         </td>
                                                         <td v-if="fields.status == 'In' && fields.opr_id != 1"></td>
                                                         <td v-if="fields.status == 'Out' && fields.opr_id != 1"></td>
@@ -688,7 +690,11 @@ export default {
             outputUpdateKeyMap: {},
             isLast: false,
             hourlyOutputLoading: false,
-            autoSaveFlag: false // on hourly modal close 
+            autoSaveFlag: false, // on hourly modal close 
+
+            targetFloorKey: null,
+            targetLineKey: null,
+            firstOperandQty: null,
         }
     },
     computed: {
@@ -962,7 +968,12 @@ export default {
         floorWiseTotalOut(tar_data) {
             return Object.values(tar_data).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
         },
-        showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap) {
+        showHourlyOutput(data, floor, line, isLast, outputUpdateKeyMap, prevQty) {
+            // console.log(outputUpdateKeyMap)
+            this.targetFloorKey = outputUpdateKeyMap.floor_key
+            this.targetLineKey = outputUpdateKeyMap.line_key
+            this.firstOperandQty = prevQty
+
             this.autoSaveFlag = false;
             // console.log(data)
             if(data.id === ''){
@@ -1086,6 +1097,7 @@ export default {
                 });
         },
         closeHourlyOutputModal() {
+            
             this.displayHourlyOutputTable = false;
                 let daily_production_id = this.hourlyModalData.daily_production_id;
                 this.hourlyOutputData = [];
@@ -1098,6 +1110,42 @@ export default {
 
                 axios.get(`/production-tracking/daily-production/${daily_production_id}`)
                     .then(response => {
+
+                        // console.log("floor:"+this.targetFloorKey);
+                        // console.log("line:" + this.targetLineKey);  
+                        // console.log("--------------");
+
+                        let firstOperandQty = this.firstOperandQty;
+                        
+                        let floor = parseInt(this.targetFloorKey);
+                        let line = parseInt(this.targetLineKey);
+
+                        let floorTotalRef = this.$refs[`floorTotal_${floor}`];
+                        let lineTotalRef = this.$refs[`lineTotal_${line}`];
+
+                        if (floorTotalRef != undefined && floorTotalRef.length > 0) {
+                            let floorTotalValue = parseInt(floorTotalRef[0].getAttribute('data-ref-value'));
+                            let floorTotalNewValue = floorTotalValue - firstOperandQty + parseInt(response.data.prod_qty);
+                        
+                            floorTotalRef[0].innerHTML = floorTotalNewValue;
+                            floorTotalRef[0].setAttribute('data-ref-value', floorTotalNewValue);
+                        }
+
+                        if (lineTotalRef != undefined && lineTotalRef.length > 0) {
+                            let lineTotalValue = parseInt(lineTotalRef[0].getAttribute('data-ref-value'));
+                            let lineTotalNewValue = lineTotalValue - firstOperandQty + parseInt(response.data.prod_qty);
+
+                            lineTotalRef[0].innerHTML = lineTotalNewValue
+                            lineTotalRef[0].setAttribute('data-ref-value', lineTotalNewValue)
+                        }
+
+                        // console.log(floorTotalRef[0].getAttribute('data-ref-value'));
+                        // console.log(lineTotalRef[0].getAttribute('data-ref-value'));
+                        // console.log(this.firstOperandQty)
+                        // console.log("--------------");
+                        // console.log(floorTotalNewValue);
+                        // console.log(lineTotalNewValue);
+
                         this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].out_qty = response.data.prod_qty;
                         if(this.autoSaveFlag === true){
                             this.result_data[this.outputUpdateKeyMap.floor_key][this.outputUpdateKeyMap.line_key].value[this.outputUpdateKeyMap.daily_production_key].id = daily_production_id;

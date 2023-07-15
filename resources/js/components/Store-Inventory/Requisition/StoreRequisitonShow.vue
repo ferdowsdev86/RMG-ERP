@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <div class="row" id="printArea">
-                        <div class="container ">
+                        <div class="container-fluid">
                             <div class="row mb-2">
                                 <div class="col text-center">
                                     <h3>{{tableData.unit_name}}</h3>
@@ -89,7 +89,7 @@
                             <div class="row web-view ">
                                 <div class="col" style="padding:0px; margin:0px;">
                                     <!-- <div class="table-responsive" > -->
-                                    <table class="table table-bordered" style="width:100%;">
+                                    <table class="table table-bordered table-responsive" style="width:100%;">
                                         <thead class="table-head">
                                             <tr>
                                                 <th class="text-center" style="width: 5% !important;">
@@ -112,7 +112,7 @@
                                                     Req.Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
-                                                    Total Issue Qty
+                                                    Issue Qty
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
                                                     Balance Qty

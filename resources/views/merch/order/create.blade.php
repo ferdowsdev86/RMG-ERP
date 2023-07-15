@@ -193,6 +193,7 @@
 		                                                <option value="1" selected>Bulk</option>
 		                                                <option value="2">Sample</option>
 		                                                <option value="3">Combined</option>
+		                                                <option value="5">SMS</option>
 		                                            </select>
 		                                            <label for="ord-type"> Order Type </label>
 		                                        </div>

@@ -58,3 +58,15 @@ Vue.component("direct-gate-in",require("../components/Store-Inventory/DirectGate
 
 // issue 
 Vue.component('store-inventory-direct-issue-create', require('../components/Store-Inventory/DirectIssue/Create.vue').default);
+
+// material
+Vue.component("direct-material-inventory",require("../components/Store-Inventory/DirectMaterialInventory/Index.vue").default);
+Vue.component("direct-material-inventory-stock",require("../components/Store-Inventory/DirectMaterialStock/Index.vue").default);
+
+// machinary
+Vue.component("direct-machinary-inventory",require("../components/Store-Inventory/DirectMachinaryInventory/Index.vue").default);
+Vue.component("direct-machinary-inventory-stock",require("../components/Store-Inventory/DirectMachinaryStock/Index.vue").default);
+
+// stationary
+Vue.component("direct-stationary-inventory",require("../components/Store-Inventory/DirectStationaryInventory/Index.vue").default);
+Vue.component("direct-stationary-inventory-stock",require("../components/Store-Inventory/DirectStationaryStock/Index.vue").default);

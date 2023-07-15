@@ -238,6 +238,7 @@
                                           </a>
                                         </div>
                                       @endif
+
                                       @if($user->can('Store Search Reports'))
                                         <div class="col-md-4 pr-0">
                                           <a href="{{ url('store_inventory') }}">
@@ -417,6 +418,18 @@
                                                             </div>
                                                         </a>
                                                     </div>
+                                                    <div class="col-sm-25 ml-4 mr-0">
+                                                    <a href="{{ url('commercial/management-reports/builder') }}">
+                                                        <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                        <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                            <i class="las la-file-invoice-dollar"></i>
+                                                        </div>
+                                                        <div class="feature-icon-small">
+                                                            <h5>Commercial Management Report</h5>
+                                                        </div>
+                                                        </div>
+                                                    </a>
+                                                    </div>
                                                     <div class="col-sm-25  ml-4 mr-0">
                                                         <a href="{{ url('mkt/style-sample/list') }}">
                                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -543,7 +556,7 @@
                                           </a>
                                         </div>
                                       @endif
-                                      
+
                                       @if($user->can('Manage Document Report'))
                                         <div class="col-md-4 pr-0">
                                           <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Document Management System" href="{{ url('/compliance/details-report') }}">
@@ -604,7 +617,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
+                      @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -733,7 +746,7 @@
                        </div>
                       </div>
                       @endif
-                      @if($user->can(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
+                      @if($user->canany(['Style List', 'Order List', 'Po List', 'Booking List', 'PI List', 'Sales Contract List']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -866,7 +879,7 @@
                       </div>
                       @endif
 
-                      @if($user->can(['Budget and Forcasting','Import Monitoring Report']))
+                      @if($user->canany(['Budget and Forcasting','Import Monitoring Report', 'Commercial Management Report']))
                       <div class="col-lg-12">
                        <div class="iq-card m-0">
                           <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -893,11 +906,25 @@
                                           </a>
                                         </div>
                                         @endif
+                                        @if($user->can('Commercial Management Report'))
+                                        <div class="col-sm-25 ml-4 mr-0">
+                                          <a href="{{ url('commercial/management-reports/builder') }}">
+                                            <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                              <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                <i class="las la-file-invoice-dollar"></i>
+                                              </div>
+                                              <div class="feature-icon-small">
+                                                  <h5>Commercial Management Report</h5>
+                                              </div>
+                                            </div>
+                                          </a>
+                                        </div>
+                                        @endif
                                         @if($user->can('Import Monitoring Report'))
                                         <div class="col-sm-25 ml-4 mr-0">
                                           <a href="{{ url('commercial/reports/builder?report_type=import_monitoring') }}">
                                             <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
-                                              <div class="feature-i-small iq-bg-info d-block mauto">
+                                              <div class="feature-i-small iq-bg-warning d-block mauto">
                                                 <i class="las la-file-alt"></i>
                                               </div>
                                               <div class="feature-icon-small">

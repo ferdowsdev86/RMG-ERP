@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\CMFile;
 use Illuminate\Support\Facades\Validator;
 use App\Services\Common\CommonService;
+use App\Models\GlobalSetting\Bank;
 
 
 class CMFileController extends Controller
@@ -30,13 +31,14 @@ class CMFileController extends Controller
         $unit = DB::table("hr_unit")->get();
         unset($unit[3],$unit[4],$unit[5],$unit[6]);
         $data['unit'] = $unit;
-        $data['cmFile']  = CMFile::with('unit')->orderBy('id', 'desc')->get();
+        $data['banks'] = Bank::where('status', 1)->get();
+        $data['cmFile']  = CMFile::with('unit', 'bank')->orderBy('id', 'desc')->get();
         return view('commercial.setup.cm_file',compact('data'));
     }
 
     public function list(Request $request)
    {
-	$query = CMFile::with('unit');
+	$query = CMFile::with('unit', 'bank');
 	return $this->commService->sortPaginate($query, $request);
    }
 
@@ -55,6 +57,7 @@ class CMFileController extends Controller
         $validator = Validator::make($request->all(), [
             "file_no" => "required|unique:cm_file,file_no",
             "hr_unit" => "required",
+            "bank_id" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -70,7 +73,7 @@ class CMFileController extends Controller
            
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-            $data["value"] = CMFile::with('unit')->findOrFail($file->id);
+            $data["value"] = CMFile::with('unit', 'bank')->findOrFail($file->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -94,6 +97,7 @@ class CMFileController extends Controller
         $data['status'] = false;
         $validator = Validator::make($request->all(), [
             "hr_unit" => "required",
+            "bank_id" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -130,7 +134,7 @@ class CMFileController extends Controller
         }
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            $data["value"] = CMFile::with('unit')->findOrFail($id);
+            $data["value"] = CMFile::with('unit', 'bank')->findOrFail($id);
            
             
             DB::commit();

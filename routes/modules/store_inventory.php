@@ -171,6 +171,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
       // Stock
       Route::get('stock', 'StockController@index');
       Route::get('stock_qty_list', 'StockController@stockQty');
+      Route::get('stock_list','StockController@dataTable');
 
     //setup
     Route::group(['prefix' => 'setup'], function () {
@@ -188,7 +189,6 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     });
 
 });
-
 
 Route::group(['prefix' => 'store_inventory/reports'], function () {
     Route::get('builder', 'StoreInventory\Reports\ReportBuilderController@index');
@@ -219,4 +219,33 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('direct-issue-filter', 'DirectIssueController@filter');
     Route::get('direct-issue-list/{type}', 'DirectIssueController@typeList');
     Route::get('get-direct-issue-list/{type}', 'DirectIssueController@getList');
+
+    Route::post('get-po-with-buyer', 'StoreIssueController@getPoWithBuyer');
+});
+
+Route::group(['prefix' => 'direct-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getItemsByCategory');
+    // Material Inventory
+    Route::get('material-receives/get-all-with-pagination', 'DirectMaterialInventoryController@getAllWithPagination');
+    Route::apiResource('material-receives', 'DirectMaterialInventoryController');
+    Route::get('material-stocks', 'DirectMaterialInventoryController@materialStocks');
+    Route::post('material-stocks', 'DirectMaterialInventoryController@materialStockReports');
+    // Machinary Inventory
+    Route::get('machinary-receives/get-all-with-pagination', 'DirectMachinaryInventoryController@getAllWithPagination');
+    Route::apiResource('machinary-receives', 'DirectMachinaryInventoryController');
+    Route::get('machinary-stocks', 'DirectMachinaryInventoryController@stocks');
+    Route::post('machinary-stocks', 'DirectMachinaryInventoryController@stockReports');
+    // Stationary Inventory
+    Route::get('stationary-receives/get-all-with-pagination', 'DirectStationaryInventoryController@getAllWithPagination');
+    Route::apiResource('stationary-receives', 'DirectStationaryInventoryController');
+    Route::get('stationary-stocks', 'DirectStationaryInventoryController@stocks');
+    Route::post('stationary-stocks', 'DirectStationaryInventoryController@stockReports');
+});
+
+Route::group(['prefix' => 'machinary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getMachinaryItemsByCategory');
+});
+
+Route::group(['prefix' => 'stationary-inventory', 'namespace' => 'DirectInventory'], function() {
+    Route::post('get-items-by-category', 'DirectMachinaryInventoryController@getStationaryItemsByCategory');
 });

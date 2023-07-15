@@ -4,11 +4,12 @@
             
             @php
                 $formatHead = explode('_',$format);
+                $headName = $input['salary_type']??'Salary';
             @endphp
             <div class="top_summery_section">
                 
                 <div class="page-header">
-                    <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">Salary @if($input['report_format'] == 0) Details @else Summary @endif Report Report </h2>
+                    <h2 style="margin:4px 10px; font-weight: bold; text-align: center;">{{ $headName }} @if($input['report_format'] == 0) Details @else Summary @endif Report Report </h2>
                     <h4  style="text-align: center;">Month : {{ date('F Y', strtotime($input['year_month'])) }} </h4>
                 </div>
                 

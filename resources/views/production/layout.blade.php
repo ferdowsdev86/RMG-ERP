@@ -209,7 +209,7 @@
 
       </div>
    </div>
-   <script src="{{ asset('js/app.js') }}"></script>
+   <script src="{{ asset('js/production_app.js') }}"></script>
    <script src="{{asset('assets/js/all.js')}}"></script>
    <script>
       var count = 0;

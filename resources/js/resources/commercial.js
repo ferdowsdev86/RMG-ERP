@@ -48,8 +48,7 @@ Vue.component('vessel-setup', require('./../components/Commercial/Setup/Vessel.v
 Vue.component('export-forwarder-setup', require('./../components/Commercial/Setup/ExportForwarder.vue').default);
 Vue.component('shipping-company', require('./../components/Commercial/Setup/ShippingCompany.vue').default);
 Vue.component('shipping-list', require('./../components/Commercial/export/shipping/Index.vue').default);
-Vue.component('packing-list', require('./../components/Commercial/export/packing/list.vue').default);
-Vue.component('packing-entry', require('./../components/Commercial/export/packing/index.vue').default);
+
 Vue.component('lc-charge-setup', require('./../components/Commercial/Setup/LCCharge.vue').default);
 Vue.component('vessel-booking', require('./../components/Commercial/export/vessel-booking/index.vue').default);
 Vue.component('epz-setup', require('./../components/Commercial/Setup/EPZ.vue').default);
@@ -91,5 +90,8 @@ Vue.component('tt-payment', require('./../components/Commercial/import/tt-paymen
 Vue.component('insurance-charge', require('./../components/Commercial/import/insurance-charge/Index.vue').default);
 Vue.component('daily-bank-lc-charge', require('./../components/Commercial/Setup/DailyBankLcCharge.vue').default);
 Vue.component('import-provision-charge', require('./../components/Commercial/import/provision-charge/Index.vue').default);
-
-
+Vue.component('commercial-management-report', require('./../components/Commercial/management-reports/Index.vue').default);
+Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
+Vue.component('buyer-notify-party', require('./../components/Merch/setup/BuyerNotifyParty.vue').default);
+Vue.component('country-dc-code', require('../components/Global-Setting/CountryDCCode.vue').default);
+Vue.component('globalsetting-port', require('../components/Global-Setting/Port.vue').default);

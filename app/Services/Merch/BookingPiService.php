@@ -963,7 +963,7 @@ class BookingPiService
         DB::beginTransaction();
         try {
             $input = $request->all();
-
+            
             $total_pi_qty = 0.00;
             $total_pi_value = 0.00;
 
@@ -1089,6 +1089,7 @@ class BookingPiService
                 "contract_id" => $input['contract_id'] ?? null,
                 "tt_foc_type" => $input['tt_foc_type'],
                 "tt_payment_type" => $input['tt_payment_type'],
+                'remarks' => $input['remarks'],
                 'updated_by' => auth()->user()->id
             ]);
             if($input['tt_foc_type'] == 1){
@@ -1441,13 +1442,14 @@ class BookingPiService
                     if($booking_master->category == 'Assort' && ($bd->depends_on == '0' || $bd->depends_on == '')){
                         $bd->booking_qty = $bd->booking_quantity;
                     }
-                    if($bd->uom == 'Gross'){
+                    /*if($bd->uom == 'Gross'){
                         $bd->precost_unit_price = number_format((float)$bd->precost_unit_price * 144, 4, '.', '');
                         $bd->precost_req_qty = number_format((float)$bd->precost_req_qty / 144, 4, '.', '');
                         $bd->booking_qty = number_format((float)$bd->precost_req_qty, 2, '.', '');
                     }else{
                         $bd->booking_qty = round($bd->booking_quantity);
-                    }
+                    }*/
+                    $bd->booking_qty = round($bd->booking_quantity);
                     $bd->increase_status = isset($byrItems[$bd->mr_cat_item_id])?1:0;
                     $bd->buyer_items = [];
                     if($bd->increase_status == 1){
@@ -1577,11 +1579,12 @@ class BookingPiService
                                 $cs->po_id =  $cns[0]->po_id;
                                 $cs->po_no =  $cns[0]->po_no??'';
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
-                                if($bd->uom == 'Gross'){
+                                /*if($bd->uom == 'Gross'){
                                     $cs->req_qty = number_format((float)($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0))/144,2, '.', '');
                                 }else{
                                     $cs->req_qty = (int) round($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0));
-                                }
+                                }*/
+                                $cs->req_qty = (int) round($cs->qty * ($bdetails ? $bdetails->unit_consumption : 0));
                                 if($bd->depends_on == 4 && $bd->item_name == 'Carton'){
                                     $cs->carton_type_id = $bdetails ? $bdetails->carton_type_id : '';
                                 }
@@ -1875,11 +1878,11 @@ class BookingPiService
                             $bd_data->total_pi_value = $bd_data->total_book_value;
                         }
                         if($bd->uom == 'Gross' && in_array($bd->depends_on, [0])){
-                            $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty/144, 2, '.', '');
+                            // $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty/144, 2, '.', '');
                             $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
                             $bd_data->total_book_value = number_format((float)$bd_data->total_book_req_qty *$bd->precost_unit_price, 2, '.', '');
                             $bd_data->total_req_value = number_format((float)$bd_data->total_req_qty *$bd->precost_unit_price, 2, '.', '');
-                            $bd_data->total_book_max_req_qty = number_format((float)$bd_data->total_book_max_req_qty/144, 2, '.', '');
+                            // $bd_data->total_book_max_req_qty = number_format((float)$bd_data->total_book_max_req_qty/144, 2, '.', '');
                         }else if($bd->uom == 'Gross'){
                             $bd_data->total_book_req_qty = number_format((float)$bd_data->total_book_req_qty, 2, '.', '');
                             $bd_data->total_req_qty = number_format((float)$bd_data->total_req_qty, 2, '.', '');

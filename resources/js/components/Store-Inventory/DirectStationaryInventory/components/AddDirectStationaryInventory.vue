@@ -1,0 +1,196 @@
+<template>
+   
+   <div class="">
+        <div class="row mt-3 border-bottom">
+            <div class="col-sm-12">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="row my-auto border-bottom">
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.category"
+                                        class="form-control"
+                                        id="category"
+                                        @keyup="getItemByCategory"
+                                    />
+                                    <label for="category">Category <span
+                                        class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.category" class="text-danger">{{ $parent.errors.category[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="$parent.passDataToForm.fields.hr_unit_id"
+                                              :options="$parent.passDataToForm.data.hr_units"
+                                              label="label"
+                                              :reduce="hr_units=>hr_units.value"
+                                              id="hr_unit"
+                                              placeholder="Type to search type ..."
+                                              required
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select>
+                                    <label for="hr_unit">Unit <span
+                                        class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.hr_unit_id" class="text-danger">{{ $parent.errors.hr_unit_id[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <vue-autosuggest
+                                        v-model="$parent.passDataToForm.fields.item_name"
+                                        :suggestions="items"
+                                        :input-props="{id:'autosuggest__input', placeholder:'Type to search type ...'}"
+                                        @input="itemInputOnInputChange"
+                                        @selected="itemInputOnSelected"
+                                    >  
+                                        <template slot-scope="{suggestion}">
+                                            <span class="my-suggestion-item">{{suggestion.item.label}}</span>
+                                        </template>
+                                    </vue-autosuggest>
+                                    <!-- <v-select v-model="$parent.passDataToForm.fields.item_name"
+                                              :options="$parent.passDataToForm.data.items"
+                                              label="label"
+                                              :reduce="item=>item.label"
+                                              id="mr_operation_type_id"
+                                              placeholder="Type to search type ..."
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select> -->
+                                    <label for="mr_operation_type_id">Item <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.item_name" class="text-danger">{{ $parent.errors.item_name[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <v-select v-model="$parent.passDataToForm.fields.uom"
+                                            :options="$parent.passDataToForm.data.uoms"
+                                            label="label"
+                                            :reduce="uom=>uom.label"
+                                            id="uom"
+                                            placeholder="Type to search type ..."
+                                    >
+                                        <template slot="no-options">
+                                            Type to search type ...
+                                        </template>
+                                    </v-select>
+                                    <label for="uom">UOM <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.uom" class="text-danger">{{ $parent.errors.uom[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.quantity"
+                                        class="form-control"
+                                        id="quantity"
+                                    />
+                                    <label for="quantity">Quantity <span class="text-danger">*</span></label>
+                                    <small v-if="$parent.errors.quantity" class="text-danger">{{ $parent.errors.quantity[0] }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6 px-1">
+                                <div
+                                    class="form-group m-0 has-float-label select-search-group">
+                                    <input
+                                        type="text"
+                                        v-model="$parent.passDataToForm.fields.value"
+                                        
+                                        class="form-control"
+                                        id="value"
+                                    />
+                                    <label for="value">Value</label>
+                                    <small v-if="$parent.errors.value" class="text-danger">{{ $parent.errors.value[0] }}</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <additional-columns :additionals="$parent.passDataToForm.fields.additionals"></additional-columns>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>
+
+<script>
+import AdditionalColumns from './AdditionalColumns.vue';
+import { VueAutosuggest } from "vue-autosuggest";
+export default {
+    name: "AddDirectMaterialInventory",
+    props: ['data'],
+    components: { AdditionalColumns, VueAutosuggest },
+    data() {
+        return {
+            limit: 10,
+            items: [{data:this.$parent.passDataToForm.data.items}],
+        }
+    },
+    methods: {
+        itemInputOnSelected(item) {
+            this.$parent.passDataToForm.fields.item_name = item.item.label;
+        },
+        itemInputOnInputChange(text) {
+            if (text === '' || text === undefined) {
+                return;
+            }
+
+            let filteredData = this.$parent.passDataToForm.data.items.filter(item => {;
+                if (item.label.length > 0) {
+                    return item.label.toLowerCase().indexOf(text.toLowerCase()) > -1;
+                }
+                return false;
+            });
+            
+            this.items = [{data: filteredData}];
+        },
+
+        getItemByCategory() {
+            if (this.$parent.passDataToForm.fields.category.length > 2) {
+                axios
+                    .post('/stationary-inventory/get-items-by-category', {
+                        category: this.$parent.passDataToForm.fields.category
+                    })
+                    .then(response => {
+                        this.$parent.passDataToForm.fields.item_name = null;
+                        this.$parent.passDataToForm.data.items = [];
+                        let itemData = response.data.data;
+                        let newItemArray = [];
+                        for(let i = 0; i <= itemData.length - 1; i++) {
+                            newItemArray.push(itemData[i]);
+                        }
+
+                        this.items = [{data: newItemArray}];
+                        console.log(newItemArray)
+                    })
+                    .catch(error => {
+                        console.log(errer)
+                    });
+            }
+        }
+    },
+}
+</script>
+
+<style scoped>
+
+</style>

@@ -183,12 +183,15 @@ class DailyProductionController extends Controller
             
 
                 if($status === 'Out' && $operationId == 1 ) {
-                    $p->wpInQty = DB::table('daily_productions as p')
-                                        ->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
-                                        ->where(['p.status'=>'In','dlt.production_date'=> $productionDate,'p.po_id'=>$p->po_id])
-                                        ->sum('prod_qty');
-                    $p->wp = (int) $p->wpInQty -  $p->out_qty;
+                    $p->wpInQty = 0;
+                    $p->wp = 0;
                     $p->totalQty = 0;
+                    $p->totalOutBalance = collect($productionData)
+                    ->where('status','Out')
+                    ->where('po_id',$p->po_id)
+                    ->where('mr_operation_type_id',1)
+                    ->sum('prod_qty');
+                    
                 }
 
                 if($status==='Out' && $operationId != 1 ) {
@@ -336,6 +339,7 @@ class DailyProductionController extends Controller
                             //->leftJoin('pt_sewing_daily_line_targets as dlt', 'p.pt_daily_line_target_id', 'dlt.id')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
+                            ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -343,6 +347,7 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
                             ->where('p.mr_operation_type_id','!=',1)
+                            ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -422,6 +427,7 @@ class DailyProductionController extends Controller
                     $q->wpInQty = 0;
                     $q->wp = (int)  $q->wpInQty - $q->out_qty;
                     $q->totalQty = 0;
+                    $q->totalOutBalance = 0;
                 }
 
                 if($status === 'Out' && $oprId != 1 ) {
@@ -460,7 +466,7 @@ class DailyProductionController extends Controller
             ->pluck('id');*/
            // dd($value['opr_id']);
             $query = DB::table('daily_productions as p')
-            ->leftJoin('mr_po_operation_n_cost as o', 'o.id', 'p.po_id')
+            ->leftJoin('mr_po_operation_n_cost as o', 'o.po_id', 'p.po_id')
             ->select('p.po_id','o.mr_operation_opr_id')
             ->when($value['opr_id'] == 9, function ($q) {
                 return $q->where('o.mr_operation_opr_id', 9);

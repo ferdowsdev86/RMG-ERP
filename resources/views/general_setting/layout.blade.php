@@ -18,6 +18,7 @@
    <link href="{{ asset('css/app.css') }}" rel="stylesheet" media='screen,print'>
    <link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media='screen,print'>
    @stack('css')
+
    {{-- Custom CSS --}}
    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
    {{-- store css --}}
@@ -217,13 +218,13 @@
    <script src="{{asset('assets/js/all.js')}}"></script>
    <script>
       var count = 0;
-        var refreshIntervalId =setInterval(function(){ 
+        var refreshIntervalId =setInterval(function(){
             count++;
             jQuery(document).ready(function() {
                 clearInterval(refreshIntervalId);
                 jQuery("#load").fadeOut();
                 jQuery("#loading").fadeOut("");
-                
+
             });
             if( count == 5){
                 clearInterval(refreshIntervalId);

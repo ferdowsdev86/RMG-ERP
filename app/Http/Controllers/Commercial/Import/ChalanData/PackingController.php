@@ -55,11 +55,11 @@ class PackingController extends Controller
 
             $pi_data = collect($consignment_pi_info)->map(function ($q) use ($color_by_id, $import_pi_article, $import_master, $uom_by_id) {
                 $import_pi_article_info = $import_pi_article->where('import_child_item_details_id', $q->id)
-                ->where('clr_id', $q->clr_id)
-                ->where('cm_pi_master_id', $q->cm_pi_master_id)
-                ->where('mr_cat_item_id', $q->mr_cat_item_id);
+                    ->where('clr_id', $q->clr_id)
+                    ->where('cm_pi_master_id', $q->cm_pi_master_id)
+                    ->where('mr_cat_item_id', $q->mr_cat_item_id);
                 // ->where('art_name', '!=', null);
-                $q->article_id = $import_pi_article_info->pluck('art_id')->unique()->join(', ') ?? null;
+                $q->article_id = $import_pi_article_info->pluck('art_id')->join(', ') ?? null;
 
                 // if ($q->mr_cat_item_mcat_id == 1) {
 
@@ -68,7 +68,9 @@ class PackingController extends Controller
                 $q->act_qty = null;
                 $q->receive_qty = null;
                 $q->cutable_witdh = null;
-                $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
+                // $q->unit_price = count($import_pi_article_info) > 0 ? collect($import_pi_article_info)->first()->pi_unit_price : 0;
+                $q->unit_price = $import_pi_article_info->pluck('pi_unit_price')->join(',') ?? null;;
+                $q->qty = $import_pi_article_info->pluck('qty')->join(',') ?? null;;
                 // } else {
                 //     $q->receive_qty = null;
                 //     $q->act_qty = '';
@@ -85,16 +87,19 @@ class PackingController extends Controller
             $art_segregate_pi_data = [];
             $article_by_id = article_by_id();
             foreach ($pi_data as $dt) {
-                foreach (explode(',', $dt->article_id) as $art) {
+                $unit_prices = explode(',', $dt->unit_price);
+                $quantities = explode(',', $dt->qty);
+                foreach (explode(',', $dt->article_id) as $k => $art) {
                     $clone = (object) [];
                     $clone = clone $dt;
                     $clone->article_id = (int)$art;
+                    $clone->unit_price = $unit_prices[$k];
+                    $clone->qty = $quantities[$k];
                     $clone->article_name = $article_by_id[(int)$art]->art_name ?? null;
                     $art_segregate_pi_data[] = $clone;
                 }
             }
-
-
+            $data['pi_data']=collect($art_segregate_pi_data);
             $item_color_article = collect($art_segregate_pi_data)->sortBy('reference_clr_name')->groupBy(['mr_cat_item_id', 'clr_id', 'article_id', 'unit_price']);
             $item_color_article_data = [];
 
@@ -138,12 +143,12 @@ class PackingController extends Controller
             $data['item_color_article_data'] = collect($item_color_article_data);
 
             $gate_in_details = DB::table('mbmcomm.gate_in_details_fabric_summary as s')
-            ->select('s.*',DB::raw("CONCAT(s.reference_clr_id,'_',CONCAT(REPLACE(s.reference_clr_name,' ','_'),'_',s.reference_clr_code)) as ref_code"))
-            ->where('import_master_id', $request->import_id)->orderBy('id','asc')->get();
+                ->select('s.*', DB::raw("CONCAT(s.reference_clr_id,'_',CONCAT(REPLACE(s.reference_clr_name,' ','_'),'_',s.reference_clr_code)) as ref_code"))
+                ->where('import_master_id', $request->import_id)->orderBy('id', 'asc')->get();
             $data['gate_in_detail_found'] = count($gate_in_details) > 0 ? true : false;
-            $data['package_data'] = collect($gate_in_details)->groupBy('ref_code')->map(function($q){
+            $data['package_data'] = collect($gate_in_details)->groupBy('ref_code')->map(function ($q) {
                 $clr = collect($q)->first();
-                return (Object)[
+                return (object)[
                     "reference_clr_name" => $clr->reference_clr_name,
                     "act_qty" => collect($q)->sum('act_qty'),
                     "roll_qty" => collect($q)->sum('roll_qty'),
@@ -168,14 +173,18 @@ class PackingController extends Controller
 
             $colors = json_decode($request->colors);
 
-            $inspection  = StInspectionMaster::where('import_master_id',$inputs->import_master_id)->first();
+            $inspection  = StInspectionMaster::where('import_master_id', $inputs->import_master_id)->first();
 
             $color_data = [];
             $gate_in_details_data = [];
-            foreach ($colors as $color) {
-                $roll_id = [];
 
+            // dd($inputs->pi_data,$colors);
+            foreach ($colors as $ckey => $color) {
+                $roll_id = [];
+    
                 foreach ($color->colors as $key => $clr) {
+
+
                     $clr->inv_qty = 0;
                     $clr_qty = $clr->qty;
                     $clr->clr_roll_ids = [];
@@ -185,6 +194,8 @@ class PackingController extends Controller
                         ->where('unit_price', $clr->price)
                         ->sortBy('pi_date')
                         ->values()->all();
+
+                    // dd($clr,$clr_pi_data,$inputs->pi_data);
 
                     foreach ($color->rolls as $roll) {
                         if ($clr_qty >= $roll->inv_yds) {
@@ -204,8 +215,14 @@ class PackingController extends Controller
                                     $clr->inv_qty += $roll->inv_yds;
                                 }
                             }
+                        }else {
+                            $roll_id[] = $roll->id;
+                            $clr->clr_roll_ids[] = $roll;
+                            $clr->inv_qty += $roll->inv_yds;
                         }
                     }
+
+                    
 
                     $color_data[] = [
                         'inspection_id' => $inspection->id,
@@ -226,12 +243,16 @@ class PackingController extends Controller
                         'created_at' => date('Y-m-d H:i:s')
                     ];
 
+                    // dd($clr_pi_data);
+
                     $pi_roll_id = [];
                     foreach ($clr_pi_data as $pkey => $pi) {
                         $pi->inv_qty = 0;
                         $pi->roll_ids = [];
                         $pi_qty = $pi->qty;
+                        
                         foreach ($clr->clr_roll_ids as $roll) {
+                            // dd($pi, $roll->inv_yds);
                             if ($pi_qty >= $roll->inv_yds) {
                                 if (!in_array($roll->id, $pi_roll_id)) {
                                     if (($pkey + 1) != count($clr_pi_data)) {
@@ -247,6 +268,10 @@ class PackingController extends Controller
                                         $pi->inv_qty += $roll->inv_yds;
                                     }
                                 }
+                            } else {
+                                $pi_roll_id[] = $roll->id;
+                                $pi->roll_ids[] = $roll->id;
+                                $pi->inv_qty += $roll->inv_yds;
                             }
                         }
                         $gate_in_details_data[] = [
@@ -277,6 +302,8 @@ class PackingController extends Controller
                 // dd($color);
             }
 
+            // dd($color_data,$gate_in_details_data);
+
             $fabric_summary = DB::table('mbmcomm.gate_in_details_fabric_summary')->insert($color_data);
 
             $po_data = [];
@@ -291,8 +318,10 @@ class PackingController extends Controller
                 $po_list = DB::table('mr_purchase_order as po')
                     // ->leftJoin('mr_po_bom_costing_booking as pbm','po.po_id','pbm.po_id')
                     ->leftJoin('mr_order_bom_costing_booking as obm', 'po.mr_order_entry_order_id', 'obm.order_id')
-                    ->where([['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']],
-                    ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]])
+                    ->where([
+                        ['po.mr_order_entry_order_id', $value['order_id']], ['po.clr_id', $value['clr_id']],
+                        ['obm.mr_article_id', $value['art_id']], ['obm.mr_cat_item_id', $value['mr_cat_item_id']]
+                    ])
                     ->select('po.po_id', DB::raw("(REPLACE(FORMAT(po.po_qty * obm.consumption,2),',','')) as qty"))
                     ->get();
 

@@ -85,42 +85,42 @@
                                                     <tbody>
                                                         <tr>
                                                             <th>Cutting</th>
-                                                            <td class="text-right">{{ data.cutting.prod_qty }}</td>
-                                                            <td class="text-right">{{ data.cutting.cost }}</td>
+                                                            <td class="text-right">{{ data.cutting ? data.cutting.prod_qty : 0 }}</td>
+                                                            <td class="text-right">{{ data.cutting ? data.cutting.cost : 0.0 }}</td>
                                                             <td class="text-right">
-                                                                <button v-if="data.cutting.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('cutting')"><i class="las la-plus-square"></i> Create Journal</button>
+                                                                <button v-if="data.cutting && data.cutting.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('cutting')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <th>Sewing</th>
-                                                            <td class="text-right">{{ data.sewing.prod_qty }}</td>
-                                                            <td class="text-right">{{ data.sewing.cost }}</td>
+                                                            <td class="text-right">{{ data.sewing ? data.sewing.prod_qty : 0 }}</td>
+                                                            <td class="text-right">{{ data.sewing ? data.sewing.cost : 0.0 }}</td>
                                                             <td class="text-right">
-                                                                <button v-if="data.sewing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('sewing')"><i class="las la-plus-square"></i> Create Journal</button>
+                                                                <button v-if="data.sewing && data.sewing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('sewing')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <th>Wash</th>
-                                                            <td class="text-right">{{ data.wash.prod_qty }}</td>
-                                                            <td class="text-right">{{ data.wash.cost }}</td>
+                                                            <td class="text-right">{{ data.wash ? data.wash.prod_qty : 0 }}</td>
+                                                            <td class="text-right">{{ data.wash ? data.wash.cost : 0.0 }}</td>
                                                             <td class="text-right">
-                                                                <button v-if="data.wash.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('wash')"><i class="las la-plus-square"></i> Create Journal</button>
+                                                                <button v-if="data.wash && data.wash.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('wash')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <th>Finishing</th>
-                                                            <td class="text-right">{{ data.finishing.prod_qty }}</td>
-                                                            <td class="text-right">{{ data.finishing.cost }}</td>
+                                                            <td class="text-right">{{ data.finishing ? data.finishing.prod_qty : 0 }}</td>
+                                                            <td class="text-right">{{ data.finishing ? data.finishing.cost : 0.0 }}</td>
                                                             <td class="text-right">
-                                                                <button v-if="data.finishing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('finishing')"><i class="las la-plus-square"></i> Create Journal</button>
+                                                                <button v-if="data.finishing && data.finishing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('finishing')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <th>Packing</th>
-                                                            <td class="text-right">{{ data.packing.prod_qty }}</td>
-                                                            <td class="text-right">{{ data.packing.cost }}</td>
+                                                            <td class="text-right">{{ data.packing ? data.packing.prod_qty : 0 }}</td>
+                                                            <td class="text-right">{{ data.packing ? data.packing.cost : 0.0 }}</td>
                                                             <td class="text-right">
-                                                                <button v-if="data.packing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('packing')"><i class="las la-plus-square"></i> Create Journal</button>
+                                                                <button v-if="data.packing && data.packing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('packing')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>
                                                         </tr>
                                                     </tbody>

@@ -339,10 +339,7 @@ class CashIncentiveController extends Controller
                 })->values();
 
                 foreach ($items as $key => $value) {
-                    if(collect($pic)->first()->mr_cat_item_mcat_id == 1)
-                    {
-                        $pi_child_array[] = $value->name.' : '.$value->qty.' '.($value->uom ?? 'Pcs');
-                    }else{
+
                         if(isset($value->name))
                         {
                             $pi_child_array[] = $value->name.' : '.$value->qty.' '.$value->uom;
@@ -351,9 +348,6 @@ class CashIncentiveController extends Controller
                                 $pi_child_array[] = $item->name.' : '.$item->qty.' '.($item->uom ?? 'Pcs');
                             }
                         }
-
-                    }
-
 
                 }
 
@@ -371,12 +365,10 @@ class CashIncentiveController extends Controller
             })->values();
             return $pi_master;
         });
-
         $ci_master->local_import_qty = number_format(collect($pi_child_list)->where('lc_status','Local')->sum('pi_qty'),2,'.',',');
         $ci_master->foreign_import_qty = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('pi_qty'),2,'.',',');
-        $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status','Local')->sum('total_amend_amount'),2,'.',',');
-        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('total_amend_amount'),2,'.',',');
-        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status','Foreign')->sum('total_amend_amount'),2,'.',',');
+        $ci_master->local_import_value = number_format(collect($pi_child_list)->where('lc_status','Local')->unique('lc_number')->sum('total_amend_amount'),2,'.',',');
+        $ci_master->foreign_import_value = number_format(collect($pi_child_list)->where('lc_status','Foreign')->unique('lc_number')->sum('total_amend_amount'),2,'.',',');
 
         $ci_master->export_qty = collect($invoices)->sum('invoice_qty');
         $ci_master->total_invoice_value = number_format(collect($invoices)->sum('invoice_value'),2,'.',',');

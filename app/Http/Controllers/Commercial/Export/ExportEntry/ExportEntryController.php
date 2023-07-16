@@ -1681,6 +1681,7 @@ class ExportEntryController extends Controller
                     'd.buyer_contract',
                     'a.sl_no',
                     'a.lot_no',
+                    'a.tc_status',
                     DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                     'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
                 )
@@ -1691,7 +1692,7 @@ class ExportEntryController extends Controller
             {
                 $export->inr_total = number_format(collect($exp_po)->sum('inr_total'),2,'.',',');
             }
-
+            $export->tc_po = collect($exp_po)->where('tc_status',1)->count();
             if ($export->mr_buyer_b_id == 56) {
                 $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code')->get();
                 $import = DB::table('mbmcomm.import_child_item_details as c')

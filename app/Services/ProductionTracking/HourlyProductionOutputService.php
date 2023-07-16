@@ -78,13 +78,21 @@ class HourlyProductionOutputService extends BaseService
             if (!$dailyProduction) {
                 DB::rollback();
 
+                $data['message'] = 'Daily production not found.';
                 return $data;
             }
 
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) + intval($hourlyProductionOutput->prod_qty);
-            $dailyProduction->save();
+            $saved = $dailyProduction->save();
 
             // event(new HourlyOutputInserted);
+            if (!$saved) {
+                DB::rollback();
+
+                $data['message'] = 'Unable to update daily production.';
+                return $data;
+            }
+
             DB::commit();
             // fire an broadcasting event
             $data['type'] = 'success';
@@ -166,11 +174,19 @@ class HourlyProductionOutputService extends BaseService
             if (!$dailyProduction) {
                 DB::rollback();
 
+                $data['message'] = 'Daily production not found.';
                 return $data;
             }
 
             $dailyProduction->prod_qty = intval($dailyProduction->prod_qty) - intval($prevQty) + intval($hourlyOutput->prod_qty);
-            $dailyProduction->save();
+            $saved = $dailyProduction->save();
+
+            if (!$saved) {
+                DB::rollback();
+
+                $data['message'] = 'Unable to update daily production.';
+                return $data;
+            }
 
             // event(new HourlyOutputUpdated);
             DB::commit();

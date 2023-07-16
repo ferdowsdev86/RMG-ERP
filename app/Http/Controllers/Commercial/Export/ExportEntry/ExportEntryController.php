@@ -188,7 +188,7 @@ class ExportEntryController extends Controller
                             "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                             "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             "size_list","size_group","stl_no","clr_name","packing_data","packing_length","lock_status","index",
-                            "price_status","qty_changed","old_price","rand_code"
+                            "price_status","qty_changed","old_price","rand_code","tc_status"
                         ])->merge([
                             "export_master_id" => $export->id,
                             'mr_purchase_order_id' => $po['po_id'],
@@ -261,24 +261,24 @@ class ExportEntryController extends Controller
                     }
                 }
 
-                $data['value'] = DB::table('mbmcomm.export_master as e')
-                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
-                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-                ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
-                ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
-                ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
-                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-                ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
-                ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-                ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
-                DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
-                DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
-                DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
-                DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
-                    ->where('e.id', $export->id)
-                    ->first();
+                // $data['value'] = DB::table('mbmcomm.export_master as e')
+                // ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+                // ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+                // ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+                // ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+                // ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+                // ->leftJoin('bank as bb', 's.btb_bank_id', '=', 'bb.id')
+                // ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', '=', 'buyer.b_id')
+                // ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+                // ->leftJoin('bank as buyerb', 'elc.buyer_bank_id', '=', 'buyerb.id')
+                // ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                // ->select('e.*', 'f.file_no', 'f.id as file_id', DB::raw("COALESCE(b.id,leanb.id) as bank_id"),
+                // DB::raw("COALESCE(b.bank_name,leanb.bank_name) as bank_name"),
+                // DB::raw("COALESCE(bb.bank_name,buyerb.bank_name) as buyer_bank_name"),
+                // DB::raw("COALESCE(byr.b_id,buyer.b_id) as b_id"),
+                // DB::raw("COALESCE(byr.b_name,buyer.b_name) as b_name"),'c.cnt_name')
+                //     ->where('e.id', $export->id)
+                //     ->first();
 
                 $data['type'] = 'success';
                 $data['message'] = 'Data has been saved successfully';
@@ -344,7 +344,8 @@ class ExportEntryController extends Controller
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,epo.lot_no,
         epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,
-        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,epo.material_group,epo.inr,epo.sl_no")
+        epo.discount_amount,c.cnt_name,st.stl_no,m.clr_name,po.selling_fob,epo.fabric_description,epo.garment_description,epo.delivery_id,
+        epo.material_group,epo.inr,epo.sl_no,epo.tc_status")
             ->join('mr_purchase_order as po', 'epo.mr_purchase_order_id', '=', 'po.po_id')
             ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
@@ -752,7 +753,7 @@ class ExportEntryController extends Controller
                 DB::raw("(CASE WHEN d.po_type= 'regular' THEN m.clr_name ELSE d.remarks END) as pc9"),
                 'd.buyer_contract',
                 'a.sl_no',
-                'a.lot_no',
+                'a.lot_no','a.tc_status',
                 DB::raw("CONCAT(d.po_no,'_',c.stl_no) as po_style"),
                 'a.mr_order_entry_order_id','a.delivery_id','a.material_group','a.inr',DB::raw("REPLACE(FORMAT((a.inv_qty * IFNULL(a.inr,0)),2),',','') AS inr_total")
             )
@@ -763,6 +764,7 @@ class ExportEntryController extends Controller
         {
             $export->inr_total = number_format(collect($exp_po)->sum('inr_total'),2,'.',',');
         }
+        $export->tc_po = collect($exp_po)->where('tc_status',1)->count();
 
         if ($export->mr_buyer_b_id == 56) {
             $garment_hs_codes = DB::table('mbmcomm.garment_hs_code')->select('id', 'hs_code')->get();
@@ -2304,6 +2306,7 @@ class ExportEntryController extends Controller
                     $po->packing_data = [];
                     $po->packing_length = 0;
                 }
+                $po->tc_status = 0;
                 return $po;
             })->values()->all();
 

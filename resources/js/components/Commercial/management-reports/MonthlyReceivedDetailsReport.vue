@@ -101,7 +101,7 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.vsl_sail }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
-                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 7 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
+                                                <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 15 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toFixed(2) }}</td>
                                             </tr>
 
@@ -331,7 +331,7 @@
                                                 <td style="border: 1px solid #dee2e6;">{{ po.br4 ? po.br4 : po.febric_code }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;" v-if="received_data.report_type !== 3">{{ po.vsl_sail }}</td>
                                                 <td class="text-center" style="border: 1px solid #dee2e6;text-align: center;">{{ po.expected_dt }}</td>
-                                                <td v-if="received_data.report_type === 2" class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 7 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
+                                                <td v-if="received_data.report_type === 2" class="text-center" style="border: 1px solid #dee2e6;text-align: center;" :class="countDays(po.expected_dt) > 15 ? 'text-danger' : ''">{{ countDays(po.expected_dt) }}</td>
                                                 <td class="text-right" style="border: 1px solid #dee2e6;text-align: right;">${{ parseFloat(po.po_value).toFixed(2) }}</td>
                                             </tr>
 

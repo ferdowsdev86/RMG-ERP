@@ -102,40 +102,12 @@ class ProductionStateFinancialService extends BaseService
         // dd($formData);
         
 
-        
-        
-        
         $allowedOperationType = get_production_operation_ids_for_journal(); // 'Cutting', 'Sewing', 'Finishing', 'Wash'
         $packaingOperationType = get_packing_operation_id(); // 'Packing'
 
         $unitId = intval($formData['unit_id']);
         // $operationOut = intval($formData['opr_id']);
         $date = $formData['production_date'];
-
-
-        //======================================================================================================================//
-
-        $x = DB::table('daily_productions as dp')->select('dp.po_id', 'dp.prod_qty','dp.mr_operation_type_id')
-            ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', 'dp.po_id')
-            ->leftJoin('mr_operation as opr', 'opr.opr_id', 'dp.mr_operation_type_id')
-            ->where('dp.hr_unit_id', $unitId)
-            ->where('dp.status', 'Out')
-            ->whereIn('dp.mr_operation_type_id', $allowedOperationType)
-            ->where('dp.prod_date', $date)->get();
-            //->groupBy('mr_operation_type_id');
-
-            $pos = [];
-            $poQty = [];
-        $xCollection = collect($x)->map(function ($z) use (&$pos, &$poQty) {
-            // dd($z);
-            $poQty;
-            $pos[$z->mr_operation_type_id][] = $z->po_id;
-        });
-        dump($pos);
-        dd($x);
-
-        //======================================================================================================================//
-        
 
         $financialData = DB::table('daily_productions as dp')->select(
             // 'st.stl_no',

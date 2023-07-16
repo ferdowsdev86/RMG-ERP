@@ -92,9 +92,39 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <th>Sewing</th>
-                                                            <td class="text-right">{{ data.sewing ? data.sewing.prod_qty : 0 }}</td>
-                                                            <td class="text-right">{{ data.sewing ? data.sewing.cost : 0.0 }}</td>
+                                                            <th>
+                                                                Sewing
+                                                                <tbody class="pull-right">
+                                                                    <tr>
+                                                                        <th>Nonwash</th>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>Wash</th>
+                                                                    </tr>
+                                                                </tbody>
+                                                                
+                                                            </th>
+                                                            <td class="text-right">
+                                                                <tbody class="pull-right">
+                                                                    <tr>
+                                                                        <th>{{ data.sewing && data.sewing.details && data.sewing.details.nonwash && data.sewing.details.nonwash.prod_qty ? data.sewing.details.nonwash.prod_qty : 0 }}</th>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>{{ data.sewing && data.sewing.details && data.sewing.details.wash && data.sewing.details.wash.prod_qty ? data.sewing.details.wash.prod_qty : 0 }}</th>
+                                                                    </tr>
+                                                                </tbody>
+                                                                
+                                                            </td>
+                                                            <td class="text-right">
+                                                                <tbody class="pull-right">
+                                                                    <tr>
+                                                                        <th>{{ data.sewing && data.sewing.details && data.sewing.details.nonwash && data.sewing.details.nonwash.cost ? data.sewing.details.nonwash.cost : 0.0 }}</th>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <th>{{ data.sewing && data.sewing.details && data.sewing.details.wash && data.sewing.details.wash.cost ? data.sewing.details.wash.cost : 0.0 }}</th>
+                                                                    </tr> 
+                                                                </tbody>
+                                                            </td>
                                                             <td class="text-right">
                                                                 <button v-if="data.sewing && data.sewing.prod_qty > 0" type="button" class="btn btn-outline-primary pull-right" @click="generateJournal('sewing')"><i class="las la-plus-square"></i> Create Journal</button>
                                                             </td>

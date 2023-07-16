@@ -425,6 +425,7 @@ class EntryController extends Controller
 
         if(request()->has('source')){
             $item = EntryItem::with('entry')->findOrFail($id);
+            // dd($item->toArray());
             return view('accounting.backend.pages.entries.source', [
                 'item' => $item
             ]);

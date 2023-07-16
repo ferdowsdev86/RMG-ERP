@@ -1169,6 +1169,7 @@ function saveCheque($bank_account_id, $entry_id, $supplier_ledger_id = 0, $datet
 }
 
 function transactionSource($item){
+    // dd($item->type);
     $source = '';
     try{
         if(isset($item->type) && !empty($item->type)){

@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use App\Services\Finance\FinanceService;
 
 class ProductionStateFinancialService extends BaseService
 {
@@ -90,7 +91,13 @@ class ProductionStateFinancialService extends BaseService
         $this->dailyProduction = $dailyProduction;
     }
 
-    public function gatherFinancialData(array $formData)
+    /**
+     * Gather Financial Data function
+     *
+     * @param array $formData
+     * @return array
+     */
+    public function gatherFinancialData(array $formData): array
     {
         // dd($formData);
         
@@ -230,11 +237,21 @@ class ProductionStateFinancialService extends BaseService
         return $data;
     }
 
-    public function doTransaction(array $formData, $financeService) {
-
-    }
-
-    private function _generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productonDate, $productionQty, $operationOut, $poInfo) {
+    /**
+     * Generate Journal Info
+     *
+     * @param float $cost
+     * @param string $debitAccount
+     * @param string $creditAccount
+     * @param string $unitName
+     * @param string $productonDate
+     * @param int $productionQty
+     * @param string $operationOut
+     * @param string $poInfo
+     * @return array
+     */
+    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo): array
+    {
         $journalInfo = [];
         $journalInfo['narration'] = '';
         $journalInfo['price'] = $cost;
@@ -270,7 +287,15 @@ class ProductionStateFinancialService extends BaseService
         return $journalInfo;
     }
 
-    public function generateJournal(array $formData, $financeService) {
+    /**
+     * Generate Journal
+     *
+     * @param array $formData
+     * @param FinanceService $financeService
+     * @return array
+     */
+    public function generateJournal(array $formData, FinanceService $financeService): array
+    {
         $unitId = intval($formData['unit_id']);
         $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
         $data = $this->gatherFinancialData($formData);
@@ -280,9 +305,9 @@ class ProductionStateFinancialService extends BaseService
         if ($formData['operation'] == 'sewing') {
             if ($data['value'][$formData['operation']]['details']['wash']['prod_qty'] > 0) {
 
-                $cost = $data['value'][$formData['operation']]['details']['wash']['cost'];
+                $cost = floatval($data['value'][$formData['operation']]['details']['wash']['cost']);
                 $poInfo = $data['value'][$formData['operation']]['details']['wash']['po_info'];
-                $productionQty = $data['value'][$operationOut]['details']['wash']['prod_qty'];
+                $productionQty = intval($data['value'][$operationOut]['details']['wash']['prod_qty']);
 
                 $debitAccount = $this->journalMap[$formData['operation']]['details']['wash']['debit'];
                 $creditAccount = $this->journalMap[$formData['operation']]['details']['wash']['credit'];
@@ -292,9 +317,9 @@ class ProductionStateFinancialService extends BaseService
             }
             if ($data['value'][$formData['operation']]['details']['nonwash']['prod_qty'] > 0) {
 
-                $cost = $data['value'][$formData['operation']]['details']['nonwash']['cost'];
+                $cost = floatval($data['value'][$formData['operation']]['details']['nonwash']['cost']);
                 $poInfo = $data['value'][$formData['operation']]['details']['nonwash']['po_info'];
-                $productionQty = $data['value'][$operationOut]['details']['nonwash']['prod_qty'];
+                $productionQty = intval($data['value'][$operationOut]['details']['nonwash']['prod_qty']);
 
                 $debitAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['debit'];
                 $creditAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['credit'];
@@ -303,9 +328,9 @@ class ProductionStateFinancialService extends BaseService
                 $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo);
             }
         } else {
-            $cost = $data['value'][$formData['operation']]['cost'];
+            $cost = floatval($data['value'][$formData['operation']]['cost']);
             $poInfo = $data['value'][$formData['operation']]['po_info'];
-            $productionQty = $data['value'][$operationOut]['prod_qty'];
+            $productionQty = intval($data['value'][$operationOut]['prod_qty']);
 
             $debitAccount = $this->journalMap[$formData['operation']]['debit'];
             $creditAccount = $this->journalMap[$formData['operation']]['credit'];
@@ -314,19 +339,21 @@ class ProductionStateFinancialService extends BaseService
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo);
         }
 
-        return $this->issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration);
+        return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration);
     }
 
     /**
      * Issue Journal
      *
-     * @param [type] $journalInfo
-     * @param [type] $financeService
-     * @param [type] $productionDate
-     * @param [type] $operationOut
-     * @param [type] $unitId
+     * @param array $journalInfo
+     * @param FinanceService $financeService
+     * @param string $productionDate
+     * @param string $operationOut
+     * @param int $unitId
+     * @param string $narration
+     * @return array
      */
-    public function issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration)
+    private function _issueJournal(array $journalInfo, FinanceService $financeService, string $productionDate, string $operationOut, int $unitId, string $narration): array
     {
         DB::beginTransaction();
         try {

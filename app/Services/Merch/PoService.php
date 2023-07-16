@@ -799,7 +799,7 @@ class PoService
                         $sizeQtyInfo = array();
                         // check exists item description
                         $reFirstS = preg_replace('/\s+/', ' ',$reFirstS);
-                        if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
+                        if (count($reFirstS) == 1 || (isset($reFirstS[1]) && $itemDes != '' && strpos($reFirstS[1], $itemDes) !== false)) {
                             foreach ($reFirstS as $k => $value) {
                                 $valueExp = array_filter(explode(' ', $value));
                                 if($carFlag == 1){

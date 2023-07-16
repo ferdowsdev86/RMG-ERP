@@ -45,20 +45,20 @@ class ProductionStateJournalController extends Controller
         $postedData = $request->validated();
 
         $statusCode = 200;
-        try {
+        // try {
             return $response = $this->productionStateService->gatherFinancialData($postedData);
             if (isset($response['type']) && $response['type'] == 'error') {
                 $statusCode = 400;
             }
 
             return response()->json($response, $statusCode);
-        } catch (\Exception $exception) {
+        // } catch (\Exception $exception) {
 
-            return response([
-                "type" => "error",
-                "message" => "Something went worng while gethering production financial data. Please try later. Thank you."
-            ], 500);
-        }
+        //     return response([
+        //         "type" => "error",
+        //         "message" => "Something went worng while gethering production financial data. Please try later. Thank you."
+        //     ], 500);
+        // }
     }
 
     public function generateJournal(GenerateJournalForProductionStateFormRequest $request)

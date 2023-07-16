@@ -10,7 +10,11 @@
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.invoice_no}} Invoice Details</h5>
                             </div>
-                            <div class="col-md-4 text-right">
+                            <div class="col-md-4 text-right" style="display: flex;justify-content: end;align-items: center;">
+                                <label class="switch mr-2" v-if="parseInt(item.mr_buyer_b_id) === 49">
+                                    <input type="checkbox" :checked="hide_section" @click="hide_section = !hide_section">
+                                    <div class="slider round"></div>
+                                </label>
                                  <button
                                     type="button"
                                     class="btn btn-sm btn-primary hidden-print"
@@ -19,7 +23,7 @@
                                     data-placement="top"
                                     title=""
                                     data-original-title="Print Report"
-                                    style="font-size: 14px"
+                                    style="font-size: 14px;margin-left: 10px;margin-right: 10px;"
                                 >
                                     <i class="las la-print"></i>
                                 </button>
@@ -238,6 +242,7 @@
                                     </tr>
                                 </tbody>
                             </table>
+
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
 
@@ -274,9 +279,38 @@
                                     </tr>
                                 </tbody>
                             </table>
+
+                            <div style="width:100%;border:1px solid black; margin-top:15px;padding:15px 0;" v-if="parseInt(item.tc_po) > 0 && hide_section === true">
+                                <table class="table table-borderless custom-table" width="100%">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL PIECES</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL NET WEIGHT</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL GROSS WEIGHT</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>TOTAL CBM</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;"><b>H.S. CODE</b></td>
+                                            <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
+                                        </tr>
+                                        <template v-for="(po,i) in item.po_info">
+                                            <tr  :key="i" v-if="parseInt(po.tc_status) === 1">
+                                                <td style="text-align:center;white-space: nowrap;" class="pt-6">{{ po.po_no }}/{{ po.stl_no }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ parseFloat(po.net_weight).toFixed(2) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ parseFloat(po.gross_weight).toFixed(2) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ parseFloat(po.cbm).toFixed(4) }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
+                                                <td style="text-align:center;" class="pt-6">{{ po.fabric_description }}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                         <!--  Start :: Winner Buyer -->
-                        <div style="width:100%" id="printArea" v-if="parseInt(item.mr_buyer_b_id) === 102">
+                        <div style="width:100%" id="printArea" v-else-if="parseInt(item.mr_buyer_b_id) === 102">
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
@@ -2122,7 +2156,8 @@ export default {
     props:['item'],
     data(){
         return {
-            alphabets:['A','B','C','D','E','F','G','H','I']
+            alphabets:['A','B','C','D','E','F','G','H','I'],
+            hide_section:true
         }
     },
     created(){
@@ -2183,5 +2218,60 @@ table {
 }
 .c-table td{
     white-space:nowrap;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color:  #101010;
+  -webkit-transition: 0.4s;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #089bab;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #101010;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(24px);
+  -ms-transform: translateX(24px);
+  transform: translateX(24px);
+}
+
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
 }
 </style>

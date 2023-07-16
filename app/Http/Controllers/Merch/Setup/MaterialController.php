@@ -212,12 +212,13 @@ class MaterialController extends Controller
 
     public function itemStoreAjax(Request $request)
     {
-        // dd($request->all());
+        
         $request->validate([
             'mcat_id' => 'required',
             'item_name' => 'required',
             'depends' => 'required',
             'inventory_account_id' => 'required',
+            'debit_account' => 'required',
             // 'cogs_account_id' => 'required',
         ]);
         $data = array();
@@ -272,6 +273,7 @@ class MaterialController extends Controller
                 'dependent_on' => $request->depends,
                 'inventory_account_id' => $request->inventory_account_id,
                 'cogs_account_id' => $request->cogs_account_id,
+                'debit_account' => $request->debit_account,
                 // 'buyer_id'     => $request->buyer_id,
                 'created_by' => auth()->user()->id
             ]);
@@ -395,6 +397,7 @@ class MaterialController extends Controller
             // 'item_code' => 'required|max:45',
             'depends' => 'required',
             'inventory_account_id' => 'required',
+            'debit_account' => 'required',
             // 'cogs_account_id' => 'nullable',
         ]);
 
@@ -472,6 +475,7 @@ class MaterialController extends Controller
                 'dependent_on' => $request->depends,
                 'inventory_account_id' => $request->inventory_account_id,
                 'cogs_account_id' => $request->cogs_account_id,
+                'debit_account' => $request->debit_account,
                 'updated_by' => auth()->user()->id
             ]);
             //dd($request->uom);

@@ -152,7 +152,7 @@
 
                                                         </div>
                                                     </div>
-
+    
                                                     <div class="col-md-6">
                                                         <div class="form-group has-float-label has-required select-search-group">
                                                             <label for="inventory_acc">Inventory Account</label>
@@ -162,13 +162,37 @@
                                                             </select>
                                                         </div>
                                                     </div>
-
                                                     <div class="col-md-6">
                                                         <div class="form-group has-float-label select-search-group">
                                                             <label for="consumption_acc">Consumption Account</label>
-                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control">
+                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control" >
                                                                 <option value="">Select Account</option>
                                                                 {!! $accounts !!}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-float-label has-required select-search-group">
+                                                            <label for="debit_acc">Debit Account</label>
+                                                            <select id="debit_acc" name="debit_account" class="form-control" required>
+                                                                <option value="">Select Account</option>
+                                                              <option disabled style="color: red !important;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1020103] Work-in-progress</option>
+                                                                <option data-closing-balance="0" value="102010301">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010301] Cutting
+                                                                </option>
+                                                                <option data-closing-balance="0" value="102010302">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010302] Sewing
+                                                                </option>
+                                                                <option data-closing-balance="0" value="102010303">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010303] Washing
+                                                                </option>
+                                                                <option data-closing-balance="0" value="102010304">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010304] Finishing
+                                                                </option>
+                                                                <option data-closing-balance="0" value="102010305">
+                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010305] Packing
+                                                                </option>
                                                             </select>
                                                         </div>
                                                     </div>
@@ -426,12 +450,18 @@
             $('#add_mcat_id').on('change', function () {
                 let inventory_account_id = $(this).find(':selected').data('inventory_account_id');
                 let cogs_account_id = $(this).find(':selected').data('cogs_account_id');
+                let debit_account = $(this).find(':selected').data('debit_account');
+
                 if(inventory_account_id && inventory_account_id != 0){
                     $("#inventory_acc").val(inventory_account_id).trigger("change");
                 }
 
                 if(cogs_account_id && cogs_account_id != 0){
                     $("#consumption_acc").val(cogs_account_id).trigger("change");
+                }
+
+                if(debit_account && debit_account != 0){
+                    $("#debit_acc").val(debit_account).trigger("change");
                 }
             });
 
@@ -565,12 +595,18 @@
         $(document).on('change','#edit_mcat_id', function(){
                 let inventory_account_id = $(this).find(':selected').data('inventory_account_id');
                 let cogs_account_id = $(this).find(':selected').data('cogs_account_id');
+                let debit_account = $(this).find(':selected').data('debit_account');
+
                 if(inventory_account_id && inventory_account_id != 0){
                     $("#edit_inventory_acc").val(inventory_account_id).trigger("change");
                 }
 
                 if(cogs_account_id && cogs_account_id != 0){
                     $("#edit_consumption_acc").val(cogs_account_id).trigger("change");
+                }
+
+                  if(debit_account && debit_account != 0){
+                    $("#edit_debit_acc").val(debit_account).trigger("change");
                 }
             });
         $(document).on('click','.generate-drawer', function(){
@@ -593,6 +629,7 @@
                             });
                             $("#edit_inventory_acc").val($('#edit_inventory_account_id').val()).trigger("change");
                             $("#edit_consumption_acc").val($('#edit_cogs_account_id').val()).trigger("change");
+                            $("#edit_debit_acc").val($('#edit_debit_account').val()).trigger("change");
                         }, 1000);
                     }else{
                         console.log(response);

@@ -20,7 +20,9 @@ class ManagementReportBuilderController extends Controller
         $data['input'] = $request->all();
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
         $data['erp_banks'] = DB::table('bank')->select('id','short_code')->get();
-        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->orderBy('file_no','asc')->get();
+        $data['banks'] = DB::table('bank')->select('id',DB::raw("(CASE WHEN short_code='DBL' THEN 'DBM' WHEN short_code='HSBC'
+        THEN 'HBC' WHEN short_code='CITI' THEN 'CTB' ELSE short_code END) as bank"))->get();
+        $data['erp_files'] = DB::table('cm_file')->select('id','file_no')->where('type',1)->orderBy('file_no','asc')->get();
         $data['buyers'] = buyer_by_id();
         $data['suppliers'] = supplier_by_id();
         $data['generator_name'] = auth()->user()->name;
@@ -37,6 +39,16 @@ class ManagementReportBuilderController extends Controller
             'Nov-'.date('Y'),
             'Dec-'.date('Y'),
         ];
+        $oracleDB = oracle_db();
+        $data['oracle_files'] = collect($oracleDB->table('ELC')
+        ->whereNull('closedt')
+        ->select('fno')
+        ->distinct()
+        ->orderBy('fno','asc')
+        ->get())
+        ->pluck('fno')->unique()->all();
+        $data['files'] = array_unique(array_merge($data['oracle_files'],collect($data['erp_files'])->pluck('file_no')->all()), SORT_REGULAR);
+        // dd($oracleDB->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get());
         $data['current_month'] = date('M-Y');
         return view('commercial.reports.management.index', compact('data'));
     }
@@ -2235,74 +2247,195 @@ class ManagementReportBuilderController extends Controller
 
     public function fund_position_summary($input)
     {
+
         $oracleDB = oracle_db();
+        $file_no = isset($input['files']) ? $input['files'] : [];
+        $bank = isset($input['banks']) ? $input['banks'] : [];
+        $unit = isset($input['units']) ? $input['units'] : [];
+
         $elc_files = collect($oracleDB->table('ELC')
         ->whereNull('closedt')
-        ->select('fno','byr','bbbnk as bank',DB::raw("SUBSTR(fno, 1, 1) AS unit"))
-        ->when(isset($input['file_no']) && !empty($input['file_no']),function($q) use ($input){
-            $q->whereIn('fno',$input['file_no']);
+        ->select('fno',DB::raw("SUBSTR(fno, 1, 1) AS unit"),'byr','bbbnk as bank')
+        ->when(count($file_no) > 0,function($q) use ($file_no){
+            $q->whereIn('fno',$file_no);
         })
-        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
-            $q->whereIn('bbbnk',$input['bank']);
+        ->when(count($bank) > 0,function($q) use ($bank){
+            $q->whereIn('bbbnk',$bank);
         })
         ->distinct()
         ->orderBy('fno','asc')
         ->get())
-        ->unique();
+        ->unique()->all();
+
+        // dd($oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
+        // FROM ELC_AMND
+        // WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = 'FA243' AND bbbnk= 'ABB')
+        // "),
+        //     collect($oracleDB->table('ELC_AMND')->select('ELC_AMND.elcno','ELC_AMND.elc_amount','elc_f_main.fno','elc_f_main.bbbnk',
+        //     DB::raw("CONCAT(CONCAT(elc_f_main.fno,'_'),elc_f_main.bbbnk) as file_bank"))
+        //     ->join('elc_f_main','ELC_AMND.elcno','elc_f_main.elc_no')->distinct()->get())->groupBy('file_bank')->map(function($q){
+        //         return collect($q)->groupBy('elcno')->map(function($s){
+        //             return collect($s)->sum('elc_amount');
+        //         });
+        //     })
+
+        //     );
+
+        $erp_files = collect(DB::select("SELECT f.file_no as fno,
+        (SELECT u.hr_unit_short_name FROM hr_unit as u WHERE f.hr_unit = u.hr_unit_id) as unit,
+        (SELECT (CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+                WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+                WHEN b.b_shortname = 'Next' THEN 'NXT'
+                ELSE b.b_shortname END) FROM cm_sales_contract as sc INNER JOIN mr_buyer as b ON sc.mr_buyer_b_id = b.b_id WHERE sc.file_no_id = f.id LIMIT 1) as byr,
+        (SELECT  (CASE WHEN b.short_code = 'DBL' THEN 'DBM' WHEN b.short_code = 'HSBC' THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END)
+         FROM cm_sales_contract as sc INNER JOIN bank as b ON sc.lc_open_bank_id = b.id WHERE sc.file_no_id = f.id LIMIT 1) as bnk FROM cm_file as f WHERE type=1"))->whereNotNull('bnk')->all();
+        if(count($file_no) > 0){
+            $erp_files = collect($erp_files)->whereIn('fno',$file_no)->all();
+        }
+        if(count($bank) > 0){
+            $erp_files = collect($erp_files)->whereIn('bnk',$bank)->all();
+        }
+        if(count($unit) > 0){
+            $erp_files = collect($erp_files)->whereIn('unit',$unit)->all();
+        }
+        $files = array_unique(array_merge($elc_files,$erp_files), SORT_REGULAR);
+
 
         $btb = $oracleDB->table('BTB_CHILD')->select('amount','fno','bnk')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
-
-
         $bills = $oracleDB->table('IMPORT')->select('fno','bnk','pmtdt','duedt','ilc_nbr','value')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
 
-        $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+        $erp_btb = DB::table('mbmcomm.btb_master as btb')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('bank as b','btb.bank_id','b.id')
+        ->leftJoin('mbmcomm.cm_bank_acceptance_imp as ba','btb.id','ba.btb_master_id')
+        ->select('f.file_no as fno','btb.lc_number',
+        DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),'btb.total_amend_amount','ba.value','ba.dad_amount','ba.dad_date')
+        ->get();
 
+
+        $export = $oracleDB->table('EXPORT123_ERP_INT')->select('fno','bnk','value','ram','bsd','rdt','vsl_sail','ex_fty','REMRKS')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
         $dad = $oracleDB->table('DAD')->select('fno','bnk','amount')->whereIn('fno',collect($elc_files)->pluck('fno')->all())->get();
+
+        $erp_exports = DB::table('mbmcomm.export_master as e')
+        ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('hr_unit as unit','f.hr_unit','=','unit.hr_unit_id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
+        ->leftJoin('mr_buyer as buyer', 'elc.buyer_id', 'buyer.b_id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', 'leanb.id')
+        ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+        ->leftJoin('mbmcomm.setup_shipping_company_name as sc', 'e.shipping_company_id', '=', 'sc.id')
+        ->leftJoin('mbmcomm.setup_export_hub_name as h', 'e.hub_id', '=', 'h.id')
+        ->leftJoin('mbmcomm.cm_bank_advice_child as ba', 'e.id', '=', 'ba.export_master_id')
+        ->select(
+        'f.file_no as fno','e.invoice_date as invdt',
+        DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN
+         COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' WHEN
+         COALESCE(b.short_code,leanb.short_code)='CITI' THEN 'CTB'
+         ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
+        DB::raw("(CASE WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'LEVIS' THEN 'LVI'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'H&M' THEN 'HNM'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'G-STAR' THEN 'GST'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'TOPTEN' THEN 'TEN'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'SANMAR' THEN 'SMR'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'JAAGO' THEN 'JGO'
+        WHEN COALESCE(byr.b_shortname,buyer.b_shortname) = 'Next' THEN 'NXT'
+         ELSE COALESCE(byr.b_shortname,buyer.b_shortname) END) as byr"),
+        'unit.hr_unit_short_name as unit', DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),
+        'e.ex_factory_date as ex_fty','e.vessel_sail as vsl_sail',
+        'e.payment_inv_sd_date as pisd','e.dad_status','ba.rdt','ba.rim_value as ram','ba.dad_amount'
+        )
+        ->get();
+
+        $erp_sales_contracts = DB::table('cm_sales_contract as s')
+        ->join('cm_file as f','s.file_no_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('bank as b','s.lc_open_bank_id','b.id')
+        ->select("f.file_no as fno","u.hr_unit_short_name as unit",
+        DB::raw("(CASE WHEN b.short_code='DBL' THEN 'DBM' WHEN b.short_code='HSBC'
+        THEN 'HBC' WHEN b.short_code='CITI' THEN 'CTB' ELSE b.short_code END) as bnk"),DB::raw("(SELECT IFNULL(sa.contract_value,0) FROM
+        cm_sales_contract_amend as sa WHERE sa.cm_sales_contract_id = s.id ORDER BY sa.id DESC LIMIT 1) as sc_value"))
+        ->get();
+
+        SalesContract::with('last_locked_amend')->whereHas('last_locked_amend')
+        // ->when($unit_id != '',function($q) use ($unit_id){
+        //     $q->where('hr_unit_id',$unit_id);
+        // })
+        // ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+        //     $q->whereIn('mr_buyer_b_id',$buyer_ids);
+        // })
+        ->whereNull('close_date')
+        ->orderBy('hr_unit_id','asc')
+        ->orderBy('mr_buyer_b_id','asc')
+        ->orderBy('id','asc')
+        ->get();
+
 
         $elcFiles = [];
         foreach ($elc_files as $file) {
 
-            if($file->unit == 'G')
+            if($file->unit == 'G' || $file->unit == 'g')
             {
                 $file->unit_name = 'MBM';
-            }elseif ($file->unit == 'C') {
+            }elseif ($file->unit == 'C' || $file->unit == 'c') {
                 $file->unit_name = 'CEIL';
-            }elseif ($file->unit == 'A') {
+            }elseif ($file->unit == 'A' || $file->unit == 'a') {
                 $file->unit_name = 'AQL';
             }else{
-                $file->unit_name = 'HO';
+                if(in_array($file->unit_name,['MBM','CEIL','AQL','FCL','GSL']))
+                {
+                    $file->unit_name = $file->unit;
+                }else{
+                    $file->unit_name = 'HO';
+                }
             }
 
-            $btb_amount = collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+            $btb_amount = number_format(collect($btb)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+
+            $btb_amount += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->unique('lc_number')->sum('total_amend_amount'),2,'.','');
 
             $lcAmount = $oracleDB->select("SELECT SUM(elc_amount) AS lc_amount
             FROM ELC_AMND
             WHERE elcno IN (SELECT  DISTINCT ELC_NO FROM elc_f_main WHERE fno = '$file->fno' AND bbbnk= '$file->bank')
             ");
-            $lc_amount = $lcAmount[0]->lc_amount;
+            $lc_amount = number_format($lcAmount[0]->lc_amount,2,'.','');
+
+            $lc_amount += number_format(collect($erp_sales_contracts)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('sc_value'),2,'.','');
+
             $btb_percentage = $lc_amount > 0 && $btb_amount > 0 ? (int) round(($btb_amount * 100) / $lc_amount) : 0;
 
-            $bills_due = collect($bills)
+            $bills_due = number_format(collect($bills)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNull('pmtdt')
             ->whereNotNull('duedt')
             ->where('ilc_nbr','<>','FOC')
-            ->sum('value');
+            ->sum('value'),2,'.','');
+            $bills_due += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNull('dad_date')->sum('value'),2,'.','');
 
-            $bills_paid = collect($bills)
+            $bills_paid = number_format(collect($bills)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNotNull('pmtdt')
             ->where('ilc_nbr','<>','FOC')
-            ->sum('value');
+            ->sum('value'),2,'.','');
+            $bills_paid += number_format(collect($erp_btb)->where('fno',$file->fno)->where('bnk',$file->bank)->whereNotNull('dad_date')->sum('value'),2,'.','');
 
             $accp_due = $btb_amount - $bills_paid - $bills_due;
 
-            $export_done = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value');
+            $export_done = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
+            $export_done += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('value'),2,'.','');
 
-            $export_realize = collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram');
-
+            $export_realize = number_format(collect($export)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
+            $export_realize += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('ram'),2,'.','');
 
             $exp_percentage = $lc_amount > 0 && $export_done > 0 ? (int) round(($export_done * 100) / $lc_amount) : 0;
 
@@ -2314,33 +2447,57 @@ class ManagementReportBuilderController extends Controller
 
             $total_lib = $bills_due + $accp_due + $btb_due;
 
-            $sfp = collect($export)
-            ->where('fno',$file->fno)
-            ->where('bnk',$file->bank)
-            ->whereNotNull('bsd')
-            ->whereNull('rdt')
-            ->sum('value');
-
-            $xbd = collect($export)
-            ->where('fno',$file->fno)
-            ->where('bnk',$file->bank)
-            ->whereNotNull('vsl_sail')
-            ->whereNull('bsd')
-            ->sum('value');
-
-            $xf = collect($export)
-            ->where('fno',$file->fno)
-            ->where('bnk',$file->bank)
-            ->whereNotNull('ex_fty')
-            ->whereNull('vsl_sail')
-            ->sum('value');
-
-            $dm =  collect($export)
+            $dm =  number_format(collect($export)
             ->where('fno',$file->fno)
             ->where('bnk',$file->bank)
             ->whereNull('ex_fty')
             ->whereNull('remarks')
-            ->sum('value');
+            ->sum('value'),2,'.','');
+            $dm += number_format(collect($erp_exports)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('invdt')
+            ->whereNull('ex_fty')
+            ->sum('value'),2,'.','');
+
+            $xf = number_format(collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('ex_fty')
+            ->whereNull('vsl_sail')
+            ->sum('value'),2,'.','');
+            $xf += number_format(collect($erp_exports)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('ex_fty')
+            ->whereNull('vsl_sail')
+            ->sum('value'),2,'.','');
+
+            $xbd = number_format(collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('vsl_sail')
+            ->whereNull('bsd')
+            ->sum('value'),2,'.','');
+            $xbd += number_format(collect($erp_exports)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('vsl_sail')
+            ->whereNull('pisd')
+            ->sum('value'),2,'.','');
+
+            $sfp = number_format(collect($export)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('bsd')
+            ->whereNull('rdt')
+            ->sum('value'),2,'.','');
+            $sfp += number_format(collect($erp_exports)
+            ->where('fno',$file->fno)
+            ->where('bnk',$file->bank)
+            ->whereNotNull('pisd')
+            ->where('dad_status',2)
+            ->sum('value'),2,'.','');
 
             $exp_s_ship = 0;
             if($exp_percentage >= 79)
@@ -2356,12 +2513,12 @@ class ManagementReportBuilderController extends Controller
             $y = $lc_amount - ($export_done + $exp_s_ship);
             $export_due = $y > 0 ? ($y * .95) : 0;
 
-            $dad_balance = collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount');
+            $dad_balance = number_format(collect($dad)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('amount'),2,'.','');
+            $dad_balance += number_format(collect($erp_exports)->where('fno',$file->fno)->where('bnk',$file->bank)->sum('dad_amount'),2,'.','');
 
             $total_fund = (($sfp + $xbd + $xf + $dm + $export_due)  * .90) + $dad_balance;
 
             $net_position = $total_fund - $total_lib;
-
 
             $file->btb_opened = (int) round($btb_amount/1000);
             $file->btb_percentage = (int) $btb_percentage;
@@ -2386,8 +2543,8 @@ class ManagementReportBuilderController extends Controller
             $file->net_position = (int) round($net_position/1000);
 
             // dd($file);
-            if(isset($input['unit'])){
-                if(collect($input['unit'])->contains($file->unit_name))
+            if(isset($input['units'])){
+                if(collect($input['units'])->contains($file->unit_name))
                 {
                     $elcFiles[] = $file;
                 }

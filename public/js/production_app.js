@@ -5470,6 +5470,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.production_date = this.attributes.current_date;
   },
   methods: {
+    currencyAsTaka: function currencyAsTaka(number) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'BDT',
+        currencySign: 'accounting'
+      }).format(number);
+    },
     gatherProductionFinancialData: function gatherProductionFinancialData() {
       var _this = this;
       var self = this;
@@ -21206,11 +21213,11 @@ var render = function render() {
     staticClass: "user-details-block"
   }, [_c("table", {
     staticClass: "table table-bordered"
-  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", [_c("th", [_vm._v("Cutting")]), _vm._v(" "), _c("td", {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_c("tr", [_c("th", [_vm._v("Cutting")]), _vm._v(" "), _c("th", [_vm._v("Sewing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.cost : 0.0))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.cutting && _vm.data.cutting.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21224,16 +21231,19 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-square"
-  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", {
+    attrs: {
+      rowspan: "2"
+    }
+  }, [_vm._v(" Sewing ")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("tbody", {
-    staticClass: "pull-right"
-  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.prod_qty ? _vm.data.sewing.details.nonwash.prod_qty : 0))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.prod_qty ? _vm.data.sewing.details.wash.prod_qty : 0))])])])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            " + _vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.prod_qty ? _vm.data.sewing.details.nonwash.prod_qty : 0) + "\n                                                            ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_c("tbody", {
-    staticClass: "pull-right"
-  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0))])])])]), _vm._v(" "), _c("td", {
-    staticClass: "text-right"
+  }, [_vm._v("\n                                                            " + _vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      rowspan: "2"
+    }
   }, [_vm.data.sewing && _vm.data.sewing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
@@ -21248,9 +21258,13 @@ var render = function render() {
     staticClass: "las la-plus-square"
   }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
+  }, [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.prod_qty ? _vm.data.sewing.details.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.cost : 0.0))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.wash && _vm.data.wash.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21264,11 +21278,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-square"
-  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
+  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("th", [_vm._v("Packing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.cost : 0.0))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.finishing && _vm.data.finishing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21282,11 +21296,11 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-square"
-  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Packing")]), _vm._v(" "), _c("td", {
+  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Packing")]), _vm._v(" "), _c("th", [_vm._v("FOQ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.cost : 0.0))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.packing && _vm.data.packing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21333,19 +21347,13 @@ var staticRenderFns = [function () {
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
-  return _c("thead", [_c("tr", [_c("th", [_vm._v("Operation")]), _vm._v(" "), _c("th", {
+  return _c("thead", [_c("tr", [_c("th", [_vm._v("Operation")]), _vm._v(" "), _c("th", [_vm._v("To")]), _vm._v(" "), _c("th", {
     staticClass: "text-right"
   }, [_vm._v("Quantity")]), _vm._v(" "), _c("th", {
     staticClass: "text-right"
   }, [_vm._v("Value")]), _vm._v(" "), _c("th", {
     staticClass: "text-right"
   }, [_vm._v("Action")])])]);
-}, function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("th", [_vm._v("\n                                                            Sewing\n                                                            "), _c("tbody", {
-    staticClass: "pull-right"
-  }, [_c("tr", [_c("th", [_vm._v("Nonwash")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")])])])]);
 }];
 render._withStripped = true;
 

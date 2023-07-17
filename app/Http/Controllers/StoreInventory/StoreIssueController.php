@@ -92,6 +92,7 @@ class StoreIssueController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
+        $getItem = item_by_id();
         DB::beginTransaction();
         try {
             $issueNo = $this->getIssueNo($request->unit_id);
@@ -191,12 +192,15 @@ class StoreIssueController extends Controller
                     $journalInfo = [];
                     $journalInfo['item_name'] = $value['item_name'];
                     $journalInfo['price'] = $orderPrice;
-                    $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
+                    $debitAccount = $getItem[$value['item_id']]->debit_account??null;
+                    $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
+                    $debitAcc = coa_info($debitAccountInfo);
+                    $journalInfo['debit_account_id'] = $debitAcc->id??'';
                     $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
                     $journalInfo['master_id'] = $issueId;
                     $journalInfo['details_id'] = $dId;
                     $journalInfo['name'] = 'Issue';
-                    $journalInfo['des'] = 'Issue To Cutting';
+                    $journalInfo['des'] = 'Issue To '.$debitAcc->name??'';
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Unit',

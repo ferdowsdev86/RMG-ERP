@@ -3253,7 +3253,7 @@ class InitialInventoryController extends Controller
                             'cost_centre_id' => 2,
                             'chart_of_account_id' => $git_account[102010103]->id,
                             'debit' => 0,
-                            'credit' => $insurance_charge,
+                            'credit' => $lc_charge,
                             'narration' => "GRN :: ".$git_account[102010103]->name." Credit",
                             'type' => 'grn',
                             'source' => $import_master_id
@@ -3374,6 +3374,7 @@ class InitialInventoryController extends Controller
 
                 }
             }
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

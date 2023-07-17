@@ -14,6 +14,7 @@ use App\Models\ProductionTracking\HourlyProductionOutput;
 use App\Models\ProductionTracking\ProductionOutputAction;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use App\Services\Finance\FinanceService;
 
 class ProductionStateFinancialService extends BaseService
 {
@@ -23,6 +24,8 @@ class ProductionStateFinancialService extends BaseService
 
     public $financialData;
 
+    public $financialDataRaw;
+
     public $narrations = [
         'cutting' => [
             'name' => 'Cutting',
@@ -30,7 +33,11 @@ class ProductionStateFinancialService extends BaseService
         ],
         'sewing' => [
             'name' => 'Sewing',
-            'narration' => 'WIP :: Sewing to Wash'
+            'narration' => 'WIP :: Sewing to Wash',
+            'details' => [
+                'nonwash' => 'WIP :: Sewing to Finishing',
+                'wash' => 'WIP :: Sewing to Wash'
+            ]
         ],
         'wash' => [
             'name' => 'Wash',
@@ -53,7 +60,17 @@ class ProductionStateFinancialService extends BaseService
         ],
         'sewing' => [
             'debit' => '102010303', // wash
-            'credit' => '102010302' // sewing
+            'credit' => '102010302', // sewing
+            'details' => [
+                'nonwash' => [
+                    'debit' => '102010304', // wash
+                    'credit' => '102010302', // sewing
+                ],
+                'wash' => [
+                    'debit' => '102010303', // wash
+                    'credit' => '102010302', // sewing
+                ]
+            ]
         ],
         'wash' => [
             'debit' => '102010304', // finishing
@@ -74,7 +91,13 @@ class ProductionStateFinancialService extends BaseService
         $this->dailyProduction = $dailyProduction;
     }
 
-    public function gatherFinancialData(array $formData)
+    /**
+     * Gather Financial Data function
+     *
+     * @param array $formData
+     * @return array
+     */
+    public function gatherFinancialData(array $formData): array
     {
         // dd($formData);
         
@@ -89,17 +112,22 @@ class ProductionStateFinancialService extends BaseService
         $financialData = DB::table('daily_productions as dp')->select(
             // 'st.stl_no',
             'dp.po_id',
+            'mpo.po_no',
             'opr.opr_name',
             'dp.prod_qty',
             // 'bcost.order_id',
             // 'mpo.selling_fob',
-            'mpo.country_fob',
+            // 'mpo.country_fob',
+            'bocost.agent_fob',
+            'optcost.opr_type',
             // 'bcost.uom',
             // 'bcost.consumption',
             // 'bcost.extra_percent'
         )
         ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', 'dp.po_id')
         ->leftJoin('mr_operation as opr', 'opr.opr_id', 'dp.mr_operation_type_id')
+        ->leftJoin('mr_order_bom_other_costing as bocost', 'bocost.mr_order_entry_order_id', 'mpo.mr_order_entry_order_id')
+        ->leftJoin('mr_order_operation_n_cost as optcost', 'optcost.mr_order_entry_order_id', 'mpo.mr_order_entry_order_id')
         // ->leftJoin('mr_order_bom_costing_booking as bcost', 'bcost.order_id', 'mpo.mr_order_entry_order_id')
         // ->leftJoin('mr_style as st', 'st.stl_id', 'dp.stl_id')
         // DailyProduction::select('po_id')
@@ -108,7 +136,7 @@ class ProductionStateFinancialService extends BaseService
         ->whereIn('dp.mr_operation_type_id', $allowedOperationType)
         ->where('dp.prod_date', $date)
         ->get();
-
+            // dd($financialData);
         $data = [];
         $data['value'] = [];
 
@@ -116,37 +144,66 @@ class ProductionStateFinancialService extends BaseService
 
         foreach($oprName as $opr) {
             $data['value'][$opr] = [];
+            $data['value'][$opr]['po_info'] = '';
             $data['value'][$opr]['prod_qty']  = 0;
-            $data['value'][$opr]['cost'] = 0;
+            $data['value'][$opr]['cost'] = 0.0;
+            if ($opr == 'sewing') {
+                $data['value'][$opr]['details'] = [];
+                $data['value'][$opr]['details']['wash'] = [];
+                $data['value'][$opr]['details']['wash']['po_info'] = '';
+                $data['value'][$opr]['details']['wash']['prod_qty'] = 0;
+                $data['value'][$opr]['details']['wash']['cost'] = 0.0;
+                $data['value'][$opr]['details']['nonwash'] = [];
+                $data['value'][$opr]['details']['nonwash']['po_info'] = '';
+                $data['value'][$opr]['details']['nonwash']['prod_qty'] = 0;
+                $data['value'][$opr]['details']['nonwash']['cost'] = 0.0;
+            }
         }
 
         $this->financialData = collect($financialData)->map(function ($fdata) use (&$data) {
             $oprName = strtolower($fdata->opr_name);
-            
+            if ($oprName == 'sewing') {
+                if ($fdata->opr_type == get_operation_id_by_name('wash')) { // check the po is washable or non washable
+                    $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $fdata->agent_fob . ', ';
+                    $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
+                    $fdata->agent_fob = floatval($fdata->agent_fob);
+                    $data['value'][$oprName]['details']['wash']['cost'] += $fdata->agent_fob * $fdata->prod_qty;
+                } else {
+                    $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $fdata->agent_fob . ', ';
+                    $fdata->prod_qty = intval($fdata->prod_qty);
+                    $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
+                    $fdata->agent_fob = floatval($fdata->agent_fob);
+                    $data['value'][$oprName]['details']['nonwash']['cost'] += $fdata->agent_fob * $fdata->prod_qty;
+                }
+                
+            }
             // if (!isset($data['value'][$oprName])) {
             //     $data['value'][$oprName] = [];
             //     $data['value'][$oprName]['prod_qty']  = 0;
             //     $data['value'][$oprName]['cost'] = 0;
             // }
+            $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $fdata->agent_fob . ', ';
+            // $data['value'][$oprName]['agent_fob'][] = $fdata->agent_fob;
+            $fdata->prod_qty = intval($fdata->prod_qty);
+            $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
 
-            $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
+            $fdata->agent_fob = floatval($fdata->agent_fob);
 
-            $fdata->country_fob = floatval($fdata->country_fob);
-
-            $data['value'][$oprName]['cost'] += $fdata->country_fob * $fdata->prod_qty;
+            $data['value'][$oprName]['cost'] += $fdata->agent_fob * $fdata->prod_qty;
 
             return $data;
         });
 
-        // dd($financialData);
-
         $packingFinancialData = DB::table('mbm_production.pr_po_packing as pk')->select(
             'pk.po_id',
+            'mpo.po_no',
             'pk.packing_qty as prod_qty',
-            'mpo.country_fob',
+            // 'mpo.country_fob',
+            'bocost.agent_fob',
         )
         ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', 'pk.po_id')
         ->leftJoin('mr_order_entry as odr', 'mpo.mr_order_entry_order_id', 'odr.order_id')
+        ->leftJoin('mr_order_bom_other_costing as bocost', 'bocost.mr_order_entry_order_id', 'mpo.mr_order_entry_order_id')
         ->where('pk.packing_date', 'LIKE', $date.'%')
         ->where('odr.unit_id', $unitId)
         ->get();
@@ -158,11 +215,12 @@ class ProductionStateFinancialService extends BaseService
         collect($packingFinancialData)->map(function ($fdata) use (&$data) {
             $oprName = 'packing';
 
+            $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $fdata->agent_fob . ', '  ;
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
 
-            $fdata->country_fob = floatval($fdata->country_fob);
+            $fdata->agent_fob = floatval($fdata->agent_fob);
 
-            $data['value'][$oprName]['cost'] += $fdata->country_fob * $fdata->prod_qty;
+            $data['value'][$oprName]['cost'] += $fdata->agent_fob * $fdata->prod_qty;
 
             return $data;
         });
@@ -173,23 +231,27 @@ class ProductionStateFinancialService extends BaseService
 
             return $d;
         });
-        // die;
 
         $data['type'] = 'success';
         
         return $data;
     }
 
-    public function generateJournal(array $formData, $financeService) {
-        $data = $this->gatherFinancialData($formData);
-        $cost = $data['value'][$formData['operation']]['cost'];
-        // dd($data['value'][$formData['operation']]);
-        $operationOut = $formData['operation'];
-        $debitAccount = $this->journalMap[$formData['operation']]['debit'];
-        $creditAccount = $this->journalMap[$formData['operation']]['credit'];
-        
-        $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
-
+    /**
+     * Generate Journal Info
+     *
+     * @param float $cost
+     * @param string $debitAccount
+     * @param string $creditAccount
+     * @param string $unitName
+     * @param string $productonDate
+     * @param int $productionQty
+     * @param string $operationOut
+     * @param string $poInfo
+     * @return array
+     */
+    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo): array
+    {
         $journalInfo = [];
         $journalInfo['narration'] = '';
         $journalInfo['price'] = $cost;
@@ -202,28 +264,99 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Date',
-                'value' => $formData['production_date']
+                'value' => $productonDate
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => $data['value'][$operationOut]['prod_qty']
+                'value' => $productionQty
+            ],
+            [
+                'key' => 'Total Price',
+                'value' => '$' . $cost
             ],
             [
                 'key' => 'Operation',
                 'value' => $operationOut
+            ],
+            [
+                'key' => 'PO Information\'s',
+                'value' => rtrim($poInfo, ', ')
             ]
         ];
 
-        // dd($journalInfo);
-        return $this->issueJournal($formData, $journalInfo, $financeService);
+        return $journalInfo;
     }
 
-    public function issueJournal(array $formData, $journalInfo, $financeService)
+    /**
+     * Generate Journal
+     *
+     * @param array $formData
+     * @param FinanceService $financeService
+     * @return array
+     */
+    public function generateJournal(array $formData, FinanceService $financeService): array
+    {
+        $unitId = intval($formData['unit_id']);
+        $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
+        $data = $this->gatherFinancialData($formData);
+        $productionDate = $formData['production_date'];
+        $operationOut = $formData['operation'];
+
+        if ($formData['operation'] == 'sewing') {
+            if ($data['value'][$formData['operation']]['details']['wash']['prod_qty'] > 0) {
+
+                $cost = floatval($data['value'][$formData['operation']]['details']['wash']['cost']);
+                $poInfo = $data['value'][$formData['operation']]['details']['wash']['po_info'];
+                $productionQty = intval($data['value'][$operationOut]['details']['wash']['prod_qty']);
+
+                $debitAccount = $this->journalMap[$formData['operation']]['details']['wash']['debit'];
+                $creditAccount = $this->journalMap[$formData['operation']]['details']['wash']['credit'];
+                $narration = $this->narrations[$operationOut]['details']['wash'] ? $this->narrations[$operationOut]['narration']['details']['wash'] : 'WIP :: ';
+
+                $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo);
+            }
+            if ($data['value'][$formData['operation']]['details']['nonwash']['prod_qty'] > 0) {
+
+                $cost = floatval($data['value'][$formData['operation']]['details']['nonwash']['cost']);
+                $poInfo = $data['value'][$formData['operation']]['details']['nonwash']['po_info'];
+                $productionQty = intval($data['value'][$operationOut]['details']['nonwash']['prod_qty']);
+
+                $debitAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['debit'];
+                $creditAccount = $this->journalMap[$formData['operation']]['details']['nonwash']['credit'];
+                $narration = $this->narrations[$operationOut]['details']['wash'] ? $this->narrations[$operationOut]['details']['nonwash'] : 'WIP :: ';
+
+                $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo);
+            }
+        } else {
+            $cost = floatval($data['value'][$formData['operation']]['cost']);
+            $poInfo = $data['value'][$formData['operation']]['po_info'];
+            $productionQty = intval($data['value'][$operationOut]['prod_qty']);
+
+            $debitAccount = $this->journalMap[$formData['operation']]['debit'];
+            $creditAccount = $this->journalMap[$formData['operation']]['credit'];
+            $narration = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
+
+            $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo);
+        }
+
+        return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration);
+    }
+
+    /**
+     * Issue Journal
+     *
+     * @param array $journalInfo
+     * @param FinanceService $financeService
+     * @param string $productionDate
+     * @param string $operationOut
+     * @param int $unitId
+     * @param string $narration
+     * @return array
+     */
+    private function _issueJournal(array $journalInfo, FinanceService $financeService, string $productionDate, string $operationOut, int $unitId, string $narration): array
     {
         DB::beginTransaction();
         try {
-            // $operationOut = get_operation_id_by_name($formData['operation']);
-            $operationOut = $formData['operation'];
 
             $systemExchangeRates = $financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
@@ -233,7 +366,7 @@ class ProductionStateFinancialService extends BaseService
             $json_details = $journalInfo['item_details'];
             $item_data = [];
             $json_data = (object)[
-                'source_point' => $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ',
+                'source_point' => $narration,
                 'show_json_data' => 1,
                 'details' => $json_details,
                 'subject_id' => 'daily_productions',
@@ -244,6 +377,7 @@ class ProductionStateFinancialService extends BaseService
                 'chart_of_account_id' => $journalInfo['debit_account_id'],
                 'debit' => $total_amount,
                 'credit' => 0,
+                'type' => $operationOut,
                 'narration' => '',
                 'subject_id' => 'daily_productions',
                 'subject_type' => 'table',
@@ -254,22 +388,23 @@ class ProductionStateFinancialService extends BaseService
                 'chart_of_account_id' => $journalInfo['credit_account_id'],
                 'debit' => 0,
                 'credit' => $total_amount,
+                'type' => $operationOut,
                 'narration' => '',
                 'subject_id' => 'daily_productions',
                 'subject_type' => 'table',
             ]);
         
-            $notes = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
+            $notes = $narration;
             // DB::connection()->enableQueryLog();
 
             // checking if there is any existing journal with unit id, production date, operation
-            $allUnitJournalEntries = DB::table('pms.entries')->where('date', $formData['production_date'])->where('notes', $notes)->get();
+            $allUnitJournalEntries = DB::table('pms.entries')->where('date', $productionDate)->where('notes', $notes)->get();
             
             // $queries = DB::getQueryLog();
             // dd($queries);
             // dd($allUnitJournalEntries);
 
-            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', intval($formData['unit_id']))->first()->hr_unit_short_name;
+            $unitName = Unit::select('hr_unit_short_name')->where('hr_unit_id', $unitId)->first()->hr_unit_short_name;
 
             $isUpdatable = false;
             $unitMatch = false;
@@ -285,11 +420,11 @@ class ProductionStateFinancialService extends BaseService
                         // dump('match Unit');
                         $unitMatch = $entries->id;
                     }
-                    if ($details->key == 'Production Date' && $details->value == $formData['production_date']) {
+                    if ($details->key == 'Production Date' && $details->value == $productionDate) {
                         // dump('match Production Date');
                         $productionDateMatch = $entries->id;
                     }
-                    if ($details->key == 'Operation' && $details->value == $formData['operation']) {
+                    if ($details->key == 'Operation' && $details->value == $operationOut) {
                         // dump('match Operation');
                         $operationMatch = $entries->id;
                     }
@@ -327,7 +462,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             } else {
                 // dump('hi');die;
-                $result = $financeService->saveLedgerEntries(5, $formData['production_date'], 1, '', $notes, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
                 DB::commit();
                 return $result;
             }

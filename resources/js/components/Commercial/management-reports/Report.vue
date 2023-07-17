@@ -417,19 +417,25 @@
                                     <table class="table table-bordered table-sm custom-table" style="width:100%;margin:0 !important;">
                                         <thead>
                                             <tr>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BANK</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BUYER</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>FILE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>(OVERDUE + RECEIVABLE + EXPECTED) RECEIVABLE</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>RECEIVED</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>TOTAL</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" rowspan="2"><b>BANK</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" rowspan="2"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" rowspan="2"><b>FILE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" colspan="4"><b>RECEIVABLE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" rowspan="2"><b>RECEIVED</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;" rowspan="2"><b>TOTAL</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>OVERDUE</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>RECEIVABLE</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>EXPECTED</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>TOTAL</b></td>
                                             </tr>
                                         </thead>
                                         <tbody>
 
                                             <template v-for="(unit, i) in Object.values(resultData.master_data)">
                                                 <tr :key="i">
-                                                    <td colspan="6" class="sticky-head2"><b>Unit: {{ unit.name }}</b></td>
+                                                    <td colspan="10" class="sticky-head3"><b>Unit: {{ unit.name }}</b></td>
                                                 </tr>
                                                 <template v-for="(bank, j) in Object.values(unit.banks)">
                                                     <template v-for="(buyer, k) in Object.values(bank.buyers)">
@@ -437,78 +443,61 @@
                                                                 <td :rowspan="parseInt(bank.rows)+Object.values(bank.buyers).length" v-if="l===0 && k===0" style="text-align:center;vertical-align:top !important;">{{ bank.name }}</td>
                                                                 <td :rowspan="parseInt(buyer.rows)" v-if="l===0" style="text-align:center;vertical-align:top !important;">{{ buyer.name }}</td>
                                                                 <td style="text-align:center;vertical-align:top !important;">{{ file.file_no }}</td>
-                                                                <td style="text-align:right;vertical-align:top !important;">
-                                                                    <span style="float: left;">
-                                                                        ( <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,2)" style="color:red;" :style="parseFloat(file.overdue) > 0 ? 'cursor: pointer;' : ''"> ${{ file.overdue }}</span> +
-                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,1)" style="color:green;" :style="parseFloat(file.receivable) > 0 ? 'cursor: pointer;' : ''"> ${{ file.receivable }}</span> +
-                                                                        <span @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,3)" style="color:navy;" :style="parseFloat(file.expected) > 0 ? 'cursor: pointer;' : ''">${{ file.expected }}</span>
-
-                                                                         )
-                                                                    </span>
-                                                                    <span style="float: right;color: rgb(0 130 205) !important;cursor:pointer;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,2,5)">${{ file.total_receivable }}</span>
+                                                                <td style="text-align:right;vertical-align:top !important;color:red;" :style="parseFloat(file.overdue) > 0 ? 'cursor: pointer;' : ''" @click="parseFloat(file.overdue) > 0 ? monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,2) : null">
+                                                                    ${{ file.overdue }}
                                                                 </td>
-                                                                <td style="text-align:right;vertical-align:top !important;color: rgb(0 130 205) !important;cursor:pointer;" @click="monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,4)">${{ file.received }}</td>
+                                                                <td style="text-align:right;vertical-align:top !important;color:green;" :style="parseFloat(file.receivable) > 0 ? 'cursor: pointer;' : ''" @click="parseFloat(file.receivable) > 0 ? monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,1) : null">
+                                                                    ${{ file.receivable }}
+                                                                </td>
+                                                                <td style="text-align:right;vertical-align:top !important;color:chocolate;" @click="parseFloat(file.expected) > 0 ? monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,3) : null">
+                                                                    ${{ file.expected }}
+                                                                </td>
+                                                                <td style="text-align:right;vertical-align:top !important;color: rgb(0 130 205) !important;" :style="parseFloat(file.total_receivable) > 0 ? 'cursor: pointer;' : ''"  @click="parseFloat(file.total_receivable) > 0 ? monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,2,5) : null">
+                                                                    ${{ file.total_receivable }}
+                                                                </td>
+                                                                <td style="text-align:right;vertical-align:top !important;color: rgb(0 130 205) !important;" :style="parseFloat(file.received) > 0 ? 'cursor: pointer;' : ''" @click="parseFloat(file.received) > 0 ? monthlyReceivedDetailsReport(unit.name,bank.name,buyer.name,file.file_no,1,4) : null">${{ file.received }}</td>
                                                                 <td style="text-align:right;vertical-align:top !important;">${{ file.total }}</td>
                                                             </tr>
                                                             <tr :key="i+'_'+j+'_'+k+'_buyer_total'">
                                                                 <td style="text-align:left;" colspan="2"><b style="margin-left: 10px;">{{ buyer.name }} Total</b></td>
-                                                                <td style="text-align:right;"><span style="float: left;">
-                                                                        (
-                                                                        <span><b> ${{ buyer.overdue }}</b></span> +
-                                                                        <span><b>${{ buyer.receivable }}</b></span> +
-                                                                        <span><b>${{ buyer.expected }}</b></span>)
-                                                                    </span>
-                                                                    <span style="float: right;"><b>${{ buyer.total_receivable }}</b></span></td>
+                                                                <td style="text-align:right;"><b>${{ buyer.overdue }}</b></td>
+                                                                <td style="text-align:right;"><b>${{ buyer.receivable }}</b></td>
+                                                                <td style="text-align:right;"><b>${{ buyer.expected }}</b></td>
+                                                                <td style="text-align:right;"><b>${{ buyer.total_receivable }}</b></td>
                                                                 <td style="text-align:right;"><b>${{ buyer.received }}</b></td>
                                                                 <td style="text-align:right;"><b>${{ buyer.total }}</b></td>
                                                             </tr>
                                                     </template>
                                                     <tr :key="i+'_'+j+'_bank_total'">
                                                         <td style="text-align:left;" colspan="3"><b style="margin-left: 10px;">{{ bank.name }} Total</b></td>
-                                                        <td style="text-align:right;">
-                                                            <span style="float: left;">
-                                                                        (
-                                                                        <span><b> ${{ bank.overdue }}</b></span> +
-                                                                        <span><b>${{ bank.receivable }}</b></span> +
-                                                                        <span><b>${{ bank.expected }}</b></span> +)
-                                                                    </span>
-                                                                    <span style="float: right;"><b>${{ bank.total_receivable }}</b></span>
-                                                        </td>
+                                                        <td style="text-align:right;"><b>${{ bank.overdue }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ bank.receivable }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ bank.expected }}</b></td>
+                                                        <td style="text-align:right;"><b>${{ bank.total_receivable }}</b></td>
                                                         <td style="text-align:right;"><b>${{ bank.received }}</b></td>
                                                         <td style="text-align:right;"><b>${{ bank.total }}</b></td>
                                                     </tr>
                                                 </template>
                                                 <tr :key="i+'_unit_total'">
                                                     <td style="text-align:left;background-color: #eee;" colspan="3"><b>{{ unit.name }} Total</b></td>
-                                                    <td style="text-align:right;background-color: #eee">
-                                                        <span style="float: left;">
-                                                                        (
-                                                                        <span><b> ${{ unit.overdue }}</b></span> +
-                                                                        <span><b>${{ unit.receivable }}</b></span> +
-                                                                        <span><b>${{ unit.expected }}</b></span> +)
-                                                                    </span>
-                                                                    <span style="float: right;"><b>${{ unit.total_receivable }}</b></span>
-
-                                                    </td>
+                                                    <td style="text-align:right;background-color: #eee"><b>${{ unit.overdue }}</b></td>
+                                                    <td style="text-align:right;background-color: #eee"><b>${{ unit.receivable }}</b></td>
+                                                    <td style="text-align:right;background-color: #eee"><b>${{ unit.expected }}</b></td>
+                                                    <td style="text-align:right;background-color: #eee"><b>${{ unit.total_receivable }}</b></td>
                                                     <td style="text-align:right;background-color: #eee;"><b>${{ unit.received }}</b></td>
                                                     <td style="text-align:right;background-color: #eee;"><b>${{ unit.total }}</b></td>
                                                 </tr>
                                                 <tr :key="i+'_unit_name_gap'">
-                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="6"></td>
+                                                    <td style="text-align:left;vertical-align:top !important;height:25px;" colspan="10"></td>
                                                 </tr>
                                             </template>
 
                                             <tr>
                                                 <td class="bg-primary" style="text-align:left;" colspan="3"><b>Grand Total</b></td>
-                                                <td class="bg-primary" style="text-align:right;">
-                                                    <span style="float: left;">
-                                                                        (
-                                                                        <span><b> ${{ resultData.overdue }}</b></span> +
-                                                                        <span><b>${{ resultData.receivable }}</b></span> +
-                                                                        <span><b>${{ resultData.expected }}</b></span> +)
-                                                                    </span>
-                                                                    <span style="float: right;"><b>${{ resultData.total_receivable }}</b></span>
-                                                </td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.overdue }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.receivable }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.expected }}</b></td>
+                                                <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total_receivable }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.received }}</b></td>
                                                 <td class="bg-primary" style="text-align:right;"><b>${{ resultData.total }}</b></td>
                                             </tr>
@@ -1514,6 +1503,11 @@ td {
 .sticky-head2 {
     position: sticky;
     top: 25px;
+    background: white;
+}
+.sticky-head3 {
+    position: sticky;
+    top: 50px;
     background: white;
 }
 

@@ -124,7 +124,6 @@
                                     </select>
                                 </div>
                             </div>
-
                             <div class="col-md-6">
                         <div class="form-group has-float-label select-search-group">
                             <label for="debit_acc">Debit Account</label>

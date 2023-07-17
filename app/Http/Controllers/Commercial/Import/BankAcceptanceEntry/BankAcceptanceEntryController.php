@@ -316,7 +316,7 @@ class BankAcceptanceEntryController extends Controller
                 ]);
             }
 
-            $bank_coa_account = coa_info(102080202);//HSBC
+            $bank_coa_account = coa_info(10208020102);//HSBC
             $upas_coa_account = coa_info(302040101);//HSBC UPAS
             $upas_expense_coa_account = coa_info(503060102);//UPAS Interest Expense
 
@@ -389,7 +389,7 @@ class BankAcceptanceEntryController extends Controller
     protected function ledger_data($bank_acceptance)
     {
         try {
-            $git_coa_account = coa_info(1020105);//1020105= Goods in transit-Import
+            $git_coa_account = coa_info(102010101);//102010101= GIT-Material value
             $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
             $btb_master = DB::table('mbmcomm.btb_master as btb')

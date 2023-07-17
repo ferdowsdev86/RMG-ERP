@@ -195,7 +195,11 @@ class ChallanController extends Controller
                         'po_delivery_country' => $order['po_delivery_country'] ?? null,
                     ];
                     $dId = DB::table('mbm_production.pr_challan_child')->insertGetId($childInsert);
-                    $this->createChallanJournal($dId, $childInsert, $request);
+                    $journal = $this->createChallanJournal($dId, $childInsert, $request);
+                    if($journal['type'] == 'error'){
+                        DB::rollback();
+                        return $journal;
+                    }
                     $pr_challan_child[] = $childInsert;
                 }
                 /*if (count($pr_challan_child) != 0) {
@@ -243,80 +247,88 @@ class ChallanController extends Controller
 
     public function createChallanJournal($dId, $childInsert, $request)
     {
-        // account journal
-        $journalInfo = [];
-        if($request->challan_type == 0){
-            $price = DB::table('mr_purchase_order as p')
-                ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
-                ->where('p.po_id', $childInsert['po_id'])
-                ->pluck('c.agent_fob')->first()??0;
-            $qty = $childInsert['shift_qty']??0;
-            $price = $price*$qty;
-            $detailsTable = 'mbm_production.pr_challan_child';
-        }else{
-            return '';
+        $data['type'] = 'success';
+        try {
+            // account journal
+            $journalInfo = [];
+            if($request->challan_type == 0){
+                $price = DB::table('mr_purchase_order as p')
+                    ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
+                    ->where('p.po_id', $childInsert['po_id'])
+                    ->pluck('c.agent_fob')->first()??0;
+                $qty = $childInsert['shift_qty']??0;
+                $price = $price*$qty;
+                $detailsTable = 'mbm_production.pr_challan_child';
+            }else{
+                return '';
+            }
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
+            $journalInfo['price'] = $price;
+            $journalInfo['debit_account_id'] = coa_info('1020105')->id??'';
+            $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
+            $journalInfo['details_id'] = $dId;
+            $journalInfo['name'] = 'Challan Export';
+            $journalInfo['des'] = 'FG to GITE';
+            $journalInfo['item_details'] = [
+                [
+                    'key' => 'Unit',
+                    'value' => $unit[$request->unit]['hr_unit_name']??''
+                ],[
+                    'key' => 'Buyer',
+                    'value' => $buyer[$request->buyer]->b_name??''
+                ],[
+                    'key' => 'Challan No',
+                    'value' => $request->challan_no
+                ],[
+                    'key' => 'Challan Date',
+                    'value' => $request->challan_date
+                ],[
+                    'key' => 'Challan Type',
+                    'value' => $request->challan_type == 0?'Export':'General'
+                ]
+            ];
+
+            // $this->issueJournal($journalInfo);
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRateId = $systemExchangeRates->id;
+            $exchangeRate = $systemExchangeRates->rate;
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $childInsert['pr_challan_master_id'],
+                'subject_type' => 'mbm_production.pr_challan_master',
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
+                'debit' => $total_amount,
+                'credit' => 0,
+                'narration' => '',
+                'type' => $detailsTable,
+                'source' => $journalInfo['details_id'],
+            ]);
+
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => '',
+                'type' => $detailsTable,
+                'source' => $journalInfo['details_id']
+            ]);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
         }
-        $unit = unit_by_id();
-        $buyer = buyer_by_id();
-        $journalInfo['price'] = $price;
-        $journalInfo['debit_account_id'] = coa_info('1020105')->id??'';
-        $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
-        $journalInfo['details_id'] = $dId;
-        $journalInfo['name'] = 'Challan Export';
-        $journalInfo['des'] = 'FG to GITE';
-        $journalInfo['item_details'] = [
-            [
-                'key' => 'Unit',
-                'value' => $unit[$request->unit]['hr_unit_name']??''
-            ],[
-                'key' => 'Buyer',
-                'value' => $buyer[$request->buyer]->b_name??''
-            ],[
-                'key' => 'Challan No',
-                'value' => $request->challan_no
-            ],[
-                'key' => 'Challan Date',
-                'value' => $request->challan_date
-            ],[
-                'key' => 'Challan Type',
-                'value' => $request->challan_type == 0?'Export':'General'
-            ]
-        ];
-
-        // $this->issueJournal($journalInfo);
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
-        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-        $json_details = $journalInfo['item_details'];
-        $item_data = [];
-        $json_data = (object)[
-            'source_point' => $journalInfo['des'],
-            'show_json_data' => 1,
-            'details' => $json_details,
-            'subject_id' => $childInsert['pr_challan_master_id'],
-            'subject_type' => 'mbm_production.pr_challan_master',
-        ];
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['debit_account_id'],
-            'debit' => $total_amount,
-            'credit' => 0,
-            'narration' => '',
-            'type' => $detailsTable,
-            'source' => $journalInfo['details_id'],
-        ]);
-
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['credit_account_id'],
-            'debit' => 0,
-            'credit' => $total_amount,
-            'narration' => '',
-            'type' => $detailsTable,
-            'source' => $journalInfo['details_id']
-        ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+        return $data;
     }
 
     /**

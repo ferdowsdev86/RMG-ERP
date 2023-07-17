@@ -2160,23 +2160,23 @@
                                         <tbody>
 
                                             <tr>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>FILE NO.</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BUYER</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CODE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>RIM VALUE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>NET FOB VALUE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>INCENTIVE AMOUNT</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>BANK SUB. DATE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>WORK IN PROCESS</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE RECEIVE DATE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE AMOUNT</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>FUND CREDIT DATE</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>AUDIT FIRM</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>JOB STATUS</b></td>
-                                                <td class="bg-primary" style="text-align:center;white-space: nowrap;"><b>FIRST SHIPPED DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FILE NO.</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BUYER</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BANK</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>CODE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INVOICE VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>RIM VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>NET FOB VALUE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE (%)</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>INCENTIVE AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>BANK SUB. DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>WORK IN PROCESS</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE RECEIVE DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>CERTIFICATE AMOUNT</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FUND CREDIT DATE</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>AUDIT FIRM</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>JOB STATUS</b></td>
+                                                <td class="bg-primary sticky-head" style="text-align:center;white-space: nowrap;"><b>FIRST SHIPPED DATE</b></td>
                                             </tr>
                                             <template v-if="Object.values(resultData.incentives).length > 0">
                                                 <template v-for="(file,i) in resultData.incentives">

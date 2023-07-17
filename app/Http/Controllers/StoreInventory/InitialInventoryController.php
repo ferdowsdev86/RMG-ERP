@@ -3374,6 +3374,7 @@ class InitialInventoryController extends Controller
 
                 }
             }
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

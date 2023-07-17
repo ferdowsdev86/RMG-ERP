@@ -101,7 +101,7 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.po_qty}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" >{{lineData.out_qty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;" >{{styleData.out_qty}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.balance}}</td>
                                                         </tr>
                                                     </template>

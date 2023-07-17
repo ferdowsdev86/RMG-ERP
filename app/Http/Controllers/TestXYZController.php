@@ -61,7 +61,7 @@ class TestXYZController extends Controller
         //         dispatch($queue);
         // return "success";
         
-        // return $this->aqlBillCheck();
+        return $this->storeDirBulkMantanUpload();
         return "";
     }
 
@@ -2715,10 +2715,9 @@ class TestXYZController extends Controller
 
     public function lateCountUpdate()
     {
-        $getatt = DB::table('hr_attendance_cew')
+        $getatt = DB::table('hr_attendance_mbm')
             ->where('late_status', 1)
-            ->whereBetween('in_date', ['2021-05-01', '2021-05-31'])
-            ->where('in_time', 'LIKE', '%04:%')
+            ->whereBetween('in_date', ['2023-07-08', '2023-07-08'])
             ->update([
                 'late_status' => 0,
             ]);
@@ -5892,472 +5891,58 @@ class TestXYZController extends Controller
 
     public function storeDirBulkUpload($value='')
     {
-        $type = 1;
         $data = [];
-        $getItems = collect(item_by_id())->pluck('id', 'item_name');
         
-        // $getData = DB::table('st_dir_material_stocks')->get();
         $issueData = [];
         $insert = [];
         $update = [];
-        $problemData = [];
         foreach ($data as $key => $value) {
-            if(!isset($value['item'])){
-                $problemData[] = $value;
-            }
-            $item_id = $getItems[$value['item']]??'';
-            if($item_id == ''){
-                $problemData[] = $value;
-            }
-            $value['mcat_id'] = 1;
-            $value['mr_item_id'] = $item_id;
-            unset($value['item']);
-            $value['size'] = '';
-            $checkStock = DB::table('st_dir_material_stocks')->where('hr_unit_id', $value['hr_unit_id'])->where('mr_buyer_id', $value['mr_buyer_id'])->where('mr_item_id', $value['mr_item_id'])->where('art_name', $value['art_name'])->where('mr_style_no', $value['mr_style_no'])->where('clr_name', $value['clr_name'])->whereNull('mr_order_no')->whereNull('mr_po_no')->where('size', $value['size'])->first();
+            $checkStock = null;
+
+            $art = !isset($value['art_name']) || $value['art_name'] == ''?'NA':$value['art_name'];
+            $clr = $value['clr_name'] == ''?'NA':$value['clr_name'];
+            $size = $value['size'] == ''?'NA':$value['size'];
+            $value['group'] = $value['category'].$value['hr_unit_id'].$value['mr_buyer_id'].$value['mr_style_no'].$value['item_name'].$value['uom'].$value['unit_price'].$art.$clr.$size;
             if($checkStock != null){
                 // update
-                $value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];
-                DB::table('st_dir_material_stocks')->where('id', $checkStock->id)->update(['stock_qty'=>$value['stock_qty']]);
+                /*$value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];
+                DB::table('st_dir_material_stocks')->where('id', $checkStock->id)->update(['stock_qty'=>$value['stock_qty']]);*/
                 $update[] = $value;
             }else{
                 // insert
                 $insert[] = $value;
             }
-            $issueData[] = $value;
         }
-        if(count($insert) > 0){
-            $chunk = collect($insert)->chunk(100);
+        // dd($insert);
+        $data = collect($insert)->groupBy('group', true)->map(function($q){
+            $x = array_values($q->toArray());
+            $p = (object)[];
+            $p = $x[0];
+            $p['stock_qty'] = number_format($q->sum('stock_qty'), 2, '.', '');
+            unset($p['group']);
+            return $p;
+        })->filter()->values();
+        // dd($data);
+        if(count($data) > 0){
+            $chunk = collect($data)->chunk(100);
             foreach ($chunk as $key => $n) {        
                 DB::table('st_dir_material_stocks')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        dd(count($problemData), count($insert), count($update));
+        dd(count($data), count($update));
 
     }
     public function storeDirBulkMantanUpload($value='')
     {
-        $data = array(
-            0 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DB X 1 Size-9', 'uom' => 'Pcs', 'stock_qty' => '700'),
-            1 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DB X 1 Size-11', 'uom' => 'Pcs', 'stock_qty' => '900'),
-            2 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DB X 1 Size-14', 'uom' => 'Pcs', 'stock_qty' => '1000'),
-            3 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DB X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '1050'),
-            4 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DB X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '1000'),
-            5 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-9', 'uom' => 'Pcs', 'stock_qty' => '450'),
-            6 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-11', 'uom' => 'Pcs', 'stock_qty' => '1500'),
-            7 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-14', 'uom' => 'Pcs', 'stock_qty' => '1000'),
-            8 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '800'),
-            9 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '800'),
-            10 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DC X 1 Size-20', 'uom' => 'Pcs', 'stock_qty' => '700'),
-            11 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DO X 558 Size-16', 'uom' => 'Pcs', 'stock_qty' => '300'),
-            12 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DO X 558 Size-18', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            13 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-9', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            14 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-11', 'uom' => 'Pcs', 'stock_qty' => '800'),
-            15 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DPX5 Size-14', 'uom' => 'Pcs', 'stock_qty' => '1400'),
-            16 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-16', 'uom' => 'Pcs', 'stock_qty' => '1200'),
-            17 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-18', 'uom' => 'Pcs', 'stock_qty' => '1100'),
-            18 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-20', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            19 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 5 Size-21', 'uom' => 'Pcs', 'stock_qty' => '800'),
-            20 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 17 Size-11', 'uom' => 'Pcs', 'stock_qty' => '600'),
-            21 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 17 Size-14', 'uom' => 'Pcs', 'stock_qty' => '550'),
-            22 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 17 Size-16', 'uom' => 'Pcs', 'stock_qty' => '850'),
-            23 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DPX17 Size-18', 'uom' => 'Pcs', 'stock_qty' => '600'),
-            24 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 17 Size-20', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            25 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DP X 17 Size-21', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            26 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DV X 57 Size-14', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            27 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DV X 57 Size-16', 'uom' => 'Pcs', 'stock_qty' => '300'),
-            28 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DV X 57 Size-18', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            29 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'DV X 57 Size-20', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            30 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-9', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            31 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-11', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            32 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-14', 'uom' => 'Pcs', 'stock_qty' => '230'),
-            33 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-16', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            34 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-18', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            35 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 7 Size-20', 'uom' => 'Pcs', 'stock_qty' => '300'),
-            36 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 64 Size-14', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            37 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 64 Size-16', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            38 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'TV X 64 Size-18', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            39 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UO X 113 Size-11', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            40 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UO X 113 Size-14', 'uom' => 'Pcs', 'stock_qty' => '700'),
-            41 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UO X 113 Size-16', 'uom' => 'Pcs', 'stock_qty' => '700'),
-            42 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UO X 113 Size-18', 'uom' => 'Pcs', 'stock_qty' => '800'),
-            43 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UO X 113 Size-20', 'uom' => 'Pcs', 'stock_qty' => '300'),
-            44 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-9', 'uom' => 'Pcs', 'stock_qty' => '300'),
-            45 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-11', 'uom' => 'Pcs', 'stock_qty' => '500'),
-            46 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-14', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            47 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-16', 'uom' => 'Pcs', 'stock_qty' => '330'),
-            48 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-18', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            49 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'UY X 128 Size-20', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            50 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'LW X 6T Size-14', 'uom' => 'Pcs', 'stock_qty' => '200'),
-            51 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => 'LW X 6T Size-16', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            52 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => '149X7 Size-14', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            53 => array('category' => 'niddle', 'hr_unit_id' => '3', 'item_name' => '149X7 Size-16', 'uom' => 'Pcs', 'stock_qty' => '400'),
-            54 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-7', 'uom' => 'Pcs', 'stock_qty' => '23'),
-            55 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-9', 'uom' => 'Pcs', 'stock_qty' => '41'),
-            56 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-10', 'uom' => 'Pcs', 'stock_qty' => '30'),
-            57 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-11', 'uom' => 'Pcs', 'stock_qty' => '24'),
-            58 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-12', 'uom' => 'Pcs', 'stock_qty' => '66'),
-            59 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-14', 'uom' => 'Pcs', 'stock_qty' => '58'),
-            60 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '178'),
-            61 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '18'),
-            62 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '80'),
-            63 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '13'),
-            64 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-20', 'uom' => 'Pcs', 'stock_qty' => '20'),
-            65 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DB X 1 Size-22', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            66 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-9', 'uom' => 'Pcs', 'stock_qty' => '81'),
-            67 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-11', 'uom' => 'Pcs', 'stock_qty' => '135'),
-            68 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-11', 'uom' => 'Pcs', 'stock_qty' => '13'),
-            69 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-12', 'uom' => 'Pcs', 'stock_qty' => '85'),
-            70 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-14', 'uom' => 'Pcs', 'stock_qty' => '40'),
-            71 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-14', 'uom' => 'Pcs', 'stock_qty' => '1'),
-            72 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '148'),
-            73 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-16', 'uom' => 'Pcs', 'stock_qty' => '1'),
-            74 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '269'),
-            75 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-18', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            76 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DCX1 Size-19', 'uom' => 'Pcs', 'stock_qty' => '60'),
-            77 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DC X 1 Size-20', 'uom' => 'Pcs', 'stock_qty' => '29'),
-            78 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DO X 558 Size-16', 'uom' => 'Pcs', 'stock_qty' => '18'),
-            79 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DO X 558 Size-16*', 'uom' => 'Pcs', 'stock_qty' => '30'),
-            80 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DO X 558 Size-18', 'uom' => 'Pcs', 'stock_qty' => '20'),
-            81 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DO X 558 Size-18', 'uom' => 'Pcs', 'stock_qty' => '74'),
-            82 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DO X 558 Size-19', 'uom' => 'Pcs', 'stock_qty' => '9'),
-            83 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-7', 'uom' => 'Pcs', 'stock_qty' => '24'),
-            84 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-9', 'uom' => 'Pcs', 'stock_qty' => '117'),
-            85 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-10', 'uom' => 'Pcs', 'stock_qty' => '14'),
-            86 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-11', 'uom' => 'Pcs', 'stock_qty' => '179'),
-            87 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-12', 'uom' => 'Pcs', 'stock_qty' => '73'),
-            88 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DPX5 Size-14', 'uom' => 'Pcs', 'stock_qty' => '205'),
-            89 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-16', 'uom' => 'Pcs', 'stock_qty' => '361'),
-            90 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-18', 'uom' => 'Pcs', 'stock_qty' => '179'),
-            91 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-20', 'uom' => 'Pcs', 'stock_qty' => '83'),
-            92 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-21', 'uom' => 'Pcs', 'stock_qty' => '54'),
-            93 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 5 Size-22', 'uom' => 'Pcs', 'stock_qty' => '28'),
-            94 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-11', 'uom' => 'Pcs', 'stock_qty' => '67'),
-            95 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-12', 'uom' => 'Pcs', 'stock_qty' => '27'),
-            96 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-14', 'uom' => 'Pcs', 'stock_qty' => '103'),
-            97 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-16', 'uom' => 'Pcs', 'stock_qty' => '88'),
-            98 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-16', 'uom' => 'Pcs', 'stock_qty' => '9'),
-            99 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DPX17 (SAN)6 Size-18', 'uom' => 'Pcs', 'stock_qty' => '75'),
-            100 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-18', 'uom' => 'Pcs', 'stock_qty' => '2'),
-            101 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-19', 'uom' => 'Pcs', 'stock_qty' => '5'),
-            102 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-20', 'uom' => 'Pcs', 'stock_qty' => '27'),
-            103 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DP X 17 Size-21', 'uom' => 'Pcs', 'stock_qty' => '83'),
-            104 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-14', 'uom' => 'Pcs', 'stock_qty' => '49'),
-            105 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-16', 'uom' => 'Pcs', 'stock_qty' => '8'),
-            106 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-16', 'uom' => 'Pcs', 'stock_qty' => '126'),
-            107 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-18', 'uom' => 'Pcs', 'stock_qty' => '67'),
-            108 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-19', 'uom' => 'Pcs', 'stock_qty' => '211'),
-            109 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-20', 'uom' => 'Pcs', 'stock_qty' => '25'),
-            110 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-21', 'uom' => 'Pcs', 'stock_qty' => '78'),
-            111 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'DV X 57 Size-22', 'uom' => 'Pcs', 'stock_qty' => '53'),
-            112 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-9', 'uom' => 'Pcs', 'stock_qty' => '82'),
-            113 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-10', 'uom' => 'Pcs', 'stock_qty' => '64'),
-            114 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-12', 'uom' => 'Pcs', 'stock_qty' => '63'),
-            115 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-14', 'uom' => 'Pcs', 'stock_qty' => '59'),
-            116 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-16', 'uom' => 'Pcs', 'stock_qty' => '130'),
-            117 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-18', 'uom' => 'Pcs', 'stock_qty' => '61'),
-            118 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-20', 'uom' => 'Pcs', 'stock_qty' => '30'),
-            119 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-21', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            120 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 7 Size-22', 'uom' => 'Pcs', 'stock_qty' => '56'),
-            121 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-11', 'uom' => 'Pcs', 'stock_qty' => '2'),
-            122 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-11', 'uom' => 'Pcs', 'stock_qty' => '52'),
-            123 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-12', 'uom' => 'Pcs', 'stock_qty' => '44'),
-            124 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-14', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            125 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-14', 'uom' => 'Pcs', 'stock_qty' => '135'),
-            126 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-16', 'uom' => 'Pcs', 'stock_qty' => '94'),
-            127 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'TV X 64 Size-18', 'uom' => 'Pcs', 'stock_qty' => '62'),
-            128 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-11', 'uom' => 'Pcs', 'stock_qty' => '2'),
-            129 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-11', 'uom' => 'Pcs', 'stock_qty' => '49'),
-            130 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-12', 'uom' => 'Pcs', 'stock_qty' => '8'),
-            131 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-13', 'uom' => 'Pcs', 'stock_qty' => '42'),
-            132 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-14', 'uom' => 'Pcs', 'stock_qty' => '33'),
-            133 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-16', 'uom' => 'Pcs', 'stock_qty' => '71'),
-            134 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-18', 'uom' => 'Pcs', 'stock_qty' => '20'),
-            135 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UO X 113 Size-20', 'uom' => 'Pcs', 'stock_qty' => '39'),
-            136 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-9', 'uom' => 'Pcs', 'stock_qty' => '23'),
-            137 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-10', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            138 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-11', 'uom' => 'Pcs', 'stock_qty' => '106'),
-            139 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-12', 'uom' => 'Pcs', 'stock_qty' => '100'),
-            140 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UYX128 Size-14', 'uom' => 'Pcs', 'stock_qty' => '7'),
-            141 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-14', 'uom' => 'Pcs', 'stock_qty' => '166'),
-            142 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-16', 'uom' => 'Pcs', 'stock_qty' => '122'),
-            143 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-18', 'uom' => 'Pcs', 'stock_qty' => '161'),
-            144 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-19', 'uom' => 'Pcs', 'stock_qty' => '163'),
-            145 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-20', 'uom' => 'Pcs', 'stock_qty' => '167'),
-            146 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UYX128 Size-(SAN6) 22', 'uom' => 'Pcs', 'stock_qty' => '29'),
-            147 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'UY X 128 Size-22', 'uom' => 'Pcs', 'stock_qty' => '46'),
-            148 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'LW X 6T Size-9', 'uom' => 'Pcs', 'stock_qty' => '16'),
-            149 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'LW X 6T Size-11', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            150 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'LW X 6T Size-14', 'uom' => 'Pcs', 'stock_qty' => '14'),
-            151 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'LW X 6T Size-16', 'uom' => 'Pcs', 'stock_qty' => '10'),
-            152 => array('category' => 'niddle', 'hr_unit_id' => '1', 'item_name' => 'Plastic Staple mc Needle Size-PCS', 'uom' => 'Pcs', 'stock_qty' => '14'),
-            153 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 X  NS LP Black  Size-8', 'uom' => 'Pkt', 'stock_qty' => '3'),
-            154 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 X  NS LP Black  Size-9', 'uom' => 'Pkt', 'stock_qty' => '45'),
-            155 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  - KN Size-9', 'uom' => 'Pkt', 'stock_qty' => '55'),
-            156 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  kn+ SF + Ses Size-9', 'uom' => 'Pkt', 'stock_qty' => '131'),
-            157 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 San 10 XS Size-10', 'uom' => 'Pkt', 'stock_qty' => '7'),
-            158 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 X  NS / LP Size-10', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            159 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S + J + B Size-11', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            160 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - SPI  Size-11', 'uom' => 'Pkt', 'stock_qty' => '238'),
-            161 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 +PD/ JPD/ IPD/ SPD  Size-11', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            162 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 X  NS / LP Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            163 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - KN/ NS Size-12', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            164 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 + IPD / SPD  Size-12', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            165 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 X  NS / LP Size-12', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            166 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPX5,San-10 FFG/Ses Size-12', 'uom' => 'Pkt', 'stock_qty' => '120'),
-            167 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPX5 FG/Suk Size-12', 'uom' => 'Pkt', 'stock_qty' => '27'),
-            168 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S + J + B Size-14', 'uom' => 'Pkt', 'stock_qty' => '130'),
-            169 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - JPD/ IPD/ SPD  Size-14', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            170 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - NS /PD Size-14', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            171 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - NS / LP     Black  Size-14', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            172 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPx5++ 14 ILP Size-14', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            173 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPx5x 14 SLP Size-14', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            174 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 + SPD/ JPD/ IPD/ PD  Size-16', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            175 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP x 5 ++ 16 ILP Size-16', 'uom' => 'Pkt', 'stock_qty' => '45'),
-            176 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP x 5 x 16 SLP Size-16', 'uom' => 'Pkt', 'stock_qty' => '55'),
-            177 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+ J , B Size-18', 'uom' => 'Pkt', 'stock_qty' => '200'),
-            178 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 - SPI  Size-18', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            179 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 + SPD/ JPD/ IPD/ PD  Size-18', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            180 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+ Size-19', 'uom' => 'Pkt', 'stock_qty' => '367'),
-            181 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 + SPD/ JPD/ IPD/ PD  Size-19', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            182 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPX5  Size-19', 'uom' => 'Pkt', 'stock_qty' => '90'),
-            183 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 x Ny2 _S+J Size-20', 'uom' => 'Pkt', 'stock_qty' => '42'),
-            184 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DPX5  _SPI Size-20', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            185 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 +PD/ JPD/ IPD/ SPD  Size-20', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            186 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 Size-22', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            187 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+  Size-22', 'uom' => 'Pkt', 'stock_qty' => '29'),
-            188 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+ Size-23', 'uom' => 'Pkt', 'stock_qty' => '105'),
-            189 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 Size-23', 'uom' => 'Pkt', 'stock_qty' => '11'),
-            190 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 _S+ Size-9', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            191 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-11', 'uom' => 'Pkt', 'stock_qty' => '35'),
-            192 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 +PD/ JPD/ IPD/ SPD  Size-11', 'uom' => 'Pkt', 'stock_qty' => '140'),
-            193 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17  Size-11', 'uom' => 'Pkt', 'stock_qty' => '21'),
-            194 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 SPD Size-12', 'uom' => 'Pkt', 'stock_qty' => '95'),
-            195 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            196 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 - NS/KN Size-14', 'uom' => 'Pkt', 'stock_qty' => '120'),
-            197 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 +PD/ JPD/ IPD/ SPD  Size-14', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            198 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 - SPI  Size-14', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            199 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-16', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            200 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 - SPI  Size-16', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            201 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 +PD/ JPD/ IPD/ SPD  Size-16', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            202 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-18', 'uom' => 'Pkt', 'stock_qty' => '187'),
-            203 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 - SPI  Size-18', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            204 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 +PD/ JPD/ IPD/ SPD  Size-18', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            205 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'FG-Suk  DP X 17  Size-18', 'uom' => 'Pkt', 'stock_qty' => '16'),
-            206 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'RG - DP X 17  Size-18', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            207 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'FFG/SES  DP X 17  Size-18', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            208 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-19', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            209 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S P I/LE Size-19', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            210 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 + S , J , B Size-20', 'uom' => 'Pkt', 'stock_qty' => '120'),
-            211 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 17 Size-20', 'uom' => 'Pkt', 'stock_qty' => '8'),
-            212 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S+ Size-7', 'uom' => 'Pkt', 'stock_qty' => '35'),
-            213 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S+ Size-10', 'uom' => 'Pkt', 'stock_qty' => '5'),
-            214 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1, NS / LP Size-10', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            215 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _ S + J + B Size-11', 'uom' => 'Pkt', 'stock_qty' => '198'),
-            216 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 + SPD /  / IPD Size-11', 'uom' => 'Pkt', 'stock_qty' => '65'),
-            217 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 KN / PD Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            218 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1, NS / LP Size-11', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            219 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 27 Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            220 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DCX 27    Size-11', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            221 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Suk   DC X 27 Size-11', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            222 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 KN  Size-12', 'uom' => 'Pkt', 'stock_qty' => '45'),
-            223 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 27 Size-12', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            224 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Suk   DC X 27 Size-12', 'uom' => 'Pkt', 'stock_qty' => '25'),
-            225 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1, NS / LP Size-12', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            226 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S + , B, J Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            227 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 27_SPI Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            228 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 + SPD / PD / IPD Size-14', 'uom' => 'Pkt', 'stock_qty' => '77'),
-            229 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 - KN /Kn PD Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            230 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1, _SLP Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            231 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S + , B, J Size-16', 'uom' => 'Pkt', 'stock_qty' => '125'),
-            232 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 + SPD / PD / IPD Size-16', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            233 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S + , B, J Size-18', 'uom' => 'Pkt', 'stock_qty' => '120'),
-            234 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 27 + SPI Size-18', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            235 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 + SPD  Size-18', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            236 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 +  IPD Size-18', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            237 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1  Size-19', 'uom' => 'Pkt', 'stock_qty' => '21'),
-            238 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S + , B, J Size-19', 'uom' => 'Pkt', 'stock_qty' => '150'),
-            239 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DC X 1 _S + , B, J Size-20', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            240 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ Size-7', 'uom' => 'Pkt', 'stock_qty' => '27'),
-            241 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ Size-8', 'uom' => 'Pkt', 'stock_qty' => '26'),
-            242 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ Size-9', 'uom' => 'Pkt', 'stock_qty' => '14'),
-            243 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DBX1- SAN10 XS+Schmentz Size-9/10,', 'uom' => 'Pkt', 'stock_qty' => '38'),
-            244 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ J + B Size-11', 'uom' => 'Pkt', 'stock_qty' => '105'),
-            245 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 X 11  K5-Ny / SPI  Size-11', 'uom' => 'Pkt', 'stock_qty' => '35'),
-            246 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 + SPD / IPD Size-11', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            247 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1  Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            248 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1   Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            249 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 - KN Size-12', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            250 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ J + B Size-14', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            251 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 SPI  Size-14', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            252 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 - KN/ kn PD Size-14', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            253 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 +PD/ JPD/ IPD/ SPD  Size-14', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            254 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1  Size-14', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            255 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1  Size-14', 'uom' => 'Pkt', 'stock_qty' => '97'),
-            256 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1   Size-14', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            257 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ J + B Size-16', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            258 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 SPI Size-16', 'uom' => 'Pkt', 'stock_qty' => '45'),
-            259 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 +PD/ JPD/ IPD/ SPD  Size-16', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            260 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ J + B Size-18', 'uom' => 'Pkt', 'stock_qty' => '79'),
-            261 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 + SPI Size-18', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            262 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 +/ Spd - BPD < Have Size-18', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            263 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Suk   DB X 1 +  Size-18', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            264 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 + Size-18', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            265 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 +  Size-18', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            266 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DB X 1 _S+ J + B Size-20', 'uom' => 'Pkt', 'stock_qty' => '46'),
-            267 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-9', 'uom' => 'Pkt', 'stock_qty' => '106'),
-            268 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113  Size-11', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            269 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_S+  Size-11', 'uom' => 'Pkt', 'stock_qty' => '29'),
-            270 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_S+  Size-14', 'uom' => 'Pkt', 'stock_qty' => '53'),
-            271 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_SPI   Size-14', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            272 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + PD_JPD_IPD_SPD Size-14', 'uom' => 'Pkt', 'stock_qty' => '95'),
-            273 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            274 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_S+  Size-16', 'uom' => 'Pkt', 'stock_qty' => '210'),
-            275 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_SPI  Size-16', 'uom' => 'Pkt', 'stock_qty' => '115'),
-            276 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + PD_JPD_IPD_SPD Size-16', 'uom' => 'Pkt', 'stock_qty' => '120'),
-            277 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 - SLP Size-16', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            278 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-16', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            279 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-16', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            280 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_S+ / J /B Size-18', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            281 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_SPI  Size-18', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            282 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + PD_JPD_IPD_SPD Size-18', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            283 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-18', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            284 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113_S+ / J /B Size-20', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            285 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + SPI Size-20', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            286 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + PD_JPD_IPD_SPD Size-20', 'uom' => 'Pkt', 'stock_qty' => '90'),
-            287 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-20', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            288 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-20', 'uom' => 'Pkt', 'stock_qty' => '3'),
-            289 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 - S  Size-21', 'uom' => 'Pkt', 'stock_qty' => '110'),
-            290 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 +  Size-21', 'uom' => 'Pkt', 'stock_qty' => '79'),
-            291 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 + J Size-22', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            292 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-22', 'uom' => 'Pkt', 'stock_qty' => '14'),
-            293 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UO X 113 Size-22', 'uom' => 'Pkt', 'stock_qty' => '31'),
-            294 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 + Size-7', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            295 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  Size-9', 'uom' => 'Pkt', 'stock_qty' => '12'),
-            296 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  Size-10', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            297 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 NY2 Size-11', 'uom' => 'Pkt', 'stock_qty' => '35'),
-            298 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 Size-11', 'uom' => 'Pkt', 'stock_qty' => '12'),
-            299 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  KN/PD Size-12', 'uom' => 'Pkt', 'stock_qty' => '23'),
-            300 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  Size-12', 'uom' => 'Pkt', 'stock_qty' => '57'),
-            301 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  Size-12', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            302 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 Size-13', 'uom' => 'Pkt', 'stock_qty' => '11'),
-            303 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  Size-13', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            304 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S +,J , B Size-14', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            305 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 - SPI Size-14', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            306 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 NY2- SPD Size-14', 'uom' => 'Pkt', 'stock_qty' => '275'),
-            307 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'FG/SUK  UYX128 Size-14', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            308 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UYX128  Size-14', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            309 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S +,J , B Size-16', 'uom' => 'Pkt', 'stock_qty' => '140'),
-            310 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 + PD_JPD_IPD_SPD Size-16', 'uom' => 'Pkt', 'stock_qty' => '150'),
-            311 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 Size-16', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            312 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_ S +,J , B Size-18', 'uom' => 'Pkt', 'stock_qty' => '220'),
-            313 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 + PD_ JPD_IPD_SPD Size-18', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            314 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S +,J , B Size-19', 'uom' => 'Pkt', 'stock_qty' => '150'),
-            315 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_SPI Size-19', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            316 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 Size-19', 'uom' => 'Pkt', 'stock_qty' => '15'),
-            317 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S +,J , B Size-20', 'uom' => 'Pkt', 'stock_qty' => '170'),
-            318 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 + PD_JPD_IPD_SPD Size-20', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            319 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S+  B,J Size-21', 'uom' => 'Pkt', 'stock_qty' => '105'),
-            320 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 RG Size-21', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            321 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S +,J , B Size-22', 'uom' => 'Pkt', 'stock_qty' => '41'),
-            322 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128  RG Size-22', 'uom' => 'Pkt', 'stock_qty' => '75'),
-            323 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128_S+ Size-23', 'uom' => 'Pkt', 'stock_qty' => '54'),
-            324 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 + PD_JPD_IPD_SPD Size-23', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            325 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 Size-23', 'uom' => 'Pkt', 'stock_qty' => '42'),
-            326 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - SPI Size-14', 'uom' => 'Pkt', 'stock_qty' => '25'),
-            327 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - S+ Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            328 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558.S+ Size-16', 'uom' => 'Pkt', 'stock_qty' => '95'),
-            329 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - S+ & SPI Size-16', 'uom' => 'Pkt', 'stock_qty' => '95'),
-            330 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - SLP Size-16', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            331 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - S / SPI Size-18', 'uom' => 'Pkt', 'stock_qty' => '83'),
-            332 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DO X 558 Size-18', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            333 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - SLP Size-18', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            334 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - S + Size-19', 'uom' => 'Pkt', 'stock_qty' => '105'),
-            335 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558 - SPI Size-19', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            336 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558. + S Size-21', 'uom' => 'Pkt', 'stock_qty' => '191'),
-            337 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX558. + SPI Size-21', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            338 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57. Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            339 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57  S +  Size-14', 'uom' => 'Pkt', 'stock_qty' => '335'),
-            340 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57  S + Size-16', 'uom' => 'Pkt', 'stock_qty' => '90'),
-            341 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57 16.  J - Ball  Size-16', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            342 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57. Size-19', 'uom' => 'Pkt', 'stock_qty' => '60'),
-            343 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57. Size-20', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            344 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57.+ Size-21', 'uom' => 'Pkt', 'stock_qty' => '54'),
-            345 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57. Size-21', 'uom' => 'Pkt', 'stock_qty' => '69'),
-            346 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57.S+  Size-22', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            347 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DV X 57. Size-23', 'uom' => 'Pkt', 'stock_qty' => '103'),
-            348 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'CPX12 Size-16', 'uom' => 'Pkt', 'stock_qty' => '3'),
-            349 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'CPX12 Size-18', 'uom' => 'Pkt', 'stock_qty' => '11'),
-            350 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'CPX12 Size-20', 'uom' => 'Pkt', 'stock_qty' => '6'),
-            351 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'CPX12 Size-22', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            352 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB MR- 3.5 = DPX17  Size-16', 'uom' => 'Pkt', 'stock_qty' => '25'),
-            353 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB MR- 4.0= DPX17  Size-18', 'uom' => 'Pkt', 'stock_qty' => '170'),
-            354 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR =4.5= DPX17  Size-19', 'uom' => 'Pkt', 'stock_qty' => '155'),
-            355 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'MR /SK1,4.5= DPX17  Size-19', 'uom' => 'Pkt', 'stock_qty' => '16'),
-            356 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR 5.0 = DPX17  Size-21', 'uom' => 'Pkt', 'stock_qty' => '165'),
-            357 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR 5.0 = DPX17  Size-21', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            358 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR  4.0 = DPX5 Size-18', 'uom' => 'Pkt', 'stock_qty' => '65'),
-            359 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'MR  4.0 = DPX5 Size-18', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            360 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR  4.5 = DPX5 Size-19', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            361 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR  5.0  = DPX5 Size-21', 'uom' => 'Pkt', 'stock_qty' => '55'),
-            362 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'SK1,B_MR  5.0  = DPX5 Size-21', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            363 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR  4.0 =  UYX128 Size-18', 'uom' => 'Pkt', 'stock_qty' => '180'),
-            364 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'GB_MR  4.5 =  UYX128 ( NO Use ) Size-19', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            365 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 -  Size-12', 'uom' => 'Pkt', 'stock_qty' => '20'),
-            366 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 -  Size-14', 'uom' => 'Pkt', 'stock_qty' => '33'),
-            367 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 -  Size-16', 'uom' => 'Pkt', 'stock_qty' => '58'),
-            368 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 -  Size-18', 'uom' => 'Pkt', 'stock_qty' => '70'),
-            369 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 - RG Size-18', 'uom' => 'Pkt', 'stock_qty' => '28'),
-            370 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 - S Size-20', 'uom' => 'Pkt', 'stock_qty' => '37'),
-            371 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DOX5 - J Size-21', 'uom' => 'Pkt', 'stock_qty' => '40'),
-            372 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'LW X 6T Size-9', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            373 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'LW X 6T Size-11', 'uom' => 'Pkt', 'stock_qty' => '18'),
-            374 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'LW X 6T Size-14', 'uom' => 'Pkt', 'stock_qty' => '25'),
-            375 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'LW X 6T Size-16', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            376 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'UY X 128 RG - FOC= 70 PCS Size-21', 'uom' => 'Pkt', 'stock_qty' => '14'),
-            377 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP x 17-16 - FOC= 4 PCS Size-16', 'uom' => 'Pkt', 'stock_qty' => '2'),
-            378 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-16', 'uom' => 'Pkt', 'stock_qty' => '64'),
-            379 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-16', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            380 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-18', 'uom' => 'Pkt', 'stock_qty' => '78'),
-            381 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-9', 'uom' => 'Pkt', 'stock_qty' => '19'),
-            382 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-11', 'uom' => 'Pkt', 'stock_qty' => '12'),
-            383 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-11', 'uom' => 'Pkt', 'stock_qty' => '31'),
-            384 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-14', 'uom' => 'Pkt', 'stock_qty' => '19'),
-            385 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-20', 'uom' => 'Pkt', 'stock_qty' => '23'),
-            386 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 Size-22', 'uom' => 'Pkt', 'stock_qty' => '5'),
-            387 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 5 + Size-24', 'uom' => 'Pkt', 'stock_qty' => '6'),
-            388 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+ Size-6', 'uom' => 'Pkt', 'stock_qty' => '4'),
-            389 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 Size-7', 'uom' => 'Pkt', 'stock_qty' => '5'),
-            390 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5  _S+ Size-8', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            391 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DP X 5 KN Size-8', 'uom' => 'Pkt', 'stock_qty' => '123'),
-            392 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 64 + Size-11', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            393 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 64 + Size-14', 'uom' => 'Pkt', 'stock_qty' => '71'),
-            394 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 64 + Size-16', 'uom' => 'Pkt', 'stock_qty' => '68'),
-            395 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 64 + Size-18', 'uom' => 'Pkt', 'stock_qty' => '80'),
-            396 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 64 + Size-20', 'uom' => 'Pkt', 'stock_qty' => '27'),
-            397 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DBXK5 Size-14', 'uom' => 'Pkt', 'stock_qty' => '50'),
-            398 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DBXK5 Size-16', 'uom' => 'Pkt', 'stock_qty' => '25'),
-            399 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'DBXK5 Size-12', 'uom' => 'Pkt', 'stock_qty' => '18'),
-            400 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-9', 'uom' => 'Pkt', 'stock_qty' => '16'),
-            401 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-11', 'uom' => 'Pkt', 'stock_qty' => '37'),
-            402 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-11', 'uom' => 'Pkt', 'stock_qty' => '100'),
-            403 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-14', 'uom' => 'Pkt', 'stock_qty' => '112'),
-            404 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-18', 'uom' => 'Pkt', 'stock_qty' => '30'),
-            405 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-20', 'uom' => 'Pkt', 'stock_qty' => '96'),
-            406 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'TV X 7, Size-20', 'uom' => 'Pkt', 'stock_qty' => '19'),
-            407 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Tnc,kn.spi  _ DPX5 Size-10', 'uom' => 'Pkt', 'stock_qty' => '10'),
-            408 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Tnc,kn.spi  _ DBX1 Size-9', 'uom' => 'Pkt', 'stock_qty' => '5'),
-            409 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Tnc,kn.spi  _ DCX1 Size-14', 'uom' => 'Pkt', 'stock_qty' => '15'),
-            410 => array('category' => 'niddle', 'hr_unit_id' => '2', 'item_name' => 'Tnc,kn.spi  _ UYX128 Size-12', 'uom' => 'Pkt', 'stock_qty' => '15'),
-        );
+        $data = [];
         
-        $issueData = [];
         $insert = [];
         $update = [];
-        $problemData = [];
         foreach ($data as $key => $value) {
             $value['item_name'] = trim($value['item_name']);
             // dd($value);
-            $checkStock = DB::table('st_dir_machinary_stock')->where('hr_unit_id', $value['hr_unit_id'])->where('item_name', $value['item_name'])->where('uom', $value['uom'])->first();
+            /*$checkStock = DB::table('st_dir_machinary_stock')->where('hr_unit_id', $value['hr_unit_id'])->where('item_name', $value['item_name'])->where('uom', $value['uom'])->first();*/
+            $checkStock = null;
             if($checkStock != null){
                 // update
                 $value['stock_qty'] = $checkStock->stock_qty + $value['stock_qty'];
@@ -6367,16 +5952,16 @@ class TestXYZController extends Controller
                 // insert
                 $insert[] = $value;
             }
-            $issueData[] = $value;
+            // dd($value);
         }
-        // dd(count($issueData), ($insert), ($update));
+        // dd(count($insert), count($update));
         if(count($insert) > 0){
             $chunk = collect($insert)->chunk(100);
             foreach ($chunk as $key => $n) {        
-                DB::table('st_dir_machinary_stock')->insertOrIgnore(collect($n)->toArray());
+                DB::table('st_dir_stationary_stock')->insertOrIgnore(collect($n)->toArray());
             }
         }
-        dd(count($problemData), count($insert), count($update));
+        dd(count($insert), count($update));
 
     }
 } 

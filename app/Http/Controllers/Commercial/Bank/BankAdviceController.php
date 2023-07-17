@@ -85,8 +85,11 @@ class BankAdviceController extends Controller
                         if($value['rim_value'] > 0)
                         {
                             // journal create
-                            $this->createChallanJournal($bank_advice_master->id, $advice_child, $value, $request);
-
+                            $journal = $this->createChallanJournal($bank_advice_master->id, $advice_child, $value, $request);
+                            if($journal['type'] == 'error'){
+                                DB::rollback();
+                                return $journal;
+                            }
                             $dad_data[] = [
                                 'file_id' => $value['file_id'],
                                 'bank_id' => $value['bank_id'],
@@ -584,69 +587,77 @@ class BankAdviceController extends Controller
 
     public function createChallanJournal($mId, $dId, $value, $request)
     {
-        // account journal
-        $journalInfo = [];
-        $buyer = buyer_by_id();
-        $journalInfo['price'] = $value['rim_value'];
-        $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
-        $journalInfo['credit_account_id'] = coa_info('1020301')->id??'';
-        $journalInfo['details_id'] = $dId;
-        $journalInfo['name'] = 'Bank Advice';
-        $journalInfo['des'] = 'TRE to Bank';
-        $bankName = $request->bank_name;
-        $fileName = $value['file_no'];
-        $journalInfo['item_details'] = [
-            [
-                'key' => 'Buyer',
-                'value' => $buyer[$value['buyer_id']]->b_name??''
-            ],[
-                'key' => 'Bill No',
-                'value' => $request->bill_no
-            ],[
-                'key' => 'Bank Name',
-                'value' => $bankName
-            ],[
-                'key' => 'Invoice No',
-                'value' => $value['invoice_no']
-            ],[
-                'key' => 'File No',
-                'value' => $fileName
-            ]
-        ];
+        $data['type'] = 'success';
+        try {
+            // account journal
+            $journalInfo = [];
+            $buyer = buyer_by_id();
+            $journalInfo['price'] = $value['rim_value'];
+            $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
+            $journalInfo['credit_account_id'] = coa_info('1020301')->id??'';
+            $journalInfo['details_id'] = $dId;
+            $journalInfo['name'] = 'Bank Advice';
+            $journalInfo['des'] = 'TRE to Bank';
+            $bankName = $request->bank_name;
+            $fileName = $value['file_no'];
+            $journalInfo['item_details'] = [
+                [
+                    'key' => 'Buyer',
+                    'value' => $buyer[$value['buyer_id']]->b_name??''
+                ],[
+                    'key' => 'Bill No',
+                    'value' => $request->bill_no
+                ],[
+                    'key' => 'Bank Name',
+                    'value' => $bankName
+                ],[
+                    'key' => 'Invoice No',
+                    'value' => $value['invoice_no']
+                ],[
+                    'key' => 'File No',
+                    'value' => $fileName
+                ]
+            ];
 
-        // $this->issueJournal($journalInfo);
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
-        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-        $json_details = $journalInfo['item_details'];
-        $item_data = [];
-        $json_data = (object)[
-            'source_point' => $journalInfo['des'],
-            'show_json_data' => 1,
-            'details' => $json_details,
-            'subject_id' => $mId,
-            'subject_type' => 'mbmcomm.cm_bank_advice_master',
-        ];
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['debit_account_id'],
-            'debit' => $total_amount,
-            'credit' => 0,
-            'narration' => 'Bank :: '.$bankName,
-            'type' => 'mbmcomm.cm_bank_advice_child',
-            'source' => $journalInfo['details_id'],
-        ]);
+            // $this->issueJournal($journalInfo);
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRateId = $systemExchangeRates->id;
+            $exchangeRate = $systemExchangeRates->rate;
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $mId,
+                'subject_type' => 'mbmcomm.cm_bank_advice_master',
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
+                'debit' => $total_amount,
+                'credit' => 0,
+                'narration' => 'Bank :: '.$bankName,
+                'type' => 'mbmcomm.cm_bank_advice_child',
+                'source' => $journalInfo['details_id'],
+            ]);
 
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['credit_account_id'],
-            'debit' => 0,
-            'credit' => $total_amount,
-            'narration' => '',
-            'type' => 'mbmcomm.cm_bank_advice_child',
-            'source' => $journalInfo['details_id']
-        ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => '',
+                'type' => 'mbmcomm.cm_bank_advice_child',
+                'source' => $journalInfo['details_id']
+            ]);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 }

@@ -3,14 +3,14 @@ require('./bootstrap');
 window.Vue = require('vue');
 
 // register global components
-/*import vSelect from 'vue-select'
+import vSelect from 'vue-select'
 
 Vue.component('v-select', vSelect)
 import 'vue-select/dist/vue-select.css';
 
 import VueAutosuggest from "vue-autosuggest";
 Vue.use(VueAutosuggest);
-
+/*
 import helpers from './resources/helpers'
 const plugin = {
   install () {

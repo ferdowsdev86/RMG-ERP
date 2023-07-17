@@ -729,6 +729,7 @@ class ExportDocumentController extends Controller
 
     public function createChallanJournal($data, $accountInfo, $request)
     {
+        
         // account journal
         $journalInfo = [];
         $buyer = buyer_by_id();

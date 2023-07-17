@@ -40,8 +40,8 @@ class ArticleController extends Controller
       ->select(
        'a.*',
        DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
-       'a.composition as construction_name',
-       'a.construction as comp_name'
+       'a.composition as comp_name',
+       'a.construction as construction_name'
      )
       ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
       ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')
@@ -339,8 +339,8 @@ class ArticleController extends Controller
                 ->select(
                     'a.*',
                     DB::raw('CONCAT_WS(" - ", s.sup_name, c.cnt_name) AS sup_name'),
-                    'a.composition as construction_name',
-                    'a.construction as comp_name'
+                    'a.composition as comp_name',
+                    'a.construction as construction_name'
                 )
                 ->leftJoin('mr_supplier AS s','s.sup_id', '=', 'a.mr_supplier_sup_id')
                 ->leftJoin('mr_country AS c', 'c.cnt_id', 's.cnt_id')

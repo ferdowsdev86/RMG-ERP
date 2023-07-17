@@ -4,7 +4,7 @@ namespace App\Http\Controllers\ProductionTracking;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Exports\DailyProduction\DailyProductionStatusExcel;
+use App\Exports\DailyProduction\WashProductionExcel;
 use App\Models\Merch\Operation;
 use App\Models\ProductionTracking\Sewing\DailyProduction;
 use App\Services\Common\CommonService;
@@ -115,26 +115,28 @@ class WashProductionReportController extends Controller
                 $poWiseSumIn = DB::table('daily_productions as p')
                 ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                 ->where('p.status','In')
+                ->where('p.mr_operation_type_id',9)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
                 $poWiseSumOut = DB::table('daily_productions as p')
                 ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                 ->where('p.status','Out')
-                ->where('p.mr_operation_type_id','!=',1)
+                ->where('p.mr_operation_type_id',9)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
+               
                 $totalDailyProductionData = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                ->where('p.mr_operation_type_id',2)
+                ->where('p.mr_operation_type_id',9)
                 ->where('p.status','Out')
                 ->get();
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                ->where('opr_id', 2)
+                ->where('opr_id', 9)
                 ->orderBy('id','asc')
                 ->get()
                 ->keyBy('id');
@@ -154,7 +156,7 @@ class WashProductionReportController extends Controller
                 ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
-                ->where('p.mr_operation_type_id', 2);
+                ->where('p.mr_operation_type_id', 9);
            
             $getProduction = $prodQuery->get();
        
@@ -184,6 +186,8 @@ class WashProductionReportController extends Controller
                
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
+
+           
            
 
                $p->totalInQty = $poWiseSumIn[$p->po_id]??0;
@@ -203,13 +207,11 @@ class WashProductionReportController extends Controller
              
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
-               
                 return $p;
             });
 
          
             $prodData = collect($getTarget)->sortBy('line_name')->groupBy('hr_floor_id', true)->map(function($f, $fk)use($floor, $line,$detailsProData){
-                
                 return collect($f)->map(function($l)use($floor, $line,$detailsProData){
                     $l->value = collect($detailsProData)->where('pt_daily_line_target_id', $l->id)->values();
                     $l->floor_name = $floor[$l->hr_floor_id]['hr_floor_name'];
@@ -226,7 +228,7 @@ class WashProductionReportController extends Controller
                 })->values();
 
             })->values();
-          
+         
             $data['value'] = $prodData;
             $data['type'] = 'success';
         } catch (\Throwable $th) {
@@ -329,26 +331,27 @@ class WashProductionReportController extends Controller
                 $poWiseSumIn = DB::table('daily_productions as p')
                 ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                 ->where('p.status','In')
+                ->where('p.mr_operation_type_id',9)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
                 $poWiseSumOut = DB::table('daily_productions as p')
                 ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                 ->where('p.status','Out')
-                ->where('p.mr_operation_type_id','!=',1)
+                ->where('p.mr_operation_type_id',9)
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
                 $totalDailyProductionData = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
-                ->where('p.mr_operation_type_id',2)
+                ->where('p.mr_operation_type_id',9)
                 ->where('p.status','Out')
                 ->get();
                
             $getTarget = DB::table('pt_sewing_daily_line_targets')
                 ->select('id','hr_unit_id', 'hr_floor_id', 'hr_line_id', 'production_date', 'hour', 'target_qty', 'number_worker', 'plan_target', 'monthly_target', 'act_hour', 'act_worker', 'line_Style_smv')
                 ->where(['hr_unit_id'=>$request->unit_id, 'production_date'=>$request->production_date])
-                ->where('opr_id', 2)
+                ->where('opr_id', 9)
                 ->orderBy('id','asc')
                 ->get()
                 ->keyBy('id');
@@ -368,7 +371,7 @@ class WashProductionReportController extends Controller
                 ->leftJoin('mr_purchase_order as po', 'p.po_id', 'po.po_id')
                 ->leftJoin('mr_buyer as buyer','s.mr_buyer_b_id', 'buyer.b_id')
                 ->whereIn('p.pt_daily_line_target_id', $targetId)
-                ->where('p.mr_operation_type_id', 2);
+                ->where('p.mr_operation_type_id', 9);
            
             $getProduction = $prodQuery->get();
 
@@ -400,28 +403,19 @@ class WashProductionReportController extends Controller
                
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
-
+               $p->balance = $p->in_qty - $p->out_qty;
                $p->totalInQty = $poWiseSumIn[$p->po_id]??0;
                $p->totalInQty = (int) $p->totalInQty + (int) $p->in_qty;
                $p->totalOutQty = $poWiseSumOut[$p->po_id]??0;
                $p->totalOutQty = (int) $p->totalOutQty + (int) $p->out_qty;;
                $p->hour = $target->hour??'';
-              // $p->shortQty = $p->out_qty-$p->in_qty;
-              // $p->shortQty = $target->plan_target-$p->out_qty;
                $p->shortQty = $p->out_qty-$target->plan_target;
                $p->average = $p->in_qty!=0?number_format((float)(($p->out_qty/$p->in_qty)*100), 2, '.', ''):0;
-              // number_format((float)((((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->number_worker*(int)$target->hour))*100), 2, '.', '')
-              // number_format((float)((((int)$target->number_worker*(int)$target->hour*60)/(float)$p->stl_smv)*0.8), 2, '.', '')
-               //$p->average = $target->number_worker!=0? number_format((float)((((float)$p->out_qty* (float)$p->stl_smv)/((int)$target->number_worker*60))*100), 2, '.', ''):0;
-            //    $p->average = $target->number_worker!=0 && $target->hour!=0 ? (((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->number_worker*(int)$target->hour))*100:0;
-            //    $p->targetEfficiency = $p->stl_smv!=0 ?(((int)$target->number_worker*(int)$target->hour*60)/(float)$p->stl_smv)*0.8:0;
-            /*$p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$p->stl_smv*(float)$p->out_qty)/((int)$target->number_worker*(int)$target->hour*60))*100), 2, '.', ''):0;
-            $p->targetEfficiency = $p->stl_smv!=0 ?number_format((float)((((int)$target->number_worker*(int)$target->hour*60)/(float)$p->stl_smv)*0.8), 2, '.', ''):0;*/
+           
             $stlSmv = $p->production_smv > 0?$p->production_smv:$target->line_Style_smv;
-            // $p->average = $target->number_worker!=0 && $target->hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
+            
             $p->average = $target->act_worker!=0 && $target->act_hour!=0 ? number_format((float)((((float)$stlSmv*(float)$p->out_qty)/((int)$target->act_worker*(float)$target->act_hour*60))*100), 2, '.', ''):0;
-        //   $wantedEfficiency = $target->line_Style_smv > 0?$target->line_Style_smv/100:0.8;
-        //   $p->targetEfficiency = $p->stl_smv!=0 ?number_format((float)((((int)$target->number_worker*(float)$target->hour*60)/(float)$p->stl_smv)*$wantedEfficiency), 2, '.', ''):0;
+     
                $p->countDay = count(collect($totalDailyProductionData)->where('order_id', $p->order_id)->where('po_id', $p->po_id)->where('clr_id', $p->clr_id)->where('clr_qty', $p->clr_qty)->where('stl_id', $p->stl_id)->all());
                $p->totalAllocatedTarget = $target->target_qty;
                $p->variation = $p->totalOutQty-$p->totalInQty;
@@ -452,12 +446,12 @@ class WashProductionReportController extends Controller
                 })->values();
 
             })->values();
-            
+
          $data['type'] = 'success';
         
          return Excel::download(
-            new DailyProductionStatusExcel($dailyProductionStatusData,$heading),
-            'daily-production-status-report.xlsx'
+            new WashProductionExcel($dailyProductionStatusData,$heading),
+            'wash-production-report.xlsx'
         );
         
           

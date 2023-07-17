@@ -5477,6 +5477,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         currencySign: 'accounting'
       }).format(number);
     },
+    currencyAsUsd: function currencyAsUsd(number) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        currencySign: 'accounting'
+      }).format(number);
+    },
     gatherProductionFinancialData: function gatherProductionFinancialData() {
       var _this = this;
       var self = this;
@@ -5494,17 +5501,21 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       });
     },
-    generateJournal: function generateJournal(opr) {
-      axios.post(this.url + '/production/production-state-journal/generate-journal', _objectSpread(_objectSpread(_objectSpread({}, this.fields), {
-        data: this.data
-      }), {
-        'operation': opr
+    generateJournal: function generateJournal(opr, oprData) {
+      var _this2 = this;
+      console.log(oprData);
+      this.loading = true;
+      axios.post(this.url + '/production/production-state-journal/generate-journal', _objectSpread(_objectSpread({}, this.fields), {
+        'operation': opr,
+        'operation_data': oprData
       })).then(function (response) {
         if (response.data.success == true) {
+          _this2.loading = false;
           $.notify(response.data.message, 'success');
           // this.dailyProductionLoad();
         }
       })["catch"](function (error) {
+        _this2.loading = false;
         console.log(error);
       });
     }
@@ -8317,7 +8328,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "DailyProductionManage",
+  name: "WashProductionReport",
   props: ["attributes"],
   data: function data() {
     return {
@@ -8330,14 +8341,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       tableData: [],
       headerData: [],
-      urldata: "",
-      floorWiseTotalVariationSum: 0,
-      totalVariationSummary: 0,
-      totalInSummary: 0,
-      totalOutSummary: 0,
-      totalTillTodayInSummary: 0,
-      totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      urldata: ""
     };
   },
   computed: {},
@@ -8356,7 +8360,6 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0, console.log(_this.tableData);
             _this.loading = false;
             _this.urldata = _this.url + "/production-tracking/wash_production_report/report-data-excel?&" + query;
             //   setTimeout(function(){
@@ -8372,46 +8375,6 @@ __webpack_require__.r(__webpack_exports__);
           _this.errors = true;
         });
       }
-    },
-    floorWiseTotalVariation: function floorWiseTotalVariation(floorData) {
-      return Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
-      }, 0);
-    },
-    floorWiseTotalIn: function floorWiseTotalIn(floorData) {
-      var floorWiseTotalInSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
-      }, 0);
-      // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
-      return floorWiseTotalInSum;
-    },
-    floorWiseTotalOut: function floorWiseTotalOut(floorData) {
-      var floorWiseTotalOutSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
-      }, 0);
-      // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
-      return floorWiseTotalOutSum;
-    },
-    floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {
-      var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
-      }, 0);
-      // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
-      return floorWiseTotalTillTodayInSum;
-    },
-    floorWiseTotalTillTodayOut: function floorWiseTotalTillTodayOut(floorData) {
-      var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
-      }, 0);
-      // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
-      return floorWiseTotalTillTodayOutSum;
-    },
-    floorWiseTotalShortQty: function floorWiseTotalShortQty(floorData) {
-      var floorWiseTotalShortQtySum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0);
-      }, 0);
-      // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-      return floorWiseTotalShortQtySum;
     }
   }
 });
@@ -21217,7 +21180,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.cutting && _vm.data.cutting.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21226,7 +21189,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("cutting");
+        return _vm.generateJournal("cutting", _vm.data.cutting);
       }
     }
   }, [_c("i", {
@@ -21239,7 +21202,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v("\n                                                            " + _vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.prod_qty ? _vm.data.sewing.details.nonwash.prod_qty : 0) + "\n                                                            ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            " + _vm._s(_vm.currencyAsUsd(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     attrs: {
       rowspan: "2"
@@ -21251,7 +21214,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("sewing");
+        return _vm.generateJournal("sewing", _vm.data.sewing);
       }
     }
   }, [_c("i", {
@@ -21260,11 +21223,11 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.prod_qty ? _vm.data.sewing.details.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.wash && _vm.data.wash.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21273,7 +21236,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("wash");
+        return _vm.generateJournal("wash", _vm.data.wash);
       }
     }
   }, [_c("i", {
@@ -21282,7 +21245,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.finishing && _vm.data.finishing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21291,7 +21254,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("finishing");
+        return _vm.generateJournal("finishing", _vm.data.finishing);
       }
     }
   }, [_c("i", {
@@ -21300,7 +21263,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.packing && _vm.data.packing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21309,7 +21272,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("packing");
+        return _vm.generateJournal("packing", _vm.data.packing);
       }
     }
   }, [_c("i", {
@@ -26724,7 +26687,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(lineData.out_qty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"

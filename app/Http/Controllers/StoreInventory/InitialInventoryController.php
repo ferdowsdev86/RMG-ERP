@@ -3134,7 +3134,7 @@ class InitialInventoryController extends Controller
                 ->join('mr_cat_item as mci','icp.mr_cat_item_id','mci.id')
                 ->whereIn('icp.import_child_item_details_id',$import_child_details_id)
                 ->select('icp.imp_value','icp.cm_pi_details_id','icp.mr_cat_item_id',
-                'icp.cm_pi_master_id','icp.mr_cat_item_mcat_id','mci.inventory_account_id')->get();
+                'icp.cm_pi_master_id',DB::raw("CASE WHEN icp.mr_cat_item_mcat_id = 1 THEN 1 ELSE 2 END as mr_cat_item_mcat_id"),'mci.inventory_account_id')->get();
 
                 $items = collect($import_child_pi)->groupBy('mr_cat_item_mcat_id')->map(function($q){
                     $item = collect($q)->first();
@@ -3374,7 +3374,7 @@ class InitialInventoryController extends Controller
 
                 }
             }
-            
+
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

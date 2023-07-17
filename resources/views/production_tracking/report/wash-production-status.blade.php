@@ -33,21 +33,13 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Balance</th>
                 </tr>
             </thead>
-            @php
-             $totalInSummary = 0;
-             $totalOutSummary = 0;
-             $totalShortQtySummary = 0;
-             $totalTillTodayInSummary = 0;
-             $totalTillTodayOutSummary = 0; 
-             $totalVariationSummary = 0;
-            @endphp 
-            @foreach ($dailyProductionStatusData as $key1 =>$floorData)
+            
+           @foreach ($dailyProductionStatusData as $key1=>$floorData)
             <tbody>
-                 @foreach($floorData as $key2 => $lineData) 
-                @foreach($lineData->value as $key3 => $styleData)
+                @foreach($floorData as $key2 => $lineData) @foreach($lineData->value as $key3 => $styleData)
                 <tr>
-                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" >{{$lineData->floor_name}}</td>
-                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$lineData->line_name}}</td>
+                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;">{{$lineData->floor_name}}</td>
+                    <td style="border: 1px solid black; vertical-align: middle; text-align: center;">{{$lineData->line_name}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_no??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;">{{$styleData->po_no}}</td>
@@ -56,12 +48,10 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->balance??'' }}</td>
                 </tr>
-                @endforeach
-                @endforeach
+                @endforeach @endforeach
             </tbody>
             @endforeach
-            <tbody>
-            </tbody>
+            <tbody></tbody>
         </table>
     </div>
 </div>

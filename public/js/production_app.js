@@ -7105,7 +7105,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "DailyProductionManage",
+  name: "DailyProductionStatus",
   props: ["attributes"],
   data: function data() {
     return {

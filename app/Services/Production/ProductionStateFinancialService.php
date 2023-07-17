@@ -112,16 +112,24 @@ class ProductionStateFinancialService extends BaseService
 
         foreach($oprName as $opr) {
             $data['value'][$opr] = [];
+            $data['value'][$opr]['meta'] = [];
+            $data['value'][$opr]['meta']['details'] = [];
             $data['value'][$opr]['po_info'] = '';
             $data['value'][$opr]['prod_qty']  = 0;
             $data['value'][$opr]['cost'] = 0.0;
             if ($opr == 'sewing') {
                 $data['value'][$opr]['details'] = [];
+
                 $data['value'][$opr]['details']['wash'] = [];
+                $data['value'][$opr]['details']['wash']['meta'] = [];
+                $data['value'][$opr]['details']['wash']['meta']['details'] = [];
                 $data['value'][$opr]['details']['wash']['po_info'] = '';
                 $data['value'][$opr]['details']['wash']['prod_qty'] = 0;
                 $data['value'][$opr]['details']['wash']['cost'] = 0.0;
+
                 $data['value'][$opr]['details']['nonwash'] = [];
+                $data['value'][$opr]['details']['nonwash']['meta'] = [];
+                $data['value'][$opr]['details']['nonwash']['meta']['details'] = [];
                 $data['value'][$opr]['details']['nonwash']['po_info'] = '';
                 $data['value'][$opr]['details']['nonwash']['prod_qty'] = 0;
                 $data['value'][$opr]['details']['nonwash']['cost'] = 0.0;
@@ -171,11 +179,20 @@ class ProductionStateFinancialService extends BaseService
         });
 
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
+            // dd($cutting);
             $oprName = 'cutting';
 
-            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - ' . $cutting->cost . ', ';
+            $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
+
+            $data['value'][$oprName]['meta']['details'][] = [
+                'po_id' => $cutting->po_id,
+                'po_no' => $cutting->po_no,
+                'order_id' => $cutting->order_id,
+                'prod_qty' => $cutting->prod_qty,
+                'cost' => $cutting->cost
+            ];
         });
        
         $allowedOperationType = $allowedOperationType->toArray();
@@ -230,40 +247,6 @@ class ProductionStateFinancialService extends BaseService
             if (isset($washOtherCosts[$fdata->order_id]) && $washOtherCosts[$fdata->order_id]->unit_price) {
                 $otherCost = $washOtherCosts[$fdata->order_id]->unit_price;
             }
-            // dd($otherCost);
-            // dd($washOtherCosts[$fdata->order_id]);
-            // $oprName = strtolower($oprName);
-            // if ($oprName == 'sewing') {
-                // if (!isset($data['value'][$oprName]['details'])) { $data['value'][$oprName]['details'] = []; }
-
-                // if (!isset($data['value'][$oprName]['details']['wash'])) { $data['value'][$oprName]['details']['wash'] = []; }
-                // if (!isset($data['value'][$oprName]['details']['wash']['wash_info'])) { $data['value'][$oprName]['details']['wash']['wash_info'] = ''; }
-                // if (!isset($data['value'][$oprName]['details']['wash']['po_info'])) { $data['value'][$oprName]['details']['wash']['po_info'] = ''; }
-                // if (!isset($data['value'][$oprName]['details']['wash']['prod_qty'])) { $data['value'][$oprName]['details']['wash']['prod_qty'] = 0; }
-                // if (!isset($data['value'][$oprName]['details']['wash']['cost'])) { $data['value'][$oprName]['details']['wash']['cost'] = 0.0; }
-
-                // if (!isset($data['value'][$oprName]['details']['nonwash'])) { $data['value'][$oprName]['details']['nonwash'] = []; }
-                // if (!isset($data['value'][$oprName]['details']['nonwash']['po_info'])) { $data['value'][$oprName]['details']['nonwash']['po_info'] = ''; }
-                // if (!isset($data['value'][$oprName]['details']['nonwash']['prod_qty'])) { $data['value'][$oprName]['details']['nonwash']['prod_qty'] = 0; }
-                // if (!isset($data['value'][$oprName]['details']['nonwash']['cost'])) { $data['value'][$oprName]['details']['nonwash']['cost'] = 0.0; }
-                // dd($data['value'][$oprName]);
-            // if ($fdata->opr_type == get_operation_id_by_name('wash')) { // check the po is washable or non washable
-            //     // (consumption + consumption * extra percent / 100) * per unit cost
-            //     $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-            //     $unitPrice += $otherCost;
-            //     $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
-            //     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
-                
-            //     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
-            // } else {
-            //     $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-            //     $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
-            //     $fdata->prod_qty = intval($fdata->prod_qty);
-            //     $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
-                
-            //     $data['value'][$oprName]['details']['nonwash']['cost'] += $unitPrice * $fdata->prod_qty;
-            // }
-            // }
 
             // (consumption + consumption * extra percent / 100) * per unit cost
             $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
@@ -276,6 +259,19 @@ class ProductionStateFinancialService extends BaseService
 
             // $fdata->agent_fob = floatval($fdata->agent_fob);
             $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
+
+            $data['value'][$oprName]['meta']['details'][] = [
+                'po_id' => $fdata->po_id,
+                'po_no' => $fdata->po_no,
+                'order_id' => $fdata->order_id,
+                'prod_qty' => $fdata->prod_qty,
+                'uom' => $fdata->uom,
+                'consumption' => $fdata->consumption,
+                'extra_percent' => $fdata->extra_percent,
+                'precost_unit_price' => $fdata->precost_unit_price,
+                'cost' => $unitPrice,
+                'wash_cost' => $otherCost
+            ];
 
             return $data;
         });
@@ -292,6 +288,7 @@ class ProductionStateFinancialService extends BaseService
         $financialData = DB::table('daily_productions as dp')->select(
                                 'dp.po_id',
                                 'mpo.po_no',
+                                'mpo.mr_order_entry_order_id as order_id',
                                 'opr.opr_name',
                                 'dp.prod_qty',
                                 'optcost.opr_type',
@@ -321,6 +318,17 @@ class ProductionStateFinancialService extends BaseService
                     $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
                     
                     $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
+                    $data['value'][$oprName]['details']['wash']['meta']['details'][] = [
+                        'po_id' => $fdata->po_id,
+                        'po_no' => $fdata->po_no,
+                        'order_id' => $fdata->order_id,
+                        'prod_qty' => $fdata->prod_qty,
+                        'uom' => $fdata->uom,
+                        'consumption' => $fdata->consumption,
+                        'extra_percent' => $fdata->extra_percent,
+                        'precost_unit_price' => $fdata->precost_unit_price,
+                        'cost' => $unitPrice
+                    ];
                 } else {
                     $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
                     $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
@@ -328,6 +336,17 @@ class ProductionStateFinancialService extends BaseService
                     $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
                     
                     $data['value'][$oprName]['details']['nonwash']['cost'] += $unitPrice * $fdata->prod_qty;
+                    $data['value'][$oprName]['details']['nonwash']['meta']['details'][] = [
+                        'po_id' => $fdata->po_id,
+                        'po_no' => $fdata->po_no,
+                        'order_id' => $fdata->order_id,
+                        'prod_qty' => $fdata->prod_qty,
+                        'uom' => $fdata->uom,
+                        'consumption' => $fdata->consumption,
+                        'extra_percent' => $fdata->extra_percent,
+                        'precost_unit_price' => $fdata->precost_unit_price,
+                        'cost' => $unitPrice
+                    ];
                 }
             }
 
@@ -340,62 +359,21 @@ class ProductionStateFinancialService extends BaseService
 
             // $fdata->agent_fob = floatval($fdata->agent_fob);
             $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
+            
+            $data['value'][$oprName]['meta']['details'][] = [
+                'po_id' => $fdata->po_id,
+                'po_no' => $fdata->po_no,
+                'order_id' => $fdata->order_id,
+                'prod_qty' => $fdata->prod_qty,
+                'uom' => $fdata->uom,
+                'consumption' => $fdata->consumption,
+                'extra_percent' => $fdata->extra_percent,
+                'precost_unit_price' => $fdata->precost_unit_price,
+                'cost' => $unitPrice
+            ];
 
             return $data;
         });
-
-        // $oprName = ['sewing', 'finishing', 'packing'];
-
-        // foreach($oprName as $opr) {
-        //     $data['value'][$opr] = [];
-        //     $data['value'][$opr]['po_info'] = '';
-        //     $data['value'][$opr]['prod_qty']  = 0;
-        //     $data['value'][$opr]['cost'] = 0.0;
-        //     if ($opr == 'sewing') {
-        //         $data['value'][$opr]['details'] = [];
-        //         $data['value'][$opr]['details']['wash'] = [];
-        //         $data['value'][$opr]['details']['wash']['po_info'] = '';
-        //         $data['value'][$opr]['details']['wash']['prod_qty'] = 0;
-        //         $data['value'][$opr]['details']['wash']['cost'] = 0.0;
-        //         $data['value'][$opr]['details']['nonwash'] = [];
-        //         $data['value'][$opr]['details']['nonwash']['po_info'] = '';
-        //         $data['value'][$opr]['details']['nonwash']['prod_qty'] = 0;
-        //         $data['value'][$opr]['details']['nonwash']['cost'] = 0.0;
-        //     }
-        // }
-
-        // $this->financialData = collect($financialData)->map(function ($fdata) use (&$data) {
-        //     $oprName = strtolower($fdata->opr_name);
-        //     if ($oprName == 'sewing') {
-        //         if ($fdata->opr_type == get_operation_id_by_name('wash')) { // check the po is washable or non washable
-        //             // (consumption + consumption * extra percent / 100) * per unit cost
-        //             $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-        //             $data['value'][$oprName]['details']['wash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
-        //             $data['value'][$oprName]['details']['wash']['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
-                    
-        //             $data['value'][$oprName]['details']['wash']['cost'] += $unitPrice * $fdata->prod_qty;
-        //         } else {
-        //             $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-        //             $data['value'][$oprName]['details']['nonwash']['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
-        //             $fdata->prod_qty = intval($fdata->prod_qty);
-        //             $data['value'][$oprName]['details']['nonwash']['prod_qty'] += $fdata->prod_qty;
-                    
-        //             $data['value'][$oprName]['details']['nonwash']['cost'] += $unitPrice * $fdata->prod_qty;
-        //         }
-        //     }
-
-        //     // (consumption + consumption * extra percent / 100) * per unit cost
-        //     $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-        //     $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
-        //     // $data['value'][$oprName]['agent_fob'][] = $fdata->agent_fob;
-        //     $fdata->prod_qty = intval($fdata->prod_qty);
-        //     $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
-
-        //     // $fdata->agent_fob = floatval($fdata->agent_fob);
-        //     $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
-
-        //     return $data;
-        // });
 
         /***************************************** */
         /***************** packing *****************/
@@ -403,7 +381,9 @@ class ProductionStateFinancialService extends BaseService
         $packingFinancialData = DB::table('mbm_production.pr_po_packing as pk')->select(
             'pk.po_id',
             'mpo.po_no',
+            'mpo.mr_order_entry_order_id as order_id',
             'pk.packing_qty as prod_qty',
+            'bcost.uom',
             'bcost.consumption',
             'bcost.extra_percent',
             'bcost.precost_unit_price'
@@ -425,6 +405,18 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty = intval($fdata->prod_qty);
            
             $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
+            
+            $data['value'][$oprName]['meta']['details'][] = [
+                'po_id' => $fdata->po_id,
+                'po_no' => $fdata->po_no,
+                'order_id' => $fdata->order_id,
+                'prod_qty' => $fdata->prod_qty,
+                'uom' => $fdata->uom,
+                'consumption' => $fdata->consumption,
+                'extra_percent' => $fdata->extra_percent,
+                'precost_unit_price' => $fdata->precost_unit_price,
+                'cost' => $unitPrice
+            ];
 
             return $data;
         });
@@ -556,8 +548,8 @@ class ProductionStateFinancialService extends BaseService
 
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);
         }
-
-        return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration);
+        $meta = [$formData['operation_data']['meta']];
+        return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
     }
 
     /**
@@ -571,7 +563,7 @@ class ProductionStateFinancialService extends BaseService
      * @param string $narration
      * @return array
      */
-    private function _issueJournal(array $journalInfo, FinanceService $financeService, string $productionDate, string $operationOut, int $unitId, string $narration): array
+    private function _issueJournal(array $journalInfo, FinanceService $financeService, string $productionDate, string $operationOut, int $unitId, string $narration, array $meta = []): array
     {
         // dd($operationOut);
         DB::beginTransaction();
@@ -664,6 +656,7 @@ class ProductionStateFinancialService extends BaseService
                 $entry->debit = collect($item_data)->sum('debit');
                 $entry->credit = collect($item_data)->sum('credit');
                 $entry->json_details = $json_details;
+                $entry->meta = $meta;
                 $entry->updated_by = auth()->user()->id;
                 $entry->save();
                 
@@ -682,7 +675,7 @@ class ProductionStateFinancialService extends BaseService
                 ];
             } else {
                 // dump('hi');die;
-                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+                $result = $financeService->saveLedgerEntries(5, $productionDate, 1, '', $operationOut, $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data, $meta);
                 DB::commit();
                 return $result;
             }

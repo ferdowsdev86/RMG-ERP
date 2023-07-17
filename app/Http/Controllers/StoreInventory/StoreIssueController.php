@@ -191,7 +191,7 @@ class StoreIssueController extends Controller
                     // account journal
                     $journalInfo = [];
                     $journalInfo['item_name'] = $value['item_name'];
-                    $journalInfo['price'] = $orderPrice;
+                    $journalInfo['price'] = ($orderPrice*$value['qty']);
                     $debitAccount = $getItem[$value['item_id']]->debit_account??null;
                     $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
                     $debitAcc = coa_info($debitAccountInfo);

@@ -992,7 +992,7 @@ class StyleController extends Controller
                 }
                 toastr()->success($data['message']);
                 $stlId = $data['stl_id'];
-                return redirect("merch/style-costing/$stlId");
+                return redirect("merch/style/style_list");
             } else {
                 toastr()->error($data["message"]);
                 return back()->withInput();

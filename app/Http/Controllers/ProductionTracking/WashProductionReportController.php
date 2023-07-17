@@ -126,6 +126,7 @@ class WashProductionReportController extends Controller
                 ->groupBy('p.po_id')
                 ->pluck('prod_qty','po_id');
 
+               
                 $totalDailyProductionData = DB::table('daily_productions as p')
                 ->leftJoin('pt_sewing_daily_line_targets as t','p.pt_daily_line_target_id', 't.id')
                 ->where('p.mr_operation_type_id',9)
@@ -185,6 +186,8 @@ class WashProductionReportController extends Controller
                
                $p->in_qty = $pro->where('status', 'In')->pluck('prod_qty')->first()??0;
                $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first()??0;
+
+           
            
 
                $p->totalInQty = $poWiseSumIn[$p->po_id]??0;
@@ -225,7 +228,7 @@ class WashProductionReportController extends Controller
                 })->values();
 
             })->values();
-          
+         
             $data['value'] = $prodData;
             $data['type'] = 'success';
         } catch (\Throwable $th) {

@@ -106,53 +106,11 @@
                                                         </tr>
                                                     </template>
                                                 </template>
-                                                <!-- <tr>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalIn(floorData)}}</td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalOut(floorData)}}</td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalShortQty(floorData)}}</td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; background-color: #ceebee;"></td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalTillTodayIn(floorData)}}</td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalTillTodayOut(floorData)}}</td>
-                                                    <td style="vertical-align: middle; text-align: center; background-color: #ceebee;">{{floorWiseTotalVariation(floorData)}}</td>
-                                                </tr> -->
+                                            
                                                 <br />
                                             </tbody>
                                         </template>
                                         <tbody>
-                                            <!-- <tr>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalInSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalOutSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalShortQtySummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;"></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke; "></td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalTillTodayInSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalTillTodayOutSummary}}</td>
-                                            <td style="vertical-align: middle; background-color: whitesmoke;">{{totalVariationSummary}}</td>
-                                        </tr> -->
                                         </tbody>
                                     </table>
                                 </div>
@@ -168,7 +126,7 @@
 
 <script>
     export default {
-        name: "DailyProductionManage",
+        name: "WashProductionReport",
         props: ["attributes"],
         data() {
             return {
@@ -182,13 +140,6 @@
                 tableData: [],
                 headerData: [],
                 urldata: "",
-                floorWiseTotalVariationSum: 0,
-                totalVariationSummary: 0,
-                totalInSummary: 0,
-                totalOutSummary: 0,
-                totalTillTodayInSummary: 0,
-                totalTillTodayOutSummary: 0,
-                totalShortQtySummary: 0,
             };
         },
         computed: {},
@@ -209,13 +160,6 @@
                             if (response.data.type === "success") {
                                 this.tableData = response.data.value;
                                 this.headerData = response.data.heading;
-                                (this.totalVariationSummary = 0),
-                                    (this.totalInSummary = 0),
-                                    (this.totalOutSummary = 0),
-                                    (this.totalTillTodayInSummary = 0),
-                                    (this.totalTillTodayOutSummary = 0),
-                                    (this.totalShortQtySummary = 0),
-                                    console.log(this.tableData);
                                 this.loading = false;
                                 this.urldata = this.url + "/production-tracking/wash_production_report/report-data-excel?&" + query;
                                 //   setTimeout(function(){
@@ -233,41 +177,7 @@
                         });
                 }
             },
-
-            floorWiseTotalVariation(floorData) {
-                return Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0), 0);
-            },
-            floorWiseTotalIn(floorData) {
-                var floorWiseTotalInSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0), 0);
-                // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
-                return floorWiseTotalInSum;
-            },
-            floorWiseTotalOut(floorData) {
-                var floorWiseTotalOutSum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0), 0);
-                // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
-                return floorWiseTotalOutSum;
-            },
-            floorWiseTotalTillTodayIn(floorData) {
-                var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(
-                    (total, value) => parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0),
-                    0
-                );
-                // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
-                return floorWiseTotalTillTodayInSum;
-            },
-            floorWiseTotalTillTodayOut(floorData) {
-                var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(
-                    (total, value) => parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0),
-                    0
-                );
-                // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
-                return floorWiseTotalTillTodayOutSum;
-            },
-            floorWiseTotalShortQty(floorData) {
-                var floorWiseTotalShortQtySum = Object.values(floorData).reduce((total, value) => parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0), 0);
-                // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-                return floorWiseTotalShortQtySum;
-            },
+     
         },
     };
 </script>

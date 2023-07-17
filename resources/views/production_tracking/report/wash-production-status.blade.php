@@ -43,108 +43,24 @@
             @endphp 
             @foreach ($dailyProductionStatusData as $key1 =>$floorData)
             <tbody>
-                @php
-                 $additonalColumn = count($floorData); 
-                 $sum_row = 0; 
-                 $in_qty = 0; 
-                 $out_qty = 0;
-                 $variation= 0;
-                 $short_qty = 0;
-                 $total_in_qty = 0; 
-                 $total_out_qty= 0; 
-                 foreach($floorData as $key=>$value) 
-                 { 
-                    $sum_row += $value->row_count;
-                    $in_qty += $value->in_qty;
-                    $out_qty += $value->out_qty;
-                    $variation += $value->variation; 
-                    $short_qty += $value->short_qty; 
-                    $total_in_qty += $value->total_in_qty; 
-                    $total_out_qty += $value->total_out_qty; 
-                 } 
-                 $floor_row_count =$sum_row+$additonalColumn;
-                 $totalInSummary += $in_qty; 
-                 $totalOutSummary += $out_qty;
-                 $totalShortQtySummary += $short_qty;
-                 $totalTillTodayInSummary +=$total_in_qty; 
-                 $totalTillTodayOutSummary += $total_out_qty;
-                 $totalVariationSummary += $variation; 
-                 @endphp
                  @foreach($floorData as $key2 => $lineData) 
-                 @php 
-                 $firstLoopForFloor = $loop->first;
-                 @endphp 
-              
                 @foreach($lineData->value as $key3 => $styleData)
                 <tr>
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center; background-color: #fde9d9;" >{{$lineData->floor_name}}</td>
                     <td style="border: 1px solid black; vertical-align: middle; text-align: center;" >{{$lineData->line_name}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->stl_no??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_name??''}}</td>
-
                     <td style="border: 1px solid black; text-align: center; vertical-align: middle;">{{$styleData->po_no}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->clr_qty??''}}</td>
-
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->in_qty??''}}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->balance??'' }}</td>
                 </tr>
                 @endforeach
                 @endforeach
-                {{-- <tr>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$in_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$out_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$short_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$total_in_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$total_out_qty}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$variation}}</td>
-                </tr> --}}
-                {{-- <tr>
-                    <td colspan="22" style="vertical-align: middle; background-color: white; border: 1px solid black;"></td>
-                </tr> --}}
             </tbody>
             @endforeach
             <tbody>
-                {{-- <tr>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalInSummary}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalOutSummary}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalShortQtySummary}}</td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: middle; text-align: center; background-color: #c5d9f1; border: 1px solid black;"></td>
-                    <td style="vertical-align: top; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalTillTodayInSummary}}</td>
-                    <td style="vertical-align: top; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalTillTodayOutSummary}}</td>
-                    <td style="vertical-align: top; text-align: center; background-color: #c5d9f1; border: 1px solid black;">{{$totalVariationSummary}}</td>
-                </tr> --}}
             </tbody>
         </table>
     </div>

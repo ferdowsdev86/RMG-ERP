@@ -102,15 +102,18 @@ class BTBController extends Controller
 
                 if($btb_master)
                 {
+
                     // $tt_foc_type = [];
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
+
                     if($request->has('btb_child'))
                     {
-                        //1020105= Goods in transit-Import,3020305=Provision for LC Related charges
-                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        // 102010102 = GIT-Insurance premium,102010103=L/C commission & charges,3020305=Provision for LC Related charges
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
-                        $bank_coa = coa_info(102080202);//HSBC
+
+                        $bank_coa = coa_info(10208020102);//HSBC
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
                         foreach ($request->btb_child as $key => $value) {
@@ -146,7 +149,6 @@ class BTBController extends Controller
                             {
                                 DB::table('cm_pi_master')->whereIn('id',$btb_child_pi)->update(['btb_status'=>1]);
                             }
-
                             //Insurance Charge Journal Create
                             if($btb_child->insurance_charge > 0 && $btb_master->insurance_company_id)
                             {
@@ -167,7 +169,7 @@ class BTBController extends Controller
                                 $item_data = [];
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[1020105]->id,
+                                    'chart_of_account_id' => $coa_account[102010102]->id,
                                     'debit' => $total_amount,
                                     'credit' => 0,
                                     'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] Insurance Premium",
@@ -189,6 +191,7 @@ class BTBController extends Controller
                              //L/C Charge Journal Create
                             if($btb_child->lc_charge > 0)
                             {
+
                                 $total_amount = number_format($btb_child->lc_charge * $exchange_rate->rate,2,'.','');
                                 $json_data = (object)[
                                     'source_point' => 'GIT L/C Charge',
@@ -205,7 +208,7 @@ class BTBController extends Controller
                                 $item_data = [];
                                 array_push($item_data, [
                                     'cost_centre_id' => 2,
-                                    'chart_of_account_id' => $coa_account[1020105]->id,
+                                    'chart_of_account_id' => $coa_account[102010103]->id,
                                     'debit' => $total_amount,
                                     'credit' => 0,
                                     'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
@@ -357,11 +360,11 @@ class BTBController extends Controller
                     $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     if(collect($request->btb_child)->count() > 0)
                     {
-                        //1020105= Goods in transit-Import,3020305=Provision for LC Related charges
-                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[1020105,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        // 102010102 = GIT-Insurance premium,102010103=L/C commission & charges,3020305=Provision for LC Related charges
+                        $coa_account = collect(DB::table('pms.chart_of_accounts')->whereIn('code',[102010102,102010103,3020305])->select('id','code','name')->get())->groupBy('code')->map(function($q){
                             return collect($q)->first();
                         });
-                        $bank_coa = coa_info(102080202);//HSBC
+                        $bank_coa = coa_info(10208020102);//HSBC
                         $exchange_rate = $this->financeService->current_exchange_rate('USD');
 
                         foreach ($request->btb_child as $key => $value) {
@@ -398,7 +401,7 @@ class BTBController extends Controller
                                         $item_data = [];
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[1020105]->id,
+                                            'chart_of_account_id' => $coa_account[102010102]->id,
                                             'debit' => $total_amount,
                                             'credit' => 0,
                                             'narration' => "GIT :: [L/C No.: $btb_master->lc_number] Insurance Premium",
@@ -439,7 +442,7 @@ class BTBController extends Controller
                                         $item_data = [];
                                         array_push($item_data, [
                                             'cost_centre_id' => 2,
-                                            'chart_of_account_id' => $coa_account[1020105]->id,
+                                            'chart_of_account_id' => $coa_account[102010103]->id,
                                             'debit' => $total_amount,
                                             'credit' => 0,
                                             'narration' => "GIT :: [L/C NO.: $btb_master->lc_number] L/C Charge",
@@ -482,7 +485,7 @@ class BTBController extends Controller
                                     $item_data = [];
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[1020105]->id,
+                                        'chart_of_account_id' => $coa_account[102010102]->id,
                                         'debit' => $total_amount,
                                         'credit' => 0,
                                         'narration' => "GIT :: L/C $btb_master->lc_number Insurance Premium",
@@ -520,7 +523,7 @@ class BTBController extends Controller
                                     $item_data = [];
                                     array_push($item_data, [
                                         'cost_centre_id' => 2,
-                                        'chart_of_account_id' => $coa_account[1020105]->id,
+                                        'chart_of_account_id' => $coa_account[102010103]->id,
                                         'debit' => $total_amount,
                                         'credit' => 0,
                                         'narration' => "GIT :: L/C $btb_master->lc_number L/C Charge",

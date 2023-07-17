@@ -3161,8 +3161,6 @@ class InitialInventoryController extends Controller
                     return collect($q)->first();
                 });
 
-
-
                 $systemCurrency = systemCurrency();
                 $systemExchangeRates = getExchangeRates($systemCurrency->id, date('Y-m-d'), date('H:i:s'),$import_charge['git_bank_acceptane_imp']->exchange_rate_id);
                 $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
@@ -3171,7 +3169,10 @@ class InitialInventoryController extends Controller
                 $item_data = [];
                 foreach ($items as $item) {
                     $inventory_account = DB::table('pms.chart_of_accounts')->where('id',$item->inventory_account_id)->first();
-                    $git_account = DB::table('pms.chart_of_accounts')->where('code',1020105)->first();
+                    $git_account = collect(DB::table('pms.chart_of_accounts')
+                    ->whereIn('code',[102010101,102010102,102010103,102010104,102010105,102010106,102010107,102010108,102010109,102010110,102010111])->select('id','code','name')->get())->groupBy('code')->map(function($q){
+                        return collect($q)->first();
+                    });
                     // $btb_amend = DB::table('mbmcomm.btb_child_pi as bcp')
                     // ->join('mbmcomm.btb_child as bc','bcp.btb_child_id','bc.id')
                     // ->where('bcp.cm_pi_master_id',$item->cm_pi_master_id)
@@ -3192,6 +3193,27 @@ class InitialInventoryController extends Controller
 
                     $total_amount = number_format($product_price + $lc_charge + $insurance_charge + $cnf_commission + $custom_duties
                      + $port_charge + $demmurrage_charge + $micellaneous_cost + $freight_charge + $terminal_handling_charge,2,'.','');
+
+                     array_push($item_data, [
+                        'cost_centre_id' => 2,
+                        'chart_of_account_id' => $item->inventory_account_id,
+                        'debit' => $total_amount,
+                        'credit' => 0,
+                        'narration' => 'GRN :: Inventory Debit',
+                        'type' => 'grn',
+                        'source' => $import_master_id,
+                    ]);
+
+                    // array_push($item_data, [
+                    //     'cost_centre_id' => 2,
+                    //     'chart_of_account_id' => $lc_status == 'Foreign' ? $git_account->id : accountDefaultSettings()['grir_account'],
+                    //     'debit' => 0,
+                    //     'credit' => $total_amount,
+                    //     'narration' => $lc_status == 'Foreign' ? 'GRN :: GIT Credit' : 'GRN :: GR/IR Credit',
+                    //     'type' => 'grn',
+                    //     'source' => $import_master_id
+                    // ]);
+
                     $json_details = [];
 
                     $json_details[] = ['key'=> 'SOURCE','value'=> $inventory_account->name.' ['.$inventory_account->code.']'];
@@ -3201,42 +3223,132 @@ class InitialInventoryController extends Controller
                     if($product_price > 0)
                     {
                         $json_details[] = ['key'=> 'PRODUCT PRICE','value'=> $product_price];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010101]->id,
+                            'debit' => 0,
+                            'credit' => $product_price,
+                            'narration' => "GRN :: ".$git_account[102010101]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($insurance_charge > 0)
                     {
                         $json_details[] = ['key'=> 'INSURANCE PREMIUM','value'=> $insurance_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010102]->id,
+                            'debit' => 0,
+                            'credit' => $insurance_charge,
+                            'narration' => "GRN :: ".$git_account[102010102]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($lc_charge > 0)
                     {
                         $json_details[] = ['key'=> 'L/C CHARGE','value'=> $lc_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010103]->id,
+                            'debit' => 0,
+                            'credit' => $insurance_charge,
+                            'narration' => "GRN :: ".$git_account[102010103]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($cnf_commission > 0)
                     {
                         $json_details[] = ['key'=> 'C&F COMMISSION','value'=> $cnf_commission];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010104]->id,
+                            'debit' => 0,
+                            'credit' => $cnf_commission,
+                            'narration' => "GRN :: ".$git_account[102010104]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($custom_duties > 0)
                     {
                         $json_details[] = ['key'=> 'CUSTOM DUTIES','value'=> $custom_duties];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010105]->id,
+                            'debit' => 0,
+                            'credit' => $custom_duties,
+                            'narration' => "GRN :: ".$git_account[102010105]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($port_charge > 0)
                     {
                         $json_details[] = ['key'=> 'PORT CHARGE','value'=> $port_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010106]->id,
+                            'debit' => 0,
+                            'credit' => $port_charge,
+                            'narration' => "GRN :: ".$git_account[102010106]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($demmurrage_charge > 0)
                     {
                         $json_details[] = ['key'=> 'DEMMURRAGE CHARGE','value'=> $demmurrage_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010107]->id,
+                            'debit' => 0,
+                            'credit' => $demmurrage_charge,
+                            'narration' => "GRN :: ".$git_account[102010107]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($micellaneous_cost > 0)
                     {
                         $json_details[] = ['key'=> 'MICELLANEOUS COST','value'=> $micellaneous_cost];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010108]->id,
+                            'debit' => 0,
+                            'credit' => $micellaneous_cost,
+                            'narration' => "GRN :: ".$git_account[102010108]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($freight_charge > 0)
                     {
                         $json_details[] = ['key'=> 'FREIGHT CHARGE','value'=> $freight_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010109]->id,
+                            'debit' => 0,
+                            'credit' => $freight_charge,
+                            'narration' => "GRN :: ".$git_account[102010109]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     if($terminal_handling_charge > 0)
                     {
                         $json_details[] = ['key'=> 'TERMINAL HANDLING CHARGE','value'=> $terminal_handling_charge];
+                        array_push($item_data, [
+                            'cost_centre_id' => 2,
+                            'chart_of_account_id' => $git_account[102010110]->id,
+                            'debit' => 0,
+                            'credit' => $terminal_handling_charge,
+                            'narration' => "GRN :: ".$git_account[102010110]->name." Credit",
+                            'type' => 'grn',
+                            'source' => $import_master_id
+                        ]);
                     }
                     $json_details[] =  ['key'=> 'TOTAL AMOUNT','value'=> $total_amount];
                     $json_details[] =  ['key'=> 'GRN','value'=> 'YES'];
@@ -3248,26 +3360,9 @@ class InitialInventoryController extends Controller
                         'subject_id' => $gi_id,
                         'subject_type' => 'grn_at_store',
                     ];
-                    array_push($item_data, [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => $item->inventory_account_id,
-                        'debit' => $total_amount,
-                        'credit' => 0,
-                        'narration' => 'GRN :: Inventory Debit',
-                        'type' => 'grn',
-                        'source' => $import_master_id,
-                    ]);
 
-                    array_push($item_data, [
-                        'cost_centre_id' => 2,
-                        'chart_of_account_id' => $lc_status == 'Foreign' ? $git_account->id : accountDefaultSettings()['grir_account'],
-                        'debit' => 0,
-                        'credit' => $total_amount,
-                        'narration' => $lc_status == 'Foreign' ? 'GRN :: GIT Credit' : 'GRN :: GR/IR Credit',
-                        'type' => 'grn',
-                        'source' => $import_master_id
-                    ]);
                 }
+
                 $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'GRN', $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
                 if($result['success'] == true)
                 {

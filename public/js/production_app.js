@@ -5477,6 +5477,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         currencySign: 'accounting'
       }).format(number);
     },
+    currencyAsUsd: function currencyAsUsd(number) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        currencySign: 'accounting'
+      }).format(number);
+    },
     gatherProductionFinancialData: function gatherProductionFinancialData() {
       var _this = this;
       var self = this;
@@ -5494,17 +5501,21 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         }
       });
     },
-    generateJournal: function generateJournal(opr) {
-      axios.post(this.url + '/production/production-state-journal/generate-journal', _objectSpread(_objectSpread(_objectSpread({}, this.fields), {
-        data: this.data
-      }), {
-        'operation': opr
+    generateJournal: function generateJournal(opr, oprData) {
+      var _this2 = this;
+      console.log(oprData);
+      this.loading = true;
+      axios.post(this.url + '/production/production-state-journal/generate-journal', _objectSpread(_objectSpread({}, this.fields), {
+        'operation': opr,
+        'operation_data': oprData
       })).then(function (response) {
         if (response.data.success == true) {
+          _this2.loading = false;
           $.notify(response.data.message, 'success');
           // this.dailyProductionLoad();
         }
       })["catch"](function (error) {
+        _this2.loading = false;
         console.log(error);
       });
     }
@@ -21217,7 +21228,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.cutting ? _vm.data.cutting.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.cutting && _vm.data.cutting.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21226,7 +21237,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("cutting");
+        return _vm.generateJournal("cutting", _vm.data.cutting);
       }
     }
   }, [_c("i", {
@@ -21239,7 +21250,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v("\n                                                            " + _vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.prod_qty ? _vm.data.sewing.details.nonwash.prod_qty : 0) + "\n                                                            ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                                                            " + _vm._s(_vm.currencyAsUsd(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.nonwash && _vm.data.sewing.details.nonwash.cost ? _vm.data.sewing.details.nonwash.cost : 0.0)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
     staticClass: "text-right",
     attrs: {
       rowspan: "2"
@@ -21251,7 +21262,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("sewing");
+        return _vm.generateJournal("sewing", _vm.data.sewing);
       }
     }
   }, [_c("i", {
@@ -21260,11 +21271,11 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.prod_qty ? _vm.data.sewing.details.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.sewing && _vm.data.sewing.details && _vm.data.sewing.details.wash && _vm.data.sewing.details.wash.cost ? _vm.data.sewing.details.wash.cost : 0.0)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Wash")]), _vm._v(" "), _c("th", [_vm._v("Finishing")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.wash ? _vm.data.wash.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.wash && _vm.data.wash.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21273,7 +21284,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("wash");
+        return _vm.generateJournal("wash", _vm.data.wash);
       }
     }
   }, [_c("i", {
@@ -21282,7 +21293,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.finishing ? _vm.data.finishing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.finishing && _vm.data.finishing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21291,7 +21302,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("finishing");
+        return _vm.generateJournal("finishing", _vm.data.finishing);
       }
     }
   }, [_c("i", {
@@ -21300,7 +21311,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm._v(_vm._s(_vm.currencyAsTaka(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm.data.packing && _vm.data.packing.prod_qty > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
@@ -21309,7 +21320,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.generateJournal("packing");
+        return _vm.generateJournal("packing", _vm.data.packing);
       }
     }
   }, [_c("i", {
@@ -33079,7 +33090,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\r\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\r\n    height:250px;\r\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\r\n    color: #31c02c;\n}\r\n", ""]);
+exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\n    height:250px;\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\n    color: #31c02c;\n}\n", ""]);
 
 // exports
 
@@ -153689,7 +153700,7 @@ Vue.component('wash-production-report', __webpack_require__(/*! ../components/Pr
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

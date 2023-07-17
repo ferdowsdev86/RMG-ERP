@@ -8328,7 +8328,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "DailyProductionManage",
+  name: "WashProductionReport",
   props: ["attributes"],
   data: function data() {
     return {
@@ -8341,14 +8341,7 @@ __webpack_require__.r(__webpack_exports__);
       },
       tableData: [],
       headerData: [],
-      urldata: "",
-      floorWiseTotalVariationSum: 0,
-      totalVariationSummary: 0,
-      totalInSummary: 0,
-      totalOutSummary: 0,
-      totalTillTodayInSummary: 0,
-      totalTillTodayOutSummary: 0,
-      totalShortQtySummary: 0
+      urldata: ""
     };
   },
   computed: {},
@@ -8367,7 +8360,6 @@ __webpack_require__.r(__webpack_exports__);
           if (response.data.type === "success") {
             _this.tableData = response.data.value;
             _this.headerData = response.data.heading;
-            _this.totalVariationSummary = 0, _this.totalInSummary = 0, _this.totalOutSummary = 0, _this.totalTillTodayInSummary = 0, _this.totalTillTodayOutSummary = 0, _this.totalShortQtySummary = 0, console.log(_this.tableData);
             _this.loading = false;
             _this.urldata = _this.url + "/production-tracking/wash_production_report/report-data-excel?&" + query;
             //   setTimeout(function(){
@@ -8383,46 +8375,6 @@ __webpack_require__.r(__webpack_exports__);
           _this.errors = true;
         });
       }
-    },
-    floorWiseTotalVariation: function floorWiseTotalVariation(floorData) {
-      return Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.variation) && value.variation != null && value.variation != "" ? value.variation : 0);
-      }, 0);
-    },
-    floorWiseTotalIn: function floorWiseTotalIn(floorData) {
-      var floorWiseTotalInSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.in_qty) && value.in_qty != null && value.in_qty != "" ? value.in_qty : 0);
-      }, 0);
-      // this.totalInSummary = parseInt(this.totalInSummary) + parseInt(floorWiseTotalInSum);
-      return floorWiseTotalInSum;
-    },
-    floorWiseTotalOut: function floorWiseTotalOut(floorData) {
-      var floorWiseTotalOutSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.out_qty) && value.out_qty != null && value.out_qty != "" ? value.out_qty : 0);
-      }, 0);
-      // this.totalOutSummary = parseInt(this.totalOutSummary) + parseInt(floorWiseTotalOutSum);
-      return floorWiseTotalOutSum;
-    },
-    floorWiseTotalTillTodayIn: function floorWiseTotalTillTodayIn(floorData) {
-      var floorWiseTotalTillTodayInSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.total_in_qty) && value.total_in_qty != null && value.total_in_qty != "" ? value.total_in_qty : 0);
-      }, 0);
-      // this.totalTillTodayInSummary = parseInt(this.totalTillTodayInSummary) + parseInt(floorWiseTotalTillTodayInSum);
-      return floorWiseTotalTillTodayInSum;
-    },
-    floorWiseTotalTillTodayOut: function floorWiseTotalTillTodayOut(floorData) {
-      var floorWiseTotalTillTodayOutSum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.total_out_qty) && value.total_out_qty != null && value.total_out_qty != "" ? value.total_out_qty : 0);
-      }, 0);
-      // this.totalTillTodayOutSummary = parseInt(this.totalTillTodayOutSummary) + parseInt(floorWiseTotalTillTodayOutSum);
-      return floorWiseTotalTillTodayOutSum;
-    },
-    floorWiseTotalShortQty: function floorWiseTotalShortQty(floorData) {
-      var floorWiseTotalShortQtySum = Object.values(floorData).reduce(function (total, value) {
-        return parseInt(total) + parseInt(!isNaN(value.short_qty) && value.short_qty != null && value.short_qty != "" ? value.short_qty : 0);
-      }, 0);
-      // this.totalShortQtySummary = parseInt(this.totalShortQtySummary) + parseInt(floorWiseTotalShortQtySum);
-      return floorWiseTotalShortQtySum;
     }
   }
 });
@@ -26735,7 +26687,7 @@ var render = function render() {
             "vertical-align": "middle",
             "text-align": "center"
           }
-        }, [_vm._v(_vm._s(lineData.out_qty))]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(styleData.out_qty))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "vertical-align": "middle",
             "text-align": "center"
@@ -33090,7 +33042,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\n    height:250px;\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\n    color: #31c02c;\n}\n", ""]);
+exports.push([module.i, "\n.text-danger-40[data-v-62688fc7] {\r\n    color: #e3342f;\n}\n.hourly-table[data-v-62688fc7]{\r\n    height:250px;\r\n    overflow:auto;\n}\n.text-success-40[data-v-62688fc7] {\r\n    color: #31c02c;\n}\r\n", ""]);
 
 // exports
 
@@ -153700,7 +153652,7 @@ Vue.component('wash-production-report', __webpack_require__(/*! ../components/Pr
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\production_app.js */"./resources/js/production_app.js");
 
 
 /***/ })

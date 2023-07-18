@@ -218,7 +218,7 @@ class WashProductionReportController extends Controller
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->in_qty = collect($l->value)->sum('in_qty')??0;
                     $l->out_qty = collect($l->value)->sum('out_qty')??0;
-                    $l->count = collect($l->value)->sum('out_qty')??0;
+                    $l->balance = collect($l->value)->sum('balance')??0;
                     $l->row_count = count($l->value);
                     $l->variation = collect($l->value)->sum('variation')??0;
                     $l->short_qty = collect($l->value)->sum('shortQty')??0;
@@ -436,6 +436,7 @@ class WashProductionReportController extends Controller
                     $l->line_name = $line[$l->hr_line_id]['hr_line_name'];
                     $l->in_qty = collect($l->value)->sum('in_qty')??0;
                     $l->out_qty = collect($l->value)->sum('out_qty')??0;
+                    $l->balance = collect($l->value)->sum('balance')??0;
                     $l->count = collect($l->value)->sum('out_qty')??0;
                     $l->row_count = count($l->value);
                     $l->variation = collect($l->value)->sum('variation')??0;

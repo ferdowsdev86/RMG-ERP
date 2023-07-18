@@ -12,13 +12,14 @@ use App\Models\Inventory\MrCatItem;
 use App\Models\Merch\MaterialColor;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Inventory\MrMatarialCatagory;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\StoreInventory\StoreDirectMachinaryStock;
+use App\Models\StoreInventory\StoreDirectStationaryStock;
 use App\Models\StoreInventory\StoreDirectMachinaryReceive;
-use App\Http\Requests\DirectInventory\DirectMachinaryInventoryRequest;
 use App\Models\StoreInventory\StoreDirectStationaryReceive;
-use Rap2hpoutre\FastExcel\FastExcel;
+use App\Http\Requests\DirectInventory\DirectMachinaryInventoryRequest;
 
 class DirectMachinaryInventoryController extends Controller
 {
@@ -37,7 +38,7 @@ class DirectMachinaryInventoryController extends Controller
         $data = [
             'hr_units' => Unit::query()->whereIn('hr_unit_id', explode(",", auth()->user()->unit_permissions))->select('hr_unit_id as value', 'hr_unit_short_name as label')->whereIn('hr_unit_id', [1, 2, 3, 8])->orderBy('hr_unit_name', 'desc')->whereNotIn('hr_unit_id', [4,5,9,16])->get(),
             'uoms' => DB::table('uom')->select('measurement_name as label')->get()->toArray(),
-            'items' => StoreDirectMachinaryReceive::select('item_name as label')->distinct()->where('category', 'niddle')->get()->toArray(),
+            'items' => StoreDirectMachinaryStock::select('item_name as label')->distinct()->where('category', 'niddle')->get()->toArray(),
             'attributes' => [
                 'current_date' => now()->format('Y-m-d')
             ]
@@ -161,7 +162,7 @@ class DirectMachinaryInventoryController extends Controller
 
         // DB::connection()->enableQueryLog();
 
-        $categoreis = StoreDirectMachinaryReceive::select('item_name as label')->distinct()->where('category', $request->category)->get()->toArray();
+        $categoreis = StoreDirectMachinaryStock::select('item_name as label')->distinct()->where('category', $request->category)->get()->toArray();
         
         return JsonResource::collection($categoreis);
     }
@@ -169,7 +170,7 @@ class DirectMachinaryInventoryController extends Controller
     public function getStationaryItemsByCategory(Request $request)
     {
         if ($request->category) {
-            $categoreis = StoreDirectStationaryReceive::select('item_name as label')->distinct()->where('category', 'LIKE', '%'.$request->category.'%')->get()->toArray();
+            $categoreis = StoreDirectStationaryStock::select('item_name as label')->distinct()->where('category', 'LIKE', '%'.$request->category.'%')->get()->toArray();
 
             return JsonResource::collection($categoreis);
         }

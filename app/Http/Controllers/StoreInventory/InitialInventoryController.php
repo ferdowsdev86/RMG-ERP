@@ -869,6 +869,7 @@ class InitialInventoryController extends Controller
                                         'item_name' => $unit_p->first()->item_name ?? null,
                                         'clr_name' => $unit_p->first()->clr_name ?? null,
                                         'pi_no' => $unit_p->first()->pi_no ?? null,
+                                        'stl_id' => $unit_p->first()->stl_id ?? null,
                                         'receive_qty' => null,
                                         'act_qty' => null,
                                         'cutable_witdh' => null,
@@ -906,7 +907,7 @@ class InitialInventoryController extends Controller
                     // dd($pi_item_color);
                     foreach ($pi_item_color as $pi_id => $pi) {
                         // foreach ($pi as $item_id => $item) {
-                        foreach ($pi as $item_id => $color) {
+                        foreach ($pi as $item_id => $color) {                        
                             // foreach ($color as $unit_p) {
                                 $pi_info = (object)[
                                     'id' => null,
@@ -931,6 +932,7 @@ class InitialInventoryController extends Controller
                                     'item_name' => $color->first()->item_name ?? null,
                                     'clr_name' => $color->first()->clr_name ?? null,
                                     'pi_no' => $color->first()->pi_no ?? null,
+                                    'stl_id' => $color->first()->stl_id ?? null,
                                     'receive_qty' => null,
                                     'act_qty' => null,
                                     'cutable_witdh' => null,
@@ -2221,6 +2223,7 @@ class InitialInventoryController extends Controller
                 'g.measurement_short_name',
                 'h.stl_description',
                 'i.construction',
+                'h.stl_id'
                 // 'acc.receive_qty',
             ])
             ->whereIn('a.id', $pi_ids)

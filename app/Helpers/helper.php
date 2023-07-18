@@ -1962,6 +1962,15 @@ if(!function_exists('get_production_operation_ids_for_journal')) {
     }
 }
 
+if(!function_exists('get_production_opr_without_ids_for_journal')) {
+    function get_production_opr_without_ids_for_journal()
+    {
+        // return Cache::remember('production_operation_for_journal', 100000000, function () {
+            return DB::table('mr_operation')->select('opr_id')->whereIn('opr_name', ['Sewing', 'Finishing', 'Wash'])->get()->pluck('opr_id');
+        // });
+    }
+}
+
 if (!function_exists('get_packing_operation_id')) {
     function get_packing_operation_id()
     {

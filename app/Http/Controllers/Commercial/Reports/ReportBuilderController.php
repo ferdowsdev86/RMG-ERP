@@ -901,6 +901,7 @@ class ReportBuilderController extends Controller
 
     public function consignmentMonitoringReport($input)
     {
+
         $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
         if ($monitoring_type == 'land_road_wise_report') {
             $import_master = ImportMaster::query()
@@ -1029,7 +1030,7 @@ class ReportBuilderController extends Controller
                     'import_child_manual_pi.cm_pi_master_for_buyer',
                 ])
                 ->whereHas('btb_master')
-                ->where('ship_mode_id', '=', 3)
+                ->where('ship_mode_id', '=', 1)
                 ->where(function (Builder $builder) {
                     $builder->where('vsl_berth', '!=', null)
                     ->orWhere('document_dsp', '!=', null);

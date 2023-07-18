@@ -106,6 +106,11 @@
                                         Consignment Monitoring Report <small>({{ tileMake(monitoring_type) }})</small>
                                     </h4>
                                 </div>
+                                <div class="col-sm-3">
+                                </div>
+                                <div class="col-md-12 d-flex justify-content-center pt-0">
+                                    <div style="width: 20px;height: 20px;background-color:rgba(197, 225, 194, 0.6);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Delivered </div>
+                                </div>
                             </div>
                         </div>
                         <hr>
@@ -113,12 +118,11 @@
                             <div class="row">
                                     <div class="col-sm-12" v-for="(report_data, index) in data" :key="index">
                                         <h3>Buyer: {{ index }}</h3>
-                                        <table class="table table-bordered table-striped table-hover table-head" style="white-space: nowrap;">
+                                        <table class="table table-bordered table-sm">
                                             <thead>
                                             <tr>
                                                 <th v-for="(col, colIndex) in columnSequence"
-                                                    style="min-width: 180px; background-color: #97d5dc"
-                                                    :key="colIndex" class="capitalize cursor-pointer text-center bg-gradient"
+                                                    :key="colIndex" class="capitalize cursor-pointer text-center bg-primary text-white sticky-head"
                                                     @click="sortBy(col.name)">
                                                     {{ columnName(col) }}
 <!--                                                    <span class="dataTables_filter">
@@ -131,17 +135,17 @@
                                             <template v-for="(report, report_data_index) in report_data">
                                                 <template v-if="report.container_and_size.length > 0">
                                                     <template v-for="(container, container_index) in report.container_and_size">
-                                                        <tr :key="report_data_index+' '+container_index">
+                                                        <tr :style="report.delivery_date ? 'background:rgba(197, 225, 194, 0.6);' : ''" :key="report_data_index+' '+container_index">
                                                             <template v-for="(col, colIndex) in columnSequence">
                                                                 <template v-if="col.name !== 'container_and_size'">
-                                                                    <td class="text-center" :rowspan="report.container_and_size.length" v-if="container_index === 0">
+                                                                    <td class="text-center" style="white-space:nowrap;" :rowspan="report.container_and_size.length" v-if="container_index === 0">
                                                                         <p>
                                                                             {{ report[col.name] }}
                                                                         </p>
                                                                     </td>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <td class="text-center">
+                                                                    <td class="text-center" style="white-space:nowrap;">
                                                                         <p>
                                                                             {{ container.name }}/{{ container.size }}
                                                                         </p>
@@ -152,17 +156,17 @@
                                                     </template>
                                                 </template>
                                                 <template v-else>
-                                                    <tr :key="report_data_index">
+                                                    <tr :style="report.delivery_date ? 'background:rgba(197, 225, 194, 0.6);' : ''" :key="report_data_index">
                                                         <template v-for="(col, colIndex) in columnSequence">
                                                             <template v-if="col.name !== 'container_and_size'">
-                                                                <td class="text-center">
+                                                                <td class="text-center" style="white-space:nowrap;">
                                                                     <p>
                                                                         {{ report[col.name] }}
                                                                     </p>
                                                                 </td>
                                                             </template>
                                                             <template v-else>
-                                                                <td class="text-center">
+                                                                <td class="text-center" style="white-space:nowrap;">
                                                                     <p>
 
                                                                     </p>

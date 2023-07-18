@@ -237,7 +237,7 @@
 
 <script>
     export default {
-        name: "DailyProductionManage",
+        name: "DailyProductionStatus",
         props: ["attributes"],
         data() {
             return {

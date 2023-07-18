@@ -94,24 +94,23 @@
                                                 <template v-for="(lineData, key2) in floorData">
                                                     <template v-for="(styleData, key3) in lineData.value">
                                                         <tr>
-                                                            <td style="vertical-align: middle; text-align: center;" >{{lineData.floor_name}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" >{{lineData.line_name}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{lineData.floor_name}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{lineData.line_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.stl_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.clr_name}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.po_no}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.po_qty}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.in_qty}}</td>
-                                                            <td style="vertical-align: middle; text-align: center;" >{{styleData.out_qty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center;">{{styleData.out_qty}}</td>
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.balance}}</td>
                                                         </tr>
                                                     </template>
                                                 </template>
-                                            
+
                                                 <br />
                                             </tbody>
                                         </template>
-                                        <tbody>
-                                        </tbody>
+                                        <tbody></tbody>
                                     </table>
                                 </div>
                                 <hr />
@@ -177,7 +176,6 @@
                         });
                 }
             },
-     
         },
     };
 </script>

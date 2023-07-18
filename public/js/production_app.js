@@ -26693,7 +26693,70 @@ var render = function render() {
             "text-align": "center"
           }
         }, [_vm._v(_vm._s(styleData.balance))])])];
-      })];
+      }), _vm._v(" "), _c("tr", [_c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }, [_vm._v(_vm._s(lineData.in_qty))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }, [_vm._v(_vm._s(lineData.out_qty))]), _vm._v(" "), _c("td", {
+        staticStyle: {
+          "vertical-align": "middle",
+          "text-align": "center",
+          "font-weight": "bold",
+          "background-color": "aliceblue"
+        }
+      }, [_vm._v(_vm._s(lineData.balance))])])];
     }), _vm._v(" "), _c("br")], 2)];
   }), _vm._v(" "), _c("tbody")], 2)]), _vm._v(" "), _c("hr")])])])])])])]);
 };
@@ -26784,7 +26847,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "12.5%"
     }
-  }, [_vm._v("Receive Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Send To Wash")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"
@@ -26792,7 +26855,7 @@ var staticRenderFns = [function () {
     attrs: {
       width: "12.5%"
     }
-  }, [_vm._v("Output Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Receive To Wash")]), _vm._v(" "), _c("th", {
     staticStyle: {
       "vertical-align": "middle",
       "text-align": "center"

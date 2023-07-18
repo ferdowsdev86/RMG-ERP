@@ -12,7 +12,7 @@ use App\Models\PmsModels\Accounts\ExchangeRate;
 
 class FinanceService
 {
-    public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data){
+    public function saveLedgerEntries($entry_type_id, $datetime, $tag_id, $number, $notes, $items, $exchange_rate_id = 3, $is_advance = 0, $advance_category_id = 0, $is_manual = 0, $company_id = 0,$json_data, $meta = []){
         if($company_id == 0){
             $company_id = auth()->user()->costCentre ? auth()->user()->costCentre->company_id : 0;
         }
@@ -45,7 +45,8 @@ class FinanceService
                     'subject_type' => $json_data->subject_type,
                     'source_point' => $json_data->source_point,
                     'show_json_data' => $json_data->show_json_data,
-                    'json_details' => $json_data->details
+                    'json_details' => $json_data->details,
+                    'meta' => $meta,
                 ]);
 
                 reviewStatus($entry, true);

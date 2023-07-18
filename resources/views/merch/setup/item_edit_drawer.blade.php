@@ -19,6 +19,7 @@
         </div> --}}
         <input type="hidden" id="edit_inventory_account_id" value="{{ $mitem->inventory_account_id }}">
         <input type="hidden" id="edit_cogs_account_id" value="{{ $mitem->cogs_account_id }}">
+        <input type="hidden" id="edit_debit_account" value="{{ $mitem->debit_account}}">
         <input type="hidden" name="id" value="{{ $mitem->id }}">
         <div class="row">
             <div class="col">
@@ -123,6 +124,30 @@
                                     </select>
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                        <div class="form-group has-float-label select-search-group">
+                            <label for="debit_acc">Debit Account</label>
+                            <select id="edit_debit_acc" name="debit_account" class="form-control" required>
+                                <option value="">Select Account</option>
+                            <option disabled style="color: red !important;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1020103] Work-in-progress</option>
+                                <option data-closing-balance="0" value="102010301">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010301] Cutting
+                                </option>
+                                <option data-closing-balance="0" value="102010302">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010302] Sewing
+                                </option>
+                                <option data-closing-balance="0" value="102010303">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010303] Washing
+                                </option>
+                                <option data-closing-balance="0" value="102010304">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010304] Finishing
+                                </option>
+                                <option data-closing-balance="0" value="102010305">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[102010305] Packing
+                                </option>
+                            </select>
+                        </div>
+                    </div>
                     </div>
                 </div>
                 <div class="form-group text-right">

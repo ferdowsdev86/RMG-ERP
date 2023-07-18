@@ -60,6 +60,15 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     //cutting production report 
     $router->resource('cutting_production_report', 'CuttingProductionReportController');
     $router->get('cutting_production_excel_report', 'CuttingProductionReportController@excelReport');
+
+    //wash production report
+    $router->get('wash_production_report', 'WashProductionReportController@index');
+    $router->post('wash_production_report', 'WashProductionReportController@getDailyProductionData');
+    $router->get('wash_production_report/report-data-excel', 'WashProductionReportController@dailyProductionStatusExcel');
+
+
+
+
 });
 
 Route::prefix('production')->namespace('Production\Finance')->group(function (Router $router) {

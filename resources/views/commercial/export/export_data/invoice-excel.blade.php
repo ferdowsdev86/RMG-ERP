@@ -271,9 +271,53 @@
                             </div>
                         </td>
                     </tr>
+                  
+                   @if(intval($export->tc_po)>0)
+                     <tr>
+                        <td colspan="11">
+                            
+                        </td>
+                    </tr>
+                     <tr>
+                        <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black; border-bottom:1px solid white;font-weight:bold;">
+                          
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
+                        <td colspan="2" style="text-align:center;border:1px solid white;text-transform:uppercase;"><b>TOTAL PIECES</b></td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;" ><b>TOTAL CTNS</b></td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL NET WEIGHT</b></td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL GROSS WEIGHT</b></td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>TOTAL CBM</b></td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;"><b>H.S. CODE</b></td>
+                        <td colspan="2" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" ><b>FABRIC COMPOSITION</b></td>
+                    </tr>
+                        @foreach ($export->po_info as $po)
+                    <tr>
+                        <td colspan="2" style="text-align:center;border-top:white;border-right:white;border-left:black;border-bottom: 1px solid white;text-transform:uppercase;">{{ $po->po_no }}/{{ $po->stl_no }}</td>
+                        <td colspan="2" style="text-align:center;border:1px solid white;text-transform:uppercase;">{{ (int) $po->inv_qty }}</td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;" >{{ (int) $po->carton_qty }}</td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->net_weight,2,'.','') }}</td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->gross_weight,2,'.','') }}</td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ number_format($po->cbm,4,'.','') }}</td>
+                        <td style="text-align:center; border:1px solid white; text-transform:uppercase;">{{ $po->hs_code }}</td>
+                        <td colspan="2" style="text-align:center; border-right:1px solid black; border-left:white; border-top:white; border-bottom: 1px solid white; text-transform:uppercase;" >{{$po->fabric_description}}</td>
+                    </tr>
+                    @endforeach
+                     <tr>
+                        <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;border-top:1px solid white;">
+                          
+                        </td>
+                    </tr>
+                    @endif
 
                 </tbody>
             </table>
+            <div> 
+            
+            </div>
 
         @elseif ($export->mr_buyer_b_id == 51)
             <table class="table table-bordered custom-table" width="100%">

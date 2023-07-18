@@ -92,6 +92,7 @@ class StoreIssueController extends Controller
     public function store(Request $request)
     {
         $data['type'] = 'error';
+        $getItem = item_by_id();
         DB::beginTransaction();
         try {
             $issueNo = $this->getIssueNo($request->unit_id);
@@ -190,13 +191,16 @@ class StoreIssueController extends Controller
                     // account journal
                     $journalInfo = [];
                     $journalInfo['item_name'] = $value['item_name'];
-                    $journalInfo['price'] = $orderPrice;
-                    $journalInfo['debit_account_id'] = coa_info('102010301')->id??'';
+                    $journalInfo['price'] = ($orderPrice*$value['qty']);
+                    $debitAccount = $getItem[$value['item_id']]->debit_account??null;
+                    $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
+                    $debitAcc = coa_info($debitAccountInfo);
+                    $journalInfo['debit_account_id'] = $debitAcc->id??'';
                     $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
                     $journalInfo['master_id'] = $issueId;
                     $journalInfo['details_id'] = $dId;
                     $journalInfo['name'] = 'Issue';
-                    $journalInfo['des'] = 'Issue To Cutting';
+                    $journalInfo['des'] = 'Issue To '.$debitAcc->name??'';
                     $journalInfo['item_details'] = [
                         [
                             'key' => 'Unit',
@@ -227,7 +231,11 @@ class StoreIssueController extends Controller
                             'value' => $orderPrice
                         ]
                     ];
-                    $this->issueJournal($journalInfo);
+                    $journal = $this->issueJournal($journalInfo);
+                    if($journal['type'] == 'error'){
+                        DB::rollback();
+                        return $journal;
+                    }
                 }
 
                 // stock update
@@ -524,39 +532,47 @@ class StoreIssueController extends Controller
 
     public function issueJournal($journalInfo)
     {
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
-        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-        $json_details = $journalInfo['item_details'];
-        $item_data = [];
-        $json_data = (object)[
-            'source_point' => $journalInfo['des'],
-            'show_json_data' => 1,
-            'details' => $json_details,
-            'subject_id' => $journalInfo['master_id'],
-            'subject_type' => 'mbm_store_inventory.st_issue',
-        ];
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['debit_account_id'],
-            'debit' => $total_amount,
-            'credit' => 0,
-            'narration' => '',
-            'type' => 'mbm_store_inventory.st_issue_details',
-            'source' => $journalInfo['details_id'],
-        ]);
+        $data['type'] = 'success';
+        try {
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRateId = $systemExchangeRates->id;
+            $exchangeRate = $systemExchangeRates->rate;
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $journalInfo['master_id'],
+                'subject_type' => 'mbm_store_inventory.st_issue',
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
+                'debit' => $total_amount,
+                'credit' => 0,
+                'narration' => '',
+                'type' => 'mbm_store_inventory.st_issue_details',
+                'source' => $journalInfo['details_id'],
+            ]);
 
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['credit_account_id'],
-            'debit' => 0,
-            'credit' => $total_amount,
-            'narration' => 'Item :: '.$journalInfo['item_name'],
-            'type' => 'mbm_store_inventory.st_issue_details',
-            'source' => $journalInfo['details_id']
-        ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => 'Item :: '.$journalInfo['item_name'],
+                'type' => 'mbm_store_inventory.st_issue_details',
+                'source' => $journalInfo['details_id']
+            ]);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 
     public function getIssueNo($unitId)

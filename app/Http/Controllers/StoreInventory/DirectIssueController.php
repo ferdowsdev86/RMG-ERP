@@ -341,6 +341,7 @@ class DirectIssueController extends Controller
     public function issueDetails($issueId, $request)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             if($request->type == 3){
                 $stock_type = 'App\Models\StoreInventory\StoreDirectStationaryStock';
@@ -404,7 +405,11 @@ class DirectIssueController extends Controller
                             'value' => $value['unit_price']
                         ]
                     ];
-                    $this->issueJournal($journalInfo);
+                    $journal = $this->issueJournal($journalInfo);
+                    if($journal['type'] == 'error'){
+                        DB::rollback();
+                        return $journal;
+                    }
                 }
                 
                 $items[] = $item_data;
@@ -422,11 +427,13 @@ class DirectIssueController extends Controller
                 $stock_qty = $stock->stock_qty - $value['issue_qty'];*/
                 $stockQty = $getStock[$value['id']]??'';
                 if($stockQty == ''){
+                    DB::rollback();
                     $data["message"] = $value['item_description']." Something wrong!, Please reload the page and try again";
                     return $data;
                 }
                 $stock_qty = $stockQty - $value['issue_qty'];
                 if($stock_qty < 0){
+                    DB::rollback();
                     $data["message"] = $value['item_description']." Stock not found!, Please reload the page and try again";
                     return $data;
                 }
@@ -444,8 +451,10 @@ class DirectIssueController extends Controller
                 ->whereKey('id')
                 ->bulkup($stockUpdate);
             }
+            DB::commit();
             $data['type'] = 'success';
         } catch (\Exception $e) {
+            DB::rollback();
             $data["message"] = $e->getMessage();
         }
         return $data;
@@ -471,38 +480,46 @@ class DirectIssueController extends Controller
 
     public function issueJournal($journalInfo)
     {
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
-        $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->rate;
-        $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-        $json_details = $journalInfo['item_details'];
-        $item_data = [];
-        $json_data = (object)[
-            'source_point' => $journalInfo['des'],
-            'show_json_data' => 1,
-            'details' => $json_details,
-            'subject_id' => $journalInfo['master_id'],
-            'subject_type' => 'st_dir_issue',
-        ];
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['debit_account_id'],
-            'debit' => $total_amount,
-            'credit' => 0,
-            'narration' => '',
-            'type' => 'st_dir_issue_details',
-            'source' => $journalInfo['details_id'],
-        ]);
+        $data['type'] = 'success';
+        try {
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $exchangeRateId = $systemExchangeRates->id;
+            $exchangeRate = $systemExchangeRates->rate;
+            $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
+            $json_details = $journalInfo['item_details'];
+            $item_data = [];
+            $json_data = (object)[
+                'source_point' => $journalInfo['des'],
+                'show_json_data' => 1,
+                'details' => $json_details,
+                'subject_id' => $journalInfo['master_id'],
+                'subject_type' => 'st_dir_issue',
+            ];
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['debit_account_id'],
+                'debit' => $total_amount,
+                'credit' => 0,
+                'narration' => '',
+                'type' => 'st_dir_issue_details',
+                'source' => $journalInfo['details_id'],
+            ]);
 
-        array_push($item_data, [
-            'cost_centre_id' => 2,
-            'chart_of_account_id' => $journalInfo['credit_account_id'],
-            'debit' => 0,
-            'credit' => $total_amount,
-            'narration' => 'Item :: '.$journalInfo['item_name'],
-            'type' => 'st_dir_issue_details',
-            'source' => $journalInfo['details_id']
-        ]);
-        $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            array_push($item_data, [
+                'cost_centre_id' => 2,
+                'chart_of_account_id' => $journalInfo['credit_account_id'],
+                'debit' => 0,
+                'credit' => $total_amount,
+                'narration' => 'Item :: '.$journalInfo['item_name'],
+                'type' => 'st_dir_issue_details',
+                'source' => $journalInfo['details_id']
+            ]);
+            $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
+            $data['message'] = 'Successfully journal created';
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
     }
 }

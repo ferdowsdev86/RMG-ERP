@@ -84,8 +84,8 @@
                                                 <th style="vertical-align: middle; text-align: center;" width="12.5%">Color</th>
                                                 <th style="vertical-align: middle; text-align: center;" width="12.5%">PO No</th>
                                                 <th style="vertical-align: middle; text-align: center;" width="12.5%">PO Qty</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="12.5%">Receive Qty</th>
-                                                <th style="vertical-align: middle; text-align: center;" width="12.5%">Output Qty</th>
+                                                <th style="vertical-align: middle; text-align: center;" width="12.5%">Send To Wash</th>
+                                                <th style="vertical-align: middle; text-align: center;" width="12.5%">Receive To Wash</th>
                                                 <th style="vertical-align: middle; text-align: center;" width="12%">Balance</th>
                                             </tr>
                                         </thead>
@@ -105,6 +105,17 @@
                                                             <td style="vertical-align: middle; text-align: center;">{{styleData.balance}}</td>
                                                         </tr>
                                                     </template>
+                                                    <tr>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;"></td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;">{{lineData.in_qty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue;">{{lineData.out_qty}}</td>
+                                                            <td style="vertical-align: middle; text-align: center; font-weight: bold; background-color: aliceblue; ">{{lineData.balance}}</td>
+                                                        </tr>
                                                 </template>
 
                                                 <br />

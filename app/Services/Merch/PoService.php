@@ -814,7 +814,12 @@ class PoService
                                     array_pop($inEXV);
                                     $ship_mode = $inEXV[0]??'';
                                     $inco_term = $inEXV[1]??'';
-                                    break;
+                                    
+                                    if($ship_mode == 'Terms') {
+                                        $ship_mode = '';
+                                    } else {
+                                        break;
+                                    }
                                 }
                             }
                         } else {
@@ -832,7 +837,12 @@ class PoService
                                         array_pop($inEXV);
                                         $ship_mode = $inEXV[0]??'';
                                         $inco_term = $inEXV[1]??'';
-                                        break;
+
+                                        if($ship_mode == 'Terms') {
+                                            $ship_mode = '';
+                                        } else {
+                                            break;
+                                        }
                                     }
                                 }
                             }

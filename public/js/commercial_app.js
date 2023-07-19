@@ -38677,6 +38677,19 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       return counter;
+    },
+    rowColor: function rowColor(report_info) {
+      var rowColor = 'white';
+      if (report_info.delivery_date) {
+        rowColor = 'rgba(197, 225, 194, 0.6)';
+      } else if (report_info.vsl_berth || report_info.document_dispatch) {
+        if (report_info.document_dispatch && !report_info.vsl_berth) {
+          rowColor = 'rgb(115 175 255 / 50%)';
+        } else if (report_info.vsl_berth && !report_info.document_dispatch) {
+          rowColor = 'rgb(245 255 123 / 50%)';
+        }
+      }
+      return rowColor;
     }
   },
   mounted: function mounted() {}
@@ -147183,7 +147196,9 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                                        Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.tileMake(_vm.monitoring_type)) + ")")])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.tileMake(_vm.monitoring_type)) + ")")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3"
+  }), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "100%",
       height: "810px",
@@ -147199,18 +147214,11 @@ var render = function render() {
       key: index,
       staticClass: "col-sm-12"
     }, [_c("h3", [_vm._v("Buyer: " + _vm._s(index))]), _vm._v(" "), _c("table", {
-      staticClass: "table table-bordered table-striped table-hover table-head",
-      staticStyle: {
-        "white-space": "nowrap"
-      }
+      staticClass: "table table-bordered table-sm"
     }, [_c("thead", [_c("tr", _vm._l(_vm.columnSequence, function (col, colIndex) {
       return _c("th", {
         key: colIndex,
-        staticClass: "capitalize cursor-pointer text-center bg-gradient",
-        staticStyle: {
-          "min-width": "180px",
-          "background-color": "#97d5dc"
-        },
+        staticClass: "capitalize cursor-pointer text-center bg-primary text-white sticky-head",
         on: {
           click: function click($event) {
             return _vm.sortBy(col.name);
@@ -147220,24 +147228,38 @@ var render = function render() {
     }), 0)]), _vm._v(" "), _c("tbody", [_vm._l(report_data, function (report, report_data_index) {
       return [report.container_and_size.length > 0 ? [_vm._l(report.container_and_size, function (container, container_index) {
         return [_c("tr", {
-          key: report_data_index + " " + container_index
+          key: report_data_index + " " + container_index,
+          style: report.delivery_date ? "background:rgba(197, 225, 194, 0.6);" : ""
         }, [_vm._l(_vm.columnSequence, function (col, colIndex) {
           return [col.name !== "container_and_size" ? [container_index === 0 ? _c("td", {
             staticClass: "text-center",
+            staticStyle: {
+              "white-space": "nowrap"
+            },
             attrs: {
               rowspan: report.container_and_size.length
             }
           }, [_c("p", [_vm._v("\n                                                                            " + _vm._s(report[col.name]) + "\n                                                                        ")])]) : _vm._e()] : [_c("td", {
-            staticClass: "text-center"
+            staticClass: "text-center",
+            staticStyle: {
+              "white-space": "nowrap"
+            }
           }, [_c("p", [_vm._v("\n                                                                            " + _vm._s(container.name) + "/" + _vm._s(container.size) + "\n                                                                        ")])])]];
         })], 2)];
       })] : [_c("tr", {
-        key: report_data_index
+        key: report_data_index,
+        style: report.delivery_date ? "background:rgba(197, 225, 194, 0.6);" : ""
       }, [_vm._l(_vm.columnSequence, function (col, colIndex) {
         return [col.name !== "container_and_size" ? [_c("td", {
-          staticClass: "text-center"
+          staticClass: "text-center",
+          staticStyle: {
+            "white-space": "nowrap"
+          }
         }, [_c("p", [_vm._v("\n                                                                        " + _vm._s(report[col.name]) + "\n                                                                    ")])])] : [_c("td", {
-          staticClass: "text-center"
+          staticClass: "text-center",
+          staticStyle: {
+            "white-space": "nowrap"
+          }
         }, [_c("p")])]];
       })], 2)]];
     })], 2), _vm._v(" "), _c("tfoot", [_c("tr", _vm._l(_vm.columnSequence, function (col, colIndex) {
@@ -147258,6 +147280,21 @@ var staticRenderFns = [function () {
       "for": ""
     }
   }, [_c("h5", [_vm._v("Available Column")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "col-md-12 d-flex justify-content-center pt-0"
+  }, [_c("div", {
+    staticStyle: {
+      width: "20px",
+      height: "20px",
+      "background-color": "rgba(197, 225, 194, 0.6)",
+      "box-shadow": "0 1px 2px 1px rgba(0,0,0,0.5)"
+    }
+  }), _c("div", {
+    staticClass: "ml-2 mr-3"
+  }, [_vm._v(" Delivered ")])]);
 }];
 render._withStripped = true;
 
@@ -154995,7 +155032,9 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                                    Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.monitoring_type === "depz_wise_report" ? "EPZ Wise Report" : _vm.tileMake(_vm.monitoring_type)) + ")")])])]), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                    Consignment Monitoring Report "), _c("small", [_vm._v("(" + _vm._s(_vm.monitoring_type === "depz_wise_report" ? "EPZ Wise Report" : _vm.tileMake(_vm.monitoring_type)) + ")")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-3"
+  }), _vm._v(" "), _vm._m(1)])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     attrs: {
       id: "printArea"
     }
@@ -155018,11 +155057,7 @@ var render = function render() {
   }, [_c("thead", [_vm.monitoring_type === "sea_ship_wise_report" || _vm.monitoring_type === "air_wise_report" || _vm.monitoring_type === "land_road_wise_report" ? [_vm._l(_vm.columnSequence, function (col, key) {
     return [col.name !== "epz" ? [_c("th", {
       key: key,
-      staticClass: "capitalize text-center bg-gradient",
-      staticStyle: {
-        "background-color": "#97d5dc",
-        "min-width": "180px"
-      },
+      staticClass: "capitalize text-center bg-primary text-white",
       on: {
         click: function click($event) {
           return _vm.sortBy(col.name);
@@ -155034,11 +155069,7 @@ var render = function render() {
   })] : [_vm._l(_vm.columnSequence, function (col, key) {
     return [[_c("th", {
       key: key,
-      staticClass: "capitalize text-center bg-gradient",
-      staticStyle: {
-        "background-color": "#97d5dc",
-        "min-width": "180px"
-      },
+      staticClass: "capitalize text-center bg-primary text-white",
       on: {
         click: function click($event) {
           return _vm.sortBy(col.name);
@@ -155051,62 +155082,64 @@ var render = function render() {
     return [_vm._l(ship_mode_data, function (report_info, index) {
       return [report_info.container.length > 0 ? [_vm._l(report_info.container, function (container, container_index) {
         return [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
-          "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
+          style: "background: ".concat(_vm.rowColor(report_info), ";")
         }, [_vm._l(_vm.columnSequence, function (col, key2) {
           return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + container_index + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
             staticClass: "text-center",
             attrs: {
               rowspan: _vm.countShipModeTotalContainer(ship_mode_data)
             }
-          }, [_c("p", [_vm._v(_vm._s(ship_mode_name))])]) : _vm._e()] : col.name === "container" ? [_c("td", {
+          }, [_vm._v("\n                                                                            " + _vm._s(ship_mode_name) + "\n\n                                                                        ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
             staticClass: "text-center"
-          }, [_c("p", [_vm._v(_vm._s(container.name) + "/" + _vm._s(container.size))])])] : col.name === "epz" ? void 0 : [container_index === 0 ? _c("td", {
+          }, [_vm._v("\n                                                                            " + _vm._s(container.name) + "/" + _vm._s(container.size) + "\n                                                                        ")])] : col.name === "epz" ? void 0 : [container_index === 0 ? _c("td", {
             staticClass: "text-center",
             attrs: {
               rowspan: report_info.container.length
             }
-          }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])]) : _vm._e()]];
-        })], 2)] : [_c("tr", [_vm._l(_vm.columnSequence, function (col, key2) {
+          }, [_vm._v("\n                                                                            " + _vm._s(report_info[col.name]) + "\n                                                                        ")]) : _vm._e()]];
+        })], 2)] : [_c("tr", {
+          style: "background: ".concat(_vm.rowColor(report_info), ";")
+        }, [_vm._l(_vm.columnSequence, function (col, key2) {
           return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + container_index + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
             staticClass: "text-center",
             attrs: {
               rowspan: _vm.countShipModeTotalContainer(ship_mode_data)
             }
-          }, [_c("p", [_vm._v(_vm._s(ship_mode_name))])]) : _vm._e()] : col.name === "container" ? [_c("td", {
+          }, [_vm._v("\n                                                                                " + _vm._s(ship_mode_name) + "\n\n\n                                                                            ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
             staticClass: "text-center"
-          }, [_c("p", [_vm._v(_vm._s(container.name) + "/" + _vm._s(container.size))])])] : col.name === "epz" ? void 0 : [container_index === 0 ? _c("td", {
+          }, [_vm._v("\n                                                                                " + _vm._s(container.name) + "/" + _vm._s(container.size) + "\n                                                                            ")])] : col.name === "epz" ? void 0 : [container_index === 0 ? _c("td", {
             staticClass: "text-center",
             attrs: {
               rowspan: report_info.container.length
             }
-          }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])]) : _vm._e()]];
+          }, [_vm._v("\n                                                                                " + _vm._s(report_info[col.name]) + "\n                                                                            ")]) : _vm._e()]];
         })], 2)]];
       })] : [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
-        "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
+        style: "background: ".concat(_vm.rowColor(report_info), ";")
       }, [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           attrs: {
             rowspan: _vm.countShipModeTotalContainer(ship_mode_data)
           }
-        }, [_c("p", [_vm._v(_vm._s(ship_mode_name))])]) : _vm._e()] : col.name === "container" ? [_c("td", [_c("p")])] : col.name === "epz" ? void 0 : [_c("td", {
+        }, [_vm._v(_vm._s(ship_mode_name))]) : _vm._e()] : col.name === "container" ? [_c("td")] : col.name === "epz" ? void 0 : [_c("td", {
           staticClass: "text-center"
-        }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])])]];
-      })], 2)] : [_c("tr", [_vm._l(_vm.columnSequence, function (col, key2) {
+        }, [_vm._v("\n                                                                            " + _vm._s(report_info[col.name]) + "\n                                                                        ")])]];
+      })], 2)] : [_c("tr", {
+        style: "background: ".concat(_vm.rowColor(report_info), ";")
+      }, [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "ship_mode" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           attrs: {
             rowspan: _vm.countShipModeTotalContainer(ship_mode_data)
           }
-        }, [_vm._v(_vm._s(ship_mode_name))]) : _vm._e()] : col.name === "container" ? [_c("td", [_c("p")])] : col.name === "epz" ? void 0 : [_c("td", {
+        }, [_vm._v(_vm._s(ship_mode_name))]) : _vm._e()] : col.name === "container" ? [_c("td")] : col.name === "epz" ? void 0 : [_c("td", {
           staticClass: "text-center"
-        }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])])]];
+        }, [_vm._v("\n                                                                            " + _vm._s(report_info[col.name]) + "\n                                                                        ")])]];
       })], 2)]]];
     })];
   })] : [_vm._l(_vm.data, function (ship_mode_data, ship_mode_name) {
     return [_vm._l(ship_mode_data, function (report_info, index) {
       return [report_info.container.length > 0 ? [_vm._l(report_info.container, function (container, container_index) {
-        return [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
-          "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
-        }, [_vm._l(_vm.columnSequence, function (col, key2) {
+        return [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", [_vm._l(_vm.columnSequence, function (col, key2) {
           return [col.name === "epz" ? [_vm.getIndexNumber(ship_mode_name) + index + container_index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
             staticClass: "text-center",
             attrs: {
@@ -155135,9 +155168,7 @@ var render = function render() {
             }
           }, [_vm._v("\n                                                                                    " + _vm._s(report_info[col.name]) + "\n                                                                                ")]) : _vm._e()]];
         })], 2)]];
-      })] : [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", {
-        "class": report_info.vsl_berth && report_info.document_dispatch ? "td_color" : report_info.vsl_berth ? "vsl_berth_color" : "doc_disp_color"
-      }, [_vm._l(_vm.columnSequence, function (col, key2) {
+      })] : [report_info.vsl_berth || report_info.document_dispatch ? [_c("tr", [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "epz" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           staticClass: "text-center",
           attrs: {
@@ -155145,9 +155176,9 @@ var render = function render() {
           }
         }, [_vm._v("\n                                                                                " + _vm._s(ship_mode_name) + "\n                                                                            ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
           staticClass: "text-center"
-        }, [_c("p")])] : [_c("td", {
+        })] : [_c("td", {
           staticClass: "text-center"
-        }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])])]];
+        }, [_vm._v("\n                                                                                " + _vm._s(report_info[col.name]) + "\n                                                                            ")])]];
       })], 2)] : [_c("tr", [_vm._l(_vm.columnSequence, function (col, key2) {
         return [col.name === "epz" ? [_vm.getIndexNumber(ship_mode_name) + index === _vm.getIndexNumber(ship_mode_name) ? _c("td", {
           staticClass: "text-center",
@@ -155156,9 +155187,9 @@ var render = function render() {
           }
         }, [_vm._v("\n                                                                                " + _vm._s(ship_mode_name) + "\n                                                                            ")]) : _vm._e()] : col.name === "container" ? [_c("td", {
           staticClass: "text-center"
-        }, [_c("p")])] : [_c("td", {
+        })] : [_c("td", {
           staticClass: "text-center"
-        }, [_c("p", [_vm._v(_vm._s(report_info[col.name]))])])]];
+        }, [_vm._v("\n                                                                                " + _vm._s(report_info[col.name]) + "\n                                                                            ")])]];
       })], 2)]]];
     })];
   })]], 2)])])])])])])])])])]);
@@ -155176,36 +155207,35 @@ var staticRenderFns = [function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "col-sm-3"
+    staticClass: "col-md-12 d-flex justify-content-center pt-0"
   }, [_c("div", {
-    staticClass: "d-flex justify-content-center"
-  }, [_c("div", [_vm._v("If Vessel Berth and Document Dispatch exist ")]), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "20px",
       height: "20px",
-      "background-color": "#a5cace"
+      "background-color": "rgba(197, 225, 194, 0.6)",
+      "box-shadow": "0 1px 2px 1px rgba(0,0,0,0.5)"
     }
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "d-flex justify-content-center"
-  }, [_c("div", {
-    staticClass: "mr-2"
-  }, [_vm._v("If Document Dispatch exist ")]), _vm._v(" "), _c("div", {
+  }), _c("div", {
+    staticClass: "ml-2 mr-3"
+  }, [_vm._v(" Delivered ")]), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "20px",
       height: "20px",
-      "background-color": "#a9a4e3"
+      "background-color": "rgb(115 175 255 / 50%)",
+      "box-shadow": "0 1px 2px 1px rgba(0,0,0,0.5)"
     }
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "d-flex justify-content-center"
-  }, [_c("div", {
-    staticClass: "mr-2"
-  }, [_vm._v("If Vessel Berth exist ")]), _vm._v(" "), _c("div", {
+  }), _c("div", {
+    staticClass: "ml-2 mr-3"
+  }, [_vm._v(" Document Dispatch")]), _vm._v(" "), _c("div", {
     staticStyle: {
       width: "20px",
       height: "20px",
-      "background-color": "#8dc289"
+      "background-color": "rgb(245 255 123 / 50%)",
+      "box-shadow": "0 1px 2px 1px rgba(0,0,0,0.5)"
     }
-  })])]);
+  }), _c("div", {
+    staticClass: "ml-2 mr-3"
+  }, [_vm._v(" Vessel Berth ")])]);
 }];
 render._withStripped = true;
 
@@ -309002,7 +309032,7 @@ Vue.component('right-button-action', __webpack_require__(/*! ../components/Datat
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\projects\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\commercial_app.js */"./resources/js/commercial_app.js");
 
 
 /***/ })

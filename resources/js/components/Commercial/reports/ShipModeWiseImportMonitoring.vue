@@ -112,15 +112,11 @@
                                     </h4>
                                 </div>
                                 <div class="col-sm-3">
-                                    <div class="d-flex justify-content-center">
-                                        <div>If Vessel Berth and Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a5cace;"></div>
-                                    </div>
-                                    <div class="d-flex justify-content-center">
-                                        <div class="mr-2">If Document Dispatch exist </div> <div style="width: 20px;height: 20px;background-color:#a9a4e3;"></div>
-                                    </div>
-                                    <div class="d-flex justify-content-center">
-                                        <div class="mr-2">If Vessel Berth exist </div> <div style="width: 20px;height: 20px;background-color:#8dc289;"></div>
-                                    </div>
+                                </div>
+                                <div class="col-md-12 d-flex justify-content-center pt-0">
+                                    <div style="width: 20px;height: 20px;background-color:rgba(197, 225, 194, 0.6);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Delivered </div>
+                                    <div style="width: 20px;height: 20px;background-color:rgb(115 175 255 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Document Dispatch</div>
+                                    <div style="width: 20px;height: 20px;background-color:rgb(245 255 123 / 50%);box-shadow: 0 1px 2px 1px rgba(0,0,0,0.5);"></div><div class="ml-2 mr-3"> Vessel Berth </div>
                                 </div>
                             </div>
                         </div>
@@ -135,8 +131,7 @@
                                                 <template v-for="(col, key) in columnSequence">
                                                     <template v-if="col.name !== 'epz'">
                                                         <th :key="key"
-                                                            style="background-color: #97d5dc; min-width: 180px"
-                                                            class="capitalize text-center bg-gradient"
+                                                            class="capitalize text-center bg-primary text-white"
                                                             @click="sortBy(col.name)">
                                                             <span class="header_column">{{ columnName(col) }}</span>
                                                         </th>
@@ -147,8 +142,7 @@
                                                 <template v-for="(col, key) in columnSequence">
                                                     <template>
                                                         <th :key="key"
-                                                            style="background-color: #97d5dc; min-width: 180px"
-                                                            class="capitalize text-center bg-gradient"
+                                                            class="capitalize text-center bg-primary text-white"
                                                             @click="sortBy(col.name)">
                                                             <span class="header_column">{{ columnName(col) }}</span>
                                                         </th>
@@ -158,7 +152,7 @@
                                             </thead>
                                             <tbody>
 
-                                            <!--                                        Start Ship-mode Section-->
+                                            <!--Start Ship-mode Section-->
 
                                             <template v-if="monitoring_type === 'sea_ship_wise_report' || monitoring_type === 'air_wise_report' || monitoring_type === 'land_road_wise_report'">
                                                 <template v-for="(ship_mode_data, ship_mode_name) in data">
@@ -166,7 +160,8 @@
                                                         <template v-if="report_info.container.length > 0">
                                                             <template v-for="(container, container_index) in report_info.container">
                                                                 <template v-if="report_info.vsl_berth || report_info.document_dispatch">
-                                                                    <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
+                                                                    <!-- <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')"> -->
+                                                                    <tr :style="`background: ${rowColor(report_info)};`">
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                         <template v-if="col.name === 'ship_mode'">
                                                                             <td
@@ -174,13 +169,13 @@
                                                                                 :rowspan="countShipModeTotalContainer(ship_mode_data)"
                                                                                 v-if="(getIndexNumber(ship_mode_name) + container_index + index) === getIndexNumber(ship_mode_name)"
                                                                             >
-                                                                                <p>{{ ship_mode_name }}</p>
+                                                                                {{ ship_mode_name }}
 
                                                                             </td>
                                                                         </template>
                                                                         <template v-else-if="col.name === 'container'">
                                                                             <td class="text-center">
-                                                                                <p>{{ container.name }}/{{ container.size }}</p>
+                                                                                {{ container.name }}/{{ container.size }}
                                                                             </td>
                                                                         </template>
                                                                         <template v-else-if="col.name === 'epz'">
@@ -190,14 +185,14 @@
                                                                             <td class="text-center"
                                                                                 :rowspan="report_info.container.length"
                                                                                 v-if="container_index === 0">
-                                                                                <p>{{ report_info[col.name] }}</p>
+                                                                                {{ report_info[col.name] }}
                                                                             </td>
                                                                         </template>
                                                                     </template>
                                                                     </tr>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <tr>
+                                                                    <tr :style="`background: ${rowColor(report_info)};`">
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                             <template v-if="col.name === 'ship_mode'">
                                                                                 <td
@@ -205,14 +200,14 @@
                                                                                     :rowspan="countShipModeTotalContainer(ship_mode_data)"
                                                                                     v-if="(getIndexNumber(ship_mode_name) + container_index + index) === getIndexNumber(ship_mode_name)"
                                                                                 >
-                                                                                    <p>{{ ship_mode_name }}</p>
+                                                                                    {{ ship_mode_name }}
 
 
                                                                                 </td>
                                                                             </template>
                                                                             <template v-else-if="col.name === 'container'">
                                                                                 <td class="text-center">
-                                                                                    <p>{{ container.name }}/{{ container.size }}</p>
+                                                                                    {{ container.name }}/{{ container.size }}
                                                                                 </td>
                                                                             </template>
                                                                             <template v-else-if="col.name === 'epz'">
@@ -222,7 +217,7 @@
                                                                                 <td class="text-center"
                                                                                     :rowspan="report_info.container.length"
                                                                                     v-if="container_index === 0">
-                                                                                    <p>{{ report_info[col.name] }}</p>
+                                                                                    {{ report_info[col.name] }}
                                                                                 </td>
                                                                             </template>
                                                                         </template>
@@ -232,32 +227,9 @@
                                                         </template>
                                                         <template v-else>
                                                             <template v-if="report_info.vsl_berth || report_info.document_dispatch">
-                                                                <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
-                                                                <template v-for="(col, key2) in columnSequence">
-                                                                    <template v-if="col.name === 'ship_mode'">
-                                                                        <td
-                                                                            :rowspan="countShipModeTotalContainer(ship_mode_data)"
-                                                                            v-if="(getIndexNumber(ship_mode_name) + index) === getIndexNumber(ship_mode_name)"
-                                                                        ><p>{{ ship_mode_name }}</p></td>
-                                                                    </template>
-                                                                    <template v-else-if="col.name === 'container'">
-                                                                        <td>
-                                                                            <p></p>
-                                                                        </td>
-                                                                    </template>
-                                                                    <template v-else-if="col.name === 'epz'">
+                                                                <!-- <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')"> -->
 
-                                                                    </template>
-                                                                    <template v-else>
-                                                                        <td class="text-center">
-                                                                            <p>{{ report_info[col.name] }}</p>
-                                                                        </td>
-                                                                    </template>
-                                                                </template>
-                                                            </tr>
-                                                            </template>
-                                                            <template v-else>
-                                                                <tr>
+                                                                <tr :style="`background: ${rowColor(report_info)};`">
                                                                     <template v-for="(col, key2) in columnSequence">
                                                                         <template v-if="col.name === 'ship_mode'">
                                                                             <td
@@ -267,7 +239,7 @@
                                                                         </template>
                                                                         <template v-else-if="col.name === 'container'">
                                                                             <td>
-                                                                                <p></p>
+
                                                                             </td>
                                                                         </template>
                                                                         <template v-else-if="col.name === 'epz'">
@@ -275,7 +247,32 @@
                                                                         </template>
                                                                         <template v-else>
                                                                             <td class="text-center">
-                                                                                <p>{{ report_info[col.name] }}</p>
+                                                                                {{ report_info[col.name] }}
+                                                                            </td>
+                                                                        </template>
+                                                                </template>
+                                                            </tr>
+                                                            </template>
+                                                            <template v-else>
+                                                                <tr :style="`background: ${rowColor(report_info)};`">
+                                                                    <template v-for="(col, key2) in columnSequence">
+                                                                        <template v-if="col.name === 'ship_mode'">
+                                                                            <td
+                                                                                :rowspan="countShipModeTotalContainer(ship_mode_data)"
+                                                                                v-if="(getIndexNumber(ship_mode_name) + index) === getIndexNumber(ship_mode_name)"
+                                                                            >{{ ship_mode_name }}</td>
+                                                                        </template>
+                                                                        <template v-else-if="col.name === 'container'">
+                                                                            <td>
+
+                                                                            </td>
+                                                                        </template>
+                                                                        <template v-else-if="col.name === 'epz'">
+
+                                                                        </template>
+                                                                        <template v-else>
+                                                                            <td class="text-center">
+                                                                                {{ report_info[col.name] }}
                                                                             </td>
                                                                         </template>
                                                                     </template>
@@ -297,7 +294,8 @@
                                                             <template v-if="report_info.container.length > 0">
                                                                 <template v-for="(container, container_index) in report_info.container">
                                                                     <template v-if="report_info.vsl_berth || report_info.document_dispatch">
-                                                                        <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
+                                                                        <!-- <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')"> -->
+                                                                        <tr>
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                             <template
                                                                                 class="text-center"
@@ -362,7 +360,8 @@
                                                             </template>
                                                             <template v-else>
                                                                 <template v-if="report_info.vsl_berth || report_info.document_dispatch">
-                                                                    <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')">
+                                                                    <!-- <tr :class="report_info.vsl_berth && report_info.document_dispatch ? 'td_color' : (report_info.vsl_berth ? 'vsl_berth_color' : 'doc_disp_color')"> -->
+                                                                        <tr>
                                                                         <template v-for="(col, key2) in columnSequence">
                                                                             <template v-if="col.name === 'epz'">
                                                                                 <td class="text-center"
@@ -373,13 +372,11 @@
                                                                                 </td>
                                                                             </template>
                                                                             <template v-else-if="col.name === 'container'">
-                                                                                <td class="text-center">
-                                                                                    <p></p>
-                                                                                </td>
+                                                                                <td class="text-center"> </td>
                                                                             </template>
                                                                             <template v-else>
                                                                                 <td class="text-center">
-                                                                                    <p>{{ report_info[col.name] }}</p>
+                                                                                    {{ report_info[col.name] }}
                                                                                 </td>
                                                                             </template>
                                                                         </template>
@@ -397,13 +394,11 @@
                                                                                 </td>
                                                                             </template>
                                                                             <template v-else-if="col.name === 'container'">
-                                                                                <td class="text-center">
-                                                                                    <p></p>
-                                                                                </td>
+                                                                                <td class="text-center"></td>
                                                                             </template>
                                                                             <template v-else>
                                                                                 <td class="text-center">
-                                                                                    <p>{{ report_info[col.name] }}</p>
+                                                                                    {{ report_info[col.name] }}
                                                                                 </td>
                                                                             </template>
                                                                         </template>
@@ -514,6 +509,24 @@ export default {
                 }
             })
             return counter;
+        },
+        rowColor(report_info)
+        {
+            let rowColor = 'white';
+            if(report_info.delivery_date)
+            {
+                rowColor = 'rgba(197, 225, 194, 0.6)';
+            }else if(report_info.vsl_berth || report_info.document_dispatch)
+            {
+                if(report_info.document_dispatch && !report_info.vsl_berth)
+                {
+                    rowColor = 'rgb(115 175 255 / 50%)';
+                }else if(report_info.vsl_berth && !report_info.document_dispatch)
+                {
+                    rowColor = 'rgb(245 255 123 / 50%)';
+                }
+            }
+            return rowColor;
         }
     },
     mounted() {

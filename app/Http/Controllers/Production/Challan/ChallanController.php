@@ -180,7 +180,10 @@ class ChallanController extends Controller
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
+
             if ($request->challan_type == 0) {
+                $totalPrice = 0;
+                $totalQty = 0;
                 $pr_challan_child = [];
                 foreach ($request->order as $order) {
                     $childInsert = [
@@ -194,17 +197,32 @@ class ChallanController extends Controller
                         'remarks' => $order['rmks'] ?? null,
                         'po_delivery_country' => $order['po_delivery_country'] ?? null,
                     ];
-                    $dId = DB::table('mbm_production.pr_challan_child')->insertGetId($childInsert);
-                    $journal = $this->createChallanJournal($dId, $childInsert, $request);
-                    if($journal['type'] == 'error'){
-                        DB::rollback();
-                        return $journal;
-                    }
                     $pr_challan_child[] = $childInsert;
+
+                    $price = DB::table('mr_purchase_order as p')
+                        ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
+                        ->where('p.po_id', $order['po_id'])
+                        ->pluck('c.agent_fob')->first()??0;
+                    $qty = $order['shift_qty']??0;
+                    $price = $price*$qty;
+                    $totalQty += $qty;
+                    $totalPrice += $price;
                 }
-                /*if (count($pr_challan_child) != 0) {
+                $getPo = array_unique(array_column($request->order, 'po_no'));
+                $poNo = implode(',', $getPo);
+                // create challan journal
+                $masterInsert['price'] = $totalPrice;
+                $masterInsert['qty'] = $totalQty;
+                $masterInsert['po_list'] = $poNo;
+                $masterInsert['pr_challan_master_id'] = $pr_challan_master_id;
+                $journal = $this->createChallanJournal($masterInsert, $request);
+                if($journal['type'] == 'error'){
+                    DB::rollback();
+                    return $journal;
+                }
+                if (count($pr_challan_child) != 0) {
                     DB::table('mbm_production.pr_challan_child')->insert($pr_challan_child);
-                }*/
+                }
             } else {
                 $pr_challan_child_general = [];
                 foreach ($request->order as $order) {
@@ -224,8 +242,7 @@ class ChallanController extends Controller
                         'invoice' => $order['invoice'] ?? null,
                         'remarks' => $order['rmks'] ?? null,
                     ];
-                    // $dId = DB::table('mbm_production.pr_challan_child_general')->insertGetId($childInsert);
-                    // $this->createChallanJournal($dId, $childInsert);
+                    
                     $pr_challan_child_general[] = $childInsert;
                 }
                 if (count($pr_challan_child_general) != 0) {
@@ -245,29 +262,18 @@ class ChallanController extends Controller
         }
     }
 
-    public function createChallanJournal($dId, $childInsert, $request)
+    public function createChallanJournal($masterInsert, $request)
     {
         $data['type'] = 'success';
         try {
             // account journal
             $journalInfo = [];
-            if($request->challan_type == 0){
-                $price = DB::table('mr_purchase_order as p')
-                    ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
-                    ->where('p.po_id', $childInsert['po_id'])
-                    ->pluck('c.agent_fob')->first()??0;
-                $qty = $childInsert['shift_qty']??0;
-                $price = $price*$qty;
-                $detailsTable = 'mbm_production.pr_challan_child';
-            }else{
-                return '';
-            }
+            
             $unit = unit_by_id();
             $buyer = buyer_by_id();
-            $journalInfo['price'] = $price;
+            $journalInfo['price'] = $masterInsert['price'];
             $journalInfo['debit_account_id'] = coa_info('1020105')->id??'';
             $journalInfo['credit_account_id'] = coa_info('1020104')->id??'';
-            $journalInfo['details_id'] = $dId;
             $journalInfo['name'] = 'Challan Export';
             $journalInfo['des'] = 'FG to GITE';
             $journalInfo['item_details'] = [
@@ -286,6 +292,15 @@ class ChallanController extends Controller
                 ],[
                     'key' => 'Challan Type',
                     'value' => $request->challan_type == 0?'Export':'General'
+                ],[
+                    'key' => 'Total Qty',
+                    'value' => $masterInsert['qty']
+                ],[
+                    'key' => 'Total Price',
+                    'value' => $masterInsert['price']
+                ],[
+                    'key' => 'PO List',
+                    'value' => $masterInsert['po_list']
                 ]
             ];
 
@@ -300,7 +315,7 @@ class ChallanController extends Controller
                 'source_point' => $journalInfo['des'],
                 'show_json_data' => 1,
                 'details' => $json_details,
-                'subject_id' => $childInsert['pr_challan_master_id'],
+                'subject_id' => $masterInsert['pr_challan_master_id'],
                 'subject_type' => 'mbm_production.pr_challan_master',
             ];
             array_push($item_data, [
@@ -309,8 +324,8 @@ class ChallanController extends Controller
                 'debit' => $total_amount,
                 'credit' => 0,
                 'narration' => '',
-                'type' => $detailsTable,
-                'source' => $journalInfo['details_id'],
+                'type' => $masterInsert['pr_challan_master_id'],
+                'source' => 'mbm_production.pr_challan_master',
             ]);
 
             array_push($item_data, [
@@ -319,8 +334,8 @@ class ChallanController extends Controller
                 'debit' => 0,
                 'credit' => $total_amount,
                 'narration' => '',
-                'type' => $detailsTable,
-                'source' => $journalInfo['details_id']
+                'type' => $masterInsert['pr_challan_master_id'],
+                'source' => 'mbm_production.pr_challan_master'
             ]);
             $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, 0, $json_data);
             $data['message'] = 'Successfully journal created';

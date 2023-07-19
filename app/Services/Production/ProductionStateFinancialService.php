@@ -117,7 +117,7 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$opr]['prod_qty']  = 0;
             $data['value'][$opr]['cost'] = 0.0;
             if ($opr == 'cutting') {
-                $data['value'][$opr]['fabric_length'] = 0.0;
+                $data['value'][$opr]['fabric_quantity'] = 0.0;
             }
             if ($opr == 'sewing') {
                 $data['value'][$opr]['details'] = [];
@@ -189,7 +189,7 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$oprName]['cost'] += $cutting->cost;
             $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
             $fabricLength = floatval($cutting->prod_qty) / floatval($cutting->per_unit_consumption);
-            $data['value'][$oprName]['fabric_length'] += $fabricLength;
+            $data['value'][$oprName]['fabric_quantity'] += $fabricLength;
             $data['value'][$oprName]['meta']['details'][] = [
                 'po_id' => $cutting->po_id,
                 'po_no' => $cutting->po_no,
@@ -453,7 +453,7 @@ class ProductionStateFinancialService extends BaseService
                 $washInfo = $formData['operation_data']['wash_info'];
             }
 
-            $fabricLength = $formData['operation_data']['fabric_length'];
+            $fabricLength = $formData['operation_data']['fabric_quantity'];
 
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }

@@ -460,7 +460,7 @@ class ProductionStateFinancialService extends BaseService
             
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }
-        dd($journalInfo);
+        // dd($journalInfo);
         $meta = [$formData['operation_data']['meta']];
         // dd("turn off");
         return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);

@@ -21259,7 +21259,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-plus-square"
-  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Packing")]), _vm._v(" "), _c("th", [_vm._v("FOQ")]), _vm._v(" "), _c("td", {
+  }), _vm._v(" Create Journal")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Packing")]), _vm._v(" "), _c("th", [_vm._v("FG")]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.data.packing ? _vm.data.packing.prod_qty : 0))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"

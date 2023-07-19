@@ -15,7 +15,7 @@
                 </li>
                 <li class="active"> Create</li>
                 <li class="top-nav-btn">
-                    <a target="_blank" href="{{ url('/store_inventory/issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Issue List">
+                    <a target="_blank" href="{{ url('/store_inventory/store-issue')}}" class="btn view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Store Issue List">
                         <i class="las la-list"></i>
                     </a>
                 </li>

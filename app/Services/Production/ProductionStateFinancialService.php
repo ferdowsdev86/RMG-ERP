@@ -49,7 +49,7 @@ class ProductionStateFinancialService extends BaseService
         ],
         'packing' => [
             'name' => 'Packing',
-            'narration' => 'WIP :: Packing to FOQ'
+            'narration' => 'WIP :: Packing to FG'
         ],
     ];
 
@@ -165,6 +165,7 @@ class ProductionStateFinancialService extends BaseService
             $p->order_id = $getF->order_id;
             // (consumption + consumption * extra percent / 100) * per unit cost
             $p->per_unit_price = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100)) * floatval($getF->precost_unit_price);
+            $p->per_unit_consumption = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100));
 
             return $p;
         })->keyBy('order_id');
@@ -187,6 +188,7 @@ class ProductionStateFinancialService extends BaseService
                 'po_no' => $cutting->po_no,
                 'order_id' => $cutting->order_id,
                 'prod_qty' => $cutting->prod_qty,
+                'unit_consumption' => $cutting->per_unit_consumption,
                 'cost' => $cutting->cost
             ];
         });
@@ -200,7 +202,7 @@ class ProductionStateFinancialService extends BaseService
 
         // sewing and finishing and packing
         $financialData = DB::table('daily_productions as dp')
-            ->select('dp.po_id', 'mpo.po_no', 'mpo.mr_order_entry_order_id as order_id', 'opr.opr_name', 'dp.prod_qty')
+            ->select('dp.po_id', 'mpo.po_no', 'mpo.mr_order_entry_order_id as order_id', DB::raw('LOWER(opr.opr_name) as opr_name'), 'dp.prod_qty')
             ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', 'dp.po_id')
             ->leftJoin('mr_operation as opr', 'opr.opr_id', 'dp.mr_operation_type_id')
             ->where('dp.prod_unit_id', $unitId)
@@ -224,32 +226,29 @@ class ProductionStateFinancialService extends BaseService
         }
         $financialOrdIds = array_unique(array_column($financialData, 'order_id'));
         $financialBomData = DB::table('mr_order_bom_costing_booking')
-            ->select('order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price')
+            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
             ->whereIn('order_id', $financialOrdIds)
+            ->where('issue_flag', 1)
             ->get();
+        // dd($financialBomData);
         $orderWiseWash = DB::table('mr_order_operation_n_cost')
             ->whereIn('mr_order_entry_order_id', $financialOrdIds)
             ->where('mr_operation_opr_id', get_operation_id_by_name('wash'))
             ->pluck('unit_price', 'mr_order_entry_order_id');
+        
+        $financialBomData = collect($financialBomData)->groupBy('order_id', true);
         // dd($financialData);
-        $orderWisePrice = collect($financialBomData)->groupBy('order_id', true)
-            ->map(function($q, $ordKey){
-                $price = 0;
-                foreach ($q as $key => $fdata) {
-                    $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-                    $price += $unitPrice;
-                }
-                return $price;
-        });
-        // dd($orderWisePrice);
         foreach ($financialData as $key => $fdata) {
-            $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
-            $unitPrice = $orderWisePrice[$fdata->order_id]??0;
             $oprName = strtolower($fdata->opr_name);
+            $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
             $wash_price = 0;
             if($oprName == 'wash'){
                 $wash_price = $orderWiseWash[$fdata->order_id]??0;
-                $unitPrice += $wash_price;
+            }
+            $bomData = $financialBomData[$fdata->order_id]??[];
+            $unitPrice = 0;
+            if(count($bomData) > 0){
+                $unitPrice = $this->getOprWiseInfo($oprName, $wash_price, $bomData, $fdata);
             }
             $fdata->prod_qty = intval($fdata->prod_qty);
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
@@ -303,6 +302,28 @@ class ProductionStateFinancialService extends BaseService
         $data['type'] = 'success';
         
         return $data;
+    }
+
+    public function getOprWiseInfo($oprName, $wash_price, $bomData, $fdata)
+    {
+        $incPrice = 0;
+        if($oprName == 'sewing'){
+            $whereData = ['cutting', 'sewing'];
+        }elseif ($oprName == 'wash' || $oprName == 'washing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing'];
+            $incPrice = $wash_price;
+        }elseif ($oprName == 'finishing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing', 'finishing'];
+            $incPrice = $wash_price;
+        }elseif ($oprName == 'packing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing', 'finishing', 'packing'];
+            $incPrice = $wash_price;
+        }else{
+            $whereData = ['cutting'];
+        }
+        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('unit_cost')??0;
+        $unit_price += $incPrice;
+        return $unit_price;
     }
 
     /**

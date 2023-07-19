@@ -172,13 +172,13 @@ class ProductionStateFinancialService extends BaseService
 
         $cuttingInfo = collect($cuttingInfo)->map(function($q)use($getFabric){
             $price = $getFabric[$q->order_id]->per_unit_price??0;
+            $q->per_unit_consumption = $getFabric[$q->order_id]->per_unit_consumption??0;
             $q->cost = $q->prod_qty * $price;
             $q->po_no = $getFabric[$q->order_id]->po_no;
             return $q;
         });
 
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
-            // dd($cutting);
             $oprName = 'cutting';
             $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;

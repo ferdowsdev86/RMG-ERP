@@ -120,17 +120,22 @@ $i =1;
             @foreach ($piDetails as $pi )
                         <tr class="text-center">
                             <td>{{ $i++ }}</td>
-
-                                <td>{{ $pi->order_code??'' }}</td>
-
-
-
+                            <td>{{ $pi->order_code??'' }}</td>
                             <td>{{ $pi->item_name??''}}</td>
+                            @php
+                                $color_id = isset($color[$pi->clr_id]->article)? $color[$pi->clr_id]->article:(isset($color[$pi->material_clr_id]->article)?$color[$pi->material_clr_id]->article:null);
+                            @endphp
                             <td>
-                                @if (isset($article[$pi->art_id]->art_name))
+                                @if (isset($article[intval($color_id)]->art_name) && $depends_on == 1)
+                                    {{ $article[$color[$pi->clr_id]->article]->art_name }}<br>
+                                    {{ $article[$color[$pi->clr_id]->article]->composition }} <br>
+                                    {{ $article[$color[$pi->clr_id]->article]->construction }} <br>
+                                @else
+                                @isset($article[$pi->art_id]->art_name)
                                     {{ $article[$pi->art_id]->art_name }}<br>
                                     {{ $article[$pi->art_id]->composition }} <br>
                                     {{ $article[$pi->art_id]->construction }} <br>
+                                @endisset()
                                 @endif
                             </td>
                             <td>
@@ -163,6 +168,8 @@ $i =1;
                                 {{-- @if ($buyer_id == 68)
                                     {{$details->pc_nine}} <br>
                                 @endif --}}
+
+                                {{-- {{dd()}} --}}
 
                                 @if (isset($pi->clr_id) && $pi->clr_id != '')
                                     @if ($color[$pi->clr_id]->clr_addt_name != '')

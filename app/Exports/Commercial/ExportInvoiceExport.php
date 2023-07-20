@@ -66,6 +66,10 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
         {
             return view('commercial.export.export_data.vap-invoice-excel', compact('export'));
         }
+        elseif ($export->mr_buyer_b_id == 142)
+        {
+            return view('commercial.export.export_data.ben-invoice-excel', compact('export'));
+        }
         else
         {
             return view('commercial.export.export_data.invoice-excel', compact('export'));
@@ -92,7 +96,7 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                 $export = $this->data;
                 // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
 
-                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123)
+                if($export->mr_buyer_b_id != 132 && $export->mr_buyer_b_id != 158 && $export->mr_buyer_b_id != 68 && $export->mr_buyer_b_id != 134 && $export->mr_buyer_b_id != 44 && $export->mr_buyer_b_id != 56 && $export->mr_buyer_b_id != 102 && $export->mr_buyer_b_id != 138 && $export->mr_buyer_b_id != 123 && $export->mr_buyer_b_id != 142)
                 {
                     $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 }
@@ -154,6 +158,11 @@ class ExportInvoiceExport extends DefaultValueBinder implements FromView, WithHe
                     $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(40);
                 }
                 elseif($export->mr_buyer_b_id == 138)
+                {
+                  
+                   
+                }
+                elseif($export->mr_buyer_b_id == 142)
                 {
                   
                    

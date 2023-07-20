@@ -393,7 +393,7 @@ class DirectIssueController extends Controller
                             'value' => $request->style_no
                         ],[
                             'key' => 'Order No',
-                            'value' => $request->order['order_no']??''
+                            'value' => $request->order['order_code']??''
                         ],[
                             'key' => 'Item Category',
                             'value' => $request->type == 1?'Fabric':'Trims & Accessories'

@@ -202,7 +202,7 @@ class DailyProductionListService extends BaseService
             }
             $create = [];
             $update = [];
-            $delete = [];
+            // $delete = [];
             $valueData = [];
             
             $poSizeData = [];
@@ -241,11 +241,11 @@ class DailyProductionListService extends BaseService
                             $poSizeData[] = $value['po_size'];
                         }
                         
-                        if($value['in_qty'] == 0 && $value['out_qty'] == 0){
-                            if($value['id'] != null){
-                                $delete[] = $value['id'];
-                            }
-                        }
+                        // if($value['in_qty'] == 0 && $value['out_qty'] == 0){
+                        //     if($value['id'] != null){
+                        //         $delete[] = $value['id'];
+                        //     }
+                        // }
                         /*elseif($value['id'] == null ){
                             $valueData['created_by'] = auth()->user()->id;
                             $create[] = $valueData;
@@ -355,9 +355,9 @@ class DailyProductionListService extends BaseService
                 ->bulkup($update);
             }
             // delete
-            if(count($delete) > 0){
-                $this->dailyProduction->multi_delete($delete);
-            }
+            // if(count($delete) > 0){
+            //     $this->dailyProduction->multi_delete($delete);
+            // }
             DB::commit();
             $data['message'] = 'Successfully save';
             return response()->json($data);

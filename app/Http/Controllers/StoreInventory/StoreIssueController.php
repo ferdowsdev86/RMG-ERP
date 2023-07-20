@@ -11,7 +11,7 @@ use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Support\Collection;
 use App\User;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class StoreIssueController extends Controller
@@ -523,7 +523,40 @@ class StoreIssueController extends Controller
         }
     }
 
-    public function getPoWithBuyer(Request $request)
+    public function getOrderWithBuyer(Request $request)
+    {
+        if (!$request->has('buyer_id') && intval($request->buyer_id) == 0) {
+            return response()->json(['message' => 'Please provide a buyer.', 'type' => 'error']);
+        }
+
+        try {
+            $orderLists = DB::table('mr_order_entry')
+                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code')
+                ->where('mr_buyer_b_id', intval($request->buyer_id));
+
+            if ($request->has('search') && strlen($request->search) > 0) {
+                $orderLists = $orderLists->where('mr_order_entry.order_code', 'LIKE', '%'.$request->search.'%');
+            }
+
+            $orderLists = $orderLists->limit(intval($request->limit))->get();
+
+            return collect($orderLists)->map(function($order) {
+                $order->label = $order->order_code;
+                $order->value = $order->order_id;
+
+                return $order;
+            });
+
+        } catch (\Exception $e) {
+            $data = [];
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+
+            return response()->json($data);
+        }
+    }
+
+    public function getPoWithBuyerNOrder(Request $request)
     {
         if (!$request->has('buyer_id') && intval($request->buyer_id) == 0) {
             return response()->json(['message' => 'Please provide a buyer.', 'type' => 'error']);
@@ -531,11 +564,16 @@ class StoreIssueController extends Controller
 
         try {
             $poLists = DB::table('mr_order_entry')
-                ->select('mr_purchase_order.po_id', 'mr_purchase_order.po_no', 'mr_material_color.clr_name', 'mr_country.cnt_name')
+                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code', 'mr_purchase_order.po_id', 'mr_purchase_order.po_no', 'mr_material_color.clr_name', 'mr_country.cnt_name')
                 ->join('mr_purchase_order', 'mr_purchase_order.mr_order_entry_order_id', 'mr_order_entry.order_id')
                 ->join('mr_material_color', 'mr_material_color.clr_id', 'mr_purchase_order.clr_id')
-                ->join('mr_country', 'mr_country.cnt_id', 'mr_purchase_order.po_delivery_country')
-                ->where('mr_buyer_b_id', intval($request->buyer_id));
+                ->join('mr_country', 'mr_country.cnt_id', 'mr_purchase_order.po_delivery_country');
+
+            if ($request->has('order_id') && intval($request->order_id) > 0) {
+                $poLists = $poLists->where('mr_order_entry.order_id', intval($request->order_id));
+            }
+
+            $poLists = $poLists->where('mr_buyer_b_id', intval($request->buyer_id));
 
             if ($request->has('search') && strlen($request->search) > 0) {
                 $poLists = $poLists->where('mr_purchase_order.po_no', 'LIKE', '%'.$request->search.'%');

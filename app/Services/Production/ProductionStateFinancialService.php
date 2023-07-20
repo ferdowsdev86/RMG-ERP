@@ -114,6 +114,7 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$opr]['meta'] = [];
             $data['value'][$opr]['meta']['details'] = [];
             $data['value'][$opr]['po_info'] = '';
+            $data['value'][$opr]['wash_info'] = '';
             $data['value'][$opr]['prod_qty']  = 0;
             $data['value'][$opr]['cost'] = 0.0;
             if ($opr == 'sewing') {
@@ -280,6 +281,10 @@ class ProductionStateFinancialService extends BaseService
                     ];
                 }
             }else{
+                // wash info
+                if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
+                    $data['value'][$oprName]['wash_info'] .= $fdata->po_no . ' - ' . $wash_price . ', ';
+                }
                 $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
                 $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                 $data['value'][$oprName]['meta']['details'][] = [
@@ -437,7 +442,7 @@ class ProductionStateFinancialService extends BaseService
             $narration = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
 
             if ($formData['operation'] == 'wash') {
-                $washInfo = $formData['operation_data']['wash_info'];
+                $washInfo = $formData['operation_data']['wash_info']??'';
             }
 
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);

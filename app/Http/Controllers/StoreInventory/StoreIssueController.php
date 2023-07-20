@@ -116,6 +116,7 @@ class StoreIssueController extends Controller
             //
             $details = [];
             foreach ($request->details as $value) {
+                $bomFlag = 0;
                 if($value['item_name'] == 'Zipper' || $value['item_name'] == 'Hidden Zipper'){
                     // stock get / update
                     $stock = DB::table('mbm_store_inventory.st_stocks')
@@ -172,6 +173,25 @@ class StoreIssueController extends Controller
                         $stInv = StInventory::findOrFail($inv['id']);
                         $stInv->update(['remaining_qty' => 0]);
                     }
+                    // get gate in details id
+                    $gateInDes = array_values(array_column($value['qty_inv_seg'], 'gate_in_details_id'));
+                    
+                    if(isset($gateInDes[0])){
+                        $getBomId = DB::table('mbm_store_inventory.gate_in_details as gi')
+                            ->leftJoin('cm_pi_details as pid', 'gi.cm_pi_details_id', 'pid.id')
+                            ->where('gi.id', $gateInDes[0])
+                            ->pluck('pid.mr_order_bom_costing_booking_id')->first()??null;
+                        if($getBomId != null){
+                            $bomFlag = 1;
+                        }
+                    }
+                }
+                if($bomFlag == 1){
+                    $getBom = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('id', $getBomId)->first();
+                }else{
+                    $getBomData = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->get();
+                    $getBom = $getBomData[0];
+                    $getBomIds = array_column($getBomData->toArray(), 'id');
                 }
                 $issueDetails = [
                     'issue_id' => $issueId,
@@ -186,7 +206,7 @@ class StoreIssueController extends Controller
                 $dId = DB::table('mbm_store_inventory.st_issue_details')->insert($issueDetails);
                 $details[] = $issueDetails;
                 
-                $orderPrice = DB::table('mr_order_bom_costing_booking')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->pluck('precost_unit_price')->first()??0;
+                $orderPrice = $getBom->precost_unit_price??0;
                 if($orderPrice > 0){
                     // account journal
                     $journalInfo = [];
@@ -195,6 +215,7 @@ class StoreIssueController extends Controller
                     $debitAccount = $getItem[$value['item_id']]->debit_account??null;
                     $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
                     $debitAcc = coa_info($debitAccountInfo);
+                    $issueOpr = strtolower($debitAcc->name)??'';
                     $journalInfo['debit_account_id'] = $debitAcc->id??'';
                     $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
                     $journalInfo['master_id'] = $issueId;
@@ -236,6 +257,16 @@ class StoreIssueController extends Controller
                         DB::rollback();
                         return $journal;
                     }
+                    // update bom costing table
+                    if($bomFlag == 1){
+                        DB::table('mr_order_bom_costing_booking')->where('id', $getBom->id)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+                    }else{
+                        DB::table('mr_order_bom_costing_booking')->whereIn('id', $getBomIds)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+                    }
+                }else{
+                    DB::rollback();
+                    $data['message'] = $value['item_name'].' - '.' costing price issue, Please contact responsible merchandising person';
+                    return $data;
                 }
 
                 // stock update

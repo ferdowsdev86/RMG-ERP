@@ -86,6 +86,7 @@ class ExportDocumentController extends Controller
     public function update(Request $request, $id)
     {
         $data['type'] = 'error';
+        DB::beginTransaction();
         try {
             $old_data = DB::table('mbmcomm.export_master')->select('bl_no')->where('id', $id)->first();
             DB::table('mbmcomm.export_master')
@@ -155,7 +156,6 @@ class ExportDocumentController extends Controller
                 !empty($updated_data->bl_release_date) &&
                 !empty($updated_data->bl_surrender_date)
             ) {
-
                 DB::table('mbmcomm.export_master')
                     ->where('id', $id)
                     ->update([
@@ -168,6 +168,7 @@ class ExportDocumentController extends Controller
                         'doc_info_status' => 1 //partial complete
                     ]);
             }
+            
             if($old_data->bl_no == null || $old_data->bl_no == ''){
                 // journal create 
                 $accountInfo = [];
@@ -175,14 +176,15 @@ class ExportDocumentController extends Controller
                 $accountInfo['credit_account_id'] = coa_info('1020105')->id??'';
                 $accountInfo['des'] = 'GITE to COGS';
                 $this->createChallanJournal($updated_data, $accountInfo, $request);
-
             }
+            DB::commit();
             $this->logFileWrite("Export Document Updated", $id);
             $data['value'] = $updated_data;
             $data['type'] = 'success';
             $data['message'] = 'Successfully Updated';
             return response($data);
         } catch (\Exception $e) {
+            DB::rollBack();
             $data['message'] = $e->getMessage();
             return response($data);
         }
@@ -734,16 +736,30 @@ class ExportDocumentController extends Controller
         $journalInfo = [];
         $buyer = buyer_by_id();
         if($accountInfo['des'] == 'GITE to COGS'){
-            $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_purchase_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
-            $poIds = array_column($getChildPo->toArray(), 'mr_purchase_order_id');
-            $po = DB::table('mr_purchase_order as p')
-                ->leftJoin('mr_order_bom_other_costing as c', 'p.mr_order_entry_order_id', 'c.mr_order_entry_order_id')
-                ->whereIn('p.po_id', $poIds)
-                ->pluck('c.agent_fob', 'p.po_id');
+            $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
+            $ordIds = array_column($getChildPo->toArray(), 'mr_order_entry_order_id');
+            $washPrice = DB::table('mr_order_operation_n_cost')
+                ->whereIn('mr_order_entry_order_id', $ordIds)
+                ->where('mr_operation_opr_id', 9)
+                ->pluck('unit_price', 'mr_order_entry_order_id');
+  
+            $ordBomData = DB::table('mr_order_bom_costing_booking')
+                ->select('id', 'order_id', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'))
+                ->whereIn('order_id', $ordIds)
+                ->where('issue_flag', 1)
+                ->get();
+            $ordWisePrice = collect($ordBomData)->groupBy('order_id', true)
+                ->map(function($q, $ordKey)use($washPrice){
+                    $price = collect($q)->sum('unit_cost')??0;
+                    $washPrice = $washPrice[$ordKey]??0;
+                    $price += $washPrice;
+                    return $price;
+                });
+            
             $totalAmount = 0;
             foreach ($getChildPo as $key => $value) {
                 $qty = $value->inv_qty??0;
-                $fob = $po[$value->mr_purchase_order_id]??0;
+                $fob = $ordWisePrice[$value->mr_order_entry_order_id]??0;
                 $poFob = $fob*$qty;
                 $totalAmount += $poFob;
             }
@@ -751,6 +767,7 @@ class ExportDocumentController extends Controller
         }else{
             $journalInfo['price'] = $data->total_invoice_value;
         }
+
         $journalInfo['debit_account_id'] = $accountInfo['debit_account_id'];
         $journalInfo['credit_account_id'] = $accountInfo['credit_account_id'];
         $journalInfo['details_id'] = $data->id;

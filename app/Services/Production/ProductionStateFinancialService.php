@@ -49,7 +49,7 @@ class ProductionStateFinancialService extends BaseService
         ],
         'packing' => [
             'name' => 'Packing',
-            'narration' => 'WIP :: Packing to FOQ'
+            'narration' => 'WIP :: Packing to FG'
         ],
     ];
 
@@ -114,8 +114,12 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$opr]['meta'] = [];
             $data['value'][$opr]['meta']['details'] = [];
             $data['value'][$opr]['po_info'] = '';
+            $data['value'][$opr]['wash_info'] = '';
             $data['value'][$opr]['prod_qty']  = 0;
             $data['value'][$opr]['cost'] = 0.0;
+            if ($opr == 'cutting') {
+                $data['value'][$opr]['fabric_quantity'] = 0.0;
+            }
             if ($opr == 'sewing') {
                 $data['value'][$opr]['details'] = [];
 
@@ -165,28 +169,35 @@ class ProductionStateFinancialService extends BaseService
             $p->order_id = $getF->order_id;
             // (consumption + consumption * extra percent / 100) * per unit cost
             $p->per_unit_price = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100)) * floatval($getF->precost_unit_price);
+            $p->per_unit_consumption = (floatval($getF->consumption) + floatval($getF->consumption) * (floatval($getF->extra_percent)/100));
 
             return $p;
         })->keyBy('order_id');
 
         $cuttingInfo = collect($cuttingInfo)->map(function($q)use($getFabric){
             $price = $getFabric[$q->order_id]->per_unit_price??0;
+            $q->per_unit_consumption = $getFabric[$q->order_id]->per_unit_consumption??0;
             $q->cost = $q->prod_qty * $price;
             $q->po_no = $getFabric[$q->order_id]->po_no;
             return $q;
         });
 
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
-            // dd($cutting);
+            $fabricLength = 0;
             $oprName = 'cutting';
             $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
+            $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
+            $fabricLength = floatval($cutting->prod_qty) / floatval($cutting->per_unit_consumption);
+            $data['value'][$oprName]['fabric_quantity'] += $fabricLength;
             $data['value'][$oprName]['meta']['details'][] = [
                 'po_id' => $cutting->po_id,
                 'po_no' => $cutting->po_no,
                 'order_id' => $cutting->order_id,
                 'prod_qty' => $cutting->prod_qty,
+                'unit_consumption' => $cutting->per_unit_consumption,
+                'fabric_quantity' => $fabricLength,
                 'cost' => $cutting->cost
             ];
         });
@@ -200,7 +211,7 @@ class ProductionStateFinancialService extends BaseService
 
         // sewing and finishing and packing
         $financialData = DB::table('daily_productions as dp')
-            ->select('dp.po_id', 'mpo.po_no', 'mpo.mr_order_entry_order_id as order_id', 'opr.opr_name', 'dp.prod_qty')
+            ->select('dp.po_id', 'mpo.po_no', 'mpo.mr_order_entry_order_id as order_id', DB::raw('LOWER(opr.opr_name) as opr_name'), 'dp.prod_qty')
             ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', 'dp.po_id')
             ->leftJoin('mr_operation as opr', 'opr.opr_id', 'dp.mr_operation_type_id')
             ->where('dp.prod_unit_id', $unitId)
@@ -224,32 +235,29 @@ class ProductionStateFinancialService extends BaseService
         }
         $financialOrdIds = array_unique(array_column($financialData, 'order_id'));
         $financialBomData = DB::table('mr_order_bom_costing_booking')
-            ->select('order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price')
+            ->select('id', 'order_id', 'uom', 'consumption', 'extra_percent', 'precost_unit_price', 'issue_flag', 'issue_opr', DB::raw('FORMAT((((consumption / 100) * extra_percent) + consumption) * precost_unit_price, 4) as unit_cost'), DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'))
             ->whereIn('order_id', $financialOrdIds)
+            ->where('issue_flag', 1)
             ->get();
+        // dd($financialBomData);
         $orderWiseWash = DB::table('mr_order_operation_n_cost')
             ->whereIn('mr_order_entry_order_id', $financialOrdIds)
             ->where('mr_operation_opr_id', get_operation_id_by_name('wash'))
             ->pluck('unit_price', 'mr_order_entry_order_id');
+        
+        $financialBomData = collect($financialBomData)->groupBy('order_id', true);
         // dd($financialData);
-        $orderWisePrice = collect($financialBomData)->groupBy('order_id', true)
-            ->map(function($q, $ordKey){
-                $price = 0;
-                foreach ($q as $key => $fdata) {
-                    $unitPrice = (floatval($fdata->consumption) + (floatval($fdata->consumption) * floatval($fdata->extra_percent) / 100)) * floatval($fdata->precost_unit_price);
-                    $price += $unitPrice;
-                }
-                return $price;
-        });
-        // dd($orderWisePrice);
         foreach ($financialData as $key => $fdata) {
-            $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
-            $unitPrice = $orderWisePrice[$fdata->order_id]??0;
             $oprName = strtolower($fdata->opr_name);
+            $washFlag = isset($orderWiseWash[$fdata->order_id])?1:0;
             $wash_price = 0;
             if($oprName == 'wash'){
                 $wash_price = $orderWiseWash[$fdata->order_id]??0;
-                $unitPrice += $wash_price;
+            }
+            $bomData = $financialBomData[$fdata->order_id]??[];
+            $unitPrice = 0;
+            if(count($bomData) > 0){
+                $unitPrice = $this->getOprWiseInfo($oprName, $wash_price, $bomData, $fdata);
             }
             $fdata->prod_qty = intval($fdata->prod_qty);
             $data['value'][$oprName]['prod_qty'] += $fdata->prod_qty;
@@ -281,6 +289,10 @@ class ProductionStateFinancialService extends BaseService
                     ];
                 }
             }else{
+                // wash info
+                if(in_array($oprName, ['wash', 'washing', 'finishing', 'packing']) && $washFlag == 1){
+                    $data['value'][$oprName]['wash_info'] .= $fdata->po_no . ' - ' . $wash_price . ', ';
+                }
                 $data['value'][$oprName]['po_info'] .= $fdata->po_no . ' - ' . $fdata->prod_qty . ' - $' . $unitPrice . ', ';
                 $data['value'][$oprName]['cost'] += $unitPrice * $fdata->prod_qty;
                 $data['value'][$oprName]['meta']['details'][] = [
@@ -305,6 +317,28 @@ class ProductionStateFinancialService extends BaseService
         return $data;
     }
 
+    public function getOprWiseInfo($oprName, $wash_price, $bomData, $fdata)
+    {
+        $incPrice = 0;
+        if($oprName == 'sewing'){
+            $whereData = ['cutting', 'sewing'];
+        }elseif ($oprName == 'wash' || $oprName == 'washing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing'];
+            $incPrice = $wash_price;
+        }elseif ($oprName == 'finishing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing', 'finishing'];
+            $incPrice = $wash_price;
+        }elseif ($oprName == 'packing') {
+            $whereData = ['cutting', 'sewing', 'wash', 'washing', 'finishing', 'packing'];
+            $incPrice = $wash_price;
+        }else{
+            $whereData = ['cutting'];
+        }
+        $unit_price = collect($bomData)->whereIn('issue_opr', $whereData)->sum('unit_cost')??0;
+        $unit_price += $incPrice;
+        return $unit_price;
+    }
+
     /**
      * Generate Journal Info
      *
@@ -318,7 +352,7 @@ class ProductionStateFinancialService extends BaseService
      * @param string $poInfo
      * @return array
      */
-    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo, string $washInfo = ''): array
+    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo, string $washInfo = '', float $fabricLength = 0.0): array
     {
         $journalInfo = [];
         $journalInfo['narration'] = '';
@@ -336,11 +370,11 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => $productionQty
+                'value' => number_format($productionQty, 0, '', ',') . " Pices"
             ],
             [
                 'key' => 'Total Price',
-                'value' => '$' . $cost
+                'value' => '$' . number_format($cost, 2, '.', ',')
             ],
             [
                 'key' => 'Operation',
@@ -351,6 +385,14 @@ class ProductionStateFinancialService extends BaseService
                 'value' => rtrim($poInfo, ', ')
             ]
         ];
+
+        if (floatval($fabricLength) > 0) {
+            array_splice($journalInfo['item_details'], 3, 0, [[
+                'key' => 'Fabric Quantity',
+                'value' => number_format($fabricLength, 2, '.', ',') . ' Yards',
+            ]]);
+        }
+        
 
         if (strlen($washInfo) > 0) {
             $journalInfo['item_details'][] = [
@@ -416,12 +458,16 @@ class ProductionStateFinancialService extends BaseService
             $narration = $this->narrations[$operationOut] ? $this->narrations[$operationOut]['narration'] : 'WIP :: ';
 
             if ($formData['operation'] == 'wash') {
-                $washInfo = $formData['operation_data']['wash_info'];
+                $washInfo = $formData['operation_data']['wash_info']??'';
             }
 
-            $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);
+            $fabricLength = $formData['operation_data']['fabric_quantity'];
+            
+            $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }
+        // dd($journalInfo);
         $meta = [$formData['operation_data']['meta']];
+        // dd("turn off");
         return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
     }
 

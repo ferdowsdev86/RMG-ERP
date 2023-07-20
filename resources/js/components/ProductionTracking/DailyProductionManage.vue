@@ -83,7 +83,7 @@
                                 <div id="seven"></div>
                             </div>
                             <div v-else class="">
-                                <button v-if="deletable.length > 0" @click="deletePos" type="button" class="btn btn-outline-danger"><i class="las la-trash-alt"></i> Delete</button>
+                                
                                 <div class="cost_making">
                                     <table
                                         class="table table-bordered table-hover table-fixed table-head item-table-head table-quick">
@@ -145,10 +145,20 @@
                                                     <tr v-for="(pro, key) in prd_data.value" class="type-active" :key="`pro_${lk}_${key}`">
                                                         <td>
                                                             <!-- {{ prd_data.deletable }} -->
-                                                            <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                                                                <input type="checkbox" :name="`customCheck_${lk}_${key}`" class="custom-control-input bg-danger" :id="`customCheck_${lk}_${key}`" :disabled="!pro.deletable" @change="syncDeletablePo(pro)">
-                                                                <label class="custom-control-label" :for="`customCheck_${lk}_${key}`">&nbsp;</label>
-                                                            </div>
+                                                            
+                                                            <template v-if="!pro.deletable">
+                                                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline disabled-tooltip" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" @click="notDeletable">
+                                                                    <input type="checkbox" class="custom-control-input bg-danger" :disabled="true">
+                                                                    <label class="custom-control-label">&nbsp;</label>
+                                                                </div>
+                                                            </template>
+                                                            <template v-else>
+                                                                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                                                    <input type="checkbox" :name="`customCheck_${lk}_${key}`" class="custom-control-input bg-danger" :id="`customCheck_${lk}_${key}`" :disabled="!pro.deletable" @change="syncDeletablePo(pro)">
+                                                                    <label class="custom-control-label" :for="`customCheck_${lk}_${key}`">&nbsp;</label>
+                                                                </div>
+                                                            </template>
+                                                            
                                                         </td>
                                                         <td class="prod-relative1">
 
@@ -421,8 +431,12 @@
                                 <hr>
                                 <div class="action_but_section">
                                     <div>
+                                        <button v-if="deletable.length > 0" @click="deletePos" type="button" class="btn btn-outline-danger">
+                                            <i class="las la-trash-alt"></i> Delete
+                                        </button>
                                         <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
-                                            <i class="fa fa-save"></i> Save </button>
+                                            <i class="fa fa-save"></i> Save 
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -696,9 +710,13 @@
         </div>
         <!--END ::  size Qty Edit modal -->
 
-
     </div>
 </template>
+<!-- <script>
+$(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+})
+</script> -->
 
 <script>
 import HoulyOutputTable from './components/HourlyOutputTable.vue'; 
@@ -778,6 +796,9 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        notDeletable() {
+            $.notify("Not deletable", "warning");
+        },
         syncDeletablePo(po) {
             let index = this.deletable.findIndex(del => {
                 // console.log('inside findindex')

@@ -125,7 +125,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6">
-                        <div class="form-group has-float-label select-search-group">
+                        <div class="form-group has-float-label has-required select-search-group">
                             <label for="debit_acc">Debit Account</label>
                             <select id="edit_debit_acc" name="debit_account" class="form-control" required>
                                 <option value="">Select Account</option>

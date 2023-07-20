@@ -116,6 +116,9 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$opr]['po_info'] = '';
             $data['value'][$opr]['prod_qty']  = 0;
             $data['value'][$opr]['cost'] = 0.0;
+            if ($opr == 'cutting') {
+                $data['value'][$opr]['fabric_quantity'] = 0.0;
+            }
             if ($opr == 'sewing') {
                 $data['value'][$opr]['details'] = [];
 
@@ -179,16 +182,21 @@ class ProductionStateFinancialService extends BaseService
         });
 
         $cuttingInfo = collect($cuttingInfo)->map(function($cutting) use (&$data) {
+            $fabricLength = 0;
             $oprName = 'cutting';
             $data['value'][$oprName]['po_info'] .= $cutting->po_no . ' - ' . $cutting->prod_qty . ' - $' . $cutting->cost . ', ';
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
+            $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
+            $fabricLength = floatval($cutting->prod_qty) / floatval($cutting->per_unit_consumption);
+            $data['value'][$oprName]['fabric_quantity'] += $fabricLength;
             $data['value'][$oprName]['meta']['details'][] = [
                 'po_id' => $cutting->po_id,
                 'po_no' => $cutting->po_no,
                 'order_id' => $cutting->order_id,
                 'prod_qty' => $cutting->prod_qty,
                 'unit_consumption' => $cutting->per_unit_consumption,
+                'fabric_quantity' => $fabricLength,
                 'cost' => $cutting->cost
             ];
         });
@@ -339,7 +347,7 @@ class ProductionStateFinancialService extends BaseService
      * @param string $poInfo
      * @return array
      */
-    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo, string $washInfo = ''): array
+    private function _generateJournalInfo(float $cost, string $debitAccount, string $creditAccount, string $unitName, string $productonDate, int $productionQty, string $operationOut, string $poInfo, string $washInfo = '', float $fabricLength = 0.0): array
     {
         $journalInfo = [];
         $journalInfo['narration'] = '';
@@ -357,11 +365,11 @@ class ProductionStateFinancialService extends BaseService
             ],
             [
                 'key' => 'Production Quantity',
-                'value' => $productionQty
+                'value' => number_format($productionQty, 0, '', ',') . " Pices"
             ],
             [
                 'key' => 'Total Price',
-                'value' => '$' . $cost
+                'value' => '$' . number_format($cost, 2, '.', ',')
             ],
             [
                 'key' => 'Operation',
@@ -372,6 +380,14 @@ class ProductionStateFinancialService extends BaseService
                 'value' => rtrim($poInfo, ', ')
             ]
         ];
+
+        if (floatval($fabricLength) > 0) {
+            array_splice($journalInfo['item_details'], 3, 0, [[
+                'key' => 'Fabric Quantity',
+                'value' => number_format($fabricLength, 2, '.', ',') . ' Yards',
+            ]]);
+        }
+        
 
         if (strlen($washInfo) > 0) {
             $journalInfo['item_details'][] = [
@@ -440,9 +456,13 @@ class ProductionStateFinancialService extends BaseService
                 $washInfo = $formData['operation_data']['wash_info'];
             }
 
-            $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo);
+            $fabricLength = $formData['operation_data']['fabric_quantity'];
+            
+            $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }
+        // dd($journalInfo);
         $meta = [$formData['operation_data']['meta']];
+        // dd("turn off");
         return $this->_issueJournal($journalInfo, $financeService, $productionDate, $operationOut, $unitId, $narration, $meta);
     }
 

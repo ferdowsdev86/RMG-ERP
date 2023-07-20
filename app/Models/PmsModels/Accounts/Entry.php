@@ -38,7 +38,8 @@ class Entry extends Model
         'show_json_data',
         'json_details',
         'subject_id',
-        'subject_type'
+        'subject_type',
+        'meta'
     ];
 
     protected $dates = [
@@ -46,7 +47,8 @@ class Entry extends Model
     ];
 
     protected $casts = [
-        'json_details' => 'array'
+        'json_details' => 'array',
+        'meta' => 'array'
     ];
 
     public function items()

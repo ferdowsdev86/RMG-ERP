@@ -226,9 +226,11 @@ class DirectIssueController extends Controller
         $data["unitList"] = unit_by_id();
         $data['select_unit'] = auth()->user()->employee->as_unit_id??1;
         $data["buyer_list"] = buyer_by_id();
-        $data['issue'] = DB::table('st_dir_issue')->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
-                            ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
-                            ->where('st_dir_issue.id', $id)->first();
+        $data['issue'] = DB::table('st_dir_issue')
+            ->select('st_dir_issue.id', 'st_dir_issue.issue_no', 'st_dir_issue.requisition_no', 'mr_purchase_order.po_no', 'mr_order_entry.order_code', 'st_dir_issue.issue_date', 'st_dir_issue.unit_id', 'st_dir_issue.buyer_id', 'st_dir_issue.style_no', 'st_dir_issue.created_by', 'st_dir_issue.remarks')
+            ->leftJoin('mr_order_entry', 'mr_order_entry.order_id', 'st_dir_issue.order_id')
+            ->leftJoin('mr_purchase_order', 'mr_purchase_order.po_id', 'st_dir_issue.po_id')
+            ->where('st_dir_issue.id', $id)->first();
         $data['issue_details'] = DB::table('st_dir_issue_details')->select('id', 'item_name', 'issue_qty', 'item_description', 'stock_qty', 'uom')->where('issue_id', $id)->orderBy('id', 'asc')->get();
         $data['total_qty'] = collect($data['issue_details'])->sum('issue_qty')??0;
         $data['user'] = DB::table('users')->pluck('name', 'id');

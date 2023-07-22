@@ -47,6 +47,7 @@ class DailyProductionController extends Controller
         $data['type'] = 'success';
         // dd($request->all());
         $turnOfSize = false;
+        $turnOfSize = true; // make this value to true for disable checking daily_production_size data
         
         try {
             $oprId = $request->opr_id;
@@ -77,9 +78,9 @@ class DailyProductionController extends Controller
                 $poSizeQty = [];
             }
 
-            $getDailyProductionAllData = DB::table('daily_productions')->get();
-
+            $getDailyProductionAllData = collect([]);
             if (!$turnOfSize) {
+                $getDailyProductionAllData = DB::table('daily_productions')->get();
                 $getPoSizeQtyExists = DB::table('daily_production_size')->get();
                 $poSizeQtyExists = collect($getPoSizeQtyExists)->groupBy('production_id', true)
                 ->map(function($r)use($getSize){
@@ -103,14 +104,18 @@ class DailyProductionController extends Controller
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','In')
                             ->where('p.mr_operation_type_id', $request->opr_id)
+                            ->where('p.hr_unit_id', $request->unit_id)
+                            ->where('p.prod_date', $request->production_date)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
             $poWiseSumOut = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
-                            ->where('p.mr_operation_type_id','!=',1)
+                            // ->where('p.mr_operation_type_id','!=',1)
                             ->where('p.mr_operation_type_id', $request->opr_id)
+                            ->where('p.hr_unit_id', $request->unit_id)
+                            ->where('p.prod_date', $request->production_date)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');
 
@@ -182,9 +187,9 @@ class DailyProductionController extends Controller
                 $p->out_qty = $pro->where('status', 'Out')->pluck('prod_qty')->first() ?? 0;
               // $p->po_status = DB::table('daily_productions')->where('status',$status)->where('id', $p->id)->exists()?$p->po_status:$p->po_status='0';
               
-                $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0'; 
+                // $p->po_status = collect($getDailyProductionAllData)->where('status', $status)->where('id', $p->id)->count() != 0 ?$p->po_status:$p->po_status = '0'; 
             
-
+                // dump($p->po_status);
                 if($status === 'Out' && $operationId == 1 ) {
                     $p->wpInQty = 0;
                     $p->wp = 0;
@@ -350,7 +355,7 @@ class DailyProductionController extends Controller
             $poWiseSumOut = DB::table('daily_productions as p')
                             ->select("p.po_id",DB::raw("SUM(p.prod_qty) as prod_qty"))
                             ->where('p.status','Out')
-                            ->where('p.mr_operation_type_id','!=',1)
+                            // ->where('p.mr_operation_type_id','!=',1)
                             ->where('p.mr_operation_type_id', $oprId)
                             ->groupBy('p.po_id')
                             ->pluck('prod_qty','po_id');

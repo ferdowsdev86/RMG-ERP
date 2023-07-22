@@ -147,7 +147,7 @@
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
                                         <span style="text-align: right;width: 70%; float: right;  white-space: wrap;">
-                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->previous_earn) }}({{ eng_to_bn((int)($emp->previous_earn * 18)) }} দিন)</font>
+                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->previous_earn) }}({{ eng_to_bn(round($emp->previous_earn * 18)) }} দিন)</font>
                                         </span>
 
                                     </p>
@@ -157,7 +157,7 @@
                                         <span style ="text-align: right;width: 5%; float: left;white-space: wrap;color: hotpink;">=
                                         </span>
                                         <span style="text-align: right;width: 70%; float: right;  white-space: wrap;">
-                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->current_earn) }}({{ eng_to_bn((int)($emp->current_earn * 18)) }} দিন)</font>
+                                            <font style="color:hotpink;" > {{ eng_to_bn($emp->current_earn) }}({{ eng_to_bn(round($emp->current_earn * 18)) }} দিন)</font>
                                         </span>
 
                                     </p>

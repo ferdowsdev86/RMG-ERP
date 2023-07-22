@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use App\Http\Controllers\Controller;
-use App\Services\Finance\FinanceService;
-use DB, Validator, DataTables, Str;
-use App\Packages\QueryExtra\QueryExtra;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Validator, DataTables, Str;
+use App\Http\Controllers\Controller;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Finance\FinanceService;
 
 class DirectIssueController extends Controller
 {
@@ -104,14 +105,15 @@ class DirectIssueController extends Controller
     public function store(Request $request)
     {
         $data["type"] = "error";
-        if(in_array($request->type, [1,2]) && (!isset($request->po['po_id']) || $request->po['po_id'] == '')){
-            $data["message"][] = "PO Not Found!";
+        if(in_array($request->type, [1,2]) && (!isset($request->order['order_id']) || $request->order['order_id'] == '')){
+            $data["message"][] = "Order Not Found!";
             return $data;
         }
         $validator = Validator::make($request->all(), [
             "type" => "required",
             "unit_id" => "required",
             "requisition_no" => "required",
+            "order" => "required",
         ]);
 
         if ($validator->fails()) {
@@ -139,6 +141,7 @@ class DirectIssueController extends Controller
                     'type' => $request->type,
                     'unit_id' => $request->unit_id,
                     'buyer_id' => $request->buyer_id??'',
+                    'order_id' => $request->order['order_id']??$request->po['order_id'],
                     'po_id' => $request->po['po_id']??'',
                     'style_no' => $request->style_no??'',
                     'remarks' => $request->remarks,
@@ -389,8 +392,8 @@ class DirectIssueController extends Controller
                             'key' => 'Style No',
                             'value' => $request->style_no
                         ],[
-                            'key' => 'PO No',
-                            'value' => $request->po['po_no']??''
+                            'key' => 'Order No',
+                            'value' => $request->order['order_code']??''
                         ],[
                             'key' => 'Item Category',
                             'value' => $request->type == 1?'Fabric':'Trims & Accessories'
@@ -405,6 +408,14 @@ class DirectIssueController extends Controller
                             'value' => $value['unit_price']
                         ]
                     ];
+
+                    if (isset($request->po) && count($request->po) > 0 && $request->po['po_no']) {
+                        array_splice($journalInfo['item_details'], 5, 0, [[
+                            'key' => 'PO No',
+                            'value' => $request->po['po_no']??''
+                        ]]);
+                    }
+
                     $journal = $this->issueJournal($journalInfo);
                     if($journal['type'] == 'error'){
                         DB::rollback();

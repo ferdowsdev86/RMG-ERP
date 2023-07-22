@@ -960,7 +960,7 @@ class ReportBuilderController extends Controller
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
-            return $this->makeShipModeAndEpzReportData($import_master);
+            return $this->makeShipModeAndEpzReportData($import_master,$files);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([

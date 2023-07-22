@@ -253,84 +253,55 @@ class BillReceiveController extends Controller
 
     public function list(Request $request)
     {
-       $query = DB::table('mbm_bt.bill_receive as br')
-       ->join('hr_unit as u','br.unit_id','u.hr_unit_id')
-       ->select('br.*','u.hr_unit_short_name as unit')
-       ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where(function ($o) use ($request) {
-                $o->where('u.hr_unit_short_name', 'like', "%{$request->search}%");
-            });
-        })
-        ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
-        })
-        ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
-            $q->orderByDesc('br.id');
-        });
+        $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
+        $query = BillReceive::query()->with('truck_no', 'bill_receive_history', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice');
 
-        if ($request->per_page == 'All' && $query->count() > 0) {
-            $per_page = $query->count();
-        } else if ($request->per_page == 'All' && $query->count() == 0) {
-            $per_page = 1;
-        } else {
-            $per_page = $request->per_page;
+        // if ($departmentId != '') {
+        //     $query->where('department_id', $departmentId);
+        // }
+        if ($request->has('status')) {
+            $query->whereIn('status', $request->get('status'));
         }
 
-        $query = $query->paginate($per_page);
+        if ($request->has('search') && trim($request->get('search')) != '') {
+            $searchKey = trim($request->get('search'));
 
-        return new QueryBuilderBaseDataTableCollection($query);
+            $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
+            $query = $query->orWhere('amount', $searchKey)
+                ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
+                    $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
+                })->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
+                    $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
+                })
+                ->orWhereIn('expense_head', $accountHead)
+                ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
+                    $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
+                });
+        }
+
+        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+            if ($request->get('orderBy') === 'unit') $query->with(['unit' => fn ($unit) => $unit->orderBy('hr_unit_short_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'bill') $query->with(['bill' => fn ($bill) => $bill->orderBy('bill_type', request('orderDir'))]);
+            if ($request->get('orderBy') === 'acc_head') $query->with(['acc_head' => fn ($acc_head) => $acc_head->orderBy('head_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'costcenter') $query->with(['costcenter' => fn ($costcenter) => $costcenter->orderBy('hr_department_name', request('orderDir'))]);
+            if ($request->get('orderBy') === 'amount') $query->orderBy('amount', request('orderDir'));
+            if ($request->get('orderBy') === 'id') $query->orderBy('id', request('orderDir'));
+
+            $relation = array_filter(['unit', 'bill', 'costcenter', 'acc_head'], fn ($item) => $item != request('orderBy'));
+            $query->with($relation);
+        } else {
+            $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
+        }
+        $itemsPerPage = 10;
+        if ($request->has('per_page')) {
+            $itemsPerPage = $request->get('per_page');
+            if ($itemsPerPage == -1) {
+                $itemsPerPage = $query->count();
+            }
+        }
+
+        return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
     }
-    // public function list(Request $request)
-    // {
-    //     $departmentId = isset(auth()->user()->employee) && auth()->user()->employee != null ? auth()->user()->employee->as_department_id : '';
-    //     $query = BillReceive::query()->with('truck_no', 'bill_receive_history', 'supplier', 'bill_receive_file', 'transport_name', 'invoice', 'com_invoice');
-
-    //     if ($departmentId != '') {
-    //         $query->where('department_id', $departmentId);
-    //     }
-    //     if ($request->has('status')) {
-    //         $query->whereIn('status', $request->get('status'));
-    //     }
-
-    //     if ($request->has('search') && trim($request->get('search')) != '') {
-    //         $searchKey = trim($request->get('search'));
-
-    //         $accountHead = AccountHead::query()->where('head_name', 'LIKE', "%{$searchKey}%")->pluck('head_code');
-    //         $query = $query->orWhere('amount', $searchKey)
-    //             ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
-    //                 $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
-    //             })->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
-    //                 $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
-    //             })
-    //             ->orWhereIn('expense_head', $accountHead)
-    //             ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
-    //                 $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
-    //             });
-    //     }
-
-    //     if ($request->filled('orderBy') && $request->filled('orderDir')) {
-    //         if ($request->get('orderBy') === 'unit') $query->with(['unit' => fn ($unit) => $unit->orderBy('hr_unit_short_name', request('orderDir'))]);
-    //         if ($request->get('orderBy') === 'bill') $query->with(['bill' => fn ($bill) => $bill->orderBy('bill_type', request('orderDir'))]);
-    //         if ($request->get('orderBy') === 'acc_head') $query->with(['acc_head' => fn ($acc_head) => $acc_head->orderBy('head_name', request('orderDir'))]);
-    //         if ($request->get('orderBy') === 'costcenter') $query->with(['costcenter' => fn ($costcenter) => $costcenter->orderBy('hr_department_name', request('orderDir'))]);
-    //         if ($request->get('orderBy') === 'amount') $query->orderBy('amount', request('orderDir'));
-    //         if ($request->get('orderBy') === 'id') $query->orderBy('id', request('orderDir'));
-
-    //         $relation = array_filter(['unit', 'bill', 'costcenter', 'acc_head'], fn ($item) => $item != request('orderBy'));
-    //         $query->with($relation);
-    //     } else {
-    //         $query->with(['unit', 'bill', 'costcenter', 'acc_head'])->orderBy('id', 'desc');
-    //     }
-    //     $itemsPerPage = 10;
-    //     if ($request->has('per_page')) {
-    //         $itemsPerPage = $request->get('per_page');
-    //         if ($itemsPerPage == -1) {
-    //             $itemsPerPage = $query->count();
-    //         }
-    //     }
-
-    //     return new BillReceiveDataTableCollection($query->paginate($itemsPerPage), []);
-    // }
 
     /**
      * Show the form for creating a new resource.

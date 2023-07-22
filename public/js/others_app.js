@@ -2263,19 +2263,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "acc_head.head_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "costcenter.hr_department_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "acc_head.head_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "costcenter.hr_department_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Amount",
         value: "amount",
         align: "center",
@@ -2654,19 +2657,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "acc_head.head_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "costcenter.hr_department_name",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "acc_head.head_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "costcenter.hr_department_name",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Amount",
         value: "amount",
         align: "center",
@@ -3033,19 +3039,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "expense_head",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "cost_center",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "expense_head",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "cost_center",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Bill Date",
         value: "bill_of_date",
         align: "center",
@@ -3422,24 +3431,6 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
           key: 'bill',
           modifier: function modifier(item) {
             return item === null || item === void 0 ? void 0 : item.bill_type;
-          },
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Expense Head',
-          type: 'object',
-          key: 'acc_head',
-          modifier: function modifier(item) {
-            return item === null || item === void 0 ? void 0 : item.head_name;
-          },
-          isVisible: true,
-          orderable: true
-        }, {
-          title: 'Cost Center',
-          type: 'object',
-          key: 'costcenter',
-          modifier: function modifier(item) {
-            return item === null || item === void 0 ? void 0 : item.hr_department_name;
           },
           isVisible: true,
           orderable: true
@@ -4238,19 +4229,22 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true,
         sortable: false
-      }, {
-        text: "Expense Head",
-        value: "expense_head",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Cost Center",
-        value: "cost_center",
-        align: "center",
-        filterable: true,
-        divider: true
-      }, {
+      },
+      // {
+      //     text: "Expense Head",
+      //     value: "expense_head",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Cost Center",
+      //     value: "cost_center",
+      //     align: "center",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Bill Date",
         value: "bill_of_date",
         align: "center",

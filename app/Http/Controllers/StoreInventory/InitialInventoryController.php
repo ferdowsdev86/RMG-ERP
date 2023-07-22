@@ -621,7 +621,6 @@ class InitialInventoryController extends Controller
                 ]
             );
             $insId = $inspection->id;
-            // dd($pi_data);
             foreach ($pi_data as $key => $details) {
 
                 $color_Data = collect($request->item_color_article_data)
@@ -667,6 +666,7 @@ class InitialInventoryController extends Controller
                         ],
                         [
                             'pi_id' => $details->cm_pi_master_id,
+                            'cm_pi_details_id' => $details->cm_pi_details_id,
                             'gate_in_id' => $request->id,
                             'import_master_id' => $request->import_master_id,
                             'clr_id' => $details->clr_id,

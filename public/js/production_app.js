@@ -21240,7 +21240,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.cutting ? _vm.data.cutting.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.cutting && _vm.data.cutting.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.cutting && _vm.data.cutting.cost > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21265,7 +21265,7 @@ var render = function render() {
     attrs: {
       rowspan: "2"
     }
-  }, [_vm.data.sewing && _vm.data.sewing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.sewing && _vm.data.sewing.cost > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21287,7 +21287,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.wash ? _vm.data.wash.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.wash && _vm.data.wash.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.wash && _vm.data.wash.cost > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21305,7 +21305,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.finishing ? _vm.data.finishing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.finishing && _vm.data.finishing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.finishing && _vm.data.finishing.cost > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"
@@ -21323,7 +21323,7 @@ var render = function render() {
     staticClass: "text-right"
   }, [_vm._v(_vm._s(_vm.currencyAsUsd(_vm.data.packing ? _vm.data.packing.cost : 0.0)))]), _vm._v(" "), _c("td", {
     staticClass: "text-right"
-  }, [_vm.data.packing && _vm.data.packing.prod_qty > 0 ? _c("button", {
+  }, [_vm.data.packing && _vm.data.packing.cost > 0 ? _c("button", {
     staticClass: "btn btn-outline-primary pull-right",
     attrs: {
       type: "button"

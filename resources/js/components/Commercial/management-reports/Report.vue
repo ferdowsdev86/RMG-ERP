@@ -810,7 +810,7 @@
                                             <template v-else>
                                                 <template v-for="(bank, bankey) in resultData.banks">
                                                     <tr :key="bankey">
-                                                        <td colspan="24" class="sticky-head2"><b>{{bank.name}}</b></td>
+                                                        <td colspan="24" class="sticky-head3"><b>{{bank.name}}</b></td>
                                                     </tr>
 
                                                     <template v-for="(unit, unitkey) in bank.units">

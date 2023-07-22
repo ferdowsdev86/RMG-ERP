@@ -461,7 +461,7 @@ class ProductionStateFinancialService extends BaseService
                 $washInfo = $formData['operation_data']['wash_info']??'';
             }
 
-            $fabricLength = $formData['operation_data']['fabric_quantity'];
+            $fabricLength = $formData['operation_data']['fabric_quantity']??0;
             
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }

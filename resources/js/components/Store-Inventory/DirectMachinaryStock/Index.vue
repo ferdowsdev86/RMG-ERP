@@ -213,14 +213,14 @@ export default {
             this.loading = true;
             let self = this;
 
-            this.search = {
-                unit: null,
-                category: null,
-                item: null,
-                model: null,
-                type: null,
-                uom: null,
-            };
+            // this.search = {
+            //     unit: null,
+            //     category: null,
+            //     item: null,
+            //     model: null,
+            //     type: null,
+            //     uom: null,
+            // };
 
             await axios
                 .post("/direct-inventory/machinary-stocks", {

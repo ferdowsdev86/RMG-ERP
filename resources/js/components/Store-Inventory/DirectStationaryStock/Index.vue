@@ -198,12 +198,12 @@ export default {
             this.loading = true;
             let self = this;
 
-            this.search = {
-                unit: null,
-                category: null,
-                item: null,
-                uom: null
-            };
+            // this.search = {
+            //     unit: null,
+            //     category: null,
+            //     item: null,
+            //     uom: null
+            // };
 
             await axios
                 .post("/direct-inventory/stationary-stocks", {

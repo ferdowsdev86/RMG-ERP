@@ -800,6 +800,7 @@ class SupplierPaymentController extends Controller
             $purchase_order_id = [];
             $amounts = [];
             $payments = SupplierPayment::whereIn('id', $request->payment_id)->get();
+            dd($payments);
             if(isset($payments[0])){
                 foreach($payments as $key => $payment){
                     if(isset($request->pay_amount[$payment->id])){

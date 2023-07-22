@@ -148,7 +148,7 @@
                                                         </tr>
                                                         <tr>
                                                             <th>Packing</th>
-                                                            <th>FOQ</th>
+                                                            <th>FG</th>
                                                             <td class="text-right">{{ data.packing ? data.packing.prod_qty : 0 }}</td>
                                                             <td class="text-right">{{ currencyAsUsd(data.packing ? data.packing.cost : 0.0) }}</td>
                                                             <td class="text-right">

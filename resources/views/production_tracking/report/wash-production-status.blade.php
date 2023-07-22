@@ -28,8 +28,8 @@
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Color</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PO No</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">PO Qty</th>
-                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Receive Qty</th>
-                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Output Qty</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Send To Wash</th>
+                    <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Receive To Wash</th>
                     <th style="vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1; border: 1px solid black;">Balance</th>
                 </tr>
             </thead>
@@ -48,7 +48,20 @@
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->out_qty??'' }}</td>
                     <td style="border: 1px solid black; text-align: center;">{{$styleData->balance??'' }}</td>
                 </tr>
-                @endforeach @endforeach
+                @endforeach
+                 <tr>
+                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; vertical-align: middle; text-align: center; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; text-align: center; vertical-align: middle; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;"></td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;">{{$lineData->in_qty??''}}</td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;">{{$lineData->out_qty??'' }}</td>
+                    <td style="border: 1px solid black; text-align: center; font-weight: bold; background-color: #c5d9f1;">{{$lineData->balance??''}}</td>
+                </tr>
+                
+                 @endforeach
             </tbody>
             @endforeach
             <tbody></tbody>

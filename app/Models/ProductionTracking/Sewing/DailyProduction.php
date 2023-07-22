@@ -110,6 +110,11 @@ class DailyProduction extends Model
         return $this->hasMany(HourlyProductionOutput::class, 'daily_production_id', 'id');
     }
 
+    public function sizes(): HasMany
+    {
+        return $this->hasMany(DailyProductionSize::class, 'production_id', 'id');
+    }
+
     public function get_single_data($id, $selectedField=null)
     {
         $query = DailyProduction::where('id', $id);

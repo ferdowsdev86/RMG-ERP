@@ -11,7 +11,7 @@ use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Support\Collection;
 use App\User;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class StoreIssueController extends Controller
@@ -116,6 +116,7 @@ class StoreIssueController extends Controller
             //
             $details = [];
             foreach ($request->details as $value) {
+                $bomFlag = 0;
                 if($value['item_name'] == 'Zipper' || $value['item_name'] == 'Hidden Zipper'){
                     // stock get / update
                     $stock = DB::table('mbm_store_inventory.st_stocks')
@@ -172,6 +173,25 @@ class StoreIssueController extends Controller
                         $stInv = StInventory::findOrFail($inv['id']);
                         $stInv->update(['remaining_qty' => 0]);
                     }
+                    // get gate in details id
+                    $gateInDes = array_values(array_column($value['qty_inv_seg'], 'gate_in_details_id'));
+                    
+                    if(isset($gateInDes[0])){
+                        $getBomId = DB::table('mbm_store_inventory.gate_in_details as gi')
+                            ->leftJoin('cm_pi_details as pid', 'gi.cm_pi_details_id', 'pid.id')
+                            ->where('gi.id', $gateInDes[0])
+                            ->pluck('pid.mr_order_bom_costing_booking_id')->first()??null;
+                        if($getBomId != null){
+                            $bomFlag = 1;
+                        }
+                    }
+                }
+                if($bomFlag == 1){
+                    $getBom = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('id', $getBomId)->first();
+                }else{
+                    $getBomData = DB::table('mr_order_bom_costing_booking')->select('id', 'precost_unit_price')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->get();
+                    $getBom = $getBomData[0];
+                    $getBomIds = array_column($getBomData->toArray(), 'id');
                 }
                 $issueDetails = [
                     'issue_id' => $issueId,
@@ -186,7 +206,7 @@ class StoreIssueController extends Controller
                 $dId = DB::table('mbm_store_inventory.st_issue_details')->insert($issueDetails);
                 $details[] = $issueDetails;
                 
-                $orderPrice = DB::table('mr_order_bom_costing_booking')->where('order_id', $request->order_id)->where('mr_cat_item_id', $value['item_id'])->pluck('precost_unit_price')->first()??0;
+                $orderPrice = $getBom->precost_unit_price??0;
                 if($orderPrice > 0){
                     // account journal
                     $journalInfo = [];
@@ -195,6 +215,7 @@ class StoreIssueController extends Controller
                     $debitAccount = $getItem[$value['item_id']]->debit_account??null;
                     $debitAccountInfo = $debitAccount!=null?$debitAccount:'102010301';
                     $debitAcc = coa_info($debitAccountInfo);
+                    $issueOpr = strtolower($debitAcc->name)??'';
                     $journalInfo['debit_account_id'] = $debitAcc->id??'';
                     $journalInfo['credit_account_id'] = $request->item_type == 1?coa_info('102010201')->id??'':coa_info('102010202')->id??'';
                     $journalInfo['master_id'] = $issueId;
@@ -236,6 +257,16 @@ class StoreIssueController extends Controller
                         DB::rollback();
                         return $journal;
                     }
+                    // update bom costing table
+                    if($bomFlag == 1){
+                        DB::table('mr_order_bom_costing_booking')->where('id', $getBom->id)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+                    }else{
+                        DB::table('mr_order_bom_costing_booking')->whereIn('id', $getBomIds)->update(['issue_flag' => 1, 'issue_opr'=> $issueOpr]);
+                    }
+                }else{
+                    DB::rollback();
+                    $data['message'] = $value['item_name'].' - '.' costing price issue, Please contact responsible merchandising person';
+                    return $data;
                 }
 
                 // stock update
@@ -492,7 +523,40 @@ class StoreIssueController extends Controller
         }
     }
 
-    public function getPoWithBuyer(Request $request)
+    public function getOrderWithBuyer(Request $request)
+    {
+        if (!$request->has('buyer_id') && intval($request->buyer_id) == 0) {
+            return response()->json(['message' => 'Please provide a buyer.', 'type' => 'error']);
+        }
+
+        try {
+            $orderLists = DB::table('mr_order_entry')
+                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code')
+                ->where('mr_buyer_b_id', intval($request->buyer_id));
+
+            if ($request->has('search') && strlen($request->search) > 0) {
+                $orderLists = $orderLists->where('mr_order_entry.order_code', 'LIKE', '%'.$request->search.'%');
+            }
+
+            $orderLists = $orderLists->limit(intval($request->limit))->get();
+
+            return collect($orderLists)->map(function($order) {
+                $order->label = $order->order_code;
+                $order->value = $order->order_id;
+
+                return $order;
+            });
+
+        } catch (\Exception $e) {
+            $data = [];
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+
+            return response()->json($data);
+        }
+    }
+
+    public function getPoWithBuyerNOrder(Request $request)
     {
         if (!$request->has('buyer_id') && intval($request->buyer_id) == 0) {
             return response()->json(['message' => 'Please provide a buyer.', 'type' => 'error']);
@@ -500,11 +564,16 @@ class StoreIssueController extends Controller
 
         try {
             $poLists = DB::table('mr_order_entry')
-                ->select('mr_purchase_order.po_id', 'mr_purchase_order.po_no', 'mr_material_color.clr_name', 'mr_country.cnt_name')
+                ->select('mr_order_entry.order_id', 'mr_order_entry.order_code', 'mr_purchase_order.po_id', 'mr_purchase_order.po_no', 'mr_material_color.clr_name', 'mr_country.cnt_name')
                 ->join('mr_purchase_order', 'mr_purchase_order.mr_order_entry_order_id', 'mr_order_entry.order_id')
                 ->join('mr_material_color', 'mr_material_color.clr_id', 'mr_purchase_order.clr_id')
-                ->join('mr_country', 'mr_country.cnt_id', 'mr_purchase_order.po_delivery_country')
-                ->where('mr_buyer_b_id', intval($request->buyer_id));
+                ->join('mr_country', 'mr_country.cnt_id', 'mr_purchase_order.po_delivery_country');
+
+            if ($request->has('order_id') && intval($request->order_id) > 0) {
+                $poLists = $poLists->where('mr_order_entry.order_id', intval($request->order_id));
+            }
+
+            $poLists = $poLists->where('mr_buyer_b_id', intval($request->buyer_id));
 
             if ($request->has('search') && strlen($request->search) > 0) {
                 $poLists = $poLists->where('mr_purchase_order.po_no', 'LIKE', '%'.$request->search.'%');

@@ -119,10 +119,12 @@ class PoService
                 if ($request->file('size_color_file')) {
                     $extension = $request->size_color_file->getClientOriginalExtension();
                     if (in_array($extension, ['pdf', 'PDF'])) {
-                        $parser = new \Smalot\PdfParser\Parser();
-                        $pdf = $parser->parseFile($request->file('size_color_file'));
-                        $pages = $pdf->getPages();
-
+                        if(in_array($input['b_id'], [68, 47])){
+                            $parser = new \Smalot\PdfParser\Parser();
+                            $pdf = $parser->parseFile($request->file('size_color_file'));
+                            $pages = $pdf->getPages();
+                        }
+                        
                         if ($input['b_id'] == 68) {
                             // purchase order file
                             return $this->levisSizeBreakDownFormat($pages, $request, 'single');

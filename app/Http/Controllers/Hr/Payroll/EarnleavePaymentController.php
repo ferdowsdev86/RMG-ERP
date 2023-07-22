@@ -152,7 +152,7 @@ class EarnleavePaymentController extends Controller
 				$emp = $getEmployee[$q]??'';
 				if($emp != ''){
 					$dojCount = Carbon::parse($emp['as_doj'])->diffInDays($endDate);
-					if($dojCount > 364){
+					if($dojCount > 363){
 						$p = [];
 						$p['associate'] = $q;
 						$p['status'] = 0;

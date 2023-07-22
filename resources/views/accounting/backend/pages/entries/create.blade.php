@@ -98,7 +98,7 @@
                                         <label for="pay_amount"><strong><span id="pay-amount-label">Pay Amount</span>:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <input type="number" name="pay_amount" id="pay_amount" step="any" value="0.00" class="form-control text-right" onchange="printPOAmount()" onkeyup="printPOAmount()">
                                     </div>
-                                    
+
                                     {{-- <div class="col-md-3">
                                         <label for="is_advance"><strong>Advance:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
@@ -184,7 +184,7 @@
                                         </tr>
                                     </thead>
                                     <tbody class="entries">
-                                        
+
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -212,7 +212,7 @@
                                             <td></td>
                                             --}}
                                             <td class="text-center">
-                                                
+
                                             </td>
                                         </tr>
                                     </tfoot>
@@ -245,27 +245,24 @@
     add();
     add();
     function add() {
-        $('.entries').append('<tr>'+
-                                '<td>'+
-                                   '<select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>'+
-                                '</td>'+
-                                '<td>'+
-                                    '<select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>'+
-                                '</td>'+
-                                '<td>'+
-                                    '<input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))" value="0">'+
-                                '</td>'+
-                                '<td>'+
-                                    '<input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))" value="0">'+
-                                '</td>'+
-                                // '<td>'+
-                                //     '<input type="text" name="narration[]" class="form-control narration">'+
-                                // '</td>'+
-                                // '<td class="text-right closing-balance"></td>'+
-                                '<td class="text-center">'+
-                                    '<a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>'+
-                                '</td>'+
-                            '</tr>');
+        $('.entries').append(`<tr>
+                                <td>
+                                   <select name="cost_centre_id[]" class="form-control cost_centre_id select2">{!! $costCentres !!}</select>
+                                </td>
+                                <td>
+                                    <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()">{!! $chartOfAccountsOptions !!}</select>
+                                </td>
+                                <td>
+                                    <input type="number" min="0" step="any" name="debit[]" class="form-control debit text-right" onchange="debitChanged($(this))" onkeyup="debitChanged($(this))" value="0">
+                                </td>
+                                <td>
+                                    <input type="number" min="0" step="any" name="credit[]" class="form-control credit text-right" onchange="creditChanged($(this))" onkeyup="creditChanged($(this))" value="0">
+                                </td>
+
+                                <td class="text-center">'+
+                                    <a onclick="remove($(this))" class="action-buttons"><i class="text-danger la la-trash" style="transform: scale(2, 2)"></i></a>
+                                </td>
+                            </tr>`);
         Entries();
     }
 
@@ -432,11 +429,11 @@
             var credit_account = purchaseOrder.attr('data-credit-account');
             var supplier_id = purchaseOrder.attr('data-supplier-id');
             var due = purchaseOrder.attr('data-due-amount');
-            
+
             var is_advance = $('#is_advance').val();
-            
+
             $('#supplier_id').val(supplier_id).select2();
-            
+
             if(is_advance == 1){
                 $('.entries').find('.chart_of_account_id').eq(1).select2().val(advance_account).trigger("change");
             }else{

@@ -794,7 +794,7 @@
         </div>
         <!-- bill Receive history modal -->
 
-        <CNFChargeImportModal v-if="CNFChargeImport" @hideModal="CNFChargeImport = false" />
+        <CNFChargeImportModal v-if="CNFChargeImport"  :fields="fields" @hideModal="CNFChargeImport = false" />
     </div>
 </template>
 <script>

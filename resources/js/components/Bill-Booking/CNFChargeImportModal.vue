@@ -17,11 +17,20 @@
                 <div class="modal-body">
                     <div class="modal-content-result content-result" id="body_result_section">
                         <div class="row">
-                            <div class="col-3">
+                            <div class="col-2">
                                 <div class="form-group has-required has-float-label">
                                     <v-select class="select-data" v-model="inputField.type"
                                         :options="['Internal', 'External']" placeholder="Choose Type..."></v-select>
                                     <label for="type"> Type </label>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group has-float-label">
+                                    <input type="file" class="form-control"
+                                            style="line-height: 17px; margin-bottom: 0px;"
+                                            @change="onFileChange($event)" id="files" ref="files"
+                                            multiple="multiple"/>
+                                    <label :for="'file_path'">File</label>
                                 </div>
                             </div>
                         </div>
@@ -75,7 +84,7 @@
                             </div>
                             <div class="col-md-2 col-sm-4">
                                 <div class="form-group has-required has-float-label">
-                                    <input type="text" class="form-control text-right" id="bill_no"
+                                    <input type="text" class="form-control" id="bill_no"
                                         v-model="inputField.bill_no">
                                     <label for="bill_no">B/E NO.</label>
                                 </div>
@@ -117,7 +126,7 @@
                                                             v-model="type.account_id" :options="chart_of_accounts"
                                                             label="value" :reduce="(acc) => acc.id"
                                                             :selectable="acc => acc.selectable"
-                                                            placeholder="Select Account..." />
+                                                            placeholder="Select Account..." :required="type.amount > 0 ? true : false" />
                                                     </td>
                                                     <td class="text-center">
                                                         <label class="switch">
@@ -146,7 +155,7 @@
                                                         v-model="inputField.internal.miscellaneous_account_id"
                                                         :options="chart_of_accounts" label="value" :reduce="(acc) => acc.id"
                                                         :selectable="acc => acc.selectable"
-                                                        placeholder="Select Account..." />
+                                                        placeholder="Select Account..." :required="inputField.internal.total_miscellaneous_cost > 0 ? true : false"/>
                                                 </td>
                                                 <td class="text-right">
                                                     <b style="font-size: 14px;">
@@ -248,6 +257,7 @@ export default {
     data() {
         return {
             files: [],
+            bill_files:[],
             consignments: [],
             chart_of_accounts: [],
             alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
@@ -276,12 +286,14 @@ export default {
         };
     },
 
-    props: ["row_data"],
+    props: ["fields"],
 
     mounted() {
     },
     created() {
         this.getCategories();
+        _.merge(this.inputField, this.fields);
+        console.log(this.inputField);
     },
     computed: {
 
@@ -410,8 +422,22 @@ export default {
                 $.notify('Grand Total value must be greater than 0!', 'error');
                 this.btn_loader = false;
             } else {
+                const config = {
+                    headers: {
+                        "content-type": "multipart/form-data",
+                    },
+                };
+                let formData = new FormData();
+                if (this.bill_files) {
+                    for (var i = 0; i < this.bill_files.length; i++) {
+                        let file = this.bill_files[i];
+
+                        formData.append("files[" + i + "]", file);
+                    }
+                }
+                formData.append("fields", JSON.stringify(this.inputField));
                 axios
-                    .post("/bill_tracking/bill_receive/cnf_bill_store", this.inputField)
+                    .post("/bill_tracking/bill_receive/cnf_bill_store", formData, config)
                     .then((res) => {
                         if (res.data.type === 'success') {
                             this.$emit('hideModal');
@@ -422,7 +448,10 @@ export default {
                         console.log(err);
                     });
             }
-        }
+        },
+        onFileChange(event) {
+            this.bill_files = event.target.files;
+        },
     },
 };
 </script>

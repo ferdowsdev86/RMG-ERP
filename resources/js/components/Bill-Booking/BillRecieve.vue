@@ -938,22 +938,6 @@ export default {
                         orderable: true
                     },
                     {
-                        title: 'Expense Head',
-                        type: 'object',
-                        key: 'acc_head',
-                        modifier: (item) => item?.head_name,
-                        isVisible: true,
-                        orderable: true,
-                    },
-                    {
-                        title: 'Cost Center',
-                        type: 'object',
-                        key: 'costcenter',
-                        modifier: (item) => item?.hr_department_name,
-                        isVisible: true,
-                        orderable: true,
-                    },
-                    {
                         title: 'Amount',
                         type: 'text',
                         key: 'amount',

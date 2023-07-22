@@ -758,31 +758,45 @@
                                 <div class="report-section-fixed" v-on:scroll="onScroll">
                                     <table class="table table-bordered table-hover table-head fund-report custom-table" border="1" cellpadding="5">
                                         <thead>
+
                                             <tr>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Unit</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>File No.</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Buyer</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BTB Opened</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BTB %</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>EX Per %</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Bills Due</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Bills Paid</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Accp Due</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>BTB Due</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Total Liability</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Exp Order Value</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Export Done</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Export Realize</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Export %</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>SFP</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>XBD</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>XF</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>DM</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Short Shipment</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Export Due</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>DAD Balance</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Total Fund</b></td>
-                                                <td class="bg-primary sticky-head" style="text-align:center;"><b>Net Position</b></td>
+                                                <td colspan="3" class="bg-primary sticky-head"></td>
+                                                <td colspan="8" class="bg-primary sticky-head" style="text-align:center;"><b>Import</b></td>
+                                                <td colspan="10" class="bg-primary sticky-head" style="text-align:center;"><b>Export</b></td>
+                                                <td colspan="6" class="bg-primary sticky-head" style="text-align:center;"> <b>Fund Position</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Unit</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>File No.</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Buyer</b></td>
+
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>BTB Opened</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>BTB %</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>EX Per %</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Bills Paid</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Bills Due</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Accp Due</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>BTB Due</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Liability</b></td>
+
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Exp Order Value</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Export Done</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Export Realized</b></td>
+                                                <!-- <td class="bg-primary sticky-head2" style="text-align:center;"><b>Export %</b></td> -->
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Submit For Payment</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Ex-BD</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Ex-Factory</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Document Made</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Shipment Dropped</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Export Due</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Receivable</b></td>
+
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>PSF</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>DAD</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Total Fund</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Net Available</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>Reconciled BTB %</b></td>
+                                                <td class="bg-primary sticky-head2" style="text-align:center;"><b>L.S.D</b></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -807,24 +821,30 @@
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.btb_opened) }} k</td>
                                                                 <td style="text-align:right;">{{ parseFloat(file.btb_percentage) }}%</td>
                                                                 <td style="text-align:right;">{{ parseFloat(file.ex_percentage) }}%</td>
-                                                                <td style="text-align:right;">$ {{ parseFloat(file.bills_due) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.bills_paid) }} k</td>
+                                                                <td style="text-align:right;">$ {{ parseFloat(file.bills_due) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.accp_due) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.btb_due) }} k</td>
-                                                                <td style="text-align:right;">$ {{ parseFloat(file.total_lib) }} k</td>
+                                                                <td style="text-align:right;background: #d6f5b0;">$ {{ parseFloat(file.total_lib) }} k</td>
+
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.exp_order_value) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.export_done) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.export_realize) }} k</td>
-                                                                <td style="text-align:right;">{{ parseFloat(file.exp_percentage) }}%</td>
+                                                                <!-- <td style="text-align:right;">{{ parseFloat(file.exp_percentage) }}%</td> -->
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.sfp) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.xbd) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.xf) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.dm) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.exp_s_ship) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.export_due) }} k</td>
+                                                                <td style="text-align:right;background: #d6f5b0;"></td>
+
+                                                                <td style="text-align:right; background: #ffcb6c;"></td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.dad_balance) }} k</td>
-                                                                <td style="text-align:right;">$ {{ parseFloat(file.total_fund) }} k</td>
+                                                                <td style="text-align:right;background: #a6c5ff;">$ {{ parseFloat(file.total_fund) }} k</td>
                                                                 <td style="text-align:right;">$ {{ parseFloat(file.net_position) }} k</td>
+                                                                <td></td>
+                                                                <td></td>
                                                         </tr>
                                                         <tr :key="bankey+unitkey+'1'+unit.unit_total_btb_opened">
                                                             <td colspan="3"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
@@ -835,20 +855,26 @@
                                                             <td></td>
                                                             <td></td>
                                                             <td></td>
-                                                            <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_lib) }} k</b></td>
+                                                            <td style="text-align:right;background: #d6f5b0;"><b>$ {{ parseFloat(unit.unit_total_lib) }} k</b></td>
+
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_exp_order_value) }} k</b></td>
                                                             <td></td>
                                                             <td></td>
-                                                            <td></td>
+                                                            <!-- <td></td> -->
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_sfp) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_xbd) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_xf) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_dm) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_exp_s_ship) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_export_due) }} k</b></td>
+                                                            <td style="text-align:right;background: #d6f5b0;"></td>
+
+                                                            <td style="text-align:right; background: #ffcb6c;"></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_dad_balance) }} k</b></td>
-                                                            <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_total_fund) }} k</b></td>
+                                                            <td style="text-align:right;background: #a6c5ff;"><b>$ {{ parseFloat(unit.unit_total_total_fund) }} k</b></td>
                                                             <td style="text-align:right;"><b>$ {{ parseFloat(unit.unit_total_net_position) }} k</b></td>
+                                                            <td></td>
+                                                            <td></td>
                                                         </tr>
                                                     </template>
                                                     <tr :key="bankey+'2'">
@@ -860,20 +886,26 @@
                                                         <td style="background:#eee;"></td>
                                                         <td style="background:#eee;"></td>
                                                         <td style="background:#eee;"></td>
-                                                        <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_lib) }} k</b></td>
+                                                        <td style="text-align:right;background: #d6f5b0;"><b>$ {{ parseFloat(bank.bank_total_lib) }} k</b></td>
+
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_exp_order_value) }} k</b></td>
                                                         <td style="background:#eee;"></td>
                                                         <td style="background:#eee;"></td>
-                                                        <td style="background:#eee;"></td>
+                                                        <!-- <td style="background:#eee;"></td> -->
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_sfp) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_xbd) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_xf) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_dm) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_exp_s_ship) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_export_due) }} k</b></td>
+                                                        <td style="text-align:right;background: #d6f5b0;"></td>
+
+                                                        <td style="text-align:right; background: #ffcb6c;"></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_dad_balance) }} k</b></td>
-                                                        <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_total_fund) }} k</b></td>
+                                                        <td style="background: #a6c5ff;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_total_fund) }} k</b></td>
                                                         <td style="background:#eee;text-align:right;"><b>$ {{ parseFloat(bank.bank_total_net_position) }} k</b></td>
+                                                        <td></td>
+                                                        <td></td>
                                                     </tr>
                                                 </template>
                                                 <tr>
@@ -885,20 +917,26 @@
                                                     <td style="background:#a5d6a7;text-align:right;"></td>
                                                     <td style="background:#a5d6a7;text-align:right;"></td>
                                                     <td style="background:#a5d6a7;text-align:right;"></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_lib) }} k</b></td>
+                                                    <td style="text-align:right;background: #d6f5b0;"><b>$ {{ parseFloat(resultData.grand_total_lib) }} k</b></td>
+
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_exp_order_value) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"></td>
                                                     <td style="background:#a5d6a7;text-align:right;"></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"></td>
+                                                    <!-- <td style="background:#a5d6a7;text-align:right;"></td> -->
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_sfp) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_xbd) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_xf) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_dm) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_exp_s_ship) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_export_due) }} k</b></td>
+                                                    <td style="text-align:right;background: #d6f5b0;"></td>
+
+                                                    <td style="text-align:right; background: #ffcb6c;"></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_dad_balance) }} k</b></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_total_fund) }} k</b></td>
+                                                    <td style="background: #a6c5ff;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_total_fund) }} k</b></td>
                                                     <td style="background:#a5d6a7;text-align:right;"><b>$ {{ parseFloat(resultData.grand_total_net_position) }} k</b></td>
+                                                    <td></td>
+                                                    <td></td>
                                                 </tr>
                                             </template>
                                         </tbody>

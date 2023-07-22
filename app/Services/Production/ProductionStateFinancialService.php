@@ -159,10 +159,10 @@ class ProductionStateFinancialService extends BaseService
                         ->leftJoin('daily_productions as dp', 'dp.order_id', 'bcost.order_id')
                         ->whereIn('bcost.order_id', $cuttingOrderId)
                         ->where('bcost.mr_material_category_mcat_id', 1)
+                        ->where('bcost.issue_flag', 1)
                         ->orderBy('bcost.id', 'asc')
                         ->distinct('bcost.mr_material_category_mcat_id')
                         ->get();
-
         $getFabric = collect($getFabric)->map(function($getF) {
             $p = (object)[];
             $p->po_no = $getF->po_no;
@@ -175,10 +175,10 @@ class ProductionStateFinancialService extends BaseService
         })->keyBy('order_id');
 
         $cuttingInfo = collect($cuttingInfo)->map(function($q)use($getFabric){
-            $price = $getFabric[$q->order_id]->per_unit_price??0;
-            $q->per_unit_consumption = $getFabric[$q->order_id]->per_unit_consumption??0;
+            $price = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_price) ? $getFabric[$q->order_id]->per_unit_price : 0;
+            $q->per_unit_consumption = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->per_unit_consumption) ? $getFabric[$q->order_id]->per_unit_consumption : 0;
             $q->cost = $q->prod_qty * $price;
-            $q->po_no = $getFabric[$q->order_id]->po_no;
+            $q->po_no = isset($getFabric[$q->order_id]) && isset($getFabric[$q->order_id]->po_no) ? $getFabric[$q->order_id]->po_no : '';
             return $q;
         });
 
@@ -189,7 +189,7 @@ class ProductionStateFinancialService extends BaseService
             $data['value'][$oprName]['prod_qty'] += $cutting->prod_qty;
             $data['value'][$oprName]['cost'] += $cutting->cost;
             $data['value'][$oprName]['unit_consumption'] = $cutting->per_unit_consumption;
-            $fabricLength = floatval($cutting->prod_qty) / floatval($cutting->per_unit_consumption);
+            $fabricLength = $cutting->per_unit_consumption > 0 ? floatval($cutting->prod_qty) / floatval($cutting->per_unit_consumption) : 0.0;
             $data['value'][$oprName]['fabric_quantity'] += $fabricLength;
             $data['value'][$oprName]['meta']['details'][] = [
                 'po_id' => $cutting->po_id,
@@ -460,9 +460,11 @@ class ProductionStateFinancialService extends BaseService
             if ($formData['operation'] == 'wash') {
                 $washInfo = $formData['operation_data']['wash_info']??'';
             }
+            $fabricLength = 0.0;
+            if ($formData['operation'] == 'cutting') {
+                $fabricLength = $formData['operation_data']['fabric_quantity'];
+            }
 
-            $fabricLength = $formData['operation_data']['fabric_quantity']??0;
-            
             $journalInfo = $this->_generateJournalInfo($cost, $debitAccount, $creditAccount, $unitName, $productionDate, $productionQty, $operationOut, $poInfo, $washInfo, $fabricLength);
         }
         // dd($journalInfo);

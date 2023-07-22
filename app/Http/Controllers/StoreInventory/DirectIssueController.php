@@ -37,7 +37,13 @@ class DirectIssueController extends Controller
 
     public function getList(Request $request, $type)
     {
-        $data = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()))->where('type', $type)->orderBy('id', 'desc')->get();
+        $query = DB::table('st_dir_issue')->select('id', 'issue_no', 'requisition_no', 'issue_date', 'unit_id', 'buyer_id', 'style_no', 'created_by')->whereIn('unit_id', array_keys(unit_authorization_by_id()->toArray()));
+        if($type == 1){
+            $query->whereIn('type', [1,2]);
+        }else{
+            $query->where('type', $type);
+        }
+        $data = $query->orderBy('id', 'desc')->get();
         $issueTableModel = $this->getTypeWiseTypeTable($type);
         // dd($issueModel);
         $unit = unit_by_id();

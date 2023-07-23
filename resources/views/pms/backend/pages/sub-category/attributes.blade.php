@@ -69,7 +69,7 @@
                                                             <strong>{{ $attribute->name }}:</strong>
                                                         </label>
                                                         <div class="input-group input-group-md mb-3 d-">
-                                                            <select name="attributeOptions[{{ $attribute->id }}][]" id="attribute-{{ $attribute->id }}" class="form-control rounded select2" multiple readonly>
+                                                            <select name="attributeOptions[{{ $attribute->id }}][]" id="attribute-{{ $attribute->id }}" class="form-control rounded select2" multiple >
                                                                 @if(isset($attribute->options[0]))
                                                                 @foreach($attribute->options as $key => $option)
                                                                     <option value="{{ $option->id }}" {{ isset($options[0]) && in_array($option->id, $options) ? 'selected' : '' }}>{{ $option->name }}</option>

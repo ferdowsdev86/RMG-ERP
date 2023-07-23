@@ -16,7 +16,7 @@ class DirectInventoryRequest extends BaseRequest
             "cm_file_id" => "nullable",
             "item_name" => "required",
             "mr_item_description" => "nullable",
-            "art_name" => "nullable",
+            "art_name" => "required",
             "mr_style_no" => "required",
             "clr_name" => "nullable",
             "mr_order_no" => "nullable",
@@ -49,6 +49,7 @@ class DirectInventoryRequest extends BaseRequest
             "quantity.required" => "Please mention quantity",
             "unit_price.required" => "Please mention unit price",
             "value.required" => "Please mention value",
+            "art_name.required" => "Please select article name",
         ];
     }
 }

@@ -1,3 +1,4 @@
+@push('css')
 <style>
     .checkbox label, .radio label {
         font-size: 12px !important;
@@ -5,7 +6,8 @@
     #myTabContent {
         border: 0 !important;
     }
-</style>
+</style>   
+@endpush
 <div class="">
     <div class="row">
         <div class="col">
@@ -151,6 +153,7 @@
         </div>
     </div>
 </div>
+@push('js')
 <script>
     function checkAllGroup(val, id){
         
@@ -200,4 +203,6 @@
         
         
     });
-</script>
+</script>   
+@endpush
+

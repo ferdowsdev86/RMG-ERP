@@ -1428,7 +1428,12 @@ class InitialInventoryController extends Controller
                 ->leftJoin('mr_material_color as c', 'a.clr_id', 'c.clr_id')
                 // ->leftJoin('mr_article as k', 'pid.art_id', 'k.id')
                 ->leftJoin('uom as i', 'a.pi_uom_id', 'i.id')
-                ->select('a.*', 'acc.id as acc_inspection_id', 'acc.acc_code', 'j.item_name', 'g.challan_no', 'g.mr_buyer_b_id', 'g.direct_status', 'g.d_gate_in_master_id', 'a.depends_on as g_depends_on', 'a.garment_qty as g_garment_qty', 'a.consumption as g_consumption', 'c.clr_name', 'i.measurement_short_name as uom', 'pid.pi_qty', 'pid.depends_on as p_depends_on', 'acc.received_qty', 'pid.garment_qty as p_garment_qty', 'pid.consumption as p_consumption')
+                ->select('a.*', 'acc.id as acc_inspection_id', 'acc.acc_code', 'j.item_name',
+                 'g.challan_no', 'g.mr_buyer_b_id', 'g.direct_status', 'g.d_gate_in_master_id',
+                  'a.depends_on as g_depends_on', 'a.garment_qty as g_garment_qty', 
+                  'a.consumption as g_consumption', 'c.clr_name', 'i.measurement_short_name as uom', 
+                  'pid.pi_qty', 'pid.depends_on as p_depends_on', 'acc.received_qty',
+                   'pid.garment_qty as p_garment_qty', 'pid.consumption as p_consumption')
                 ->where([['a.gate_in_id', $gate_id], ['acc.received_qty', '>', 0]])
                 ->get();
 

@@ -278,7 +278,6 @@ class ProductsizeController extends Controller
     public function productSizeUpdate(Request $request)
     {
         // return back()->with('error', "Something wrong, please contact IT Team");
-        //dd($request->all());
         $validator = Validator::make($request->all(), [
             'buyer' => 'required|max:11',
             'brand' => 'required|max:11',
@@ -292,32 +291,37 @@ class ProductsizeController extends Controller
                 ->with('error', "Incorrect Input!!");
         } else {
             $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
-            // dd($productType);
+            // dd($request->all(),$productType,$productType[$request->product_type]);
 
-            /*$Productsizegrp = ProductSizeGroup::where('id', $request->prod_id)->update([
-                'b_id' => $request->buyer,
-                'br_id' => $request->brand,
-                'size_grp_product_type' => $productType[$request->product_type],
-                'size_grp_gender' => $request->gender,
-                'size_grp_name' => $this->quoteReplaceHtmlEntry($request->sg_name),
-                'updated_by' => auth()->user()->id,
-                'updated_at' => date('Y-m-d H:i:s')
-            ]);*/
+            $update = ProductSizeGroup::where('id', $request->prod_id)
+            ->update([
+                'size_grp_product_type'     => $productType[$request->product_type],
+                'size_grp_name'   => $request->sg_name,
+                'br_id'   => $request->brand,
+                'updated_by' => auth()->user()->id
+            ]);
 
-            //productsize::where('mr_product_size_group_id', $request->prod_id)->delete();
-            if (isset($request->seleted_sizes)) {
+            if($update){
+                if (isset($request->seleted_sizes)) {
 
 
-                if (sizeof($request->seleted_sizes) > 0) {
-
-                    for ($i = 0; $i < sizeof($request->seleted_sizes); $i++) {
-                        productsize::insert([
-                            'mr_product_size_group_id' => $request->prod_id,
-                            'mr_product_pallete_name' => $request->seleted_sizes[$i]
-                        ]);
+                    if (sizeof($request->seleted_sizes) > 0) {
+    
+                        for ($i = 0; $i < sizeof($request->seleted_sizes); $i++) {
+                            
+                            productsize::updateOrCreate([
+                                'mr_product_size_group_id' => $request->prod_id,
+                                'mr_product_pallete_name' => $request->seleted_sizes[$i]
+                            ],[
+                                'mr_product_size_group_id' => $request->prod_id,
+                                'mr_product_pallete_name' => $request->seleted_sizes[$i]
+                            ]);
+                        }
                     }
                 }
+
             }
+            
 
             $this->logFileWrite("Product Size Group Updated", $request->prod_id);
 

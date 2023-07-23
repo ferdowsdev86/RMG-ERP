@@ -124,11 +124,20 @@ $i =1;
                             
                             
                             <td>{{ $pi->item_name??''}}</td>
+                            @php
+                                $color_id = isset($color[$pi->clr_id]->article)? $color[$pi->clr_id]->article:(isset($color[$pi->material_clr_id]->article)?$color[$pi->material_clr_id]->article:null);
+                            @endphp
                             <td>
-                                @if (isset($article[$pi->art_id]->art_name))
-                                    {{ $article[$pi->art_id]->art_name }}
+                                @if (isset($article[intval($color_id)]->art_name))
+                                    {{ $article[$color[$pi->clr_id]->article]->art_name }}<br>
+                                    {{ $article[$color[$pi->clr_id]->article]->composition }} <br>
+                                    {{ $article[$color[$pi->clr_id]->article]->construction }} <br>
+                                @else
+                                @isset($article[$pi->art_id]->art_name)
+                                    {{ $article[$pi->art_id]->art_name }}<br>
                                     {{ $article[$pi->art_id]->composition }} <br>
                                     {{ $article[$pi->art_id]->construction }} <br>
+                                @endisset()
                                 @endif
                             </td>
                             

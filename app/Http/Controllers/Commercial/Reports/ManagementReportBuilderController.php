@@ -193,13 +193,13 @@ class ManagementReportBuilderController extends Controller
         ->get())->groupBy('contract_id')->map(function($q){
             return number_format(collect($q)->sum('imp_value'),2,'.','');
         });
-
+        $default_db = env('DB_DATABASE');
         $sc_po_qty = collect(DB::select("SELECT sca.cm_sales_contract_id,MAX(sca.id) as sc_amend_id,(
-            SELECT SUM(po.po_qty) FROM cuttingedgedb.mr_purchase_order as po
-            INNER JOIN cuttingedgedb.cm_sales_contract_order as sco ON
+            SELECT SUM(po.po_qty) FROM $default_db.mr_purchase_order as po
+            INNER JOIN $default_db.cm_sales_contract_order as sco ON
             po.mr_order_entry_order_id = sco.mr_order_entry_order_id WHERE
             sco.cm_sales_contract_amend_id = max(sca.id)) as contract_qty
-         FROM cuttingedgedb.cm_sales_contract_amend as sca WHERE sca.lock_status='1'
+         FROM $default_db.cm_sales_contract_amend as sca WHERE sca.lock_status='1'
          GROUP BY sca.cm_sales_contract_id"))->pluck('contract_qty','cm_sales_contract_id')->filter()->all();
 
         //Exports

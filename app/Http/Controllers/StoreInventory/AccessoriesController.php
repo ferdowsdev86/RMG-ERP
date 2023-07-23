@@ -199,7 +199,6 @@ class AccessoriesController extends Controller
         $bin_list = DB::table('mbm_store_inventory.st_bin')->get()->pluck('name','id');
 
         $input = $request->all();
-         //dd($input);
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [

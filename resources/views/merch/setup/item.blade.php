@@ -79,7 +79,7 @@
                                                             <select id="add_mcat_id" name="mcat_id" class="form-control" required>
                                                                 <option value="">Select Category Name</option>
                                                                 @foreach ($categoryList as $cat)
-                                                                <option value="{{$cat->mcat_id}}" data-inventory_account_id="{{$cat->inventory_account_id}}" data-cogs_account_id="{{$cat->cogs_account_id}}">{{$cat->mcat_name}}</option>
+                                                                <option value="{{$cat->mcat_id}}" data-inventory_account_id="{{$cat->inventory_account_id}}" data-cogs_account_id="{{$cat->inventory_account_id}}"  data-debit_account="{{$cat->inventory_account_id}}">{{$cat->mcat_name}}</option>
                                                                 @endforeach
                                                             </select>
                                                         </div>
@@ -163,9 +163,9 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <div class="form-group has-float-label select-search-group">
+                                                        <div class="form-group has-float-label has-required select-search-group">
                                                             <label for="consumption_acc">Consumption Account</label>
-                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control" >
+                                                            <select id="consumption_acc" name="cogs_account_id" class="form-control" required>
                                                                 <option value="">Select Account</option>
                                                                 {!! $accounts !!}
                                                             </select>
@@ -461,7 +461,13 @@
                 }
 
                 if(debit_account && debit_account != 0){
-                    $("#debit_acc").val(debit_account).trigger("change");
+                   if(debit_account==177){
+                      $("#debit_acc").val(102010301).trigger("change");
+                   }else{
+                      $("#debit_acc").val(102010302).trigger("change");
+                   }
+
+                   
                 }
             });
 

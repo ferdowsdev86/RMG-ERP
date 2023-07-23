@@ -7,8 +7,10 @@ use App\Models\Merch\Style;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use App\Models\Merch\OrderEntry;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\Setup\Epz;
+use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\SalesContract;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,10 +18,9 @@ use App\Models\Commercial\BudgetForcasting;
 use App\Exports\Commercial\ReportBuilderExport;
 use App\Exports\Commercial\BFOrderDetailsExport;
 use App\Exports\Commercial\CanadaCustomsInvoice;
-use App\Models\Commercial\Bank\CmFile;
 use App\Models\Commercial\BudgetForcastingDetail;
 use App\Models\Commercial\Setup\SetupShippingMode;
-use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
+use Excel, DateTime, DatePeriod, DateInterval, stdClass, PDF;
 
 class ReportBuilderController extends Controller
 {
@@ -59,8 +60,7 @@ class ReportBuilderController extends Controller
         $result['type'] = 'success';
         $input = $request->all();
         try {
-            if ($input['report_type'] == 'import_bill_due_monitoring')
-            {
+            if ($input['report_type'] == 'import_bill_due_monitoring') {
                 $data = $this->import_bills_due_monitoring($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -402,8 +402,10 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'consignment_import_monitoring'){
                 $data = $this->consignmentMonitoringReport($input);
-                $result['data']     = $data;
-                $result['input']    = $input;
+                $focData = $this->consignmentMonitoringReportFoc($input);
+                $result['data'] = $data;
+                $result['foc_data'] = $focData;
+                $result['input'] = $input;
                 if (isset($input['pdf']) && $input['pdf'] == 'true'){
                     $filename = ($input['monitoring_type'] == 'depz_wise_report' ? 'epz_wise_report' : $input['monitoring_type']);
                     $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('commercial.reports.consignment_monitoring_report_pdf', $result)
@@ -899,6 +901,72 @@ class ReportBuilderController extends Controller
         return $exports;
     }
 
+    public function consignmentMonitoringReportFoc($input)
+    {
+        $foc_list = DB::table('mbmcomm.import_foc as imfc')
+                            ->join('mr_foc as mrfc','imfc.mr_foc_id','mrfc.id')
+                            ->join('cm_file as f','imfc.file_id','f.id')
+                            ->join('mr_buyer as b','mrfc.buyer_id','b.b_id')
+                            ->join('mr_supplier as s','mrfc.supplier_id','s.sup_id')
+                            ->leftJoin('mr_country as c', 'c.cnt_id', 'imfc.country')
+                            ->leftJoin('mr_foc_item as if', 'if.id', 'imfc.item_id')
+                            ->leftJoin('mr_cat_item as i', 'i.id', 'if.item_id')
+                            ->leftJoin('currencies as cur', 'cur.id', 'currency_id')
+                            ->leftJoin('mbmcomm.setup_shipping_mode as sm','imfc.ship_mode_id','sm.id')
+                            ->leftJoin('mbmcomm.setup_vessel_name as fvn','imfc.feeder_vessel','fvn.id')
+                            ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.feeder_vessel','mvn.id')
+                            ->select('imfc.*',
+                                    'i.item_name as item',
+                                    'cur.currency_name as currency',
+                                    'c.cnt_name as country',
+                                    'f.file_no',
+                                    'b.b_shortname',
+                                    's.sup_name',
+                                    'sm.shipping_mode_name',
+                                    'fvn.vessel_name as feeder_vessel_name',
+                                    'mvn.vessel_name as mother_vessel_name')->orderBy('b.b_shortname', 'ASC');
+        
+        // Ship mode
+        $monitoring_type = array_key_exists('monitoring_type', $input) ? $input['monitoring_type'] : '';
+        
+        if ($monitoring_type == 'land_road_wise_report') {
+            $foc_list = $foc_list->where('ship_mode_id', 4);
+        } elseif ($monitoring_type == 'sea_ship_wise_report') {
+            $foc_list = $foc_list->where('ship_mode_id', 2);
+        } elseif ($monitoring_type == 'air_wise_report') {
+            $foc_list = $foc_list->where('ship_mode_id', 1);
+        } elseif ($monitoring_type == 'depz_wise_report') {
+            $foc_list = $foc_list->where('ship_mode_id', 5);
+        } elseif ($monitoring_type == 'buyer_wise_report') {
+            // $foc_list = $foc_list->where('ship_mode_id', 5);
+        }
+
+        // Delivery Date
+        if (isset($input['delivery_date']) && $input['delivery_date'] != '') {
+            if ($input['delivery_date'] == 'already_delivered') {
+                $foc_list = $foc_list->where('delivery_date', '<', date('Y-m-d'));
+            }
+            if ($input['delivery_date'] == 'not_delivered') {
+                $foc_list = $foc_list->where('delivery_date', '>=', date('Y-m-d'))
+                    ->orWhere('delivery_date', '=', null);
+            }
+        }
+
+        // freight
+        if (isset($input['freight']) && $input['freight'] != '') {
+            $foc_list = $foc_list->where('freight', $input['freight']);
+        }
+
+        // bill date
+        if (isset($input['from_month_year']) && isset($input['to_month_year']) && $input['from_month_year'] != '' && $input['to_month_year'] != '') {
+            $foc_list = $foc_list->whereBetween('bl_date', [$input['from_month_year'], $input['to_month_year']]);
+        }
+
+        $foc_list = $foc_list->get();
+
+        return $foc_list;
+    }
+
     public function consignmentMonitoringReport($input)
     {
         $files = collect(DB::select("SELECT f.file_no as fno,
@@ -960,7 +1028,7 @@ class ReportBuilderController extends Controller
                 })
                 ->get()
                 ->groupBy('ship_mode_id');
-            return $this->makeShipModeAndEpzReportData($import_master);
+            return $this->makeShipModeAndEpzReportData($import_master, $files);
         } elseif ($monitoring_type == 'sea_ship_wise_report') {
             $import_master = ImportMaster::query()
                 ->with([
